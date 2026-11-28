@@ -1,7 +1,6 @@
 import { 
   MachineProfile, 
-  SpindleDirection,
-  MachineAxisConvention
+  SpindleDirection
 } from "./types";
 import { MachineType, MachineAxisType } from "../kinematics/types";
 
@@ -11,13 +10,13 @@ export class MachineProfileEngine {
       machineId: "MACHINE_TRUNNION_5AXIS_01",
       machineRevision: 1,
       name: "High-Precision 5-Axis Trunnion VMC",
-      kinematicType: MachineType.TRUNNION_5AXIS,
+      kinematicType: MachineType.MILL_5_AXIS,
       axisDefinitions: {
-        X: { type: MachineAxisType.LINEAR, minLimit: -600, maxLimit: 600, maxFeed: 30000, unit: "mm" },
-        Y: { type: MachineAxisType.LINEAR, minLimit: -400, maxLimit: 400, maxFeed: 30000, unit: "mm" },
-        Z: { type: MachineAxisType.LINEAR, minLimit: -50, maxLimit: 500, maxFeed: 30000, unit: "mm" },
-        A: { type: MachineAxisType.ROTARY, minLimit: -120, maxLimit: 120, maxFeed: 18000, unit: "deg" },
-        C: { type: MachineAxisType.ROTARY, minLimit: -99999, maxLimit: 99999, maxFeed: 36000, unit: "deg" }
+        X: { type: MachineAxisType.LINEAR_X, minLimit: -600, maxLimit: 600, maxFeed: 30000, unit: "mm" },
+        Y: { type: MachineAxisType.LINEAR_Y, minLimit: -400, maxLimit: 400, maxFeed: 30000, unit: "mm" },
+        Z: { type: MachineAxisType.LINEAR_Z, minLimit: -50, maxLimit: 500, maxFeed: 30000, unit: "mm" },
+        A: { type: MachineAxisType.ROTARY_A, minLimit: -120, maxLimit: 120, maxFeed: 18000, unit: "deg" },
+        C: { type: MachineAxisType.ROTARY_C, minLimit: -99999, maxLimit: 99999, maxFeed: 36000, unit: "deg" }
       },
       axisLimits: {
         X: { min: -600, max: 600 },

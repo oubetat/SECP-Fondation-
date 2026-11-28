@@ -77,8 +77,8 @@ export class ExternalCamValidationEngine {
       trial.trialId,
       'REV-TRIAL',
       'ExternalCamValidationEngine',
-      passed ? 'VALIDATED' : 'FAILED',
-      { ...trial, correlationScore: confidence }
+      { ...trial, correlationScore: confidence },
+      passed ? 'VALIDATED' : 'INVALID'
     );
 
     return { correlationPassed: passed, confidenceScore: confidence };
@@ -90,13 +90,13 @@ export class ExternalCamValidationEngine {
       record.comparisonId,
       'REV-CAM-VAL',
       'ExternalCamValidationEngine',
-      record.verdict === 'PASS' ? 'VALIDATED' : 'FAILED',
       { 
         operation: record.operationType,
         metrics: JSON.stringify(record.metrics),
         secpRunId: record.secpCamRunId,
         verdict: record.verdict
-      }
+      },
+      record.verdict === 'PASS' ? 'VALIDATED' : 'INVALID'
     );
   }
 }

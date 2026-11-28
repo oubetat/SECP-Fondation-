@@ -83,15 +83,17 @@ export interface ToolPosition {
 
 export interface ToolpathSegment {
   id: string;
+  operationId?: string;
+  type?: string;
   startPoint: Vector3D;
   endPoint: Vector3D;
-  motionType: MotionType;
-  feedMmMin: number;
-  spindleRpm: number;
-  lengthMm: number;
-  estimatedTimeSec: number;
-  isCutting: boolean;
-  zLevelMm: number;
+  motionType?: MotionType;
+  feedMmMin?: number;
+  spindleRpm?: number;
+  lengthMm?: number;
+  estimatedTimeSec?: number;
+  isCutting?: boolean;
+  zLevelMm?: number;
   arcCenter?: Vector3D;
   arcRadius?: number;
 }
@@ -103,6 +105,7 @@ export interface CuttingTool {
   diameterMm: number;
   fluteLengthMm: number;
   overallLengthMm: number;
+  stickoutMm?: number;
   numberOfFlutes: number;
   cornerRadiusMm?: number;
   tipAngleDeg?: number; // For drills & chamfer mills
@@ -276,7 +279,6 @@ export interface MachiningParameters {
   stepoverMm: number;
   stepdownMm: number;
   coolant: CoolantState;
-  [key: string]: any;
 }
 
 export interface StockModelBounds {

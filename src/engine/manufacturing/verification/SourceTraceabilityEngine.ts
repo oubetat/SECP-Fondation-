@@ -49,7 +49,7 @@ export class SourceTraceabilityEngine {
       if (block.isProgramDelimiter) continue;
 
       const hasMotionCoord = "X" in block.parameters || "Y" in block.parameters || "Z" in block.parameters;
-      const isMotionG = block.words.some(w => w.letter === "G" && [0, 1, 2, 3].includes(Number(w.value)));
+      const isMotionG = block.words.some((w: { letter: string; value: number }) => w.letter === "G" && [0, 1, 2, 3].includes(Number(w.value)));
 
       if (hasMotionCoord) {
         if (currentSrcIdx < sourcePoints.length) {

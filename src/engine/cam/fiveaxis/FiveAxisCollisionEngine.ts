@@ -103,7 +103,7 @@ export class CAMCollisionEngine {
               collClass = 'HOLDER_COLLISION';
               collidingComp = `Holder Stage #${cap.stageIndex ?? 0} (${cap.radiusBottom * 2}mm)`;
             } else if (cap.component === 'SPINDLE') {
-              collClass = 'SPINDLE_NOSE_COLLISION';
+              collClass = 'SPINDLE_COLLISION';
               collidingComp = `Spindle Nose / Flange (${tool.holder.flangeDiameterMm}mm)`;
             }
 
@@ -114,14 +114,16 @@ export class CAMCollisionEngine {
               const suggestedTilt = Math.min(30, Math.max(5, Math.atan2(Math.hypot(dx, dy), 50) * (180 / Math.PI)));
 
               worstCollision = {
+                classification: collClass,
                 pointIndex,
                 type: collClass,
+                contactPointWCS: v,
                 location: v,
                 penetrationDepthMm: Number(penetration.toFixed(3)),
                 minClearanceMm: Number(clearance.toFixed(3)),
                 collidingComponent: collidingComp,
                 obstacleDescription: `${obstacle.name} (${obstacle.type})`,
-                severity: 'CRITICAL_ALARM',
+                severity: 'CRITICAL',
                 suggestedTiltAdjustmentDeg: Number(suggestedTilt.toFixed(1))
               };
             }

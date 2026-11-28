@@ -26,8 +26,8 @@ describe('PATCH-KERNEL-002 — Canonical Engineering Document & Evaluator', () =
 
     expect(doc.documentId).toBe('DOC_FLANGE_001');
     expect(doc.revision).toBe(1);
-    expect(doc.units.system).toBe('SI_MM');
-    expect(doc.parameters.length).toBe(3);
+    expect(doc.units?.system).toBe('SI_MM');
+    expect(doc.parameters?.length).toBe(3);
     expect(doc.sketches).toBeDefined();
     expect(doc.features).toBeDefined();
     expect(doc.topologyMap).toBeDefined();
@@ -106,8 +106,8 @@ describe('PATCH-KERNEL-002 — Canonical Engineering Document & Evaluator', () =
     expect(result.document.derived.cam?.operations.length).toBeGreaterThan(0);
 
     // Topology lineage & forensic evidence
-    expect(result.document.topologyMap.documentId).toBe('DOC_BRACKET_002');
-    expect(Object.keys(result.document.topologyMap.entries).length).toBeGreaterThan(0);
+    expect(result.document.topologyMap?.documentId).toBe('DOC_BRACKET_002');
+    expect(Object.keys(result.document.topologyMap?.entries || {}).length).toBeGreaterThan(0);
     expect(result.document.evidence.length).toBeGreaterThan(0);
     expect(result.document.evidence[0].stage).toBe('GEOMETRY');
     expect(result.document.evidence[0].canonicalHash).toBeDefined();

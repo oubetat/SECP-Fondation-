@@ -74,7 +74,7 @@ export class CapabilityTruthGate {
     }
 
     // 2. Check if known but currently disconnected or bypassed
-    if (contract.canonicalAction.status === 'BYPASS' || contract.evaluator.status === 'NOT_CONNECTED') {
+    if (contract.canonicalAction.status === 'BYPASS' || contract.evaluator.status === 'NOT CONNECTED') {
       return {
         toolId,
         truthState: 'UNAVAILABLE',

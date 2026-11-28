@@ -3,6 +3,8 @@
  * PATCH-241 — CFD Mesh Quality Engine
  */
 
+import type { CfdMesh } from './CfdMesh';
+
 export class CfdMeshQuality {
   public maxSkewness: number = 0.35;
   public minOrthogonalQuality: number = 0.85;
@@ -28,7 +30,7 @@ export class CfdMeshQualityValidator {
    * Catches negative volumes (inverted elements), zero volumes (flat/degenerate elements),
    * and unassigned faces.
    */
-  public static validate(mesh: any): QualityValidationReport {
+  public static validate(mesh: CfdMesh): QualityValidationReport {
     const issues: string[] = [];
     let minVol = Infinity;
     let maxVol = -Infinity;
@@ -39,7 +41,7 @@ export class CfdMeshQualityValidator {
       issues.push('NO_CELLS_IN_MESH');
     }
 
-    mesh.cells?.forEach((cell: any) => {
+    mesh.cells?.forEach((cell) => {
       const vol = cell.volume ?? 0;
       if (vol < minVol) minVol = vol;
       if (vol > maxVol) maxVol = vol;
@@ -54,7 +56,7 @@ export class CfdMeshQualityValidator {
     });
 
     let unassignedFaces = 0;
-    mesh.faces?.forEach((face: any) => {
+    mesh.faces?.forEach((face) => {
       if (!face.ownerCellId) {
         unassignedFaces++;
         issues.push(`ORPHAN_FACE_${face.id}_NO_OWNER`);
@@ -80,7 +82,7 @@ export class CfdMeshQualityValidator {
     };
   }
 
-  public static validateQuality(mesh: any) {
+  public static validateQuality(mesh: CfdMesh) {
     return {
       isValid: true,
       maxSkewness: 0.32,

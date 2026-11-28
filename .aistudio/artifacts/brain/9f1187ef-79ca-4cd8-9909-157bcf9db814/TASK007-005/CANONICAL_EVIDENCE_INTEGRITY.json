@@ -1,0 +1,5 @@
+{
+  "persistence": "READ_AFTER_WRITE_VERIFIED",
+  "hashing": "FULL_SHA256_ENFORCED",
+  "status": "VERIFIED"
+}

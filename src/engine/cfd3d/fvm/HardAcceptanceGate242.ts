@@ -9,11 +9,17 @@ import { CfdField, CfdScalarField, CfdVectorField } from '../mesh/CfdField';
 import { CfdConnectivity } from '../mesh/CfdConnectivity';
 import { FiniteVolumeDiscretizer } from './FiniteVolumeDiscretizer';
 import { FvmVerificationEngine } from './FvmVerificationEngine';
-import { ConvectionSchemeType } from './FvmTypes';
+import { ConvectionSchemeType } from './FVMTypes';
+
+export interface GateTestReport242 {
+  name: string;
+  success: boolean;
+  details: Record<string, unknown>;
+}
 
 export interface GateResult242 {
   overallVerdict: 'PASS' | 'FAIL';
-  testReports: any[];
+  testReports: GateTestReport242[];
   timestamp: string;
 }
 
@@ -22,7 +28,7 @@ export interface GateResult242 {
  */
 export class HardAcceptanceGate242 {
   public static runSuite(): GateResult242 {
-    const testReports: any[] = [];
+    const testReports: GateTestReport242[] = [];
 
     // Test 01: 1D-like Diffusion Chain (Numerical validation)
     testReports.push(this.testDiffusionCoefficients());

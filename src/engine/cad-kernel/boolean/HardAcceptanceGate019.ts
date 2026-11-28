@@ -241,6 +241,8 @@ export class HardAcceptanceGate019 {
       const run2 = BooleanEngine.execute('UNION', boxA, boxB);
 
       const ok = run1.determinismHash === run2.determinismHash &&
+                 run1.generatedTopology !== null &&
+                 run2.generatedTopology !== null &&
                  run1.generatedTopology.faces === run2.generatedTopology.faces;
       recordCheck(
         'CHECK_12_REPEAT_EXECUTION_DETERMINISM',

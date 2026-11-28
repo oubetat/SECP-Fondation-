@@ -38,8 +38,62 @@ export interface SpringMaterialProperties {
   [key: string]: any;
 }
 
+export interface HelixPoint3D extends Vector3D {
+  tangent: Vector3D;
+  normal: Vector3D;
+  binormal: Vector3D;
+  parameterT: number;
+}
+
+export interface SpringMassProperties {
+  volumeMm3: number;
+  volumeM3?: number;
+  massKg: number;
+  effectiveDynamicMassKg: number;
+  centerOfMass: Vector3D;
+  momentOfInertiaIxxKgMm2: number;
+  momentOfInertiaIyyKgMm2: number;
+  momentOfInertiaIzzKgMm2: number;
+  wireTotalLengthMm?: number;
+}
+
+export interface SpringTopologySummary {
+  solidType?: string;
+  shellCount: number;
+  faceCount: number;
+  edgeCount: number;
+  vertexCount: number;
+  isWatertight: boolean;
+  eulerCharacteristic: number;
+  isClosedSolidManifold?: boolean;
+  selfIntersectionCheck?: string;
+  helixContinuity?: string;
+}
+
 export interface SpringMechanicalAnalysis {
-  [key: string]: any;
+  springRate_K_N_mm: number;
+  angularSpringRate_K_theta_N_mm_deg?: number;
+  freeLengthL0Mm: number;
+  solidHeightHsMm: number;
+  maxDeflectionAllowedDeltaMaxMm: number;
+  springIndexC: number;
+  wahlStressCorrectionFactorKw: number;
+  torsionStressCorrectionFactorKi?: number;
+  initialTensionF0N?: number;
+  appliedDeflectionMm: number;
+  operatingLengthMm: number;
+  appliedForceN: number;
+  appliedTorqueNm?: number;
+  shearStressTauMpa: number;
+  bendingStressSigmaMpa?: number;
+  safetyFactorYield: number;
+  safetyFactorFatigue: number;
+  storedStrainEnergyJoules: number;
+  naturalFrequencyHz: number;
+  slendernessRatio: number;
+  bucklingRisk: 'STABLE_NO_BUCKLING' | 'GUIDE_ROD_RECOMMENDED' | 'CRITICAL_BUCKLING_HAZARD';
+  operatingStatus: 'FREE' | 'PRELOADED' | 'OPERATING' | 'SOLID_HEIGHT_LIMIT' | 'OVER_DEFLECTED';
+  coilClearanceAtOperatingMm: number;
 }
 
 export const SPRING_MATERIALS: Record<SpringMaterialGrade, SpringMaterialProperties> = {
@@ -186,33 +240,10 @@ export interface SpringDefinition {
   helixDirection: HelixHandDirection;
   endConfiguration: SpringEndConfiguration;
   wireSection: SpringWireSection2D;
-  helicalPath: Vector3D[];
-  mechanicalAnalysis: {
-    springRate_K_N_mm: number;
-    wahlFactorKw: number;
-    shearStressPreloadMpa: number;
-    shearStressSolidMpa: number;
-    bucklingLimitMm: number;
-    naturalFrequencyHz: number;
-  };
-  massProperties: {
-    volumeMm3: number;
-    massKg: number;
-    effectiveDynamicMassKg: number;
-    centerOfMass: Vector3D;
-    momentOfInertiaIxxKgMm2: number;
-    momentOfInertiaIyyKgMm2: number;
-    momentOfInertiaIzzKgMm2: number;
-  };
-  topologySummary: {
-    solidType: string;
-    shellCount: number;
-    faceCount: number;
-    edgeCount: number;
-    vertexCount: number;
-    isWatertight: boolean;
-    eulerCharacteristic: number;
-  };
+  helicalPath: HelixPoint3D[];
+  mechanicalAnalysis: SpringMechanicalAnalysis;
+  massProperties: SpringMassProperties;
+  topologySummary: SpringTopologySummary;
   featureTree: SpringFeatureTreeNode[];
   manufacturingMetadata: SpringManufacturingMetadata;
   assemblyInterface: SpringAssemblyInterface;

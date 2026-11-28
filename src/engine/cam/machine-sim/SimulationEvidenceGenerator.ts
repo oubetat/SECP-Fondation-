@@ -23,7 +23,7 @@ export class SimulationEvidenceGenerator {
     const fixtureHash = this.sha256(JSON.stringify(input.fixture));
     const stockInitialHash = input.stock.initialHash || this.sha256(JSON.stringify(input.stock.dimensions));
     const stockFinalHash = result.stockResult.finalHash;
-    const gcodeVerificationHash = input.gcodeVerification?.evidenceDigest || 'N/A';
+    const gcodeVerificationHash = input.gcodeVerification?.evidence.verificationDigestSha256 || 'N/A';
     const parametersHash = this.sha256(JSON.stringify(tolerances));
 
     const simResultData = JSON.stringify({

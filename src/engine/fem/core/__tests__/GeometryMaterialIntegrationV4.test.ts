@@ -12,10 +12,11 @@ import {
   AssignmentState
 } from "../GeometryMaterialAssignment";
 import { GeometryMaterialValidator } from "../GeometryMaterialValidator";
-import { SpatialMaterialField } from "../SpatialMaterialField";
+import { SpatialMaterialField, PropertySpec } from "../SpatialMaterialField";
 import { FEMCore } from "../FEMCore";
 import { FEMModel, DOFComponent } from "../FEMTypes";
 import { FEMEvidenceEngine } from "../FEMEvidenceEngine";
+import { DomainBindingTestUtility } from "../../../crossdomain/DomainBindingTestUtility";
 
 describe("SECP-PROGRAMMABLE-MATERIAL-V4: Geometry-Bound Spatial Material Engineering", () => {
 
@@ -232,13 +233,13 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V4: Geometry-Bound Spatial Material Enginee
       };
 
       const femCore = new FEMCore();
-      const resA = femCore.solve(modelA);
-      const resB = femCore.solve(modelB);
+      const resA = femCore.solve(DomainBindingTestUtility.createSealedFemBinding(modelA));
+      const resB = femCore.solve(DomainBindingTestUtility.createSealedFemBinding(modelB));
 
       // Both should evaluate E at local midpoint x_local = 50 -> E = 100000 + 1000*50 = 150000 MPa.
       // Expected delta = F*L / (E*A) = 5000 * 100 / (150000 * 10) = 500000 / 1500000 = 0.33333333 mm.
-      const uA = resA.displacements.get("N2")!.UX;
-      const uB = resB.displacements.get("N2")!.UX;
+      const uA = resA.displacements.get("N2")?.UX ?? 0;
+      const uB = resB.displacements.get("N2")?.UX ?? 0;
 
       expect(uA).toBeCloseTo(0.33333333, 6);
       expect(uB).toBeCloseTo(0.33333333, 6);
@@ -395,7 +396,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V4: Geometry-Bound Spatial Material Enginee
         "BLOCK_3D",
         "REV_001",
         "MAT_SOLID",
-        new Map([
+        new Map<string, PropertySpec>([
           [
             "E",
             {
@@ -478,11 +479,11 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V4: Geometry-Bound Spatial Material Enginee
       };
 
       const femCore = new FEMCore();
-      const solveResult = femCore.solve(model);
+      const solveResult = femCore.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
       expect(solveResult).toBeDefined();
       expect(assignment.state).toBe("READY_FOR_ANALYSIS");
-      const u2x = solveResult.displacements.get("N2")!.UX;
+      const u2x = solveResult.displacements.get("N2")?.UX ?? 0;
       expect(u2x).toBeGreaterThan(0);
       expect(Number.isFinite(u2x)).toBe(true);
 
@@ -581,11 +582,11 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V4: Geometry-Bound Spatial Material Enginee
       };
 
       const femCore = new FEMCore();
-      const resClassical = femCore.solve(modelClassical);
-      const resBound = femCore.solve(modelBound);
+      const resClassical = femCore.solve(DomainBindingTestUtility.createSealedFemBinding(modelClassical));
+      const resBound = femCore.solve(DomainBindingTestUtility.createSealedFemBinding(modelBound));
 
-      const uClassical = resClassical.displacements.get("N3")!.UX;
-      const uBound = resBound.displacements.get("N3")!.UX;
+      const uClassical = resClassical.displacements.get("N3")?.UX ?? 0;
+      const uBound = resBound.displacements.get("N3")?.UX ?? 0;
 
       // Analytical check: delta = F * L / (E * A) = 15000 * 200 / (210000 * 25) = 0.5714285714285714
       const expectedDelta = (F * L) / (E0 * A);
@@ -711,7 +712,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V4: Geometry-Bound Spatial Material Enginee
       expect(assignment.rejectionReason).toContain("[GEOMETRY_REVISION_MISMATCH]");
     });
 
-    const dummySpecs = () => new Map<string, any>([
+    const dummySpecs = () => new Map<string, PropertySpec>([
       [
         "E",
         {
@@ -1023,7 +1024,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V4: Geometry-Bound Spatial Material Enginee
       };
 
       const femCore = new FEMCore();
-      const solveResult = femCore.solve(model);
+      const solveResult = femCore.solve(DomainBindingTestUtility.createSealedFemBinding(model));
       const evidence = FEMEvidenceEngine.generateEvidence(model, solveResult);
 
       // Initial state is not stale

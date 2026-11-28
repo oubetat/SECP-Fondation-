@@ -434,7 +434,9 @@ export class LinearStructuralSolver {
       energyMetrics: dummyEnergy,
       performanceStats: stats,
       evidencePacket: dummyPacket,
-      evidenceHash: verdictResult.evidenceHash
+      evidenceHash: verdictResult.evidenceHash,
+      stiffnessMatrix: [],
+      globalStiffnessMatrix: []
     };
   }
 }

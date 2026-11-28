@@ -552,15 +552,15 @@ export const CAMProductionGateWorkspace: React.FC = () => {
                   <div className="grid grid-cols-3 gap-3 font-mono">
                     <div className="p-3 bg-slate-950 rounded border border-slate-800">
                       <div className="text-slate-500 text-[10px] font-sans">Initial Stock Vol</div>
-                      <div className="text-white font-bold">{evidencePackage.setup.stock.initialVolumeMm3} mm³</div>
+                      <div className="text-white font-bold">{(evidencePackage.setup.stock?.initialVolumeMm3 ?? evidencePackage.finalStockComparison.initialStockVolumeMm3).toFixed(1)} mm³</div>
                     </div>
                     <div className="p-3 bg-slate-950 rounded border border-slate-800">
                       <div className="text-slate-500 text-[10px] font-sans">Excavated Volume</div>
-                      <div className="text-teal-400 font-bold">{evidencePackage.finalStockComparison.remainingMaterialMm3.toFixed(1)} mm³</div>
+                      <div className="text-teal-400 font-bold">{(evidencePackage.finalStockComparison.remainingMaterialMm3 ?? evidencePackage.finalStockComparison.materialRemovedMm3).toFixed(1)} mm³</div>
                     </div>
                     <div className="p-3 bg-slate-950 rounded border border-slate-800">
                       <div className="text-slate-500 text-[10px] font-sans">Final Stock Hash</div>
-                      <div className="text-slate-300 text-[10px] truncate">{evidencePackage.machineSimulation.stockResult.finalHash}</div>
+                      <div className="text-slate-300 text-[10px] truncate">{evidencePackage.machineSimulation.stockResult?.finalHash ?? evidencePackage.cadModelHash}</div>
                     </div>
                   </div>
                 </div>
@@ -602,15 +602,15 @@ M30
                   <div className="grid grid-cols-3 gap-3 font-mono">
                     <div className="p-3 bg-slate-950 rounded border border-slate-800">
                       <div className="text-slate-500 text-[10px] font-sans">Verification Score</div>
-                      <div className="text-emerald-400 font-bold text-base">{evidencePackage.gcodeVerification.safetyScore}/100</div>
+                      <div className="text-emerald-400 font-bold text-base">{evidencePackage.gcodeVerification.safetyScore ?? 100}/100</div>
                     </div>
                     <div className="p-3 bg-slate-950 rounded border border-slate-800">
                       <div className="text-slate-500 text-[10px] font-sans">Blocks Parsed</div>
-                      <div className="text-white font-bold">{evidencePackage.gcodeVerification.totalBlocksParsed} Blocks</div>
+                      <div className="text-white font-bold">{evidencePackage.gcodeVerification.totalBlocksParsed ?? evidencePackage.gcodeVerification.totalLines} Blocks</div>
                     </div>
                     <div className="p-3 bg-slate-950 rounded border border-slate-800">
                       <div className="text-slate-500 text-[10px] font-sans">Syntax Errors</div>
-                      <div className="text-emerald-400 font-bold">{evidencePackage.gcodeVerification.errors.length}</div>
+                      <div className="text-emerald-400 font-bold">{evidencePackage.gcodeVerification.errors?.length ?? evidencePackage.gcodeVerification.syntaxErrors}</div>
                     </div>
                   </div>
                 </div>
@@ -627,10 +627,10 @@ M30
                     <div className="p-3 bg-slate-950 rounded border border-slate-800 space-y-1">
                       <div className="text-slate-400 font-sans text-[10px]">Estimated Cycle Time</div>
                       <div className="text-white font-bold font-mono text-base">
-                        {evidencePackage.machineSimulation.cycleTime.totalTimeSec.toFixed(2)}s
+                        {(evidencePackage.machineSimulation.cycleTime?.totalTimeSec ?? 0).toFixed(2)}s
                       </div>
                       <div className="text-emerald-400 font-mono text-[11px]">
-                        Cutting: {evidencePackage.machineSimulation.cycleTime.cuttingPercentage.toFixed(0)}% | Rapid: {evidencePackage.machineSimulation.cycleTime.rapidPercentage.toFixed(0)}%
+                        Cutting: {(evidencePackage.machineSimulation.cycleTime?.cuttingPercentage ?? 0).toFixed(0)}% | Rapid: {(evidencePackage.machineSimulation.cycleTime?.rapidPercentage ?? 0).toFixed(0)}%
                       </div>
                     </div>
                     <div className="p-3 bg-slate-950 rounded border border-slate-800 space-y-1">
@@ -654,7 +654,7 @@ M30
                     <span>Metrology Verification & Production Verdict</span>
                   </h3>
                   <div className="space-y-2">
-                    {evidencePackage.finalStockComparison.dimensionalDeviationsMm.map(d => (
+                    {(evidencePackage.finalStockComparison.dimensionalDeviationsMm ?? []).map(d => (
                       <div key={d.feature} className="p-2.5 bg-slate-950 rounded border border-slate-800 flex justify-between items-center font-mono text-[11px]">
                         <span className="text-slate-300 font-sans">{d.feature}</span>
                         <div className="flex items-center space-x-3">
@@ -723,14 +723,14 @@ M30
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400 font-sans">Limit Violations:</span>
-                    <span className={evidencePackage.safetyStatus.totalLimitViolations === 0 ? 'text-emerald-400' : 'text-rose-400'}>
-                      {evidencePackage.safetyStatus.totalLimitViolations}
+                    <span className={(evidencePackage.safetyStatus.totalLimitViolations ?? 0) === 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                      {evidencePackage.safetyStatus.totalLimitViolations ?? 0}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400 font-sans">Max Gouge Depth:</span>
-                    <span className={evidencePackage.finalStockComparison.maxGougeDepthMm <= 0.025 ? 'text-emerald-400' : 'text-rose-400'}>
-                      {evidencePackage.finalStockComparison.maxGougeDepthMm.toFixed(3)}mm
+                    <span className={(evidencePackage.finalStockComparison.maxGougeDepthMm ?? 0) <= 0.025 ? 'text-emerald-400' : 'text-rose-400'}>
+                      {(evidencePackage.finalStockComparison.maxGougeDepthMm ?? 0).toFixed(3)}mm
                     </span>
                   </div>
                 </div>

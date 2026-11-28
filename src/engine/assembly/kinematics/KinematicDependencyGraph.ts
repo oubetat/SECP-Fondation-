@@ -96,8 +96,12 @@ export class KinematicDependencyGraph {
       inDegreeMap.set(m.id, 0);
 
       // Edges: DriverJoint -> MotionLink -> FollowerJoint
-      edges.push({ fromId: m.driverJointId, toId: m.id, label: 'Couples' });
-      edges.push({ fromId: m.id, toId: m.followerJointId, label: 'Transfers Motion' });
+      if (m.driverJointId) {
+        edges.push({ fromId: m.driverJointId, toId: m.id, label: 'Couples' });
+      }
+      if (m.followerJointId) {
+        edges.push({ fromId: m.id, toId: m.followerJointId, label: 'Transfers Motion' });
+      }
     });
 
     // Build Adjacency Matrix & In-Degrees

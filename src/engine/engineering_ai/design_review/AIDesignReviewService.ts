@@ -23,7 +23,8 @@ import {
   DesignCompletenessSummary,
   WaiverRecord,
   EngineeringDesignReviewReport,
-  FindingLocation
+  FindingLocation,
+  ChecklistItem
 } from './AIDesignReviewTypes312';
 
 export class AIDesignReviewService {
@@ -47,7 +48,7 @@ export class AIDesignReviewService {
     revision?: string;
     reviewer?: string;
     standards?: string[];
-    findings?: any[];
+    findings?: DesignReviewFinding[];
   }): EngineeringDesignReview {
     const session = this.createSession(
       'PRJ-DEFAULT',
@@ -56,7 +57,11 @@ export class AIDesignReviewService {
       'MAIN',
       params.reviewer || 'ENGINEER'
     );
-    const review = this.executeReview(session, ['GEOMETRY', 'CAD', 'DFM', 'FEA'], 'FULL_AUTOMATED');
+    const review = this.executeReview(
+      session,
+      ['GEOMETRY', 'CAD', 'MANUFACTURING', 'SIMULATION'],
+      'FULL_ENGINEERING_REVIEW'
+    );
     this.reviews.push(review);
     return review;
   }
@@ -471,14 +476,14 @@ export class AIDesignReviewService {
     };
 
     // --- H. Design Completeness Analyzer (Deterministic Checklist) ---
-    const checklist = [
-      { id: 'CHK-1', category: 'GEOMETRY' as ReviewScope, title: 'B-Rep Solid Validity', status: cadContext.hasInvalidGeometry ? 'FAIL' : 'PASS', notes: cadContext.hasInvalidGeometry ? 'Invalid geometry detected by kernel.' : 'B-Rep valid.' },
-      { id: 'CHK-2', category: 'CAD' as ReviewScope, title: 'Feature Tree Regeneration', status: cadContext.hasFeatureRegenFailure ? 'FAIL' : 'PASS', notes: cadContext.hasFeatureRegenFailure ? 'Failed features present.' : 'All features regenerated cleanly.' },
-      { id: 'CHK-3', category: 'MATERIALS' as ReviewScope, title: 'Material Assignment', status: cadContext.missingMaterial ? 'FAIL' : 'PASS', notes: cadContext.missingMaterial ? 'Material unassigned.' : 'Engineering material assigned.' },
-      { id: 'CHK-4', category: 'MANUFACTURING' as ReviewScope, title: 'Tool Collision Verification', status: cadContext.hasCollision ? 'FAIL' : 'PASS', notes: cadContext.hasCollision ? 'Tool collision detected in CAM.' : 'No collisions.' },
-      { id: 'CHK-5', category: 'ASSEMBLY' as ReviewScope, title: 'Volumetric Interference', status: cadContext.hasInterference ? 'FAIL' : 'PASS', notes: cadContext.hasInterference ? 'Interference present.' : 'No assembly interferences.' },
-      { id: 'CHK-6', category: 'SIMULATION' as ReviewScope, title: 'Boundary Conditions Defined', status: cadContext.missingLoads ? 'UNKNOWN' : 'PASS', notes: cadContext.missingLoads ? 'Missing force/constraint vectors.' : 'Simulation setup ready.' }, // Rule 90: UNKNOWN != PASS
-      { id: 'CHK-7', category: 'SAFETY' as ReviewScope, title: 'Validated Factor of Safety', status: cadContext.unvalidatedSafety ? 'UNKNOWN' : 'PASS', notes: cadContext.unvalidatedSafety ? 'FEA stress solver required.' : 'Validated FoS > 1.5.' }
+    const checklist: ChecklistItem[] = [
+      { id: 'CHK-1', category: 'GEOMETRY', title: 'B-Rep Solid Validity', status: cadContext.hasInvalidGeometry ? 'FAIL' : 'PASS', notes: cadContext.hasInvalidGeometry ? 'Invalid geometry detected by kernel.' : 'B-Rep valid.' },
+      { id: 'CHK-2', category: 'CAD', title: 'Feature Tree Regeneration', status: cadContext.hasFeatureRegenFailure ? 'FAIL' : 'PASS', notes: cadContext.hasFeatureRegenFailure ? 'Failed features present.' : 'All features regenerated cleanly.' },
+      { id: 'CHK-3', category: 'MATERIALS', title: 'Material Assignment', status: cadContext.missingMaterial ? 'FAIL' : 'PASS', notes: cadContext.missingMaterial ? 'Material unassigned.' : 'Engineering material assigned.' },
+      { id: 'CHK-4', category: 'MANUFACTURING', title: 'Tool Collision Verification', status: cadContext.hasCollision ? 'FAIL' : 'PASS', notes: cadContext.hasCollision ? 'Tool collision detected in CAM.' : 'No collisions.' },
+      { id: 'CHK-5', category: 'ASSEMBLY', title: 'Volumetric Interference', status: cadContext.hasInterference ? 'FAIL' : 'PASS', notes: cadContext.hasInterference ? 'Interference present.' : 'No assembly interferences.' },
+      { id: 'CHK-6', category: 'SIMULATION', title: 'Boundary Conditions Defined', status: cadContext.missingLoads ? 'UNKNOWN' : 'PASS', notes: cadContext.missingLoads ? 'Missing force/constraint vectors.' : 'Simulation setup ready.' }, // Rule 90: UNKNOWN != PASS
+      { id: 'CHK-7', category: 'SAFETY', title: 'Validated Factor of Safety', status: cadContext.unvalidatedSafety ? 'UNKNOWN' : 'PASS', notes: cadContext.unvalidatedSafety ? 'FEA stress solver required.' : 'Validated FoS > 1.5.' }
     ];
 
     const passCount = checklist.filter(c => c.status === 'PASS').length;
@@ -634,7 +639,8 @@ export class AIDesignReviewService {
         solverVersion: 'SECP-SOLVER-2026.1',
         cadKernelVersion: 'Native-BRep-Kernel-v4',
         timestamp: new Date().toISOString()
-      }
+      },
+      plmEcoLink: session.plmEcoLink
     };
   }
 }

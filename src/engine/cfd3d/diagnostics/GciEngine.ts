@@ -165,6 +165,8 @@ export class GciEngine {
       observedOrder: 0,
       extrapolatedCL: 0,
       gciFine: 0,
+      gciFineFraction: 0,
+      gciFinePercent: 0,
       asymptoticRange: 0,
       monotonicityRatio: 0
     });

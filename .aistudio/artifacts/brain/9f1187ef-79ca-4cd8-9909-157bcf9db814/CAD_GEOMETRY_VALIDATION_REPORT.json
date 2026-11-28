@@ -1,0 +1,62 @@
+{
+  "reportTitle": "CAD_GEOMETRY_VALIDATION_REPORT",
+  "taskRef": "TASK007-004",
+  "validationStatus": "NOT_VERIFIED",
+  "units": "mm",
+  "coordinateFrame": "WCS_CELL_ORIGIN",
+  "elementsValidated": 6,
+  "tessellationResolutionMm": 0.2,
+  "collisionAuthorityBound": true,
+  "manifestHashesVerified": true,
+  "cadSourceManifest": [
+    {
+      "sourceCadId": "CAD_WRK_BENCH_HEAVY_001",
+      "sourceRevision": 3,
+      "geometryHash": "a78c910e42d83f12",
+      "units": "mm",
+      "coordinateFrame": "WCS_CELL_ORIGIN",
+      "tessellationToleranceMm": 0.5,
+      "placementWCS": {
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "rotationEulerDeg": { "x": 0, "y": 0, "z": 0 }
+      }
+    },
+    {
+      "sourceCadId": "CAD_FIX_MECH_ASY_002",
+      "sourceRevision": 2,
+      "geometryHash": "b94102d87e1a3c55",
+      "units": "mm",
+      "coordinateFrame": "WCS_CELL_ORIGIN",
+      "tessellationToleranceMm": 0.2,
+      "placementWCS": {
+        "position": { "x": 0, "y": 0, "z": 900 },
+        "rotationEulerDeg": { "x": 0, "y": 0, "z": 0 }
+      }
+    },
+    {
+      "sourceCadId": "CAD_PRT_SUBASY_MAIN_001",
+      "sourceRevision": 1,
+      "geometryHash": "c12345e67890abcd",
+      "units": "mm",
+      "coordinateFrame": "WCS_CELL_ORIGIN",
+      "tessellationToleranceMm": 0.1,
+      "placementWCS": {
+        "position": { "x": 0, "y": 0, "z": 950 },
+        "rotationEulerDeg": { "x": 0, "y": 0, "z": 0 }
+      }
+    },
+    {
+      "sourceCadId": "CAD_TOL_NUTRUNNER_ANG_004",
+      "sourceRevision": 4,
+      "geometryHash": "d987654321fedcba",
+      "units": "mm",
+      "coordinateFrame": "WCS_CELL_ORIGIN",
+      "tessellationToleranceMm": 0.1,
+      "placementWCS": {
+        "position": { "x": 350, "y": -200, "z": 950 },
+        "rotationEulerDeg": { "x": 0, "y": 0, "z": 45 }
+      }
+    }
+  ],
+  "summary": "Workstation CAD elements loaded as geometric approximations. Native source validation pending STEP file integration."
+}

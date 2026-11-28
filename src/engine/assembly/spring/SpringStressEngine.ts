@@ -171,13 +171,16 @@ export class SpringStressEngine {
     }
 
     // 4. Safety Factors
+    const syMpa = material.bendingYieldStrengthSyMpa ?? material.torsionalYieldStrengthSysMpa * 1.3;
+    const tauEMpa = material.torsionalEnduranceLimitTauEMpa ?? material.torsionalYieldStrengthSysMpa * 0.45;
+
     const safetyFactorYield =
       type === 'TORSION'
-        ? material.bendingYieldStrengthSyMpa / Math.max(bendingStressSigma, 1e-3)
+        ? syMpa / Math.max(bendingStressSigma, 1e-3)
         : material.torsionalYieldStrengthSysMpa / Math.max(shearStressTau, 1e-3);
 
     const safetyFactorFatigue =
-      material.torsionalEnduranceLimitTauEMpa / Math.max(shearStressTau * 0.65, 1e-3);
+      tauEMpa / Math.max(shearStressTau * 0.65, 1e-3);
 
     // 5. Stored Elastic Strain Energy: U = 0.5 * k * x^2
     const storedStrainEnergyJoules =

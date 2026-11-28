@@ -7,7 +7,9 @@ export enum AssemblyConstraintType {
   TANGENT = 'TANGENT',
   SYMMETRIC = 'SYMMETRIC',
   INSERT = 'INSERT',
-  DISTANCE = 'DISTANCE'
+  DISTANCE = 'DISTANCE',
+  CONCENTRIC = 'CONCENTRIC',
+  ALIGN = 'ALIGN'
 }
 
 export interface Vector3 {

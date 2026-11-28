@@ -94,7 +94,7 @@ export class BooleanValidator {
       const volB = this.computeSolidVolume(shapeB as Solid);
       const volRes = this.computeSolidVolume(resultShape as Solid);
 
-      actualVolume = volRes;
+      actualVolume = volRes ?? undefined;
 
       if (volA !== null && volB !== null && volRes !== null) {
         // Compute volume sanity expectation based on simple cases or bounds

@@ -13,6 +13,7 @@ import { join } from 'path';
 import { FEMCore } from './FEMCore';
 import { TET43DFormulation } from './TET43DFormulation';
 import { DOFComponent, FEMModel, FEMNode, FEMElement, FEMMaterial, FEMSection } from './FEMTypes';
+import { DomainBindingTestUtility } from '../../crossdomain/DomainBindingTestUtility';
 
 export interface CampaignTestRecord {
   testId: string;
@@ -183,7 +184,7 @@ export function runUpgrade005Campaign() {
       ]
     };
 
-    const res = fem.solve(model, { solverType: 'DIRECT_PARTITIONED' });
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'DIRECT_PARTITIONED' });
     const computedRx = res.reactions.reduce((sum, val, idx) => {
       const dof = fem.getDOFManager().getDOFByGlobalId(idx);
       return dof?.component === DOFComponent.UX ? sum + val : sum;
@@ -237,9 +238,10 @@ export function runUpgrade005Campaign() {
 
     let caught = false;
     try {
-      fem.solve(modelDeg);
-    } catch (e: any) {
-      if (e.message.includes('[INVERTED_OR_DEGENERATE_ELEMENT]')) caught = true;
+      fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelDeg));
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes('[INVERTED_OR_DEGENERATE_ELEMENT]')) caught = true;
     }
 
     records.push({
@@ -299,7 +301,7 @@ export function runUpgrade005Campaign() {
       ]
     };
 
-    const res = fem.solve(model, { solverType: 'SPARSE_PCG', pcgOptions: { maxIterations: 500, tolerance: 1e-8 } });
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', pcgOptions: { maxIterations: 500, relativeTolerance: 1e-8 } });
     const norm = res.equilibrium.residualNorm;
     const ref = 0;
     const absErr = norm;

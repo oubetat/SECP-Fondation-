@@ -10,6 +10,7 @@ import { EPC021ValidationResult } from './DroneAssemblyTypes';
 import { EngineeringEvidencePackageManager } from '../evidence/EngineeringEvidencePackageManager';
 import { RequirementTraceabilityEngine } from '../RequirementTraceabilityEngine';
 import { EvidenceIntegrityService } from '../evidence/EvidenceIntegrityService';
+import { Transform3D } from '../../assembly/AssemblyCore';
 
 export class EPC021Verifier {
   public static async runVerification(): Promise<EPC021ValidationResult> {
@@ -108,8 +109,8 @@ export class EPC021Verifier {
       name: 'Auxiliary GPS Antenna',
       nodeType: 'PART_INSTANCE',
       quantity: 1,
-      localTransform: { position: { x: 0, y: 0, z: 10 } },
-      globalTransform: { position: { x: 0, y: 0, z: 35 } },
+      localTransform: new Transform3D({ position: { x: 0, y: 0, z: 10 } }),
+      globalTransform: new Transform3D({ position: { x: 0, y: 0, z: 35 } }),
       visibility: true,
       suppressionState: 'ACTIVE',
       children: []

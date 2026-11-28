@@ -10,7 +10,7 @@ import {
   ManufacturingOperationDefinition,
 } from './CAMProductionTypes';
 import { RecognizedFeature } from '../feature-recognition/FeatureTypes';
-import { GCodeVerificationResult } from '../verification/GCodeVerificationTypes';
+import { VerificationResult } from '../verification/GCodeVerificationTypes';
 import { MachineSimulationResult } from '../machine-sim/MachineSimulationTypes';
 
 export class CAMTraceabilityEngine {
@@ -21,7 +21,7 @@ export class CAMTraceabilityEngine {
     cadModelId: string,
     features: RecognizedFeature[],
     operations: ManufacturingOperationDefinition[],
-    verification: GCodeVerificationResult,
+    verification: VerificationResult,
     simulation: MachineSimulationResult
   ): CAMTraceabilityGraph {
     const nodes: CAMTraceabilityNode[] = [];
@@ -55,7 +55,7 @@ export class CAMTraceabilityEngine {
 
       // Material removed in this step range
       const initialStepVol = simulation.snapshots[startStep]?.totalMaterialRemovedMm3 || 0;
-      const endStepVol = simulation.snapshots[endStep]?.totalMaterialRemovedMm3 || simulation.stockResult.totalRemovedVolumeMm3;
+      const endStepVol = simulation.snapshots[endStep]?.totalMaterialRemovedMm3 || simulation.stockResult.totalVolumeRemovedMm3;
       const matRemoved = Math.max(0, endStepVol - initialStepVol);
 
       const node: CAMTraceabilityNode = {
@@ -86,6 +86,7 @@ export class CAMTraceabilityEngine {
     return {
       nodes,
       cadToNcCoverage: parseFloat(cadToNcCoverage.toFixed(2)),
+      untracedBlocks,
       untracedBlocksCount: untracedBlocks,
       isFullyContinuous: untracedBlocks === 0 && nodes.length > 0,
       graphDigest,

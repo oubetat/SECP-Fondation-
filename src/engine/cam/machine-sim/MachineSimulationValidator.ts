@@ -20,7 +20,7 @@ export class MachineSimulationValidator {
 
     // 1. Check G-Code Verification Status from PATCH-263
     if (input.gcodeVerification) {
-      if (input.gcodeVerification.verdict === 'FAILED') {
+      if (input.gcodeVerification.status === 'FAILED') {
         if (!input.diagnosticMode) {
           return {
             valid: false,

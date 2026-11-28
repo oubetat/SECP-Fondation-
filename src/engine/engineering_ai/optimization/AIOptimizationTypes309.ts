@@ -57,6 +57,8 @@ export interface OptimizationMetric {
   unit?: string;
   source?: string;
   solver?: string;
+  solverVersion?: string;
+  timestamp?: number;
 }
 
 export interface OptimizationCandidate {
@@ -122,6 +124,7 @@ export interface AIOptimizationSession {
   currentIteration: number;
   candidates: OptimizationCandidate[];
   bestCandidate?: OptimizationCandidate;
+  selectedCandidateId?: string;
   createdAt?: number;
   updatedAt?: number;
 }

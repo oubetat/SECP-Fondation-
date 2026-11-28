@@ -215,7 +215,8 @@ export class ToolBenchmarks {
     // 3. Evaluate change invalidation
     const report = ToolSnapshotManager.evaluateChangeInvalidation(snapshot, modifiedTool);
 
-    const snapshotPreserved = snapshot.frozenTool.geometry.dimensions.cuttingDiameterMm === 10.0;
+    const capturedDiameter = snapshot.frozenTool?.geometry.dimensions.cuttingDiameterMm ?? 0;
+    const snapshotPreserved = capturedDiameter === 10.0;
     const invalidationTriggered = report.invalidationRequired && report.geometryChanged && report.dimensionsChanged;
 
     const passed = snapshotPreserved && invalidationTriggered && report.affectedOperations.includes('OP_POCKET_ROUGH');
@@ -225,7 +226,7 @@ export class ToolBenchmarks {
       name: 'Benchmark D — Toolpath Snapshot & Invalidation Engine',
       passed,
       metrics: {
-        snapshotCapturedDiameterMm: snapshot.frozenTool.geometry.dimensions.cuttingDiameterMm,
+        snapshotCapturedDiameterMm: capturedDiameter,
         modifiedCatalogDiameterMm: modifiedTool.geometry.dimensions.cuttingDiameterMm,
         invalidationRequired: report.invalidationRequired,
         geometryChanged: report.geometryChanged,

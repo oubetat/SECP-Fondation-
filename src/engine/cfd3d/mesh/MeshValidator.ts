@@ -82,8 +82,9 @@ export class MeshValidator {
             diagnostics.push(MeshDiagnostic.NON_MANIFOLD_MESH);
           }
         }
-      } catch (err: any) {
-        errors.push(`Geometry calculation error: ${err.message}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        errors.push(`Geometry calculation error: ${msg}`);
         if (!diagnostics.includes(MeshDiagnostic.INVALID_GEOMETRY)) {
           diagnostics.push(MeshDiagnostic.INVALID_GEOMETRY);
         }

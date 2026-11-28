@@ -386,7 +386,7 @@ export class AssemblyInterferenceAnalyzer {
       }
     }
 
-    if (pts.length === 0) return defaultBBox;
+    if (pts.length === 0) return { min: localMin, max: localMax };
 
     // Transform points to world space BEFORE calculating bounding box
     const worldPts = pts.map(p => AssemblyTransformMatrix.transformPoint(worldMatrix, p));

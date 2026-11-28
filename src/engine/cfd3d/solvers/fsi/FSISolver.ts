@@ -10,13 +10,44 @@ import { TwoWayFSICouplingEngine, FSICouplingResult } from '../../coupling/TwoWa
 import { Fvm3DMeshGenerator } from '../../Fvm3DMeshGenerator';
 import { Fvm3DMesh } from '../../Fvm3DTypes';
 
+// 4B5: Explicit config interface covering FSIBenchmarkSuite and FsiWorkspace callers
+export interface FSIPhysicsConfig {
+  length?: number;
+  width?: number;
+  height?: number;
+  youngsModulus?: number;
+  poissonsRatio?: number;
+  fluidDensity?: number;
+  fluidViscosity?: number;
+  solidDensity?: number;
+  phenomenon?: unknown;
+  couplingScheme?: unknown;
+  isTransient?: boolean;
+  isCompressible?: boolean;
+  enableTurbulenceRANS?: boolean;
+  enableThermalHT?: boolean;
+  enableLargeDeformation?: boolean;
+  enableStructuralContact?: boolean;
+}
+
+// 4B5: Explicit evidence contract returned by FSISolver.runFullSimulation
+export interface FSISimulationEvidence {
+  runId: string;
+  timestamp: string;
+  converged: boolean;
+  maxDisplacementMm: number;
+  maxPressureDropPa: number;
+  provenanceHash: string;
+}
+
 export class FSISolver {
   private mesh: Fvm3DMesh | null = null;
   private interfaceNodes: Array<{ id: number; x: number; y: number; z: number }> = [];
   private displacementMap: Map<number, [number, number, number]> = new Map();
   private lastResult: FSICouplingResult | null = null;
 
-  constructor(public id: string, public physics: any, customMesh?: Fvm3DMesh) {
+  // 4B5: Typed physics config using FSIPhysicsConfig
+  constructor(public id: string, public physics: FSIPhysicsConfig, customMesh?: Fvm3DMesh) {
     if (customMesh) {
       this.mesh = customMesh;
     } else {
@@ -83,7 +114,8 @@ export class FSISolver {
     };
   }
 
-  public runFullSimulation(steps: number = 20, numStations: number = 10): { verdict: string; iterations: number; evidence: any } {
+  // 4B5: Typed evidence return using FSISimulationEvidence
+  public runFullSimulation(steps: number = 20, numStations: number = 10): { verdict: string; iterations: number; evidence: FSISimulationEvidence } {
     let lastRes = 1.0;
     let converged = false;
     let totalIters = 0;

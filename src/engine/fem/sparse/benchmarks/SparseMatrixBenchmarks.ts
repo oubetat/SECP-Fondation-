@@ -13,7 +13,7 @@ export interface BenchmarkTestResult {
   passed: boolean;
   score: number; // 0 to 100
   details: string;
-  metrics: Record<string, any>;
+  metrics: Record<string, number | string | boolean | number[] | undefined>;
 }
 
 export class SparseMatrixBenchmarks {
@@ -288,7 +288,7 @@ export class SparseMatrixBenchmarks {
 
     // Prescribe u(0) = 0
     const res = SparseFEMEngine.solveStatic(
-      (FEMMeshGenerator as any).generateHexMesh({ length: 1, width: 1, height: 1, nx: 1, ny: 1, nz: 1 }),
+      FEMMeshGenerator.generateHexMesh({ length: 1, width: 1, height: 1, nx: 1, ny: 1, nz: 1 }),
       { E: 210e9, nu: 0.3 },
       [{ nodeId: 0, fixX: true, fixY: true, fixZ: true, valX: 0, valY: 0, valZ: 0 }],
       [{ nodeId: 7, fx: 1000 }]
@@ -310,7 +310,7 @@ export class SparseMatrixBenchmarks {
    * Test 11: Cantilever Beam Regression via Full Sparse FEM Pipeline
    */
   static runTest11(): BenchmarkTestResult {
-    const mesh = (FEMMeshGenerator as any).generateHexMesh({
+    const mesh = FEMMeshGenerator.generateHexMesh({
       length: 2.0, width: 0.1, height: 0.1, nx: 8, ny: 2, nz: 2
     });
 
@@ -349,7 +349,7 @@ export class SparseMatrixBenchmarks {
    */
   static runTest12(): BenchmarkTestResult {
     const runMesh = (nx: number) => {
-      const mesh = (FEMMeshGenerator as any).generateHexMesh({ length: 1.0, width: 0.1, height: 0.1, nx, ny: 1, nz: 1 });
+      const mesh = FEMMeshGenerator.generateHexMesh({ length: 1.0, width: 0.1, height: 0.1, nx, ny: 1, nz: 1 });
       const rootNodes = mesh.nodes.filter(n => Math.abs(n.x - 0.0) < 1e-4).map(n => n.id);
       const fixities = rootNodes.map(id => ({ nodeId: id, fixX: true, fixY: true, fixZ: true }));
       const tipNodes = mesh.nodes.filter(n => Math.abs(n.x - 1.0) < 1e-4).map(n => n.id);

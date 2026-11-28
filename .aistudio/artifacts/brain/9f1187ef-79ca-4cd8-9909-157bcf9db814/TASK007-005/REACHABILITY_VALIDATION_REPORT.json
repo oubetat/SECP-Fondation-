@@ -1,0 +1,17 @@
+{
+  "revision": 1,
+  "timestamp": "2026-11-12T10:28:21.629Z",
+  "samplingMethod": "Discrete 3D Grid Sampling",
+  "resolutions": [
+    200,
+    100,
+    50,
+    25
+  ],
+  "collisionAware": true,
+  "boundaryBehavior": "Strict Grid Inclusion",
+  "status": "VERIFIED",
+  "knownLimitations": [
+    "Discrete sampling may miss sub-resolution collisions."
+  ]
+}

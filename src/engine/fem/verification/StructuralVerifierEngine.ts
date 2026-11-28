@@ -35,7 +35,7 @@ export class StructuralVerifierEngine {
     materialData: { A: number; E: number; D?: number[][] },
     loadData: { appliedForces: number[][]; forceCoords?: number[][]; F_vector: number[] },
     bcData: { fixedDofs: number[]; prescribedVals: number[]; reactionCoords?: number[][] },
-    solverSettings: any,
+    solverSettings: unknown,
     primaryResults: { u: number[]; reactions?: number[][]; K?: number[][]; stress?: number[]; strain?: number[] },
     provenanceRecord?: ResultProvenance,
     tolPolicy: VerificationTolerancePolicy = this.defaultTolerancePolicy()

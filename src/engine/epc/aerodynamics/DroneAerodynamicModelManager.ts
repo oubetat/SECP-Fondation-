@@ -33,6 +33,7 @@ import {
 
 import { Fvm3DNavierStokesSolver } from '../../cfd3d/Fvm3DNavierStokesSolver';
 import { FvmMesh3D, BoundaryConditionSpec3D, SolverConfig3D } from '../../cfd3d/Fvm3DTypes';
+import { DomainBindingTestUtility } from '../../crossdomain/DomainBindingTestUtility';
 import { CFDMeshBuilder } from '../../cfd3d/mesh/CFDMeshBuilder';
 import { CfdEngine } from '../../cfdEngine';
 import { ParametricAirframeManager } from '../airframe/ParametricAirframeManager';
@@ -337,7 +338,7 @@ export class DroneAerodynamicModelManager {
       cells: meshBuild.mesh.cells.map(c => ({
         cellId: c.id,
         volume: c.volume,
-        centroid: { x: c.center[0], y: c.center[1], z: c.center[2] },
+        centroid: { x: c.center?.[0] ?? 0, y: c.center?.[1] ?? 0, z: c.center?.[2] ?? 0 },
         faceIds: [],
         neighborCellIds: [],
         boundaryFaceIds: [],
@@ -430,9 +431,9 @@ export class DroneAerodynamicModelManager {
       temperatureK: atmos.temperatureK
     };
 
+    const cfdBinding = DomainBindingTestUtility.createSealedCfdBinding(fvmMesh, fluidProps);
     const cfdSolution = Fvm3DNavierStokesSolver.solve(
-      fvmMesh,
-      fluidProps,
+      cfdBinding,
       bcSpec,
       solverConfig,
       refAreaM2,

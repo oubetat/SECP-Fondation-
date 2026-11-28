@@ -16,7 +16,7 @@
 
 import { Fvm3DMeshGenerator } from './Fvm3DMeshGenerator';
 import { Fvm3DNavierStokesSolver } from './Fvm3DNavierStokesSolver';
-import { CfdSolution3D, FluidProperties3D, SolverConfig3D } from './Fvm3DTypes';
+import { CfdSolution3D, FluidProperties3D, FvmMesh3D, SolverConfig3D } from './Fvm3DTypes';
 
 export interface BenchmarkReport3D {
   benchmarkId: 'POISEUILLE_3D' | 'LID_CAVITY_3D' | 'NACA0012_3D';
@@ -275,7 +275,7 @@ export class SECP082CfdBenchmarks {
     nxBase: number = 32,
     nyBase: number = 16,
     nzBase: number = 4
-  ): Promise<any> {
+  ) {
     const chord = 1.0;
     const span = 0.2;
     const Uinf = 10.0;
@@ -302,7 +302,8 @@ export class SECP082CfdBenchmarks {
       { nx: nxBase * 2, ny: nyBase * 2, nz: nzBase }         // Fine
     ];
 
-    const results: any[] = [];
+    // 4B5: Typed grid convergence study results array with FvmMesh3D and CfdSolution3D
+    const results: { mesh: FvmMesh3D; solution: CfdSolution3D }[] = [];
     for (const res of resolutions) {
       const mesh = Fvm3DMeshGenerator.generate3DNaca0012Mesh(
         `naca0012-${res.nx}x${res.ny}`,

@@ -4,8 +4,8 @@ export class ReferenceDatasetManager {
   /**
    * Generates a deterministic hash for dataset integrity verification.
    */
-  public static hashDataset(data: any): string {
-    const raw = typeof data === 'string' ? data : JSON.stringify(data);
+  public static hashDataset(data: unknown): string {
+    const raw = typeof data === 'string' ? data : (JSON.stringify(data) ?? '');
     let hashVal = 0;
     for (let i = 0; i < raw.length; i++) {
       hashVal = ((hashVal << 5) - hashVal) + raw.charCodeAt(i);

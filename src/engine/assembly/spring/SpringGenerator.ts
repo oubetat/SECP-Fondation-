@@ -439,8 +439,10 @@ S      1G      1D      2P      1                                        T      1
    */
   public static toAssemblyPartDefinition(def: SpringDefinition): PartDefinition {
     return {
+      id: def.springId,
       partId: def.springId,
       name: def.name,
+      revision: 1,
       cadSource: 'PARAMETRIC_INTERNAL',
       geometryType: 'BREP',
       primitives: [], // DO NOT USE CYLINDER. Use features.

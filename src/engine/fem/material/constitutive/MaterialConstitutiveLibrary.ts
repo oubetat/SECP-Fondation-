@@ -58,7 +58,7 @@ export class MaterialConstitutiveLibrary {
       identity: {
         materialId: 'MAT_POLYMER_PEEK_ORTHO',
         name: 'PEEK Orthotropic',
-        family: 'POLYMER',
+        family: 'POLYMERS',
         source: 'Composite Data Sheet',
         isTestBenchmarkReference: true
       },

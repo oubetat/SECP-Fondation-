@@ -12,11 +12,13 @@ import {
   TurbulenceModelStatus,
   TurbulenceModelState,
   TurbulenceModelFamily,
-  TurbulenceModelEvidence
+  TurbulenceModelEvidence,
+  TransportEquationPlaceholder
 } from './TurbulenceModelContract';
 import { CFDMesh3D } from '../../mesh/CFDMeshTypes';
-import { RansFieldState } from './RansSolverTypes';
+import { RansFieldState, ReynoldsStressField } from './RansSolverTypes';
 import { MaterialProperties } from '../laminar/LaminarSolverTypes';
+import { FvmMesh3D } from '../../Fvm3DTypes';
 
 export class GenericTurbulenceModel implements TurbulenceModel {
   public readonly modelId = 'rans.generic-model';
@@ -72,7 +74,7 @@ export class GenericTurbulenceModel implements TurbulenceModel {
     mesh: CFDMesh3D,
     meanFlow: RansFieldState,
     material: MaterialProperties,
-    config: any
+    config: Record<string, unknown>
   ): TurbulenceModelState {
     const size = meanFlow.meanVelocity.length;
     return {
@@ -101,7 +103,7 @@ export class GenericTurbulenceModel implements TurbulenceModel {
     return state;
   }
 
-  public assembleTransportEquations(mesh: CFDMesh3D, state: TurbulenceModelState): any[] {
+  public assembleTransportEquations(mesh: CFDMesh3D | FvmMesh3D, state: TurbulenceModelState): TransportEquationPlaceholder[] {
     // Contract supports k and omega equations
     return [
       { equationId: 'k-transport', transportedField: 'k' },
@@ -113,7 +115,7 @@ export class GenericTurbulenceModel implements TurbulenceModel {
     return state.turbulentViscosity;
   }
 
-  public computeReynoldsStress(state: TurbulenceModelState): any {
+  public computeReynoldsStress(state: TurbulenceModelState): ReynoldsStressField {
     return {
       Rxx: new Array(state.turbulentViscosity.length).fill(0.0),
       Ryy: new Array(state.turbulentViscosity.length).fill(0.0),
@@ -124,7 +126,7 @@ export class GenericTurbulenceModel implements TurbulenceModel {
     };
   }
 
-  public diagnostics(state: TurbulenceModelState): Record<string, any> {
+  public diagnostics(state: TurbulenceModelState): Record<string, number | readonly number[]> {
     return {};
   }
 

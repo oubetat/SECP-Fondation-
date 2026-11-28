@@ -1,0 +1,48 @@
+{
+  "taskInputs": {
+    "loadWeightKg": 7.2,
+    "horizontalDistanceMm": 380,
+    "verticalOriginMm": 950,
+    "verticalTravelMm": 200,
+    "asymmetricAngleDeg": 15,
+    "frequencyPerMin": 2,
+    "durationHours": 0.5,
+    "couplingQuality": "GOOD"
+  },
+  "engineOutput": {
+    "status": "VALID",
+    "recommendedWeightLimitKg": 11.37,
+    "liftingIndex": 0.63,
+    "multipliers": {
+      "lc": 23,
+      "hm": 0.658,
+      "vm": 0.94,
+      "dm": 1,
+      "am": 0.952,
+      "fm": 0.84,
+      "cm": 1
+    },
+    "inputBreakdown": {
+      "loadWeightKg": 7.2,
+      "horizontalDistanceMm": 380,
+      "verticalOriginMm": 950,
+      "verticalTravelMm": 200,
+      "asymmetricAngleDeg": 15,
+      "frequencyPerMin": 2,
+      "couplingQuality": "GOOD"
+    },
+    "insufficientDataReasons": []
+  },
+  "independentRecalculation": {
+    "LC": 23,
+    "HM": 0.658,
+    "VM": 0.94,
+    "DM": 1,
+    "AM": 0.952,
+    "FM": 0.84,
+    "CM": 1,
+    "RWL": 11.376,
+    "LI": 0.633
+  },
+  "reconciliationStatus": "RECONCILED"
+}

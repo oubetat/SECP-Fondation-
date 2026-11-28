@@ -190,8 +190,8 @@ export class SpatialMaterialDeviationEngine {
       let intendedVal = baseIntendedValue;
       if (intendedField) {
         const evalProps = intendedField.evaluate({ x: pt.x, y: pt.y, z: pt.z });
-        if (evalProps && typeof evalProps[propId as any] === 'number') {
-          intendedVal = evalProps[propId as any];
+        if (evalProps && typeof evalProps[propId] === 'number') {
+          intendedVal = evalProps[propId];
         }
       }
 

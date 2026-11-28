@@ -9,6 +9,7 @@ import * as path from "path";
 import { FEMCore } from "./FEMCore";
 import { FEMModel, DOFComponent } from "./FEMTypes";
 import { FEMEvidenceEngine } from "./FEMEvidenceEngine";
+import { DomainBindingTestUtility } from "../../crossdomain/DomainBindingTestUtility";
 
 async function main() {
   console.log("=== SECP-FEM-UPGRADE-002: Stress–Strain Recovery & Structural Field Verification Campaign ===");
@@ -30,7 +31,7 @@ async function main() {
       loads: [{ nodeId: "n2", dof: DOFComponent.UX, value: F }],
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
-    const res = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     const ef = res.fields.elementFields.get("e1")!;
     const epsErr = Math.abs(ef.strain.epsilon_x - epsilon_ref) / epsilon_ref;
     const sigErr = Math.abs(ef.stress.sigma_x - sigma_ref) / sigma_ref;
@@ -60,7 +61,7 @@ async function main() {
       loads: [{ nodeId: "n2", dof: DOFComponent.UX, value: F }],
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
-    const res = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     const ef = res.fields.elementFields.get("e1")!;
     const pass = ef.strain.epsilon_x < 0 && ef.stress.sigma_x < 0 && ef.vonMisesStress > 0 && Math.abs(ef.vonMisesStress - Math.abs(sigma_ref)) < 1e-6;
     testResults.push({
@@ -99,7 +100,7 @@ async function main() {
         { nodeId: "n3", dof: DOFComponent.UY, value: u_n3y }
       ]
     };
-    const res = core.solve(model, { solverType: 'AUTO', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'AUTO', bcMethod: 'DIRECT_ELIMINATION' });
     const ef = res.fields.elementFields.get("e1")!;
     const pass = Math.abs(ef.stress.sigma_x - 100.0) < 1e-5 && Math.abs(ef.stress.sigma_y!) < 1e-5 && Math.abs(ef.strain.epsilon_x - 0.0005) < 1e-7 && Math.abs(ef.strain.epsilon_y! - (-0.000125)) < 1e-7;
     testResults.push({
@@ -133,7 +134,7 @@ async function main() {
         { nodeId: "n3", dof: DOFComponent.UX, value: 0 }
       ]
     };
-    const res = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     const ef = res.fields.elementFields.get("e1")!;
     const pass = ef.strainEnergy > 0 && Math.abs(res.fields.totalStrainEnergy - res.energy.strainEnergy) < 1e-4;
     testResults.push({
@@ -157,7 +158,7 @@ async function main() {
       loads: [{ nodeId: "n2", dof: DOFComponent.UX, value: 10 }],
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
-    try { core.solve(badMatModel); } catch { caughtInvalidMat = true; }
+    try { core.solve(DomainBindingTestUtility.createSealedFemBinding(badMatModel)); } catch { caughtInvalidMat = true; }
 
     const badGeomModel: FEMModel = {
       nodes: new Map([["n1", { nodeId: "n1", x: 0, y: 0, z: 0 }], ["n2", { nodeId: "n2", x: 50, y: 0, z: 0 }], ["n3", { nodeId: "n3", x: 100, y: 0, z: 0 }]]),
@@ -167,7 +168,7 @@ async function main() {
       loads: [{ nodeId: "n3", dof: DOFComponent.UX, value: 10 }],
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
-    try { core.solve(badGeomModel); } catch { caughtNegativeJ = true; }
+    try { core.solve(DomainBindingTestUtility.createSealedFemBinding(badGeomModel)); } catch { caughtNegativeJ = true; }
 
     const pass = caughtInvalidMat && caughtNegativeJ;
     testResults.push({
@@ -201,7 +202,7 @@ async function main() {
         { nodeId: "n4", dof: DOFComponent.UX, value: 0 }
       ]
     };
-    const res = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     const nodalN1 = res.fields.nodalFields.get("n1")!;
     const pass = res.fields.elementFields.size === 2 && res.fields.nodalFields.size === 4 && nodalN1.connectedElementsCount === 2 && Number.isFinite(nodalN1.stressDiscontinuity);
     testResults.push({

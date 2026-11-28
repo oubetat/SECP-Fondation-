@@ -41,7 +41,7 @@ export function generateAllReports079() {
   const benchReports = SolverBenchmarkRunner.runAllBenchmarks();
   const gateReport = HardAcceptanceGate079.evaluateAll();
 
-  const writeReport = (filename: string, content: any) => {
+  const writeReport = (filename: string, content: unknown) => {
     fs.writeFileSync(path.join(outputDir, filename), JSON.stringify(content, null, 2), 'utf8');
     console.log(`Generated report: ${filename}`);
   };

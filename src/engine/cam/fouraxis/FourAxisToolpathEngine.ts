@@ -125,7 +125,10 @@ export class FourAxisToolpathEngine {
       numberOfFlutes: 4,
       material: 'CARBIDE',
       holderDiameterMm: 28.0,
+      holderLengthMm: 65.0,
       stickoutMm: 45.0,
+      maxRpm: 18000,
+      maxFeedMmMin: 6000,
     },
     {
       id: 'TOOL_BALL_6MM',
@@ -137,7 +140,10 @@ export class FourAxisToolpathEngine {
       numberOfFlutes: 2,
       material: 'CARBIDE',
       holderDiameterMm: 24.0,
+      holderLengthMm: 60.0,
       stickoutMm: 38.0,
+      maxRpm: 24000,
+      maxFeedMmMin: 5000,
     },
     {
       id: 'TOOL_DRILL_6MM',
@@ -149,7 +155,10 @@ export class FourAxisToolpathEngine {
       numberOfFlutes: 2,
       material: 'CARBIDE',
       holderDiameterMm: 24.0,
+      holderLengthMm: 60.0,
       stickoutMm: 40.0,
+      maxRpm: 12000,
+      maxFeedMmMin: 3000,
     },
     {
       id: 'TOOL_SLOT_8MM',
@@ -161,7 +170,10 @@ export class FourAxisToolpathEngine {
       numberOfFlutes: 3,
       material: 'CARBIDE',
       holderDiameterMm: 26.0,
+      holderLengthMm: 62.0,
       stickoutMm: 42.0,
+      maxRpm: 18000,
+      maxFeedMmMin: 5500,
     }
   ];
 

@@ -9,6 +9,7 @@
 import {
   AssemblyComponent,
   AssemblyConstraint,
+  Transform3D,
   Vector3D
 } from '../AssemblyConstraintTypes';
 import { SpringDefinition } from './SpringTypes';
@@ -37,26 +38,25 @@ export class SpringAssemblyBridge {
     rotation: Vector3D = { x: 0, y: 0, z: 0 }
   ): AssemblyComponent {
     const partDef = SpringGenerator.toAssemblyPartDefinition(springDef);
-
-    return {
-      componentId: `COMP-${springDef.springId}-${Date.now().toString(36).toUpperCase()}`,
-      partId: springDef.springId,
-      name: springDef.name,
-      instanceName: `${springDef.name} Instance`,
+    const id = `COMP-${springDef.springId}-${Date.now().toString(36).toUpperCase()}`;
+    const transform = new Transform3D({
       position,
       rotation,
-      scale: { x: 1, y: 1, z: 1 },
-      isFixed: false,
+      scale: { x: 1, y: 1, z: 1 }
+    });
+
+    return new AssemblyComponent({
+      id,
+      instanceId: id,
+      partId: partDef.partId || springDef.springId,
+      name: springDef.name,
+      transform,
+      placementTransform: transform,
+      worldTransform: transform,
+      fixed: false,
       visible: true,
-      suppressed: false,
-      material: {
-        name: springDef.material.name,
-        density: springDef.material.densityKgM3,
-        color: '#f59e0b', // Amber/Steel spring finish
-        opacity: 1.0
-      },
-      partDefinition: partDef
-    };
+      suppressed: false
+    });
   }
 
   /**
@@ -97,7 +97,7 @@ export class SpringAssemblyBridge {
         axisDirection: { x: 0, y: 0, z: 1 }
       },
       status: 'SATISFIED',
-      revision: '1.0'
+      revision: 1
     });
 
     // 2. Coincident / Seating Plane Constraint: Rest Bottom End on Shaft Shoulder or Base
@@ -127,7 +127,7 @@ export class SpringAssemblyBridge {
         tolerance: 0.01
       },
       status: 'SATISFIED',
-      revision: '1.0'
+      revision: 1
     });
 
     // 3. Optional Housing Concentric Constraint
@@ -158,7 +158,7 @@ export class SpringAssemblyBridge {
           axisDirection: { x: 0, y: 0, z: 1 }
         },
         status: 'SATISFIED',
-        revision: '1.0'
+        revision: 1
       });
     }
 

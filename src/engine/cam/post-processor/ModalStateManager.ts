@@ -76,7 +76,8 @@ export class ModalStateManager {
    * Evaluates if feed rate has changed
    */
   public updateFeedRate(newFeed: number, modalOptimization: boolean): { changed: boolean; feed: number } {
-    const changed = !modalOptimization || Math.abs(this.state.currentFeedRate - newFeed) > 1e-4;
+    const currentFeed = this.state.currentFeedRate ?? 0;
+    const changed = !modalOptimization || Math.abs(currentFeed - newFeed) > 1e-4;
     this.state.currentFeedRate = newFeed;
     return { changed, feed: newFeed };
   }
@@ -92,7 +93,8 @@ export class ModalStateManager {
   } {
     const targetState: SpindleState = direction === 'CW' ? 'M3_CW' : 'M4_CCW';
     const stateChanged = !modalOptimization || this.state.spindleState !== targetState;
-    const rpmChanged = !modalOptimization || Math.abs(this.state.currentSpindleRpm - rpm) > 1e-3;
+    const currentRpm = this.state.currentSpindleRpm ?? 0;
+    const rpmChanged = !modalOptimization || Math.abs(currentRpm - rpm) > 1e-3;
 
     this.state.spindleState = targetState;
     this.state.currentSpindleRpm = rpm;
@@ -173,19 +175,20 @@ export class ModalStateManager {
     cChanged: boolean;
   } {
     const eps = 1e-5;
-    const xChanged = pos.x !== undefined && (this.state.currentPosition.x === undefined || Math.abs(this.state.currentPosition.x - pos.x) > eps);
-    const yChanged = pos.y !== undefined && (this.state.currentPosition.y === undefined || Math.abs(this.state.currentPosition.y - pos.y) > eps);
-    const zChanged = pos.z !== undefined && (this.state.currentPosition.z === undefined || Math.abs(this.state.currentPosition.z - pos.z) > eps);
-    const aChanged = pos.a !== undefined && (this.state.currentPosition.a === undefined || Math.abs(this.state.currentPosition.a - pos.a) > eps);
-    const bChanged = pos.b !== undefined && (this.state.currentPosition.b === undefined || Math.abs(this.state.currentPosition.b - pos.b) > eps);
-    const cChanged = pos.c !== undefined && (this.state.currentPosition.c === undefined || Math.abs(this.state.currentPosition.c - pos.c) > eps);
+    const curr = this.state.currentPosition ?? (this.state.currentPosition = {});
+    const xChanged = pos.x !== undefined && (curr.x === undefined || Math.abs(curr.x - pos.x) > eps);
+    const yChanged = pos.y !== undefined && (curr.y === undefined || Math.abs(curr.y - pos.y) > eps);
+    const zChanged = pos.z !== undefined && (curr.z === undefined || Math.abs(curr.z - pos.z) > eps);
+    const aChanged = pos.a !== undefined && (curr.a === undefined || Math.abs(curr.a - pos.a) > eps);
+    const bChanged = pos.b !== undefined && (curr.b === undefined || Math.abs(curr.b - pos.b) > eps);
+    const cChanged = pos.c !== undefined && (curr.c === undefined || Math.abs(curr.c - pos.c) > eps);
 
-    if (pos.x !== undefined) this.state.currentPosition.x = pos.x;
-    if (pos.y !== undefined) this.state.currentPosition.y = pos.y;
-    if (pos.z !== undefined) this.state.currentPosition.z = pos.z;
-    if (pos.a !== undefined) this.state.currentPosition.a = pos.a;
-    if (pos.b !== undefined) this.state.currentPosition.b = pos.b;
-    if (pos.c !== undefined) this.state.currentPosition.c = pos.c;
+    if (pos.x !== undefined) curr.x = pos.x;
+    if (pos.y !== undefined) curr.y = pos.y;
+    if (pos.z !== undefined) curr.z = pos.z;
+    if (pos.a !== undefined) curr.a = pos.a;
+    if (pos.b !== undefined) curr.b = pos.b;
+    if (pos.c !== undefined) curr.c = pos.c;
 
     return { xChanged, yChanged, zChanged, aChanged, bChanged, cChanged };
   }

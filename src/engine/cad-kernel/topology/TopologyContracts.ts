@@ -26,6 +26,7 @@ export interface TopoShape {
   outerShell?: Shell;
   shapes?: TopoShape[];
   persistentId?: string;
+  name?: string;
   lineage?: TopologyLineage;
   topologyReference?: TopologyReference;
 }

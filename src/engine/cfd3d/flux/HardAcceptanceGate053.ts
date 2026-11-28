@@ -58,12 +58,13 @@ export class HardAcceptanceGate053 {
     try {
       stateLeft = FluxStateEngine.primitiveToConservative(primLeft, physicsModel);
       stateRight = FluxStateEngine.primitiveToConservative(primRight, physicsModel);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
       return {
         patchId: 'PATCH-053',
         verdict: FluxVerdict.INVALID,
         timestamp,
-        diagnostics: [`Failed state conversion: ${err.message}`],
+        diagnostics: [`Failed state conversion: ${msg}`],
         verificationReports: [],
         capabilities: {
           physicalFlux: false, centralFlux: false, upwindFlux: false, boundaryHandler: false,

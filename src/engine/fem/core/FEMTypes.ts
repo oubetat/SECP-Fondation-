@@ -3,6 +3,10 @@ import { SpatialMaterialField } from "./SpatialMaterialField";
 import { CoordinateFrameContract, GeometryMaterialAssignment } from "./GeometryMaterialAssignment";
 import { ManufacturingConstraintProfile } from "./ManufacturingConstraintEngine";
 
+export type { FEMSolveResult } from "./FEMCore";
+export type { ElementNonlinearResult } from "./FEMElementFormulation";
+export type { FEMDOFManager } from "./FEMDOFManager";
+
 export enum DOFComponent {
   UX = "UX",
   UY = "UY",
@@ -21,6 +25,7 @@ export interface FEMNode {
 
 export interface FEMMaterial {
   materialId: string;
+  name?: string;
   E: number; // Young's modulus [MPa]
   nu: number; // Poisson's ratio
   density?: number;
@@ -43,6 +48,7 @@ export interface FEMMaterial {
 
 export interface FEMSection {
   sectionId: string;
+  name?: string;
   area?: number;
   thickness?: number;
   I?: number; // Moment of inertia Izz
@@ -62,12 +68,14 @@ export interface FEMElement {
 }
 
 export interface Load {
+  id?: string;
   nodeId: string;
   dof: DOFComponent;
   value: number;
 }
 
 export interface BoundaryCondition {
+  id?: string;
   nodeId: string;
   dof: DOFComponent;
   value: number;
@@ -217,6 +225,7 @@ export interface IntegrationPointState {
   plasticStrain: number[]; // Voigt notation
   equivalentPlasticStrain: number;
   yieldStress: number;
+  yieldFlag?: boolean;
   totalStrain?: number[]; // To support incremental updates
   // Damage & Fatigue State (EXPANSION-007)
   damage?: number; // D in [0, 1]

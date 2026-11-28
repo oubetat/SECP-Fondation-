@@ -1,6 +1,7 @@
 import { FEMCore } from "./FEMCore";
 import { FEMModel, DOFComponent } from "./FEMTypes";
 import { FEMEvidenceEngine } from "./FEMEvidenceEngine";
+import { DomainBindingTestUtility } from "../../crossdomain/DomainBindingTestUtility";
 
 export class HardAcceptanceGate076 {
   static evaluate() {
@@ -20,13 +21,15 @@ export class HardAcceptanceGate076 {
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
 
-    const result1 = core.solve(model1);
-    const u1 = result1.displacements.get("n2")![DOFComponent.UX]!;
+    const result1 = core.solve(DomainBindingTestUtility.createSealedFemBinding(model1));
+    const u1 = result1.displacements.get("n2")?.[DOFComponent.UX];
+    if (u1 === undefined) throw new Error("DISPLACEMENT_N2_MISSING");
 
     // Scale load by 2
     model1.loads[0].value = 100;
-    const result2 = core.solve(model1);
-    const u2 = result2.displacements.get("n2")![DOFComponent.UX]!;
+    const result2 = core.solve(DomainBindingTestUtility.createSealedFemBinding(model1));
+    const u2 = result2.displacements.get("n2")?.[DOFComponent.UX];
+    if (u2 === undefined) throw new Error("DISPLACEMENT_N2_MISSING");
 
     if (Math.abs(u2 - 2 * u1) > 1e-6) {
       throw new Error("SCALING_TEST_FAILED");
@@ -49,9 +52,10 @@ export class HardAcceptanceGate076 {
 
     let singularityDetected = false;
     try {
-      core.solve(singularModel);
-    } catch (e: any) {
-      if (e.message.includes("SINGULARITY") || e.message.includes("CONSTRAINED")) {
+      core.solve(DomainBindingTestUtility.createSealedFemBinding(singularModel));
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes("SINGULARITY") || msg.includes("CONSTRAINED")) {
         singularityDetected = true;
       }
     }

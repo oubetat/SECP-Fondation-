@@ -19,7 +19,7 @@
 import { Fvm3DMeshGenerator } from './Fvm3DMeshGenerator';
 import { Fvm3DNavierStokesSolver } from './Fvm3DNavierStokesSolver';
 import { SECP082IndependentCFDVerifier } from './SECP082IndependentCFDVerifier';
-import { CfdSolution3D, FluidProperties3D, SolverConfig3D } from './Fvm3DTypes';
+import { CfdSolution3D, FluidProperties3D, FvmMesh3D, SolverConfig3D } from './Fvm3DTypes';
 
 export interface Adversarial082MutationResult {
   mutationId: string;
@@ -154,8 +154,11 @@ export class SECP082AdversarialEngine {
 
     // M7: Boundary Condition Corruption
     {
-      const badMesh = JSON.parse(JSON.stringify(baseMesh));
-      badMesh.faces.find((f: any) => f.boundaryType === 'WALL').u_bc = 50.0; // Wall assigned slip
+      const badMesh: FvmMesh3D = JSON.parse(JSON.stringify(baseMesh));
+      const wallFace = badMesh.faces.find((f) => f.boundaryType === 'WALL');
+      if (wallFace) {
+        wallFace.u_bc = 50.0; // Wall assigned slip
+      }
       const sol = Fvm3DNavierStokesSolver.solve(badMesh, fluid, config, 0.01, 1.0);
       const audit = SECP082IndependentCFDVerifier.verifySolution(sol);
       const rejected = sol.monitors.dragCoefficientCd < -100 || !audit.passed || !audit.boundaryConditionCompliance;

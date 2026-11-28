@@ -42,7 +42,7 @@ export class LaminarBoundaryAssembly {
         coeffs[owner].aP += disc.matrixDiagonalContribution;
         // Off-diagonal is typically 0 for boundaries unless it's periodic/coupled
         coeffs[owner].b += disc.sourceContribution;
-        coeffs[owner].boundaryContribution += disc.sourceContribution;
+        coeffs[owner].boundaryContribution = (coeffs[owner].boundaryContribution ?? 0) + disc.sourceContribution;
 
         // Specific handling for pressure boundaries in momentum equations
         if (fieldType === BoundaryFieldType.PRESSURE && condition.conditionType === BoundaryConditionType.FIXED_PRESSURE) {

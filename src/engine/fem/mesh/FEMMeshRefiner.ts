@@ -35,12 +35,16 @@ export class FEMMeshRefiner {
     // Helper to get or create edge midpoint node
     const getOrCreateMidpoint = (id1: string, id2: string): string => {
       const key = [id1, id2].sort().join('_');
-      if (edgeMidpointCache.has(key)) {
-        return edgeMidpointCache.get(key)!;
+      const cachedMid = edgeMidpointCache.get(key);
+      if (cachedMid !== undefined) {
+        return cachedMid;
       }
       
-      const n1 = nodesMap.get(id1)!;
-      const n2 = nodesMap.get(id2)!;
+      const n1 = nodesMap.get(id1);
+      const n2 = nodesMap.get(id2);
+      if (!n1 || !n2) {
+        throw new Error(`FEMMeshRefiner: missing endpoint node(s) for edge ${id1}-${id2}`);
+      }
       const midId = `n_mid_${key}`;
       
       const midNode: FEMNode = {
@@ -48,8 +52,8 @@ export class FEMMeshRefiner {
         x: (n1.x + n2.x) / 2,
         y: (n1.y + n2.y) / 2,
         z: (n1.z + n2.z) / 2,
-        boundaryTags: Array.from(new Set([...n1.boundaryTags, ...n2.boundaryTags])),
-        regionIds: Array.from(new Set([...n1.regionIds, ...n2.regionIds])),
+        boundaryTags: Array.from(new Set([...(n1.boundaryTags ?? []), ...(n2.boundaryTags ?? [])])),
+        regionIds: Array.from(new Set([...(n1.regionIds ?? []), ...(n2.regionIds ?? [])])),
       };
       
       nextNodes.push(midNode);
@@ -59,7 +63,13 @@ export class FEMMeshRefiner {
 
     // Helper to create a centroid node
     const createCentroid = (ids: string[], elementId: string, suffix: string): string => {
-      const pNodes = ids.map(id => nodesMap.get(id)!);
+      const pNodes = ids.map(id => {
+        const node = nodesMap.get(id);
+        if (!node) {
+          throw new Error(`FEMMeshRefiner: missing node ${id} for element ${elementId}`);
+        }
+        return node;
+      });
       const centId = `n_cent_${elementId}_${suffix}`;
       const sum = pNodes.reduce((acc, curr) => ({ x: acc.x + curr.x, y: acc.y + curr.y, z: acc.z + curr.z }), { x: 0, y: 0, z: 0 });
       const count = pNodes.length;

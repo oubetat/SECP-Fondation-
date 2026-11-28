@@ -83,7 +83,7 @@ export class FEAModelGenerator {
       youngsModulusPa: carbonMat.youngModulusGPa * 1e9,
       poissonsRatio: carbonMat.poissonsRatio,
       yieldStrengthPa: carbonMat.yieldStrengthMPa * 1e6,
-      ultimateStrengthPa: carbonMat.ultimateStrengthMPa * 1e6,
+      ultimateStrengthPa: ('ultimateStrengthMPa' in carbonMat ? carbonMat.ultimateStrengthMPa : Math.round(carbonMat.yieldStrengthMPa * 1.4)) * 1e6,
       verified: true
     });
 
@@ -340,7 +340,7 @@ export class FEAModelGenerator {
     const configuration: FEAConfigurationRevision = {
       cadRevision: loadCase.revisions.geometryRevision,
       assemblyRevision: loadCase.revisions.assemblyRevision,
-      configurationRevision: loadCase.revisions.configurationRevision,
+      configurationRevision: loadCase.revisions.configurationId,
       materialRevision: loadCase.revisions.materialRevision,
       loadCaseRevision: '1.0',
       meshRevision: '1.0',

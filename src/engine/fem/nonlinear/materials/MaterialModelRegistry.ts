@@ -22,18 +22,18 @@ import { J2PlasticityModel, LinearElasticModel } from './SolidMaterialModels';
 import { MooneyRivlinModel, NeoHookeanModel } from './HyperelasticMaterialModels';
 
 export class MaterialModelRegistry {
-  private static registeredModels: Map<MaterialModelIdentity, (params: any) => NonlinearConstitutiveModel> = new Map();
+  private static registeredModels: Map<MaterialModelIdentity, (params: AnyMaterialParameters) => NonlinearConstitutiveModel> = new Map();
 
   static {
-    this.register('LINEAR_ELASTIC', (p: LinearElasticParameters) => new LinearElasticModel(p));
-    this.register('J2_PLASTICITY', (p: J2PlasticityParameters) => new J2PlasticityModel(p));
-    this.register('NEO_HOOKEAN', (p: NeoHookeanParameters) => new NeoHookeanModel(p));
-    this.register('MOONEY_RIVLIN', (p: MooneyRivlinParameters) => new MooneyRivlinModel(p));
+    this.register('LINEAR_ELASTIC', (p) => new LinearElasticModel(p as LinearElasticParameters));
+    this.register('J2_PLASTICITY', (p) => new J2PlasticityModel(p as J2PlasticityParameters));
+    this.register('NEO_HOOKEAN', (p) => new NeoHookeanModel(p as NeoHookeanParameters));
+    this.register('MOONEY_RIVLIN', (p) => new MooneyRivlinModel(p as MooneyRivlinParameters));
   }
 
   public static register(
     identity: MaterialModelIdentity,
-    factory: (params: any) => NonlinearConstitutiveModel
+    factory: (params: AnyMaterialParameters) => NonlinearConstitutiveModel
   ): void {
     this.registeredModels.set(identity, factory);
   }

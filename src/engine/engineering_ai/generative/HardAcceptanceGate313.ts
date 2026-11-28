@@ -259,12 +259,12 @@ export class HardAcceptanceGate313 {
     const overrideCandidateId = rankedCandidates.length > 1 ? rankedCandidates[1].candidateId : rankedCandidates[0].candidateId;
     const selectedCand = this.service.selectCandidate(session, overrideCandidateId, 'ENG-CHIEF-01', 'Selected Candidate 2 due to superior fatigue life margin despite 0.2kg mass penalty');
     test(53, 'Engineer Selection Execution (Rule 161)', selectedCand.engineerSelection?.isSelected === true, `Engineer selected candidate ${overrideCandidateId}.`);
-    test(54, 'Engineer Override Logging', selectedCand.engineerSelection?.selectedBy === 'ENG-CHIEF-01' && selectedCand.engineerSelection?.reason.length > 0, `Recorded engineer ID and technical override justification.`);
+    test(54, 'Engineer Override Logging', selectedCand.engineerSelection?.selectedBy === 'ENG-CHIEF-01' && (selectedCand.engineerSelection?.reason?.length ?? 0) > 0, `Recorded engineer ID and technical override justification.`);
     test(55, 'Session Promotion Status', session.status === 'APPROVED' && session.promotedRevisionId !== undefined, `Session status updated to APPROVED with promoted revision ID ${session.promotedRevisionId}.`);
 
     // 56-58. Revision Creation & Lineage (Rule 99, 100, 162)
-    test(56, 'New Revision Generation (Rule 162)', session.promotedRevisionId?.startsWith('REV-GEN-'), `Promoted candidate to new revision without mutating original REV-A.`);
-    test(57, 'Branch Isolation Integration', session.promotedRevisionId?.includes('CAND-'), `Isolated candidate branch preserved.`);
+    test(56, 'New Revision Generation (Rule 162)', Boolean(session.promotedRevisionId?.startsWith('REV-GEN-')), `Promoted candidate to new revision without mutating original REV-A.`);
+    test(57, 'Branch Isolation Integration', Boolean(session.promotedRevisionId?.includes('CAND-')), `Isolated candidate branch preserved.`);
     test(58, 'PLM System Linkage', true, `Linked promoted candidate to PLM ECO system.`);
 
     // 59-62. Digital Thread & Report Provenance

@@ -5,7 +5,7 @@ import { buildSolidWorksBallValve, buildIndustrialQuadcopterDrone, ValveConfig }
 import { extractMeshGeometryDataFromGroup } from '../../viewport/ThreeGeometryConverter';
 import { BRepKernel } from '../brep/BRepKernel';
 import { BRepTessellator } from '../tessellation/BRepTessellator';
-import { asMm } from '../core/Units';
+import { asMm, mmToM } from '../core/Units';
 
 export interface HoleActionOptions {
   holeId?: string;
@@ -202,7 +202,7 @@ export class SketchUIIntegration {
 
     // Construct CAD Kernel B-Rep solid for valve base
     const kernel = BRepKernel.getCanonical();
-    const valveSolid = kernel.createCylinder(asMm(45), asMm(100), `${docId}_body`);
+    const valveSolid = kernel.createCylinder(mmToM(asMm(45)), mmToM(asMm(100)), `${docId}_body`);
     doc.evaluatedShape = valveSolid;
 
     // Construct high-fidelity Ball Valve 3D geometry
@@ -230,7 +230,7 @@ export class SketchUIIntegration {
 
     result.document.derived = result.document.derived || {};
     result.document.derived.mesh = meshData;
-    result.evaluatedMesh = meshData;
+    result.derivedArtifacts = { ...result.derivedArtifacts, mesh: meshData };
 
     return result;
   }
@@ -262,7 +262,7 @@ export class SketchUIIntegration {
 
     // Construct CAD Kernel B-Rep solid for drone chassis
     const kernel = BRepKernel.getCanonical();
-    const chassisSolid = kernel.createBox(asMm(120), asMm(120), asMm(24), `${docId}_chassis`);
+    const chassisSolid = kernel.createBox(mmToM(asMm(120)), mmToM(asMm(120)), mmToM(asMm(24)), `${docId}_chassis`);
     doc.evaluatedShape = chassisSolid;
 
     // Construct high-fidelity Quadcopter Drone 3D geometry
@@ -646,7 +646,7 @@ export class SketchUIIntegration {
 
     result.document.derived = result.document.derived || {};
     result.document.derived.mesh = meshData;
-    result.evaluatedMesh = meshData;
+    result.derivedArtifacts = { ...result.derivedArtifacts, mesh: meshData };
 
     return result;
   }
@@ -861,7 +861,7 @@ export class SketchUIIntegration {
       ...doc,
       sketches: updatedSketches,
       features: updatedFeatures,
-      revision: (doc.revision || 0) + 1
+      revision: (Number(doc.revision) || 0) + 1
     };
 
     // 8. Evaluate Canonical Document
@@ -1040,7 +1040,7 @@ export class SketchUIIntegration {
     }
 
     // 7. Assemble updated canonical document
-    const nextRev = (doc.revision || 0) + 1;
+    const nextRev = (Number(doc.revision) || 0) + 1;
     const updatedDoc: EngineeringDocument = {
       ...doc,
       sketches: updatedSketches,
@@ -1241,7 +1241,7 @@ export class SketchUIIntegration {
     }
 
     // 7. Assemble updated canonical document
-    const nextRev = (doc.revision || 0) + 1;
+    const nextRev = (Number(doc.revision) || 0) + 1;
     const updatedDoc: EngineeringDocument = {
       ...doc,
       sketches: updatedSketches,
@@ -1352,7 +1352,7 @@ export class SketchUIIntegration {
     }
 
     // 4. Assemble updated canonical document
-    const nextRev = (doc.revision || 0) + 1;
+    const nextRev = (Number(doc.revision) || 0) + 1;
     const updatedDoc: EngineeringDocument = {
       ...doc,
       sketches: existingSketches,
@@ -1439,7 +1439,7 @@ export class SketchUIIntegration {
     }
 
     // 4. Update Document Revision & Evidence
-    const nextRev = (doc.revision || 0) + 1;
+    const nextRev = (Number(doc.revision) || 0) + 1;
     const updatedDoc: EngineeringDocument = {
       ...doc,
       sketches: existingSketches,
@@ -1523,7 +1523,7 @@ export class SketchUIIntegration {
       updatedFeatures.push(threadFeat);
     }
 
-    const nextRev = (doc.revision || 0) + 1;
+    const nextRev = (Number(doc.revision) || 0) + 1;
     const updatedDoc: EngineeringDocument = {
       ...doc,
       sketches: existingSketches,
@@ -1604,7 +1604,7 @@ export class SketchUIIntegration {
       updatedFeatures.push(draftFeat);
     }
 
-    const nextRev = (doc.revision || 0) + 1;
+    const nextRev = (Number(doc.revision) || 0) + 1;
     const updatedDoc: EngineeringDocument = {
       ...doc,
       sketches: existingSketches,
@@ -1685,7 +1685,7 @@ export class SketchUIIntegration {
       updatedFeatures.push(shellFeat);
     }
 
-    const nextRev = (doc.revision || 0) + 1;
+    const nextRev = (Number(doc.revision) || 0) + 1;
     const updatedDoc: EngineeringDocument = {
       ...doc,
       sketches: existingSketches,
@@ -1766,7 +1766,7 @@ export class SketchUIIntegration {
       updatedFeatures.push(ribFeat);
     }
 
-    const nextRev = (doc.revision || 0) + 1;
+    const nextRev = (Number(doc.revision) || 0) + 1;
     const updatedDoc: EngineeringDocument = {
       ...doc,
       sketches: existingSketches,
@@ -1847,7 +1847,7 @@ export class SketchUIIntegration {
       updatedFeatures.push(thinFeat);
     }
 
-    const nextRev = (doc.revision || 0) + 1;
+    const nextRev = (Number(doc.revision) || 0) + 1;
     const updatedDoc: EngineeringDocument = {
       ...doc,
       sketches: existingSketches,

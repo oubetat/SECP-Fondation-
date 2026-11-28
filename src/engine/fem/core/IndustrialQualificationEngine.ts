@@ -46,7 +46,7 @@ export class IndustrialQualificationEngine {
 
   public static runQualification(
     model: FEMModel,
-    scope: any,
+    scope: { scopeId: string; title?: string },
     options?: { qualificationId?: string }
   ): IndustrialQualificationDecision {
     const qualificationId = options?.qualificationId || `QUAL-${Date.now()}`;
@@ -93,7 +93,7 @@ export class IndustrialQualificationEngine {
     }
 
     // Gate 7: Physical Manufacturing Evidence (CRITICAL FAIL-CLOSED)
-    if (model.asBuiltState && model.asBuiltState.measurementDatasetId && !model.asBuiltState.asBuiltStateId?.includes("SYNTHETIC")) {
+    if (model.asBuiltState && model.asBuiltState.datasetId && !model.asBuiltState.asBuiltStateId?.includes("SYNTHETIC")) {
       passedGates.push("V12-GATE-07");
       rationale.push("Physical manufacturing evidence verified (Non-synthetic dataset detected).");
     } else {
@@ -102,7 +102,11 @@ export class IndustrialQualificationEngine {
     }
 
     // Gate 8: Metrology and Uncertainty
-    if (model.asBuiltState && model.asBuiltState.uncertaintyMap) {
+    const hasQuantifiedUncertainty =
+      model.asBuiltState?.reconstructedPoints?.some((pt) =>
+        Object.values(pt.reconstructedProperties).some((prop) => Number.isFinite(prop.uncertainty))
+      ) ?? false;
+    if (model.asBuiltState && hasQuantifiedUncertainty) {
       passedGates.push("V12-GATE-08");
       rationale.push("Metrology uncertainty quantified across part geometry.");
     } else {
@@ -135,9 +139,9 @@ export class IndustrialQualificationEngine {
     }
 
     // Gate 13: Decision Integrity
-    if (model.deviationResult && model.deviationResult.conformanceDecision) {
+    if (model.deviationResult && model.deviationResult.overallStatus) {
       passedGates.push("V12-GATE-13");
-      rationale.push(`Spatial deviation conformance confirmed: ${model.deviationResult.conformanceDecision.verdict}`);
+      rationale.push(`Spatial deviation conformance confirmed: ${model.deviationResult.overallStatus}`);
     } else {
       blockedGates.push("V12-GATE-13");
       limitations.push("Deviation analysis results missing.");

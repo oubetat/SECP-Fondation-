@@ -1,0 +1,156 @@
+[
+  {
+    "filename": "ANTHROPOMETRY_VALIDATION_REPORT.json",
+    "byteLength": 444,
+    "sha256": "7fce7393dfa07e9a6ebdcb1339cb906c0f7c3c5929a420d4e15737ee33db9ca6",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "ARCHITECTURE_INTEGRITY_AUDIT.json",
+    "byteLength": 182,
+    "sha256": "edd3277a0881d24be43838012e9284e6686f67c318ed9166036107683f41e0c2",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "CAD_GEOMETRY_VALIDATION_REPORT.json",
+    "byteLength": 2771,
+    "sha256": "e44e39f112b71397ed7c2a4b4ca98ef4b175ea5d22c67ab9dfbe98b512fe7ff0",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "CANONICAL_EVIDENCE_INTEGRITY.json",
+    "byteLength": 109,
+    "sha256": "9cbb6eb664e6379f6736753af13ae9226542939e58fc40f1f084748301fb4bfe",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "ENGINEERING_COMPUTATION_QUALIFICATION.json",
+    "byteLength": 898,
+    "sha256": "c17db5e5d264e23a12dc43b0120e447c65da844e34caba6f3a6c595c88c33c05",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "ERGONOMICS_VALIDATION_REPORT.json",
+    "byteLength": 142,
+    "sha256": "0c323b6077dd4251da5aaed1407be37a3116ea770e21ea1ca412779e3b85f594",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "FINAL_ENGINEERING_CLOSURE_REPORT.md",
+    "byteLength": 2874,
+    "sha256": "e7f583f58c5c538bddf4da6d57d576b80c54a19e8f2a95e5ea1a614e6c7e7db3",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "FINAL_QUALIFICATION_DECISION.json",
+    "byteLength": 385,
+    "sha256": "3bc069cb213d3e6491c65e7e951f35b55ab5526c86fbd2578d5ddc7a312f0def",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "FINAL_SOURCE_INVENTORY.json",
+    "byteLength": 3032,
+    "sha256": "5c720378bbe2919fef2298e62edf058b07580c34d96b8f0cf47ae9f752df6657",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "INDUSTRIAL_WORKSTATION_QUALIFICATION.json",
+    "byteLength": 123,
+    "sha256": "12331889acce979921988218631c02a7f66ba3d3ad40558bda6269c3c782cd3c",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "KINEMATICS_VALIDATION_REPORT.json",
+    "byteLength": 412,
+    "sha256": "bb9cbc6c97c0717a720b85927220733c101f16665fa39249917f8be362b72be6",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "KNOWN_LIMITATIONS_REGISTER.json",
+    "byteLength": 1062,
+    "sha256": "015252a58efb00074303d2ad6f3c9b4c3b2d43ea7f80b4633116aa161148bb47",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "MANUFACTURING_READINESS_CERTIFICATE.json",
+    "byteLength": 122,
+    "sha256": "27586ab94aa042c957c5067cb64e3ee5b2413418bd24761f68b5e5c4742ebc5a",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "MANUFACTURING_READINESS_MATRIX.json",
+    "byteLength": 2202,
+    "sha256": "e5b2944330218a25b0fc3611f17dca0b54e4be473e84db5b786919757726681e",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "NIOSH_INDEPENDENT_VALIDATION.json",
+    "byteLength": 3243,
+    "sha256": "a2a9a633c1e4d74372b524bd50f7cc87a9840c1bcf18d2b8b2a7ada63e740c99",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "REACHABILITY_VALIDATION_REPORT.json",
+    "byteLength": 354,
+    "sha256": "d2e656f007cddd9c5110fed2efeb7fe085d46f7ba01548faebe54706f3b5f8df",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "REVISION_RECONCILIATION_REPORT.md",
+    "byteLength": 114,
+    "sha256": "7d3d0c4709191b43298692c93f4943dc37cd94b0499867f48d50251dc6a62939",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "SOFTWARE_QUALITY_REPORT.json",
+    "byteLength": 2534,
+    "sha256": "0821ea57f3f2f229cd5aa721c089dbbe6be5286b8ba1aa21e2d84335abb51a44",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "SOURCE_HASH_MANIFEST.json",
+    "byteLength": 7828,
+    "sha256": "1e9be40d452e3b2fabeceb634b1019637cc6299134941d719514853dfc1fc932",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "TASK007-005-A_RECONCILIATION_REPORT.md",
+    "byteLength": 11724,
+    "sha256": "fd77958d283499138a28d8a5f2967f447c32b0256f873e22a36bd8a1eb9b226e",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "UI_SOURCE_OF_TRUTH_FINAL_AUDIT.json",
+    "byteLength": 114,
+    "sha256": "f8bd6310adaa665494a68fcccc5098b862a258459b4050526259e95c24fa3ef4",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  },
+  {
+    "filename": "VISION_VALIDATION_REPORT.json",
+    "byteLength": 356,
+    "sha256": "f00f7a0f029c200b369a520ac568ca2cf2d96742c87485dc709537e7c0f88641",
+    "revision": 2,
+    "timestamp": "2026-11-14T09:11:30Z"
+  }
+]

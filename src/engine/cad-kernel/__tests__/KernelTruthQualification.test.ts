@@ -66,7 +66,7 @@ describe('KernelTruthQualification — PATCH-KERNEL-015', () => {
     console.log(`[STAGE 3] Volume: ${volume1} mm3, GeoHash: ${geoHash1}`);
 
     // Stage 4: Change Sketch 20x20 -> 40x20
-    doc.parameters = doc.parameters.map(p => p.name === 'box_width' ? { ...p, expression: '40' } : p);
+    doc.parameters = (doc.parameters || []).map(p => p.name === 'box_width' ? { ...p, expression: '40' } : p);
     doc.revision = 2;
 
     // Stage 5: Regenerate
@@ -90,7 +90,7 @@ describe('KernelTruthQualification — PATCH-KERNEL-015', () => {
     
     // Verify Determinism & Change
     // Same feature ID should remain in doc
-    expect(doc.features[0].featureId).toBe('F1');
+    expect(doc.features?.[0]?.featureId).toBe('F1');
     
     // Geometry hash MUST change
     expect(evidence2.geometryHash).not.toBe(geoHash1);
@@ -284,7 +284,7 @@ describe('KernelTruthQualification — PATCH-KERNEL-015', () => {
     const camHash1 = res1.document.derived.cam?.hash;
 
     // Change parameter to 40
-    doc.parameters = doc.parameters.map(p => p.name === 'width' ? { ...p, expression: '40' } : p);
+    doc.parameters = (doc.parameters || []).map(p => p.name === 'width' ? { ...p, expression: '40' } : p);
     doc.revision = 2;
 
     // Run 2: 40x20x20
@@ -489,7 +489,7 @@ describe('KernelTruthQualification — PATCH-KERNEL-015', () => {
     const cam1 = res1.document.derived.cam!;
 
     // Run 2: Width changed to 40 (40x20x20)
-    doc.parameters = doc.parameters.map(p => p.name === 'width' ? { ...p, expression: '40' } : p);
+    doc.parameters = (doc.parameters || []).map(p => p.name === 'width' ? { ...p, expression: '40' } : p);
     doc.revision = 2;
 
     const res2 = DocumentEvaluator.evaluate(doc, {
@@ -504,14 +504,14 @@ describe('KernelTruthQualification — PATCH-KERNEL-015', () => {
     const cam2 = res2.document.derived.cam!;
 
     // 1. Mesh Physical Verification (Max vertex X-coordinate must shift from 0.02 to 0.04 meters)
-    const maxXMesh1 = Math.max(...mesh1.vertices.filter((_, idx) => idx % 3 === 0));
-    const maxXMesh2 = Math.max(...mesh2.vertices.filter((_, idx) => idx % 3 === 0));
+    const maxXMesh1 = Math.max(...mesh1.vertices.filter((_: number, idx: number) => idx % 3 === 0));
+    const maxXMesh2 = Math.max(...mesh2.vertices.filter((_: number, idx: number) => idx % 3 === 0));
     expect(maxXMesh1).toBeCloseTo(0.02, 0.001);
     expect(maxXMesh2).toBeCloseTo(0.04, 0.001);
 
     // 2. FEA Nodes Physical Verification (Max node coordinate must shift from 0.02 to 0.04)
-    const maxXFea1 = Math.max(...Array.from(fea1.nodes).filter((_, idx) => idx % 3 === 0));
-    const maxXFea2 = Math.max(...Array.from(fea2.nodes).filter((_, idx) => idx % 3 === 0));
+    const maxXFea1 = Math.max(...(Array.from(fea1.nodes) as number[]).filter((_: number, idx: number) => idx % 3 === 0));
+    const maxXFea2 = Math.max(...(Array.from(fea2.nodes) as number[]).filter((_: number, idx: number) => idx % 3 === 0));
     expect(maxXFea1).toBeCloseTo(0.02, 0.001);
     expect(maxXFea2).toBeCloseTo(0.04, 0.001);
 

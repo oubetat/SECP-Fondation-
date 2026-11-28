@@ -1,3 +1,5 @@
+import { AssemblyComponent } from '../AssemblyCore';
+
 export type GearType = 
   | 'SPUR_EXTERNAL' 
   | 'SPUR_INTERNAL' 
@@ -171,22 +173,36 @@ export interface GearPairDefinition {
 export interface GearAssemblyInstance {
   instanceId: string;
   gearId: string;
+  partNumber?: string;
   gearDefinition: GearDefinition;
   assemblyComponent: AssemblyComponent;
+  currentRotationDeg?: number;
+  angularVelocityRpm?: number;
+  status?: string;
 }
 
 export interface InvolutePoint2D {
   x: number;
   y: number;
   radiusMm?: number;
+  radius?: number;
+  angleRad?: number;
   involuteRollAngleRad?: number;
 }
 
 export interface InvoluteToothProfile2D {
-  points: InvolutePoint2D[];
+  toothIndex?: number;
+  points?: InvolutePoint2D[];
   pitchRadiusMm: number;
   baseRadiusMm: number;
   tipRadiusMm: number;
   rootRadiusMm: number;
-  toothThicknessAngleRad: number;
+  toothThicknessAngleRad?: number;
+  halfToothAngleRad?: number;
+  leftFlankPoints?: InvolutePoint2D[];
+  rightFlankPoints?: InvolutePoint2D[];
+  tipLandPoints?: InvolutePoint2D[];
+  rootFilletLeftPoints?: InvolutePoint2D[];
+  rootFilletRightPoints?: InvolutePoint2D[];
+  rootLandPoints?: InvolutePoint2D[];
 }

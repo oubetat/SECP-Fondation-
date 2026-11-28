@@ -43,7 +43,6 @@ export interface MaterialParameters {
   area?: number;
   thickness?: number;
   density?: number;
-  [key: string]: any;
 }
 
 export interface ParameterValidationResult {

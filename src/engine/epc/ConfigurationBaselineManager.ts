@@ -228,12 +228,15 @@ export class ConfigurationBaselineManager {
     // Compute canonical content hash over qualified state
     const { contentHash } = ConfigurationBaselineSerializer.serialize(qualifiedState);
 
-    this.data.status = 'QUALIFIED';
-    this.data.isFrozen = true;
-    this.data.contentHash = contentHash;
-    this.data.provenance = {
-      ...this.data.provenance,
-      contentHash
+    this.data = {
+      ...this.data,
+      status: 'QUALIFIED',
+      isFrozen: true,
+      contentHash,
+      provenance: {
+        ...this.data.provenance,
+        contentHash
+      }
     };
 
     // Re-verify fully populated qualified state

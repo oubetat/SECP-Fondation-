@@ -56,8 +56,12 @@ export class PressureEquationEngine {
       b[neighbor] += mStar;
 
       // Distance dLR between cell centers
-      const oCenter = mesh.cells[owner].center;
-      const nCenter = mesh.cells[neighbor].center;
+      const oCenter = mesh.cells[owner]?.center;
+      const nCenter = mesh.cells[neighbor]?.center;
+      if (!oCenter || !nCenter) {
+        diagnostics.push(`Missing cell center coordinates at interior face ${fIdx}`);
+        continue;
+      }
       const dx = nCenter[0] - oCenter[0];
       const dy = nCenter[1] - oCenter[1];
       const dz = nCenter[2] - oCenter[2];
@@ -84,7 +88,7 @@ export class PressureEquationEngine {
 
     // 2. Validate Pressure Reference Policy
     let hasDirichletPressureBoundary = false;
-    for (const bc of mesh.boundaryConditions) {
+    for (const bc of (mesh.boundaryConditions ?? [])) {
       if (bc.type === BoundaryType.OUTLET) {
         hasDirichletPressureBoundary = true;
         break;

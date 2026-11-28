@@ -161,21 +161,32 @@ export class MaterialTruthThreadEngine {
     if (model.spatialMaterialFields && model.spatialMaterialFields.size > 0) {
       for (const [fieldKey, field] of model.spatialMaterialFields.entries()) {
         const fieldNodeId = `FIELD-${field.fieldId || fieldKey}`;
+        const propNames = field.getDefinedProperties().join(",") || "E";
+        const evalModes = Array.from(field.properties.values())
+          .map((p) => p.evaluationType)
+          .join(",") || "CONSTANT";
         const fieldPayload = {
           fieldId: field.fieldId,
-          propertyName: field.propertyName,
-          baseValue: field.baseValue,
-          evaluationMode: field.evaluationMode,
-          revision: field.revision,
-          fieldHash: typeof field.computeHash === "function" ? field.computeHash() : FEMEvidenceEngine.hashData(field),
+          geometryId: field.geometryId,
+          propertyName: propNames,
+          baseMaterialId: field.baseMaterialId,
+          evaluationMode: evalModes,
+          revision: field.revisionId,
+          fieldHash: FEMEvidenceEngine.hashData({
+            fieldId: field.fieldId,
+            geometryId: field.geometryId,
+            revisionId: field.revisionId,
+            baseMaterialId: field.baseMaterialId,
+            properties: propNames,
+          }),
         };
         const fieldHashVal = FEMEvidenceEngine.hashData(fieldPayload);
         nodes.set(fieldNodeId, {
           nodeId: fieldNodeId,
           nodeType: "SPATIAL_FIELD",
           provenanceCategory: "PREDICTED",
-          label: `Spatial Material Field (${field.propertyName})`,
-          revision: field.revision || geomRev,
+          label: `Spatial Material Field (${propNames})`,
+          revision: field.revisionId || geomRev,
           contentHash: fieldHashVal,
           isValid: true,
           payload: fieldPayload,
@@ -248,13 +259,13 @@ export class MaterialTruthThreadEngine {
         createdTimestamp: timestamp,
       });
 
-      // Measurement Dataset node if measurement dataset reference exists
-      if (model.asBuiltState.measurementDatasetId) {
-        const dsId = model.asBuiltState.measurementDatasetId;
+      // Measurement Dataset node if dataset reference exists
+      if (model.asBuiltState.datasetId) {
+        const dsId = model.asBuiltState.datasetId;
         const dsPayload = {
           datasetId: dsId,
-          measurementMethod: model.asBuiltState.measurementMethodId,
-          pointCount: model.asBuiltState.reconstructedFields?.length || 0,
+          measurementMethod: model.asBuiltState.reconstructionMethod,
+          pointCount: model.asBuiltState.reconstructedPoints?.length || 0,
         };
         const dsHash = FEMEvidenceEngine.hashData(dsPayload);
         nodes.set(dsId, {
@@ -280,7 +291,7 @@ export class MaterialTruthThreadEngine {
 
     // 6. Spatial Material Deviation Result Node
     if (model.deviationResult) {
-      const devId = model.deviationResult.deviationId || "DEV-RESULT-001";
+      const devId = model.deviationResult.deviationResultId || "DEV-RESULT-001";
       const devPayload = model.deviationResult;
       const devHash = FEMEvidenceEngine.hashData(devPayload);
       nodes.set(devId, {
@@ -316,9 +327,13 @@ export class MaterialTruthThreadEngine {
       }
 
       // 7. Conformance Decision Node
-      if (model.deviationResult.conformanceDecision) {
+      if (model.deviationResult.overallStatus) {
         const decId = `DECISION-${devId}`;
-        const decPayload = model.deviationResult.conformanceDecision;
+        const decPayload = {
+          verdict: model.deviationResult.overallStatus,
+          deviationResultId: devId,
+          propertyId: model.deviationResult.propertyId,
+        };
         const decHash = FEMEvidenceEngine.hashData(decPayload);
         nodes.set(decId, {
           nodeId: decId,

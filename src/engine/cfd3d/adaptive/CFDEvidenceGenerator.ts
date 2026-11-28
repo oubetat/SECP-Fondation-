@@ -11,9 +11,10 @@
 import * as crypto from 'crypto';
 import { 
   CaseDefinition3D, 
-  MeshQualityReport, 
-  ResidualSnapshot, 
-  PhysicalMonitorsSnapshot 
+  MeshQualityReport,
+  PreFlightCheckReport,
+  ResidualSnapshot,
+  PhysicalMonitorsSnapshot
 } from './AdaptiveCFDTypes';
 
 export type SimulationExecutionStatus = 'CONVERGED' | 'NOT_CONVERGED' | 'ABORTED' | 'FAILED';
@@ -36,7 +37,8 @@ export class CFDEvidenceGenerator {
   public static generateArtifact(
     caseDef: CaseDefinition3D,
     meshQuality: MeshQualityReport,
-    preFlight: any,
+    // 4B5: Typed preFlight parameter with PreFlightCheckReport matching AdaptiveIndustrialCFDEngine callers
+    preFlight: PreFlightCheckReport,
     finalResiduals: ResidualSnapshot | undefined,
     finalMonitors: PhysicalMonitorsSnapshot | undefined,
     totalIterations: number,

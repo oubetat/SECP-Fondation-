@@ -33,9 +33,9 @@ export class NCInterpreterReconstructor {
       let targetX = curX;
       let targetY = curY;
       let targetZ = curZ;
-      let targetA = curA;
-      let targetB = curB;
-      let targetC = curC;
+      let targetA: number | undefined = curA;
+      let targetB: number | undefined = curB;
+      let targetC: number | undefined = curC;
       let radiusVal: number | undefined = undefined;
       let iOffset: number | undefined = undefined;
       let jOffset: number | undefined = undefined;

@@ -3,7 +3,7 @@
  * WP-03 Implementation & Independent Qualification
  */
 
-import { Solid, Shell, Face, Edge, Loop, Vertex, TopoShapeEnum, Orientation } from '../topology/TopologyContracts';
+import { TopoShape, Solid, Shell, Face, Edge, Loop, Vertex, TopoShapeEnum, Orientation } from '../topology/TopologyContracts';
 import { Point, Direction, Curve } from '../geometry/GeometryContracts';
 import { BooleanEngine } from './BooleanEngine';
 import { BooleanOperation, BooleanResult } from './BooleanTypes';

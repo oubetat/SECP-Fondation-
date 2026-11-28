@@ -98,11 +98,14 @@ describe('PATCH-015 — CAD Kernel Architecture & Capability Boundary Tests', ()
     const node: FeatureNode = {
       featureId: 'extrude-1',
       type: 'EXTRUDE',
+      parameters: { depth: 10 },
+      parents: ['sketch-1'],
+      status: 'VALID',
       inputs: [{ name: 'depth', value: 10 }],
       outputs: [{ topologyId: 'solid1' }],
       dependencies: [{ dependsOnFeatureId: 'sketch-1' }]
     };
-    expect(node.dependencies[0].dependsOnFeatureId).toBe('sketch-1');
+    expect(node.dependencies?.[0].dependsOnFeatureId).toBe('sketch-1');
   });
 
   it('TEST-09: Constraint objects can reference valid geometry/topology entities', () => {
@@ -133,7 +136,11 @@ describe('PATCH-015 — CAD Kernel Architecture & Capability Boundary Tests', ()
 
   it('TEST-12: Canonical Engineering Identity integrates with kernel entities', () => {
     const doc: CADDocument = {
+      documentId: 'SECP:DESIGN:DOC1',
       id: 'SECP:DESIGN:DOC1',
+      revision: 1,
+      derived: {},
+      evidence: [],
       metadata: {
         name: 'test',
         version: '1.0.0',

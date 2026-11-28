@@ -8,7 +8,7 @@
 
 import { FEMElement } from '../mesh/FEMElement';
 import { FEMNode } from '../mesh/FEMNode';
-import { MaterialConstitutiveDefinition } from '../material/constitutive/ConstitutiveTypes';
+import { ElasticProperties, MaterialConstitutiveDefinition } from '../material/constitutive/ConstitutiveTypes';
 import { MaterialConstitutiveLibrary } from '../material/constitutive/MaterialConstitutiveLibrary';
 import { IsotropicLinearElasticModel } from '../material/constitutive/IsotropicLinearElasticModel';
 import { BAR2Element } from '../elements/BAR2Element';
@@ -62,12 +62,14 @@ export class ElementStiffnessProvider {
     try {
       let Ke: number[][] = [];
       let minJacobian = 1.0;
+      const elemType: string = element.type;
+      const elastic: ElasticProperties & { area?: number; thickness?: number } = mat.elastic;
 
-      switch (element.type) {
+      switch (elemType) {
         case 'BAR':
-        case 'BAR2' as any: {
-          const area = (mat.elastic as any).area || 0.001; // m^2
-          const E = mat.elastic.E || 210e9; // Pa
+        case 'BAR2': {
+          const area = elastic.area || 0.001; // m^2
+          const E = elastic.E || 210e9; // Pa
           const p1 = nodeCoords[0];
           const p2 = nodeCoords[1];
           const L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
@@ -102,11 +104,11 @@ export class ElementStiffnessProvider {
         }
 
         case 'TRI':
-        case 'TRI3' as any: {
+        case 'TRI3': {
           // 2D Constant Strain Triangle / 3D Tri shell
-          const E = mat.elastic.E || 210e9;
-          const nu = mat.elastic.nu ?? 0.3;
-          const thickness = (mat.elastic as any).thickness || 0.01;
+          const E = elastic.E || 210e9;
+          const nu = elastic.nu ?? 0.3;
+          const thickness = elastic.thickness || 0.01;
 
           const x1 = nodeCoords[0][0], y1 = nodeCoords[0][1];
           const x2 = nodeCoords[1][0], y2 = nodeCoords[1][1];
@@ -171,7 +173,7 @@ export class ElementStiffnessProvider {
         }
 
         case 'TET':
-        case 'TET4' as any: {
+        case 'TET4': {
           // 4-node Constant Strain Tetrahedron (12 DOFs: 3 DOFs/node)
           const E = mat.elastic.E || 210e9;
           const nu = mat.elastic.nu ?? 0.3;
@@ -283,7 +285,7 @@ export class ElementStiffnessProvider {
         minJacobian,
         isValid: true
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         elementId: element.id,
         elementTypeId: element.type,
@@ -291,7 +293,7 @@ export class ElementStiffnessProvider {
         dofCount: 0,
         minJacobian: -1,
         isValid: false,
-        failureReason: err.message
+        failureReason: err instanceof Error ? err.message : String(err)
       };
     }
   }

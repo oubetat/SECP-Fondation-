@@ -236,7 +236,7 @@ export class AIOptimizationService {
       timestamp,
     };
 
-    const regression = this.regressionGuard.verifyCandidate(dummyCandidate, session.problem.constraints);
+    const regression = this.regressionGuard.verifyCandidate(dummyCandidate, session.problem.constraints ?? []);
     const physicsValidated = regression.passed;
 
     // 6. Overall Weighted Multi-Objective Score

@@ -10,7 +10,7 @@ export function generateReports088(): void {
 
   const gateReport = HardAcceptanceGate088.evaluateGate();
 
-  const writeJson = (filename: string, data: any) => {
+  const writeJson = (filename: string, data: unknown) => {
     fs.writeFileSync(path.join(outputDir, filename), JSON.stringify(data, null, 2), "utf-8");
   };
 

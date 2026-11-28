@@ -17,6 +17,7 @@ import {
   NCBlockTokens,
   NCExecutionState
 } from './GCodeVerificationTypes';
+import type { UnitsMode } from '../post-processor/PostTypes';
 import { GCodeTokenizer } from './GCodeTokenizer';
 import { GCodeParser } from './GCodeParser';
 import { ModalStateTracker } from './ModalStateTracker';
@@ -87,7 +88,7 @@ export class GCodeVerificationEngine {
     issues.push(...syntaxResult.issues);
 
     // 4. Modal State Tracking & Motion Reconstruction
-    const initialUnits = contract.machine?.defaultUnits || 'METRIC_MM';
+    const initialUnits: UnitsMode = (contract.machine?.defaultUnits as UnitsMode) || 'METRIC_MM';
     const modalTracker = new ModalStateTracker(
       contract.controllerDialect,
       initialUnits,
@@ -142,7 +143,7 @@ export class GCodeVerificationEngine {
       const coordIssues = CoordinateSystemChecker.verifyCoordinatesAndUnits(
         executionStates,
         contract.machine,
-        contract.machine.defaultUnits || 'METRIC_MM'
+        initialUnits
       );
       issues.push(...coordIssues);
     }

@@ -31,19 +31,19 @@ export class AIOptimizationEvidenceGenerator {
     selectedCandidate: OptimizationCandidate,
     decisionTrace: string[]
   ): OptimizationEvidencePackage {
-    const candidateId = selectedCandidate.candidateId || selectedCandidate.id;
+    const candidateId = selectedCandidate.candidateId || selectedCandidate.id || 'UNKNOWN';
     const timestamp = Date.now();
     const evidenceToken = `DT_SECP_OPT_${session.sessionId}_${candidateId}_${timestamp}`;
 
     const bestMetrics: Record<string, number> = {
-      massKg: selectedCandidate.massKg,
-      maxStressMpa: selectedCandidate.maxStressMpa,
-      maxDisplacementMm: selectedCandidate.maxDisplacementMm
+      massKg: selectedCandidate.massKg ?? selectedCandidate.metrics['Mass']?.value ?? 0,
+      maxStressMpa: selectedCandidate.maxStressMpa ?? selectedCandidate.metrics['MaxStress']?.value ?? 0,
+      maxDisplacementMm: selectedCandidate.maxDisplacementMm ?? selectedCandidate.metrics['MaxDisplacement']?.value ?? 0
     };
     if (selectedCandidate.metrics) {
       for (const [k, v] of Object.entries(selectedCandidate.metrics)) {
-        if (v && typeof v === 'object' && 'value' in v) {
-          bestMetrics[k] = (v as any).value;
+        if (v && typeof v === 'object' && typeof v.value === 'number') {
+          bestMetrics[k] = v.value;
         }
       }
     }

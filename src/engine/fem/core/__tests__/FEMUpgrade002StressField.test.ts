@@ -18,6 +18,7 @@ import { FEMModel, DOFComponent } from "../FEMTypes";
 import { Bar1DFormulation } from "../Bar1DFormulation";
 import { CST2DFormulation } from "../CST2DFormulation";
 import { FEMDOFManager } from "../FEMDOFManager";
+import { DomainBindingTestUtility } from "../../../crossdomain/DomainBindingTestUtility";
 
 describe("SECP-FEM-UPGRADE-002: Stress–Strain Field Verification", () => {
   // ---------------------------------------------------------------------------
@@ -51,7 +52,7 @@ describe("SECP-FEM-UPGRADE-002: Stress–Strain Field Verification", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
 
     const elemField = result.fields.elementFields.get("e1")!;
     expect(elemField).toBeDefined();
@@ -105,7 +106,7 @@ describe("SECP-FEM-UPGRADE-002: Stress–Strain Field Verification", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
 
     const elemField = result.fields.elementFields.get("e1")!;
 
@@ -173,7 +174,7 @@ describe("SECP-FEM-UPGRADE-002: Stress–Strain Field Verification", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: 'AUTO', bcMethod: 'DIRECT_ELIMINATION' });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'AUTO', bcMethod: 'DIRECT_ELIMINATION' });
 
     const elemField = result.fields.elementFields.get("e1")!;
     expect(elemField).toBeDefined();
@@ -224,7 +225,7 @@ describe("SECP-FEM-UPGRADE-002: Stress–Strain Field Verification", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
 
     const elemField = result.fields.elementFields.get("e1")!;
     expect(elemField.strainEnergy).toBeGreaterThan(0);
@@ -250,7 +251,7 @@ describe("SECP-FEM-UPGRADE-002: Stress–Strain Field Verification", () => {
     };
 
     const core = new FEMCore();
-    expect(() => core.solve(invalidEModel)).toThrow(/INVALID_MATERIAL/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(invalidEModel))).toThrow(/INVALID_MATERIAL/);
 
     // Case B: Degenerate CST with collinear nodes (zero area / negative Jacobian)
     const collinearCSTModel: FEMModel = {
@@ -268,7 +269,7 @@ describe("SECP-FEM-UPGRADE-002: Stress–Strain Field Verification", () => {
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
 
-    expect(() => core.solve(collinearCSTModel)).toThrow(/Negative Jacobian|invalid orientation/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(collinearCSTModel))).toThrow(/Negative Jacobian|invalid orientation/);
   });
 
   // ---------------------------------------------------------------------------
@@ -303,7 +304,7 @@ describe("SECP-FEM-UPGRADE-002: Stress–Strain Field Verification", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
 
     // Verify element fields count
     expect(result.fields.elementFields.size).toBe(2);

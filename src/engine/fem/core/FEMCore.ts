@@ -84,12 +84,12 @@ export interface FEMSolveResult {
   K_global: Matrix;
   K_sparse: SparseMatrix;
   F_global: number[];
-  trace: readonly any[];
+  trace: readonly unknown[];
   equilibrium: { ok: boolean; sumFx: number; sumFy: number; sumFz: number; residualNorm: number; error?: string };
   energy: { ok: boolean; strainEnergy: number; externalWork: number; diff: number };
   solverTypeUsed: 'SPARSE_PCG' | 'DIRECT_DENSE' | 'DIRECT_PARTITIONED';
   bcMethodUsed: 'DIRECT_ELIMINATION' | 'PENALTY';
-  solverMetrics?: any;
+  solverMetrics?: Record<string, number | string | boolean>;
   sparseMetrics: {
     totalDOFs: number;
     nnz: number;
@@ -274,7 +274,7 @@ export class FEMCore {
     };
   }
 
-  public async solveNonlinear(model: FEMModel, options: NonlinearSolverOptions = {}): Promise<NonlinearAnalysisResult & { fields: StructuralFieldRecovery, reactions: number[], equilibrium: any }> {
+  public async solveNonlinear(model: FEMModel, options: NonlinearSolverOptions = {}): Promise<NonlinearAnalysisResult & { fields: StructuralFieldRecovery; reactions: number[]; equilibrium: { ok: boolean; sumFx: number; sumFy: number; sumFz: number; residualNorm: number; error?: string } }> {
     this.dofManager.buildDOFs(model, this.formulations);
     const solver = new NonlinearEquilibriumSolver();
     const result = await solver.solve(model, this.dofManager, this.formulations, options);

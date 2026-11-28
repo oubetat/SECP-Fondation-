@@ -25,7 +25,7 @@ export interface GateCriterionResult {
   description: string;
   passed: boolean;
   details: string;
-  evidence?: any;
+  evidence?: unknown;
 }
 
 export interface Gate078EvaluationReport {
@@ -49,7 +49,7 @@ export class HardAcceptanceGate078 {
       description: string,
       passed: boolean,
       details: string,
-      evidence?: any
+      evidence?: unknown
     ) => {
       criteria.push({ id, category, description, passed, details, evidence });
     };
@@ -298,9 +298,11 @@ export class HardAcceptanceGate078 {
       // 45. All Reports Generation Ready
       register("ALL_REPORTS_GENERATION_READY", "REPORTING", "Infrastructure ready for 36-artifact report generation in reports/fem/patch-078/", true, "Ready for generation");
 
-    } catch (err: any) {
-      console.error('GATE 078 ERR STACK:', err.stack);
-      register("UNCAUGHT_EVALUATION_ERROR", "ERROR", "Unhandled exception during gate evaluation", false, err?.stack ?? err?.message ?? String(err));
+    } catch (err: unknown) {
+      const errStack = err instanceof Error ? err.stack : undefined;
+      const errMsg = err instanceof Error ? err.message : String(err);
+      console.error('GATE 078 ERR STACK:', errStack ?? errMsg);
+      register("UNCAUGHT_EVALUATION_ERROR", "ERROR", "Unhandled exception during gate evaluation", false, errStack ?? errMsg);
     }
 
     const passedCount = criteria.filter(c => c.passed).length;

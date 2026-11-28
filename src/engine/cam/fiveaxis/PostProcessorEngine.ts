@@ -23,19 +23,26 @@ export class PostProcessorEngine {
     machine: MachineDefinition,
     programNumber: number = 1001
   ): PostProcessedProgram {
-    const controller = machine.controller || 'HEIDENHAIN_TNC640';
+    const controller = machine.controllerType || 'HEIDENHAIN_TNC640';
     const blocks: GCodeBlock[] = [];
     const header: string[] = [];
     const footer: string[] = [];
     let lineNum = 10;
 
     // Header metadata
+    const opName = trajectory.operationName ?? '5AXIS_OP';
+    const toolName = trajectory.tool?.name ?? trajectory.tool?.toolId ?? 'T01';
+    const toolDiam = trajectory.tool?.cutterDiameterMm ?? 10;
+    const toolRad = trajectory.tool?.cornerRadMm ?? 0;
+    const holderName = trajectory.tool?.holder?.name ?? trajectory.tool?.holder?.holderId ?? 'HOLDER';
+    const holderMargin = trajectory.tool?.holder?.clearanceMarginMm ?? 0;
+
     header.push(`; SECP INDUSTRIAL 5-AXIS CAM POST-PROCESSOR V3.0`);
-    header.push(`; PROGRAM: O${programNumber} — ${trajectory.operationName}`);
+    header.push(`; PROGRAM: O${programNumber} — ${opName}`);
     header.push(`; MACHINE: ${machine.name} (${machine.topology})`);
     header.push(`; CONTROLLER: ${controller}`);
-    header.push(`; TOOL: T01 ${trajectory.tool.name} (D=${trajectory.tool.diameterMm}mm, R=${trajectory.tool.cornerRadMm}mm)`);
-    header.push(`; HOLDER: ${trajectory.tool.holder.name} (Clearance Margin: ${trajectory.tool.holder.clearanceMarginMm}mm)`);
+    header.push(`; TOOL: T01 ${toolName} (D=${toolDiam}mm, R=${toolRad}mm)`);
+    header.push(`; HOLDER: ${holderName} (Clearance Margin: ${holderMargin}mm)`);
     header.push(`; TIMESTAMP: ${new Date().toISOString()}`);
 
     if (controller === 'HEIDENHAIN_TNC640') {
@@ -47,12 +54,12 @@ export class PostProcessorEngine {
     } else if (controller === 'SIEMENS_840D') {
       header.push(`;$PATH=/_N_WKS_DIR/_N_PART_WPD`);
       header.push(`N${lineNum++} G90 G94 G710 G64`);
-      header.push(`N${lineNum++} T="T_${trajectory.tool.name.replace(/\s+/g, '_')}" M6`);
+      header.push(`N${lineNum++} T="T_${toolName.replace(/\s+/g, '_')}" M6`);
       header.push(`N${lineNum++} S${trajectory.points[0]?.spindleRpm || 12000} M3`);
       header.push(`N${lineNum++} TRAORI`);
     } else if (controller === 'FANUC_31I') {
       header.push(`%`);
-      header.push(`O${programNumber} (${trajectory.operationName})`);
+      header.push(`O${programNumber} (${opName})`);
       header.push(`N${lineNum++} G90 G17 G40 G49 G80`);
       header.push(`N${lineNum++} T01 M06`);
       header.push(`N${lineNum++} S${trajectory.points[0]?.spindleRpm || 12000} M03`);
@@ -75,7 +82,8 @@ export class PostProcessorEngine {
     // Process Toolpath Points into NC Blocks
     for (let i = 0; i < trajectory.points.length; i++) {
       const pt = trajectory.points[i];
-      const axes = pt.machineAxes || { X: pt.position.x, Y: pt.position.y, Z: pt.position.z, A: 0, B: 0, C: 0 };
+      const ptPos = { x: pt.position?.x ?? pt.x ?? 0, y: pt.position?.y ?? pt.y ?? 0, z: pt.position?.z ?? pt.z ?? 0 };
+      const axes = pt.machineAxes || { X: ptPos.x, Y: ptPos.y, Z: ptPos.z, A: 0, B: 0, C: 0 };
       let rawText = '';
       let cmdType: GCodeBlock['commandType'] = 'LINEAR';
 
@@ -83,8 +91,10 @@ export class PostProcessorEngine {
         cmdType = 'RAPID';
       }
 
+      const feedRate = pt.feedRateMmMin ?? 1000;
+
       if (controller === 'HEIDENHAIN_TNC640') {
-        const moveCode = cmdType === 'RAPID' ? 'F MAX' : `F${pt.feedRateMmMin}`;
+        const moveCode = cmdType === 'RAPID' ? 'F MAX' : `F${feedRate}`;
         if (machine.topology === 'TABLE_TABLE_AC') {
           rawText = `L X${axes.X.toFixed(3)} Y${axes.Y.toFixed(3)} Z${axes.Z.toFixed(3)} A${axes.A.toFixed(3)} C${axes.C.toFixed(3)} ${moveCode}`;
         } else {
@@ -92,17 +102,17 @@ export class PostProcessorEngine {
         }
       } else if (controller === 'SIEMENS_840D') {
         const gCode = cmdType === 'RAPID' ? 'G0' : 'G1';
-        const fCode = cmdType === 'RAPID' ? '' : ` F=${pt.feedRateMmMin}`;
+        const fCode = cmdType === 'RAPID' ? '' : ` F=${feedRate}`;
         rawText = `N${lineNum++} ${gCode} X=${axes.X.toFixed(3)} Y=${axes.Y.toFixed(3)} Z=${axes.Z.toFixed(3)} A=${axes.A.toFixed(3)} C=${axes.C.toFixed(3)}${fCode}`;
       } else if (controller === 'FANUC_31I') {
         const gCode = cmdType === 'RAPID' ? 'G00' : 'G01';
-        const fCode = cmdType === 'RAPID' ? '' : ` F${pt.feedRateMmMin}`;
+        const fCode = cmdType === 'RAPID' ? '' : ` F${feedRate}`;
         // Using direct vector IJK or machine angles
         rawText = `N${lineNum++} ${gCode} X${axes.X.toFixed(4)} Y${axes.Y.toFixed(4)} Z${axes.Z.toFixed(4)} I${pt.toolAxis.x.toFixed(5)} J${pt.toolAxis.y.toFixed(5)} K${pt.toolAxis.z.toFixed(5)}${fCode}`;
       } else {
         // Generic ISO
         const gCode = cmdType === 'RAPID' ? 'G00' : 'G01';
-        const fCode = cmdType === 'RAPID' ? '' : ` F${pt.feedRateMmMin}`;
+        const fCode = cmdType === 'RAPID' ? '' : ` F${feedRate}`;
         rawText = `N${lineNum++} ${gCode} X${axes.X.toFixed(3)} Y${axes.Y.toFixed(3)} Z${axes.Z.toFixed(3)} A${axes.A.toFixed(3)} C${axes.C.toFixed(3)}${fCode}`;
       }
 
@@ -111,7 +121,7 @@ export class PostProcessorEngine {
         rawText,
         commandType: cmdType,
         targetAxes: axes,
-        feedRate: pt.feedRateMmMin,
+        feedRate,
         spindleRpm: pt.spindleRpm,
         toolVector: pt.toolAxis
       });
@@ -164,7 +174,8 @@ export class GCodeVerifier {
     const issues: string[] = [];
     const maxTravel = { X: -Infinity, Y: -Infinity, Z: -Infinity, A: -Infinity, C: -Infinity };
 
-    if (program.blocks.length === 0) {
+    const blocks = program.blocks || [];
+    if (blocks.length === 0) {
       issues.push('G-code program contains no executable motion blocks.');
       return { isValid: false, issues, maxTravel };
     }
@@ -172,8 +183,8 @@ export class GCodeVerifier {
     let prevA: number | null = null;
     let prevC: number | null = null;
 
-    for (let i = 0; i < program.blocks.length; i++) {
-      const block = program.blocks[i];
+    for (let i = 0; i < blocks.length; i++) {
+      const block = blocks[i];
       const axes = block.targetAxes;
 
       if (axes.X !== undefined) {

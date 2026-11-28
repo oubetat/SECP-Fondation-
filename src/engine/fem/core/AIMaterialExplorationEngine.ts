@@ -77,15 +77,16 @@ export class AIMaterialExplorationEngine {
     try {
       const aiProposals = await this.generateAIProposals(request);
       proposals.push(...aiProposals);
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const errMsg = e instanceof Error ? e.message : String(e);
       console.error("[AI_EXPLORATION_GEN_ERROR]", e);
       return {
         requestId: request.requestId,
         proposals: [],
         evaluatedCandidates: [],
-        summary: `AI Candidate Generation Failed: ${e.message}`,
+        summary: `AI Candidate Generation Failed: ${errMsg}`,
         status: "FAILED",
-        resultHash: FEMEvidenceEngine.hashData({ error: e.message })
+        resultHash: FEMEvidenceEngine.hashData({ error: errMsg })
       };
     }
 
@@ -178,7 +179,7 @@ export class AIMaterialExplorationEngine {
       variables: Object.entries(proposal.designVariables).map(([prop, val]) => ({
         variableId: prop,
         targetNodeId: "FIELD1", // Assuming target is FIELD1 for now
-        propertyName: prop as any,
+        propertyName: prop,
         range: [
             request.designSpace.variableBounds[prop]?.min || 0,
             request.designSpace.variableBounds[prop]?.max || Infinity

@@ -7,7 +7,8 @@
  * and fail-closed gatekeeping prior to FEM solution.
  */
 
-import { FEMModel } from "./FEMTypes";
+import { FEMModel, FEMNode } from "./FEMTypes";
+import { SpatialDomainBounds } from "./SpatialMaterialField";
 import {
   CoordinateFrameTransformEngine,
   GeometryDomainAuditor,
@@ -24,8 +25,8 @@ export interface AssignmentValidationResult {
     revisionMatched: boolean;
     materialMatched: boolean;
     domainCoverageOk: boolean;
-    meshBoundingBoxLocal?: any;
-    fieldDomain?: any;
+    meshBoundingBoxLocal?: SpatialDomainBounds;
+    fieldDomain?: SpatialDomainBounds;
   };
 }
 
@@ -105,16 +106,16 @@ export class GeometryMaterialValidator {
       }
 
       // Check field geometry matches assignment geometry
-      if (field.canonicalGeometryId && field.canonicalGeometryId !== assignment.canonicalGeometryId) {
+      if (field.geometryId && field.geometryId !== assignment.canonicalGeometryId) {
         assignment.state = "REJECTED";
-        assignment.rejectionReason = `[FIELD_GEOMETRY_MISMATCH] Field canonical geometry '${field.canonicalGeometryId}' does not match assignment geometry '${assignment.canonicalGeometryId}'.`;
+        assignment.rejectionReason = `[FIELD_GEOMETRY_MISMATCH] Field canonical geometry '${field.geometryId}' does not match assignment geometry '${assignment.canonicalGeometryId}'.`;
         return { ok: false, assignmentId: assignment.assignmentId, state: "REJECTED", error: assignment.rejectionReason };
       }
 
       // Check field revision matches assignment geometry revision
-      if (field.canonicalRevisionId && field.canonicalRevisionId !== assignment.geometryRevisionId) {
+      if (field.revisionId && field.revisionId !== assignment.geometryRevisionId) {
         assignment.state = "REJECTED";
-        assignment.rejectionReason = `[FIELD_REVISION_MISMATCH] Field revision '${field.canonicalRevisionId}' does not match assignment geometry revision '${assignment.geometryRevisionId}'.`;
+        assignment.rejectionReason = `[FIELD_REVISION_MISMATCH] Field revision '${field.revisionId}' does not match assignment geometry revision '${assignment.geometryRevisionId}'.`;
         return { ok: false, assignmentId: assignment.assignmentId, state: "REJECTED", error: assignment.rejectionReason };
       }
 
@@ -144,7 +145,7 @@ export class GeometryMaterialValidator {
         }
 
         // Compute element node bounding box in local coordinate frame
-        const localNodes = new Map<string, any>();
+        const localNodes = new Map<string, FEMNode>();
         for (const elemId of boundElems) {
           const elem = model.elements.get(elemId);
           if (elem) {
@@ -163,11 +164,11 @@ export class GeometryMaterialValidator {
 
         const meshBBoxLocal = GeometryDomainAuditor.computeBoundingBox(localNodes);
 
-        if (field.domain) {
-          const isCovered = GeometryDomainAuditor.isContained(meshBBoxLocal, field.domain);
+        if (field.domainBounds) {
+          const isCovered = GeometryDomainAuditor.isContained(meshBBoxLocal, field.domainBounds);
           if (!isCovered && assignment.coveragePolicy === "FULL_COVERAGE_MANDATORY") {
             assignment.state = "REJECTED";
-            assignment.rejectionReason = `[GEOMETRY_COVERAGE_FAILURE] Mesh bounding box [(${meshBBoxLocal.min.x.toFixed(2)}, ${meshBBoxLocal.min.y.toFixed(2)}, ${meshBBoxLocal.min.z.toFixed(2)}) - (${meshBBoxLocal.max.x.toFixed(2)}, ${meshBBoxLocal.max.y.toFixed(2)}, ${meshBBoxLocal.max.z.toFixed(2)})] exceeds spatial field domain [(${field.domain.min.x}, ${field.domain.min.y}, ${field.domain.min.z}) - (${field.domain.max.x}, ${field.domain.max.y}, ${field.domain.max.z})].`;
+            assignment.rejectionReason = `[GEOMETRY_COVERAGE_FAILURE] Mesh bounding box [(${meshBBoxLocal.min.x.toFixed(2)}, ${meshBBoxLocal.min.y.toFixed(2)}, ${meshBBoxLocal.min.z.toFixed(2)}) - (${meshBBoxLocal.max.x.toFixed(2)}, ${meshBBoxLocal.max.y.toFixed(2)}, ${meshBBoxLocal.max.z.toFixed(2)})] exceeds spatial field domain [(${field.domainBounds.min.x}, ${field.domainBounds.min.y}, ${field.domainBounds.min.z}) - (${field.domainBounds.max.x}, ${field.domainBounds.max.y}, ${field.domainBounds.max.z})].`;
             return {
               ok: false,
               assignmentId: assignment.assignmentId,
@@ -179,7 +180,7 @@ export class GeometryMaterialValidator {
                 materialMatched: true,
                 domainCoverageOk: false,
                 meshBoundingBoxLocal: meshBBoxLocal,
-                fieldDomain: field.domain
+                fieldDomain: field.domainBounds
               }
             };
           }

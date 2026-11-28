@@ -1,9 +1,12 @@
 import { FEMModel, FEMSolveResult } from "./FEMTypes";
 import { FEMCore } from "./FEMCore";
-import { SpatialMaterialField, PropertyName } from "./SpatialMaterialField";
+import { SpatialMaterialField, PropertyName, PropertySpec } from "./SpatialMaterialField";
 import { ManufacturingConstraintEngine } from "./ManufacturingConstraintEngine";
 import { MaterialTruthThreadEngine, MaterialTruthThread } from "./MaterialTruthThreadEngine";
 import { FEMEvidenceEngine } from "./FEMEvidenceEngine";
+import { CanonicalDomainBindingEngine } from "../../crossdomain/CanonicalDomainBindingEngine";
+import { FemToCoreBinding } from "../../crossdomain/CanonicalDomainBinding";
+import { issueSealingCapability } from "../../simulation/SimulationSealingAuthorization";
 
 export type ObjectiveMetric = "MASS" | "STRAIN_ENERGY" | "MAX_STRESS" | "MAX_DISPLACEMENT";
 export type ConstraintType = "PHYSICS" | "MANUFACTURING" | "GEOMETRIC";
@@ -79,6 +82,10 @@ export interface OptimizationResult {
 }
 
 export class EngineeringOptimizationEngine {
+  private static readonly sealingCapability = issueSealingCapability(
+    "ENGINEERING_OPTIMIZATION_ENGINE",
+    ["FEM"]
+  );
   private solver = new FEMCore();
   private mfgEngine = new ManufacturingConstraintEngine();
 
@@ -267,10 +274,25 @@ export class EngineeringOptimizationEngine {
     let invalidationReason: string | undefined;
 
     try {
-      solveResult = this.solver.solve(candidateModel);
-    } catch (e: any) {
+      const binding = CanonicalDomainBindingEngine.createBinding(
+        "FEM",
+        candidateId,
+        problem.problemRevision,
+        candidateModel,
+        FEMEvidenceEngine.hashData(candidateModel.nodes),
+        FEMEvidenceEngine.hashData(candidateModel.elements),
+        FEMEvidenceEngine.hashData(candidateModel.materials),
+        FEMEvidenceEngine.hashData(candidateModel.boundaryConditions),
+        FEMEvidenceEngine.hashData(candidateModel.loads)
+      ) as FemToCoreBinding;
+      const sealedBinding = CanonicalDomainBindingEngine.sealBinding(
+        binding,
+        EngineeringOptimizationEngine.sealingCapability
+      );
+      solveResult = this.solver.solve(sealedBinding);
+    } catch (e: unknown) {
       feasibility = "INFEASIBLE";
-      invalidationReason = `PHYSICS_SOLVER_FAILED: ${e.message}`;
+      invalidationReason = `PHYSICS_SOLVER_FAILED: ${e instanceof Error ? e.message : String(e)}`;
     }
 
     // 3. Compute Objectives
@@ -342,27 +364,28 @@ export class EngineeringOptimizationEngine {
       const val = values.get(v.variableId)!;
       if (mutated.spatialMaterialFields?.has(v.targetNodeId)) {
         const field = mutated.spatialMaterialFields.get(v.targetNodeId)!;
-        const newSpecs = new Map<PropertyName, any>();
+        const newSpecs = new Map<PropertyName, PropertySpec>();
         for (const propName of field.getDefinedProperties()) {
           const spec = field.getPropertySpec(propName)!;
           if (propName === v.propertyName) {
-             // For simplicity, we create a new constant spec or update existing baseValue
-             // EngineeringOptimizationEngine assumes design variable maps to spec parameters
-             newSpecs.set(propName, { ...spec, baseValue: val });
+            newSpecs.set(propName, {
+              ...spec,
+              evaluationType: "CONSTANT",
+              expression: () => val,
+            });
           } else {
-             newSpecs.set(propName, spec);
+            newSpecs.set(propName, spec);
           }
         }
-        
+
         const newField = new SpatialMaterialField(
           field.fieldId,
-          field.canonicalGeometryId,
-          field.canonicalRevisionId,
+          field.geometryId,
+          field.revisionId,
           field.baseMaterialId,
-          newSpecs as any,
-          field.domain,
-          field.outOfDomainBehavior,
-          field.coordinateSystem
+          newSpecs,
+          field.domainBounds,
+          field.outOfDomainBehavior
         );
         mutated.spatialMaterialFields.set(v.targetNodeId, newField);
       }

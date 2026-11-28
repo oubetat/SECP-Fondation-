@@ -62,10 +62,13 @@ export class EPC029Verifier {
       name: 'Drone Arm Length',
       category: 'GEOMETRIC_PARAMETER',
       defaultValue: 0.45,
+      currentValue: 0.45,
       minValue: 0.3,
       maxValue: 0.6,
-      stepSize: 0.05,
       unit: 'm',
+      isLocked: false,
+      isValid: true,
+      source: 'CAD_PARAMETRIC_FEATURE_TREE',
       binding: { ...mockBinding, variableId: 'VAR-DRONE-ARM-LENGTH' }
     });
 
@@ -74,10 +77,13 @@ export class EPC029Verifier {
       name: 'Propeller Diameter',
       category: 'PROPULSION_PARAMETER',
       defaultValue: 0.4572,
+      currentValue: 0.4572,
       minValue: 0.4,
       maxValue: 0.55,
-      stepSize: 0.02,
       unit: 'm',
+      isLocked: false,
+      isValid: true,
+      source: 'PROPULSION_SPEC',
       binding: { ...mockBinding, variableId: 'VAR-DRONE-PROPELLER-DIAMETER' }
     });
 
@@ -86,10 +92,13 @@ export class EPC029Verifier {
       name: 'Battery Capacity',
       category: 'ENERGY_CAPACITY',
       defaultValue: 200,
+      currentValue: 200,
       minValue: 100,
       maxValue: 500,
-      stepSize: 50,
       unit: 'Wh',
+      isLocked: false,
+      isValid: true,
+      source: 'BATTERY_SPEC',
       binding: { ...mockBinding, variableId: 'VAR-DRONE-BATTERY-CAPACITY' }
     });
   }

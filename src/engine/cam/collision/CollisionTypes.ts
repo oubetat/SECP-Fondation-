@@ -104,7 +104,6 @@ export interface HolderGeometry {
   coneAngleDeg?: number;
   collarDiameterMm: number;
   profileSteps?: { diameterMm: number; lengthMm: number }[];
-  [key: string]: any;
 }
 
 export interface SpindleHeadGeometry {

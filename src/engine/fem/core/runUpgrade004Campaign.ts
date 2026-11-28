@@ -14,6 +14,7 @@ import { FEMCore } from './FEMCore';
 import { T62DFormulation } from './T62DFormulation';
 import { Q42DFormulation } from './Q42DFormulation';
 import { DOFComponent, FEMModel, FEMNode, FEMElement, FEMMaterial, FEMSection } from './FEMTypes';
+import { DomainBindingTestUtility } from '../../crossdomain/DomainBindingTestUtility';
 
 export interface CampaignTestRecord {
   testId: string;
@@ -105,7 +106,7 @@ export function runUpgrade004Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computed = res.fields.elementFields.get('E1')?.strain.epsilon_x ?? 0;
     const ref = 0.001; // 0.01 / 10
     const absErr = Math.abs(computed - ref);
@@ -157,9 +158,10 @@ export function runUpgrade004Campaign() {
 
     let caught = false;
     try {
-      fem.solve(modelDeg);
-    } catch (e: any) {
-      if (e.message.includes('[INVERTED_OR_DEGENERATE_ELEMENT]')) caught = true;
+      fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelDeg));
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes('[INVERTED_OR_DEGENERATE_ELEMENT]')) caught = true;
     }
 
     records.push({
@@ -238,7 +240,7 @@ export function runUpgrade004Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computed = res.displacements.get('N2')?.UX ?? 0;
     const ref = 0.5; // P*L / (E*A) = 100,000 * 1000 / (200,000 * 1000)
     const absErr = Math.abs(computed - ref);
@@ -288,9 +290,10 @@ export function runUpgrade004Campaign() {
 
     let caught = false;
     try {
-      fem.solve(modelInv);
-    } catch (e: any) {
-      if (e.message.includes('[INVERTED_OR_DEGENERATE_ELEMENT]')) caught = true;
+      fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelInv));
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes('[INVERTED_OR_DEGENERATE_ELEMENT]')) caught = true;
     }
 
     records.push({
@@ -350,7 +353,7 @@ export function runUpgrade004Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const norm = res.equilibrium.residualNorm;
     const ref = 0;
     const absErr = norm;
@@ -426,7 +429,7 @@ export function runUpgrade004Campaign() {
         { nodeId: 'N4', dof: DOFComponent.UY, value: 0 },
       ]
     };
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     cstTipUY = Math.abs(res.displacements.get('N6')?.UY ?? 0);
   }
 
@@ -463,7 +466,7 @@ export function runUpgrade004Campaign() {
         { nodeId: 'N4', dof: DOFComponent.UY, value: 0 },
       ]
     };
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     q4TipUY = Math.abs(res.displacements.get('N6')?.UY ?? 0);
   }
 
@@ -505,7 +508,7 @@ export function runUpgrade004Campaign() {
         { nodeId: 'N6', dof: DOFComponent.UY, value: 0 },
       ]
     };
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     t6TipUY = Math.abs(res.displacements.get('N7')?.UY ?? 0);
   }
 

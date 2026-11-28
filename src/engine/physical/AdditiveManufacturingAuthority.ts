@@ -140,9 +140,9 @@ export class AdditiveManufacturingAuthority {
     // Must be at least SIMULATED, APPROVED or RELEASED state
     if (
       rev.lifecycleState === RevisionLifecycleState.OBSOLETE ||
-      rev.lifecycleState === RevisionLifecycleState.REJECTED
+      rev.lifecycleState === RevisionLifecycleState.CANCELLED
     ) {
-      throw new Error(`AM_AUTHORITY_VIOLATION: Cannot generate manufacturing intent from obsolete or rejected revision '${rev.revisionId}'.`);
+      throw new Error(`AM_AUTHORITY_VIOLATION: Cannot generate manufacturing intent from obsolete or cancelled revision '${rev.revisionId}'.`);
     }
 
     const resolvedRevHash = rev.revisionHash;

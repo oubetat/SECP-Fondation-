@@ -141,9 +141,9 @@ export class TopologyDefectDetector {
 
     for (const of of shell.orientedFaces) {
       if (!of.face.outerLoop) continue;
-      const faceOrientation = (of.orientation === Orientation.REVERSED || of.orientation === -1) ? -1 : 1;
+      const faceOrientation = (of.orientation === Orientation.REVERSED || Number(of.orientation) === -1) ? -1 : 1;
       for (const oe of of.face.outerLoop.orientedEdges) {
-        const edgeOrientation = (oe.orientation === Orientation.REVERSED || oe.orientation === -1) ? -1 : 1;
+        const edgeOrientation = (oe.orientation === Orientation.REVERSED || Number(oe.orientation) === -1) ? -1 : 1;
         const key = oe.edge.id;
         if (!orientedUsage.has(key)) orientedUsage.set(key, []);
         orientedUsage.get(key)!.push({ faceId: of.face.id, orientation: faceOrientation * edgeOrientation });

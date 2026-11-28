@@ -125,7 +125,7 @@ export class HardAcceptanceGate054 {
     // 5. Missing pressure reference protection check
     const closedMesh = {
       ...mesh,
-      boundaryConditions: mesh.boundaryConditions.filter(b => b.type !== 'OUTLET')
+      boundaryConditions: (mesh.boundaryConditions ?? []).filter(b => b.type !== 'OUTLET')
     };
     const missingRefReport = CouplingVerificationPrimitives.verifyPressureReference(closedMesh, { type: 'NONE' });
     const adversarialProtection = !missingRefReport.passed && missingRefReport.diagnostics.includes(CouplingDiagnostic.MISSING_PRESSURE_REFERENCE);

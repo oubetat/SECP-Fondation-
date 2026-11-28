@@ -6,7 +6,7 @@
 export interface CADSurfaceDefinition {
   surfaceId: string;
   cadFaceId: string;
-  type: 'PLANE' | 'CYLINDER' | 'SPHERE' | 'CONE' | 'HIGH_CURVATURE' | 'NURBS';
+  type: 'PLANE' | 'CYLINDER' | 'SPHERE' | 'CONE' | 'HIGH_CURVATURE' | 'NURBS' | 'BOX_WITH_HOLE' | 'THIN_BODY';
   uMin: number;
   uMax: number;
   vMin: number;
@@ -101,10 +101,18 @@ export interface MeshBenchmarkMetrics {
   throughputVertsPerSec: number;
   transferOverheadPercent: number;
   memoryAllocatedBytes: number;
+  vertexCount: number;
+  elementCount: number;
+  cpuReferenceTimeMs: number;
+  gpuUploadTimeMs: number;
+  gpuKernelTimeMs: number;
+  gpuReadbackTimeMs: number;
+  totalGpuTimeMs: number;
+  throughputVerticesPerSecond: number;
+  memoryUsedBytes: number;
   // Legacy fields
   speedupFactor?: number;
   nodeCount?: number;
-  elementCount?: number;
 }
 
 export interface GeometricDeviationMetrics {
@@ -169,4 +177,5 @@ export type MeshKernelType =
   | 'SURFACE_DISCRETIZATION'
   | 'NORMAL_COMPUTATION'
   | 'QUALITY_EVALUATION'
-  | 'SPATIAL_PARTITION';
+  | 'SPATIAL_PARTITION'
+  | 'MESH_SMOOTHING';

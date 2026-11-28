@@ -16,7 +16,11 @@ import {
 } from './SystemRequirementTypes';
 import { SystemRequirementValidator } from './SystemRequirementValidator';
 import { RequirementImpactEngine } from './RequirementImpactEngine';
-import { EngineeringRequirement } from '../EngineeringRequirementTypes';
+import {
+  EngineeringRequirement,
+  RequirementVerificationMethod,
+  RequirementValidationMethod
+} from '../EngineeringRequirementTypes';
 import { TraceabilityArtifact, TraceabilityEdge } from '../TraceabilityTypes';
 
 export class SystemRequirementManager {
@@ -112,7 +116,9 @@ export class SystemRequirementManager {
     const currentRevNum = typeof existing.revision === 'number' ? existing.revision : parseFloat(String(existing.revision).replace(/[^0-9.]/g, '')) || 1.0;
     const nextRevision = typeof existing.revision === 'number' ? currentRevNum + 1 : (currentRevNum + 1.0).toFixed(1);
 
-    const changedFields = Object.keys(updates).filter(k => (updates as Record<string, unknown>)[k] !== (existing as Record<string, unknown>)[k]);
+    const existingRecord: Record<string, unknown> = { ...existing };
+    const updatesRecord: Record<string, unknown> = { ...updates };
+    const changedFields = Object.keys(updates).filter(k => updatesRecord[k] !== existingRecord[k]);
 
     const changeRecord: SystemRequirementChangeRecord = {
       revision: nextRevision,
@@ -121,7 +127,7 @@ export class SystemRequirementManager {
       reason,
       author,
       previousValues: changedFields.reduce((acc, k) => {
-        acc[k] = (existing as Record<string, unknown>)[k];
+        acc[k] = existingRecord[k];
         return acc;
       }, {} as Record<string, unknown>)
     };
@@ -397,10 +403,31 @@ export class SystemRequirementManager {
         nominalValue: req.targetValue ?? req.value
       };
 
-      // Map validationMethod safely to EPC-002
-      let valMethod = req.validationMethod as any;
-      if (!valMethod || valMethod === 'SIMULATION_VALIDATION') {
-        valMethod = 'SIMULATION_CORRELATION';
+      // Map verificationMethod and validationMethod safely to EPC-002
+      const verificationMethod: RequirementVerificationMethod =
+        req.verificationMethod === 'CALCULATION' ? 'ANALYSIS' : req.verificationMethod;
+
+      let validationMethod: RequirementValidationMethod;
+      switch (req.validationMethod) {
+        case 'SIMULATION_VALIDATION':
+        case 'SIMULATION_CORRELATION':
+          validationMethod = 'SIMULATION_CORRELATION';
+          break;
+        case 'EXPERIMENTAL_DATA':
+        case 'EXPERIMENT':
+          validationMethod = 'EXPERIMENT';
+          break;
+        case 'INSPECTION':
+        case 'INDEPENDENT_VALIDATION':
+          validationMethod = 'INDEPENDENT_VALIDATION';
+          break;
+        case 'PHYSICAL_TEST':
+        case 'FIELD_TEST':
+        case 'PROTOTYPE_TEST':
+          validationMethod = req.validationMethod;
+          break;
+        default:
+          validationMethod = 'SIMULATION_CORRELATION';
       }
 
       return {
@@ -410,8 +437,8 @@ export class SystemRequirementManager {
         unit: req.unit || 'dimensionless',
         tolerance,
         priority: req.priority,
-        verificationMethod: req.verificationMethod,
-        validationMethod: valMethod,
+        verificationMethod,
+        validationMethod,
         category: req.category,
         revision: String(req.revision),
         metadata: {

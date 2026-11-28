@@ -8,6 +8,7 @@ import { Point, Curve, Surface } from '../geometry/GeometryContracts';
 
 export abstract class BRepShape implements TopoShape {
   public abstract shapeType: TopoShapeEnum;
+  public name?: string;
   constructor(public id: string) {}
 }
 
@@ -38,7 +39,7 @@ export class BRepEdge extends BRepShape implements Edge {
   ) {
     super(id);
     // Explicitly check if arg1 is a Vertex (startVertex) by checking for absence of evaluate() and presence of geometry/point
-    if (arg1 && typeof arg1 === 'object' && !('evaluate' in arg1) && ('geometry' in arg1 || 'point' in arg1 || 'vertex' in String(arg1.constructor?.name).toLowerCase()) && arg2 && !('evaluate' in arg2)) {
+    if (arg1 && typeof arg1 === 'object' && !('evaluate' in arg1) && ('geometry' in arg1 || 'point' in arg1 || String(arg1.constructor?.name).toLowerCase().includes('vertex')) && arg2 && !('evaluate' in arg2)) {
       this.startVertex = arg1;
       this.endVertex = arg2;
       this.geometry = arg3 || ({ evaluate: () => ({ x: 0, y: 0, z: 0 }), domain: () => ({ uMin: 0, uMax: 1 }) } as any);
@@ -121,6 +122,7 @@ export class BRepShell extends BRepShape implements Shell {
 
 export class BRepSolid extends BRepShape implements Solid {
   public shapeType: TopoShapeEnum.SOLID = TopoShapeEnum.SOLID;
+  public voids?: Shell[];
   constructor(
     id: string,
     public outerShell: Shell,

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { FEMCore } from "../FEMCore";
 import { FEMModel, DOFComponent } from "../FEMTypes";
+import { DomainBindingTestUtility } from "../../../crossdomain/DomainBindingTestUtility";
 
 describe("FEMCore - 1D Axial Bar Benchmark", () => {
   it("should assemble and solve a single 1D bar correctly", () => {
@@ -34,7 +35,7 @@ describe("FEMCore - 1D Axial Bar Benchmark", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model);
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
     expect(result.equilibrium.ok).toBe(true);
     
@@ -88,7 +89,7 @@ describe("FEMCore - 2D CST Benchmark", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model);
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
     expect(result.equilibrium.ok).toBe(true);
     expect(result.K_global.isSymmetric()).toBe(true);

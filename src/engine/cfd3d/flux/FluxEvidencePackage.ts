@@ -64,7 +64,7 @@ export class FluxEvidencePackageGenerator {
       { test: 'pressure <= 0', rejected: !FluxStateEngine.validatePrimitiveState({ rho: 1.2, u: 0, v: 0, w: 0, p: -100, T: 300 }, physicsModel).valid },
       { test: 'NaN input', rejected: !FluxStateEngine.validatePrimitiveState({ rho: NaN, u: 0, v: 0, w: 0, p: 100000, T: 300 }, physicsModel).valid },
       { test: 'zero normal vector', rejected: !PhysicalFluxEngine.computePhysicalFlux({ rho: 1, rhoU: 0, rhoV: 0, rhoW: 0, rhoE: 250000 }, [0, 0, 0], physicsModel).validity },
-      { test: 'unsupported boundary', rejected: FluxBoundaryHandler.getBoundaryCapability('UNKNOWN' as any) === 'UNSUPPORTED' },
+      { test: 'unsupported boundary', rejected: FluxBoundaryHandler.getBoundaryCapability('UNKNOWN') === 'UNSUPPORTED' },
       { test: 'duplicate scheme ID', rejected: !FluxRegistry.getInstance().registerScheme(new CentralFluxScheme()).success }
     ];
 

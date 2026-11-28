@@ -228,6 +228,10 @@ export class MachineDefinitionRegistry {
   }
 
   public static getMachineById(id: string): MachineDefinition | undefined {
-    return this.machines.get(id);
+    return this.machines.get(id) || this.machines.get('MACHINE_' + id) || this.machines.get(id.replace(/^MACHINE_/, ''));
+  }
+
+  public static getMachine(id: string): MachineDefinition | undefined {
+    return this.getMachineById(id);
   }
 }

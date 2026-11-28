@@ -260,7 +260,7 @@ export interface StructuralSubsystemModel {
   readonly components: readonly StructuralComponent[];
   readonly assemblyHierarchy: {
     readonly root: string;
-    readonly parentChildPairs: readonly Array<{ readonly parentId: string; readonly childId: string; readonly relation: string }>;
+    readonly parentChildPairs: ReadonlyArray<{ readonly parentId: string; readonly childId: string; readonly relation: string }>;
   };
   readonly assemblyMatesCount: number;
   readonly collisionCheck: {
@@ -292,12 +292,12 @@ export interface EPC020EvidencePackage {
   readonly materialLedger: readonly MaterialReference[];
   readonly loadCaseRegistry: readonly StructuralLoadCaseDefinition[];
   readonly manufacturingLedger: readonly ManufacturingDefinition[];
-  readonly requirementTraceability: readonly Array<{
+  readonly requirementTraceability: ReadonlyArray<{
     readonly requirementId: string;
     readonly componentIds: readonly string[];
     readonly status: 'LINKED' | 'VERIFIED';
   }>;
-  readonly revisionLedger: readonly Array<{
+  readonly revisionLedger: ReadonlyArray<{
     readonly componentId: string;
     readonly revision: string;
     readonly contentHash: string;

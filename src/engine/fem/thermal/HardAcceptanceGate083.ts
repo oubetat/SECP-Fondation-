@@ -96,8 +96,8 @@ export class HardAcceptanceGate083 {
       { nodes: [1, 2], matrix: Ke, vector: fe }
     ];
 
-    const K = ThermalAssembler.assembleGlobalMatrix(3, elements as any);
-    const f = ThermalAssembler.assembleGlobalVector(3, elements as any);
+    const K = ThermalAssembler.assembleGlobalMatrix(3, elements);
+    const f = ThermalAssembler.assembleGlobalVector(3, elements);
     const bcs = new Map([[0, 100], [2, 100]]);
 
     const res = ThermalSolver.solveSteady(K, f, bcs);

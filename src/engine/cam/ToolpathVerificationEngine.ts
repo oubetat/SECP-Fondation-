@@ -159,7 +159,7 @@ export class ToolpathVerificationEngine {
           toleranceProfile: { linearToleranceMm: 0.005, angularToleranceDeg: 0.5, clearanceWarningMarginMm: 2.0, safeClearanceMarginMm: 0.5 },
           cadRevisionId: candidate.operationId,
           toolAssembly: { cutterDiameterMm: 10.0, fluteLengthMm: 30.0, stickoutMm: 50.0, shankDiameterMm: 10.0 },
-          motionSegment: { startTcp: pos, startOrientation: { x: 0, y: 0, z: 1 }, endTcp: pos, endOrientation: { x: 0, y: 0, z: 1 }, motionType: 'CUTTING' },
+          motionSegment: { startTcp: pos, startOrientation: { x: 0, y: 0, z: 1 }, endTcp: pos, endOrientation: { x: 0, y: 0, z: 1 }, motionType: 'FEED' },
           geometry: {
             tessellatedTriangles: [
               { v0: { x: -1000, y: -1000, z: partFloorZ }, v1: { x: 1000, y: -1000, z: partFloorZ }, v2: { x: 1000, y: 1000, z: partFloorZ } },

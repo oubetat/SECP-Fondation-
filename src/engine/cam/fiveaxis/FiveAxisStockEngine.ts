@@ -25,9 +25,9 @@ export class FiveAxisStockEngine {
   ) {
     this.boundingBox = bounds;
     this.voxelResolutionMm = resolutionMm;
-    const dx = bounds.max.x - bounds.min.x;
-    const dy = bounds.max.y - bounds.min.y;
-    const dz = bounds.max.z - bounds.min.z;
+    const dx = (bounds.maxX ?? (bounds as any).max?.x ?? 0) - (bounds.minX ?? (bounds as any).min?.x ?? 0);
+    const dy = (bounds.maxY ?? (bounds as any).max?.y ?? 0) - (bounds.minY ?? (bounds as any).min?.y ?? 0);
+    const dz = (bounds.maxZ ?? (bounds as any).max?.z ?? 0) - (bounds.minZ ?? (bounds as any).min?.z ?? 0);
     this.initialVolumeMm3 = Math.max(0, dx * dy * dz);
     this.currentVolumeMm3 = this.initialVolumeMm3;
   }
@@ -47,7 +47,8 @@ export class FiveAxisStockEngine {
     const segLength = Math.hypot(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z);
     
     // Effective cutting cross-section area
-    const effectiveWidth = Math.min(tool.diameterMm, stepoverMm);
+    const diam = tool.cutterDiameterMm ?? 10;
+    const effectiveWidth = Math.min(diam, stepoverMm);
     const effectiveDepth = Math.min(tool.fluteLengthMm, depthOfCutMm);
     const segmentSweptVolume = segLength * effectiveWidth * effectiveDepth;
 
@@ -86,7 +87,6 @@ export class RestMachiningEngine {
   ): RestMaterialRegion[] {
     const restRegions: RestMaterialRegion[] = [];
     const prevRadius = previousToolDiameterMm / 2;
-    const currRadius = currentToolDiameterMm / 2;
 
     for (let i = 0; i < targetSurfaces.length; i++) {
       const surf = targetSurfaces[i];
@@ -95,10 +95,13 @@ export class RestMachiningEngine {
         const residualThickness = Math.max(0.1, prevRadius - surf.concaveRadiusMm);
         const estimatedVolume = residualThickness * residualThickness * 10; // Approx volume
 
+        const c = surf.centroid;
         restRegions.push({
           regionId: `REST_REGION_${i + 1}`,
-          centroid: surf.centroid,
+          centroid: c,
+          volumeMm3: Number(estimatedVolume.toFixed(2)),
           boundingVolumeMm3: Number(estimatedVolume.toFixed(2)),
+          boundingBox: { minX: c.x - 5, maxX: c.x + 5, minY: c.y - 5, maxY: c.y + 5, minZ: c.z - 5, maxZ: c.z + 5 },
           remainingThicknessMm: Number(residualThickness.toFixed(3)),
           targetSurfaceId: surf.surfaceId,
           suggestedToolDiameterMm: Number(Math.max(2.0, surf.concaveRadiusMm * 1.8).toFixed(1))
@@ -120,12 +123,16 @@ export class RestMachiningEngine {
     let ptIndex = 0;
 
     for (const region of restRegions) {
+      const c = region.centroid ?? { x: 0, y: 0, z: 0 };
       // Approach above rest centroid
       restPoints.push({
+        x: c.x,
+        y: c.y,
+        z: c.z + 10,
         pointIndex: ptIndex++,
-        position: { x: region.centroid.x, y: region.centroid.y, z: region.centroid.z + 10 },
+        position: { x: c.x, y: c.y, z: c.z + 10 },
         toolAxis: { x: 0, y: 0, z: 1 },
-        contactPoint: region.centroid,
+        contactPoint: c,
         leadAngleDeg: 5,
         tiltAngleDeg: 10,
         feedRateMmMin: nominalFeed,
@@ -135,10 +142,13 @@ export class RestMachiningEngine {
 
       // Linear pencil clean pass along fillet
       restPoints.push({
+        x: c.x + 5,
+        y: c.y,
+        z: c.z,
         pointIndex: ptIndex++,
-        position: { x: region.centroid.x + 5, y: region.centroid.y, z: region.centroid.z },
+        position: { x: c.x + 5, y: c.y, z: c.z },
         toolAxis: { x: 0.1, y: 0, z: 0.99 },
-        contactPoint: region.centroid,
+        contactPoint: c,
         leadAngleDeg: 5,
         tiltAngleDeg: 10,
         feedRateMmMin: nominalFeed,

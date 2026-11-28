@@ -15,7 +15,7 @@ import {
   TurbulenceModelEvidence
 } from './TurbulenceModelContract';
 import { CFDMesh3D } from '../../mesh/CFDMeshTypes';
-import { RansFieldState } from './RansSolverTypes';
+import { RansFieldState, ReynoldsStressField } from './RansSolverTypes';
 import { MaterialProperties } from '../laminar/LaminarSolverTypes';
 import { SstKomegaConstants, SstConstants } from './SstKomegaConstants';
 import { SstWallDistance } from './SstWallDistance';
@@ -23,6 +23,7 @@ import { SstYPlus } from './SstYPlus';
 import { ScalarTransportDiscretizer, ScalarTransportConfig } from '../../fvm/ScalarTransportDiscretizer';
 import { FvmMesh3D } from '../../Fvm3DTypes';
 import { LinearSystem } from '../../linear-solvers/LinearSystem';
+import { SstIndependentVerifier } from './SstIndependentVerifier';
 
 export class SstKomegaModel implements TurbulenceModel {
   public readonly modelId = 'rans.sst-k-omega';
@@ -84,7 +85,7 @@ export class SstKomegaModel implements TurbulenceModel {
     mesh: CFDMesh3D,
     meanFlow: RansFieldState,
     material: MaterialProperties,
-    config: any
+    config: Record<string, unknown>
   ): TurbulenceModelState {
     const size = meanFlow.meanVelocity.length;
     
@@ -158,7 +159,7 @@ export class SstKomegaModel implements TurbulenceModel {
       // 1. Strain Rate S and Vorticity Omega
       // S = sqrt(2 * Sij * Sij)
       // Omega = sqrt(2 * Wij * Wij)
-      const gradU = meanFlow?.gradients?.grad_U?.[i] || (state.gradients?.grad_U as any)?.[i];
+      const gradU = meanFlow?.gradients?.grad_U?.[i] || state.gradients?.grad_U?.[i];
       
       let s2 = 0;
       let w2 = 0;
@@ -241,7 +242,7 @@ export class SstKomegaModel implements TurbulenceModel {
     };
   }
 
-  public assembleTransportEquations(mesh: CFDMesh3D, state: TurbulenceModelState, meanFlow: RansFieldState, material: MaterialProperties): LinearSystem[] {
+  public assembleTransportEquations(mesh: CFDMesh3D | FvmMesh3D, state: TurbulenceModelState, meanFlow: RansFieldState, material: MaterialProperties): LinearSystem[] {
     const size = state.turbulentViscosity.length;
     const k = state.fields['k'];
     const omega = state.fields['omega'];
@@ -249,10 +250,10 @@ export class SstKomegaModel implements TurbulenceModel {
     const u = meanFlow.meanVelocity.map(v => ({ x: v[0], y: v[1], z: v[2] }));
 
     const diag = state.diagnostics || {};
-    const F1_arr = (diag.F1 as number[]) || new Array(size).fill(1.0);
-    const p_om_arr = (diag.omegaProduction as number[]) || [];
-    const d_om_arr = (diag.omegaDissipation as number[]) || [];
-    const cd_arr = (diag.crossDiffusion as number[]) || [];
+    const F1_arr = Array.isArray(diag.F1) ? diag.F1 : new Array(size).fill(1.0);
+    const p_om_arr = Array.isArray(diag.omegaProduction) ? diag.omegaProduction : [];
+    const d_om_arr = Array.isArray(diag.omegaDissipation) ? diag.omegaDissipation : [];
+    const cd_arr = Array.isArray(diag.crossDiffusion) ? diag.crossDiffusion : [];
 
     // k-equation config with blended diffusion coefficient sigmaK = F1*sigmaK1 + (1-F1)*sigmaK2
     const kConfig: ScalarTransportConfig = {
@@ -300,11 +301,11 @@ export class SstKomegaModel implements TurbulenceModel {
     return state.turbulentViscosity;
   }
 
-  public computeReynoldsStress(state: TurbulenceModelState): any {
+  public computeReynoldsStress(state: TurbulenceModelState): ReynoldsStressField | undefined {
     return state.reynoldsStress;
   }
 
-  public diagnostics(state: TurbulenceModelState): Record<string, any> {
+  public diagnostics(state: TurbulenceModelState): Record<string, number | readonly number[]> {
     return state.diagnostics;
   }
 
@@ -333,7 +334,7 @@ export class SstKomegaModel implements TurbulenceModel {
       applicability: isValid ? 'valid' : 'invalid',
       capabilityStatus: isValid ? 'VERIFIED' : 'FAILED',
       verdict: isValid ? 'VERIFIED' : 'FAILED',
-      failureCodes: verification.diagnostics as any
+      failureCodes: verification.diagnostics
     };
   }
 }

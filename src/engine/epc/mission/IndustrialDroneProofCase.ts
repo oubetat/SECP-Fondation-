@@ -384,7 +384,7 @@ export class IndustrialDroneProofCase {
         {
           evidenceId: `EV-${caseId}-${revision}-BUNDLE`,
           evidenceType: 'MISSION_PRODUCT_DEFINITION',
-          contentHash,
+          payloadHash: contentHash,
           timestamp,
           verificationStatus: 'DEFINED'
         }

@@ -46,16 +46,16 @@ export class SECP082CryptographicChain {
 
   public static buildChain(
     parentGateHash: string,
-    cfdInput: any,
-    meshData: any,
-    bcData: any,
-    solverConfig: any,
-    solutionData: any,
-    residuals: any,
-    conservation: any,
-    benchmarks: any,
-    mutationReport: any,
-    reproducibility: any
+    cfdInput: unknown,
+    meshData: { boundingBox?: unknown; quality?: { totalCells?: number; totalFaces?: number } } | null | undefined,
+    bcData: unknown,
+    solverConfig: unknown,
+    solutionData: { monitors?: { referenceVelocityMS?: number } } | null | undefined,
+    residuals: unknown,
+    conservation: unknown,
+    benchmarks: unknown,
+    mutationReport: { blockedMutations?: number; totalMutations?: number } | null | undefined,
+    reproducibility: { passed?: boolean } | null | undefined
   ): SECP082AuditHashChain {
     const stageNames = [
       'PARENT_GATE_081',

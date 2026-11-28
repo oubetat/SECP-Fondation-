@@ -331,7 +331,7 @@ export class BooleanClassifier {
         if (!plane) continue;
 
         const denomRes = VectorPredicates.dotProduct(rayDir, plane.normal);
-        if (denomRes.classification === 'INVALID' || denomRes.value === null || Math.abs(denomRes.value) < 1e-12) {
+        if (denomRes.classification === 'INVALID' || denomRes.value === null || denomRes.value === undefined || Math.abs(denomRes.value) < 1e-12) {
           // Ray parallel to face plane
           continue;
         }
@@ -339,7 +339,7 @@ export class BooleanClassifier {
         const denom = denomRes.value;
         const vecPO: Vector = { x: plane.origin.x - pt.x, y: plane.origin.y - pt.y, z: plane.origin.z - pt.z };
         const numerRes = VectorPredicates.dotProduct(vecPO, plane.normal);
-        if (numerRes.classification === 'INVALID' || numerRes.value === null) continue;
+        if (numerRes.classification === 'INVALID' || numerRes.value === null || numerRes.value === undefined) continue;
 
         const t = numerRes.value / denom;
 
@@ -377,7 +377,7 @@ export class BooleanClassifier {
       if (oe.edge && oe.edge.startVertex && oe.edge.endVertex) {
         const seg = { start: oe.edge.startVertex.geometry, end: oe.edge.endVertex.geometry };
         const distRes = DistancePredicates.pointSegmentDistance(pt, seg);
-        if (distRes.classification === 'TRUE' && distRes.value !== null && distRes.value.distance <= tol) {
+        if (distRes.classification === 'TRUE' && distRes.value !== null && distRes.value !== undefined && distRes.value.distance <= tol) {
           return true;
         }
       }
@@ -471,14 +471,14 @@ export class BooleanClassifier {
     if (!plane) return false;
 
     const denomRes = VectorPredicates.dotProduct(ray, plane.normal);
-    if (denomRes.classification === 'INVALID' || denomRes.value === null || Math.abs(denomRes.value) < 1e-12) {
+    if (denomRes.classification === 'INVALID' || denomRes.value === null || denomRes.value === undefined || Math.abs(denomRes.value) < 1e-12) {
       return false;
     }
 
     const denom = denomRes.value;
     const vecPO: Vector = { x: plane.origin.x - pt.x, y: plane.origin.y - pt.y, z: plane.origin.z - pt.z };
     const numerRes = VectorPredicates.dotProduct(vecPO, plane.normal);
-    if (numerRes.classification === 'INVALID' || numerRes.value === null) return false;
+    if (numerRes.classification === 'INVALID' || numerRes.value === null || numerRes.value === undefined) return false;
 
     const t = numerRes.value / denom;
     if (t <= 1e-9) return false;

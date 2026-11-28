@@ -210,8 +210,8 @@ export class FatigueAnalysisEngine {
         stateHash: stateHashObj.compositeHash
       };
 
-    } catch (err: any) {
-      const errMsg = err?.message || String(err);
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : String(err);
       let errVerdict = FatigueVerdict.DAMAGE_MODEL_FAILURE;
 
       if (errMsg.includes("MEAN_STRESS_CORRECTION_FAILURE")) {

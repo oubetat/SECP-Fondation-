@@ -13,7 +13,7 @@ export interface BenchmarkTestResult {
   passed: boolean;
   score: number;
   details: string;
-  metrics: Record<string, any>;
+  metrics: Record<string, number | string | boolean | number[] | undefined>;
 }
 
 export class LinearSolverBenchmarks {
@@ -228,7 +228,7 @@ export class LinearSolverBenchmarks {
     const solver = new SparseCholeskySolver();
     const res = solver.solve(A, b);
 
-    const passed = !res.converged && res.failureReason?.includes('SOLVER_INCOMPATIBLE');
+    const passed = !res.converged && Boolean(res.failureReason?.includes('SOLVER_INCOMPATIBLE'));
 
     return {
       id: 'TEST_08',
@@ -427,7 +427,7 @@ export class LinearSolverBenchmarks {
    * Test 15: FEM Cantilever Real Pipeline Solve & Analytical Validation
    */
   static runTest15(): BenchmarkTestResult {
-    const mesh = (FEMMeshGenerator as any).generateHexMesh({
+    const mesh = FEMMeshGenerator.generateHexMesh({
       length: 2.0, width: 0.1, height: 0.1, nx: 8, ny: 2, nz: 2
     });
 
@@ -470,7 +470,7 @@ export class LinearSolverBenchmarks {
    */
   static runTest16(): BenchmarkTestResult {
     const runMeshSolve = (nx: number) => {
-      const mesh = (FEMMeshGenerator as any).generateHexMesh({ length: 1.0, width: 0.1, height: 0.1, nx, ny: 1, nz: 1 });
+      const mesh = FEMMeshGenerator.generateHexMesh({ length: 1.0, width: 0.1, height: 0.1, nx, ny: 1, nz: 1 });
       const rootNodes = mesh.nodes.filter(n => Math.abs(n.x - 0.0) < 1e-4).map(n => n.id);
       const fixities = rootNodes.map(id => ({ nodeId: id, fixX: true, fixY: true, fixZ: true }));
       const tipNodes = mesh.nodes.filter(n => Math.abs(n.x - 1.0) < 1e-4).map(n => n.id);

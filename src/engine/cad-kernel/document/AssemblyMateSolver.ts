@@ -178,6 +178,7 @@ export class AssemblyMateSolver {
         }
 
         if (mate.instanceAId === mate.instanceBId) {
+          if (!mate.instanceAId) continue;
           // Instance fixed to world/ground
           groundedInstances.add(mate.instanceAId);
           const t = transforms.get(mate.instanceAId);
@@ -200,11 +201,11 @@ export class AssemblyMateSolver {
           diagnostics.push(`[SECP_MATE_SOLVED] Fixed mate '${mate.mateId}' grounded instance '${mate.instanceAId}'`);
         } else {
           // Instance locked relative to reference instance
-          const refT = transforms.get(mate.instanceBId) || transforms.get(mate.instanceAId);
           const targetId = mate.instanceAId;
-          const targetT = transforms.get(targetId);
+          const refT = (mate.instanceBId ? transforms.get(mate.instanceBId) : undefined) || (targetId ? transforms.get(targetId) : undefined);
+          const targetT = targetId ? transforms.get(targetId) : undefined;
 
-          if (refT && targetT) {
+          if (refT && targetT && targetId) {
             if (mate.parameters?.relativePosition) {
               targetT.position = vAdd(refT.position, mate.parameters.relativePosition);
             }
@@ -274,10 +275,10 @@ export class AssemblyMateSolver {
         continue;
       }
 
-      const tA = transforms.get(mate.instanceAId);
-      const tB = transforms.get(mate.instanceBId);
+      const tA = mate.instanceAId ? transforms.get(mate.instanceAId) : undefined;
+      const tB = mate.instanceBId ? transforms.get(mate.instanceBId) : undefined;
 
-      if (!tA || !tB) {
+      if (!tA || !tB || !mate.instanceAId || !mate.instanceBId) {
         evaluatedMates.push({
           id: mate.mateId,
           kind: mate.type,

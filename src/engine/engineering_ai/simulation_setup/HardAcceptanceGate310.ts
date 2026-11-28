@@ -7,6 +7,7 @@
  */
 
 import { AISimulationSetupService } from './AISimulationSetupService';
+import { ValidationMatrixResult } from './SimulationSetupValidator';
 import {
   AISimulationSetupSession,
   EngineeringSimulationCase,
@@ -113,7 +114,20 @@ export class HardAcceptanceGate310 {
     assert(30, 'Convergence Tolerance Setup', simCase?.solverParams.convergenceTolerance === 1e-6, 'Tolerance 1e-6 set');
 
     // Assertions 31-40: Validation Engine, Setup Versioning & Approval Lock
-    const validMatrix = simCase ? this.service.validateSimulationCase(simCase) : { isValid: false };
+    const validMatrix: ValidationMatrixResult = simCase
+      ? this.service.validateSimulationCase(simCase)
+      : {
+          isValid: false,
+          geometryValid: false,
+          materialValid: false,
+          boundaryValid: false,
+          unitValid: false,
+          physicsValid: false,
+          ruleValid: false,
+          approvalLocked: false,
+          errors: ['Simulation case is null'],
+          warnings: []
+        };
     assert(31, 'Multi-Layer Validation Matrix Pass', validMatrix.isValid, 'Multi-layer validation passed');
     assert(32, 'Geometry Layer Validation Pass', validMatrix.geometryValid, 'Geometry layer pass');
     assert(33, 'Material Layer Validation Pass', validMatrix.materialValid, 'Material layer pass');

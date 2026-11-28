@@ -173,11 +173,13 @@ describe('SECP-CAD-KERNEL-PHASE-2-001 — WP-04 Advanced Feature-Based Modeling 
 
     const ribRes = RibEvaluator.evaluate(baseSolid, {
       thickness: 4.0,
-      extrusionDepth: 15.0,
-      profile: [
-        { x: 0, y: 15, z: 30 },
-        { x: 30, y: 15, z: 0 }
-      ]
+      options: {
+        extrusionDepth: 15.0,
+        profile: [
+          { x: 0, y: 15, z: 30 },
+          { x: 30, y: 15, z: 0 }
+        ]
+      }
     });
 
     expect(ribRes.success).toBe(true);

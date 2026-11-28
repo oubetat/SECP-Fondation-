@@ -59,6 +59,8 @@ export interface FVMEquationCoefficients {
   boundaryContribution?: number;
 }
 
+import type { BoundaryConditionEngine } from "../boundary/BoundaryConditionEngine";
+
 export interface FVMDiscretizationResult {
   caseId: string;
   meshIdentity: string;
@@ -70,4 +72,19 @@ export interface FVMDiscretizationResult {
   timestamp: string;
   inputHash: string;
   resultHash: string;
+}
+
+export interface CfdCellEquation {
+  cellId: string;
+  aP: number;
+  aN: Map<string, number>;
+  source: number;
+}
+
+export interface FvmOptions {
+  convectionScheme: ConvectionSchemeType;
+  density: number;
+  viscosity: number;
+  underRelaxation?: number;
+  bcEngine?: BoundaryConditionEngine;
 }

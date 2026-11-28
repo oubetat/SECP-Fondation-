@@ -71,7 +71,7 @@ export class HardAcceptanceGate141 {
     ];
 
     const dagRes = ExecutionGraph.validateDAG(tasks);
-    const passed = !dagRes.valid && dagRes.error?.includes('Cyclic dependency');
+    const passed = !dagRes.valid && (dagRes.error?.includes('Cyclic dependency') ?? false);
 
     return {
       gateId: 'GATE-141-CYCLIC-DAG-DETECTION',

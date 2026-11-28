@@ -16,16 +16,62 @@ export class EngineeringAIModelRegistry {
     return `${modelId}@${version}`;
   }
 
-  public register(model: EngineeringAIModel): EngineeringAIModel {
-    const key = this.getModelKey(model.modelId, model.version);
+  public register(
+    model: Partial<EngineeringAIModel>
+  ): EngineeringAIModel {
+    const modelId = model.modelId ?? 'MODEL-DEFAULT';
+    const version = model.version ?? '1.0.0';
+    const key = this.getModelKey(modelId, version);
     if (this.models.has(key)) {
-      throw new Error(`Model ${model.modelId} version ${model.version} already exists in registry.`);
+      throw new Error(`Model ${modelId} version ${version} already exists in registry.`);
     }
 
+    const normalized: EngineeringAIModel = {
+      modelId,
+      modelName: model.modelName ?? modelId,
+      modelType: model.modelType ?? 'SURROGATE_MODEL',
+      version,
+      domain: model.domain ?? 'GENERAL',
+      architecture: model.architecture ?? 'MLP',
+      trainingDatasetId: model.trainingDatasetId ?? 'DATASET-DEFAULT',
+      featureSchemaId: model.featureSchemaId ?? 'FS-DEFAULT',
+      inputContract: model.inputContract ?? {
+        schemaId: 'SCH-DEFAULT',
+        units: {},
+        dimensions: {},
+        ranges: [],
+        requiredFields: [],
+        optionalFields: [],
+        coordinateSystem: 'CARTESIAN',
+        referenceFrame: 'GLOBAL',
+        validityRules: []
+      },
+      outputContract: model.outputContract ?? {
+        outputType: 'SCALAR',
+        unit: 'unitless',
+        validRange: [-1e12, 1e12],
+        supportUncertainty: true,
+        limitations: []
+      },
+      parameterHash: model.parameterHash ?? 'PH-DEFAULT',
+      modelHash: model.modelHash ?? '',
+      weights: model.weights ?? {},
+      createdAt: model.createdAt ?? new Date().toISOString(),
+      status: model.status ?? 'DRAFT',
+      ...(model.configuration !== undefined ? { configuration: model.configuration } : {}),
+      ...(model.configurationHash !== undefined ? { configurationHash: model.configurationHash } : {}),
+      ...(model.weightsHash !== undefined ? { weightsHash: model.weightsHash } : {}),
+      ...(model.modelBinaryHash !== undefined ? { modelBinaryHash: model.modelBinaryHash } : {}),
+      ...(model.runtimeIdentity !== undefined ? { runtimeIdentity: model.runtimeIdentity } : {}),
+      ...(model.qualificationDate !== undefined ? { qualificationDate: model.qualificationDate } : {}),
+      ...(model.qualifiedBy !== undefined ? { qualifiedBy: model.qualifiedBy } : {}),
+      ...(model.benchmarkScore !== undefined ? { benchmarkScore: model.benchmarkScore } : {})
+    };
+
     // Ensure modelHash is computed correctly
-    const computedHash = CanonicalAISerializer.computeModelHash(model);
+    const computedHash = CanonicalAISerializer.computeModelHash(normalized);
     const registeredModel: EngineeringAIModel = {
-      ...model,
+      ...normalized,
       modelHash: computedHash
     };
 

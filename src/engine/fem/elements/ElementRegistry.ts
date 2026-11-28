@@ -178,7 +178,7 @@ export class ElementRegistry {
     def.implementationStatus = status;
   }
 
-  static getCapabilityMatrix(): Record<string, any>[] {
+  static getCapabilityMatrix(): Array<Record<string, string | number>> {
     this.initialize();
     return this.list().map(def => ({
       elementTypeId: def.elementTypeId,

@@ -62,7 +62,7 @@ export class RootCauseEngine {
         });
       }
 
-      if (sig.category === 'MESH_FAILURE' || (sig.category === 'CONVERGENCE_FAILURE' && record.diagnostics.some(d => d.event.includes('MESH')))) {
+      if (sig.category === 'MESH_FAILURE' || (sig.category === 'CONVERGENCE_FAILURE' && record.diagnostics.some(d => (d.event ?? '').includes('MESH')))) {
         hypotheses.push({
           hypothesisId: `HYP-MESH-${Date.now()}`,
           statement: 'Poor mesh quality in high gradient regions',

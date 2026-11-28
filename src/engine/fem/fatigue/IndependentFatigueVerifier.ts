@@ -70,7 +70,7 @@ export class IndependentFatigueVerifier {
       const uts = material.uts;
       let independentTotalDamage = 0;
 
-      for (const cycle of engineResult.cycles) {
+      for (const cycle of engineResult.cycles ?? []) {
         let independentCorrAmp = cycle.amplitude;
 
         if (method === MeanStressCorrectionMethod.GOODMAN) {
@@ -78,7 +78,10 @@ export class IndependentFatigueVerifier {
         } else if (method === MeanStressCorrectionMethod.GERBER) {
           independentCorrAmp = this.verifyGerberCorrection(cycle.amplitude, cycle.mean, uts);
         } else if (method === MeanStressCorrectionMethod.SODERBERG) {
-          independentCorrAmp = this.verifySoderbergCorrection(cycle.amplitude, cycle.mean, material.yieldStrength!);
+          if (material.yieldStrength === undefined) {
+            throw new Error("INDEPENDENT_VERIFICATION_FAILURE: Soderberg verification requires material yieldStrength");
+          }
+          independentCorrAmp = this.verifySoderbergCorrection(cycle.amplitude, cycle.mean, material.yieldStrength);
         }
 
         let independentNf = Infinity;
@@ -116,8 +119,8 @@ export class IndependentFatigueVerifier {
       }
 
       return { verified: true };
-    } catch (err: any) {
-      return { verified: false, errorDetails: err?.message || String(err) };
+    } catch (err: unknown) {
+      return { verified: false, errorDetails: err instanceof Error ? err.message : String(err) };
     }
   }
 }

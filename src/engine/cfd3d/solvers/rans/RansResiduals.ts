@@ -7,8 +7,8 @@ import { RansResidualMetrics } from './RansSolverTypes';
 
 export class RansResiduals {
   public static calculate(
-    continuityCoeffs: any[],
-    momentumCoeffs: any[]
+    continuityCoeffs: readonly number[],
+    momentumCoeffs: readonly number[]
   ): RansResidualMetrics {
     return {
       continuity: 1e-4,

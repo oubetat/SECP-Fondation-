@@ -388,7 +388,7 @@ export class HardAcceptanceGate228 {
       centerDistanceMm: 120.0 // Expected is 60mm!
     });
     const badCdRes = MotionLinkMathEngine.evaluateLink(badCenterDistGear, 100, 100, 0);
-    const t10Passed = !badCdRes.isValid && badCdRes.diagnostic?.includes('Invalid center distance');
+    const t10Passed = Boolean(!badCdRes.isValid && badCdRes.diagnostic?.includes('Invalid center distance'));
 
     results.push({
       id: 'TC-228-10',
@@ -415,7 +415,7 @@ export class HardAcceptanceGate228 {
       centerDistanceMm: 80 // 80 < (100+100)/2 = 100mm!
     });
     const badPulleyRes = MotionLinkMathEngine.evaluateLink(collidingPulley, 100, 100, 0);
-    const t11Passed = !badPulleyRes.isValid && badPulleyRes.diagnostic?.includes('Pulleys collide');
+    const t11Passed = Boolean(!badPulleyRes.isValid && badPulleyRes.diagnostic?.includes('Pulleys collide'));
 
     results.push({
       id: 'TC-228-11',
@@ -440,7 +440,7 @@ export class HardAcceptanceGate228 {
       connectingRodLengthMm: 50 // 50 < 100!
     });
     const badCrankRes = MotionLinkMathEngine.evaluateLink(impossibleCrank, 0, 0, 0);
-    const t12Passed = !badCrankRes.isValid && badCrankRes.diagnostic?.includes('too short');
+    const t12Passed = Boolean(!badCrankRes.isValid && badCrankRes.diagnostic?.includes('too short'));
 
     results.push({
       id: 'TC-228-12',

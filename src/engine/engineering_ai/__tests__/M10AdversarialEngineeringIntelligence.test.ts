@@ -249,6 +249,7 @@ describe('M10.8 — Adversarial Engineering Intelligence Hardening Suite', () =>
           dependencies: [{
             dependencyId: staleDepId,
             sourceDomain: 'CAD',
+            serviceType: 'CAD_SERVICE',
             sourceRevisionId: 'R-OLD',
             sourceRevisionHash: 'OLD-RH',
             sourceResultId: 'RES-OLD',

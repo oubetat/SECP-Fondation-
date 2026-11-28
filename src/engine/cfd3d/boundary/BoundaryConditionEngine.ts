@@ -46,13 +46,13 @@ export class BoundaryConditionEngine {
     }
 
     // 2. Value validation
-    if (condition.type === BoundaryType.VELOCITY_INLET) {
+    if (condition.type === BoundaryType.VELOCITY_INLET && condition.velocity) {
       if (isNaN(condition.velocity.x) || isNaN(condition.velocity.y) || isNaN(condition.velocity.z)) {
         errors.push('Velocity values contain NaN.');
       }
     }
 
-    if (condition.type === BoundaryType.PRESSURE_OUTLET) {
+    if (condition.type === BoundaryType.PRESSURE_OUTLET && condition.pressure !== undefined) {
       if (isNaN(condition.pressure)) {
         errors.push('Pressure value is NaN.');
       }

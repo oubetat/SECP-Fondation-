@@ -42,8 +42,8 @@
     "materialStatus": "PLASTIC",
     "stepId": 0,
     "incrementId": 5,
-    "stateHash": "593375457a77a73577f3a3025921a41ff2c857db5b86410ec9cf5042e576e727",
-    "version": "2.0.0"
+    "version": "2.0.0",
+    "stateHash": "593375457a77a73577f3a3025921a41ff2c857db5b86410ec9cf5042e576e727"
   },
   "finalResult": {
     "stress": [
@@ -75,6 +75,8 @@
     "yieldFunctionValue": 5.960464477539063e-8,
     "materialStatus": "PLASTIC",
     "tangent": {
+      "rows": 6,
+      "cols": 6,
       "data": [
         [
           177891845419.08704,
@@ -124,9 +126,7 @@
           0,
           54736674974.51906
         ]
-      ],
-      "rows": 6,
-      "cols": 6
+      ]
     },
     "plasticDissipationIncrement": 134397.51790868022,
     "elasticEnergy": 288751.89066594455,
@@ -179,6 +179,8 @@
         "yieldFunctionValue": -127077019.35114968,
         "materialStatus": "ELASTIC",
         "tangent": {
+          "rows": 6,
+          "cols": 6,
           "data": [
             [
               269230769230.76923,
@@ -228,9 +230,7 @@
               0,
               76923076923.07692
             ]
-          ],
-          "rows": 6,
-          "cols": 6
+          ]
         },
         "plasticDissipationIncrement": 0,
         "elasticEnergy": 37538.461538461546,
@@ -283,8 +283,8 @@
         "materialStatus": "ELASTIC",
         "stepId": 0,
         "incrementId": 1,
-        "stateHash": "5faba7785833f8b52ccddccbfe9a83f1d078ecfb0fad18ab8a7e70bb426a78fc",
-        "version": "2.0.0"
+        "version": "2.0.0",
+        "stateHash": "5faba7785833f8b52ccddccbfe9a83f1d078ecfb0fad18ab8a7e70bb426a78fc"
       }
     },
     {
@@ -328,6 +328,8 @@
         "yieldFunctionValue": -4154038.7022993565,
         "materialStatus": "ELASTIC",
         "tangent": {
+          "rows": 6,
+          "cols": 6,
           "data": [
             [
               269230769230.76923,
@@ -377,9 +379,7 @@
               0,
               76923076923.07692
             ]
-          ],
-          "rows": 6,
-          "cols": 6
+          ]
         },
         "plasticDissipationIncrement": 0,
         "elasticEnergy": 150153.84615384619,
@@ -432,8 +432,8 @@
         "materialStatus": "ELASTIC",
         "stepId": 0,
         "incrementId": 2,
-        "stateHash": "b11b9c1db6e8cf254c26c21550ef139307611b37b842e6c192173396d0210a9d",
-        "version": "2.0.0"
+        "version": "2.0.0",
+        "stateHash": "b11b9c1db6e8cf254c26c21550ef139307611b37b842e6c192173396d0210a9d"
       }
     },
     {
@@ -477,6 +477,8 @@
         "yieldFunctionValue": 2.9802322387695312e-8,
         "materialStatus": "PLASTIC",
         "tangent": {
+          "rows": 6,
+          "cols": 6,
           "data": [
             [
               177853484929.26236,
@@ -526,9 +528,7 @@
               0,
               54124441556.91706
             ]
-          ],
-          "rows": 6,
-          "cols": 6
+          ]
         },
         "plasticDissipationIncrement": 119664.04993783853,
         "elasticEnergy": 189072.80627280247,
@@ -581,8 +581,8 @@
         "materialStatus": "PLASTIC",
         "stepId": 0,
         "incrementId": 3,
-        "stateHash": "0f20f116e99e31e30303bb84ab48a10228921ba3043818192f1287f5c1c1efed",
-        "version": "2.0.0"
+        "version": "2.0.0",
+        "stateHash": "0f20f116e99e31e30303bb84ab48a10228921ba3043818192f1287f5c1c1efed"
       }
     },
     {
@@ -626,6 +626,8 @@
         "yieldFunctionValue": -5.960464477539063e-8,
         "materialStatus": "PLASTIC",
         "tangent": {
+          "rows": 6,
+          "cols": 6,
           "data": [
             [
               177856206032.75555,
@@ -675,9 +677,7 @@
               0,
               54167870368.668945
             ]
-          ],
-          "rows": 6,
-          "cols": 6
+          ]
         },
         "plasticDissipationIncrement": 129591.91739680563,
         "elasticEnergy": 233904.10578052557,
@@ -730,8 +730,8 @@
         "materialStatus": "PLASTIC",
         "stepId": 0,
         "incrementId": 4,
-        "stateHash": "20c64350b920ab4aad328f070e01d94955f0502a9f692764210d5a0591dc3ce3",
-        "version": "2.0.0"
+        "version": "2.0.0",
+        "stateHash": "20c64350b920ab4aad328f070e01d94955f0502a9f692764210d5a0591dc3ce3"
       }
     },
     {
@@ -775,6 +775,8 @@
         "yieldFunctionValue": 5.960464477539063e-8,
         "materialStatus": "PLASTIC",
         "tangent": {
+          "rows": 6,
+          "cols": 6,
           "data": [
             [
               177891845419.08704,
@@ -824,9 +826,7 @@
               0,
               54736674974.51906
             ]
-          ],
-          "rows": 6,
-          "cols": 6
+          ]
         },
         "plasticDissipationIncrement": 134397.51790868022,
         "elasticEnergy": 288751.89066594455,
@@ -879,8 +879,8 @@
         "materialStatus": "PLASTIC",
         "stepId": 0,
         "incrementId": 5,
-        "stateHash": "593375457a77a73577f3a3025921a41ff2c857db5b86410ec9cf5042e576e727",
-        "version": "2.0.0"
+        "version": "2.0.0",
+        "stateHash": "593375457a77a73577f3a3025921a41ff2c857db5b86410ec9cf5042e576e727"
       }
     }
   ],

@@ -3,7 +3,7 @@
  * WP-05 Implementation & Independent Qualification
  */
 
-import { Shell, Solid, Face, Edge, Loop, Vertex, TopoShapeEnum, Orientation } from '../topology/TopologyContracts';
+import { Shell, Solid, Face, Edge, OrientedEdge, Loop, Vertex, TopoShapeEnum, Orientation } from '../topology/TopologyContracts';
 import { BRepShell, BRepSolid, BRepFace, BRepLoop, BRepEdge, BRepVertex } from '../topology/BRepTopology';
 import { Point, Direction, Curve, Surface } from '../geometry/GeometryContracts';
 import { BRepValidator } from '../brep/BRepValidator';

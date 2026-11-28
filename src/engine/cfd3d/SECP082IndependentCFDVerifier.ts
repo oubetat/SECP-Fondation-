@@ -13,7 +13,42 @@
  * - Gate 5: Mutation & Forgery Detection (Anti-Tamper & Convergence Verification)
  */
 
-import { CfdSolution3D, FvmMesh3D, FluidProperties3D } from './Fvm3DTypes';
+import { CfdSolution3D, FvmMesh3D, FvmCell3D, FvmFace3D, FluidProperties3D } from './Fvm3DTypes';
+
+export interface VerifierMeshInput {
+  cells: FvmCell3D[];
+  faces: FvmFace3D[];
+}
+
+export interface VerifierSolutionInput {
+  mesh?: VerifierMeshInput;
+  fluid?: { densityKgM3: number; viscosityPaS?: number };
+  velocity?: { u: number[]; v: number[]; w: number[] };
+  u?: number[];
+  v?: number[];
+  w?: number[];
+  pressure?: number[];
+  faceFluxes?: number[];
+  finalContinuityResidual?: number;
+  converged?: boolean;
+  terminationReason?: string;
+  convergenceAudit?: { terminationReason?: string; continuity?: { linf?: number } };
+  cl?: number;
+  cd?: number;
+  liftCoefficient?: number;
+  dragCoefficient?: number;
+  aoaDeg?: number;
+  angleOfAttackDeg?: number;
+  forces?: { coefficients?: { CL?: number; CD?: number } };
+  reference?: { angleOfAttackDeg?: number };
+  monitors?: {
+    liftCoefficientCl?: number;
+    dragCoefficientCd?: number;
+    forces?: { coefficients?: { CL?: number; CD?: number } };
+    referenceVelocityMS?: number;
+    reference?: { Uinf?: number; rho?: number; pressurePa?: number; angleOfAttackDeg?: number };
+  };
+}
 
 export interface PhysicalPlausibilityDiagnostics {
   converged: boolean;
@@ -101,8 +136,8 @@ export class SECP082IndependentCFDVerifier {
    * Instance method for flexible testing and verification
    */
   public verifyPhysicalConservation(
-    mesh: any,
-    solution: any,
+    mesh: VerifierMeshInput,
+    solution: VerifierSolutionInput,
     rho: number = 1.225,
     mu: number = 1.8e-5
   ): IndependentCfdAuditResult {
@@ -113,8 +148,8 @@ export class SECP082IndependentCFDVerifier {
    * Static alias for verifyPhysicalConservation
    */
   public static verifyPhysicalConservation(
-    mesh: any,
-    solution: any,
+    mesh: VerifierMeshInput,
+    solution: VerifierSolutionInput,
     rho: number = 1.225,
     mu: number = 1.8e-5
   ): IndependentCfdAuditResult {
@@ -125,8 +160,8 @@ export class SECP082IndependentCFDVerifier {
    * Core evaluation kernel implementing all 5 forensic verification gates
    */
   private static evaluate(
-    mesh: any,
-    solution: any,
+    mesh: VerifierMeshInput,
+    solution: VerifierSolutionInput,
     rho: number,
     mu: number
   ): IndependentCfdAuditResult {

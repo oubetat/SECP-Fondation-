@@ -13,8 +13,8 @@ export class IndependentDomainValidator {
    * detecting out-of-distribution (OOD) operations, edge crossings, and non-finite floats.
    */
   public static validateDomainAdmissibility(
-    inputs: Record<string, any>,
-    contract?: AIInputContract
+    inputs: Record<string, unknown>,
+    contract?: Partial<AIInputContract>
   ): DomainValidationResult {
     // 1. Numerical Sanity Check across all inputs
     for (const [key, val] of Object.entries(inputs)) {

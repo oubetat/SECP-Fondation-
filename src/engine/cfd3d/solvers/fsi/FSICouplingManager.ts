@@ -17,7 +17,7 @@ import { FvmMesh3D } from '../../Fvm3DTypes';
 import { TwoWayFSICouplingEngine, FSICouplingResult } from '../../coupling/TwoWayFSICouplingEngine';
 import { FSIInterface } from './FSIInterface';
 import { FSIPhysicsModel } from './FSIPhysicsModel';
-import { FSIRelaxationManager, FSICouplingStopReason } from './FSIRelaxationManager';
+import { FSIRelaxationManager, FSICouplingStopReason, RelaxationIterationRecord } from './FSIRelaxationManager';
 import { DynamicMeshManager } from './DynamicMeshManager';
 import { FSIConservationAudit, FSIConservationReport } from './FSIConservationAudit';
 
@@ -104,7 +104,8 @@ export class FSICouplingManager {
     );
 
     // 4. Build trace history
-    const history: CouplingIterationTrace[] = (fsiRes.relaxationHistory || []).map((h: any) => ({
+    // 4B5: Typed h parameter with RelaxationIterationRecord matching TwoWayFSICouplingEngine.relaxationHistory
+    const history: CouplingIterationTrace[] = (fsiRes.relaxationHistory || []).map((h: RelaxationIterationRecord) => ({
       iteration: h.iteration ?? 1,
       omega: h.omega ?? 0.5,
       displacementResidualM: h.residualNorm ?? fsiRes.residualDisplacementM,

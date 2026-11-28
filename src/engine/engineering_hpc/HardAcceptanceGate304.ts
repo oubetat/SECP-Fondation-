@@ -207,7 +207,8 @@ export class HardAcceptanceGate304 {
     scheduler.releaseResources(job1.jobId);
     job1.status = 'RUNNING';
     const preempted = scheduler.preemptJob(job1.jobId, 'JOB_SUPER');
-    addResult('Preemption Engine', preempted && job1.status === 'PREEMPTED', 'Preempted running job gracefully');
+    const updatedJob1 = scheduler.getJob(job1.jobId);
+    addResult('Preemption Engine', preempted && updatedJob1?.status === 'PREEMPTED', 'Preempted running job gracefully');
 
     // 35. Failure Detection
     const catOom = scheduler.classifyFailure('Process OUT_OF_MEMORY');

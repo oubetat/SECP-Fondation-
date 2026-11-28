@@ -4,8 +4,6 @@
  * Physical Parameters, and Traceability Schema.
  */
 
-import { EngineeringRequirementCategory } from '../EngineeringRequirementTypes';
-
 export type SubsystemCategory =
   | 'AIRFRAME'
   | 'PROPULSION'

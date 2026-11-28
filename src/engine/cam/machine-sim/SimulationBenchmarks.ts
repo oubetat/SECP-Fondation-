@@ -9,10 +9,11 @@ import {
   StockModelDefinition,
   FixtureModel,
   MachineSimulationResult,
+  ToolGeometryDefinition,
+  ToolHolderDefinition,
 } from './MachineSimulationTypes';
 import { MachineSimulationEngine } from './MachineSimulationEngine';
 import { FixtureManager } from './FixtureModel';
-import { ToolGeometryDefinition, ToolHolderDefinition } from '../tool-library/ToolTypes';
 
 export interface BenchmarkCaseResult {
   id: string;

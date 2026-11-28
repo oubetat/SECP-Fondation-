@@ -1,0 +1,85 @@
+{
+  "reportTitle": "CANONICAL_PROVENANCE_REPORT",
+  "provenanceDigest": "0000000031766cc2",
+  "mutationAudit": [
+    {
+      "mutationId": "MUT-001",
+      "description": "CAD Source Geometry Revision (+1)",
+      "mutatedParameter": "sourceRevision: 4 -> 5",
+      "baselineDigest": "0000000031766cc2",
+      "mutatedDigest": "000000000c59191f",
+      "isDigestChanged": true
+    },
+    {
+      "mutationId": "MUT-002",
+      "description": "Task Input Mutation (Force +5kg)",
+      "mutatedParameter": "taskForce: 7.2 -> 12.2",
+      "baselineDigest": "0000000031766cc2",
+      "mutatedDigest": "0000000071e1446a",
+      "isDigestChanged": true
+    },
+    {
+      "mutationId": "MUT-003",
+      "description": "Human Placement Mutation (Offset +100mm Y)",
+      "mutatedParameter": "humanPlacementY: -650 -> -550",
+      "baselineDigest": "0000000031766cc2",
+      "mutatedDigest": "0000000007daa3ff",
+      "isDigestChanged": true
+    },
+    {
+      "mutationId": "MUT-004",
+      "description": "Sampling Grid Resolution Mutation (200 -> 100)",
+      "mutatedParameter": "gridRes: 200 -> 100",
+      "baselineDigest": "0000000031766cc2",
+      "mutatedDigest": "000000002864fd7f",
+      "isDigestChanged": true
+    },
+    {
+      "mutationId": "MUT-005",
+      "description": "Solver Tolerance Mutation (0.5 -> 0.1)",
+      "mutatedParameter": "solverTolerance: 0.5 -> 0.1",
+      "baselineDigest": "0000000031766cc2",
+      "mutatedDigest": "0000000031766c46",
+      "isDigestChanged": true
+    },
+    {
+      "mutationId": "MUT-006",
+      "description": "Engine Version Upgrade",
+      "mutatedParameter": "engineVersion: 1.0.0 -> 1.1.0",
+      "baselineDigest": "0000000031766cc2",
+      "mutatedDigest": "000000007f22bcbd",
+      "isDigestChanged": true
+    }
+  ],
+  "repeatabilityAudit": {
+    "totalRunsExecuted": 5,
+    "runHashes": [
+      {
+        "runIndex": 1,
+        "timestampIso": "2026-11-12T10:21:58.860Z",
+        "digest": "0000000031766cc2"
+      },
+      {
+        "runIndex": 2,
+        "timestampIso": "2026-11-12T10:21:58.860Z",
+        "digest": "0000000031766cc2"
+      },
+      {
+        "runIndex": 3,
+        "timestampIso": "2026-11-12T10:21:58.860Z",
+        "digest": "0000000031766cc2"
+      },
+      {
+        "runIndex": 4,
+        "timestampIso": "2026-11-12T10:21:58.860Z",
+        "digest": "0000000031766cc2"
+      },
+      {
+        "runIndex": 5,
+        "timestampIso": "2026-11-12T10:21:58.860Z",
+        "digest": "0000000031766cc2"
+      }
+    ],
+    "is100PercentIdentical": true
+  }
+}

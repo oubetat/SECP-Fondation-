@@ -11,7 +11,15 @@ export interface BenchmarkResult {
   name: string;
   success: boolean;
   diagnostics: string[];
-  simulatedFields?: any;
+  simulatedFields?: {
+    rho: number[];
+    p: number[];
+    T: number[];
+    u: number[];
+    mach: number[];
+    E: number[];
+    a: number[];
+  };
   errorMetrics?: {
     l1: number;
     l2: number;

@@ -11,8 +11,9 @@
 
 import { describe, it, expect } from "vitest";
 import { FEMCore } from "../FEMCore";
-import { FEMModel, DOFComponent } from "../FEMTypes";
+import { FEMModel, DOFComponent, FEMNode, FEMElement, FEMSection } from "../FEMTypes";
 import { FEMVerificationEngine } from "../FEMVerificationEngine";
+import { DomainBindingTestUtility } from "../../../crossdomain/DomainBindingTestUtility";
 
 describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
   const core = new FEMCore();
@@ -38,7 +39,7 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
 
-    const res = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     const u2 = res.displacements.get("n2")![DOFComponent.UX]!;
     const ef = res.fields.elementFields.get("e1")!;
 
@@ -71,8 +72,8 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
 
-    const res1 = core.solve(modelForward);
-    const res2 = core.solve(modelReversed);
+    const res1 = core.solve(DomainBindingTestUtility.createSealedFemBinding(modelForward));
+    const res2 = core.solve(DomainBindingTestUtility.createSealedFemBinding(modelReversed));
 
     const ef1 = res1.fields.elementFields.get("e1")!;
     const ef2 = res2.fields.elementFields.get("e1")!;
@@ -106,9 +107,9 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
     const m2: FEMModel = { nodes, elements: new Map([["e1", { elementId: "e1", nodeIds: ["n2", "n3", "n1"], formulationId: "CST_2D", materialId: "mat1", sectionId: "sec1" }]]), materials, sections, loads, boundaryConditions: bcs };
     const m3: FEMModel = { nodes, elements: new Map([["e1", { elementId: "e1", nodeIds: ["n3", "n1", "n2"], formulationId: "CST_2D", materialId: "mat1", sectionId: "sec1" }]]), materials, sections, loads, boundaryConditions: bcs };
 
-    const r1 = core.solve(m1);
-    const r2 = core.solve(m2);
-    const r3 = core.solve(m3);
+    const r1 = core.solve(DomainBindingTestUtility.createSealedFemBinding(m1));
+    const r2 = core.solve(DomainBindingTestUtility.createSealedFemBinding(m2));
+    const r3 = core.solve(DomainBindingTestUtility.createSealedFemBinding(m3));
 
     const ef1 = r1.fields.elementFields.get("e1")!;
     const ef2 = r2.fields.elementFields.get("e1")!;
@@ -138,9 +139,9 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
     const errors: number[] = [];
 
     for (const numElem of meshSizes) {
-      const nodes = new Map<string, any>();
-      const elements = new Map<string, any>();
-      const sections = new Map<string, any>();
+      const nodes = new Map<string, FEMNode>();
+      const elements = new Map<string, FEMElement>();
+      const sections = new Map<string, FEMSection>();
       const dx = L / numElem;
 
       for (let i = 0; i <= numElem; i++) {
@@ -170,7 +171,7 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
         boundaryConditions: [{ nodeId: "n0", dof: DOFComponent.UX, value: 0 }]
       };
 
-      const result = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+      const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
       const tipDisp = result.displacements.get(`n${numElem}`)![DOFComponent.UX]!;
       const relError = Math.abs(tipDisp - delta_exact) / delta_exact;
       errors.push(relError);
@@ -198,7 +199,7 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
       boundaryConditions: [] // Completely unconstrained
     };
 
-    expect(() => core.solve(model)).toThrow();
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow();
   });
 
   it("STR-UP3-006: rejects conflicting boundary conditions on the same DOF", () => {
@@ -214,7 +215,7 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
       ]
     };
 
-    expect(() => core.solve(model)).toThrow(/CONSTRAINT_CONFLICT/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/CONSTRAINT_CONFLICT/);
   });
 
   it("STR-UP3-007: rejects degenerate CST element with zero area (collinear nodes)", () => {
@@ -231,7 +232,7 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
 
-    expect(() => core.solve(model)).toThrow(/Negative Jacobian|invalid orientation/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/Negative Jacobian|invalid orientation/);
   });
 
   it("STR-UP3-008: rejects non-physical material properties (E <= 0, nu >= 0.5)", () => {
@@ -248,7 +249,7 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
 
-    expect(() => core.solve(badNuModel)).toThrow(/Invalid material nu/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(badNuModel))).toThrow(/Invalid material nu/);
   });
 
   it("STR-UP3-009: rejects non-finite floating-point inputs (NaN / Infinity)", () => {
@@ -261,7 +262,7 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
 
-    expect(() => core.solve(nanModel)).toThrow(/ASSEMBLY_NUMERICAL_ERROR/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(nanModel))).toThrow(/ASSEMBLY_NUMERICAL_ERROR/);
   });
 
   // ---------------------------------------------------------------------------
@@ -278,7 +279,7 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
 
-    const res = core.solve(model);
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     expect(res.equilibrium.ok).toBe(true);
     expect(Math.abs(res.equilibrium.sumFx)).toBeLessThan(1e-10);
   });
@@ -308,7 +309,7 @@ describe("SECP-FEM-UPGRADE-003: Structural Verification & Convergence", () => {
       ]
     };
 
-    const res = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     const momentCheck = verifier.verifyMomentEquilibrium(
       model,
       res.F_global,

@@ -62,7 +62,7 @@ export class PostProcessorEngine {
     );
 
     // 2. Initialize Modal State Manager
-    const modalMgr = new ModalStateManager(configuration.units, configuration.selectedWorkOffset);
+    const modalMgr = new ModalStateManager(configuration.units || 'METRIC_MM', configuration.selectedWorkOffset);
 
     // 3. Format IR Events to NC Blocks and build Source Map
     const blocks: NCBlock[] = [];
@@ -135,9 +135,10 @@ export class PostProcessorEngine {
 
     // 7. Estimate Cycle Time
     const rapidFeedMmMin = 15000;
-    const rapidTimeSec = (ir.totalRapidDistanceMm / rapidFeedMmMin) * 60;
-    const cuttingTimeSec = (ir.totalCuttingDistanceMm / 1500) * 60; // avg feed 1500
-    const toolChangeTimeSec = (ir.toolsUsed.length - 1) * machine.toolChanger.toolChangeTimeSec;
+    const rapidTimeSec = ((ir.totalRapidDistanceMm ?? 0) / rapidFeedMmMin) * 60;
+    const cuttingTimeSec = ((ir.totalCuttingDistanceMm ?? 0) / 1500) * 60; // avg feed 1500
+    const tcTime = machine.toolChanger?.toolChangeTimeSec ?? 2.5;
+    const toolChangeTimeSec = (Math.max(1, ir.toolsUsed?.length ?? 1) - 1) * tcTime;
     const estimatedCycleTimeSec = Number((rapidTimeSec + cuttingTimeSec + toolChangeTimeSec + 5).toFixed(1));
 
     // 8. Calculate NC Program Hash
@@ -182,7 +183,7 @@ export class PostProcessorEngine {
       configuration,
       machine,
       toolSnapshotsHashes,
-      request.toolpathHash || ir.irHash,
+      request.toolpathHash || ir.irHash || program.ncProgramHash,
       request.kinematicsHash
     );
 

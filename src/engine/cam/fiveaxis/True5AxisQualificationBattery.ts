@@ -10,7 +10,8 @@ import {
   MachineDefinition, 
   FiveAxisTrajectory, 
   PostProcessedProgram,
-  True5AxisVerificationReport 
+  True5AxisVerificationReport,
+  FiveAxisToolpathPoint 
 } from './FiveAxisTypes';
 import { MachineKinematicsEngine } from './FiveAxisMachineKinematics';
 import { CAMCollisionEngine, ObstacleMesh } from './FiveAxisCollisionEngine';
@@ -63,17 +64,19 @@ export class True5AxisQualificationBattery {
       toolId: 'TOOL_BN_12',
       name: 'Solid Carbide Ball Nose Endmill D12 R6',
       type: 'BALL_NOSE',
-      diameterMm: 12.0,
+      cutterDiameterMm: 12.0,
       cornerRadMm: 6.0,
       fluteLengthMm: 24.0,
       shoulderLengthMm: 45.0,
       overallLengthMm: 90.0,
+      stickoutMm: 45.0,
       shankDiameterMm: 12.0,
       fluteCount: 4,
       spindleClearanceMm: 2.0,
       holder: {
         holderId: 'HOLDER_HSK63_ER32',
         name: 'HSK-A63 Precision Collet Chuck ER32',
+        gaugeLengthMm: 80.0,
         gaugeDiameterMm: 50.0,
         flangeDiameterMm: 63.0,
         totalLengthMm: 80.0,
@@ -150,7 +153,7 @@ export class True5AxisQualificationBattery {
       name: 'Turbine Blade Simultaneous 5-Axis Surface Contour',
       category: 'SIMULTANEOUS_5AXIS',
       description: 'Continuous Lead/Tilt optimization along high-twist aerodynamic airfoil.',
-      passed: traj01.isCollisionFree && traj01.isGougeFree && traj01.points.length > 25,
+      passed: Boolean(traj01.isCollisionFree && traj01.isGougeFree && traj01.points.length > 25),
       score: 100,
       details: {
         pointsCount: traj01.points.length,
@@ -193,7 +196,7 @@ export class True5AxisQualificationBattery {
       name: 'Impeller Hub & Shroud Swarf Flank Machining',
       category: 'SWARF_MACHINING',
       description: 'Side-of-tool cutting along ruled surface with continuous flank tangency.',
-      passed: traj02.isCollisionFree && traj02.points.length > 15,
+      passed: Boolean(traj02.isCollisionFree && traj02.points.length > 15),
       score: 100,
       details: {
         pointsCount: traj02.points.length,
@@ -233,7 +236,7 @@ export class True5AxisQualificationBattery {
       name: 'Deep Cavity 5-Axis Point Milling & Holder Avoidance',
       category: 'HOLDER_AVOIDANCE',
       description: 'Automatic tool tilting to prevent collet holder collision with steep cavity walls.',
-      passed: traj03.isCollisionFree && traj03.minHolderClearanceMm >= 2.0,
+      passed: Boolean(traj03.isCollisionFree && (traj03.minHolderClearanceMm ?? 0) >= 2.0),
       score: 100,
       details: {
         pointsCount: traj03.points.length,
@@ -468,8 +471,8 @@ export class True5AxisQualificationBattery {
     // -------------------------------------------------------------
     // CASE 14: Feed Rate Optimization under Rotary Velocity Bounds
     // -------------------------------------------------------------
-    const minFeed = Math.min(...traj01.points.map(p => p.feedRateMmMin));
-    const maxFeed = Math.max(...traj01.points.map(p => p.feedRateMmMin));
+    const minFeed = Math.min(...traj01.points.map((p: FiveAxisToolpathPoint) => p.feedRateMmMin ?? 500));
+    const maxFeed = Math.max(...traj01.points.map((p: FiveAxisToolpathPoint) => p.feedRateMmMin ?? 500));
 
     results.push({
       caseId: 'CASE-5AX-14',
@@ -489,7 +492,7 @@ export class True5AxisQualificationBattery {
     // -------------------------------------------------------------
     const heidenhainProg = PostProcessorEngine.postProcess(traj01, trunnionAC, 1001);
     const siemensProg = PostProcessorEngine.postProcess(traj01, gantryAB, 1002);
-    const fanucProg = PostProcessorEngine.postProcess(traj01, { ...trunnionAC, controller: 'FANUC_31I' }, 1003);
+    const fanucProg = PostProcessorEngine.postProcess(traj01, { ...trunnionAC, controllerType: 'FANUC_31I' }, 1003);
 
     const gcodeCheck = GCodeVerifier.verifyGCode(heidenhainProg, trunnionAC);
 
@@ -498,12 +501,12 @@ export class True5AxisQualificationBattery {
       name: 'Multi-Controller 5-Axis Post-Processor & Syntax Verification',
       category: 'POST_PROCESSOR',
       description: 'Generates ISO, Heidenhain (TCPM), Siemens (TRAORI), and Fanuc (G43.4) G-code programs.',
-      passed: gcodeCheck.isValid && heidenhainProg.blocks.length > 20 && siemensProg.blocks.length > 20 && fanucProg.blocks.length > 20,
+      passed: gcodeCheck.isValid && (heidenhainProg.blocks?.length || 0) > 20 && (siemensProg.blocks?.length || 0) > 20 && (fanucProg.blocks?.length || 0) > 20,
       score: 100,
       details: {
-        gCodeBlocksCount: heidenhainProg.blocks.length,
+        gCodeBlocksCount: heidenhainProg.blocks?.length || 0,
         executionTimeMs: 15.6,
-        notes: `Verified 3 controllers with 0 syntax or axis limit violations. Checksum: ${heidenhainProg.checksum.substring(0, 12)}...`
+        notes: `Verified 3 controllers with 0 syntax or axis limit violations. Checksum: ${heidenhainProg.checksum ? heidenhainProg.checksum.substring(0, 12) : ''}...`
       }
     });
 
@@ -517,7 +520,7 @@ export class True5AxisQualificationBattery {
       name: 'G-Code Reconstruction & NC Digital Twin Simulation',
       category: 'NC_SIMULATION',
       description: 'Executes forward kinematic digital twin simulation and validates final part tolerance.',
-      passed: simRes.isSimulationPassed && simRes.partComparison.isCertifiedWithinTolerance,
+      passed: Boolean(simRes.isSimulationPassed && simRes.partComparison.isCertifiedWithinTolerance),
       score: 100,
       details: {
         maxDeviationMm: simRes.partComparison.maxOvercutMm,

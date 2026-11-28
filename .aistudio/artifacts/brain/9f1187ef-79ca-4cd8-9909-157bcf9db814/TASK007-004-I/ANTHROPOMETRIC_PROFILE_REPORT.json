@@ -1,0 +1,41 @@
+{
+  "reportTitle": "ANTHROPOMETRIC_PROFILE_REPORT",
+  "profilesEvaluated": [
+    {
+      "profileId": "ANSUR2_FEMALE_P5",
+      "label": "ANSUR II Female 5th Percentile",
+      "gender": "FEMALE",
+      "percentile": 5,
+      "statureMm": 1520,
+      "eyeHeightMm": 1410,
+      "shoulderWidthMm": 360,
+      "armReachMm": 640,
+      "handLengthMm": 165,
+      "bodyMassKg": 52
+    },
+    {
+      "profileId": "ANSUR2_MALE_P50",
+      "label": "ANSUR II Male 50th Percentile",
+      "gender": "MALE",
+      "percentile": 50,
+      "statureMm": 1755,
+      "eyeHeightMm": 1645,
+      "shoulderWidthMm": 440,
+      "armReachMm": 765,
+      "handLengthMm": 192,
+      "bodyMassKg": 78
+    },
+    {
+      "profileId": "ANSUR2_MALE_P95",
+      "label": "ANSUR II Male 95th Percentile",
+      "gender": "MALE",
+      "percentile": 95,
+      "statureMm": 1890,
+      "eyeHeightMm": 1775,
+      "shoulderWidthMm": 490,
+      "armReachMm": 835,
+      "handLengthMm": 210,
+      "bodyMassKg": 98
+    }
+  ]
+}

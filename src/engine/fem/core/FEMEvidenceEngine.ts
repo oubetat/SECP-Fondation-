@@ -1,4 +1,11 @@
 import { createHash } from "crypto";
+import { PCGDiagnostics } from "./SparsePCGSolver";
+
+export interface SparseMetricsSummary {
+  totalDOFs?: number;
+  nnz?: number;
+  sparsityRatio?: number;
+}
 
 export interface FEMEvidencePackage {
   modelHash: string;
@@ -21,23 +28,55 @@ export interface FEMEvidencePackage {
   verificationHash: string;
   solverType: string;
   bcMethod: string;
-  sparseMetrics: any;
-  solverDiagnostics: any;
+  sparseMetrics?: SparseMetricsSummary;
+  solverDiagnostics?: Partial<PCGDiagnostics>;
   timestamp: string;
 }
 
+export interface EvidenceModelInput {
+  nodes: unknown;
+  materials: unknown;
+  elements: unknown;
+  loads?: unknown;
+  boundaryConditions?: unknown;
+  spatialMaterialFields?: unknown;
+  geometryMetadata?: unknown;
+  materialAssignments?: unknown;
+  manufacturingProfile?: unknown;
+  asBuiltState?: unknown;
+  deviationResult?: unknown;
+  truthThread?: { threadHash: string } | null;
+}
+
+export interface EvidenceSolveInput {
+  K_global?: { data: unknown } | unknown;
+  trace?: readonly unknown[];
+  U: number[];
+  displacements: Map<unknown, unknown>;
+  equilibrium?: unknown;
+  energy?: unknown;
+  solverTypeUsed: string;
+  bcMethodUsed: string;
+  sparseMetrics?: SparseMetricsSummary;
+  solverDiagnostics?: Partial<PCGDiagnostics>;
+}
+
+interface HashableObject {
+  computeHash?: () => string;
+}
+
 export class FEMEvidenceEngine {
-  public static canonicalStringify(data: any): string {
+  public static canonicalStringify(data: unknown): string {
     if (data === null || data === undefined) {
-      return JSON.stringify(data);
+      return JSON.stringify(data) ?? "undefined";
     }
     if (data instanceof Map) {
-      const obj: Record<string, any> = {};
+      const obj: Record<string, unknown> = {};
       const sortedKeys = Array.from(data.keys()).sort();
       for (const k of sortedKeys) {
-        const val = data.get(k);
-        if (val && typeof val.computeHash === "function") {
-          obj[String(k)] = { hash: val.computeHash() };
+        const val: unknown = data.get(k);
+        if (val && typeof val === "object" && typeof (val as HashableObject).computeHash === "function") {
+          obj[String(k)] = { hash: (val as Required<HashableObject>).computeHash() };
         } else {
           obj[String(k)] = val;
         }
@@ -52,21 +91,23 @@ export class FEMEvidenceEngine {
       return "[" + data.map(item => this.canonicalStringify(item)).join(",") + "]";
     }
     if (typeof data === "object") {
-      if (typeof data.computeHash === "function") {
-        return JSON.stringify({ hash: data.computeHash() });
+      const hashable = data as HashableObject;
+      if (typeof hashable.computeHash === "function") {
+        return JSON.stringify({ hash: hashable.computeHash() });
       }
-      const sortedKeys = Object.keys(data).sort();
-      const parts = sortedKeys.map(k => `${JSON.stringify(k)}:${this.canonicalStringify(data[k])}`);
+      const record = data as Record<string, unknown>;
+      const sortedKeys = Object.keys(record).sort();
+      const parts = sortedKeys.map(k => `${JSON.stringify(k)}:${this.canonicalStringify(record[k])}`);
       return "{" + parts.join(",") + "}";
     }
-    return JSON.stringify(data);
+    return JSON.stringify(data) ?? String(data);
   }
 
-  public static hashData(data: any): string {
+  public static hashData(data: unknown): string {
     return createHash("sha256").update(this.canonicalStringify(data)).digest("hex");
   }
 
-  public static generateEvidence(model: any, solveResult: any): FEMEvidencePackage {
+  public static generateEvidence(model: EvidenceModelInput, solveResult: EvidenceSolveInput): FEMEvidencePackage {
     const meshHash = this.hashData(model.nodes);
     const materialHash = this.hashData(model.materials);
     const spatialFieldHash = model.spatialMaterialFields ? this.hashData(model.spatialMaterialFields) : "NONE";
@@ -95,7 +136,8 @@ export class FEMEvidenceEngine {
       bcHash
     });
 
-    const matrixHash = solveResult.K_global ? this.hashData(solveResult.K_global.data) : "NONE";
+    const kGlobal = solveResult.K_global as { data?: unknown } | undefined;
+    const matrixHash = kGlobal && "data" in kGlobal ? this.hashData(kGlobal.data) : (solveResult.K_global ? this.hashData(solveResult.K_global) : "NONE");
     const traceHash = this.hashData(solveResult.trace);
     const solutionHash = this.hashData(solveResult.U);
     const fieldHash = this.hashData(Array.from(solveResult.displacements.entries()));
@@ -130,8 +172,8 @@ export class FEMEvidenceEngine {
 
   public static isEvidenceStale(
     evidence: FEMEvidencePackage,
-    currentModel: any,
-    currentSolveResult?: any
+    currentModel: EvidenceModelInput,
+    currentSolveResult?: Pick<EvidenceSolveInput, "U">
   ): { isStale: boolean; reason?: string } {
     const currentMeshHash = this.hashData(currentModel.nodes);
     if (currentMeshHash !== evidence.meshHash) {

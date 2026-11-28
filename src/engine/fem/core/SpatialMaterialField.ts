@@ -8,11 +8,15 @@ export interface PropertyBounds {
   upper: number;
 }
 
+export type PropertyName = 'E' | 'nu' | 'density' | string;
+
 export interface PropertySpec {
   propertyName: string;
-  evaluationType: 'CONSTANT' | 'ANALYTIC_EXPRESSION' | 'TABULAR' | 'INTERPOLATED';
+  evaluationType: 'CONSTANT' | 'ANALYTIC_EXPRESSION' | 'ANALYTIC' | 'TABULAR' | 'INTERPOLATED';
   expression: (coords: { x: number; y: number; z: number }) => number;
   bounds?: PropertyBounds;
+  valueCategory?: string;
+  unit?: string;
 }
 
 export interface SpatialDomainBounds {
@@ -118,6 +122,40 @@ export class SpatialMaterialField {
 
   public getPropertySpec(propertyName: string): PropertySpec | undefined {
     return this.properties.get(propertyName);
+  }
+
+  public evaluateProperty(
+    propertyName: string,
+    x: number,
+    y: number,
+    z: number,
+    defaultValue?: number
+  ): number {
+    if (!this.properties.has(propertyName)) {
+      if (defaultValue !== undefined) {
+        return defaultValue;
+      }
+      throw new Error(`[SPATIAL_FIELD_MISSING_PROPERTY] Property ${propertyName} is not defined in field ${this.fieldId}`);
+    }
+    const evaluated = this.evaluate({ x, y, z });
+    return evaluated[propertyName];
+  }
+
+  public cloneWithRevision(newRevisionId: string): SpatialMaterialField {
+    return new SpatialMaterialField(
+      this.fieldId,
+      this.geometryId,
+      newRevisionId,
+      this.baseMaterialId,
+      new Map(this.properties),
+      this.domainBounds
+        ? {
+            min: { ...this.domainBounds.min },
+            max: { ...this.domainBounds.max },
+          }
+        : undefined,
+      this.outOfDomainBehavior
+    );
   }
 }
 

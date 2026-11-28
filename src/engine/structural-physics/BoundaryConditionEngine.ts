@@ -1,10 +1,10 @@
-import { BoundaryCondition } from './StructuralPhysicsTypes';
+import { BoundaryCondition, BoundaryConditionType } from './StructuralPhysicsTypes';
 
 export class BoundaryConditionEngine {
   public static createBoundaryCondition(
     id: string,
     nodeId: number,
-    type: 'FIXED' | 'DISPLACEMENT' | string,
+    type: BoundaryConditionType,
     constrainedDOFs: boolean[]
   ): BoundaryCondition {
     return {

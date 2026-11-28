@@ -18,7 +18,7 @@ export class KinematicDriverResolver {
     // 1. Deterministic Rejection: Check if value is finite
     if (!Number.isFinite(value)) {
       return {
-        mateId: mate.id,
+        mateId: mate.id || mate.mateId,
         parameterName: requestedType,
         value: 0,
         status: 'INVALID_MATE',
@@ -30,7 +30,7 @@ export class KinematicDriverResolver {
     const jointCapability = this.getJointCapabilities(type);
     if (!jointCapability.includes(requestedType)) {
       return {
-        mateId: mate.id,
+        mateId: mate.id || mate.mateId,
         parameterName: requestedType,
         value,
         status: 'INVALID_MATE',
@@ -45,7 +45,7 @@ export class KinematicDriverResolver {
       const evaluation = JointLimitEvaluator.evaluate(value, limits);
       if (evaluation.status === 'LIMIT_VIOLATION') {
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           parameterName: requestedType,
           value,
           status: 'OUT_OF_LIMITS',
@@ -55,7 +55,7 @@ export class KinematicDriverResolver {
     }
 
     return {
-      mateId: mate.id,
+      mateId: mate.id || mate.mateId,
       parameterName: requestedType,
       value,
       status: 'ACTIVE'

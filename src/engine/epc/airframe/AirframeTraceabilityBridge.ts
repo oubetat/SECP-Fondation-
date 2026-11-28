@@ -214,7 +214,9 @@ export class AirframeTraceabilityBridge {
       traceEngine.addEdge({
         edgeId: `EDGE-TRC-${reqId}-${model.modelId}`,
         sourceId: reqId,
+        sourceType: 'REQUIREMENT',
         targetId: model.modelId,
+        targetType: 'DESIGN_FEATURE',
         relationshipType: 'REQUIREMENT_TO_DESIGN_FEATURE'
       });
     }
@@ -315,26 +317,30 @@ export class AirframeTraceabilityBridge {
       p.design.push({
         modelId: model.modelId,
         revision: model.revision,
-        type: 'PARAMETRIC_CAD',
-        contentHash: model.contentHash,
-        geometryHash: model.geometryHash,
-        topologyHash: model.topologyHash,
-        parameterHash: model.parameterHash
+        hash: model.contentHash,
+        parameters: {
+          designType: 'PARAMETRIC_CAD',
+          geometryHash: model.geometryHash,
+          topologyHash: model.topologyHash,
+          parameterHash: model.parameterHash
+        }
       });
       p.measurements.push({
         measurementId: 'MEAS-MASS-001',
-        name: 'Derived Total Airframe Mass',
+        variable: 'Derived Total Airframe Mass',
         value: model.massProperties.totalMassKg,
         unit: 'kg',
-        tolerance: 0.001,
+        timestamp: model.createdAt,
+        uncertainty: '0.001 kg',
         source: 'PHYSICS_BASED_DERIVATION'
       });
       p.measurements.push({
         measurementId: 'MEAS-VOL-001',
-        name: 'Derived Total Airframe Volume',
+        variable: 'Derived Total Airframe Volume',
         value: model.massProperties.totalVolumeM3,
         unit: 'm³',
-        tolerance: 1e-8,
+        timestamp: model.createdAt,
+        uncertainty: '1e-8 m³',
         source: 'PHYSICS_BASED_DERIVATION'
       });
     });

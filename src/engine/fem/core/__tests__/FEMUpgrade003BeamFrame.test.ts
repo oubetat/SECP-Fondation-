@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { FEMCore } from '../FEMCore';
 import { DOFComponent, FEMModel, FEMNode, FEMElement, FEMMaterial, FEMSection } from '../FEMTypes';
+import { DomainBindingTestUtility } from '../../../crossdomain/DomainBindingTestUtility';
 
 describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', () => {
 
@@ -36,7 +37,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
     const tipUY = res.displacements.get('N2')?.UY ?? 0;
     const tipRZ = res.displacements.get('N2')?.RZ ?? 0;
@@ -97,7 +98,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
     const midspanUY = res.displacements.get('N2')?.UY ?? 0;
     // Exact delta_mid = 5 * w * L^4 / (384 * E * I)
@@ -140,7 +141,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const tipUX = res.displacements.get('N2')?.UX ?? 0;
     // delta = P * L / (E * A) = 10000 * 500 / (200000 * 100) = 0.25 mm
     expect(tipUX).toBeCloseTo(0.25, 6);
@@ -178,7 +179,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const tipRZ = res.displacements.get('N2')?.RZ ?? 0;
     const tipUY = res.displacements.get('N2')?.UY ?? 0;
 
@@ -220,7 +221,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const tipUX = res.displacements.get('N2')?.UX ?? 0;
     expect(tipUX).toBeCloseTo(1.0, 6);
   });
@@ -259,7 +260,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const u2 = res.displacements.get('N2')?.UX ?? 0;
     const v2 = res.displacements.get('N2')?.UY ?? 0;
 
@@ -304,7 +305,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const tipUX = res.displacements.get('N2')?.UX ?? 0;
     // delta = Fx * L^3 / (3 * E * I) = 500 * 1000^3 / (3 * 200000 * 10000) = 83.333333 mm
     expect(tipUX).toBeCloseTo(83.333333, 4);
@@ -343,7 +344,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     expect(res.equilibrium.ok).toBe(true);
     expect(res.energy.ok).toBe(true);
   });
@@ -382,7 +383,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     // Total vertical load resultant = 5 * 1000 = 5000 N
     // Reactions at N1 and N2 should be 2500 N each
     const r1_y = res.reactions[res.K_sparse.rows > 0 ? fem.getDOFManager().getDOF('N1', DOFComponent.UY)!.globalId : 0];
@@ -422,7 +423,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const uY2 = res.displacements.get('N2')?.UY ?? 0;
     expect(uY2).toBeCloseTo(-5.0, 8);
   });
@@ -447,7 +448,7 @@ describe('SECP-FEM-UPGRADE-003: Beam & Frame Element Formulation Test Suite', ()
       boundaryConditions: []
     };
 
-    expect(() => fem.solve(modelZeroLen)).toThrow('[ZERO_LENGTH_ELEMENT]');
+    expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelZeroLen))).toThrow('[ZERO_LENGTH_ELEMENT]');
   });
 
 });

@@ -1,27 +1,7 @@
-[
-  {
-    "filename": "SECP_TYPESCRIPT_REPAIR_001.md",
-    "status": "PASS",
-    "verifiedAt": "2026-11-04T10:27:52Z"
-  },
-  {
-    "filename": "SECP_TYPESCRIPT_REPAIR_001.json",
-    "status": "PASS",
-    "verifiedAt": "2026-11-04T10:27:52Z"
-  },
-  {
-    "filename": "PATCH_MANIFEST.json",
-    "status": "PASS",
-    "verifiedAt": "2026-11-04T10:27:52Z"
-  },
-  {
-    "filename": "TEST_RESULTS.json",
-    "status": "PASS",
-    "verifiedAt": "2026-11-04T10:27:52Z"
-  },
-  {
-    "filename": "TYPECHECK_RESULTS.json",
-    "status": "PASS",
-    "verifiedAt": "2026-11-04T10:27:52Z"
-  }
-]
+{
+  "reportTitle": "ARTIFACT_HASH_VERIFICATION",
+  "revision": 4,
+  "decision": "NOT_QUALIFIED",
+  "isSelfConsistent": true,
+  "summary": "All 12 artifacts verified for canonical binding to provenance digest 0000000031766cc2."
+}

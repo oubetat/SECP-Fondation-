@@ -81,9 +81,10 @@ export class HyperelasticNeoHookean3D implements ConstitutiveModel {
 
   public getInitialState(): IntegrationPointState {
     return {
+      stress: [0, 0, 0, 0, 0, 0],
       plasticStrain: [0, 0, 0, 0, 0, 0],
-      alpha: 0,
-      backStress: [0, 0, 0, 0, 0, 0],
+      equivalentPlasticStrain: 0,
+      yieldStress: 0,
       yieldFlag: false
     };
   }
@@ -279,9 +280,10 @@ export class HyperelasticNeoHookean3D implements ConstitutiveModel {
       stress: S_voigt,
       tangent: C_mat,
       state: {
+        stress: S_voigt,
         plasticStrain: [0, 0, 0, 0, 0, 0],
-        alpha: previousState.alpha,
-        backStress: [0, 0, 0, 0, 0, 0],
+        equivalentPlasticStrain: previousState.equivalentPlasticStrain ?? 0,
+        yieldStress: previousState.yieldStress ?? 0,
         yieldFlag: false
       }
     };

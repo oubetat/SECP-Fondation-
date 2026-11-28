@@ -7,6 +7,9 @@ import { TurbulenceModelRegistry } from './TurbulenceModelRegistry';
 import { SstKomegaModel } from './SstKomegaModel';
 import { SstIndependentVerifier } from './SstIndependentVerifier';
 import { SstFormulaAudit } from './SstFormulaAudit';
+import { CFDMesh3D } from '../../mesh/CFDMeshTypes';
+import { RansFieldState } from './RansSolverTypes';
+import { MaterialProperties } from '../laminar/LaminarSolverTypes';
 
 export interface Gate064Evaluation {
   readonly gateId: string;
@@ -51,7 +54,7 @@ export class HardAcceptanceGate064 {
       // Ignored if already registered
     }
 
-    const mockMesh: any = {
+    const mockMesh: CFDMesh3D = {
       meshId: 'gate-mesh-064',
       cells: [{ id: 0, volume: 1.0, center: [0.5, 0, 0] }],
       faces: [
@@ -61,8 +64,16 @@ export class HardAcceptanceGate064 {
       boundaryConditions: []
     };
 
-    const mockMeanFlow: any = { meanVelocity: [[1.0, 0.0, 0.0]] };
-    const mockMaterial: any = { density: 1.2, viscosity: 1.8e-5 };
+    const mockMeanFlow: RansFieldState = {
+      stateId: 'gate-064-mean',
+      meanVelocity: [[1.0, 0.0, 0.0]],
+      meanPressure: [101325],
+      turbulenceVariables: {},
+      turbulentViscosity: [1.8e-5],
+      hash: 'gate-064-mean-hash',
+      timestamp
+    };
+    const mockMaterial: MaterialProperties = { density: 1.2, viscosity: 1.8e-5, isConstant: true };
 
     const initialState = model.initialize(mockMesh, mockMeanFlow, mockMaterial, {});
     const finalState = model.evaluate(initialState);

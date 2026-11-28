@@ -30,7 +30,7 @@ export interface CFDBenchmarkContract {
   geometry: string;
   meshSpecification: string;
   boundaryConditions: string;
-  physicalParameters: any;
+  physicalParameters: Record<string, number | string | boolean>;
   numericalScheme: string;
   convergenceContract: {
     residualTolerance: number;
@@ -39,7 +39,7 @@ export interface CFDBenchmarkContract {
   };
   verificationTargets: {
     variable: string;
-    targetValue: any;
+    targetValue: number | boolean | string;
     tolerance: number;
   }[];
   referenceData?: {
@@ -50,7 +50,7 @@ export interface CFDBenchmarkContract {
   };
   validationTargets?: {
     variable: string;
-    referenceValue: any;
+    referenceValue: number | boolean | string;
     tolerance: number;
   }[];
   expectedFailureModes: string[];
@@ -67,20 +67,20 @@ export interface CFDBenchmarkExecutionResult {
   verdict: 'PASS' | 'FAIL' | 'NOT_PROVEN' | 'INCOMPLETE';
   verificationResults: {
     target: string;
-    computed: any;
-    targetValue: any;
+    computed: number | boolean | string;
+    targetValue: number | boolean | string;
     passed: boolean;
     error?: number;
   }[];
   validationResults?: {
     target: string;
-    computed: any;
-    referenceValue: any;
+    computed: number | boolean | string;
+    referenceValue: number | boolean | string;
     passed: boolean;
     error?: number;
   }[];
   convergenceReached: boolean;
-  finalResiduals: any;
+  finalResiduals: unknown;
   hashes: {
     mesh: string;
     solution: string;

@@ -26,11 +26,22 @@ export class WasmWorkerBridge {
    * Dispatches a batch of WASM tasks across the Worker Parallelism Pool
    */
   public async executeWasmTasksParallel(
-    tasks: Array<{ domain: WasmDomain; payload: any; taskId: string }>
-  ): Promise<any[]> {
-    const workerTasks: WorkerTaskModel[] = tasks.map(t => ({
+    tasks: Array<{ domain: WasmDomain; payload: unknown; taskId: string }>
+  ): Promise<unknown[]> {
+    const workerTasks: WorkerTaskModel<unknown>[] = tasks.map(t => ({
       taskId: t.taskId,
-      taskType: t.domain === 'CFD' ? 'CFD' : t.domain === 'FEM' ? 'FEM' : t.domain === 'MESH' ? 'MESH' : 'NUMERICAL_INTEGRATION',
+      taskType:
+        t.domain === 'CFD'
+          ? 'CFD'
+          : t.domain === 'FEM'
+          ? 'FEM'
+          : t.domain === 'MESH'
+          ? 'MESH'
+          : t.domain === 'GEOMETRY'
+          ? 'GEOMETRY'
+          : t.domain === 'CAM'
+          ? 'CAM'
+          : 'BENCHMARK',
       payload: t.payload,
       priority: 'HIGH',
       dependencies: [],
@@ -57,7 +68,7 @@ export class WasmWorkerBridge {
     for (const count of workerCounts) {
       this.scheduler.getPool().resizePool(count);
 
-      const tasks: Array<{ domain: WasmDomain; payload: any; taskId: string }> = [];
+      const tasks: Array<{ domain: WasmDomain; payload: unknown; taskId: string }> = [];
       for (let i = 0; i < tasksCount; i++) {
         tasks.push({
           taskId: `WASM_WORKER_TASK_${i + 1}`,

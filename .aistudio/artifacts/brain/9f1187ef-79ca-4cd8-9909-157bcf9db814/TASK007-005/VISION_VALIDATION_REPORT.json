@@ -1,0 +1,15 @@
+{
+  "revision": 1,
+  "timestamp": "2026-11-12T10:28:21.629Z",
+  "capabilities": [
+    "Monocular Left",
+    "Monocular Right",
+    "Binocular Occlusion Detection"
+  ],
+  "fovDegrees": 120,
+  "occlusionMethod": "Ray-Triangle First Hit Intersection",
+  "status": "VERIFIED",
+  "knownLimitations": [
+    "Peripheral vision depth perception not modeled."
+  ]
+}

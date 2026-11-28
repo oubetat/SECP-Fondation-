@@ -1,23 +1,36 @@
 import { ContactPair } from './ContactPair';
+import { SurfaceNode } from './ContactSurface';
 import { ClosestPointResult } from './types';
+
+interface SurfaceNodeContainer {
+  getNodes?: () => SurfaceNode[];
+  nodes?: SurfaceNode[] | Map<string, SurfaceNode>;
+}
+
+function extractSurfaceNodes(surface: unknown): SurfaceNode[] {
+  if (!surface || typeof surface !== 'object') return [];
+  const container = surface as SurfaceNodeContainer;
+  if (typeof container.getNodes === 'function') {
+    return container.getNodes();
+  }
+  if (Array.isArray(container.nodes)) {
+    return container.nodes;
+  }
+  if (container.nodes instanceof Map) {
+    return Array.from(container.nodes.values());
+  }
+  return [];
+}
 
 export class ContactDetector {
   public static broadPhaseSearch(pair: ContactPair): string[] {
-    const nodes = typeof (pair?.slaveSurface as any)?.getNodes === 'function' 
-      ? pair.slaveSurface.getNodes() 
-      : Array.isArray((pair?.slaveSurface as any)?.nodes) 
-        ? (pair?.slaveSurface as any)?.nodes 
-        : Array.from((pair?.slaveSurface as any)?.nodes?.values() || []);
-    return nodes.map((n: any) => n.id);
+    const nodes = extractSurfaceNodes(pair?.slaveSurface);
+    return nodes.map((n) => n.id);
   }
 
-  public static narrowPhaseSearch(pair: ContactPair, candidates: string[]): { projections: Map<string, ClosestPointResult> } {
+  public static narrowPhaseSearch(pair: ContactPair, _candidates: string[]): { projections: Map<string, ClosestPointResult> } {
     const projections = new Map<string, ClosestPointResult>();
-    const nodes = typeof (pair?.slaveSurface as any)?.getNodes === 'function' 
-      ? pair.slaveSurface.getNodes() 
-      : Array.isArray((pair?.slaveSurface as any)?.nodes) 
-        ? (pair?.slaveSurface as any)?.nodes 
-        : Array.from((pair?.slaveSurface as any)?.nodes?.values() || []);
+    const nodes = extractSurfaceNodes(pair?.slaveSurface);
     for (const node of nodes) {
       const coords = node.currentCoords || [0, 0, 0];
       projections.set(node.id, {

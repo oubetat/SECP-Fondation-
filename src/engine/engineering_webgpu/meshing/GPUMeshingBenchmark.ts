@@ -49,6 +49,12 @@ export class GPUMeshingBenchmark {
       results.push({
         geometryId: tc.geom.geometryId,
         geometryName: tc.name,
+        numVertices: totalVerts,
+        numElements: totalElements,
+        cpuTimeMs,
+        gpuTimeMs: totalGpuMs,
+        throughputVertsPerSec: throughput,
+        memoryAllocatedBytes: memoryUsedBytes,
         vertexCount: totalVerts,
         elementCount: totalElements,
         cpuReferenceTimeMs: cpuTimeMs,

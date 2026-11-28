@@ -11,7 +11,7 @@
 
 import { Vector3D } from '../../cadKernel';
 import { AssemblyDOFAnalyzer } from '../../assembly/AssemblyDOFAnalyzer';
-import { AssemblyComponent, AssemblyConstraint } from '../../assembly/AssemblyCore';
+import { AssemblyComponent, AssemblyConstraint, Transform3D } from '../../assembly/AssemblyCore';
 import { KinematicJoint } from '../../assembly/KinematicTypes';
 import { EvidenceIntegrityService } from '../evidence/EvidenceIntegrityService';
 
@@ -457,16 +457,19 @@ export class RobotDOFManager {
     }
 
     // Evaluate assembly constraints via SECP AssemblyDOFAnalyzer
-    const assemblyComponents: AssemblyComponent[] = Array.from(this.joints.values()).map(j => ({
-      instanceId: `INST-${j.jointId}`,
-      name: j.jointId,
-      placementTransform: {
-        position: { x: j.origin?.x || 0, y: j.origin?.y || 0, z: j.origin?.z || 0 },
-        rotation: { x: 0, y: 0, z: 0 }
-      },
-      fixed: j.jointId === 'J1_BASE' && (this.lockedJoints.has(j.jointId) || j.jointType === 'FIXED'),
-      suppressed: this.suppressedJoints.has(j.jointId)
-    }));
+    const assemblyComponents: AssemblyComponent[] = Array.from(this.joints.values()).map(
+      j =>
+        new AssemblyComponent({
+          instanceId: `INST-${j.jointId}`,
+          name: j.jointId,
+          placementTransform: new Transform3D({
+            position: { x: j.origin?.x || 0, y: j.origin?.y || 0, z: j.origin?.z || 0 },
+            rotation: { x: 0, y: 0, z: 0 }
+          }),
+          fixed: j.jointId === 'J1_BASE' && (this.lockedJoints.has(j.jointId) || j.jointType === 'FIXED'),
+          suppressed: this.suppressedJoints.has(j.jointId)
+        })
+    );
 
     const assemblyConstraints: AssemblyConstraint[] = Array.from(this.joints.values()).map(j => ({
       constraintId: `CST-${j.jointId}`,

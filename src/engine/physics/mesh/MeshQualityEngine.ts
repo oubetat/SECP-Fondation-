@@ -88,15 +88,19 @@ export class MeshQualityEngine {
     const p2 = n2.coordinates;
     const p3 = n3.coordinates;
 
-    if (p1.length >= 3 && p2.length >= 3 && p3.length >= 3) {
+    const p1z = p1[2];
+    const p2z = p2[2];
+    const p3z = p3[2];
+
+    if (p1z !== undefined && p2z !== undefined && p3z !== undefined) {
       // 3D triangle area via cross product
       const ax = p2[0] - p1[0];
       const ay = p2[1] - p1[1];
-      const az = p2[2] - p1[2];
+      const az = p2z - p1z;
 
       const bx = p3[0] - p1[0];
       const by = p3[1] - p1[1];
-      const bz = p3[2] - p1[2];
+      const bz = p3z - p1z;
 
       const cx = ay * bz - az * by;
       const cy = az * bx - ax * bz;

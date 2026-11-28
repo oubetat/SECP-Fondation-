@@ -3,9 +3,10 @@
  * PATCH-240 — CAD to FEM Model Builder
  */
 
-import { Solid } from '../../cad-kernel/topology/TopologyContracts';
+import { Edge, Face, OrientedEdge, OrientedFace, Solid, Vertex } from '../../cad-kernel/topology/TopologyContracts';
 import { FEMMesh } from '../mesh/FEMMesh';
-import { FEMMeshGenerator } from '../mesh/FEMMeshGenerator';
+import { FEMBoundary } from '../mesh/FEMBoundary';
+import { FEMMeshGenerator, MeshGenerationParams } from '../mesh/FEMMeshGenerator';
 
 export interface CadFemMapping {
   cadShapeId: string;
@@ -18,6 +19,45 @@ export interface CadToFemModel {
   mappings: CadFemMapping[];
 }
 
+export interface CadSolidDimensions {
+  width?: number;
+  height?: number;
+  depth?: number;
+  length?: number;
+  dx?: number;
+  dy?: number;
+  dz?: number;
+  radius?: number;
+  holeRadius?: number;
+}
+
+export interface CadSolidWrapper {
+  topology?: Solid;
+  type?: string;
+  dimensions?: CadSolidDimensions;
+  outerShell?: Solid['outerShell'];
+  innerShells?: Solid['innerShells'];
+}
+
+export type CadSolidInput = Solid | CadSolidWrapper;
+
+interface LegacyVertexLike {
+  point?: { x: number; y: number; z: number };
+}
+
+interface LegacyEdgeLike {
+  startVertex?: LegacyVertexLike;
+  endVertex?: LegacyVertexLike;
+}
+
+interface LegacyFaceLike {
+  outerWire?: { edges?: LegacyEdgeLike[] };
+}
+
+function isTopoSolid(entity: CadSolidInput): entity is Solid {
+  return 'outerShell' in entity && entity.outerShell !== undefined && !('topology' in entity && entity.topology);
+}
+
 /**
  * CadToFemModelBuilder: Bridges CAD B-Rep to FEM meshes.
  * Implements the mandated traceability between CAD Faces/Edges and FEM entities.
@@ -26,9 +66,10 @@ export class CadToFemModelBuilder {
   /**
    * Builds a full FEM model from a CAD solid with element size control.
    */
-  public static build(solid: any, elementSize: number): CadToFemModel {
+  public static build(solid: CadSolidInput, elementSize: number): CadToFemModel {
     // Unwrap BRepSolid if wrapped
-    const topoSolid: Solid = solid?.topology || solid;
+    const wrapped = 'topology' in solid ? solid.topology : undefined;
+    const topoSolid: Solid | undefined = wrapped ?? (isTopoSolid(solid) ? solid : undefined);
 
     // 1. Identify the geometry type from B-Rep topology
     const geometryType = this.inferGeometryType(topoSolid, solid);
@@ -36,21 +77,22 @@ export class CadToFemModelBuilder {
 
     // 2. Generate Mesh using the General FEM Mesh infrastructure (PATCH-231)
     const mesh = FEMMeshGenerator.generate({
-      geometryType: geometryType as any,
+      geometryType,
       dimensions,
       elementSize,
-      elementType: 'TET' 
+      elementType: 'TET'
     });
 
     // 3. Establish Traceability Mappings
-    const mappings = this.buildMappings(topoSolid, mesh);
+    const mappings = topoSolid ? this.buildMappings(topoSolid, mesh) : [];
 
     return { mesh, mappings };
   }
 
-  private static inferGeometryType(solid: Solid, rawEntity?: any): string {
-    if (rawEntity?.type === 'CYLINDER') return 'CYLINDER';
-    if (rawEntity?.type === 'SPHERE') return 'BOX';
+  private static inferGeometryType(solid: Solid | undefined, rawEntity?: CadSolidInput): MeshGenerationParams['geometryType'] {
+    const entityType = rawEntity && 'type' in rawEntity ? rawEntity.type : undefined;
+    if (entityType === 'CYLINDER') return 'CYLINDER';
+    if (entityType === 'SPHERE') return 'BOX';
 
     const faceCount = solid?.outerShell?.orientedFaces?.length || 0;
     const innerShellCount = solid?.innerShells?.length || 0;
@@ -58,24 +100,24 @@ export class CadToFemModelBuilder {
     if (innerShellCount > 0) return 'PLATE_WITH_HOLE';
     if (faceCount === 3) return 'CYLINDER';
     if (faceCount === 6) return 'BOX';
-    
-    return 'BOX'; 
+
+    return 'BOX';
   }
 
-  private static extractDimensions(solid: Solid, rawEntity?: any): Record<string, number> {
+  private static extractDimensions(solid: Solid | undefined, rawEntity?: CadSolidInput): Record<string, number> {
     // Check if rawEntity has direct dimensional properties
-    if (rawEntity?.dimensions) {
-      const d = rawEntity.dimensions;
-      const dx = d.width || d.dx || d.length || 1.0;
-      const dy = d.height || d.dy || 1.0;
-      const dz = d.depth || d.dz || 1.0;
+    const rawDims = rawEntity && 'dimensions' in rawEntity ? rawEntity.dimensions : undefined;
+    if (rawDims) {
+      const dx = rawDims.width || rawDims.dx || rawDims.length || 1.0;
+      const dy = rawDims.height || rawDims.dy || 1.0;
+      const dz = rawDims.depth || rawDims.dz || 1.0;
       return {
         dx,
         dy,
         dz,
-        radius: d.radius || Math.min(dx, dy) / 2,
-        height: d.height || dz,
-        holeRadius: d.holeRadius || Math.min(dx, dy) / 4
+        radius: rawDims.radius || Math.min(dx, dy) / 2,
+        height: rawDims.height || dz,
+        holeRadius: rawDims.holeRadius || Math.min(dx, dy) / 4
       };
     }
 
@@ -85,11 +127,11 @@ export class CadToFemModelBuilder {
     let minZ = Infinity, maxZ = -Infinity;
 
     if (solid?.outerShell?.orientedFaces) {
-      solid.outerShell.orientedFaces.forEach((of: any) => {
-        const face = of.face;
+      solid.outerShell.orientedFaces.forEach((of: OrientedFace) => {
+        const face = of.face as LegacyFaceLike;
         if (face?.outerWire?.edges) {
-          face.outerWire.edges.forEach((e: any) => {
-            [e.startVertex, e.endVertex].forEach((v: any) => {
+          face.outerWire.edges.forEach((e: LegacyEdgeLike) => {
+            [e.startVertex, e.endVertex].forEach((v: LegacyVertexLike | undefined) => {
               if (v?.point) {
                 minX = Math.min(minX, v.point.x);
                 maxX = Math.max(maxX, v.point.x);
@@ -142,7 +184,7 @@ export class CadToFemModelBuilder {
       // Calculate CAD face geometry metrics (vertices, centroid, normal)
       const faceVertices: { x: number; y: number; z: number }[] = [];
       if (face?.outerLoop?.orientedEdges) {
-        face.outerLoop.orientedEdges.forEach((oe: any) => {
+        face.outerLoop.orientedEdges.forEach((oe: OrientedEdge) => {
           const v = oe.edge?.startVertex?.geometry;
           if (v && typeof v.x === 'number') {
             faceVertices.push({ x: v.x, y: v.y, z: v.z });
@@ -177,7 +219,7 @@ export class CadToFemModelBuilder {
 
       // Deterministic Geometric Match to FEM Boundary:
       // Score = (1 - normal_dot) * 2.0 + centroid_distance / max_extent
-      let bestBoundary: FEMBoundary = mesh.boundaries[0];
+      let bestBoundary: FEMBoundary | undefined = mesh.boundaries[0];
       let bestScore = Infinity;
 
       if (mesh.boundaries.length > 0) {

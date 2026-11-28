@@ -82,14 +82,15 @@ export class LoadVectorAssembler {
 
         // Estimate element volume
         let vol = 1e-4; // m^3
-        if (elem.type === 'TET' || (elem.type as any) === 'TET4') {
+        const elemType: string = elem.type;
+        if (elemType === 'TET' || elemType === 'TET4') {
           const p0 = nodeCoords[0], p1 = nodeCoords[1], p2 = nodeCoords[2], p3 = nodeCoords[3];
           const detJ =
             (p1[0] - p0[0]) * ((p2[1] - p0[1]) * (p3[2] - p0[2]) - (p2[2] - p0[2]) * (p3[1] - p0[1])) -
             (p1[1] - p0[1]) * ((p2[0] - p0[0]) * (p3[2] - p0[2]) - (p2[2] - p0[2]) * (p3[0] - p0[0])) +
             (p1[2] - p0[2]) * ((p2[0] - p0[0]) * (p3[1] - p0[1]) - (p2[1] - p0[1]) * (p3[0] - p0[0]));
           vol = Math.max(Math.abs(detJ) / 6.0, 1e-12);
-        } else if (elem.type === 'BAR' || (elem.type as any) === 'BAR2') {
+        } else if (elemType === 'BAR' || elemType === 'BAR2') {
           const p1 = nodeCoords[0], p2 = nodeCoords[1];
           const L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
           vol = L * 0.001; // L * Area

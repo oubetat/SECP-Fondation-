@@ -19,7 +19,9 @@ import {
 import { MassPropertiesCalculator } from '../../physics/mass/MassPropertiesCalculator';
 import { MassPropertiesUnitConverter } from '../../physics/mass/MassPropertiesUnitConverter';
 import { MaterialRegistry } from '../../materials/MaterialRegistry';
+import { MaterialFamily, PropertySourceType } from '../../materials/types';
 import { DroneAssemblyManager } from '../assembly/DroneAssemblyManager';
+import { ParametricAirframeManager } from '../airframe/ParametricAirframeManager';
 import { ProductConfigurationManager } from '../ProductConfigurationManager';
 
 export interface DroneComponentMassSpec {
@@ -53,13 +55,13 @@ export class DroneMassPropertiesManager {
   public readonly productName = 'Industrial Drone';
   public readonly revision = 'REV-A';
 
-  private assemblyManager: DroneAssemblyManager;
+  private assemblyManager: DroneAssemblyManager | ParametricAirframeManager;
   private components = new Map<string, DroneComponentMassSpec>();
   private calculatedPartProps = new Map<string, MassProperties>();
   private invalidationLogs: InvalidationLogRecord[] = [];
   private recalculationCount = 0;
 
-  constructor(assemblyManager?: DroneAssemblyManager) {
+  constructor(assemblyManager?: DroneAssemblyManager | ParametricAirframeManager) {
     this.assemblyManager = assemblyManager || new DroneAssemblyManager();
     this.seedMaterialRegistry();
     this.initializeDroneComponents();
@@ -71,13 +73,13 @@ export class DroneMassPropertiesManager {
   // =========================================================================
 
   private seedMaterialRegistry(): void {
-    const materials = [
-      { id: 'MAT-CFRP-001', name: 'T700 Carbon Fiber Composite', family: 'COMPOSITES', density: 1600 },
-      { id: 'MAT-AL-7075-T6', name: 'Aluminum 7075-T6', family: 'METALS', density: 2810 },
-      { id: 'MAT-COPPER-STEEL', name: 'Copper & Steel Motor Core', family: 'ELECTROMECHANICAL', density: 3197 },
-      { id: 'MAT-LIPO-PACK', name: 'High-Density LiPo Battery Pack', family: 'ENERGY', density: 1800 },
-      { id: 'MAT-OPTICS-AL', name: 'LiDAR Sensor Optics Assembly', family: 'OPTICS', density: 705.46 },
-      { id: 'MAT-FR4-PCB', name: 'FR4 Glass-Epoxy Avionics PCB', family: 'ELECTRONICS', density: 1093.75 }
+    const materials: Array<{ id: string; name: string; family: MaterialFamily; density: number }> = [
+      { id: 'MAT-CFRP-001', name: 'T700 Carbon Fiber Composite', family: MaterialFamily.COMPOSITE, density: 1600 },
+      { id: 'MAT-AL-7075-T6', name: 'Aluminum 7075-T6', family: MaterialFamily.METAL, density: 2810 },
+      { id: 'MAT-COPPER-STEEL', name: 'Copper & Steel Motor Core', family: MaterialFamily.METAL, density: 3197 },
+      { id: 'MAT-LIPO-PACK', name: 'High-Density LiPo Battery Pack', family: MaterialFamily.OTHER, density: 1800 },
+      { id: 'MAT-OPTICS-AL', name: 'LiDAR Sensor Optics Assembly', family: MaterialFamily.GLASS, density: 705.46 },
+      { id: 'MAT-FR4-PCB', name: 'FR4 Glass-Epoxy Avionics PCB', family: MaterialFamily.COMPOSITE, density: 1093.75 }
     ];
 
     for (const mat of materials) {
@@ -86,20 +88,33 @@ export class DroneMassPropertiesManager {
           materialId: mat.id,
           canonicalName: mat.name,
           family: mat.family,
-          subfamily: 'STRUCTURAL',
           grade: 'GRADE-A',
-          revision: 'REV-A'
+          revision: 1,
+          aliases: []
         },
         [
           {
-            propertyName: 'DENSITY',
+            name: 'DENSITY',
             value: mat.density,
             unit: 'kg/m³',
-            state: 'NOMINAL',
-            confidence: 0.99
+            dimension: 'MASS/VOLUME',
+            uncertainty: 0.01,
+            provenance: {
+              sourceId: 'SECP-DRONE-SPEC',
+              sourceType: PropertySourceType.STANDARD,
+              reference: 'SECP-EPC-022',
+              timestamp: '2026-01-01T00:00:00Z',
+              author: 'SYSTEM',
+              hash: mat.id
+            }
           }
         ],
-        'QUALIFIED'
+        {
+          temperature: 293.15,
+          pressure: 101325,
+          condition: 'NOMINAL',
+          processingHistory: []
+        }
       );
     }
   }
@@ -582,7 +597,7 @@ export class DroneMassPropertiesManager {
 
     return MassPropertiesCalculator.rollupAssemblyMassProperties(
       compRollupList,
-      'SUBASSEMBLY'
+      'ASSEMBLY'
     );
   }
 

@@ -37,6 +37,7 @@ export class FastenerAssemblyBridge {
     );
 
     return {
+      id: fastener.id,
       partId: fastener.id,
       name: `${fastener.standardCode} ${fastener.partNumber}`,
       revision: fastener.revision,

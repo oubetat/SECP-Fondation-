@@ -11,7 +11,7 @@ describe('B-Rep Forensic Closure — Independent Validation & Adversarial Testin
     const cube = CanonicalBRepFixtures.createCube();
     const audit = IndependentBRepValidator.audit(cube);
 
-    expect(audit.isValid).toBe(true, `Audit failed: ${audit.errors.join(', ')}`);
+    expect(audit.isValid, `Audit failed: ${audit.errors.join(', ')}`).toBe(true);
     expect(audit.topology.eulerCharacteristic).toBe(2);
     expect(audit.checks.isClosed).toBe(true);
     expect(audit.checks.isManifold).toBe(true);
@@ -34,13 +34,13 @@ describe('B-Rep Forensic Closure — Independent Validation & Adversarial Testin
     const cube = CanonicalBRepFixtures.createCube();
     const filletResult = BRepEulerOps.executeTopologicalFillet(cube, 'e01', 1.0);
     
-    expect(filletResult.success).toBe(true, `Fillet execution failed: ${filletResult.diagnostics.join(', ')}`);
+    expect(filletResult.success, `Fillet execution failed: ${filletResult.diagnostics.join(', ')}`).toBe(true);
     const audit = IndependentBRepValidator.audit(filletResult.solid!);
     if (!audit.isValid) {
       console.log('AUDIT ERRORS:', audit.errors);
     }
     
-    expect(audit.isValid).toBe(true, `Forensic Audit failed on filleted solid: ${audit.errors.join(' | ')}`);
+    expect(audit.isValid, `Forensic Audit failed on filleted solid: ${audit.errors.join(' | ')}`).toBe(true);
     expect(audit.topology.eulerCharacteristic).toBe(2);
   });
 

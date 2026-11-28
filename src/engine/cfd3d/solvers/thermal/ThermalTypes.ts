@@ -13,17 +13,17 @@ export enum ThermalBCKind {
 }
 
 export class ThermalMaterialProperties {
-  materialId: string = 'mat-default';
-  name: string = 'Standard Fluid/Solid';
-  isFluid: boolean = true;
+  materialId?: string = 'mat-default';
+  name?: string = 'Standard Fluid/Solid';
+  isFluid?: boolean = true;
   density: number = 1.225;
-  densityKg_m3: number = 1.225;
+  densityKg_m3?: number = 1.225;
   thermalConductivity: number = 0.0262;
-  thermalConductivityW_mK: number = 0.0262;
+  thermalConductivityW_mK?: number = 0.0262;
   specificHeat: number = 1005.0;
-  specificHeatJ_kgK: number = 1005.0;
-  thermalDiffusivity: number = 0.0262 / (1.225 * 1005.0);
-  dynamicViscosity: number = 1.789e-5;
+  specificHeatJ_kgK?: number = 1005.0;
+  thermalDiffusivity?: number = 0.0262 / (1.225 * 1005.0);
+  dynamicViscosity?: number = 1.789e-5;
   gravityVector?: [number, number, number] = [0.0, -9.81, 0.0];
   thermalExpansionCoeff?: number = 0.0034;
   emissivity?: number = 0.8;
@@ -55,8 +55,8 @@ export class ThermalMaterialProperties {
 }
 
 export class ThermalBoundaryCondition {
-  id: string = '';
-  name: string = '';
+  id?: string = '';
+  name?: string = '';
   kind: ThermalBCKind = ThermalBCKind.FIXED_TEMPERATURE;
   value: number = 293.15;
   ambientTemp?: number = 293.15;

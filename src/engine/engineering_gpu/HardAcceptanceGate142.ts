@@ -129,7 +129,7 @@ export class HardAcceptanceGate142 {
     const memManager = new GPUMemoryManager(8000); // 8GB
     const allocFail = memManager.allocateVram(16000); // Request 16GB
 
-    const passed = !allocFail.success && allocFail.error?.includes('OUT_OF_MEMORY');
+    const passed = !allocFail.success && (allocFail.error?.includes('OUT_OF_MEMORY') ?? false);
 
     return {
       gateId: 'GATE-142-GPU-OUT-OF-MEMORY-HANDLING',

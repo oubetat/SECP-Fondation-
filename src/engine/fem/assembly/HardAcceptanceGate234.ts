@@ -66,8 +66,8 @@ export class HardAcceptanceGate234 {
         passed: totalDOFs === 9 && typeof gIdx === 'number',
         details: `Allocated ${totalDOFs} DOFs across 3 nodes. N2.UY mapped to global index ${gIdx}.`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.01', name: 'DOF Manager', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.01', name: 'DOF Manager', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.02 Connectivity Validation
@@ -85,8 +85,8 @@ export class HardAcceptanceGate234 {
         passed: val.isValid && !valBad.isValid && valBad.missingNodes.includes('N_NON_EXISTENT'),
         details: `Valid mesh approved. Missing node N_NON_EXISTENT correctly identified.`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.02', name: 'Connectivity Validation', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.02', name: 'Connectivity Validation', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.03 Local-to-Global Mapping
@@ -99,8 +99,8 @@ export class HardAcceptanceGate234 {
         passed: mapping.globalDofIndices.length === 6,
         details: `Mapped 6 local DOFs of E1 to global indices: [${mapping.globalDofIndices.join(', ')}].`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.03', name: 'Local-to-Global Mapping', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.03', name: 'Local-to-Global Mapping', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.04 Element Ke Generation
@@ -113,8 +113,8 @@ export class HardAcceptanceGate234 {
         passed: keRes.isValid && keRes.Ke.length === 6 && keRes.Ke[0][0] > 0,
         details: `Evaluated 6x6 local stiffness Ke for BAR element E1 (K0,0 = ${(keRes.Ke[0][0] / 1e6).toFixed(1)} MPa/m).`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.04', name: 'Element Ke Generation', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.04', name: 'Element Ke Generation', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.05 Sparse Matrix Assembly
@@ -131,8 +131,8 @@ export class HardAcceptanceGate234 {
         passed: csr.rows === 9 && csr.nnz === 4 && csr.isCanonical,
         details: `Assembled canonical CSR matrix (9x9, NNZ=4).`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.05', name: 'Sparse Matrix Assembly', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.05', name: 'Sparse Matrix Assembly', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.06 Duplicate Contribution Handling
@@ -148,8 +148,8 @@ export class HardAcceptanceGate234 {
         passed: val00 === 30,
         details: `Accumulated duplicate coordinates additively: K(0,0) = 10 + 20 = 30.`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.06', name: 'Duplicate Contribution Handling', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.06', name: 'Duplicate Contribution Handling', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.07 Global Load Assembly
@@ -164,8 +164,8 @@ export class HardAcceptanceGate234 {
         passed: loadRes.F_global.length === 9 && loadRes.nodalLoadSum[0] === 5000,
         details: `Assembled RHS load vector with concentrated nodal force 5000 N at N3.UX.`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.07', name: 'Global Load Assembly', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.07', name: 'Global Load Assembly', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.08 Boundary Conditions
@@ -189,8 +189,8 @@ export class HardAcceptanceGate234 {
         passed: diag0 === 1.0 && off01 === 0.0,
         details: `Enforced Dirichlet constraint: row 0 zeroed, diagonal set to 1.0.`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.08', name: 'Boundary Conditions', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.08', name: 'Boundary Conditions', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.09 Matrix Diagnostics
@@ -206,8 +206,8 @@ export class HardAcceptanceGate234 {
         passed: diag.hasZeroDiagonal && diag.zeroDiagonalIndices.includes(2),
         details: `Identified unconstrained zero diagonal entry at row index 2.`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.09', name: 'Matrix Diagnostics', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.09', name: 'Matrix Diagnostics', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.10 Symmetry Verification
@@ -225,8 +225,8 @@ export class HardAcceptanceGate234 {
         passed: diag.isSymmetric && diag.symmetryErrorNorm < 1e-12,
         details: `Matrix symmetry error norm = ${diag.symmetryErrorNorm.toExponential(2)} (PASSED).`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.10', name: 'Symmetry Verification', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.10', name: 'Symmetry Verification', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.11 Analytical Bar Benchmark
@@ -238,8 +238,8 @@ export class HardAcceptanceGate234 {
         passed: barRes.passed,
         details: `u_FEM = ${(barRes.uFEM * 1e3).toFixed(4)} mm vs u_analytical = ${(barRes.uAnalytical * 1e3).toFixed(4)} mm (Error: ${(barRes.relativeError * 100).toFixed(4)}%).`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.11', name: 'Analytical Bar Benchmark', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.11', name: 'Analytical Bar Benchmark', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.12 Cantilever Benchmark
@@ -251,8 +251,8 @@ export class HardAcceptanceGate234 {
         passed: beamRes.passed,
         details: `Tip deflection delta_FEM = ${(beamRes.deltaFEM * 1e3).toFixed(3)} mm (solvable FE system verified).`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.12', name: 'Cantilever Benchmark', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.12', name: 'Cantilever Benchmark', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.13 Patch Test
@@ -264,8 +264,8 @@ export class HardAcceptanceGate234 {
         passed: patchRes.passed,
         details: `Multi-element patch constant stress transmission verified.`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.13', name: 'Patch Test', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.13', name: 'Patch Test', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.14 Determinism
@@ -285,8 +285,8 @@ export class HardAcceptanceGate234 {
         passed: match,
         details: `Identical mesh produces exact identical matrix fingerprint: ${res1.evidence.matrixFingerprint}`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.14', name: 'Determinism', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.14', name: 'Determinism', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.15 Adversarial Battery
@@ -304,8 +304,8 @@ export class HardAcceptanceGate234 {
         passed: !res.isSolvable && res.diagnostics.preAssemblyAudit.errors.length > 0,
         details: `Gracefully detected degenerate zero-length element E_ZERO without unhandled crash.`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.15', name: 'Adversarial Battery', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.15', name: 'Adversarial Battery', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.16 Evidence Generation
@@ -320,8 +320,8 @@ export class HardAcceptanceGate234 {
         passed: res.evidence.evidenceHash.startsWith('GATE234_EVIDENCE_'),
         details: `Generated cryptographic evidence hash: ${res.evidence.evidenceHash}`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.16', name: 'Evidence Generation', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.16', name: 'Evidence Generation', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.17 Industrial OS Invalidation
@@ -337,8 +337,8 @@ export class HardAcceptanceGate234 {
         passed: res.invalidationState === 'MESH_INVALIDATED',
         details: `Revision update triggered invalidation state MESH_INVALIDATED (PATCH-190 OS compliance).`
       });
-    } catch (err: any) {
-      results.push({ testId: '234.17', name: 'Industrial OS Invalidation', passed: false, details: err.message });
+    } catch (err: unknown) {
+      results.push({ testId: '234.17', name: 'Industrial OS Invalidation', passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 234.18 Hard Acceptance Gate

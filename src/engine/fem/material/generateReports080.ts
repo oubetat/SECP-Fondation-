@@ -19,7 +19,7 @@ export function generatePatch080EvidenceReports(outputDir?: string): { generated
 
   const generatedFiles: string[] = [];
 
-  const writeReport = (filename: string, data: any) => {
+  const writeReport = (filename: string, data: unknown) => {
     const filePath = path.join(targetDir, filename);
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
     generatedFiles.push(filePath);

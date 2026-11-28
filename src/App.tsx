@@ -14,8 +14,10 @@ import {
   ShieldCheck, 
   Database,
   BarChart3,
-  RefreshCw
+  RefreshCw,
+  User
 } from 'lucide-react';
+import HumanFactorsWorkbench from './components/dhm/interaction/HumanFactorsWorkbench';
 
 interface EngineStatus {
   id: string;
@@ -27,7 +29,7 @@ interface EngineStatus {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'overview' | 'geometry' | 'simulation' | 'audit'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'geometry' | 'simulation' | 'audit' | 'dhm'>('overview');
   const [isVerifying, setIsVerifying] = useState(false);
   const [consoleLogs, setConsoleLogs] = useState<string[]>([
     '[INIT] SECP CAD & Simulation Kernel initialized.',
@@ -149,6 +151,18 @@ export default function App() {
             <span>Auditing & Proofs</span>
           </button>
 
+          <button 
+            onClick={() => setActiveTab('dhm')}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+              activeTab === 'dhm' 
+                ? 'bg-slate-800 text-cyan-400 border border-slate-700/60 shadow-sm' 
+                : 'text-slate-300 hover:bg-slate-850 hover:text-white'
+            }`}
+          >
+            <User className="h-4 w-4" />
+            <span>Human Factors</span>
+          </button>
+
           <div className="mt-auto border-t border-slate-800/80 pt-4 flex flex-col gap-2">
             <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
               <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
@@ -164,101 +178,107 @@ export default function App() {
 
         {/* Workspace Canvas / Center Area */}
         <main className="flex-1 flex flex-col overflow-y-auto p-6 gap-6">
-          {/* Top Metric Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1">
-              <span className="text-xs text-slate-400 font-medium">Verified Engines</span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-white tracking-tight">6 / 6</span>
-                <span className="text-xs text-emerald-400 font-medium font-mono">100% active</span>
-              </div>
-            </div>
+          {activeTab === 'dhm' ? (
+            <HumanFactorsWorkbench />
+          ) : (
+            <>
+              {/* Top Metric Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1">
+                  <span className="text-xs text-slate-400 font-medium">Verified Engines</span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold text-white tracking-tight">6 / 6</span>
+                    <span className="text-xs text-emerald-400 font-medium font-mono">100% active</span>
+                  </div>
+                </div>
 
-            <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1">
-              <span className="text-xs text-slate-400 font-medium">Regression Gates</span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-emerald-400 tracking-tight">43 / 43</span>
-                <span className="text-xs text-slate-400 font-mono">All pass</span>
-              </div>
-            </div>
+                <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1">
+                  <span className="text-xs text-slate-400 font-medium">Regression Gates</span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold text-emerald-400 tracking-tight">43 / 43</span>
+                    <span className="text-xs text-slate-400 font-mono">All pass</span>
+                  </div>
+                </div>
 
-            <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1">
-              <span className="text-xs text-slate-400 font-medium">Contract Boundary</span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-white tracking-tight">Closed</span>
-                <span className="text-xs text-cyan-400 font-mono">Enforced</span>
-              </div>
-            </div>
+                <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1">
+                  <span className="text-xs text-slate-400 font-medium">Contract Boundary</span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold text-white tracking-tight">Closed</span>
+                    <span className="text-xs text-cyan-400 font-mono">Enforced</span>
+                  </div>
+                </div>
 
-            <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1">
-              <span className="text-xs text-slate-400 font-medium">Production Build</span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-white tracking-tight">Exit 0</span>
-                <span className="text-xs text-emerald-400 font-mono">Clean</span>
+                <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1">
+                  <span className="text-xs text-slate-400 font-medium">Production Build</span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold text-white tracking-tight">Exit 0</span>
+                    <span className="text-xs text-emerald-400 font-mono">Clean</span>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          {/* Engine Status Matrix */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
-              <div className="flex items-center gap-2">
-                <Workflow className="h-4 w-4 text-cyan-400" />
-                <h3 className="text-sm font-semibold text-white">Core Engine Subsystems</h3>
-              </div>
-              <span className="text-xs text-slate-400">Strict Type Safety & Mathematical Continuity</span>
-            </div>
+              {/* Engine Status Matrix */}
+              <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+                  <div className="flex items-center gap-2">
+                    <Workflow className="h-4 w-4 text-cyan-400" />
+                    <h3 className="text-sm font-semibold text-white">Core Engine Subsystems</h3>
+                  </div>
+                  <span className="text-xs text-slate-400">Strict Type Safety & Mathematical Continuity</span>
+                </div>
 
-            <div className="divide-y divide-slate-800/60">
-              {engines.map(eng => (
-                <div key={eng.id} className="px-5 py-3.5 flex items-center justify-between hover:bg-slate-850/50 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className="h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></div>
-                    <div>
-                      <div className="text-xs font-semibold text-slate-200">{eng.name}</div>
-                      <div className="text-[11px] text-slate-400">Domain: {eng.domain}</div>
+                <div className="divide-y divide-slate-800/60">
+                  {engines.map(eng => (
+                    <div key={eng.id} className="px-5 py-3.5 flex items-center justify-between hover:bg-slate-850/50 transition-colors">
+                      <div className="flex items-center gap-3">
+                        <div className="h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></div>
+                        <div>
+                          <div className="text-xs font-semibold text-slate-200">{eng.name}</div>
+                          <div className="text-[11px] text-slate-400">Domain: {eng.domain}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-6">
+                        <span className="text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">
+                          {eng.status}
+                        </span>
+                        <span className="text-xs font-mono text-emerald-400 font-medium">
+                          {eng.health}% Health
+                        </span>
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-6">
-                    <span className="text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">
-                      {eng.status}
-                    </span>
-                    <span className="text-xs font-mono text-emerald-400 font-medium">
-                      {eng.health}% Health
-                    </span>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Interactive Console / Forensic Audit Log */}
-          <div className="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden flex flex-col">
-            <div className="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Terminal className="h-3.5 w-3.5 text-cyan-400" />
-                <span className="text-xs font-semibold text-slate-300">Forensic Execution & Verification Console</span>
               </div>
-              <button 
-                onClick={() => setConsoleLogs([])}
-                className="text-[11px] text-slate-400 hover:text-slate-200 transition-colors"
-              >
-                Clear
-              </button>
-            </div>
-            
-            <div className="p-4 font-mono text-xs text-slate-300 h-44 overflow-y-auto flex flex-col gap-1.5 select-text">
-              {consoleLogs.map((log, idx) => (
-                <div key={idx} className="leading-relaxed">
-                  <span className="text-slate-500 select-none mr-2">$</span>
-                  <span className={log.includes('VERIFIED') || log.includes('PASS') ? 'text-emerald-400' : log.includes('AUDIT') ? 'text-cyan-400' : 'text-slate-300'}>
-                    {log}
-                  </span>
+
+              {/* Interactive Console / Forensic Audit Log */}
+              <div className="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden flex flex-col">
+                <div className="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Terminal className="h-3.5 w-3.5 text-cyan-400" />
+                    <span className="text-xs font-semibold text-slate-300">Forensic Execution & Verification Console</span>
+                  </div>
+                  <button 
+                    onClick={() => setConsoleLogs([])}
+                    className="text-[11px] text-slate-400 hover:text-slate-200 transition-colors"
+                  >
+                    Clear
+                  </button>
                 </div>
-              ))}
-            </div>
-          </div>
+                
+                <div className="p-4 font-mono text-xs text-slate-300 h-44 overflow-y-auto flex flex-col gap-1.5 select-text">
+                  {consoleLogs.map((log, idx) => (
+                    <div key={idx} className="leading-relaxed">
+                      <span className="text-slate-500 select-none mr-2">$</span>
+                      <span className={log.includes('VERIFIED') || log.includes('PASS') ? 'text-emerald-400' : log.includes('AUDIT') ? 'text-cyan-400' : 'text-slate-300'}>
+                        {log}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </main>
       </div>
     </div>

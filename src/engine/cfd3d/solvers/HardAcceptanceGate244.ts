@@ -9,15 +9,21 @@ import { CfdConnectivity } from '../mesh/CfdConnectivity';
 import { CfdVectorField, CfdScalarField } from '../mesh/CfdField';
 import { NavierStokesSolver } from './NavierStokesSolver';
 
+export interface GateTestReport244 {
+  name: string;
+  success: boolean;
+  details: Record<string, unknown>;
+}
+
 export interface GateResult244 {
   overallVerdict: 'PASS' | 'FAIL';
-  testReports: any[];
+  testReports: GateTestReport244[];
   timestamp: string;
 }
 
 export class HardAcceptanceGate244 {
   public static runSuite(): GateResult244 {
-    const testReports: any[] = [];
+    const testReports: GateTestReport244[] = [];
 
     // Test 01: Pressure Correction Sensitivity
     testReports.push(this.testPressureCorrectionActivity());
@@ -50,9 +56,10 @@ export class HardAcceptanceGate244 {
       convergenceThreshold: 1e-10, underRelaxationU: 0.7, underRelaxationP: 0.3 
     });
 
-    const pInit = P.getValue(mesh.cells[1].id);
+    const targetCellId = Array.from(mesh.cells.values())[1].id;
+    const pInit = P.getValue(targetCellId);
     solver.iterate();
-    const pFinal = P.getValue(mesh.cells[1].id);
+    const pFinal = P.getValue(targetCellId);
 
     // Pressure must change to correct the injected imbalance
     const success = Math.abs(pFinal - pInit) > 1e-10;

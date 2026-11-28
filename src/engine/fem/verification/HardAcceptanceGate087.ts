@@ -33,8 +33,8 @@ export class HardAcceptanceGate087 {
         passed,
         details: valRes.valid ? "Valid provenance verified; Tampered input detected" : valRes.reason
       });
-    } catch (err: any) {
-      checks.push({ id: "PROVENANCE_TRACKING_BENCHMARK", description: "Provenance tracking", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "PROVENANCE_TRACKING_BENCHMARK", description: "Provenance tracking", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 2. EQUILIBRIUM_FORCE_BALANCE_BENCHMARK
@@ -48,8 +48,8 @@ export class HardAcceptanceGate087 {
         passed: res.status === "PASS",
         details: res.details
       });
-    } catch (err: any) {
-      checks.push({ id: "EQUILIBRIUM_FORCE_BALANCE_BENCHMARK", description: "Force balance", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "EQUILIBRIUM_FORCE_BALANCE_BENCHMARK", description: "Force balance", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 3. MOMENT_BALANCE_BENCHMARK
@@ -65,8 +65,8 @@ export class HardAcceptanceGate087 {
         passed: res.status === "PASS",
         details: res.details
       });
-    } catch (err: any) {
-      checks.push({ id: "MOMENT_BALANCE_BENCHMARK", description: "Moment balance", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "MOMENT_BALANCE_BENCHMARK", description: "Moment balance", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 4. LINEAR_RESIDUAL_BENCHMARK
@@ -81,8 +81,8 @@ export class HardAcceptanceGate087 {
         passed: res.status === "PASS",
         details: res.details
       });
-    } catch (err: any) {
-      checks.push({ id: "LINEAR_RESIDUAL_BENCHMARK", description: "Linear residual", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "LINEAR_RESIDUAL_BENCHMARK", description: "Linear residual", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 5. CONSTRAINT_SATISFACTION_BENCHMARK
@@ -97,8 +97,8 @@ export class HardAcceptanceGate087 {
         passed: res.status === "PASS",
         details: res.details
       });
-    } catch (err: any) {
-      checks.push({ id: "CONSTRAINT_SATISFACTION_BENCHMARK", description: "Constraint satisfaction", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "CONSTRAINT_SATISFACTION_BENCHMARK", description: "Constraint satisfaction", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 6. ENERGY_CONSERVATION_BENCHMARK
@@ -113,8 +113,8 @@ export class HardAcceptanceGate087 {
         passed: res.status === "PASS",
         details: res.details
       });
-    } catch (err: any) {
-      checks.push({ id: "ENERGY_CONSERVATION_BENCHMARK", description: "Energy conservation", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "ENERGY_CONSERVATION_BENCHMARK", description: "Energy conservation", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 7. ANALYTICAL_AXIAL_BAR_BENCHMARK
@@ -127,8 +127,8 @@ export class HardAcceptanceGate087 {
         passed: res.status === "PASS",
         details: res.details
       });
-    } catch (err: any) {
-      checks.push({ id: "ANALYTICAL_AXIAL_BAR_BENCHMARK", description: "Axial bar benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "ANALYTICAL_AXIAL_BAR_BENCHMARK", description: "Axial bar benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 8. ANALYTICAL_CANTILEVER_BEAM_BENCHMARK
@@ -141,8 +141,8 @@ export class HardAcceptanceGate087 {
         passed: res.status === "PASS",
         details: res.details
       });
-    } catch (err: any) {
-      checks.push({ id: "ANALYTICAL_CANTILEVER_BEAM_BENCHMARK", description: "Cantilever beam benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "ANALYTICAL_CANTILEVER_BEAM_BENCHMARK", description: "Cantilever beam benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 9. ANALYTICAL_THERMAL_EXPANSION_BENCHMARK
@@ -155,8 +155,8 @@ export class HardAcceptanceGate087 {
         passed: res.status === "PASS",
         details: res.details
       });
-    } catch (err: any) {
-      checks.push({ id: "ANALYTICAL_THERMAL_EXPANSION_BENCHMARK", description: "Thermal benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "ANALYTICAL_THERMAL_EXPANSION_BENCHMARK", description: "Thermal benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 10. MANUFACTURED_SOLUTION_BENCHMARK
@@ -171,8 +171,8 @@ export class HardAcceptanceGate087 {
         passed: checkResult.status === "PASS",
         details: `L2 Norm: ${l2Norm.toExponential(6)}`
       });
-    } catch (err: any) {
-      checks.push({ id: "MANUFACTURED_SOLUTION_BENCHMARK", description: "Manufactured solution", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "MANUFACTURED_SOLUTION_BENCHMARK", description: "Manufactured solution", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 11. INDEPENDENT_MATRIX_ASSEMBLY_BENCHMARK
@@ -191,8 +191,8 @@ export class HardAcceptanceGate087 {
         passed,
         details: `Reaction R[0] = ${R[0]} N (Target: -10000 N)`
       });
-    } catch (err: any) {
-      checks.push({ id: "INDEPENDENT_MATRIX_ASSEMBLY_BENCHMARK", description: "Independent matrix assembly", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "INDEPENDENT_MATRIX_ASSEMBLY_BENCHMARK", description: "Independent matrix assembly", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 12. RICHARDSON_EXTRAPOLATION_BENCHMARK
@@ -205,8 +205,8 @@ export class HardAcceptanceGate087 {
         passed,
         details: `Observed Order p = ${res.observedOrder.toFixed(2)}, GCI = ${(res.gridConvergenceIndex * 100).toFixed(4)}%`
       });
-    } catch (err: any) {
-      checks.push({ id: "RICHARDSON_EXTRAPOLATION_BENCHMARK", description: "Richardson extrapolation", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "RICHARDSON_EXTRAPOLATION_BENCHMARK", description: "Richardson extrapolation", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 13. INTEGRATED_STRUCTURAL_VERIFIER_RUN
@@ -237,8 +237,8 @@ export class HardAcceptanceGate087 {
         passed,
         details: `Verdict achieved: ${evidence.verdict}`
       });
-    } catch (err: any) {
-      checks.push({ id: "INTEGRATED_STRUCTURAL_VERIFIER_RUN", description: "Integrated verifier", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "INTEGRATED_STRUCTURAL_VERIFIER_RUN", description: "Integrated verifier", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 14. REGRESSION_SUITE_PATCH_076_TO_086

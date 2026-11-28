@@ -32,7 +32,9 @@ export class HardAcceptanceGate088 {
       const valid = ReferenceDatasetManager.verifyIntegrity(dataset);
       
       // Tamper
-      dataset.data.u[0] = 0.1;
+      if (dataset.data.u) {
+        dataset.data.u[0] = 0.1;
+      }
       const invalid = ReferenceDatasetManager.verifyIntegrity(dataset);
 
       checks.push({
@@ -41,8 +43,8 @@ export class HardAcceptanceGate088 {
         passed: valid && !invalid,
         details: valid ? "Integrity verified; Corruption detected" : "Integrity check failed"
       });
-    } catch (err: any) {
-      checks.push({ id: "DATASET_INTEGRITY_BENCHMARK", description: "Integrity check", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "DATASET_INTEGRITY_BENCHMARK", description: "Integrity check", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 2. DISPLACEMENT_CORRELATION_BENCHMARK
@@ -56,8 +58,8 @@ export class HardAcceptanceGate088 {
         passed: res.status === ValidationStatus.PASS,
         details: `Rel Error: ${(res.error * 100).toFixed(4)}%`
       });
-    } catch (err: any) {
-      checks.push({ id: "DISPLACEMENT_CORRELATION_BENCHMARK", description: "Displacement correlation", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "DISPLACEMENT_CORRELATION_BENCHMARK", description: "Displacement correlation", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 3. MODAL_CORRELATION_MAC_BENCHMARK
@@ -71,8 +73,8 @@ export class HardAcceptanceGate088 {
         passed: mac > 0.95,
         details: `MAC: ${mac.toFixed(4)}`
       });
-    } catch (err: any) {
-      checks.push({ id: "MODAL_CORRELATION_MAC_BENCHMARK", description: "MAC check", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "MODAL_CORRELATION_MAC_BENCHMARK", description: "MAC check", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 4. UNCERTAINTY_AWARE_VALIDATION_BENCHMARK
@@ -85,8 +87,8 @@ export class HardAcceptanceGate088 {
         passed: within,
         details: `Combined Unc: ${combined.toFixed(4)}`
       });
-    } catch (err: any) {
-      checks.push({ id: "UNCERTAINTY_AWARE_VALIDATION_BENCHMARK", description: "Uncertainty margin", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "UNCERTAINTY_AWARE_VALIDATION_BENCHMARK", description: "Uncertainty margin", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 5. INTEGRATED_VALIDATION_ENGINE_RUN
@@ -117,8 +119,8 @@ export class HardAcceptanceGate088 {
         passed: evidence.verdict === ValidationVerdict.VALIDATED,
         details: `Verdict: ${evidence.verdict}`
       });
-    } catch (err: any) {
-      checks.push({ id: "INTEGRATED_VALIDATION_ENGINE_RUN", description: "Integrated run", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "INTEGRATED_VALIDATION_ENGINE_RUN", description: "Integrated run", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     const passedChecks = checks.filter(c => c.passed).length;

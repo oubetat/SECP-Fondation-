@@ -4,6 +4,7 @@ import { FEMCore } from '../FEMCore';
 import { SpatialMaterialField } from '../SpatialMaterialField';
 import { ManufacturingConstraintEngine, ManufacturingConstraintProfile } from '../ManufacturingConstraintEngine';
 import { FEMEvidenceEngine } from '../FEMEvidenceEngine';
+import { DomainBindingTestUtility } from '../../../crossdomain/DomainBindingTestUtility';
 
 describe('SECP-PROGRAMMABLE-MATERIAL-V6-001: Manufacturing Constraints Integration & Qualification', () => {
 
@@ -215,7 +216,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V6-001: Manufacturing Constraints Integrati
       model.manufacturingProfile = profile1;
 
       const fem = new FEMCore();
-      const solveRes = fem.solve(model);
+      const solveRes = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
       const evidence = FEMEvidenceEngine.generateEvidence(model, solveRes);
       expect(evidence.manufacturingProfileHash).toBeDefined();
@@ -360,7 +361,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V6-001: Manufacturing Constraints Integrati
 
       // 2. FEM Solve
       const fem = new FEMCore();
-      const solveResult = fem.solve(model);
+      const solveResult = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
       // 3. Evidence Generation
       const evidence = FEMEvidenceEngine.generateEvidence(model, solveResult);

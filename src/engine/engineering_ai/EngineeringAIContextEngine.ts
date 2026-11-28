@@ -11,8 +11,9 @@ export class EngineeringAIContextEngine {
       manufacturingState?: Record<string, any>;
       assemblyState?: Record<string, any>;
       telemetryState?: Record<string, any>;
-      configurationState?: Record<string, any>;
+      configurationState?: Record<string, unknown>;
       evidenceSnapshotHash?: string;
+      nonEngineeringMetadata?: Record<string, unknown>;
     }
   ): EngineeringAIContext {
     const rawCtx: Omit<EngineeringAIContext, 'contextHash'> = {

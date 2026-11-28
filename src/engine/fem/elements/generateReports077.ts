@@ -14,6 +14,7 @@ import { QUAD4Element } from "./QUAD4Element";
 import { ShapeFunctions } from "./ShapeFunctions";
 import { TET4Element } from "./TET4Element";
 import { TRI3Element } from "./TRI3Element";
+import { ElementComputedStiffness, ElementVerificationVerdict } from "./types";
 
 export function generateAllReports077() {
   const outDir = path.resolve(process.cwd(), "reports/fem/patch-077");
@@ -88,12 +89,12 @@ export function generateAllReports077() {
   const matrixTests = elements.map(el => {
     const coords = getStandardCoords(el);
     const mat = { E: 200e9, nu: 0.3, area: 0.01, thickness: 0.01 };
-    let res: any;
+    let res: ElementComputedStiffness;
     if (el === 'BAR2') res = BAR2Element.computeStiffness("b1", coords, mat);
     else if (el === 'TRI3') res = TRI3Element.computeStiffness("t1", coords, mat);
     else if (el === 'QUAD4') res = QUAD4Element.computeStiffness("q1", coords, mat);
     else if (el === 'TET4') res = TET4Element.computeStiffness("tet1", coords, mat);
-    else if (el === 'HEX8') res = HEX8Element.computeStiffness("hex1", coords, mat);
+    else res = HEX8Element.computeStiffness("hex1", coords, mat);
 
     return {
       element: el,
@@ -113,7 +114,7 @@ export function generateAllReports077() {
   fs.writeFileSync(path.join(outDir, "element-load-tests.json"), JSON.stringify(loadTests, null, 2));
 
   // 15-26. Battery detailed results
-  const verdicts: Record<string, any> = {};
+  const verdicts: Record<string, ElementVerificationVerdict> = {};
   for (const el of elements) {
     verdicts[el] = ElementVerificationEngine.runBattery(el);
   }

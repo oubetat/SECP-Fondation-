@@ -384,7 +384,7 @@ export class JointConstraintSolver {
     }>;
     updatedDocument: EngineeringDocument;
   } {
-    const sourceRevision = doc.revision || 1;
+    const sourceRevision = typeof doc.revision === 'number' ? doc.revision : (Number(doc.revision) || 1);
     // 1. Rebuild component kinematic states from doc.assembly.instances
     const components: ComponentKinematicState[] = [];
     const instances = doc.assembly?.instances || [];
@@ -479,7 +479,7 @@ export class JointConstraintSolver {
         const transform = {
           instanceId: inst.instanceId,
           position: { x, y, z },
-          rotation: inst.rotation
+          rotation: inst.rotation ?? { x: 0, y: 0, z: 0 }
         };
         solvedTransforms.push(transform);
 

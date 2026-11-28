@@ -19,7 +19,7 @@ import {
 import { EvidenceIntegrityService } from '../evidence/EvidenceIntegrityService';
 
 export class EPC045Verifier {
-  public static readonly EPC_ID = 'EPC-045';
+  public static readonly EPC_ID = 'EPC-045' as const;
   public static readonly NAME = 'Inverse Kinematics & Pose Closure Solver';
   public static readonly REVISION = 'REV-A';
 
@@ -197,11 +197,14 @@ export class EPC045Verifier {
     const evidenceHash = EvidenceIntegrityService.computeHash(payloadToHash);
     traceability.evidenceHash = evidenceHash;
 
+    const verdict: EPC045EvidencePackage['verdict'] =
+      ikResult.convergenceStatus === 'CONVERGED' ? 'PASS' : 'FAIL';
+
     return {
       ...payloadToHash,
       traceability,
       evidenceHash,
-      verdict: ikResult.convergenceStatus === 'CONVERGED' ? 'PASS' : 'FAIL'
+      verdict
     };
   }
 

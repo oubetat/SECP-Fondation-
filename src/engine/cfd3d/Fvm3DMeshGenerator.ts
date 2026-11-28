@@ -37,7 +37,7 @@ export class Fvm3DMeshGenerator {
     return {
       totalCells: cells.length,
       totalFaces: faces.length,
-      totalBoundaryFaces: faces.filter(f => f.boundaryType !== 'INTERIOR').length,
+      totalBoundaryFaces: faces.filter(f => f.boundaryType !== 'INTERNAL').length,
       minCellVolume,
       maxCellVolume,
       maxSkewness,
@@ -57,7 +57,7 @@ export class Fvm3DMeshGenerator {
     nx: number, ny: number, nz: number,
     lx: number, ly: number, lz: number,
     velocity: number
-  ): any {
+  ): FvmMesh3D {
     return this.generate3DBlockMesh(
       'channel-mesh', lx, ly, lz, nx, ny, nz,
       'INLET', 'OUTLET', 'WALL', 'WALL',
@@ -81,9 +81,9 @@ export class Fvm3DMeshGenerator {
         f.u_bc = velocity;
         f.v_bc = 0.0;
         f.w_bc = 0.0;
-        (f as any).patchName = 'top_lid';
+        f.patchName = 'top_lid';
       } else if (f.boundaryType === 'WALL') {
-        (f as any).patchName = 'walls';
+        f.patchName = 'walls';
       }
     }
     return mesh;
@@ -123,10 +123,10 @@ export class Fvm3DMeshGenerator {
     id: string,
     lx: number, ly: number, lz: number,
     nx: number, ny: number, nz: number,
-    bcInlet: string = 'INLET',
-    bcOutlet: string = 'OUTLET',
-    bcSide: string = 'WALL',
-    bcTopBottom: string = 'WALL',
+    bcInlet: BoundaryType3D = 'INLET',
+    bcOutlet: BoundaryType3D = 'OUTLET',
+    bcSide: BoundaryType3D = 'WALL',
+    bcTopBottom: BoundaryType3D = 'WALL',
     inletVelocity: Vector3D = { x: 1.0, y: 0, z: 0 },
     inletTemp: number = 293.15
   ): FvmMesh3D {
@@ -179,7 +179,7 @@ export class Fvm3DMeshGenerator {
           const neighborId = isBoundary ? -1 : getCellId(i, j, k);
           
           const fId = faceCounter++;
-          const bType = (i === 0) ? (bcInlet as any) : (i === nx ? (bcOutlet as any) : 'INTERNAL');
+          const bType: BoundaryType3D = (i === 0) ? bcInlet : (i === nx ? bcOutlet : 'INTERNAL');
           const face: FvmFace3D = {
             faceId: fId,
             area: dy * dz,
@@ -214,7 +214,7 @@ export class Fvm3DMeshGenerator {
           const neighborId = isBoundary ? -1 : getCellId(i, j, k);
           
           const fId = faceCounter++;
-          const bType = isBoundary ? (bcSide as any) : 'INTERNAL';
+          const bType: BoundaryType3D = isBoundary ? bcSide : 'INTERNAL';
           const face: FvmFace3D = {
             faceId: fId,
             area: dx * dz,
@@ -249,7 +249,7 @@ export class Fvm3DMeshGenerator {
           const neighborId = isBoundary ? -1 : getCellId(i, j, k);
           
           const fId = faceCounter++;
-          const bType = isBoundary ? (bcTopBottom as any) : 'INTERNAL';
+          const bType: BoundaryType3D = isBoundary ? bcTopBottom : 'INTERNAL';
           const face: FvmFace3D = {
             faceId: fId,
             area: dx * dy,

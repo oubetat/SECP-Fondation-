@@ -176,7 +176,7 @@ export class ToolAxisOptimizer {
     tool: FiveAxisToolDefinition
   ): Vector3D {
     if (tool.type === 'BALL_NOSE' || tool.type === 'TAPER_BALL') {
-      const R = tool.diameterMm / 2;
+      const R = tool.cutterDiameterMm / 2;
       // For a ballnose, center of sphere is CC + R * Normal, and TCP (tip) is SphereCenter - R * ToolAxis
       return {
         x: contactPoint.x + R * surfaceNormal.x - R * toolAxis.x,
@@ -184,8 +184,8 @@ export class ToolAxisOptimizer {
         z: contactPoint.z + R * surfaceNormal.z - R * toolAxis.z
       };
     } else if (tool.type === 'BULL_NOSE') {
-      const r = tool.cornerRadMm;
-      const R = tool.diameterMm / 2 - r;
+      const r = tool.cornerRadMm ?? 0;
+      const R = tool.cutterDiameterMm / 2 - r;
       return {
         x: contactPoint.x + r * surfaceNormal.x,
         y: contactPoint.y + r * surfaceNormal.y,

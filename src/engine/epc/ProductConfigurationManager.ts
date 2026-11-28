@@ -264,7 +264,7 @@ export class ProductConfigurationManager {
     };
 
     if (params.baseline) {
-      sourceRevisions['baseline'] = params.baseline.revision;
+      sourceRevisions['baseline'] = params.baseline.configurationRevision;
     }
 
     const provenance: ConfigurationProvenance = {
@@ -512,14 +512,14 @@ export class ProductConfigurationManager {
 
     // Compare Baseline
     if (config.baseline && currentBaseline) {
-      if (currentBaseline.revision !== config.baseline.revision) {
+      if (currentBaseline.configurationRevision !== config.baseline.configurationRevision) {
         driftedItems.push('baselineRevision');
         details.push({
           component: 'Baseline',
           field: 'revision',
-          expected: config.baseline.revision,
-          actual: currentBaseline.revision,
-          message: `Baseline revision changed from ${config.baseline.revision} to ${currentBaseline.revision}`
+          expected: config.baseline.configurationRevision,
+          actual: currentBaseline.configurationRevision,
+          message: `Baseline revision changed from ${config.baseline.configurationRevision} to ${currentBaseline.configurationRevision}`
         });
       }
       if (currentBaseline.contentHash !== config.baseline.contentHash) {

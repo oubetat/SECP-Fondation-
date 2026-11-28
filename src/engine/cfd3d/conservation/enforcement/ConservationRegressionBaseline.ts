@@ -1,9 +1,11 @@
 export class ConservationRegressionBaseline {
-  public static getAllBaselines(): any[] {
+  // 4B5: Typed empty baseline registry return as unknown[]
+  public static getAllBaselines(): unknown[] {
     return [];
   }
 
-  public static evaluateRegression(caseId: string, metrics: any): { hasRegression: boolean; regressionDetails: string[]; details?: any } {
+  // 4B5: Typed regression metrics and details with unknown / Record<string, unknown>
+  public static evaluateRegression(caseId: string, metrics: unknown): { hasRegression: boolean; regressionDetails: string[]; details?: Record<string, unknown> } {
     return {
       hasRegression: false,
       regressionDetails: ['No regression detected'],

@@ -33,10 +33,10 @@ export class ConflictDetector {
     let hasConflict = false;
     let hasOverConstraint = false;
 
-    // Track active DOF assignments: "nodeId:field" -> { bcId, value, bcName }
+    // Track active DOF assignments: "nodeId:field" -> { bcId, bcName, nodeId, field, value, type }
     const dofAssignmentTracker = new Map<
       string,
-      { bcId: string; bcName: string; value: number; type: string }[]
+      { bcId: string; bcName: string; nodeId: string; field: ResolvedNodeConstraint['field']; value: number; type: string }[]
     >();
 
     for (const bc of bcs) {
@@ -52,6 +52,8 @@ export class ConflictDetector {
         dofAssignmentTracker.get(key)!.push({
           bcId: bc.id,
           bcName: bc.name,
+          nodeId: c.nodeId,
+          field: c.field,
           value: c.prescribedValue,
           type: bc.type
         });
@@ -62,14 +64,14 @@ export class ConflictDetector {
 
     // Analyze tracking entries
     for (const [dofKey, assignments] of dofAssignmentTracker.entries()) {
-      const [nodeId, field] = dofKey.split(':');
+      const { nodeId, field } = assignments[0];
 
       if (assignments.length === 1) {
         // Unique constraint - perfectly valid
         const single = assignments[0];
         validConstraintMap.set(dofKey, {
           nodeId,
-          field: field as any,
+          field,
           prescribedValue: single.value,
           coordinateSystemId: 'GLOBAL'
         });
@@ -88,7 +90,7 @@ export class ConflictDetector {
             code: 'CONFLICT_DETECTED',
             severity: 'ERROR',
             nodeId,
-            dof: field as any,
+            dof: field,
             message: `Conflicting Dirichlet constraints detected on Node ${nodeId} [${field}]: ${bcNames}. Solution rejected.`
           });
         } else {
@@ -99,14 +101,14 @@ export class ConflictDetector {
             code: 'OVER_CONSTRAINED',
             severity: 'WARNING',
             nodeId,
-            dof: field as any,
+            dof: field,
             message: `Redundant duplicate constraint detected on Node ${nodeId} [${field}]: ${bcNames}. Prescribed value is identical (${firstVal}).`
           });
 
           // Use the prescribed value cleanly
           validConstraintMap.set(dofKey, {
             nodeId,
-            field: field as any,
+            field,
             prescribedValue: firstVal,
             coordinateSystemId: 'GLOBAL'
           });

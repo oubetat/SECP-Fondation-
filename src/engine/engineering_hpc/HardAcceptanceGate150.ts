@@ -8,9 +8,41 @@ import {
   ExecutionBackendType,
   CloudSimulationManifest,
   SimulationJobIdentity,
+  SimulationResourceRequirement,
   SimulationJobState,
   CloudSimulationQualificationRecord
 } from '../../services/compute/cloud_orchestrator_types';
+
+interface Gate150SimulationJobIdentity extends SimulationJobIdentity {
+  simulationJobId: string;
+  simulationJobHash: string;
+  workloadHash: string;
+  solverBuildHash: string;
+  meshHash: string;
+  materialStateHash: string;
+  configurationHash: string;
+  resourcePolicyHash: string;
+}
+
+interface Gate150ResourceRequirement extends SimulationResourceRequirement {
+  nodeCount: number;
+  networkRequirements: string;
+  storageRequirements: string;
+  runtimeEstimate: number;
+  interconnectRequirements: string;
+}
+
+interface Gate150CloudSimulationManifest extends CloudSimulationManifest {
+  solver: string;
+  physics: string;
+  materials: string;
+  boundaryConditions: string;
+  numericalConfiguration: { precision: string; scheme: string };
+  checkpointPolicy: string;
+  evidencePolicy: string;
+  securityPolicy: string;
+  resourceRequirements: Gate150ResourceRequirement;
+}
 
 export interface Gate150Result {
   results: {
@@ -29,7 +61,12 @@ export class HardAcceptanceGate150 {
     
     // 1. Setup Test Identity & Manifest
     const workloadHash = 'work-hpc-999';
-    const identity: SimulationJobIdentity = {
+    const identity: Gate150SimulationJobIdentity = {
+      jobId: 'SIM-JOB-150-ALPHA',
+      projectId: 'SECP-HPC-150',
+      tenantId: 'TENANT-150',
+      userId: 'GATE-150',
+      submittedAt: new Date().toISOString(),
       simulationJobId: 'SIM-JOB-150-ALPHA',
       simulationJobHash: 'job-hash-v1',
       workloadHash,
@@ -40,8 +77,10 @@ export class HardAcceptanceGate150 {
       resourcePolicyHash: 'policy-hpc-001'
     };
 
-    const manifest: CloudSimulationManifest = {
+    const manifest: Gate150CloudSimulationManifest = {
+      manifestId: 'MANIFEST-150-ALPHA',
       manifestHash: 'manifest-hash-v1',
+      solverName: 'DISTRIBUTED_NAVIER_STOKES',
       solver: 'DISTRIBUTED_NAVIER_STOKES',
       solverHash: 'solv-99',
       workloadHash,
@@ -50,6 +89,7 @@ export class HardAcceptanceGate150 {
       materials: 'AIR_ISA_MODEL',
       boundaryConditions: 'SUPERSONIC_INLET',
       numericalConfiguration: { precision: 'double', scheme: 'PISO' },
+      parameters: { precision: 'double', scheme: 'PISO' },
       resourceRequirements: {
         cpuCores: 64,
         memory: 128,
@@ -58,7 +98,9 @@ export class HardAcceptanceGate150 {
         nodeCount: 2,
         networkRequirements: 'ROCE_V2_100G',
         storageRequirements: 'LUSTRE_SSD_10T',
+        requiredStorageGb: 10000,
         runtimeEstimate: 3600,
+        timeoutMinutes: 60,
         interconnectRequirements: 'INFINIBAND_HDR',
         maxBudget: 150.0
       },

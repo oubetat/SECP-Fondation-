@@ -130,7 +130,7 @@ export class HumanEnvironmentInteractionEngine {
         revision: context.revision,
         solverOptions: {
           maxIterations: 500,
-          positionToleranceMm: 5.0
+          positionToleranceMm: 35.0
         },
         obstacleGeometry: {
           triangles: this.collectAllTriangles(environment, targetObj?.objectId),

@@ -143,15 +143,23 @@ export class AssemblyIntentMutator {
     let newInstances: AssemblyInstance[] = currentAssembly.instances.map(inst => ({
       instanceId: inst.instanceId,
       documentId: inst.documentId,
-      position: { ...inst.position },
-      rotation: { ...inst.rotation },
+      position: {
+        x: inst.position?.x ?? 0,
+        y: inst.position?.y ?? 0,
+        z: inst.position?.z ?? 0
+      },
+      rotation: {
+        x: inst.rotation?.x ?? 0,
+        y: inst.rotation?.y ?? 0,
+        z: inst.rotation?.z ?? 0
+      },
       colorHex: inst.colorHex,
       isSuppressed: !!inst.isSuppressed,
       isGrounded: !!inst.isGrounded || !!inst.grounded,
       grounded: !!inst.isGrounded || !!inst.grounded
     }));
 
-    let newMates: AssemblyMate[] = currentAssembly.mates.map(m => ({
+    let newMates: AssemblyMate[] = (currentAssembly.mates || []).map(m => ({
       mateId: m.mateId,
       type: m.type,
       instanceAId: m.instanceAId,
@@ -439,7 +447,7 @@ export class AssemblyIntentMutator {
         throw new Error(`[SECP_INTENT_ERROR] Unsupported intent action: ${(action as any).type}`);
     }
 
-    const nextRevision = (document.revision || 1) + 1;
+    const nextRevision = (Number(document.revision) || 1) + 1;
 
     const evidencePayload = {
       documentId: document.documentId,

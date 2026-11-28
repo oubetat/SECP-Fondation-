@@ -143,9 +143,13 @@ export class True5AxisToolpathEngine {
     // 3. Retract Move
     if (rawPoints.length > 1) {
       const last = rawPoints[rawPoints.length - 1];
+      const lastPos = { x: last.position?.x ?? last.x ?? 0, y: last.position?.y ?? last.y ?? 0, z: last.position?.z ?? last.z ?? 0 };
       rawPoints.push({
+        x: lastPos.x,
+        y: lastPos.y,
+        z: lastPos.z + clearanceZ,
         pointIndex: ptIndex++,
-        position: { x: last.position.x, y: last.position.y, z: last.position.z + clearanceZ },
+        position: { x: lastPos.x, y: lastPos.y, z: lastPos.z + clearanceZ },
         toolAxis: last.toolAxis,
         leadAngleDeg: 0,
         tiltAngleDeg: 0,
@@ -185,9 +189,11 @@ export class True5AxisToolpathEngine {
 
     for (let i = 0; i < finalPoints.length; i++) {
       const pt = finalPoints[i];
+      const ptPos = { x: pt.position?.x ?? pt.x ?? 0, y: pt.position?.y ?? pt.y ?? 0, z: pt.position?.z ?? pt.z ?? 0 };
       if (i > 0) {
-        const prev = finalPoints[i - 1].position;
-        totalLen += Math.hypot(pt.position.x - prev.x, pt.position.y - prev.y, pt.position.z - prev.z);
+        const prevPt = finalPoints[i - 1];
+        const prevPos = { x: prevPt.position?.x ?? prevPt.x ?? 0, y: prevPt.position?.y ?? prevPt.y ?? 0, z: prevPt.position?.z ?? prevPt.z ?? 0 };
+        totalLen += Math.hypot(ptPos.x - prevPos.x, ptPos.y - prevPos.y, ptPos.z - prevPos.z);
       }
 
       if (pt.holderClearanceMm !== undefined && pt.holderClearanceMm < minHolderClearance) {
@@ -206,21 +212,24 @@ export class True5AxisToolpathEngine {
     // Estimated Machining Time
     const estimatedTimeSec = finalPoints.reduce((acc, p, idx) => {
       if (idx === 0) return acc;
-      const prev = finalPoints[idx - 1].position;
-      const dist = Math.hypot(p.position.x - prev.x, p.position.y - prev.y, p.position.z - prev.z);
+      const prevPt = finalPoints[idx - 1];
+      const pPos = { x: p.position?.x ?? p.x ?? 0, y: p.position?.y ?? p.y ?? 0, z: p.position?.z ?? p.z ?? 0 };
+      const prevPos = { x: prevPt.position?.x ?? prevPt.x ?? 0, y: prevPt.position?.y ?? prevPt.y ?? 0, z: prevPt.position?.z ?? prevPt.z ?? 0 };
+      const dist = Math.hypot(pPos.x - prevPos.x, pPos.y - prevPos.y, pPos.z - prevPos.z);
       const feed = p.feedRateMmMin || 1000;
       return acc + (dist / feed) * 60;
     }, 0);
 
     // Volumetric stock removal estimation
-    const stockVolRemoved = totalLen * Math.min(input.tool.diameterMm, 2.0) * 1.5;
+    const toolDiam = input.tool.cutterDiameterMm ?? 10;
+    const stockVolRemoved = totalLen * Math.min(toolDiam, 2.0) * 1.5;
 
     const fingerprint = generateDeterministicHashSync(JSON.stringify({
       op: input.operationName,
       pts: finalPoints.length,
       len: totalLen.toFixed(3),
       time: estimatedTimeSec.toFixed(2),
-      tool: input.tool.name,
+      tool: input.tool.name ?? input.tool.toolId,
       machine: input.machine.name
     }));
 

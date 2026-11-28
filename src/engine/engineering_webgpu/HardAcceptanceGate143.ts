@@ -66,7 +66,7 @@ export class HardAcceptanceGate143 {
     const kernels = WGSLKernelRegistry.listKernels();
     const reductionKernel = WGSLKernelRegistry.getKernel('WGSL-REDUCTION-TREE-V1');
 
-    const passed = kernels.length >= 3 && reductionKernel?.shaderHash.startsWith('hash-wgsl-');
+    const passed = kernels.length >= 3 && Boolean(reductionKernel?.shaderHash.startsWith('hash-wgsl-'));
 
     return {
       gateId: 'GATE-143-WGSL-KERNEL-REGISTRY-IMMUTABILITY',
@@ -82,7 +82,7 @@ export class HardAcceptanceGate143 {
     const allocPass = bufMgr.allocateBuffer('BUF-1', 64 * 1024 * 1024, 'STORAGE', 'hash-1');
     const allocOom = bufMgr.allocateBuffer('BUF-2', 100 * 1024 * 1024, 'STORAGE', 'hash-2');
 
-    const passed = allocPass.success && !allocOom.success && allocOom.error?.includes('WEBGPU_MEMORY_LIMIT');
+    const passed = allocPass.success && !allocOom.success && Boolean(allocOom.error?.includes('WEBGPU_MEMORY_LIMIT'));
 
     return {
       gateId: 'GATE-143-BUFFER-MEMORY-BUDGET-LIMITS',
@@ -140,7 +140,7 @@ export class HardAcceptanceGate143 {
       allowCpuFallback: false
     });
 
-    const passed = !res.success && res.error?.includes('WEBGPU_PRECISION_UNSUPPORTED');
+    const passed = !res.success && Boolean(res.error?.includes('WEBGPU_PRECISION_UNSUPPORTED'));
 
     return {
       gateId: 'GATE-143-FP64-UNSUPPORTED-EXPLICIT-HANDLING',
@@ -171,7 +171,7 @@ export class HardAcceptanceGate143 {
       precision: 'FP32'
     });
 
-    const passed = !res.success && res.error?.includes('WEBGPU_SECURITY_VIOLATION');
+    const passed = !res.success && Boolean(res.error?.includes('WEBGPU_SECURITY_VIOLATION'));
 
     return {
       gateId: 'GATE-143-SHADER-SECURITY-TRUST-POLICY',
@@ -204,11 +204,20 @@ export class HardAcceptanceGate143 {
 
   private static testWebGpuQualification(): Gate143Result {
     const detect = WebGPUCapabilityDetector.detectAdapter();
+    if (!detect.fingerprint) {
+      return {
+        gateId: 'GATE-143-WEBGPU-QUALIFICATION-GATE',
+        description: 'Qualify WebGPU workload against CPU reference suite before production deployment',
+        passed: false,
+        verdict: 'FAILED',
+        details: 'Adapter fingerprint unavailable for WebGPU qualification.'
+      };
+    }
     const qual = WebGPUEngineeringQualificationGate.qualifyWebGPUWorkload(
       'WORKLOAD-FEM-01',
       1,
       'hash-wgsl-fem-stiffness-v1-sha256',
-      detect.fingerprint!,
+      detect.fingerprint,
       'FP32',
       1e-5
     );

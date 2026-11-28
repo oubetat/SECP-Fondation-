@@ -72,7 +72,7 @@ export class ContinuousCollisionDetector {
         tcp: interpTcp,
         toolOrientation: interpOri,
         motionType: endPose.motionType,
-        feedRateMmMin: endPose.feedRateMmMin,
+        feedMmMin: endPose.feedMmMin,
         spindleRpm: endPose.spindleRpm
       };
 

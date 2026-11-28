@@ -34,6 +34,11 @@ export class NCSimulationEngine {
     isSimulationPassed: boolean;
     totalSimulationTimeSec: number;
   } {
+    const simTool = trajectory.tool;
+    if (!simTool) {
+      throw new Error('Trajectory tool is required for NC simulation');
+    }
+
     const timeline: NCSimulationState[] = [];
     const stockEngine = new FiveAxisStockEngine({
       min: { x: -100, y: -100, z: -50 },
@@ -47,7 +52,8 @@ export class NCSimulationEngine {
 
     for (let i = 0; i < trajectory.points.length; i++) {
       const pt = trajectory.points[i];
-      const machineAxes = pt.machineAxes || { X: pt.position.x, Y: pt.position.y, Z: pt.position.z, A: 0, B: 0, C: 0 };
+      const ptPos: Vector3D = pt.position || { x: pt.x || 0, y: pt.y || 0, z: pt.z || 0 };
+      const machineAxes = pt.machineAxes || { X: ptPos.x, Y: ptPos.y, Z: ptPos.z, A: 0, B: 0, C: 0 };
 
       // Forward kinematics check
       const fk = MachineKinematicsEngine.solveForwardKinematics(machine, machineAxes);
@@ -56,25 +62,26 @@ export class NCSimulationEngine {
       let stepTimeSec = 0.01;
       if (prevPosition) {
         const segDist = Math.hypot(
-          pt.position.x - prevPosition.x,
-          pt.position.y - prevPosition.y,
-          pt.position.z - prevPosition.z
+          ptPos.x - prevPosition.x,
+          ptPos.y - prevPosition.y,
+          ptPos.z - prevPosition.z
         );
-        const feed = pt.feedRateMmMin || 1000;
+        const feed = pt.feedRateMmMin || pt.feedRate || 1000;
         stepTimeSec = (segDist / feed) * 60;
       }
       currentElapsedTime += stepTimeSec;
-      prevPosition = pt.position;
+      prevPosition = ptPos;
 
       // Simulate stock removal
       let removedMm3 = 0;
       if (i > 0) {
         const prevPt = trajectory.points[i - 1];
+        const prevPtPos: Vector3D = prevPt.position || { x: prevPt.x || 0, y: prevPt.y || 0, z: prevPt.z || 0 };
         const cutRes = stockEngine.cutSegment(
-          trajectory.tool,
-          prevPt.position,
+          simTool,
+          prevPtPos,
           prevPt.toolAxis,
-          pt.position,
+          ptPos,
           pt.toolAxis,
           2.0,
           1.5
@@ -84,10 +91,10 @@ export class NCSimulationEngine {
 
       // Check for collision at this state
       const collCheck = CAMCollisionEngine.checkSegmentCollision(
-        trajectory.tool,
-        pt.position,
+        simTool,
+        ptPos,
         pt.toolAxis,
-        pt.position,
+        ptPos,
         pt.toolAxis,
         obstacles,
         i
@@ -105,11 +112,17 @@ export class NCSimulationEngine {
         timeStep: i,
         elapsedTimeSec: Number(currentElapsedTime.toFixed(2)),
         currentPointIndex: i,
+        currentPosition: ptPos,
+        currentToolAxis: pt.toolAxis,
+        removedStockVolumeMm3: removedMm3,
+        activeCollisions: collCheck.collisionEvent ? [collCheck.collisionEvent] : [],
+        activeGouges: [],
+        simulationProgress: (i + 1) / trajectory.points.length,
         tcpWorld: fk.tcpWCS,
         toolAxisWorld: fk.toolVector,
         machineAxes,
         spindleRpm: pt.spindleRpm,
-        feedRateMmMin: pt.feedRateMmMin,
+        feedRateMmMin: pt.feedRateMmMin || pt.feedRate,
         activeCollision: collCheck.collisionEvent || null,
         activeGouge: null,
         volumeRemovedCumulativeMm3: stockEngine.getRemovedVolumeMm3(),
@@ -136,7 +149,7 @@ export class NCSimulationEngine {
     };
 
     const hasAnyCollision = timeline.some(t => t.activeCollision !== null);
-    const isSimulationPassed = !hasAnyCollision && partComparison.isCertifiedWithinTolerance;
+    const isSimulationPassed = !hasAnyCollision && Boolean(partComparison.isCertifiedWithinTolerance);
 
     return {
       timeline,

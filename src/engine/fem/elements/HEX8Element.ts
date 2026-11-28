@@ -37,7 +37,7 @@ export class HEX8Element {
       const zeta = pt.zeta ?? 0;
 
       const sf = ShapeFunctions.hex8(xi, eta, zeta);
-      const jac = JacobianEngine.compute3D(sf.dN_dxi, sf.dN_deta!, sf.dN_dzeta!, nodeCoords);
+      const jac = JacobianEngine.compute3D(sf.dN_dxi, sf.dN_deta ?? [], sf.dN_dzeta ?? [], nodeCoords);
 
       if (!jac.isValid || jac.det <= 1e-14) {
         throw new Error(`INVALID_ELEMENT: Non-positive Jacobian det(J)=${jac.det} at point (${xi.toFixed(2)}, ${eta.toFixed(2)}, ${zeta.toFixed(2)}) in HEX8`);
@@ -45,8 +45,8 @@ export class HEX8Element {
 
       const { dN_dx, dN_dy, dN_dz } = JacobianEngine.computeSpatialDerivatives3D(
         sf.dN_dxi,
-        sf.dN_deta!,
-        sf.dN_dzeta!,
+        sf.dN_deta ?? [],
+        sf.dN_dzeta ?? [],
         jac.inverse
       );
 
@@ -83,7 +83,6 @@ export class HEX8Element {
       elementId,
       elementTypeId: this.elementTypeId,
       formulationVersion: this.formulationVersion,
-      Ke,
       stiffnessMatrix: Ke,
       integrationRuleId,
       dofCount: 24,
@@ -105,13 +104,13 @@ export class HEX8Element {
     if (displacements.length !== 24) throw new Error(`HEX8 requires 24 displacement DOFs, got ${displacements.length}`);
 
     const sf = ShapeFunctions.hex8(xi, eta, zeta);
-    const jac = JacobianEngine.compute3D(sf.dN_dxi, sf.dN_deta!, sf.dN_dzeta!, nodeCoords);
+    const jac = JacobianEngine.compute3D(sf.dN_dxi, sf.dN_deta ?? [], sf.dN_dzeta ?? [], nodeCoords);
     if (!jac.isValid) throw new Error("Invalid HEX8 geometry");
 
     const { dN_dx, dN_dy, dN_dz } = JacobianEngine.computeSpatialDerivatives3D(
       sf.dN_dxi,
-      sf.dN_deta!,
-      sf.dN_dzeta!,
+      sf.dN_deta ?? [],
+      sf.dN_dzeta ?? [],
       jac.inverse
     );
 

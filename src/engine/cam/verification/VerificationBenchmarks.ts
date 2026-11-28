@@ -99,7 +99,7 @@ export class VerificationBenchmarks {
   // =========================================================================
   public static async runBenchmarkA(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS');
+    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS')!;
     const tools = this.createSampleToolSnapshots();
 
     const gcode = `
@@ -128,12 +128,12 @@ M30
 `;
 
     const refToolpaths: ToolpathSegment[] = [
-      { id: 'SEG-1', operationId: 'OP1', type: 'PLUNGE', startPoint: { x: 0, y: 0, z: 3 }, endPoint: { x: 0, y: 0, z: -5 }, feedRate: 400, spindleSpeed: 8000 },
-      { id: 'SEG-2', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 0, z: -5 }, endPoint: { x: 50, y: 0, z: -5 }, feedRate: 1200, spindleSpeed: 8000 },
-      { id: 'SEG-3', operationId: 'OP1', type: 'ARC_CW', startPoint: { x: 50, y: 0, z: -5 }, endPoint: { x: 60, y: 10, z: -5 }, feedRate: 1200, spindleSpeed: 8000 },
-      { id: 'SEG-4', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 60, y: 10, z: -5 }, endPoint: { x: 60, y: 40, z: -5 }, feedRate: 1200, spindleSpeed: 8000 },
-      { id: 'SEG-5', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 60, y: 40, z: -5 }, endPoint: { x: 0, y: 40, z: -5 }, feedRate: 1200, spindleSpeed: 8000 },
-      { id: 'SEG-6', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 40, z: -5 }, endPoint: { x: 0, y: 0, z: -5 }, feedRate: 1200, spindleSpeed: 8000 }
+      { id: 'SEG-1', operationId: 'OP1', type: 'PLUNGE', startPoint: { x: 0, y: 0, z: 3 }, endPoint: { x: 0, y: 0, z: -5 }, feedMmMin: 400, spindleRpm: 8000 },
+      { id: 'SEG-2', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 0, z: -5 }, endPoint: { x: 50, y: 0, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 },
+      { id: 'SEG-3', operationId: 'OP1', type: 'ARC_CW', startPoint: { x: 50, y: 0, z: -5 }, endPoint: { x: 60, y: 10, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 },
+      { id: 'SEG-4', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 60, y: 10, z: -5 }, endPoint: { x: 60, y: 40, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 },
+      { id: 'SEG-5', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 60, y: 40, z: -5 }, endPoint: { x: 0, y: 40, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 },
+      { id: 'SEG-6', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 40, z: -5 }, endPoint: { x: 0, y: 0, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 }
     ];
 
     const contract: VerificationContract = {
@@ -169,7 +169,7 @@ M30
   // =========================================================================
   public static async runBenchmarkB(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('DMG_MORI_DMU50');
+    const machine = MachineDefinitionRegistry.getMachine('DMG_MORI_DMU50')!;
     const tools = this.createSampleToolSnapshots();
 
     const gcode = `
@@ -225,7 +225,7 @@ M30
   // =========================================================================
   public static async runBenchmarkC(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('HERMLE_C42U');
+    const machine = MachineDefinitionRegistry.getMachine('HERMLE_C42U')!;
     const tools = this.createSampleToolSnapshots();
 
     const gcode = `
@@ -289,7 +289,7 @@ M30
   // =========================================================================
   public static async runBenchmarkD(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS'); // X max: +635mm
+    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS')!; // X max: +635mm
     const tools = this.createSampleToolSnapshots();
 
     const gcode = `
@@ -340,7 +340,7 @@ M30
   // =========================================================================
   public static async runBenchmarkE(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS');
+    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS')!;
     const tools = this.createSampleToolSnapshots();
 
     const gcode = `
@@ -391,7 +391,7 @@ M30
   // =========================================================================
   public static async runBenchmarkF(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS');
+    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS')!;
     const tools = this.createSampleToolSnapshots(); // tools T1 and T5
 
     const gcode = `
@@ -442,7 +442,7 @@ M30
   // =========================================================================
   public static async runBenchmarkG(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS');
+    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS')!;
     const tools = this.createSampleToolSnapshots();
 
     // NC only executes first 2 segments of a 6-segment toolpath
@@ -462,12 +462,12 @@ M30
 `;
 
     const refToolpaths: ToolpathSegment[] = [
-      { id: 'SEG-1', operationId: 'OP1', type: 'PLUNGE', startPoint: { x: 0, y: 0, z: 3 }, endPoint: { x: 0, y: 0, z: -5 }, feedRate: 400, spindleSpeed: 8000 },
-      { id: 'SEG-2', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 0, z: -5 }, endPoint: { x: 50, y: 0, z: -5 }, feedRate: 1200, spindleSpeed: 8000 },
-      { id: 'SEG-3', operationId: 'OP1', type: 'ARC_CW', startPoint: { x: 50, y: 0, z: -5 }, endPoint: { x: 60, y: 10, z: -5 }, feedRate: 1200, spindleSpeed: 8000 },
-      { id: 'SEG-4', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 60, y: 10, z: -5 }, endPoint: { x: 60, y: 40, z: -5 }, feedRate: 1200, spindleSpeed: 8000 },
-      { id: 'SEG-5', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 60, y: 40, z: -5 }, endPoint: { x: 0, y: 40, z: -5 }, feedRate: 1200, spindleSpeed: 8000 },
-      { id: 'SEG-6', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 40, z: -5 }, endPoint: { x: 0, y: 0, z: -5 }, feedRate: 1200, spindleSpeed: 8000 }
+      { id: 'SEG-1', operationId: 'OP1', type: 'PLUNGE', startPoint: { x: 0, y: 0, z: 3 }, endPoint: { x: 0, y: 0, z: -5 }, feedMmMin: 400, spindleRpm: 8000 },
+      { id: 'SEG-2', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 0, z: -5 }, endPoint: { x: 50, y: 0, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 },
+      { id: 'SEG-3', operationId: 'OP1', type: 'ARC_CW', startPoint: { x: 50, y: 0, z: -5 }, endPoint: { x: 60, y: 10, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 },
+      { id: 'SEG-4', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 60, y: 10, z: -5 }, endPoint: { x: 60, y: 40, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 },
+      { id: 'SEG-5', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 60, y: 40, z: -5 }, endPoint: { x: 0, y: 40, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 },
+      { id: 'SEG-6', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 40, z: -5 }, endPoint: { x: 0, y: 0, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 }
     ];
 
     const contract: VerificationContract = {
@@ -505,7 +505,7 @@ M30
   // =========================================================================
   public static async runBenchmarkH(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS');
+    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS')!;
     const tools = this.createSampleToolSnapshots();
 
     // G-code has extra moves
@@ -532,8 +532,8 @@ M30
 `;
 
     const refToolpaths: ToolpathSegment[] = [
-      { id: 'SEG-1', operationId: 'OP1', type: 'PLUNGE', startPoint: { x: 0, y: 0, z: 3 }, endPoint: { x: 0, y: 0, z: -5 }, feedRate: 400, spindleSpeed: 8000 },
-      { id: 'SEG-2', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 0, z: -5 }, endPoint: { x: 50, y: 0, z: -5 }, feedRate: 1200, spindleSpeed: 8000 }
+      { id: 'SEG-1', operationId: 'OP1', type: 'PLUNGE', startPoint: { x: 0, y: 0, z: 3 }, endPoint: { x: 0, y: 0, z: -5 }, feedMmMin: 400, spindleRpm: 8000 },
+      { id: 'SEG-2', operationId: 'OP1', type: 'LINEAR', startPoint: { x: 0, y: 0, z: -5 }, endPoint: { x: 50, y: 0, z: -5 }, feedMmMin: 1200, spindleRpm: 8000 }
     ];
 
     const contract: VerificationContract = {
@@ -570,7 +570,7 @@ M30
   // =========================================================================
   public static async runBenchmarkI(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS');
+    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS')!;
     const tools = this.createSampleToolSnapshots();
 
     const gcode = `
@@ -623,7 +623,7 @@ M30
   // =========================================================================
   public static async runBenchmarkJ(): Promise<BenchmarkExecutionResult> {
     const t0 = performance.now();
-    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS');
+    const machine = MachineDefinitionRegistry.getMachine('HAAS_VF4SS')!;
     const tools = this.createSampleToolSnapshots();
 
     const gcode = `

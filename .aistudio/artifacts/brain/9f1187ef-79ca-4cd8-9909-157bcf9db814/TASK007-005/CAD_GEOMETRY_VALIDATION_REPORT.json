@@ -1,0 +1,72 @@
+{
+  "reportTitle": "CAD_GEOMETRY_VALIDATION_REPORT",
+  "taskRef": "TASK007-005",
+  "reconciliationRef": "TASK007-005-A",
+  "timestamp": "2026-11-14T09:11:00Z",
+  "validationStatus": "NOT_VERIFIED",
+  "units": "mm",
+  "coordinateFrame": "WCS_CELL_ORIGIN",
+  "elementsInManifest": 4,
+  "nativeStepOrIgesProvided": false,
+  "collisionAuthorityBound": false,
+  "cadSourceManifest": [
+    {
+      "sourceCadId": "CAD_WRK_BENCH_HEAVY_001",
+      "sourceRevision": 3,
+      "geometryHash": "a78c910e42d83f12",
+      "units": "mm",
+      "coordinateFrame": "WCS_CELL_ORIGIN",
+      "tessellationToleranceMm": 0.5,
+      "placementWCS": {
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "rotationEulerDeg": { "x": 0, "y": 0, "z": 0 }
+      },
+      "nativeSourceStatus": "NOT_PROVIDED_BOUNDING_APPROXIMATION_ONLY"
+    },
+    {
+      "sourceCadId": "CAD_FIX_MECH_ASY_002",
+      "sourceRevision": 2,
+      "geometryHash": "b94102d87e1a3c55",
+      "units": "mm",
+      "coordinateFrame": "WCS_CELL_ORIGIN",
+      "tessellationToleranceMm": 0.2,
+      "placementWCS": {
+        "position": { "x": 0, "y": 0, "z": 900 },
+        "rotationEulerDeg": { "x": 0, "y": 0, "z": 0 }
+      },
+      "nativeSourceStatus": "NOT_PROVIDED_BOUNDING_APPROXIMATION_ONLY"
+    },
+    {
+      "sourceCadId": "CAD_PRT_SUBASY_MAIN_001",
+      "sourceRevision": 1,
+      "geometryHash": "c12345e67890abcd",
+      "units": "mm",
+      "coordinateFrame": "WCS_CELL_ORIGIN",
+      "tessellationToleranceMm": 0.1,
+      "placementWCS": {
+        "position": { "x": 0, "y": 0, "z": 950 },
+        "rotationEulerDeg": { "x": 0, "y": 0, "z": 0 }
+      },
+      "nativeSourceStatus": "NOT_PROVIDED_BOUNDING_APPROXIMATION_ONLY"
+    },
+    {
+      "sourceCadId": "CAD_TOL_NUTRUNNER_ANG_004",
+      "sourceRevision": 4,
+      "geometryHash": "d987654321fedcba",
+      "units": "mm",
+      "coordinateFrame": "WCS_CELL_ORIGIN",
+      "tessellationToleranceMm": 0.1,
+      "placementWCS": {
+        "position": { "x": 350, "y": -200, "z": 950 },
+        "rotationEulerDeg": { "x": 0, "y": 0, "z": 45 }
+      },
+      "nativeSourceStatus": "NOT_PROVIDED_BOUNDING_APPROXIMATION_ONLY"
+    }
+  ],
+  "findings": [
+    "This deliverable was missing from the initial TASK007-005 directory prior to TASK007-005-A reconciliation.",
+    "Workstation CAD elements in IndustrialWorkstationQualificationEngine.CANONICAL_CAD_MANIFEST are synthetic/bounding approximations; no native STEP/IGES CAD files or verified B-Rep geometry exist on disk.",
+    "Physical CAD-to-cell registration cannot be verified until native STEP/IGES geometry and calibrated coordinate measurements are supplied."
+  ],
+  "summary": "NOT_VERIFIED: Native STEP/IGES geometry is absent. Workstation CAD elements are bounding approximations only."
+}

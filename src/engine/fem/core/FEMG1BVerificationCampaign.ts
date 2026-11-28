@@ -1,16 +1,17 @@
 import { FEMCore } from "./FEMCore";
 import { FEMModel, DOFComponent } from "./FEMTypes";
-import { FEMEvidenceEngine } from "./FEMEvidenceEngine";
+import { FEMEvidenceEngine, FEMEvidencePackage } from "./FEMEvidenceEngine";
+import { DomainBindingTestUtility } from "../../crossdomain/DomainBindingTestUtility";
 
 export interface VerificationResult {
   testId: string;
   name: string;
   status: "PASS" | "FAIL";
-  analytical: any;
-  numerical: any;
+  analytical: Record<string, number | string | boolean>;
+  numerical: Record<string, number | boolean>;
   error: number;
   tolerance: number;
-  evidence: any;
+  evidence: FEMEvidencePackage | Record<string, never>;
 }
 
 export class FEMG1BVerificationCampaign {
@@ -57,7 +58,7 @@ export class FEMG1BVerificationCampaign {
       ]
     };
 
-    const solveResult = this.core.solve(model);
+    const solveResult = this.core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const delta_num = solveResult.displacements.get("n2")![DOFComponent.UX]!;
     const delta_ana = (F * L) / (A * E);
 
@@ -104,7 +105,7 @@ export class FEMG1BVerificationCampaign {
       ]
     };
 
-    const solveResult = this.core.solve(model);
+    const solveResult = this.core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const delta_num = solveResult.displacements.get("n2")![DOFComponent.UX]!;
     const delta_ana = (F * L) / (A * E);
 
@@ -151,7 +152,7 @@ export class FEMG1BVerificationCampaign {
       ]
     };
 
-    const solveResult = this.core.solve(model);
+    const solveResult = this.core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const u2_num = solveResult.displacements.get("n2")![DOFComponent.UX]!;
     const u3_num = solveResult.displacements.get("n3")![DOFComponent.UX]!;
     
@@ -200,7 +201,7 @@ export class FEMG1BVerificationCampaign {
       ]
     };
 
-    const solveResult = this.core.solve(model);
+    const solveResult = this.core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const u2x = solveResult.displacements.get("n2")![DOFComponent.UX]!;
     
     return {
@@ -252,7 +253,7 @@ export class FEMG1BVerificationCampaign {
       ]
     };
 
-    const solveResult = this.core.solve(model);
+    const solveResult = this.core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const eq = solveResult.equilibrium;
 
     return {

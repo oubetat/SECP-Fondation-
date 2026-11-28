@@ -207,8 +207,8 @@ export class BRepEulerOps {
       new BRepLoop(`${bId}_lp`, [
         { edge: eTrimA, orientation: Orientation.FORWARD },
         { edge: eCap2, orientation: Orientation.FORWARD },
-        { edge: eTrimB, orientation: Orientation.REVERSE },
-        { edge: eCap1, orientation: Orientation.REVERSE }
+        { edge: eTrimB, orientation: Orientation.REVERSED },
+        { edge: eCap1, orientation: Orientation.REVERSED }
       ]),
       []
     );
@@ -272,7 +272,7 @@ export class BRepEulerOps {
         const nsV = sV;
         const neV = vB2;
         newOes.push({ edge: this.getSharedEdge(e, isFwd ? nsV : neV, isFwd ? neV : nsV, pool), orientation: oe.orientation });
-        newOes.push({ edge: eC2, orientation: Orientation.REVERSE });
+        newOes.push({ edge: eC2, orientation: Orientation.REVERSED });
       } else if (sV.id === v2Id) {
         const nsV = vA2;
         const neV = eV;

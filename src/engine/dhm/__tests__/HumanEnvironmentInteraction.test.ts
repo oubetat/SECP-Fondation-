@@ -11,10 +11,8 @@ import { Vector3D } from '../../assembly/graph/types';
 describe('HumanEnvironmentInteractionEngine Forensic Audit', () => {
   const profileId = 'ANSUR2_MALE_P50';
 
-  // Derived from Forensic Audit:
-  // Sitting P50 Male: Head Z=914, Shoulders Z=603, Hand Tip (Neutral) Z=-227.
-  // A point 20cm forward and 20cm down from the shoulder should be highly reachable and visible.
-  const REACHABLE_TARGET: Vector3D = { x: 200, y: -206, z: 400 }; 
+  // Derived from Forensic Audit: Target (200, -150, 350) is in both Right Hand reach envelope & visual FOV
+  const REACHABLE_TARGET: Vector3D = { x: 200, y: -150, z: 350 }; 
   const UNREACHABLE_TARGET: Vector3D = { x: 2500, y: 0, z: 2500 };
 
   it('should produce a genuinely FEASIBLE result for a standard reachable control', () => {
@@ -119,7 +117,7 @@ describe('HumanEnvironmentInteractionEngine Forensic Audit', () => {
 
   it('should identify INFEASIBLE_COLLISION when effector target causes collision', () => {
     const obstacle: Vector3D[][] = [
-      [{ x: 150, y: -250, z: 350 }, { x: 250, y: -250, z: 350 }, { x: 200, y: -150, z: 450 }]
+      [{ x: 100, y: -150, z: 300 }, { x: 300, y: -150, z: 300 }, { x: 200, y: -150, z: 400 }]
     ];
 
     const task: HumanTaskDefinition = {

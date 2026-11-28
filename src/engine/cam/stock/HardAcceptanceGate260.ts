@@ -269,7 +269,6 @@ export class HardAcceptanceGate260 {
       vec3(10, 20, 15),
       {
         center: vec3(10, 20, 15),
-        axis: vec3(0, 0, 1),
         radius: 5,
         cornerRad: 5,
         cutterType: 'BALL_ENDMILL',
@@ -294,7 +293,6 @@ export class HardAcceptanceGate260 {
       vec3(10, 20, 15),
       {
         center: vec3(10, 20, 15),
-        axis: vec3(0, 0, 1),
         radius: 5,
         cornerRad: 0,
         cutterType: 'DRILL',

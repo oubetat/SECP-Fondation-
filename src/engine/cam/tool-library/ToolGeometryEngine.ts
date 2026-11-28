@@ -299,7 +299,8 @@ export class ToolGeometryEngine {
   /**
    * Bridges to PATCH-260 (Stock Simulation ToolGeometry)
    */
-  public static toStockSimulationTool(tool: { toolId: string; name: string; type: ToolType; geometry: ToolGeometryModel; dimensions: ToolDimensions }): any {
+  public static toStockSimulationTool(tool: { toolId: string; name: string; type: ToolType; geometry: ToolGeometryModel; dimensions?: ToolDimensions }) {
+    const dims = tool.dimensions ?? tool.geometry.dimensions;
     let cutterType: string = 'FLAT_ENDMILL';
     if (tool.type === 'BALL_END_MILL') cutterType = 'BALL_ENDMILL';
     else if (tool.type === 'BULL_NOSE') cutterType = 'BULLNOSE';
@@ -311,13 +312,13 @@ export class ToolGeometryEngine {
       toolId: tool.toolId,
       name: tool.name,
       cutterType,
-      diameterMm: tool.dimensions.cuttingDiameterMm,
-      cornerRadMm: tool.dimensions.cornerRadiusMm || (tool.type === 'BALL_END_MILL' ? tool.dimensions.cuttingDiameterMm / 2 : 0),
-      fluteLengthMm: tool.dimensions.cuttingLengthMm,
-      overallLengthMm: tool.dimensions.overallLengthMm,
-      shankDiameterMm: tool.dimensions.shankDiameterMm,
-      tipAngleDeg: tool.dimensions.tipAngleDeg,
-      fluteCount: tool.dimensions.fluteCount,
+      diameterMm: dims.cuttingDiameterMm,
+      cornerRadMm: dims.cornerRadiusMm || (tool.type === 'BALL_END_MILL' ? dims.cuttingDiameterMm / 2 : 0),
+      fluteLengthMm: dims.cuttingLengthMm,
+      overallLengthMm: dims.overallLengthMm,
+      shankDiameterMm: dims.shankDiameterMm,
+      tipAngleDeg: dims.tipAngleDeg,
+      fluteCount: dims.fluteCount,
       sha256Hash: tool.geometry.geometryHash
     };
   }
@@ -325,7 +326,8 @@ export class ToolGeometryEngine {
   /**
    * Bridges to PATCH-259 (Collision Engine ToolGeometry & HolderGeometry)
    */
-  public static toCollisionTool(tool: { toolId: string; name: string; type: ToolType; dimensions: ToolDimensions; geometry: ToolGeometryModel }, stickOutMm: number = 45): { toolGeom: any; defaultHolderGeom: any } {
+  public static toCollisionTool(tool: { toolId: string; name: string; type: ToolType; dimensions?: ToolDimensions; geometry: ToolGeometryModel }, stickOutMm: number = 45) {
+    const dims = tool.dimensions ?? tool.geometry.dimensions;
     let collisionType: 'ENDMILL' | 'BALL_ENDMILL' | 'BULLNOSE_TOROIDAL' | 'DRILL' | 'CHAMFER' = 'ENDMILL';
     if (tool.type === 'BALL_END_MILL') collisionType = 'BALL_ENDMILL';
     else if (tool.type === 'BULL_NOSE') collisionType = 'BULLNOSE_TOROIDAL';
@@ -335,12 +337,12 @@ export class ToolGeometryEngine {
     const toolGeom = {
       toolId: tool.toolId,
       toolType: collisionType,
-      cutterDiameterMm: tool.dimensions.cuttingDiameterMm,
-      cornerRadiusMm: tool.dimensions.cornerRadiusMm || 0,
-      fluteLengthMm: tool.dimensions.cuttingLengthMm,
-      shoulderLengthMm: tool.dimensions.shoulderLengthMm || tool.dimensions.cuttingLengthMm,
-      shankDiameterMm: tool.dimensions.shankDiameterMm,
-      totalLengthMm: tool.dimensions.overallLengthMm,
+      cutterDiameterMm: dims.cuttingDiameterMm,
+      cornerRadiusMm: dims.cornerRadiusMm || 0,
+      fluteLengthMm: dims.cuttingLengthMm,
+      shoulderLengthMm: dims.shoulderLengthMm || dims.cuttingLengthMm,
+      shankDiameterMm: dims.shankDiameterMm,
+      totalLengthMm: dims.overallLengthMm,
       stickoutMm: stickOutMm
     };
 
@@ -348,11 +350,11 @@ export class ToolGeometryEngine {
       holderId: `HOLDER_${tool.toolId}`,
       holderType: 'STEPPED' as const,
       gaugeLengthMm: 70,
-      lowerDiameterMm: Math.max(tool.dimensions.shankDiameterMm * 2.2, 32),
+      lowerDiameterMm: Math.max(dims.shankDiameterMm * 2.2, 32),
       upperDiameterMm: 63,
       collarDiameterMm: 70,
       profileSteps: [
-        { diameterMm: Math.max(tool.dimensions.shankDiameterMm * 2.2, 32), lengthMm: 30 },
+        { diameterMm: Math.max(dims.shankDiameterMm * 2.2, 32), lengthMm: 30 },
         { diameterMm: 48, lengthMm: 25 },
         { diameterMm: 63, lengthMm: 15 }
       ]

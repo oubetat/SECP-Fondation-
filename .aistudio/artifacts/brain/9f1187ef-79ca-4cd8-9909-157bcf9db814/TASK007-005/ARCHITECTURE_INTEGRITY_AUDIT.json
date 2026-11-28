@@ -1,0 +1,6 @@
+{
+  "status": "VERIFIED",
+  "ownership": "SECP Core Engineering",
+  "canonicalBinding": "DIRECT_INTEGRATION_VIA_DHM_BRIDGE",
+  "truthAdherence": "UI_CONSUMES_ENGINE_RESULT_OBJECTS"
+}

@@ -154,20 +154,21 @@ export class ToolpathGenerator {
   ): ToolPosition[] {
     const safeZ = setup.safePlaneZMm;
     const retractZ = setup.retractPlaneZMm;
+    const bv = feature.boundingVolume || { minX: 0, maxX: 100, minY: 0, maxY: 100, minZ: 0, maxZ: 10 };
 
     switch (feature.type) {
       case ManufacturingFeatureType.PLANAR_FACE:
       case ManufacturingFeatureType.STEP:
         return MachiningStrategies.generateFacingToolpath(
           {
-            minX: feature.boundingVolume.minX,
-            maxX: feature.boundingVolume.maxX,
-            minY: feature.boundingVolume.minY,
-            maxY: feature.boundingVolume.maxY,
-            minZ: feature.boundingVolume.minZ,
-            maxZ: feature.boundingVolume.maxZ,
+            minX: bv.minX,
+            maxX: bv.maxX,
+            minY: bv.minY,
+            maxY: bv.maxY,
+            minZ: bv.minZ,
+            maxZ: bv.maxZ,
           },
-          feature.boundingVolume.minZ,
+          bv.minZ,
           tool,
           params,
           safeZ,
@@ -180,12 +181,12 @@ export class ToolpathGenerator {
       case ManufacturingFeatureType.OPEN_POCKET:
         return MachiningStrategies.generatePocketToolpath(
           {
-            minX: feature.boundingVolume.minX,
-            maxX: feature.boundingVolume.maxX,
-            minY: feature.boundingVolume.minY,
-            maxY: feature.boundingVolume.maxY,
-            topZ: feature.boundingVolume.maxZ,
-            floorZ: feature.boundingVolume.minZ,
+            minX: bv.minX,
+            maxX: bv.maxX,
+            minY: bv.minY,
+            maxY: bv.maxY,
+            topZ: bv.maxZ,
+            floorZ: bv.minZ,
           },
           tool,
           params,
@@ -196,11 +197,11 @@ export class ToolpathGenerator {
       case ManufacturingFeatureType.SLOT_THROUGH:
       case ManufacturingFeatureType.SLOT_BLIND:
         return MachiningStrategies.generateSlotToolpath(
-          { x: feature.boundingVolume.minX, y: (feature.boundingVolume.minY + feature.boundingVolume.maxY) / 2 },
-          { x: feature.boundingVolume.maxX, y: (feature.boundingVolume.minY + feature.boundingVolume.maxY) / 2 },
+          { x: bv.minX, y: (bv.minY + bv.maxY) / 2 },
+          { x: bv.maxX, y: (bv.minY + bv.maxY) / 2 },
           feature.parameters.widthMm || tool.diameterMm,
-          feature.boundingVolume.maxZ,
-          feature.boundingVolume.minZ,
+          bv.maxZ,
+          bv.minZ,
           tool,
           params,
           safeZ,
@@ -214,11 +215,11 @@ export class ToolpathGenerator {
       case ManufacturingFeatureType.HOLE_COUNTERSINK:
         return MachiningStrategies.generateDrillingToolpath(
           {
-            x: (feature.boundingVolume.minX + feature.boundingVolume.maxX) / 2,
-            y: (feature.boundingVolume.minY + feature.boundingVolume.maxY) / 2,
+            x: (bv.minX + bv.maxX) / 2,
+            y: (bv.minY + bv.maxY) / 2,
           },
-          feature.boundingVolume.maxZ,
-          feature.parameters.depthMm || (feature.boundingVolume.maxZ - feature.boundingVolume.minZ),
+          bv.maxZ,
+          feature.parameters.depthMm || (bv.maxZ - bv.minZ),
           tool,
           params,
           true,
@@ -231,12 +232,12 @@ export class ToolpathGenerator {
         // Generic pocket roughing for any unknown 3D recess feature
         return MachiningStrategies.generatePocketToolpath(
           {
-            minX: feature.boundingVolume.minX,
-            maxX: feature.boundingVolume.maxX,
-            minY: feature.boundingVolume.minY,
-            maxY: feature.boundingVolume.maxY,
-            topZ: feature.boundingVolume.maxZ,
-            floorZ: feature.boundingVolume.minZ,
+            minX: bv.minX,
+            maxX: bv.maxX,
+            minY: bv.minY,
+            maxY: bv.maxY,
+            topZ: bv.maxZ,
+            floorZ: bv.minZ,
           },
           tool,
           params,

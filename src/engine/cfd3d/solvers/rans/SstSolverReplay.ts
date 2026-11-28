@@ -7,7 +7,14 @@ import { CFDMesh3D } from '../../mesh/CFDMeshTypes';
 import { RansFieldState } from './RansSolverTypes';
 import { MaterialProperties } from '../laminar/LaminarSolverTypes';
 import { BoundaryConditionSet } from '../../boundary/BoundaryConditionSet';
+import { TurbulenceModelState } from './TurbulenceModelContract';
 import { SstKomegaModel } from './SstKomegaModel';
+
+export interface SstReplayResult {
+  finalState: TurbulenceModelState;
+  determinismPassed: boolean;
+  hash: string;
+}
 
 export class SstSolverReplay {
   public static replaySstSolve(
@@ -15,8 +22,8 @@ export class SstSolverReplay {
     material: MaterialProperties,
     bc: BoundaryConditionSet,
     initialMean: RansFieldState,
-    config: any
-  ): any {
+    config: Record<string, unknown>
+  ): SstReplayResult {
     const model = new SstKomegaModel();
     const initialState = model.initialize(mesh, initialMean, material, config);
     const finalState = model.evaluate(initialState);

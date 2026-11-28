@@ -1,0 +1,28 @@
+{
+  "reportTitle": "TASK_SEQUENCE_DEFINITION",
+  "taskSequence": [
+    {
+      "taskId": "TASK-A",
+      "name": "Component Retrieval",
+      "description": "Retrieve main subassembly component from storage bin at x:-450, y:350, z:950mm.",
+      "targetLocationWCS": { "x": -450, "y": 350, "z": 950 },
+      "nioshApplicable": false
+    },
+    {
+      "taskId": "TASK-F",
+      "name": "Completed Assembly Removal",
+      "description": "Lift completed assembly (7.2 kg) from fixture (z:950mm) to outfeed conveyor (z:750mm).",
+      "targetLocationWCS": { "x": 500, "y": 250, "z": 750 },
+      "nioshApplicable": true,
+      "nioshInputs": {
+        "loadWeightKg": 7.2,
+        "horizontalDistanceMm": 380,
+        "verticalOriginMm": 950,
+        "verticalTravelMm": 200,
+        "asymmetricAngleDeg": 15,
+        "frequencyPerMin": 2,
+        "couplingQuality": "GOOD"
+      }
+    }
+  ]
+}

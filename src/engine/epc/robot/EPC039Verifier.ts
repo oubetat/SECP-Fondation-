@@ -25,7 +25,7 @@ export class EPC039Verifier {
 
     // 2. CHECK-02-PARAMETRIC-GEOMETRY: Real parametric CAD geometry generated
     const hasCADParts = genRevolute.parts.length >= 3;
-    const hasBrepSolids = genRevolute.parts.every((p) => p.solids.length > 0 && p.solids[0].volume > 0);
+    const hasBrepSolids = genRevolute.parts.every((p) => p.solids.length > 0 && (p.solids[0]?.volume ?? 0) > 0);
     checks['CHECK-02-PARAMETRIC-GEOMETRY'] = {
       passed: hasCADParts && hasBrepSolids,
       message: `Parametric CAD parts generated (${genRevolute.parts.map((p) => p.name).join(', ')}) with real B-Rep solid volume (${genRevolute.properties.geometricVolumeMm3} mm³).`

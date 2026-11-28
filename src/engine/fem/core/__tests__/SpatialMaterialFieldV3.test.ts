@@ -5,10 +5,11 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { SpatialMaterialField } from "../SpatialMaterialField";
+import { SpatialMaterialField, PropertySpec } from "../SpatialMaterialField";
 import { FEMCore } from "../FEMCore";
 import { FEMModel, DOFComponent } from "../FEMTypes";
 import { FEMEvidenceEngine } from "../FEMEvidenceEngine";
+import { DomainBindingTestUtility } from "../../../crossdomain/DomainBindingTestUtility";
 
 describe("SECP-PROGRAMMABLE-MATERIAL-V3: Numerical Benchmarks & Qualification", () => {
   // =========================================================================
@@ -69,8 +70,8 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Numerical Benchmarks & Qualification", 
     };
 
     const core = new FEMCore();
-    const resClass = core.solve(modelClassical, { solverType: "SPARSE_PCG", bcMethod: "DIRECT_ELIMINATION" });
-    const resSpat = core.solve(modelSpatial, { solverType: "SPARSE_PCG", bcMethod: "DIRECT_ELIMINATION" });
+    const resClass = core.solve(DomainBindingTestUtility.createSealedFemBinding(modelClassical), { solverType: "SPARSE_PCG", bcMethod: "DIRECT_ELIMINATION" });
+    const resSpat = core.solve(DomainBindingTestUtility.createSealedFemBinding(modelSpatial), { solverType: "SPARSE_PCG", bcMethod: "DIRECT_ELIMINATION" });
 
     expect(resClass.equilibrium.ok).toBe(true);
     expect(resSpat.equilibrium.ok).toBe(true);
@@ -159,7 +160,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Numerical Benchmarks & Qualification", 
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: "SPARSE_PCG", bcMethod: "DIRECT_ELIMINATION" });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: "SPARSE_PCG", bcMethod: "DIRECT_ELIMINATION" });
 
     expect(result.equilibrium.ok).toBe(true);
     const tipDisp = result.displacements.get(`N${numElements + 1}`)![DOFComponent.UX]!;
@@ -232,8 +233,8 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Numerical Benchmarks & Qualification", 
     const m2 = buildModel("FIELD_REV", (c) => E0 * (1 + alpha * (L - c.x)));
 
     const core = new FEMCore();
-    const r1 = core.solve(m1);
-    const r2 = core.solve(m2);
+    const r1 = core.solve(DomainBindingTestUtility.createSealedFemBinding(m1));
+    const r2 = core.solve(DomainBindingTestUtility.createSealedFemBinding(m2));
 
     // Tip displacements are identical under pure end load
     const tip1 = r1.displacements.get(`N${numElements + 1}`)![DOFComponent.UX]!;
@@ -279,7 +280,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Numerical Benchmarks & Qualification", 
     };
 
     const core = new FEMCore();
-    const resHomog = core.solve(modelHomogeneous);
+    const resHomog = core.solve(DomainBindingTestUtility.createSealedFemBinding(modelHomogeneous));
     const tipHomog = resHomog.displacements.get("N2")![DOFComponent.UX]!;
     expect(tipHomog).toBeCloseTo(2.5, 6);
 
@@ -346,7 +347,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Numerical Benchmarks & Qualification", 
         spatialMaterialFields: new Map([["FIELD_CONV", field]])
       };
       const core = new FEMCore();
-      const res = core.solve(model);
+      const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
       const tip = res.displacements.get(`N${elemCount + 1}`)![DOFComponent.UX]!;
       return { tip, relError: Math.abs(tip - exactDisp) / exactDisp };
     };
@@ -386,7 +387,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Numerical Benchmarks & Qualification", 
       "GEO_3D",
       "REV_01",
       "M1",
-      new Map([
+      new Map<string, PropertySpec>([
         [
           "E",
           {
@@ -429,7 +430,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Numerical Benchmarks & Qualification", 
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: "SPARSE_PCG", bcMethod: "DIRECT_ELIMINATION" });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: "SPARSE_PCG", bcMethod: "DIRECT_ELIMINATION" });
 
     expect(result.equilibrium.ok).toBe(true);
     expect(result.fields.elementFields.size).toBe(2);
@@ -455,7 +456,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Adversarial Battery (PMV3-ADV-001 to 01
       boundaryConditions: [{ nodeId: "N1", dof: DOFComponent.UX, value: 0 }]
     };
     const core = new FEMCore();
-    expect(() => core.solve(model)).toThrow(/\[SPATIAL_FIELD_NOT_FOUND\]/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_NOT_FOUND\]/);
   });
 
   // PMV3-ADV-002: Invalid field ID (empty / whitespace)
@@ -560,7 +561,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Adversarial Battery (PMV3-ADV-001 to 01
     };
 
     const core = new FEMCore();
-    expect(() => core.solve(model)).toThrow(/\[SPATIAL_FIELD_MISSING_PROPERTY\]/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_MISSING_PROPERTY\]/);
   });
 
   // PMV3-ADV-007: Out of domain evaluation
@@ -620,7 +621,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Adversarial Battery (PMV3-ADV-001 to 01
     };
 
     const core = new FEMCore();
-    expect(() => core.solve(model)).toThrow(/\[SPATIAL_FIELD_MATERIAL_MISMATCH\]/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_MATERIAL_MISMATCH\]/);
   });
 
   // PMV3-ADV-009: Revision change invalidates previous evidence
@@ -648,7 +649,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Adversarial Battery (PMV3-ADV-001 to 01
     };
 
     const core = new FEMCore();
-    const result1 = core.solve(model);
+    const result1 = core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const evidence1 = FEMEvidenceEngine.generateEvidence(model, result1);
 
     // Verify freshness against unmodified model
@@ -691,7 +692,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Adversarial Battery (PMV3-ADV-001 to 01
       spatialMaterialFields: new Map([["F_GEO", f1]])
     };
     const core = new FEMCore();
-    const result1 = core.solve(model);
+    const result1 = core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const evidence1 = FEMEvidenceEngine.generateEvidence(model, result1);
 
     // Mutate geometry by shifting node N2
@@ -723,7 +724,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Adversarial Battery (PMV3-ADV-001 to 01
       boundaryConditions: [{ nodeId: "N1", dof: DOFComponent.UX, value: 0 }]
     };
     const core = new FEMCore();
-    const res = core.solve(model);
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     expect(res.equilibrium.ok).toBe(true);
     // Delta = (4200 * 100) / (2.0 * 210000) = 420000 / 420000 = 1.0 mm
     expect(res.displacements.get("N2")![DOFComponent.UX]).toBeCloseTo(1.0, 8);
@@ -770,7 +771,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Adversarial Battery (PMV3-ADV-001 to 01
     };
 
     const core = new FEMCore();
-    const res = core.solve(model);
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
     // Assembly evaluated midpoint (x=50): 150000 + 500 = 150500
     // Stress recovery evaluated midpoint (x=50): 150000 + 500 = 150500
@@ -809,6 +810,6 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V3: Adversarial Battery (PMV3-ADV-001 to 01
     };
 
     const core = new FEMCore();
-    expect(() => core.solve(model)).toThrow(/\[UNSUPPORTED_FORMULATION_SPATIAL_FIELD\]/);
+    expect(() => core.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[UNSUPPORTED_FORMULATION_SPATIAL_FIELD\]/);
   });
 });

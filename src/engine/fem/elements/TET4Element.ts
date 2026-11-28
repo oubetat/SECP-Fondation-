@@ -1,12 +1,17 @@
 import { Matrix } from '../core/MathUtils';
 import { ConstitutiveEngine } from './ConstitutiveEngine';
+import { ElementComputedStiffness, ElementStrainStressResult, MaterialProperties } from './types';
 
 export class TET4Element {
+  static readonly formulationVersion = 'TET4-3D-CST-v1';
+  static readonly elementTypeId = 'TET4';
+
   public static computeStiffness(
-    id: string,
+    elementId: string,
     coords: number[][],
-    material: any
-  ): { Ke: Matrix; stiffnessMatrix: Matrix } {
+    material: MaterialProperties,
+    integrationRuleId = 'TET_3D_1PT'
+  ): ElementComputedStiffness {
     const E = material?.E ?? 200e9;
     if (E <= 0) throw new Error("Invalid Young's Modulus E");
     const nu = material?.nu ?? 0.3;
@@ -99,18 +104,24 @@ export class TET4Element {
     }
 
     const stiffnessMatrix = new Matrix(12, 12, Ke_data);
+    const matrixHash = `TET4_12x12_E${E}_NU${nu}_V${volume.toFixed(6)}`;
 
     return {
-      Ke: stiffnessMatrix,
-      stiffnessMatrix
+      elementId,
+      elementTypeId: this.elementTypeId,
+      formulationVersion: this.formulationVersion,
+      stiffnessMatrix,
+      integrationRuleId,
+      dofCount: 12,
+      matrixHash
     };
   }
 
   public static computeStrainStress(
     coords: number[][],
     u_e: number[],
-    material: any
-  ): { strain: number[]; stress: number[]; vonMisesStress: number } {
+    material: MaterialProperties
+  ): ElementStrainStressResult {
     const E = material?.E ?? 200e9;
     const nu = material?.nu ?? 0.3;
 

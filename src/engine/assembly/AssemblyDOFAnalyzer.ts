@@ -543,7 +543,7 @@ export class AssemblyDOFAnalyzer {
 
       // Check conflict if any constraint has massive solver error
       const hasConflict = activeConstraints.some(c =>
-        (c.componentA === comp.instanceId || c.componentB === comp.instanceId) && c.solverError > 1.0
+        (c.componentA === comp.instanceId || c.componentB === comp.instanceId) && (c.solverError ?? 0) > 1.0
       );
       if (hasConflict) {
         status = 'CONFLICTED';
@@ -585,7 +585,7 @@ export class AssemblyDOFAnalyzer {
       type: c.type,
       source: c.componentA,
       target: c.componentB,
-      status: redundantConstraints.includes(c.constraintId) ? 'REDUNDANT' : 'ACTIVE'
+      status: c.constraintId && redundantConstraints.includes(c.constraintId) ? 'REDUNDANT' : 'ACTIVE'
     }));
 
     // Identify connected subassemblies / components in graph via DFS
@@ -604,10 +604,10 @@ export class AssemblyDOFAnalyzer {
 
         // Find connected neighbors (both direction edges)
         activeConstraints.forEach(edge => {
-          if (edge.componentA === curr && !visited.has(edge.componentB)) {
+          if (edge.componentA === curr && edge.componentB && !visited.has(edge.componentB)) {
             visited.add(edge.componentB);
             queue.push(edge.componentB);
-          } else if (edge.componentB === curr && !visited.has(edge.componentA)) {
+          } else if (edge.componentB === curr && edge.componentA && !visited.has(edge.componentA)) {
             visited.add(edge.componentA);
             queue.push(edge.componentA);
           }
@@ -677,7 +677,9 @@ export class AssemblyDOFAnalyzer {
       tolerancePolicyHash,
       geometryStateHash,
       constraintGraphHash,
-      evidenceHash
+      evidenceHash,
+      constraintGraph: graph,
+      totalDOF: initialDOF
     };
 
     // Compute independentCoordinates for joints compatibility

@@ -1,3 +1,3 @@
 export class FvmVerificationEngine {
-  static verifyConservation(r: any) { return 0; }
+  static verifyConservation(_r: object) { return 0; }
 }

@@ -19,7 +19,7 @@ describe('EPC-012: Engineering Result Reproducibility', () => {
       description: 'Static stress analysis',
       domain: 'DRONE',
       status: ScenarioLifecycle.VALIDATED,
-      geometry: { modelId: 'CAD-001', revision: 'R1', hash: 'h1' },
+      geometry: { modelId: 'CAD-001', revision: 'R1', hash: 'h1', geometryHash: 'h1' },
       material: { materialId: 'MAT-001', revision: 'R1', propertiesHash: 'p1' },
       mesh: { meshId: 'MSH-001', revision: 'R1', elementType: 'TET10', elementCount: 1000, hash: 'm1' },
       solver: { solverId: 'SOL-001', version: 'v1', configurationHash: 'c1', settings: {} },

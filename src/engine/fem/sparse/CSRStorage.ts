@@ -1,3 +1,13 @@
+export interface CSRStorageOptions {
+  rows: number;
+  cols: number;
+  nnz: number;
+  values: Float64Array;
+  columnIndices: Int32Array;
+  rowPointers: Int32Array;
+  isCanonical?: boolean;
+}
+
 export class CSRStorage {
   public rows: number;
   public cols: number;
@@ -7,14 +17,14 @@ export class CSRStorage {
   public rowPointers: Int32Array;
   public isCanonical: boolean;
 
-  constructor(opts: any) {
+  constructor(opts: CSRStorageOptions) {
     this.rows = opts.rows;
     this.cols = opts.cols;
     this.nnz = opts.nnz;
     this.values = opts.values;
     this.columnIndices = opts.columnIndices;
     this.rowPointers = opts.rowPointers;
-    this.isCanonical = opts.isCanonical;
+    this.isCanonical = opts.isCanonical ?? false;
   }
   
   public canonicalize(): CSRStorage {
@@ -57,5 +67,28 @@ export class CSRStorage {
       }
     }
     return 0;
+  }
+
+  public getRowEntries(row: number): Array<{ col: number; val: number }> {
+    if (row < 0 || row >= this.rows) return [];
+    const start = this.rowPointers[row];
+    const end = this.rowPointers[row + 1];
+    const entries: Array<{ col: number; val: number }> = [];
+    for (let i = start; i < end; i++) {
+      entries.push({ col: this.columnIndices[i], val: this.values[i] });
+    }
+    return entries;
+  }
+
+  public toDense(): number[][] {
+    const dense: number[][] = Array.from({ length: this.rows }, () => new Array<number>(this.cols).fill(0));
+    for (let r = 0; r < this.rows; r++) {
+      const start = this.rowPointers[r];
+      const end = this.rowPointers[r + 1];
+      for (let i = start; i < end; i++) {
+        dense[r][this.columnIndices[i]] += this.values[i];
+      }
+    }
+    return dense;
   }
 }

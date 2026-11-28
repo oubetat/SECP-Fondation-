@@ -5,7 +5,7 @@
 
 import { CFDMesh, Face, Cell } from '../mesh/CFDMeshTypes';
 import { MeshGeometry } from '../mesh/MeshGeometry';
-import { FVMControlVolume, FVMFace } from './FvmTypes';
+import { FVMControlVolume, FVMFace } from './FVMTypes';
 
 export class FVMGeometryCore {
   /**

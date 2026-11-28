@@ -1,0 +1,28 @@
+{
+  "reportTitle": "ERGONOMIC_METHOD_VALIDITY_REPORT",
+  "methodsUsed": ["NIOSH", "RULA", "REBA", "OWAS"],
+  "nioshCalculations": {
+    "taskF": {
+      "status": "VALID",
+      "loadWeightKg": 7.2,
+      "recommendedWeightLimitKg": 11.37,
+      "liftingIndex": 0.63,
+      "lc": 23.0,
+      "hm": 0.658,
+      "vm": 0.940,
+      "dm": 1.0,
+      "am": 0.952,
+      "fm": 0.840,
+      "cm": 1.0,
+      "inputs": {
+        "horizontalDistanceMm": 380,
+        "verticalOriginMm": 950,
+        "verticalTravelMm": 200,
+        "asymmetricAngleDeg": 15,
+        "frequencyPerMin": 2,
+        "couplingQuality": "GOOD"
+      },
+      "reasons": []
+    }
+  }
+}

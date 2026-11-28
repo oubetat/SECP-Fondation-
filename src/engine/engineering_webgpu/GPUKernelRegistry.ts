@@ -10,6 +10,12 @@ import {
 } from './WebGPUComputeTypes';
 import { ComputeShaderManager } from './ComputeShaderManager';
 
+function toUint32Array(arr: Float32Array | number[]): Uint32Array {
+  return arr instanceof Float32Array
+    ? new Uint32Array(arr.buffer, arr.byteOffset, arr.length)
+    : Uint32Array.from(arr);
+}
+
 export class GPUKernelRegistry {
   private static kernels: Map<string, KernelDefinition> = new Map();
 
@@ -357,9 +363,9 @@ export class GPUKernelRegistry {
       cpuReference: (inputs, uniforms) => {
         const values = inputs['values'];
         const rawColIndices = inputs['columnIndices'];
-        const colIndices = new Uint32Array(rawColIndices.buffer, rawColIndices.byteOffset, rawColIndices.length);
+        const colIndices = toUint32Array(rawColIndices);
         const rawRowPointers = inputs['rowPointers'];
-        const rowPointers = new Uint32Array(rawRowPointers.buffer, rawRowPointers.byteOffset, rawRowPointers.length);
+        const rowPointers = toUint32Array(rawRowPointers);
         const vecX = inputs['vectorX'];
         const rows = uniforms?.['rows'] ?? (rowPointers.length - 1);
         const cols = uniforms?.['cols'] ?? vecX.length;
@@ -620,7 +626,7 @@ export class GPUKernelRegistry {
       cpuReference: (inputs, uniforms) => {
         const src = inputs['sourceData'];
         const rawIndices = inputs['indices'];
-        const indices = new Uint32Array(rawIndices.buffer, rawIndices.byteOffset, rawIndices.length);
+        const indices = toUint32Array(rawIndices);
         const indicesCount = uniforms?.['indicesCount'] ?? indices.length;
         const out = new Float32Array(indicesCount);
         for (let i = 0; i < indicesCount; i++) {

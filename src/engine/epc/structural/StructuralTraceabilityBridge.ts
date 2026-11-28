@@ -174,7 +174,9 @@ export class StructuralTraceabilityBridge {
         traceEngine.addEdge({
           edgeId: `EDGE-TRC-${reqId}-${comp.componentId}`,
           sourceId: reqId,
+          sourceType: 'REQUIREMENT',
           targetId: comp.componentId,
+          targetType: 'DESIGN_FEATURE',
           relationshipType: 'REQUIREMENT_TO_DESIGN_FEATURE'
         });
       }

@@ -511,7 +511,7 @@ export class WasmBinaryBuilder {
    * Computes SHA-256 hash representation of binary
    */
   public static async computeHash(binary: Uint8Array): Promise<string> {
-    const hashBuffer = await crypto.subtle.digest('SHA-256', binary);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', new Uint8Array(binary));
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return '0x' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
   }

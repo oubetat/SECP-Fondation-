@@ -36,7 +36,7 @@ export class FVMFieldManager {
   /**
    * Checks unit compatibility for two fields or a field and a target unit.
    */
-  public static checkCompatibility(field: FVMField<any>, targetUnit: string): boolean {
+  public static checkCompatibility(field: FVMField<unknown>, targetUnit: string): boolean {
     const check = UnitsEngine.convertUnit(1, field.unit, targetUnit);
     return check.valid;
   }

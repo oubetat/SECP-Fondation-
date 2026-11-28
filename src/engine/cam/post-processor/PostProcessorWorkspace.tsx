@@ -436,10 +436,10 @@ export const PostProcessorWorkspace: React.FC<PostProcessorWorkspaceProps> = ({
                 </option>
               ))}
             </select>
-            {activeMachine && (
+            {activeMachine && activeMachine.axes && (
               <div className="text-[11px] font-mono text-slate-400 bg-slate-950/60 p-2 rounded border border-slate-800/80 flex flex-col gap-1">
-                <div>Travel: X [{activeMachine.axes.X.minLimit}, {activeMachine.axes.X.maxLimit}] Y [{activeMachine.axes.Y.minLimit}, {activeMachine.axes.Y.maxLimit}] Z [{activeMachine.axes.Z.minLimit}, {activeMachine.axes.Z.maxLimit}] mm</div>
-                <div>Spindle: {activeMachine.spindle.maxRpm.toLocaleString()} RPM • Max Feed: {activeMachine.axes.X.maxFeedRate.toLocaleString()} mm/min</div>
+                <div>Travel: X [{activeMachine.axes.X?.minLimit}, {activeMachine.axes.X?.maxLimit}] Y [{activeMachine.axes.Y?.minLimit}, {activeMachine.axes.Y?.maxLimit}] Z [{activeMachine.axes.Z?.minLimit}, {activeMachine.axes.Z?.maxLimit}] mm</div>
+                <div>Spindle: {activeMachine.spindle?.maxRpm?.toLocaleString() ?? 0} RPM • Max Feed: {activeMachine.axes.X?.maxFeedRate?.toLocaleString() ?? 0} mm/min</div>
               </div>
             )}
           </div>
@@ -736,10 +736,10 @@ export const PostProcessorWorkspace: React.FC<PostProcessorWorkspaceProps> = ({
               </div>
 
               <div className="text-[10px] font-mono text-slate-400 bg-slate-950 p-2 rounded border border-slate-800 space-y-1">
-                <div>NC Hash: <span className="text-slate-200">{evidence.ncProgramHash.substring(0, 24)}...</span></div>
-                <div>Post Hash: <span className="text-slate-200">{evidence.postDefinitionHash.substring(0, 24)}...</span></div>
-                <div>Machine Hash: <span className="text-slate-200">{evidence.machineHash.substring(0, 24)}...</span></div>
-                <div>Digest SHA-256: <span className="text-emerald-400">{evidence.provenanceDigestSha256.substring(0, 24)}...</span></div>
+                <div>NC Hash: <span className="text-slate-200">{evidence.ncProgramHash?.substring(0, 24) ?? 'N/A'}...</span></div>
+                <div>Post Hash: <span className="text-slate-200">{evidence.postDefinitionHash?.substring(0, 24) ?? 'N/A'}...</span></div>
+                <div>Machine Hash: <span className="text-slate-200">{evidence.machineHash?.substring(0, 24) ?? 'N/A'}...</span></div>
+                <div>Digest SHA-256: <span className="text-emerald-400">{evidence.provenanceDigestSha256?.substring(0, 24) ?? 'N/A'}...</span></div>
               </div>
             </div>
           )}

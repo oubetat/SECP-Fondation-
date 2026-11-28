@@ -41,6 +41,12 @@ export enum ReferenceSourceType {
   INTERLABORATORY_TEST = 'INTERLABORATORY_TEST'
 }
 
+export interface ReferenceDatasetData {
+  u?: number[];
+  freq?: number;
+  life?: number;
+}
+
 export interface ReferenceDataset {
   datasetId: string;
   source: string;
@@ -49,7 +55,7 @@ export interface ReferenceDataset {
   datasetVersion: string;
   rawDataHash: string;
   units: string;
-  data: any;
+  data: ReferenceDatasetData;
   uncertainty: number;
 }
 

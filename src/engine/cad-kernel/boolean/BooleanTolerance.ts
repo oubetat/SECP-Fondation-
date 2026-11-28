@@ -32,7 +32,7 @@ export class BooleanTolerance {
     );
     const tol = GeometricTolerance.getScaleAwareLengthTolerance(scale, model);
     const distRes = DistancePredicates.pointPointDistance(p1, p2);
-    if (distRes.classification === 'INVALID' || distRes.value === null) {
+    if (distRes.classification === 'INVALID' || distRes.value === null || distRes.value === undefined) {
       return false;
     }
     return distRes.value.distance <= tol;
@@ -71,7 +71,7 @@ export class BooleanTolerance {
     model: GeometricToleranceModel = GeometricTolerance.DEFAULT
   ): boolean {
     const pPlaneDistRes = DistancePredicates.pointPlaneDistance(pt, { origin: surfacePoint, normal, xDir: { x: 1, y: 0, z: 0 } });
-    if (pPlaneDistRes.classification === 'INVALID' || pPlaneDistRes.value === null) {
+    if (pPlaneDistRes.classification === 'INVALID' || pPlaneDistRes.value === null || pPlaneDistRes.value === undefined) {
       return false;
     }
     const scale = Math.max(Math.abs(pt.x), Math.abs(pt.y), Math.abs(pt.z));

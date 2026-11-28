@@ -5,7 +5,7 @@
 
 import { CfdMesh } from '../../mesh/CfdMesh';
 import { CfdScalarField, CfdVectorField } from '../../mesh/CfdField';
-import { CfdCellEquation } from '../../fvm/FvmTypes';
+import { CfdCellEquation } from '../../fvm/FVMTypes';
 import { 
   PressureVelocityCouplingStrategy, 
   CouplingIterationResult 

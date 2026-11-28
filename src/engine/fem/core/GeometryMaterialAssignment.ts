@@ -6,7 +6,7 @@
  * and domain coverage verification between Canonical Geometry and Material Fields.
  */
 
-import { SpatialDomain } from "./SpatialMaterialField";
+import { SpatialDomainBounds } from "./SpatialMaterialField";
 import { FEMElement, FEMNode } from "./FEMTypes";
 
 export type AssignmentState =
@@ -47,7 +47,7 @@ export interface GeometryMaterialAssignment {
   materialId: string;
   materialRevisionId: string;
   spatialFieldId?: string;
-  targetDomain?: SpatialDomain;
+  targetDomain?: SpatialDomainBounds;
   coordinateFrame: CoordinateFrameContract;
   coveragePolicy: CoveragePolicy;
   state: AssignmentState;
@@ -134,7 +134,7 @@ export class GeometryDomainAuditor {
     nodes: Map<string, FEMNode>,
     elementIds?: string[],
     elements?: Map<string, FEMElement>
-  ): SpatialDomain {
+  ): SpatialDomainBounds {
     let minX = Infinity, minY = Infinity, minZ = Infinity;
     let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
 
@@ -184,8 +184,8 @@ export class GeometryDomainAuditor {
    * Checks whether the inner bounding box is fully contained within outer bounding box.
    */
   public static isContained(
-    inner: SpatialDomain,
-    outer: SpatialDomain,
+    inner: SpatialDomainBounds,
+    outer: SpatialDomainBounds,
     tolerance = 1e-6
   ): boolean {
     return (

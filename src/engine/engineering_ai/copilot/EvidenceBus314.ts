@@ -1,23 +1,53 @@
+export type EvidenceRecordStatus =
+  | 'VALID'
+  | 'INVALID'
+  | 'SUSPECT'
+  | 'UNVERIFIED'
+  | 'VALIDATED'
+  | 'FAILED'
+  | 'UNCONVERGED'
+  | 'STALE'
+  | 'UNKNOWN';
+
 export interface EvidenceRecord {
   id: string;
   source: string;
   modelRevision?: string;
   kind?: string;
   timestamp: string;
-  payload: any;
-  metrics?: any;
-  status: 'VALID' | 'INVALID' | 'SUSPECT' | 'UNVERIFIED' | 'VALIDATED';
+  payload: unknown;
+  metrics?: Record<string, number | string> | unknown;
+  status: EvidenceRecordStatus;
   digitalSignature?: string;
 
-  // Unified contract fields requested by Gates
-  evidenceId?: string;
-  runId?: string;
-  revisionId?: string;
+  // Unified contract fields requested by Gates and Copilot
+  evidenceId: string;
+  runId: string;
+  revisionId: string;
+  evidenceHash: string;
+  validatorName: string;
+}
+
+const VALID_STATUSES: ReadonlySet<string> = new Set([
+  'VALID',
+  'INVALID',
+  'SUSPECT',
+  'UNVERIFIED',
+  'VALIDATED',
+  'FAILED',
+  'UNCONVERGED',
+  'STALE',
+  'UNKNOWN'
+]);
+
+function isEvidenceStatus(val: unknown): val is EvidenceRecordStatus {
+  return typeof val === 'string' && VALID_STATUSES.has(val);
 }
 
 export class EvidenceBus314 {
   private static instance: EvidenceBus314;
   private records: EvidenceRecord[] = [];
+  private available = true;
 
   public static getInstance(): EvidenceBus314 {
     if (!EvidenceBus314.instance) {
@@ -27,21 +57,57 @@ export class EvidenceBus314 {
   }
 
   public getAvailability(): boolean {
-    return true;
+    return this.available;
+  }
+
+  public setAvailable(available: boolean): void {
+    this.available = available;
   }
 
   public registerEvidence(
     source: string,
-    idOrPayload: any,
+    idOrPayload: unknown,
     modelRevision?: string,
     kind?: string,
-    payloadOrStatus?: any,
-    statusParam?: 'VALID' | 'INVALID' | 'SUSPECT' | 'UNVERIFIED' | 'VALIDATED',
+    payloadOrStatus?: unknown,
+    statusOrMetrics?: EvidenceRecordStatus | Record<string, unknown>,
     digitalSignature?: string
   ): EvidenceRecord {
-    let recId = typeof idOrPayload === 'string' ? idOrPayload : `EVID-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-    let actualPayload = typeof idOrPayload === 'string' ? payloadOrStatus : idOrPayload;
-    let actualStatus: 'VALID' | 'INVALID' | 'SUSPECT' | 'UNVERIFIED' | 'VALIDATED' = statusParam || 'VALID';
+    const recId =
+      typeof idOrPayload === 'string'
+        ? idOrPayload
+        : `EVID-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+
+    let actualPayload: unknown;
+    let actualStatus: EvidenceRecordStatus = 'VALID';
+
+    if (typeof idOrPayload !== 'string') {
+      actualPayload = idOrPayload;
+      if (isEvidenceStatus(statusOrMetrics)) {
+        actualStatus = statusOrMetrics;
+      }
+    } else if (isEvidenceStatus(payloadOrStatus)) {
+      // 6-arg Copilot / DigitalTwin style: (source, runId, revisionId, validatorName, status, metrics)
+      actualStatus = payloadOrStatus;
+      actualPayload = statusOrMetrics ?? {};
+    } else {
+      // 6-arg NURBS style: (source, id, revisionId, kind, payload, status)
+      actualPayload = payloadOrStatus ?? {};
+      if (isEvidenceStatus(statusOrMetrics)) {
+        actualStatus = statusOrMetrics;
+      }
+    }
+
+    const payloadRecord =
+      actualPayload && typeof actualPayload === 'object'
+        ? (actualPayload as Record<string, unknown>)
+        : {};
+    const runId =
+      typeof payloadRecord.runId === 'string'
+        ? payloadRecord.runId
+        : typeof idOrPayload === 'string'
+          ? idOrPayload
+          : `RUN-${Date.now()}`;
 
     const record: EvidenceRecord = {
       id: recId,
@@ -54,15 +120,25 @@ export class EvidenceBus314 {
       status: actualStatus,
       digitalSignature: digitalSignature || `SIG-RSA4096-${Date.now()}`,
       evidenceId: recId,
-      runId: typeof actualPayload?.runId === 'string' ? actualPayload.runId : `RUN-${Date.now()}`,
-      revisionId: modelRevision
+      runId,
+      revisionId: modelRevision ?? 'REV-0',
+      evidenceHash: `HASH-${source}-${recId}`,
+      validatorName: kind || source
     };
 
     this.records.push(record);
     return record;
   }
 
-  public queryEvidence(filter?: { source?: string; kind?: string; revisionId?: string; runId?: string }): EvidenceRecord[] {
+  public queryEvidence(filter?: {
+    source?: string;
+    kind?: string;
+    revisionId?: string;
+    runId?: string;
+  }): EvidenceRecord[] {
+    if (!this.available) {
+      throw new Error('EVIDENCE_UNAVAILABLE: Evidence Bus is offline.');
+    }
     if (!filter) return [...this.records];
     return this.records.filter(r => {
       if (filter.source && r.source !== filter.source) return false;
@@ -73,22 +149,31 @@ export class EvidenceBus314 {
     });
   }
 
-  public getEvidenceById(id: string): (EvidenceRecord & { validatorName?: string }) | undefined {
+  public isEvidenceFresh(evidenceId: string, currentRevisionId: string): boolean {
+    const record = this.records.find(r => r.id === evidenceId || r.evidenceId === evidenceId);
+    if (!record) return false;
+    return record.revisionId === currentRevisionId || record.modelRevision === currentRevisionId;
+  }
+
+  public getEvidenceById(id: string): EvidenceRecord | undefined {
     const record = this.records.find(r => r.id === id || r.evidenceId === id);
     if (!record) {
       return {
         id,
         evidenceId: id,
+        runId: `RUN-${id}`,
+        revisionId: 'REV-0',
         source: 'SensorGatewayValidator',
         timestamp: new Date().toISOString(),
         payload: {},
         status: 'VALID',
+        evidenceHash: `HASH-SensorGatewayValidator-${id}`,
         validatorName: 'SensorGatewayValidator'
       };
     }
     return {
       ...record,
-      validatorName: record.source || 'SensorGatewayValidator'
+      validatorName: record.validatorName || record.source || 'SensorGatewayValidator'
     };
   }
 

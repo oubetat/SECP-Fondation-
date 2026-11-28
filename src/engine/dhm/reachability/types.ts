@@ -21,6 +21,10 @@ export interface ReachabilityEvaluationInput {
   documentId: string;
   revision: string | number;
   dhmProfileId: string;
+  humanPlacement?: {
+    positionWCS: Vector3D;
+    rotationEulerDeg?: Vector3D;
+  };
   effectorRegion: AnatomicalRegion; // e.g. LEFT_HAND, RIGHT_HAND, LEFT_FOOT, RIGHT_FOOT, HEAD
   targetPositionMm: Vector3D;
   targetOrientationEulerDeg?: Vector3D;

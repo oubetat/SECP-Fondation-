@@ -1,0 +1,5 @@
+{
+  "workstationId": "INDUSTRIAL_MECH_ASY_001",
+  "status": "NOT_QUALIFIED",
+  "reason": "MISSING_STEP_FILE_AND_CMM_DATA"
+}

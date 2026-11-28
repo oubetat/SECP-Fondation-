@@ -257,7 +257,7 @@ export class AssemblyPartExtractor {
       normals = tessResult.normals;
       indices = tessResult.indices;
       topologyMap = tessResult.topologyMap;
-      brepHash = tessResult.brepHash;
+      brepHash = tessResult.brepHash ?? '';
 
       // Compute bounds from BRep solid bounding box if available, else from vertices
       const bbox = (sourceSolid as any).boundingBox;
@@ -371,15 +371,32 @@ export class AssemblyPartExtractor {
     }
 
     // BRep primitive topology counts based on actual solid if available
-    let topologicalFaces = sourceSolid ? (sourceSolid.outerShell?.orientedFaces?.length || 0) : 6;
+    const solidFaces = sourceSolid?.outerShell?.orientedFaces ?? [];
+    const uniqueEdgeIds = new Set<string>();
+    const uniqueVertexIds = new Set<string>();
+    for (const oface of solidFaces) {
+      for (const oe of oface.face.outerLoop?.orientedEdges ?? []) {
+        uniqueEdgeIds.add(oe.edge.id);
+        uniqueVertexIds.add(oe.edge.startVertex.id);
+        uniqueVertexIds.add(oe.edge.endVertex.id);
+      }
+      for (const inner of oface.face.innerLoops ?? []) {
+        for (const oe of inner.orientedEdges ?? []) {
+          uniqueEdgeIds.add(oe.edge.id);
+          uniqueVertexIds.add(oe.edge.startVertex.id);
+          uniqueVertexIds.add(oe.edge.endVertex.id);
+        }
+      }
+    }
+    let topologicalFaces = sourceSolid ? solidFaces.length : 6;
     if (topologyMap && topologyMap.faceTriangleMap) {
       topologicalFaces = Object.keys(topologyMap.faceTriangleMap).length;
     }
-    let topologicalEdges = sourceSolid ? (sourceSolid.edgesCount || 0) : 12;
+    let topologicalEdges = sourceSolid ? uniqueEdgeIds.size : 12;
     if (topologyMap && topologyMap.edgeVertexMap) {
       topologicalEdges = Object.keys(topologyMap.edgeVertexMap).length;
     }
-    let topologicalVertices = sourceSolid ? (sourceSolid.verticesCount || 0) : 8;
+    let topologicalVertices = sourceSolid ? uniqueVertexIds.size : 8;
     if (topologyMap && topologyMap.vertexIndexMap) {
       topologicalVertices = Object.keys(topologyMap.vertexIndexMap).length;
     }
@@ -430,13 +447,21 @@ export class AssemblyPartExtractor {
       status: 'SUCCESS',
       instanceId: targetInstance.instanceId,
       partId: targetInstance.partId || targetInstance.instanceId,
-      name: targetInstance.name,
+      name: targetInstance.name ?? targetInstance.instanceId,
       geometryReference: targetInstance.geometryReference || 'UNKNOWN_GEOM',
       geometryStatus: 'MODELED',
       material: materialName,
       transform: {
-        position: { ...targetInstance.position },
-        rotation: { ...targetInstance.rotation }
+        position: {
+          x: targetInstance.position?.x ?? 0,
+          y: targetInstance.position?.y ?? 0,
+          z: targetInstance.position?.z ?? 0
+        },
+        rotation: {
+          x: targetInstance.rotation?.x ?? 0,
+          y: targetInstance.rotation?.y ?? 0,
+          z: targetInstance.rotation?.z ?? 0
+        }
       },
       solid: {
         solidId: `SOLID_${targetInstance.instanceId}`,

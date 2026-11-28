@@ -5,6 +5,8 @@
  * numerical fields, SIMPLE solver states, turbulence parameters, and aerodynamic monitors.
  */
 
+import type { OGridReport } from './mesh/AirfoilMeshGenerator';
+
 export interface Vector3D {
   x: number;
   y: number;
@@ -39,6 +41,7 @@ export interface FvmFace3D {
   v_bc?: number;                  // Prescribed v-velocity at boundary (m/s)
   w_bc?: number;                  // Prescribed w-velocity at boundary (m/s)
   p_bc?: number;                  // Prescribed pressure at boundary (Pa)
+  patchName?: string;             // Optional boundary patch identifier
 }
 
 export interface FvmCell3D {
@@ -81,8 +84,8 @@ export interface CFDMeshProvenance {
   bRepHash: string;
   meshHash: string;
   generationTimestamp?: string;
-  transformations?: any[];
-  refinementHistory?: any[];
+  transformations?: unknown[];
+  refinementHistory?: unknown[];
 }
 
 export interface FvmMesh3D {
@@ -97,6 +100,7 @@ export interface FvmMesh3D {
   };
   provenance?: CFDMeshProvenance;
   meshProvenance?: CFDMeshProvenance;
+  ogridReport?: OGridReport;
 }
 
 export type Fvm3DMesh = FvmMesh3D;
@@ -181,6 +185,13 @@ export interface CfdIterationLog3D {
   maxVelocity?: number;
   minPressure?: number;
   maxPressure?: number;
+  pressureCap?: number;
+  appliedPPrimeMax?: number;
+  pressureCapActivated?: boolean;
+  velocityCap?: number;
+  postCapVelocityMax?: number;
+  nanDetected?: boolean;
+  infDetected?: boolean;
 }
 
 export interface MomentEvidence3D {
@@ -385,6 +396,7 @@ export interface AerodynamicMonitors3D {
   yPlus?: YPlusEvidence3D;
   forces?: ForcesEvidence3D;
   reference?: FlowReferenceEvidence3D;
+  forceStabilityPassed?: boolean;
 }
 
 export interface ProvenanceIntegrityReport {

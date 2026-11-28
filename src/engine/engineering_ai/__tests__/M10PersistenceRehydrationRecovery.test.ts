@@ -37,7 +37,17 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
       parameterHash: 'PH-STRESS-01',
       modelHash: 'MH-STRESS-01',
       weights: { loadForceN: 0.05, thicknessMm: -2.1 },
-      inputContract: { requiredFields: ['loadForceN', 'thicknessMm'], units: { loadForceN: 'N', thicknessMm: 'mm' }, dimensions: {}, ranges: [] },
+      inputContract: {
+        schemaId: 'SCH-STRESS-01',
+        requiredFields: ['loadForceN', 'thicknessMm'],
+        optionalFields: [],
+        units: { loadForceN: 'N', thicknessMm: 'mm' },
+        dimensions: {},
+        ranges: [],
+        coordinateSystem: 'CARTESIAN',
+        referenceFrame: 'GLOBAL',
+        validityRules: []
+      },
       status: 'QUALIFIED',
       qualificationDate: '2026-01-01T00:00:00Z',
       qualifiedBy: 'VERIFIER-01',
@@ -70,14 +80,14 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         modelId: model.modelId,
         modelVersion: model.version,
         inputs: { loadForceN: 5000 },
-        assumptions: [{ assumptionId: 'A1', description: 'Isotropic material', category: 'ENGINEERING_ASSUMPTION', isCanonicalFact: false }],
-        constraints: [{ constraintId: 'C1', description: 'Stress < Yield', status: 'SATISFIED' }],
+        assumptions: [{ assumptionId: 'A1', statement: 'Isotropic material', category: 'ENGINEERING_ASSUMPTION', rationale: 'Standard steel assumption', isCanonicalFact: false }],
+        constraints: [{ constraintId: 'C1', name: 'Stress < Yield', thresholdValue: 220, status: 'SATISFIED' }],
         reasoningSteps: [
-          { sequenceNumber: 1, role: 'INPUT', description: 'Load input', rationale: 'From CAD boundary' },
-          { sequenceNumber: 2, role: 'CONCLUSION', description: 'Stress compliant', rationale: 'Evaluated' }
+          { stepId: 'S1', sequenceNumber: 1, role: 'INPUT', description: 'Load input', inputsUsed: ['loadForceN'], outputsProduced: ['stress'] },
+          { stepId: 'S2', sequenceNumber: 2, role: 'CONCLUSION', description: 'Stress compliant', inputsUsed: ['stress'], outputsProduced: ['verdict'] }
         ],
         intermediateFindings: ['Nominal stress within bounds'],
-        evidenceBindings: [{ evidenceId: 'EVID-M109-001', relationship: 'SUPPORTING' }],
+        evidenceBindings: [{ evidenceId: 'EVID-M109-001', relationship: 'SUPPORTING', claimReference: 'CLAIM-STRESS-01', summary: 'Supporting evidence' }],
         conclusion: 'Stress meets safety margin',
         limitations: ['Static load only']
       });
@@ -106,9 +116,9 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         inputs: { pressureBar: 12 },
         assumptions: [],
         constraints: [],
-        reasoningSteps: [{ sequenceNumber: 1, role: 'CONCLUSION', description: 'Pressure test PASS', rationale: 'Valid' }],
+        reasoningSteps: [{ stepId: 'S1', sequenceNumber: 1, role: 'CONCLUSION', description: 'Pressure test PASS', inputsUsed: ['pressureBar'], outputsProduced: ['verdict'] }],
         intermediateFindings: [],
-        evidenceBindings: [{ evidenceId: 'EVID-M109-002', relationship: 'SUPPORTING' }],
+        evidenceBindings: [{ evidenceId: 'EVID-M109-002', relationship: 'SUPPORTING', claimReference: 'CLAIM-STRESS-02', summary: 'Supporting evidence' }],
         conclusion: 'Pressure test PASS',
         limitations: []
       });
@@ -139,9 +149,9 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         inputs: { x: 10 },
         assumptions: [],
         constraints: [],
-        reasoningSteps: [{ sequenceNumber: 1, role: 'CONCLUSION', description: 'Done', rationale: 'Done' }],
+        reasoningSteps: [{ stepId: 'S1', sequenceNumber: 1, role: 'CONCLUSION', description: 'Done', inputsUsed: ['x'], outputsProduced: ['verdict'] }],
         intermediateFindings: [],
-        evidenceBindings: [{ evidenceId: 'EVID-01', relationship: 'SUPPORTING' }],
+        evidenceBindings: [{ evidenceId: 'EVID-01', relationship: 'SUPPORTING', claimReference: 'CLAIM-01', summary: 'Supporting evidence' }],
         conclusion: 'Done',
         limitations: []
       });
@@ -165,9 +175,9 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         executionHash: 'EXEC-UNCERT-01',
         predictionNominal: 100,
         confidence: 0.95,
-        confidenceMethod: 'BAYESIAN_POSTERIOR',
-        epistemic: { trainingCoverageScore: 0.9, modelInadequacyEstimate: 0.05, outOfDistributionScore: 0.02, epistemicIndex: 0.1 },
-        aleatoric: { measurementVariability: 0.01, manufacturingToleranceVariance: 0.01, operatingConditionVariance: 0.01, environmentalVariability: 0.01, aleatoricIndex: 0.04 },
+        confidenceMethod: 'PROBABILISTIC_BAYESIAN',
+        epistemic: { trainingCoverageScore: 0.9, modelInadequacyEstimate: 0.05, outOfDistributionScore: 0.02, missingInformationFactors: [], epistemicIndex: 0.1, sourceDescription: 'Surrogate coverage' },
+        aleatoric: { measurementVariability: 0.01, manufacturingToleranceVariance: 0.01, operatingConditionVariance: 0.01, environmentalVariability: 0.01, aleatoricIndex: 0.04, sourceDescription: 'Sensor noise' },
         errorEstimate: { metric: 'RMSE', value: 2.5, isEstablished: true },
         calibration: { status: 'CALIBRATED', method: 'TEMPERATURE_SCALING', referenceDatasetId: 'CAL-DS-01', expectedCalibrationError: 0.02 }
       });
@@ -196,9 +206,9 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         inputs: {},
         assumptions: [],
         constraints: [],
-        reasoningSteps: [{ sequenceNumber: 1, role: 'CONCLUSION', description: 'Done', rationale: 'Done' }],
+        reasoningSteps: [{ stepId: 'S1', sequenceNumber: 1, role: 'CONCLUSION', description: 'Done', inputsUsed: [], outputsProduced: ['verdict'] }],
         intermediateFindings: [],
-        evidenceBindings: [{ evidenceId: 'EVID-AUTH-01', relationship: 'SUPPORTING' }],
+        evidenceBindings: [{ evidenceId: 'EVID-AUTH-01', relationship: 'SUPPORTING', claimReference: 'CLAIM-AUTH-01', summary: 'Supporting evidence' }],
         conclusion: 'Done',
         limitations: []
       });
@@ -224,9 +234,9 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         inputs: {},
         assumptions: [],
         constraints: [],
-        reasoningSteps: [{ sequenceNumber: 1, role: 'CONCLUSION', description: 'Done', rationale: 'Done' }],
+        reasoningSteps: [{ stepId: 'S1', sequenceNumber: 1, role: 'CONCLUSION', description: 'Done', inputsUsed: [], outputsProduced: ['verdict'] }],
         intermediateFindings: [],
-        evidenceBindings: [{ evidenceId: 'EVID-AUTH-02', relationship: 'SUPPORTING' }],
+        evidenceBindings: [{ evidenceId: 'EVID-AUTH-02', relationship: 'SUPPORTING', claimReference: 'CLAIM-AUTH-02', summary: 'Supporting evidence' }],
         conclusion: 'Done',
         limitations: []
       });
@@ -252,9 +262,9 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         inputs: {},
         assumptions: [],
         constraints: [],
-        reasoningSteps: [{ sequenceNumber: 1, role: 'CONCLUSION', description: 'Done', rationale: 'Done' }],
+        reasoningSteps: [{ stepId: 'S1', sequenceNumber: 1, role: 'CONCLUSION', description: 'Done', inputsUsed: [], outputsProduced: ['verdict'] }],
         intermediateFindings: [],
-        evidenceBindings: [{ evidenceId: 'EVID-AUTH-03', relationship: 'SUPPORTING' }],
+        evidenceBindings: [{ evidenceId: 'EVID-AUTH-03', relationship: 'SUPPORTING', claimReference: 'CLAIM-AUTH-03', summary: 'Supporting evidence' }],
         conclusion: 'Done',
         limitations: []
       });
@@ -314,9 +324,9 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
           executionHash: 'EXEC-BAD-CONF',
           predictionNominal: 50,
           confidence: 1.5, // Invalid
-          confidenceMethod: 'BAYESIAN_POSTERIOR',
-          epistemic: { trainingCoverageScore: 0.9, modelInadequacyEstimate: 0.05, outOfDistributionScore: 0.02, epistemicIndex: 0.1 },
-          aleatoric: { measurementVariability: 0.01, manufacturingToleranceVariance: 0.01, operatingConditionVariance: 0.01, environmentalVariability: 0.01, aleatoricIndex: 0.04 },
+          confidenceMethod: 'PROBABILISTIC_BAYESIAN',
+          epistemic: { trainingCoverageScore: 0.9, modelInadequacyEstimate: 0.05, outOfDistributionScore: 0.02, missingInformationFactors: [], epistemicIndex: 0.1, sourceDescription: 'Surrogate coverage' },
+          aleatoric: { measurementVariability: 0.01, manufacturingToleranceVariance: 0.01, operatingConditionVariance: 0.01, environmentalVariability: 0.01, aleatoricIndex: 0.04, sourceDescription: 'Sensor noise' },
           errorEstimate: { metric: 'RMSE', value: 2.5, isEstablished: true },
           calibration: { status: 'UNCALIBRATED' }
         });
@@ -336,9 +346,9 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
           executionHash: 'EXEC-FAB-CAL',
           predictionNominal: 50,
           confidence: 0.8,
-          confidenceMethod: 'BAYESIAN_POSTERIOR',
-          epistemic: { trainingCoverageScore: 0.9, modelInadequacyEstimate: 0.05, outOfDistributionScore: 0.02, epistemicIndex: 0.1 },
-          aleatoric: { measurementVariability: 0.01, manufacturingToleranceVariance: 0.01, operatingConditionVariance: 0.01, environmentalVariability: 0.01, aleatoricIndex: 0.04 },
+          confidenceMethod: 'PROBABILISTIC_BAYESIAN',
+          epistemic: { trainingCoverageScore: 0.9, modelInadequacyEstimate: 0.05, outOfDistributionScore: 0.02, missingInformationFactors: [], epistemicIndex: 0.1, sourceDescription: 'Surrogate coverage' },
+          aleatoric: { measurementVariability: 0.01, manufacturingToleranceVariance: 0.01, operatingConditionVariance: 0.01, environmentalVariability: 0.01, aleatoricIndex: 0.04, sourceDescription: 'Sensor noise' },
           errorEstimate: { metric: 'RMSE', value: 2.5, isEstablished: true },
           calibration: { status: 'UNCALIBRATED', method: 'TEMPERATURE_SCALING' } // Fabricated
         });
@@ -361,9 +371,9 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         inputs: { v: 10 },
         assumptions: [],
         constraints: [],
-        reasoningSteps: [{ sequenceNumber: 1, role: 'CONCLUSION', description: 'Original', rationale: 'Valid' }],
+        reasoningSteps: [{ stepId: 'S1', sequenceNumber: 1, role: 'CONCLUSION', description: 'Original', inputsUsed: ['v'], outputsProduced: ['verdict'] }],
         intermediateFindings: [],
-        evidenceBindings: [{ evidenceId: 'EVID-TAMPER-STEPS', relationship: 'SUPPORTING' }],
+        evidenceBindings: [{ evidenceId: 'EVID-TAMPER-STEPS', relationship: 'SUPPORTING', claimReference: 'CLAIM-TAMPER-STEPS', summary: 'Supporting evidence' }],
         conclusion: 'Original',
         limitations: []
       });
@@ -387,20 +397,27 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         modelVersion: '1.0.0',
         executionHash: 'EXEC-CD-01',
         dependencies: [{
-          dependencyId: CrossDomainIntelligenceEngine.computeDependencyId('CAD', 'REV-01', 'RES-01', 'CTX-HASH-CD-01', 'DEPENDS_ON'),
+          dependencyId: CrossDomainIntelligenceEngine.computeDependencyId('CAD', 'REV-01', 'RES-01', 'CTX-HASH-CD-01', 'CONSUMES'),
           sourceDomain: 'CAD',
+          serviceType: 'CAD_SERVICE',
+          sourceRevisionId: 'R-CD-01',
           sourceRevisionHash: 'REV-01',
+          sourceResultId: 'RES-CD-01',
           sourceResultHash: 'RES-01',
           sourceContextHash: 'CTX-HASH-CD-01',
-          relationship: 'DEPENDS_ON',
+          relationship: 'CONSUMES',
           freshness: 'CURRENT'
         }],
         findings: [{
           findingId: 'FINDING-01',
-          primaryDomain: 'CAD',
-          secondaryDomain: 'FEM',
+          domainA: 'CAD',
+          domainB: 'FEM',
+          sourceIdA: 'CAD-01',
+          sourceIdB: 'FEM-01',
+          valueA: 100,
+          valueB: 120,
           status: 'CONFLICT',
-          description: 'CAD and FEM geometry volume mismatch'
+          rationale: 'CAD and FEM geometry volume mismatch'
         }]
       });
 
@@ -420,20 +437,27 @@ describe('M10.9 — Persistence, Rehydration, Recovery & Replay Hardening', () =
         modelVersion: '1.0.0',
         executionHash: 'EXEC-CD-02',
         dependencies: [{
-          dependencyId: CrossDomainIntelligenceEngine.computeDependencyId('CAD', 'REV-02', 'RES-02', 'CTX-HASH-CD-02', 'DEPENDS_ON'),
+          dependencyId: CrossDomainIntelligenceEngine.computeDependencyId('CAD', 'REV-02', 'RES-02', 'CTX-HASH-CD-02', 'CONSUMES'),
           sourceDomain: 'CAD',
+          serviceType: 'CAD_SERVICE',
+          sourceRevisionId: 'R-CD-02',
           sourceRevisionHash: 'REV-02',
+          sourceResultId: 'RES-CD-02',
           sourceResultHash: 'RES-02',
           sourceContextHash: 'CTX-HASH-CD-02',
-          relationship: 'DEPENDS_ON',
+          relationship: 'CONSUMES',
           freshness: 'CURRENT'
         }],
         findings: [{
           findingId: 'FINDING-02',
-          primaryDomain: 'CAD',
-          secondaryDomain: 'METROLOGY',
+          domainA: 'CAD',
+          domainB: 'METROLOGY',
+          sourceIdA: 'CAD-02',
+          sourceIdB: 'MET-02',
+          valueA: 10.0,
+          valueB: 10.5,
           status: 'CONFLICT',
-          description: 'CMM measurement exceeds CAD tolerance'
+          rationale: 'CMM measurement exceeds CAD tolerance'
         }]
       });
 

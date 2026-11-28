@@ -95,7 +95,7 @@ export class DocumentEvaluator {
 
     try {
       // 1. Evaluate Parameters (Resolve topological parameter dependencies)
-      const evaluatedParams = this.evaluateParameters(doc.parameters);
+      const evaluatedParams = this.evaluateParameters(doc.parameters || []);
       doc.parameters = evaluatedParams;
 
       // 2. Prepare Feature History & Dispatch Tree
@@ -455,7 +455,7 @@ export class DocumentEvaluator {
 
         try {
           // Replace variable identifiers with resolved values
-          let expr = p.expression;
+          let expr = p.expression || String(p.value ?? 0);
           for (const [varName, varVal] of valuesMap.entries()) {
             expr = expr.replace(new RegExp(`\\b${varName}\\b`, 'g'), String(varVal));
           }

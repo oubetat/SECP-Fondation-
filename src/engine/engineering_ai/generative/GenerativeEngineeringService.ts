@@ -28,7 +28,12 @@ export class GenerativeEngineeringService {
     designSpace: DesignSpace,
     parameterSpace: GenerativeParameterSpace,
     objectives: EngineeringObjective[],
-    budget: GenerationBudget
+    budget: GenerationBudget = {
+      maxCandidates: 8,
+      maxSolverRuns: 16,
+      maxComputeTimeSec: 60,
+      gpuWorkersAllocated: 1
+    }
   ): GenerativeDesignSession {
     const sessionId = `GEN-SESS-${Date.now()}`;
     return {
@@ -104,14 +109,14 @@ export class GenerativeEngineeringService {
         validationState: isFeasible ? 'FULLY_VALIDATED' : 'REJECTED',
         violations: isFeasible ? [] : [
           {
-            requirementId: 'REQ-2',
-            requirementName: 'Max Allowable Stress',
-            violationType: 'HARD_CONSTRAINT_VIOLATION',
+            constraintId: 'REQ-2',
+            candidateId: `CAND-${session.sessionId}-${i}`,
+            metricName: 'Max Allowable Stress',
             actualValue: 490,
-            allowableValue: 450,
-            unit: 'MPa',
+            requiredValue: 450,
+            violationAmount: 40,
             severity: 'CRITICAL',
-            details: 'Calculated Von Mises peak stress (490 MPa) violates max allowable limit (450 MPa).'
+            type: 'HARD_CONSTRAINT'
           }
         ],
         paretoStatus: {

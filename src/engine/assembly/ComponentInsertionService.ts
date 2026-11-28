@@ -106,11 +106,11 @@ export class ComponentInsertionService {
     const pos = options.position || { x: 0, y: 0, z: 0 };
     const rot = options.rotation || { x: 0, y: 0, z: 0 };
     
-    const transform: Transform3D = {
+    const transform = new Transform3D({
       position: pos,
       rotation: rot,
       matrix: computeTransformMatrix(pos, rot)
-    };
+    });
 
     const occurrence: AssemblyOccurrence = {
       occurrenceId,
@@ -164,17 +164,18 @@ export class ComponentInsertionService {
     if (!doc || !doc.assembly || !doc.assembly.instances) return;
     for (const inst of doc.assembly.instances) {
       if (!this.occurrences.has(inst.instanceId)) {
-        const part = this.engine.getPart(inst.documentId);
+        const docId = inst.documentId || '';
+        const part = docId ? this.engine.getPart(docId) : undefined;
         const pos = inst.position || { x: 0, y: 0, z: 0 };
         const rot = inst.rotation || { x: 0, y: 0, z: 0 };
-        const transform: Transform3D = {
+        const transform = new Transform3D({
           position: pos,
           rotation: rot,
           matrix: computeTransformMatrix(pos, rot)
-        };
+        });
         this.occurrences.set(inst.instanceId, {
           occurrenceId: inst.instanceId,
-          componentId: inst.documentId,
+          componentId: docId,
           componentRevision: part ? `V${part.revision || 1}` : 'V1',
           parentAssemblyId: 'asm-root-001',
           transform,

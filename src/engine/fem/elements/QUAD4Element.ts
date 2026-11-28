@@ -1,11 +1,16 @@
 import { Matrix } from '../core/MathUtils';
+import { ElementComputedStiffness, ElementStrainStressResult, MaterialProperties } from './types';
 
 export class QUAD4Element {
+  static readonly formulationVersion = 'QUAD4-ISO-2D-v1';
+  static readonly elementTypeId = 'QUAD4';
+
   public static computeStiffness(
-    id: string,
+    elementId: string,
     coords: number[][],
-    material: any
-  ): { Ke: Matrix; stiffnessMatrix: Matrix } {
+    material: MaterialProperties,
+    integrationRuleId = 'GAUSS_QUAD_2X2'
+  ): ElementComputedStiffness {
     const E = material.E ?? 200e9;
     if (E <= 0) throw new Error("Invalid Young's Modulus E");
     const nu = material.nu ?? 0.3;
@@ -109,17 +114,23 @@ export class QUAD4Element {
     }
 
     const mat = new Matrix(8, 8, Ke);
+    const matrixHash = `QUAD4_8x8_E${E}_NU${nu}_T${t}`;
     return {
-      Ke: mat,
-      stiffnessMatrix: mat
+      elementId,
+      elementTypeId: this.elementTypeId,
+      formulationVersion: this.formulationVersion,
+      stiffnessMatrix: mat,
+      integrationRuleId,
+      dofCount: 8,
+      matrixHash
     };
   }
 
   public static computeStrainStress(
     coords: number[][],
     u_e: number[],
-    material: any
-  ): { strain: number[]; stress: number[]; vonMisesStress: number } {
+    material: MaterialProperties
+  ): ElementStrainStressResult {
     const E = material?.E ?? 200e9;
     const nu = material?.nu ?? 0.3;
 

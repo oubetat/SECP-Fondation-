@@ -65,11 +65,11 @@ export class HardAcceptanceGate232 {
           name: `Element ${el} adversarial robustness`,
           passed: verdict.batteryResults.adversarialPass
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
         checks.push({
           name: `Element ${el} executed and verified`,
           passed: false,
-          details: `Error encountered: ${err?.message ?? err}`
+          details: `Error encountered: ${err instanceof Error ? err.message : String(err)}`
         });
       }
     }
@@ -82,11 +82,11 @@ export class HardAcceptanceGate232 {
         passed: summary.hardGatePassed && summary.verifiedElements.length >= targetElements.length,
         details: `${summary.verifiedElements.length} elements verified in evidence log`
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       checks.push({
         name: "Full evidence battery executed and verified for PATCH-232",
         passed: false,
-        details: `Error: ${err?.message ?? err}`
+        details: `Error: ${err instanceof Error ? err.message : String(err)}`
       });
     }
 

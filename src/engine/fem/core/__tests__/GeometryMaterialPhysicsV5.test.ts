@@ -7,6 +7,7 @@ import { GeometryMaterialValidator } from '../GeometryMaterialValidator';
 import { TET43DFormulation } from '../TET43DFormulation';
 import { Bar1DFormulation } from '../Bar1DFormulation';
 import { FEMEvidenceEngine } from '../FEMEvidenceEngine';
+import { DomainBindingTestUtility } from '../../../crossdomain/DomainBindingTestUtility';
 
 describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integration & Qualification', () => {
 
@@ -63,7 +64,8 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
         elementId: 'E1',
         formulationId: 'TET4_3D',
         nodeIds: ['N1', 'N2', 'N3', 'N4'],
-        materialId: 'MAT1'
+        materialId: 'MAT1',
+        sectionId: 'SEC1'
       }]
     ]);
 
@@ -130,7 +132,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       
       // 1. Baseline Solve without spatial field
       const modelBase = createBarModel(100, 10, 200000);
-      const resBase = fem.solve(modelBase);
+      const resBase = fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelBase));
 
       // 2. Spatial Field with uniform expression E = 200000
       const modelSpatial = createBarModel(100, 10, 200000);
@@ -138,7 +140,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       modelSpatial.spatialMaterialFields = new Map([['FIELD_HOMO', field]]);
       modelSpatial.elements.get('E1')!.spatialFieldId = 'FIELD_HOMO';
 
-      const resSpatial = fem.solve(modelSpatial);
+      const resSpatial = fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelSpatial));
 
       // Verify 100% numerical identity
       expect(resSpatial.U[1]).toBeCloseTo(resBase.U[1], 10);
@@ -167,7 +169,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_GRADED';
 
       const fem = new FEMCore();
-      const res = fem.solve(model);
+      const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
       const u_fem = res.U[1]; // Displ at N2
       // For a single bar element evaluated at midpoint x=50, E_mid = 150000
@@ -197,8 +199,8 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model2.elements.get('E1')!.spatialFieldId = 'F2';
 
       const fem = new FEMCore();
-      const res1 = fem.solve(model1);
-      const res2 = fem.solve(model2);
+      const res1 = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model1));
+      const res2 = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model2));
 
       // Evaluated at midpoint x=50, E(50) for F1 is 150,000, and E(50) for F2 is 150,000!
       expect(res1.U[1]).toBeCloseTo(res2.U[1], 10);
@@ -216,8 +218,8 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       modelGrad.elements.get('E1')!.spatialFieldId = 'FIELD_ZERO_GRAD';
 
       const fem = new FEMCore();
-      const resBase = fem.solve(modelBase);
-      const resGrad = fem.solve(modelGrad);
+      const resBase = fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelBase));
+      const resGrad = fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelGrad));
 
       expect(resGrad.U[1]).toBeCloseTo(resBase.U[1], 10);
       expect(resGrad.fields.totalStrainEnergy).toBeCloseTo(resBase.fields.totalStrainEnergy, 10);
@@ -251,7 +253,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       };
 
       const fem = new FEMCore();
-      const res = fem.solve(model);
+      const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
       // Verify global equilibrium: Reaction at N1 equals applied force at N4
       expect(res.reactions[0]).toBeCloseTo(-1000, 8);
@@ -296,7 +298,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       const E_assembly = (k_assembly * 100) / 10;
 
       // 2. Solve and evaluate stress/strain
-      const res = fem.solve(model);
+      const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
       const elemRes = res.fields.elementFields.get('E1')!;
       const E_recovery = elemRes.stress.sigma_x / elemRes.strain.epsilon_x;
 
@@ -315,7 +317,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       const dofMgr = fem.getDOFManager();
       dofMgr.buildDOFs(model, new Map([['TET4_3D', tetFormulation]]));
 
-      const res = fem.solve(model);
+      const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
       expect(res.equilibrium.ok).toBe(true);
 
       const elemRes = res.fields.elementFields.get('E1')!;
@@ -338,7 +340,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_NEG_E';
 
       const fem = new FEMCore();
-      expect(() => fem.solve(model)).toThrow(/\[SPATIAL_FIELD_BOUNDS_ERROR\]|\[INVALID_SPATIAL_FIELD_PROPERTY\]/);
+      expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_BOUNDS_ERROR\]|\[INVALID_SPATIAL_FIELD_PROPERTY\]/);
     });
 
     it('V5-ADV-002: Rejects invalid Poisson ratio (nu >= 0.5 or nu < -1) from spatial field evaluation in 3D', () => {
@@ -348,7 +350,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_BAD_NU';
 
       const fem = new FEMCore();
-      expect(() => fem.solve(model)).toThrow(/\[SPATIAL_FIELD_BOUNDS_ERROR\]|\[INVALID_SPATIAL_FIELD_PROPERTY\]/);
+      expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_BOUNDS_ERROR\]|\[INVALID_SPATIAL_FIELD_PROPERTY\]/);
     });
 
     it('V5-ADV-003: Rejects spatial field missing required property E', () => {
@@ -359,7 +361,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_MISSING_E';
 
       const fem = new FEMCore();
-      expect(() => fem.solve(model)).toThrow(/\[SPATIAL_FIELD_MISSING_PROPERTY\]/);
+      expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_MISSING_PROPERTY\]/);
     });
 
     it('V5-ADV-004: Rejects base material mismatch between field and element', () => {
@@ -369,7 +371,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_MISMATCH';
 
       const fem = new FEMCore();
-      expect(() => fem.solve(model)).toThrow(/\[SPATIAL_FIELD_MATERIAL_MISMATCH\]/);
+      expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_MATERIAL_MISMATCH\]/);
     });
 
     it('V5-ADV-005: Rejects unregistered spatial field ID referenced on element', () => {
@@ -377,7 +379,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_DOES_NOT_EXIST';
 
       const fem = new FEMCore();
-      expect(() => fem.solve(model)).toThrow(/\[SPATIAL_FIELD_NOT_FOUND\]/);
+      expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_NOT_FOUND\]/);
     });
 
     it('V5-ADV-006: Rejects spatial material fields on non-supported formulations (e.g. TET4_PLASTIC)', () => {
@@ -389,7 +391,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_PLASTIC_UNSUPPORTED';
 
       const fem = new FEMCore();
-      expect(() => fem.solve(model)).toThrow(/\[UNSUPPORTED_FORMULATION_SPATIAL_FIELD\]/);
+      expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[UNSUPPORTED_FORMULATION_SPATIAL_FIELD\]/);
     });
 
     it('V5-ADV-007: Enforces revision invalidation when spatial field assignment changes', () => {
@@ -415,7 +417,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       expect(() => GeometryMaterialValidator.preFlightCheck(model)).not.toThrow();
 
       const fem = new FEMCore();
-      const res = fem.solve(model);
+      const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
       const evidence = FEMEvidenceEngine.generateEvidence(model, res);
 
       // Update geometry revision
@@ -453,7 +455,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.assignmentId = 'ASGN_LOCAL';
 
       const fem = new FEMCore();
-      const res = fem.solve(model);
+      const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
       // Element midpoint in global is x=50.
       // In local frame with origin at x=50, local_x = 50 - 50 = 0.
@@ -469,7 +471,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_DIV_ZERO';
 
       const fem = new FEMCore();
-      expect(() => fem.solve(model)).toThrow(/\[SPATIAL_FIELD_ERROR\]/);
+      expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_ERROR\]/);
     });
 
     it('V5-ADV-010: Asserts non-support for thermal/electrical multiphysics claims', () => {
@@ -480,7 +482,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
 
       const fem = new FEMCore();
       // Structural formulation requiring E will throw missing mandatory property E
-      expect(() => fem.solve(model)).toThrow(/\[SPATIAL_FIELD_MISSING_PROPERTY\]/);
+      expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[SPATIAL_FIELD_MISSING_PROPERTY\]/);
     });
 
     it('V5-ADV-011: Protects against zero-length or degenerate element with spatial field', () => {
@@ -490,7 +492,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_DEGENERATE';
 
       const fem = new FEMCore();
-      expect(() => fem.solve(model)).toThrow(/\[ZERO_LENGTH_ELEMENT\]/);
+      expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(model))).toThrow(/\[ZERO_LENGTH_ELEMENT\]/);
     });
 
     it('V5-ADV-012: Confirms strain energy conservation and force equilibrium in 3D graded continuum mesh', () => {
@@ -500,7 +502,7 @@ describe('SECP-PROGRAMMABLE-MATERIAL-V5-001: Spatial Material Physics Integratio
       model.elements.get('E1')!.spatialFieldId = 'FIELD_ENERGY_CHECK';
 
       const fem = new FEMCore();
-      const res = fem.solve(model);
+      const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
 
       expect(res.equilibrium.ok).toBe(true);
       expect(res.energy.ok).toBe(true);

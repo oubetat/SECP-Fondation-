@@ -6,9 +6,9 @@
 import { 
   MachiningOperationConfig, 
   VerifiedToolpathTrajectory, 
-  MachiningParameters,
-  ToolHolderGeometry
+  ToolHolder
 } from './ToolpathTypes';
+import { ToolType } from './toolpath/ToolpathTypes';
 import { CuttingToolModel } from './CuttingToolModel';
 import { CAMStockModel } from './CAMStockModel';
 import { ThreeAxisToolpathEngine } from './ThreeAxisToolpathEngine';
@@ -39,7 +39,7 @@ export class ParametricCAMBridge {
     await stockModel.initializeAsync();
 
     // 2. Tool Assembly Setup
-    const holder: ToolHolderGeometry = {
+    const holder: ToolHolder = {
       holderId: 'holder-er32',
       name: 'ER32 Collet Chuck',
       gaugeDiameterMm: 50,
@@ -51,7 +51,7 @@ export class ParametricCAMBridge {
     const tool = await CuttingToolModel.createTool(
       'tool-em-12',
       '12mm Carbide 4-Flute Endmill',
-      'FLAT_ENDMILL',
+      ToolType.FLAT_END_MILL,
       12.0,
       4,
       30.0,
@@ -78,7 +78,7 @@ export class ParametricCAMBridge {
     };
 
     // 4. Machining Operation Configuration
-    const params: MachiningParameters = {
+    const params: NonNullable<MachiningOperationConfig['parameters']> = {
       stepoverMm: 4.8,
       stepdownMm: 5.0,
       stockToLeaveMm: 0.5,

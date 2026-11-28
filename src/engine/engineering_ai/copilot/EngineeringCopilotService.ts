@@ -26,14 +26,24 @@ import {
   ClaimClassificationType,
   EngineeringCopilotPolicy
 } from './EngineeringCopilotTypes314';
-import { EvidenceBus314 } from './EvidenceBus314';
+import { EvidenceBus314, EvidenceRecord } from './EvidenceBus314';
+
+interface CopilotMessage {
+  id: string;
+  sender: 'USER' | 'ASSISTANT';
+  content: string;
+  validationStatus?: CopilotResponseContract['validationStatus'];
+  claims?: ClaimGrounding[];
+  evidenceReferences?: EvidenceReference[];
+  timestamp: string;
+}
 
 export class EngineeringCopilotService {
   private static instance: EngineeringCopilotService;
   private evidenceBus: EvidenceBus314;
   private currentSession: CopilotSession | null = null;
   private policy: EngineeringCopilotPolicy;
-  private messages: any[] = [];
+  private messages: CopilotMessage[] = [];
 
   constructor() {
     this.evidenceBus = EvidenceBus314.getInstance();
@@ -48,20 +58,20 @@ export class EngineeringCopilotService {
     };
   }
 
-  public getConversationHistory(): any[] {
+  public getConversationHistory(): CopilotMessage[] {
     return this.messages;
   }
 
-  public ask(params: { prompt: string; targetContextPartId?: string }): any {
-    if (!this.currentSession) {
+  public ask(params: { prompt: string; targetContextPartId?: string }): CopilotMessage {
+    const activeSession =
+      this.currentSession ??
       this.createSession('USR-001', {
         projectId: 'PRJ-AERO-TURBINE',
         currentRevisionId: 'REV-B-02',
         partId: params.targetContextPartId || 'TURBINE-ROTOR-DISC-B02'
       });
-    }
 
-    const userMsg = {
+    const userMsg: CopilotMessage = {
       id: `MSG-USER-${Date.now()}`,
       sender: 'USER',
       content: params.prompt,
@@ -69,9 +79,9 @@ export class EngineeringCopilotService {
     };
     this.messages.push(userMsg);
 
-    const res = this.processEngineerRequest(params.prompt, this.currentSession!);
+    const res = this.processEngineerRequest(params.prompt, activeSession);
 
-    const assistantMsg = {
+    const assistantMsg: CopilotMessage = {
       id: `MSG-AI-${Date.now()}`,
       sender: 'ASSISTANT',
       content: res.aiInterpretation,
@@ -248,7 +258,7 @@ export class EngineeringCopilotService {
 
       // Execute Tool Category
       if (step.toolCategory === 'CAD_KERNEL') {
-        const ev = this.evidenceBus.registerEvidence(
+        const rec = this.evidenceBus.registerEvidence(
           'CAD_KERNEL',
           `RUN-CAD-${Date.now()}`,
           session.context.currentRevisionId,
@@ -256,16 +266,17 @@ export class EngineeringCopilotService {
           'VALIDATED',
           { manifold: 1, selfIntersections: 0, wallThicknessMm: 10 }
         );
+        const ev = this.toEvidenceReference(rec, 'CAD_KERNEL', 'VALIDATED');
         step.evidenceId = ev.evidenceId;
         step.status = 'COMPLETED';
         step.resultSummary = 'B-Rep geometry confirmed manifold and solid.';
         evidenceEmitted.push(ev);
       } else if (step.toolCategory === 'FEM_SOLVER') {
-        const status = simulateUnconverged ? 'UNCONVERGED' : 'VALIDATED';
+        const status: EvidenceReference['status'] = simulateUnconverged ? 'UNCONVERGED' : 'VALIDATED';
         const maxStress = simulateUnconverged ? 680 : 320;
         const fos = simulateUnconverged ? 0.95 : 2.45;
 
-        const ev = this.evidenceBus.registerEvidence(
+        const rec = this.evidenceBus.registerEvidence(
           'FEM_SOLVER',
           `RUN-FEA-${Date.now()}`,
           session.context.currentRevisionId,
@@ -273,6 +284,7 @@ export class EngineeringCopilotService {
           status,
           { maxVonMisesStressMPa: maxStress, yieldSafetyFactorFoS: fos, maxDisplacementMm: 0.18 }
         );
+        const ev = this.toEvidenceReference(rec, 'FEM_SOLVER', status);
         step.evidenceId = ev.evidenceId;
         step.status = 'COMPLETED';
         step.resultSummary = simulateUnconverged
@@ -280,7 +292,7 @@ export class EngineeringCopilotService {
           : `FEA Solver converged. Max stress: ${maxStress} MPa. FoS: ${fos}.`;
         evidenceEmitted.push(ev);
       } else if (step.toolCategory === 'REVIEW_ENGINE') {
-        const ev = this.evidenceBus.registerEvidence(
+        const rec = this.evidenceBus.registerEvidence(
           'DESIGN_REVIEW',
           `RUN-REV-${Date.now()}`,
           session.context.currentRevisionId,
@@ -288,6 +300,7 @@ export class EngineeringCopilotService {
           'VALIDATED',
           { criticalFindings: 0, highFindings: 1, completenessScorePct: 94 }
         );
+        const ev = this.toEvidenceReference(rec, 'DESIGN_REVIEW', 'VALIDATED');
         step.evidenceId = ev.evidenceId;
         step.status = 'COMPLETED';
         step.resultSummary = 'Design review complete. 1 High finding (fillet radius check).';
@@ -300,6 +313,32 @@ export class EngineeringCopilotService {
 
     plan.status = 'COMPLETED';
     return { executedPlan: plan, evidenceEmitted };
+  }
+
+  private toEvidenceReference(
+    rec: EvidenceRecord,
+    source: EvidenceReference['source'],
+    status: EvidenceReference['status']
+  ): EvidenceReference {
+    const metrics: Record<string, number | string> = {};
+    if (rec.metrics && typeof rec.metrics === 'object') {
+      for (const [k, v] of Object.entries(rec.metrics as Record<string, unknown>)) {
+        if (typeof v === 'number' || typeof v === 'string') {
+          metrics[k] = v;
+        }
+      }
+    }
+    return {
+      evidenceId: rec.evidenceId,
+      source,
+      runId: rec.runId,
+      revisionId: rec.revisionId,
+      timestamp: rec.timestamp,
+      evidenceHash: rec.evidenceHash,
+      validatorName: rec.validatorName,
+      status,
+      metrics
+    };
   }
 
   /**

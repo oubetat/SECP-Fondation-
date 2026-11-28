@@ -1,0 +1,105 @@
+{
+  "revision": 2,
+  "timestamp": "2026-11-14T09:11:00Z",
+  "method": "Revised NIOSH Lifting Equation (Waters et al., 1993, Ergonomics, 36(7), 749-776)",
+  "taskId": "TASK-F",
+  "originalInputs": {
+    "loadWeightKg": 7.2,
+    "horizontalDistanceMm": 380,
+    "verticalOriginMm": 950,
+    "verticalTravelMm": 200,
+    "asymmetricAngleDeg": 15,
+    "frequencyPerMin": 2,
+    "durationHours": 0.5,
+    "couplingQuality": "GOOD"
+  },
+  "unitConversions": {
+    "H_cm": 38,
+    "V_cm": 95,
+    "D_cm": 20,
+    "A_deg": 15,
+    "F_liftsPerMin": 2,
+    "durationRule": "0.5 hr <= 1 hr (Short duration)",
+    "verticalRule": "95 cm >= 75 cm (30 in)"
+  },
+  "independentCalculation": {
+    "LC_kg": 23.0,
+    "HM": {
+      "formula": "25 / H_cm (valid for 25 <= H <= 63 cm)",
+      "exact": 0.6578947368421053,
+      "rounded3Dec": 0.658
+    },
+    "VM": {
+      "formula": "1 - 0.003 * |V_cm - 75| (valid for 0 <= V <= 175 cm)",
+      "exact": 0.94,
+      "rounded3Dec": 0.94
+    },
+    "DM": {
+      "formula": "D < 25 cm => 1.0 (boundary rule; unconstrained 0.82 + 4.5 / 20 = 1.045 capped at 1.0)",
+      "exact": 1.0,
+      "rounded3Dec": 1.0
+    },
+    "AM": {
+      "formula": "1 - 0.0032 * A_deg (valid for 0 <= A <= 135 deg)",
+      "exact": 0.952,
+      "rounded3Dec": 0.952
+    },
+    "FM": {
+      "reference": "Waters et al. (1993) Table 5 (p. 760): F = 2 lifts/min, Duration <= 1 hr, V >= 75 cm (30 in)",
+      "exact": 0.91
+    },
+    "CM": {
+      "reference": "Waters et al. (1993) Table 7 (p. 761): Coupling = GOOD, V >= 75 cm",
+      "exact": 1.0
+    },
+    "RWL_kg": {
+      "formula": "LC * HM * VM * DM * AM * FM * CM",
+      "exactUnrounded": 12.322262105263157,
+      "rounded2Dec": 12.32
+    },
+    "LI": {
+      "formula": "L / RWL",
+      "exactUnrounded": 0.5843082981431383,
+      "rounded2Dec": 0.58
+    }
+  },
+  "engineComparison": {
+    "engineSource": "src/engine/dhm/ergonomics/NIOSHEngine.ts (NIOSHEngine.evaluateLiftingEquation)",
+    "engineMultipliers": {
+      "lc": 23,
+      "hm": 0.658,
+      "vm": 0.94,
+      "dm": 1,
+      "am": 0.952,
+      "fm": 0.84,
+      "cm": 1
+    },
+    "engineRWL_kg": 11.37,
+    "engineLI": 0.63,
+    "discrepancies": [
+      {
+        "parameter": "FM",
+        "independentValue": 0.91,
+        "engineValue": 0.84,
+        "delta": -0.07,
+        "rootCause": "NIOSHEngine.getFrequencyMultiplier (lines 257-272) omits standard frequencies [0.5, 2, 3, 5, 7, 8, 10, 11, 13, 14] and uses coarse bins [0.2, 1, 4, 6, 9, 12, 15] with findIndex(freq => f <= freq), erroneously snapping F=2/min to the F=4/min bin (FM=0.84 instead of Table 5 FM=0.91)."
+      },
+      {
+        "parameter": "RWL_kg",
+        "independentValue": 12.32,
+        "engineValue": 11.37,
+        "delta": -0.95,
+        "rootCause": "Propagated from FM discrepancy (0.84 vs 0.91); prior revision 1 report also erroneously copied 0.84 and reported 11.376/0.633 from rounded HM=0.658."
+      },
+      {
+        "parameter": "LI",
+        "independentValue": 0.58,
+        "engineValue": 0.63,
+        "delta": 0.05,
+        "rootCause": "Propagated from RWL underestimation (11.37 vs 12.32 kg)."
+      }
+    ]
+  },
+  "status": "DISCREPANCY_FOUND",
+  "reconciliation": "NOT_RECONCILED_ENGINE_FM_TABLE_DEFECT"
+}

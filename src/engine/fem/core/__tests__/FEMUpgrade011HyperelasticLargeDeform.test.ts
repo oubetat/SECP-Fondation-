@@ -145,14 +145,15 @@ describe("SECP-PHYSICS-EXPANSION-001: Hyperelasticity & Large Deformation", () =
             elementId: "E1",
             formulationId: "TET4_LARGE_DEFORM",
             nodeIds: ["N0", "N1", "N2", "N3"],
-            materialId: "RUBBER"
+            materialId: "RUBBER",
+            sectionId: "S1"
           }
         ]
       ]),
       materials: new Map<string, FEMMaterial>([
         ["RUBBER", { materialId: "RUBBER", name: "Elastomer", E: 100.0, nu: 0.45, density: 1.1e-9 }]
       ]),
-      sections: new Map(),
+      sections: new Map([["S1", { sectionId: "S1" }]]),
       boundaryConditions: [
         // Fix base nodes N0, N2, N3 in all directions
         { nodeId: "N0", dof: DOFComponent.UX, value: 0 },

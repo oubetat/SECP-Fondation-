@@ -9,8 +9,52 @@ import {
   DigitalThreadNode,
   ProductArchitecture
 } from './ProductArchitectureTypes';
-import { RequirementTraceabilityGraph } from '../TraceabilityTypes';
-import { BOMReference, ComponentReference } from '../ProductConfigurationTypes';
+export interface ArchitectureBOMItem {
+  itemNumber: number;
+  componentId: string;
+  partNumber: string;
+  name: string;
+  quantity: number;
+  unit: string;
+  subsystem: string;
+  unitMassKg: number;
+  totalMassKg: number;
+  material?: string;
+}
+
+export interface ArchitectureBOMExport {
+  bomId: string;
+  assemblyId: string;
+  revision: string;
+  status: 'RELEASED' | 'DRAFT';
+  items: ArchitectureBOMItem[];
+}
+
+export interface ArchitectureTraceNode {
+  nodeId: string;
+  type: 'MODEL' | 'DESIGN_FEATURE' | 'REQUIREMENT';
+  name: string;
+  status: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface ArchitectureTraceEdge {
+  edgeId: string;
+  sourceNodeId: string;
+  targetNodeId: string;
+  relationshipType: 'CONTAINS' | 'SATISFIES';
+}
+
+export interface ArchitectureTraceabilityGraphExport {
+  graphId: string;
+  nodes: ArchitectureTraceNode[];
+  edges: ArchitectureTraceEdge[];
+  coverage: {
+    totalRequirements: number;
+    satisfiedRequirements: number;
+    coveragePercentage: number;
+  };
+}
 
 export class ArchitectureTraceabilityBridge {
   /**
@@ -184,20 +228,9 @@ export class ArchitectureTraceabilityBridge {
   /**
    * Transforms the ProductArchitecture into an EPC-005 compliant Bill of Materials (BOM).
    */
-  public static exportToBOM(arch: ProductArchitecture): BOMReference {
+  public static exportToBOM(arch: ProductArchitecture): ArchitectureBOMExport {
     const bomId = `BOM-${arch.productId}-${arch.variantCode}-REV${arch.revision}`;
-    const items: Array<{
-      itemNumber: number;
-      componentId: string;
-      partNumber: string;
-      name: string;
-      quantity: number;
-      unit: string;
-      subsystem: string;
-      unitMassKg: number;
-      totalMassKg: number;
-      material?: string;
-    }> = [];
+    const items: ArchitectureBOMItem[] = [];
 
     let itemSeq = 1;
     for (const sub of arch.subsystems) {
@@ -229,10 +262,10 @@ export class ArchitectureTraceabilityBridge {
   /**
    * Transforms the ProductArchitecture into an EPC-003 Traceability Graph.
    */
-  public static exportToTraceabilityGraph(arch: ProductArchitecture): RequirementTraceabilityGraph {
+  public static exportToTraceabilityGraph(arch: ProductArchitecture): ArchitectureTraceabilityGraphExport {
     const graphId = `GRAPH-${arch.architectureId}`;
-    const nodes: any[] = [];
-    const edges: any[] = [];
+    const nodes: ArchitectureTraceNode[] = [];
+    const edges: ArchitectureTraceEdge[] = [];
 
     // Add Architecture Node
     nodes.push({

@@ -451,7 +451,7 @@ export class TET4LargeDeformationFormulation implements FEMElementFormulation {
       vonMisesStress,
       strainEnergy: strainEnergy * volume0,
       location: 'CENTROID',
-      units: { strain: 'dimensionless (Green-Lagrange)', stress: 'MPa (Cauchy)', strainEnergy: 'N*mm' }
+      units: { strain: 'dimensionless', stress: 'MPa', strainEnergy: 'N*mm' }
     };
   }
 }

@@ -34,8 +34,8 @@ export class LoadVectorAssembler {
         if (load.dof === 'UX') fx += load.magnitude;
         if (load.dof === 'UY') fy += load.magnitude;
         if (load.dof === 'UZ') fz += load.magnitude;
-      } catch (err: any) {
-        errors.push(err.message);
+      } catch (err: unknown) {
+        errors.push(err instanceof Error ? err.message : String(err));
       }
     }
 

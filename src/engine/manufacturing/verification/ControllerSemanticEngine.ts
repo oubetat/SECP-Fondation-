@@ -95,7 +95,7 @@ export class ControllerSemanticEngine {
 
           // Subprogram call check (M98 / G65)
           if ((letter === "M" && Number(w.value) === 98) || (letter === "G" && Number(w.value) === 65)) {
-            const pWord = words.find(x => x.letter === "P");
+            const pWord = words.find((x: { letter: string; value: number }) => x.letter === "P");
             if (pWord) {
               subprograms.push(String(pWord.value));
             } else {

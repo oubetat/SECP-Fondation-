@@ -133,7 +133,7 @@ export class DivergenceRecoveryEngine {
   }
 
   public getRecoveryLog(): DivergenceRecoveryRecord[] {
-    return Object.freeze([...this.recoveryLog]);
+    return [...this.recoveryLog];
   }
 
   private hasNonFinite(arr: number[]): boolean {

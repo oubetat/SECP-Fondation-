@@ -1,0 +1,5 @@
+{
+  "readiness": "NOT_MANUFACTURING_READY",
+  "authorization": "DENIED",
+  "reason": "PHYSICAL_VALIDATION_GAPS_DETECTED"
+}

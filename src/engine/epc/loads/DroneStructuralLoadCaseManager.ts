@@ -739,7 +739,7 @@ export class DroneStructuralLoadCaseManager {
     const aeroOutputs = this.aeroManager.evaluateAerodynamicModel(vForward);
     const fDrag = aeroOutputs.forcesAndMoments.dragN; // 5.49 N
     const fLift = aeroOutputs.forcesAndMoments.liftN; // 0.53 N
-    const mPitch = aeroOutputs.forcesAndMoments.pitchingMomentNm; // -0.18 Nm
+    const mPitch = aeroOutputs.forcesAndMoments.pitchMomentNm; // -0.18 Nm
 
     // Forward flight equilibrium thrust components
     const fWeight = mTotal * g; // 63.7432 N

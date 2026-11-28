@@ -2,32 +2,38 @@
   "machineId": "MACHINE_TRUNNION_5AXIS_01",
   "machineRevision": 1,
   "name": "High-Precision 5-Axis Trunnion VMC",
+  "kinematicType": "MILL_5_AXIS",
   "axisDefinitions": {
     "X": {
+      "type": "LINEAR_X",
       "minLimit": -600,
       "maxLimit": 600,
       "maxFeed": 30000,
       "unit": "mm"
     },
     "Y": {
+      "type": "LINEAR_Y",
       "minLimit": -400,
       "maxLimit": 400,
       "maxFeed": 30000,
       "unit": "mm"
     },
     "Z": {
+      "type": "LINEAR_Z",
       "minLimit": -50,
       "maxLimit": 500,
       "maxFeed": 30000,
       "unit": "mm"
     },
     "A": {
+      "type": "ROTARY_A",
       "minLimit": -120,
       "maxLimit": 120,
       "maxFeed": 18000,
       "unit": "deg"
     },
     "C": {
+      "type": "ROTARY_C",
       "minLimit": -99999,
       "maxLimit": 99999,
       "maxFeed": 36000,
@@ -116,7 +122,7 @@
     "sourceId": "SYSTEM_MACHINE_LIB",
     "sourceType": "STANDARD",
     "reference": "Industrial Machine Specifications",
-    "timestamp": "2026-11-01T07:55:17.103Z",
+    "timestamp": "2026-11-28T08:11:27.297Z",
     "author": "SECP Kinematics Team",
     "hash": "0xTRUNNION5AXIS"
   }

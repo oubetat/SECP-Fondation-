@@ -1,7 +1,16 @@
 import { Matrix } from '../core/MathUtils';
+import { ElementComputedStiffness, ElementStrainStressResult, MaterialProperties } from './types';
 
 export class TRI3Element {
-  public static computeStiffness(id: string, coords: number[][], material: any): { Ke: Matrix; stiffnessMatrix: Matrix } {
+  static readonly formulationVersion = 'TRI3-CST-2D-v1';
+  static readonly elementTypeId = 'TRI3';
+
+  public static computeStiffness(
+    elementId: string,
+    coords: number[][],
+    material: MaterialProperties,
+    integrationRuleId = 'TRI_2D_1PT'
+  ): ElementComputedStiffness {
     const E = material?.E || 200e9;
     if (E <= 0) throw new Error("Invalid Young's Modulus E");
     const nu = material?.nu ?? 0.3;
@@ -68,17 +77,23 @@ export class TRI3Element {
     }
 
     const mat = new Matrix(6, 6, Ke);
+    const matrixHash = `TRI3_6x6_E${E}_NU${nu}_T${t}_A${area.toFixed(6)}`;
     return {
-      Ke: mat,
-      stiffnessMatrix: mat
+      elementId,
+      elementTypeId: this.elementTypeId,
+      formulationVersion: this.formulationVersion,
+      stiffnessMatrix: mat,
+      integrationRuleId,
+      dofCount: 6,
+      matrixHash
     };
   }
 
   public static computeStrainStress(
     coords: number[][],
     u_e: number[],
-    material: any
-  ): { strain: number[]; stress: number[]; vonMisesStress: number } {
+    material: MaterialProperties
+  ): ElementStrainStressResult {
     const E = material?.E || 200e9;
     const nu = material?.nu ?? 0.3;
 

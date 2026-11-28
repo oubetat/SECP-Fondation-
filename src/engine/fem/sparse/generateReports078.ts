@@ -26,7 +26,7 @@ export function generateAllReports078(outDir: string = path.join(process.cwd(), 
     fs.mkdirSync(outDir, { recursive: true });
   }
 
-  const writeReport = (filename: string, data: any) => {
+  const writeReport = (filename: string, data: unknown) => {
     const filePath = path.join(outDir, filename);
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
     console.log(`Generated report: ${filename}`);

@@ -602,22 +602,19 @@ export class MeshConvergenceEngine {
       // Register Boundary Conditions
       const bc = solver.getBCEngine();
       bc.setCondition({
-        id: 'bc_inlet',
         patchId: 'inlet',
         type: BoundaryType.VELOCITY_INLET,
         velocity: { x: 1.0, y: 0, z: 0 }
       });
       bc.setCondition({
-        id: 'bc_outlet',
         patchId: 'outlet',
         type: BoundaryType.PRESSURE_OUTLET,
         pressure: 0.0
       });
       bc.setCondition({
-        id: 'bc_walls',
         patchId: 'walls',
         type: BoundaryType.WALL,
-        isMoving: false
+        parameters: { isMoving: false }
       });
 
       // Iterate the Navier-Stokes solver dynamically

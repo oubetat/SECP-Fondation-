@@ -24,7 +24,7 @@ export interface GateTestReport254 {
   description: string;
   passed: boolean;
   verdict: FSIVerdict;
-  metrics: Record<string, any>;
+  metrics: Record<string, unknown>;
 }
 
 export class HardAcceptanceGate254 {
@@ -109,7 +109,8 @@ export class HardAcceptanceGate254 {
   public static runSuite(): { testReports: GateTestReport254[]; evidence: FSIEvidencePackage } {
     const testReports = this.runGate();
     const allPassed = testReports.every(r => r.passed);
-    const maxDisp = testReports.find(r => r.testId === 'GATE-254-02')?.metrics.residualDisplacementM || 0;
+    const rawDisp = testReports.find(r => r.testId === 'GATE-254-02')?.metrics.residualDisplacementM;
+    const maxDisp = typeof rawDisp === 'number' ? rawDisp : 0;
 
     return {
       testReports,

@@ -15,7 +15,6 @@ import { EngineeringAIModel, EngineeringAIContext, AIInferenceRecord } from '../
 describe('M10.3 — Independent Verification Hardening & Dissimilarity Suite', () => {
   let modelRegistry: EngineeringAIModelRegistry;
   let contextEngine: EngineeringAIContextEngine;
-  let runtime: EngineeringAIRuntime;
   let evidenceEngine: TwinEvidenceGraphEngine;
 
   let baseModel: EngineeringAIModel;
@@ -24,7 +23,6 @@ describe('M10.3 — Independent Verification Hardening & Dissimilarity Suite', (
   beforeEach(() => {
     modelRegistry = new EngineeringAIModelRegistry();
     contextEngine = new EngineeringAIContextEngine();
-    runtime = new EngineeringAIRuntime('2.0.0-M10.3');
     evidenceEngine = new TwinEvidenceGraphEngine();
 
     const rawModel: Partial<EngineeringAIModel> = {

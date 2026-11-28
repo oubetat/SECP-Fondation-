@@ -9,6 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { GeometricStiffnessEngine } from '../GeometricStiffnessEngine';
 import { FEMCore } from '../../core/FEMCore';
 import { DOFComponent, FEMModel } from '../../core/FEMTypes';
+import { DomainBindingTestUtility } from '../../../crossdomain/DomainBindingTestUtility';
 
 describe('SECP-FEM-UPGRADE-006: GeometricStiffnessEngine', () => {
   const engine = new GeometricStiffnessEngine();
@@ -105,7 +106,7 @@ describe('SECP-FEM-UPGRADE-006: GeometricStiffnessEngine', () => {
       ]
     };
 
-    const refSol = femCore.solve(model);
+    const refSol = femCore.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const K_G_sparse = engine.assembleGlobalGeometricStiffness(model, femCore.getDOFManager(), refSol.fields.elementFields);
 
     expect(K_G_sparse.rows).toBe(9); // 3 nodes x 3 DOFs = 9 DOFs

@@ -1,0 +1,11 @@
+{
+  "documentId": "DOC_IND_WORKSTATION_001",
+  "revision": 4,
+  "reconciliationRef": "TASK007-005-A",
+  "softwareEngineeringClosure": "OPEN_WITH_FINDINGS",
+  "manufacturingReadiness": "NOT_MANUFACTURING_READY",
+  "industrialQualification": "NOT_QUALIFIED",
+  "releaseAuthorization": "NOT_GRANTED",
+  "reconciliationStatus": "OPEN_WITH_FINDINGS",
+  "timestamp": "2026-11-14T09:11:00Z"
+}

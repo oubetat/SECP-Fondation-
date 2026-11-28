@@ -7,6 +7,14 @@ export interface SurfaceNode {
   currentCoords: number[];
 }
 
+export interface SurfaceNodeInit {
+  id: string;
+  index?: number;
+  initialCoords?: number[];
+  originalCoords?: number[];
+  currentCoords?: number[];
+}
+
 export interface SurfaceFacet {
   facetId: string;
   nodeIds: string[];
@@ -22,25 +30,25 @@ export class ContactSurface {
   private nodes: Map<string, SurfaceNode> = new Map();
   private facets: SurfaceFacet[] = [];
 
-  constructor(data: ContactSurfaceData & { nodes?: any[]; facets?: any[] }, nodes?: SurfaceNode[], facets?: SurfaceFacet[]) {
+  constructor(data: ContactSurfaceData & { nodes?: SurfaceNodeInit[]; facets?: SurfaceFacet[] }, nodes?: SurfaceNode[], facets?: SurfaceFacet[]) {
     this.surfaceId = data.surfaceId;
     this.bodyId = data.bodyId;
     this.role = data.role;
     this.normalConvention = data.normalConvention;
 
-    const rawNodes = nodes || data.nodes || [];
-    const rawFacets = facets || data.facets || [];
+    const rawNodes: SurfaceNodeInit[] = nodes || data.nodes || [];
+    const rawFacets: SurfaceFacet[] = facets || data.facets || [];
 
-    rawNodes.forEach((node: any, idx: number) => {
+    rawNodes.forEach((node: SurfaceNodeInit, idx: number) => {
       this.nodes.set(node.id, {
         id: node.id,
         index: node.index ?? idx,
-        initialCoords: [...(node.initialCoords || node.originalCoords || [0,0,0])],
-        currentCoords: [...(node.currentCoords || [0,0,0])]
+        initialCoords: [...(node.initialCoords || node.originalCoords || [0, 0, 0])],
+        currentCoords: [...(node.currentCoords || [0, 0, 0])]
       });
     });
 
-    this.facets = rawFacets.map((f: any) => ({ ...f, nodeIds: [...f.nodeIds] }));
+    this.facets = rawFacets.map((f: SurfaceFacet) => ({ ...f, nodeIds: [...f.nodeIds] }));
   }
 
   getNodes(): SurfaceNode[] {

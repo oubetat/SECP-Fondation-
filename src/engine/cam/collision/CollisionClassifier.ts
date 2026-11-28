@@ -5,10 +5,11 @@
 
 import { Vector3D } from '../../cadKernel';
 import {
+  CollisionGeometryType,
   CollisionIncident,
-  CollisionIncidentSeverity,
-  CollisionIncidentType,
-  CollisionSeverityState,
+  CollisionSeverity,
+  CollisionState,
+  CollisionType,
   DetectionMode,
   HolderGeometry,
   ToolGeometry,
@@ -27,9 +28,9 @@ export class CollisionClassifier {
     isFixtureHit: boolean = false,
     detectionMode: DetectionMode = 'EXACT'
   ): CollisionIncident {
-    let type: CollisionIncidentType = 'NO_COLLISION';
-    let severity: CollisionIncidentSeverity = 'INFO';
-    let state: CollisionSeverityState = 'CLEAR';
+    let type: CollisionType = 'NO_COLLISION';
+    let severity: CollisionSeverity = 'INFO';
+    let state: CollisionState = 'CLEAR';
     let description = 'Nominal motion';
 
     const incidentId = `INC_${segmentIndex}_${Math.floor(normalizedTime * 1000)}`;
@@ -86,22 +87,35 @@ export class CollisionClassifier {
       description = `Proximity warning: clearance (${narrowResult.clearanceMm.toFixed(3)}mm) below warning threshold (2.000mm)`;
     }
 
+    const bodyA: CollisionGeometryType =
+      narrowResult.contactingSegment === 'HOLDER_LOWER' || narrowResult.contactingSegment === 'HOLDER_UPPER'
+        ? 'HOLDER'
+        : narrowResult.contactingSegment === 'SPINDLE'
+          ? 'SPINDLE'
+          : narrowResult.contactingSegment === 'SHANK'
+            ? 'TOOL_SHANK'
+            : 'TOOL_CUTTER';
+    const bodyB: CollisionGeometryType = isFixtureHit ? 'FIXTURE' : 'PART_BREP';
+
     return {
       incidentId,
       segmentIndex,
-      normalizedTime,
+      normalizedPathTime: normalizedTime,
       type,
       severity,
       state,
+      detectionMode,
+      bodyA,
+      bodyB,
+      bodyAName: bodyA,
+      bodyBName: isFixtureHit ? 'FIXTURE' : 'PART',
       penetrationDepthMm: narrowResult.penetrationDepthMm,
       clearanceDistanceMm: narrowResult.clearanceMm,
+      requiredClearanceMm: 2.0,
       contactPointWCS: narrowResult.contactPointWCS,
-      contactNormalWCS: narrowResult.contactNormal,
-      collidingBodyA: isFixtureHit ? 'FIXTURE' : (narrowResult.contactingSegment === 'HOLDER_LOWER' || narrowResult.contactingSegment === 'HOLDER_UPPER' ? 'HOLDER' : (narrowResult.contactingSegment === 'SPINDLE' ? 'SPINDLE_HEAD' : 'TOOL_CUTTER')),
-      collidingBodyB: isFixtureHit ? 'TOOL_CUTTER' : 'PART',
+      contactNormal: narrowResult.contactNormal,
       toolPose: pose,
-      description,
-      isResolved: false
+      description
     };
   }
 }

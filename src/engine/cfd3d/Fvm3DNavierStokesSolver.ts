@@ -19,7 +19,8 @@ import {
   FlowReferenceEvidence3D,
   ContinuityAudit3D,
   ConvergenceAudit3D,
-  WallTreatmentEvidence3D
+  WallTreatmentEvidence3D,
+  Vector3D
 } from './Fvm3DTypes';
 import { CfdToCoreBinding } from '../crossdomain/CanonicalDomainBinding';
 import { CanonicalDomainBindingEngine } from '../crossdomain/CanonicalDomainBindingEngine';
@@ -28,47 +29,92 @@ import { SstKomegaConstants } from './solvers/rans/SstKomegaConstants';
 import { TurbulenceModelState } from './solvers/rans/TurbulenceModelContract';
 import { RansFieldState } from './solvers/rans/RansSolverTypes';
 import { GaussSeidelSolver } from './linear-solvers/GaussSeidelSolver';
+import { LinearSystem } from './linear-solvers/LinearSystem';
 import { SparseVector } from './linear-solvers/SparseVector';
 
 import { DomainBindingTestUtility } from '../crossdomain/DomainBindingTestUtility';
 
+export interface InitialFlowFields3D {
+  u?: number[];
+  v?: number[];
+  w?: number[];
+  p?: number[];
+  k?: number[];
+  omega?: number[];
+  nut?: number[];
+  eps?: number[];
+}
+
+export interface SstLinearSolveStatsCapture {
+  diagRange: [number, number];
+  offDiagRange: [number, number];
+  rhsNorm: number;
+  linearSolveResidual: number;
+  GS_sweeps: number;
+  convergenceStatus: string;
+  converged: boolean;
+}
+
+export interface SstIterationDiagnosticCapture {
+  iteration: number;
+  velocityNormL2: number;
+  nutNormL2: number;
+  k: SstLinearSolveStatsCapture;
+  omega: SstLinearSolveStatsCapture;
+  nutBeforeRelaxation?: number;
+  nutAfterRelaxation?: number;
+}
+
+interface DiagnosticDivergenceError extends Error {
+  firstInvalidCell?: {
+    cellId: number;
+    coordinates: Vector3D;
+    iteration: number;
+    pressure: number;
+    velocity: { u: number; v: number; w: number };
+    reason: string;
+  };
+}
+
 export class Fvm3DNavierStokesSolver {
-  public static sstDiagnosticCapture: any = {};
+  public static sstDiagnosticCapture: Record<number, SstIterationDiagnosticCapture> = {};
 
   public static solve(
     binding: CfdToCoreBinding,
-    config?: Partial<SolverConfig3D>,
-    boundaryConditions?: BoundaryConditionSpec3D,
+    config?: Partial<SolverConfig3D> | BoundaryConditionSpec3D,
+    boundaryConditions?: BoundaryConditionSpec3D | Partial<SolverConfig3D>,
     referenceAreaM2?: number,
-    referenceVelocityMS?: number,
-    initialFields?: { u?: number[], v?: number[], w?: number[], p?: number[], k?: number[], omega?: number[], nut?: number[], eps?: number[] }
+    referenceVelocityMS?: number | InitialFlowFields3D,
+    initialFields?: InitialFlowFields3D
   ): CfdSolution3D;
   public static solve(
-    mesh: any,
-    fluid: any,
+    mesh: FvmMesh3D,
+    fluid: FluidProperties3D,
     config?: Partial<SolverConfig3D>,
     referenceAreaM2?: number,
     referenceVelocityMS?: number,
-    initialFields?: { u?: number[], v?: number[], w?: number[], p?: number[], k?: number[], omega?: number[], nut?: number[], eps?: number[] }
+    initialFields?: InitialFlowFields3D
   ): CfdSolution3D;
   public static solve(
-    bindingOrMesh: any,
-    configOrFluid: any = {},
-    configOrBc?: any,
-    solverConfigParam?: any,
-    refAreaParam?: number,
-    refVelParam?: number,
-    initialFieldsParam?: any
+    bindingOrMesh: CfdToCoreBinding | FvmMesh3D,
+    configOrFluid: Partial<SolverConfig3D> | BoundaryConditionSpec3D | FluidProperties3D = {},
+    configOrBc?: BoundaryConditionSpec3D | Partial<SolverConfig3D>,
+    solverConfigParam?: Partial<SolverConfig3D> | number,
+    refAreaParam?: number | InitialFlowFields3D,
+    refVelParam?: number | InitialFlowFields3D,
+    initialFieldsParam?: InitialFlowFields3D
   ): CfdSolution3D {
     let resolvedBinding: CfdToCoreBinding;
-    let configOrBcObj: any = {};
-    let configOrRefAreaObj: any = solverConfigParam;
+    let configOrBcObj: Partial<SolverConfig3D> | BoundaryConditionSpec3D | FluidProperties3D = {};
+    let configOrRefAreaObj: Partial<SolverConfig3D> | BoundaryConditionSpec3D | number | undefined = solverConfigParam;
     let referenceAreaM2: number = typeof refAreaParam === 'number' ? refAreaParam : 1.0;
     let referenceVelocityMS: number = typeof refVelParam === 'number' ? refVelParam : 1.0;
 
     if (bindingOrMesh && !('executionAuthority' in bindingOrMesh)) {
       const mesh = bindingOrMesh;
-      const fluid = configOrFluid || { densityKgM3: 1.225, viscosityPaS: 1.789e-5 };
+      const fluid: FluidProperties3D = (configOrFluid && typeof configOrFluid === 'object' && 'densityKgM3' in configOrFluid)
+        ? configOrFluid
+        : { densityKgM3: 1.225, viscosityPaS: 1.789e-5 };
       resolvedBinding = DomainBindingTestUtility.createSealedCfdBinding(mesh, fluid);
       configOrBcObj = configOrBc || {};
       if (typeof solverConfigParam === 'number') {
@@ -76,7 +122,7 @@ export class Fvm3DNavierStokesSolver {
         referenceVelocityMS = typeof refAreaParam === 'number' ? refAreaParam : 1.0;
       }
     } else {
-      resolvedBinding = bindingOrMesh as CfdToCoreBinding;
+      resolvedBinding = bindingOrMesh;
       configOrBcObj = configOrFluid || {};
       configOrRefAreaObj = configOrBc;
       if (typeof solverConfigParam === 'number') {
@@ -85,7 +131,9 @@ export class Fvm3DNavierStokesSolver {
       }
     }
 
-    const initialFields = initialFieldsParam || (typeof refVelParam === 'object' ? refVelParam : (typeof refAreaParam === 'object' ? refAreaParam : undefined));
+    const initialFields: InitialFlowFields3D | undefined =
+      initialFieldsParam ||
+      (typeof refVelParam === 'object' ? refVelParam : (typeof refAreaParam === 'object' ? refAreaParam : undefined));
 
     // 0. GATING: Verify simulation authority seal (Fail-Closed)
     if (!resolvedBinding || !('executionAuthority' in resolvedBinding) || !resolvedBinding.executionAuthority?.isAuthoritative) {
@@ -563,7 +611,7 @@ export class Fvm3DNavierStokesSolver {
             gradients: {
               'grad_k': new Array(numCells).fill([0, 0, 0]),
               'grad_omega': new Array(numCells).fill([0, 0, 0]),
-              'grad_U': gradU as any
+              'grad_U': gradU
             },
             production: new Array(numCells).fill(0),
             dissipation: new Array(numCells).fill(0),
@@ -580,7 +628,7 @@ export class Fvm3DNavierStokesSolver {
           
           // Assemble SST transport equations for k and omega
           const transportSystems = sstModel.assembleTransportEquations(
-            mesh as any,
+            mesh,
             evaluation,
             ransState,
             materialProps
@@ -610,7 +658,11 @@ export class Fvm3DNavierStokesSolver {
           // Selected iterations capture (Phase 5)
           const targetIters = [10, 20, 50, 80, 100, 120, 150, 200, 300, 400, 500];
           if (targetIters.includes(iter)) {
-            const extractMatrixStats = (system: any) => {
+            const extractMatrixStats = (system: LinearSystem): {
+              diagRange: [number, number];
+              offDiagRange: [number, number];
+              rhsNorm: number;
+            } => {
               let diagMin = Infinity, diagMax = -Infinity;
               let offDiagMin = Infinity, offDiagMax = -Infinity;
               let rhsSumSq = 0;
@@ -620,13 +672,11 @@ export class Fvm3DNavierStokesSolver {
                 if (diag < diagMin) diagMin = diag;
                 if (diag > diagMax) diagMax = diag;
 
-                const rowMap = (system.matrix as any).rowMap;
-                if (rowMap && rowMap[r]) {
-                  for (const [col, val] of rowMap[r].entries()) {
-                    if (col === r) continue;
-                    if (val < offDiagMin) offDiagMin = val;
-                    if (val > offDiagMax) offDiagMax = val;
-                  }
+                const rowMap = system.matrix.rowAccess(r);
+                for (const [col, val] of rowMap.entries()) {
+                  if (col === r) continue;
+                  if (val < offDiagMin) offDiagMin = val;
+                  if (val > offDiagMax) offDiagMax = val;
                 }
                 const rhsVal = system.rhs.get(r);
                 rhsSumSq += rhsVal * rhsVal;
@@ -1268,7 +1318,7 @@ export class Fvm3DNavierStokesSolver {
             velocity: { u: u[c], v: v[c], w: w[c] },
             reason: `Non-finite variable encountered at cell ${c} (u=${u[c]}, p=${p[c]})`
           };
-          const err: any = new Error(`SECP-083-DIAGNOSTIC-FAILURE: Divergence at Cell ${c}, Iter ${iter}. u=${u[c].toExponential(4)}, p=${p[c].toExponential(4)}`);
+          const err: DiagnosticDivergenceError = new Error(`SECP-083-DIAGNOSTIC-FAILURE: Divergence at Cell ${c}, Iter ${iter}. u=${u[c].toExponential(4)}, p=${p[c].toExponential(4)}`);
           err.firstInvalidCell = firstInvalidDiagnostic;
           throw err;
         }
@@ -1540,7 +1590,7 @@ export class Fvm3DNavierStokesSolver {
       lastMaxV = maxV;
 
       const minIterations = 30;
-      const isTurbulent = config.turbulenceScheme !== 'NONE' && config.turbulenceScheme !== 'LAMINAR';
+      const isTurbulent = config.turbulenceScheme !== 'LAMINAR';
       const turbulenceConverged = !isTurbulent || (
         (kSolveConverged || lastKResidual < 0.05) &&
         (config.turbulenceScheme === 'K_EPSILON' || omegaSolveConverged || lastOmegaResidual < 0.05)
@@ -1627,7 +1677,7 @@ export class Fvm3DNavierStokesSolver {
       if (p[c] > finalMaxP) finalMaxP = p[c];
     }
     const lastHistory = iterationHistory[iterationHistory.length - 1];
-    const finalL1 = lastHistory?.continuityL1 ?? (lastSumAbsDefect / numCells) ?? 0;
+    const finalL1 = lastHistory?.continuityL1 ?? (lastSumAbsDefect / numCells);
     const finalL2 = lastHistory?.continuityL2 ?? Math.sqrt(lastSumSqDefect / numCells) ?? 0;
     const finalLinf = lastHistory?.continuityLinf ?? lastMaxDefect ?? 0;
 
@@ -1844,7 +1894,7 @@ export class Fvm3DNavierStokesSolver {
       forces: forcesEvidence,
       reference: flowRefEvidence,
       forceStabilityPassed: lastForceStability?.passed ?? false
-    } as any;
+    };
 
     let numericalStatus: 'STABLE' | 'SENSITIVE' | 'ILL_CONDITIONED' | 'UNSTABLE' | 'INVALID' = 'STABLE';
     if (isNaN(finalContinuityResidual) || !isFinite(finalContinuityResidual)) {
@@ -1938,6 +1988,10 @@ export class Fvm3DNavierStokesSolver {
       velocityPassed: lastNormVelResidual < (config.momentumTol || 1e-4),
       pressurePassed: (iterationHistory[iterationHistory.length - 1]?.pressureChange ?? 0) < 1.0,
       forceStabilityPassed: lastForceStability.passed,
+      turbulencePassed:
+        config.turbulenceScheme === 'LAMINAR' ||
+        (((lastHistory?.kSolveConverged ?? false) || (lastKResidual ?? Infinity) < 0.05) &&
+          (config.turbulenceScheme === 'K_EPSILON' || (lastHistory?.omegaSolveConverged ?? false) || (lastOmegaResidual ?? Infinity) < 0.05)),
       continuity: {
         l1: finalL1,
         l2: finalL2,

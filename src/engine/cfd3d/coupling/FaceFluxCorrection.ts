@@ -36,7 +36,7 @@ export class FaceFluxEngine {
 
       if (face.isBoundary) {
         // Boundary face: handle based on boundary condition type
-        const bc = mesh.boundaryConditions.find(b => b.faceIds.includes(fIdx));
+        const bc = (mesh.boundaryConditions ?? []).find(b => b.faceIds.includes(fIdx));
         if (bc && (bc.type === BoundaryType.INLET || bc.type === BoundaryType.WALL || bc.type === BoundaryType.SYMMETRY)) {
           if (bc.type === BoundaryType.WALL || bc.type === BoundaryType.SYMMETRY) {
             predictedFlux[fIdx] = 0; // Zero mass flux across wall
@@ -71,13 +71,17 @@ export class FaceFluxEngine {
       const gPO: [number, number, number] = [gradP[3 * owner + 0], gradP[3 * owner + 1], gradP[3 * owner + 2]];
       const gPN: [number, number, number] = [gradP[3 * neighbor + 0], gradP[3 * neighbor + 1], gradP[3 * neighbor + 2]];
 
+      const oCenter = mesh.cells[owner]?.center;
+      const nCenter = mesh.cells[neighbor]?.center;
+      if (!oCenter || !nCenter) continue;
+
       const rcRes = RhieChowEngine.interpolateFaceVelocity(
         uO, vO, wO, uN, vN, wN,
         aPO, aPN, volO, volN,
         pO, pN, gPO, gPN,
         face.normal, face.area,
-        mesh.cells[owner].center,
-        mesh.cells[neighbor].center
+        oCenter,
+        nCenter
       );
 
       predictedFlux[fIdx] = density * rcRes.velocityNormal * face.area;
@@ -115,8 +119,12 @@ export class FaceFluxEngine {
       if (neighbor === null) continue;
 
       // Distance dLR between cell centers
-      const oCenter = mesh.cells[owner].center;
-      const nCenter = mesh.cells[neighbor].center;
+      const oCenter = mesh.cells[owner]?.center;
+      const nCenter = mesh.cells[neighbor]?.center;
+      if (!oCenter || !nCenter) {
+        correctedFlux[fIdx] = predictedFlux[fIdx];
+        continue;
+      }
       const dx = nCenter[0] - oCenter[0];
       const dy = nCenter[1] - oCenter[1];
       const dz = nCenter[2] - oCenter[2];

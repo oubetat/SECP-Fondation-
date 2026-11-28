@@ -4,9 +4,11 @@
  */
 
 import { Vector3D } from '../laminar/LaminarSolverTypes';
-import { RansFieldState, RansClosureCapability, RansSolverVerdict } from './RansSolverTypes';
+import { RansFieldState, RansClosureCapability, RansSolverVerdict, ReynoldsStressField } from './RansSolverTypes';
 import { CFDMesh3D } from '../../mesh/CFDMeshTypes';
 import { MaterialProperties } from '../laminar/LaminarSolverTypes';
+import { FvmMesh3D } from '../../Fvm3DTypes';
+import { LinearSystem } from '../../linear-solvers/LinearSystem';
 
 export enum TurbulenceModelFamily {
   Algebraic = 'Algebraic',
@@ -74,7 +76,11 @@ export interface TurbulenceFieldIdentity {
 export interface TurbulenceModelState {
   readonly modelIdentity: TurbulenceModelIdentity;
   readonly fields: Record<string, readonly number[]>;
-  readonly gradients: Record<string, readonly Vector3D[]>;
+  readonly gradients: {
+    readonly grad_k?: readonly Vector3D[];
+    readonly grad_omega?: readonly Vector3D[];
+    readonly grad_U?: readonly Vector3D[][];
+  };
   readonly turbulentViscosity: readonly number[];
   readonly reynoldsStress?: {
     readonly Rxx: readonly number[];
@@ -87,7 +93,7 @@ export interface TurbulenceModelState {
   readonly production: readonly number[];
   readonly dissipation: readonly number[];
   readonly wallDistance?: readonly number[];
-  readonly diagnostics: Record<string, number>;
+  readonly diagnostics: Record<string, number | readonly number[]>;
   readonly validity: boolean;
   readonly stateHash: string;
 }
@@ -122,6 +128,11 @@ export interface TurbulenceModelEvidence {
   readonly failureCodes: readonly string[];
 }
 
+export interface TransportEquationPlaceholder {
+  readonly equationId: string;
+  readonly transportedField: string;
+}
+
 export interface TurbulenceModel {
   readonly modelId: string;
   readonly version: string;
@@ -136,14 +147,19 @@ export interface TurbulenceModel {
     mesh: CFDMesh3D,
     meanFlow: RansFieldState,
     material: MaterialProperties,
-    config: any
+    config: Record<string, unknown>
   ): TurbulenceModelState;
   validate(state: TurbulenceModelState): { valid: boolean; errors: string[] };
   evaluate(state: TurbulenceModelState, meanFlow?: RansFieldState, material?: MaterialProperties): TurbulenceModelState;
-  assembleTransportEquations(mesh: CFDMesh3D, state: TurbulenceModelState, meanFlow?: RansFieldState, material?: MaterialProperties): any[];
+  assembleTransportEquations(
+    mesh: CFDMesh3D | FvmMesh3D,
+    state: TurbulenceModelState,
+    meanFlow?: RansFieldState,
+    material?: MaterialProperties
+  ): (LinearSystem | TransportEquationPlaceholder)[];
   computeTurbulentViscosity(state: TurbulenceModelState): readonly number[];
-  computeReynoldsStress(state: TurbulenceModelState): any;
-  diagnostics(state: TurbulenceModelState): Record<string, any>;
+  computeReynoldsStress(state: TurbulenceModelState): ReynoldsStressField | undefined;
+  diagnostics(state: TurbulenceModelState): Record<string, number | readonly number[]>;
   verify(state: TurbulenceModelState): boolean;
   evidence(state: TurbulenceModelState): TurbulenceModelEvidence;
 }

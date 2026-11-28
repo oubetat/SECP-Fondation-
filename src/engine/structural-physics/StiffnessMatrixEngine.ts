@@ -60,7 +60,7 @@ export class StiffnessMatrixEngine {
     const { K } = GlobalAssemblyEngine.assembleSystemWithoutBoundaryPenalty(mesh);
     const denseValues = K.toDense();
     return {
-      dimension: K.size,
+      dimension: K.getSize(),
       values: denseValues
     };
   }

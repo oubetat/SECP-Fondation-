@@ -34,14 +34,14 @@ export class MaterialAdversarialSuite {
         verdict: "FAILED_TO_REJECT",
         details: "Constructor accepted negative E"
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         testId: "ADV_NEG_E",
         category: "PARAMETER",
         description: "Rejection of negative Young's modulus E",
         passed: true,
         verdict: "INVALID_PARAMETERS",
-        details: `Correctly rejected: ${e.message}`
+        details: `Correctly rejected: ${e instanceof Error ? e.message : String(e)}`
       });
     }
 
@@ -56,14 +56,14 @@ export class MaterialAdversarialSuite {
         verdict: "FAILED_TO_REJECT",
         details: "Constructor accepted nu >= 0.5"
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         testId: "ADV_INVALID_NU",
         category: "PARAMETER",
         description: "Rejection of Poisson ratio nu >= 0.5",
         passed: true,
         verdict: "INVALID_PARAMETERS",
-        details: `Correctly rejected: ${e.message}`
+        details: `Correctly rejected: ${e instanceof Error ? e.message : String(e)}`
       });
     }
 
@@ -78,14 +78,14 @@ export class MaterialAdversarialSuite {
         verdict: "FAILED_TO_REJECT",
         details: "Constructor accepted negative yield stress"
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         testId: "ADV_NEG_YIELD",
         category: "PARAMETER",
         description: "Rejection of negative yield stress",
         passed: true,
         verdict: "INVALID_PARAMETERS",
-        details: `Correctly rejected: ${e.message}`
+        details: `Correctly rejected: ${e instanceof Error ? e.message : String(e)}`
       });
     }
 
@@ -100,14 +100,14 @@ export class MaterialAdversarialSuite {
         verdict: "FAILED_TO_REJECT",
         details: "Constructor accepted negative hardening modulus"
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         testId: "ADV_NEG_HARDENING",
         category: "PARAMETER",
         description: "Rejection of negative hardening modulus H",
         passed: true,
         verdict: "INVALID_PARAMETERS",
-        details: `Correctly rejected: ${e.message}`
+        details: `Correctly rejected: ${e instanceof Error ? e.message : String(e)}`
       });
     }
 

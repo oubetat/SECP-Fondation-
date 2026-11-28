@@ -37,7 +37,9 @@ export type KernelCategory =
   | 'PARALLEL_REDUCTION'
   | 'MATRIX_MATH'
   | 'TRANSFORMATION'
-  | 'PHYSICS_KERNEL';
+  | 'PHYSICS_KERNEL'
+  | 'FEM_STIFFNESS'
+  | 'FEM_RECOVERY';
 
 export type PrecisionMode = 'FP32' | 'FP16' | 'FP64';
 

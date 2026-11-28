@@ -4,7 +4,7 @@ import { EvidenceCanonicalizer } from './EvidenceCanonicalizer';
 export class TwinEvidenceGraphEngine {
   public graph: TwinEvidenceGraph;
 
-  constructor(twinId: string) {
+  constructor(twinId: string = 'DEFAULT') {
     this.graph = {
       graphId: `GRAPH-${twinId}`,
       twinId,

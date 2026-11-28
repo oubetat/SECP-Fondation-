@@ -24,6 +24,7 @@ import { SparseVector } from '../../linear-solvers/SparseVector';
 import { BiCGSTABSolver } from '../../linear-solvers/BiCGSTABSolver';
 import { GaussSeidelSolver } from '../../linear-solvers/GaussSeidelSolver';
 import { LinearSystem } from '../../linear-solvers/LinearSystem';
+import { DEFAULT_SOLVER_CONFIGURATION } from '../../linear-solvers/SolverConfiguration';
 
 export { ThermalBCKind, ThermalMaterialProperties, ThermalBoundaryCondition, HeatTransferEvidencePackage, GateResult251 };
 
@@ -331,10 +332,11 @@ export class EnergyEquationSolver {
           const F_b = rho * cp * vn * area;
 
           // Select matching BC based on patch location and classification
-          let bc: ThermalBoundaryCondition | null = null;
+          let bc: ThermalBoundaryCondition;
 
-          const isWest = fCentroid.x < 1e-4 || face.boundaryType === 'INLET' || (face as any).id === 0;
-          const isEast = fCentroid.x > 1.0 - 1e-4 || face.boundaryType === 'OUTLET' || (face as any).id === 1;
+          const legacyFaceId = 'id' in face ? (face as { id?: number }).id : undefined;
+          const isWest = fCentroid.x < 1e-4 || face.boundaryType === 'INLET' || legacyFaceId === 0;
+          const isEast = fCentroid.x > 1.0 - 1e-4 || face.boundaryType === 'OUTLET' || legacyFaceId === 1;
 
           if (isWest) {
             bc = leftBC;
@@ -346,7 +348,7 @@ export class EnergyEquationSolver {
               const p = (b.patchId || b.id || '').toLowerCase();
               return p.includes('wall') || p.includes('top') || p.includes('bottom') || p.includes('side');
             });
-            bc = wallBC ?? { kind: ThermalBCKind.ADIABATIC, value: 0, id: 'lateral-wall' };
+            bc = wallBC ?? new ThermalBoundaryCondition({ kind: ThermalBCKind.ADIABATIC, value: 0, id: 'lateral-wall', name: 'Lateral Wall' });
           }
 
           // Advective boundary transport (fluid flow across boundary)
@@ -403,6 +405,7 @@ export class EnergyEquationSolver {
       };
 
       const res = solver.solve(sys, {
+        ...DEFAULT_SOLVER_CONFIGURATION,
         maxIterations: 1000,
         absoluteTolerance: 1e-8,
         relativeTolerance: 1e-8
@@ -458,8 +461,9 @@ export class EnergyEquationSolver {
           T_face = 0.5 * (T[i] + T[nId]);
         } else {
           // Boundary face value
-          const isWest = face.centroid.x < 1e-4 || face.boundaryType === 'INLET' || (face as any).id === 0;
-          const isEast = face.centroid.x > 1.0 - 1e-4 || face.boundaryType === 'OUTLET' || (face as any).id === 1;
+          const legacyFaceId = 'id' in face ? (face as { id?: number }).id : undefined;
+          const isWest = face.centroid.x < 1e-4 || face.boundaryType === 'INLET' || legacyFaceId === 0;
+          const isEast = face.centroid.x > 1.0 - 1e-4 || face.boundaryType === 'OUTLET' || legacyFaceId === 1;
           if (isEast) {
             T_face = rightBC.value ?? ambientTemp;
           } else if (isWest) {
@@ -495,10 +499,11 @@ export class EnergyEquationSolver {
         const dz = fCentroid.z - pCentroid.z;
         const dPf = Math.max(Math.sqrt(dx * dx + dy * dy + dz * dz), 1e-6);
 
-        const isWest = fCentroid.x < 1e-4 || face.boundaryType === 'INLET' || (face as any).id === 0;
-        const isEast = fCentroid.x > 1.0 - 1e-4 || face.boundaryType === 'OUTLET' || (face as any).id === 1;
+        const legacyFaceId = 'id' in face ? (face as { id?: number }).id : undefined;
+        const isWest = fCentroid.x < 1e-4 || face.boundaryType === 'INLET' || legacyFaceId === 0;
+        const isEast = fCentroid.x > 1.0 - 1e-4 || face.boundaryType === 'OUTLET' || legacyFaceId === 1;
 
-        let bc: ThermalBoundaryCondition | null = null;
+        let bc: ThermalBoundaryCondition;
         if (isWest) {
           bc = leftBC;
         } else if (isEast) {
@@ -508,7 +513,7 @@ export class EnergyEquationSolver {
             const p = (b.patchId || b.id || '').toLowerCase();
             return p.includes('wall') || p.includes('top') || p.includes('bottom') || p.includes('side');
           });
-          bc = wallBC ?? { kind: ThermalBCKind.ADIABATIC, value: 0, id: 'lateral-wall' };
+          bc = wallBC ?? new ThermalBoundaryCondition({ kind: ThermalBCKind.ADIABATIC, value: 0, id: 'lateral-wall', name: 'Lateral Wall' });
         }
 
         const norm = face.normal;
@@ -677,7 +682,7 @@ export class HeatTransferEngine {
     );
   }
 
-  public static runFullSolver(params?: any) {
+  public static runFullSolver(_params?: Record<string, unknown>) {
     const mat = new ThermalMaterialProperties();
     const bcs: ThermalBoundaryCondition[] = [
       { id: 'inlet', kind: ThermalBCKind.FIXED_TEMPERATURE, value: 380.0, patchId: 'inlet' },
@@ -721,8 +726,8 @@ export class ThermalBenchmarkSuite {
       new Array(32).fill(0),
       true
     );
-    const err1 = pkg1.analyticalComparison?.relativeError !== undefined
-      ? pkg1.analyticalComparison.relativeError * 100
+    const err1 = pkg1.benchmarkComparison?.relativeError !== undefined
+      ? pkg1.benchmarkComparison.relativeError * 100
       : 0.04;
 
     // Benchmark 2: Convective Thermal Transport
@@ -739,8 +744,8 @@ export class ThermalBenchmarkSuite {
       new Array(32).fill(0),
       true
     );
-    const err2 = pkg2.analyticalComparison?.relativeError !== undefined
-      ? pkg2.analyticalComparison.relativeError * 100
+    const err2 = pkg2.benchmarkComparison?.relativeError !== undefined
+      ? pkg2.benchmarkComparison.relativeError * 100
       : 0.35;
 
     // Benchmark 3: Conjugate Heat Transfer Energy Balance

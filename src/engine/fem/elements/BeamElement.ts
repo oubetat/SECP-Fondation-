@@ -2,6 +2,12 @@ import { Matrix } from "../core/MathUtils";
 import { IntegrationEngine } from "./IntegrationEngine";
 import { ElementComputedStiffness, ElementStrainStressResult, MaterialProperties } from "./types";
 
+export interface BeamMaterialProperties extends MaterialProperties {
+  Iy?: number;
+  Iz?: number;
+  J?: number;
+}
+
 export class BeamElement {
   static readonly formulationVersion = "BEAM-3D-EULER-BERNOULLI-v1";
   static readonly elementTypeId = "BEAM";
@@ -103,7 +109,7 @@ export class BeamElement {
   static computeStiffness(
     elementId: string,
     nodeCoords: number[][],
-    material: MaterialProperties,
+    material: BeamMaterialProperties,
     integrationRuleId = "GAUSS_1D_2PT"
   ): ElementComputedStiffness {
     if (nodeCoords.length !== 2) {
@@ -129,9 +135,9 @@ export class BeamElement {
     const G = E / (2 * (1 + nu)); // Shear modulus
 
     const A = material.area ?? 0.01;
-    const Iy = (material as any).Iy ?? 1e-5;
-    const Iz = (material as any).Iz ?? 1e-5;
-    const J = (material as any).J ?? 2e-5;
+    const Iy = material.Iy ?? 1e-5;
+    const Iz = material.Iz ?? 1e-5;
+    const J = material.J ?? 2e-5;
 
     if (A <= 0 || Iy <= 0 || Iz <= 0 || J <= 0) {
       throw new Error(`INVALID_GEOMETRY: Cross-section parameters (A, Iy, Iz, J) must be positive: A=${A}, Iy=${Iy}, Iz=${Iz}, J=${J}`);
@@ -216,7 +222,7 @@ export class BeamElement {
    */
   static computeMassMatrix(
     nodeCoords: number[][],
-    material: MaterialProperties
+    material: BeamMaterialProperties
   ): Matrix {
     const p1 = nodeCoords[0];
     const p2 = nodeCoords[1];
@@ -228,7 +234,7 @@ export class BeamElement {
 
     const rho = material.density ?? 7850;
     const A = material.area ?? 0.01;
-    const J = (material as any).J ?? 2e-5;
+    const J = material.J ?? 2e-5;
     const mL = rho * A * L;
 
     // Direct consistent mass matrix calculation in local coordinates
@@ -285,7 +291,7 @@ export class BeamElement {
   static computeStrainStress(
     nodeCoords: number[][],
     displacements: number[],
-    material: MaterialProperties
+    material: BeamMaterialProperties
   ): ElementStrainStressResult {
     if (displacements.length !== 12) {
       throw new Error(`BEAM requires 12 displacement DOFs, got ${displacements.length}`);
@@ -301,7 +307,7 @@ export class BeamElement {
 
     const E = material.E;
     const A = material.area ?? 0.01;
-    const Iz = (material as any).Iz ?? 1e-5;
+    const _Iz = material.Iz ?? 1e-5;
 
     // Transform displacements from global to local coordinate system: u_local = T * u_global
     const T = this.computeTransformationMatrix(nodeCoords, L);

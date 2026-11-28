@@ -51,7 +51,8 @@ describe('PATCH-241: HardAcceptanceGate241 Suite', () => {
     const report = HardAcceptanceGate241.runSuite();
     const test4 = report.testReports[3];
     expect(test4.details.invertedVolume).toBeLessThan(-1e-6);
-    expect(Math.abs(test4.details.degenerateVolume)).toBeLessThan(1e-12);
+    expect(test4.details.degenerateVolume).toBeDefined();
+    expect(Math.abs(test4.details.degenerateVolume ?? NaN)).toBeLessThan(1e-12);
   });
 
   it('verifies 3-case hash determinism and sensitivity in Test 05', () => {

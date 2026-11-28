@@ -103,19 +103,12 @@ export class EPC005Verifier {
       },
       dependencyGraph: {
         nodes: [
-          { nodeId: 'CAD-001', componentType: 'CAD', name: 'CAD Model' },
-          { nodeId: 'MAT-AL6061', componentType: 'MATERIALS', name: 'Aluminum 6061' }
+          { nodeId: 'CAD-001', componentType: 'CAD', artifactId: 'CAD-001', revision: 'REV-A' },
+          { nodeId: 'MAT-AL6061', componentType: 'MATERIALS', artifactId: 'MAT-AL6061', revision: 'REV-A' }
         ],
         edges: [
-          { sourceNodeId: 'CAD-001', targetNodeId: 'MAT-AL6061', relationship: 'USES_MATERIAL' }
+          { edgeId: 'EDGE-CAD-MAT-001', sourceNodeId: 'CAD-001', targetNodeId: 'MAT-AL6061', relationship: 'USES_MATERIAL' }
         ]
-      },
-      provenance: {
-        creator: 'ENGINEER-TEST',
-        createdAt: '2026-08-31T00:00:00.000Z',
-        sourceArtifacts: { cad: 'CAD-001' },
-        artifactRevisions: { cad: 'REV-A' },
-        configurationRevision: 'REV-1'
       }
     });
 

@@ -57,15 +57,17 @@ describe('PATCH-KERNEL-005 — Persistent Topology Identity', () => {
     expect(capStartRef).toBeDefined();
     expect(capStartRef?.entityType).toBe('FACE');
     expect(capStartRef?.lineage).toBeDefined();
-    expect(capStartRef?.lineage.createdByFeature).toBe('Extrude001');
-    expect(capStartRef?.lineage.sourceEntities).toContain('CapStart');
-    expect(capStartRef?.lineage.geometricSignature).toContain('FACE|NORM:0.000,0.000,-1.000');
+    if (!capStartRef?.lineage) throw new Error('Expected capStartRef.lineage');
+    expect(capStartRef.lineage.createdByFeature).toBe('Extrude001');
+    expect(capStartRef.lineage.sourceEntities).toContain('CapStart');
+    expect(capStartRef.lineage.geometricSignature).toContain('FACE|NORM:0.000,0.000,-1.000');
 
     expect(capEndRef).toBeDefined();
     expect(capEndRef?.entityType).toBe('FACE');
-    expect(capEndRef?.lineage.createdByFeature).toBe('Extrude001');
-    expect(capEndRef?.lineage.sourceEntities).toContain('CapEnd');
-    expect(capEndRef?.lineage.geometricSignature).toContain('FACE|NORM:0.000,0.000,1.000');
+    if (!capEndRef?.lineage) throw new Error('Expected capEndRef.lineage');
+    expect(capEndRef.lineage.createdByFeature).toBe('Extrude001');
+    expect(capEndRef.lineage.sourceEntities).toContain('CapEnd');
+    expect(capEndRef.lineage.geometricSignature).toContain('FACE|NORM:0.000,0.000,1.000');
   });
 
   it('TEST-02: Preserves topological identity across feature modification (Extrude 20 mm -> 40 mm)', () => {

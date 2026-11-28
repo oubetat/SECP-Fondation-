@@ -2,6 +2,8 @@
   "isValid": true,
   "relativeError": 0.0000024017198966153254,
   "numericalTangent": {
+    "rows": 6,
+    "cols": 6,
     "data": [
       [
         176650675138.2351,
@@ -51,11 +53,11 @@
         0,
         34928652657.44616
       ]
-    ],
-    "rows": 6,
-    "cols": 6
+    ]
   },
   "analyticalTangent": {
+    "rows": 6,
+    "cols": 6,
     "data": [
       [
         176650741264.30588,
@@ -105,9 +107,7 @@
         0,
         34928652664.21159
       ]
-    ],
-    "rows": 6,
-    "cols": 6
+    ]
   },
   "symmetryError": 0
 }

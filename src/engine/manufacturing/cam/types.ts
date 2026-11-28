@@ -468,6 +468,19 @@ export interface MachineAxisState {
   C: number; // rotary tertiary
 }
 
+export interface FiveAxisGeneratorConfig {
+  strategy: FiveAxisStrategy;
+  orientationPolicy: ToolOrientationPolicyType;
+  leadAngle: LeadAngle;
+  tiltAngle: TiltAngle;
+  rotationOrder: string;
+  interpolation: OrientationInterpolation;
+  gougeAvoidance: boolean;
+  smoothingEnabled: boolean;
+  maxAngularStep: number;
+  unwrappingEnabled: boolean;
+}
+
 export interface MachineAxisToolpath {
   axisPositions: MachineAxisState[];
   axisVelocities: MachineAxisState[];

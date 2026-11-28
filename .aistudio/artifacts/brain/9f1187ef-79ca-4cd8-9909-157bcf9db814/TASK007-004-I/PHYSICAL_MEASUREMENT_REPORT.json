@@ -1,0 +1,64 @@
+{
+  "reportTitle": "PHYSICAL_MEASUREMENT_REPORT",
+  "taskRef": "TASK007-004",
+  "validationStatus": "NOT_VERIFIED",
+  "measurementCount": 5,
+  "groundTruthVerification": [
+    {
+      "parameterId": "REF_WRK_BENCH_HEIGHT",
+      "description": "Physical Workbench Top Surface Elevation",
+      "cadValue": 900,
+      "physicalMeasuredValue": 901.2,
+      "unit": "mm",
+      "measurementTolerance": 2,
+      "measurementMethod": "CMM",
+      "uncertaintyMm": 0.3,
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "parameterId": "REF_FIXTURE_CENTER_X",
+      "description": "Assembly Fixture Center Point X WCS",
+      "cadValue": 0,
+      "physicalMeasuredValue": 0.4,
+      "unit": "mm",
+      "measurementTolerance": 1,
+      "measurementMethod": "LASER_TRACKER",
+      "uncertaintyMm": 0.1,
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "parameterId": "REF_FASTENER_F1_XYZ",
+      "description": "Fastener 1 Center Coordinates (Z elevation)",
+      "cadValue": 980,
+      "physicalMeasuredValue": 980.8,
+      "unit": "mm",
+      "measurementTolerance": 1.5,
+      "measurementMethod": "LASER_TRACKER",
+      "uncertaintyMm": 0.2,
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "parameterId": "REF_P50_EYE_HEIGHT",
+      "description": "Operator P50 Eye Level Elevation Standing",
+      "cadValue": 1645,
+      "physicalMeasuredValue": 1642.5,
+      "unit": "mm",
+      "measurementTolerance": 10,
+      "measurementMethod": "MOCAP",
+      "uncertaintyMm": 1.5,
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "parameterId": "REF_TOOL_MASS",
+      "description": "Nutrunner Electric Torque Tool Total Weight",
+      "cadValue": 1.8,
+      "physicalMeasuredValue": 1.82,
+      "unit": "kg",
+      "measurementTolerance": 0.05,
+      "measurementMethod": "CALIPER",
+      "uncertaintyMm": 0.01,
+      "status": "NOT_VERIFIED"
+    }
+  ],
+  "summary": "Physical ground truth datasets (CMM, Laser Tracker) have not been verified against the computational model."
+}

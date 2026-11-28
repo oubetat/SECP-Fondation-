@@ -70,7 +70,7 @@ export class HardAcceptanceGate256 {
     });
 
     addTest(3, 'Tool Spindle & Feed Limits Verification', 'TOOL_LIB', () => {
-      const allFeeds = toolLibrary.every(t => t.maxRpm >= 3000 && t.maxFeedMmMin >= 500);
+      const allFeeds = toolLibrary.every(t => (t.maxRpm ?? 0) >= 3000 && (t.maxFeedMmMin ?? 0) >= 500);
       return { passed: allFeeds, message: 'Spindle RPM and feed limits conform to industrial machine specifications.' };
     });
 

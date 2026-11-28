@@ -10,9 +10,15 @@ import { CfdVectorField, CfdScalarField } from '../mesh/CfdField';
 import { NavierStokesSolver } from './NavierStokesSolver';
 import { NavierStokesConfig } from './NavierStokesTypes';
 
+export interface GateTestReport243 {
+  name: string;
+  success: boolean;
+  details: Record<string, unknown>;
+}
+
 export interface GateResult243 {
   overallVerdict: 'PASS' | 'FAIL';
-  testReports: any[];
+  testReports: GateTestReport243[];
   timestamp: string;
 }
 
@@ -22,7 +28,7 @@ export interface GateResult243 {
  */
 export class HardAcceptanceGate243 {
   public static runSuite(): GateResult243 {
-    const testReports: any[] = [];
+    const testReports: GateTestReport243[] = [];
 
     // Test 01: Momentum Assembly (Viscosity Sensitivity)
     testReports.push(this.testViscositySensitivity());

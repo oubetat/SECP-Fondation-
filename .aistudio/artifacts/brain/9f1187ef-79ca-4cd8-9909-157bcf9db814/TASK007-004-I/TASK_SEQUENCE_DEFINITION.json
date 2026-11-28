@@ -1,0 +1,113 @@
+{
+  "reportTitle": "TASK_SEQUENCE_DEFINITION",
+  "taskSequence": [
+    {
+      "taskId": "TASK-A",
+      "name": "Component Retrieval",
+      "description": "Retrieve main subassembly component from storage bin at x:-450, y:350, z:950mm.",
+      "targetLocationWCS": {
+        "x": -450,
+        "y": 350,
+        "z": 950
+      },
+      "requiresBilateralHand": false,
+      "appliedForceKg": 3.5,
+      "taskDurationSec": 8,
+      "repetitionRatePerMin": 2,
+      "requiresLineOfSight": true,
+      "nioshApplicable": false
+    },
+    {
+      "taskId": "TASK-B",
+      "name": "Component Positioning",
+      "description": "Position main component into assembly fixture at x:0, y:0, z:950mm.",
+      "targetLocationWCS": {
+        "x": 0,
+        "y": 0,
+        "z": 950
+      },
+      "requiresBilateralHand": true,
+      "appliedForceKg": 3.5,
+      "taskDurationSec": 12,
+      "repetitionRatePerMin": 2,
+      "requiresLineOfSight": true,
+      "nioshApplicable": false
+    },
+    {
+      "taskId": "TASK-C",
+      "name": "Fastener Installation",
+      "description": "Position electric nutrunner tool at bolt locations F1-F4 (x:120, y:80, z:980mm).",
+      "targetLocationWCS": {
+        "x": 120,
+        "y": 80,
+        "z": 980
+      },
+      "requiresBilateralHand": false,
+      "toolRequired": "CAD_TOL_NUTRUNNER_ANG_004",
+      "appliedForceKg": 1.8,
+      "taskDurationSec": 15,
+      "repetitionRatePerMin": 4,
+      "requiresLineOfSight": true,
+      "nioshApplicable": false
+    },
+    {
+      "taskId": "TASK-D",
+      "name": "Torque Application",
+      "description": "Apply 25 Nm mechanical torque using angle nutrunner tool.",
+      "targetLocationWCS": {
+        "x": 120,
+        "y": 80,
+        "z": 980
+      },
+      "requiresBilateralHand": false,
+      "toolRequired": "CAD_TOL_NUTRUNNER_ANG_004",
+      "torqueNm": 25,
+      "appliedForceKg": 4.2,
+      "taskDurationSec": 5,
+      "repetitionRatePerMin": 4,
+      "requiresLineOfSight": true,
+      "nioshApplicable": false
+    },
+    {
+      "taskId": "TASK-E",
+      "name": "Component Inspection",
+      "description": "Visually inspect assembled fasteners and alignment marks at x:0, y:50, z:960mm.",
+      "targetLocationWCS": {
+        "x": 0,
+        "y": 50,
+        "z": 960
+      },
+      "requiresBilateralHand": false,
+      "appliedForceKg": 0,
+      "taskDurationSec": 6,
+      "repetitionRatePerMin": 2,
+      "requiresLineOfSight": true,
+      "nioshApplicable": false
+    },
+    {
+      "taskId": "TASK-F",
+      "name": "Completed Assembly Removal",
+      "description": "Lift completed assembly (7.2 kg) from fixture (z:950mm) to outfeed conveyor (z:750mm).",
+      "targetLocationWCS": {
+        "x": 500,
+        "y": 250,
+        "z": 750
+      },
+      "requiresBilateralHand": true,
+      "appliedForceKg": 7.2,
+      "taskDurationSec": 10,
+      "repetitionRatePerMin": 2,
+      "requiresLineOfSight": false,
+      "nioshApplicable": true,
+      "nioshInputs": {
+        "loadWeightKg": 7.2,
+        "horizontalDistanceMm": 380,
+        "verticalOriginMm": 950,
+        "verticalTravelMm": 200,
+        "asymmetricAngleDeg": 15,
+        "frequencyPerMin": 2,
+        "couplingQuality": "GOOD"
+      }
+    }
+  ]
+}

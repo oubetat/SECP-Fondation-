@@ -20,7 +20,7 @@ export class ModalAnalysisEngine {
     // Removing them is more accurate for eigenvalues.
     
     const constrainedIndices = Array.from(dirichletBCs.keys());
-    const freeIndices = [];
+    const freeIndices: number[] = [];
     for (let i = 0; i < n; i++) {
       if (!dirichletBCs.has(i)) freeIndices.push(i);
     }

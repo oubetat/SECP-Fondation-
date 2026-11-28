@@ -12,7 +12,14 @@ import { CfdMeshHasher } from './CfdMeshProvenance';
 export interface GateTestReport241 {
   name: string;
   success: boolean;
-  details: Record<string, any>;
+  details: {
+    volume?: number;
+    areaClosureResidual?: number;
+    faceCount?: number;
+    invertedVolume?: number;
+    degenerateVolume?: number;
+    [key: string]: unknown;
+  };
   assertionsPassed?: number;
   assertionsTotal?: number;
 }

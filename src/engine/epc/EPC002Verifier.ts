@@ -344,7 +344,7 @@ export class EPC002Verifier {
 
       const validated = EngineeringRequirementValidator.validate(req);
       const isDistinct =
-        validated.verificationMethod !== validated.validationMethod &&
+        String(validated.verificationMethod) !== String(validated.validationMethod) &&
         validated.verificationMethod === 'SIMULATION' &&
         validated.validationMethod === 'PHYSICAL_TEST';
 

@@ -37,8 +37,8 @@ export class HardAcceptanceGate086 {
         passed,
         details: `Extracted ${cycles.length} cycles, total count = ${totalCyclesCount}`
       });
-    } catch (err: any) {
-      checks.push({ id: "RAINFLOW_BENCHMARK", description: "Rainflow cycle counting", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "RAINFLOW_BENCHMARK", description: "Rainflow cycle counting", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 2. GOODMAN_CORRECTION_BENCHMARK
@@ -52,8 +52,8 @@ export class HardAcceptanceGate086 {
         passed,
         details: `Calculated ${corr.toFixed(4)} MPa (Exact: 180.0000 MPa)`
       });
-    } catch (err: any) {
-      checks.push({ id: "GOODMAN_CORRECTION_BENCHMARK", description: "Goodman benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "GOODMAN_CORRECTION_BENCHMARK", description: "Goodman benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 3. GERBER_CORRECTION_BENCHMARK
@@ -67,8 +67,8 @@ export class HardAcceptanceGate086 {
         passed,
         details: `Calculated ${corr.toFixed(4)} MPa (Exact: ${expected.toFixed(4)} MPa)`
       });
-    } catch (err: any) {
-      checks.push({ id: "GERBER_CORRECTION_BENCHMARK", description: "Gerber benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "GERBER_CORRECTION_BENCHMARK", description: "Gerber benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 4. SODERBERG_CORRECTION_BENCHMARK
@@ -82,8 +82,8 @@ export class HardAcceptanceGate086 {
         passed,
         details: `Calculated ${corr.toFixed(4)} MPa (Exact: 200.0000 MPa)`
       });
-    } catch (err: any) {
-      checks.push({ id: "SODERBERG_CORRECTION_BENCHMARK", description: "Soderberg benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "SODERBERG_CORRECTION_BENCHMARK", description: "Soderberg benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 5. BASQUIN_SN_BENCHMARK
@@ -105,8 +105,8 @@ export class HardAcceptanceGate086 {
         passed,
         details: `Calculated Nf = ${Nf.toFixed(2)}, Exact = ${expectedNf.toFixed(2)} (Err: ${(errRel * 100).toFixed(6)}%)`
       });
-    } catch (err: any) {
-      checks.push({ id: "BASQUIN_SN_BENCHMARK", description: "Basquin benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "BASQUIN_SN_BENCHMARK", description: "Basquin benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 6. COFFIN_MANSON_EN_BENCHMARK
@@ -131,8 +131,8 @@ export class HardAcceptanceGate086 {
         passed,
         details: `Calculated Nf = ${res.cyclesToFailure.toFixed(2)}, Sum strain = ${sumEps.toFixed(6)} (Target: 0.005000)`
       });
-    } catch (err: any) {
-      checks.push({ id: "COFFIN_MANSON_EN_BENCHMARK", description: "Strain-life benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "COFFIN_MANSON_EN_BENCHMARK", description: "Strain-life benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 7. MINER_DAMAGE_ACCUMULATION_BENCHMARK
@@ -168,8 +168,8 @@ export class HardAcceptanceGate086 {
         passed,
         details: `Calculated D = ${calcDamage.toFixed(6)}, Exact D = ${expectedDamage.toFixed(6)} (Err: ${(errRel * 100).toFixed(6)}%)`
       });
-    } catch (err: any) {
-      checks.push({ id: "MINER_DAMAGE_ACCUMULATION_BENCHMARK", description: "Miner benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "MINER_DAMAGE_ACCUMULATION_BENCHMARK", description: "Miner benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 8. FULLY_REVERSED_BENCHMARK
@@ -182,8 +182,8 @@ export class HardAcceptanceGate086 {
         passed,
         details: `Corrected amp = ${corr} MPa (Exact: 250.0 MPa)`
       });
-    } catch (err: any) {
-      checks.push({ id: "FULLY_REVERSED_BENCHMARK", description: "Fully reversed benchmark", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "FULLY_REVERSED_BENCHMARK", description: "Fully reversed benchmark", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 9. HOTSPOT_SEARCH_BENCHMARK
@@ -225,16 +225,16 @@ export class HardAcceptanceGate086 {
       };
 
       const res = FatigueAnalysisEngine.evaluateModel(model, [h1, h2]);
-      const topHotspot = res.hotspots[0];
-      const passed = topHotspot && topHotspot.elementId === 2 && res.damage > 0;
+      const topHotspot = (res.hotspots ?? [])[0];
+      const passed = Boolean(topHotspot && topHotspot.elementId === 2 && res.damage > 0);
       checks.push({
         id: "HOTSPOT_SEARCH_BENCHMARK",
         description: "Automatic hotspot search identifies critical fatigue location",
         passed,
         details: `Identified hotspot at Element ${topHotspot?.elementId} with damage = ${topHotspot?.damage.toExponential(4)}`
       });
-    } catch (err: any) {
-      checks.push({ id: "HOTSPOT_SEARCH_BENCHMARK", description: "Hotspot search", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "HOTSPOT_SEARCH_BENCHMARK", description: "Hotspot search", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 10. MEAN_STRESS_DOMAIN_VIOLATION
@@ -242,8 +242,8 @@ export class HardAcceptanceGate086 {
       let caught = false;
       try {
         MeanStressCorrector.correctMeanStress(150.0, 650.0, 600.0, undefined, MeanStressCorrectionMethod.GOODMAN);
-      } catch (err: any) {
-        if (err.message.includes("MEAN_STRESS_CORRECTION_FAILURE")) {
+      } catch (err: unknown) {
+        if ((err instanceof Error ? err.message : String(err)).includes("MEAN_STRESS_CORRECTION_FAILURE")) {
           caught = true;
         }
       }
@@ -253,8 +253,8 @@ export class HardAcceptanceGate086 {
         passed: caught,
         details: caught ? "Domain violation caught cleanly" : "Failed to catch mean stress exceeding UTS"
       });
-    } catch (err: any) {
-      checks.push({ id: "MEAN_STRESS_DOMAIN_VIOLATION", description: "Domain violation", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "MEAN_STRESS_DOMAIN_VIOLATION", description: "Domain violation", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 11. ADVERSARIAL_TESTS
@@ -268,8 +268,8 @@ export class HardAcceptanceGate086 {
           uts: 500,
           units: "MPa"
         });
-      } catch (err: any) {
-        if (err.message.includes("MISSING_FATIGUE_CURVE")) {
+      } catch (err: unknown) {
+        if ((err instanceof Error ? err.message : String(err)).includes("MISSING_FATIGUE_CURVE")) {
           caught = true;
         }
       }
@@ -279,8 +279,8 @@ export class HardAcceptanceGate086 {
         passed: caught,
         details: caught ? "Caught empty curve data" : "Failed to reject empty curve"
       });
-    } catch (err: any) {
-      checks.push({ id: "ADVERSARIAL_MATERIAL_TESTS", description: "Adversarial tests", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "ADVERSARIAL_MATERIAL_TESTS", description: "Adversarial tests", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 12. DETERMINISTIC_REPLAY
@@ -322,8 +322,8 @@ export class HardAcceptanceGate086 {
         passed,
         details: passed ? `State Hash: ${res1.stateHash}` : "Replay mismatch"
       });
-    } catch (err: any) {
-      checks.push({ id: "DETERMINISTIC_REPLAY", description: "Deterministic replay", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "DETERMINISTIC_REPLAY", description: "Deterministic replay", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 13. INDEPENDENT_VERIFIER_CHECK
@@ -364,8 +364,8 @@ export class HardAcceptanceGate086 {
         passed: verRes.verified,
         details: verRes.verified ? "Independent verification achieved 100% match" : verRes.errorDetails
       });
-    } catch (err: any) {
-      checks.push({ id: "INDEPENDENT_VERIFIER_CHECK", description: "Independent verifier", passed: false, details: err.message });
+    } catch (err: unknown) {
+      checks.push({ id: "INDEPENDENT_VERIFIER_CHECK", description: "Independent verifier", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
     // 14. REGRESSION_SUITE_PATCH_076_TO_085

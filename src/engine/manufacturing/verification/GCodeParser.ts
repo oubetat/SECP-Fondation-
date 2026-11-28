@@ -1,6 +1,7 @@
 import {
   NCProgramAST,
-  ParsedNCBlock
+  ParsedNCBlock,
+  ParsedWord
 } from "./types";
 import { GCodeLexer } from "./GCodeLexer";
 
@@ -84,21 +85,21 @@ export class GCodeParser {
       }
 
       // Detect Footer (M30, M02, or end retracts)
-      const hasM30 = words.some(w => w.letter === "M" && (w.value === 30 || w.value === 2));
+      const hasM30 = words.some((w: ParsedWord) => w.letter === "M" && (w.value === 30 || w.value === 2));
       if (hasM30) {
         isFooter = true;
       }
 
       // Detect Tool Change (M6 or T-word with M6)
-      const hasM6 = words.some(w => w.letter === "M" && w.value === 6);
-      const hasT = words.some(w => w.letter === "T");
-      if (hasM6 || (hasT && !words.some(w => w.letter === "G" && (w.value === 0 || w.value === 1 || w.value === 2 || w.value === 3)))) {
+      const hasM6 = words.some((w: ParsedWord) => w.letter === "M" && w.value === 6);
+      const hasT = words.some((w: ParsedWord) => w.letter === "T");
+      if (hasM6 || (hasT && !words.some((w: ParsedWord) => w.letter === "G" && (w.value === 0 || w.value === 1 || w.value === 2 || w.value === 3)))) {
         toolChangeBlocks.push(block);
       }
 
       // Detect Motion (G0, G1, G2, G3, or coordinates X/Y/Z/A/B/C with active motion)
-      const hasMotionG = words.some(w => w.letter === "G" && [0, 1, 2, 3, 81, 82, 83, 84, 85].includes(Number(w.value)));
-      const hasAxisCoord = words.some(w => ["X", "Y", "Z", "A", "B", "C"].includes(w.letter));
+      const hasMotionG = words.some((w: ParsedWord) => w.letter === "G" && [0, 1, 2, 3, 81, 82, 83, 84, 85].includes(Number(w.value)));
+      const hasAxisCoord = words.some((w: ParsedWord) => ["X", "Y", "Z", "A", "B", "C"].includes(w.letter));
 
       if (hasMotionG || hasAxisCoord) {
         isHeader = false;
@@ -108,7 +109,7 @@ export class GCodeParser {
       }
 
       // Detect Setup (G90, G21, G17, G54, G40, G49, G80)
-      const hasSetupG = words.some(w => w.letter === "G" && [17, 18, 19, 20, 21, 40, 49, 54, 55, 56, 57, 58, 59, 80, 90, 91, 94, 95].includes(Number(w.value)));
+      const hasSetupG = words.some((w: ParsedWord) => w.letter === "G" && [17, 18, 19, 20, 21, 40, 49, 54, 55, 56, 57, 58, 59, 80, 90, 91, 94, 95].includes(Number(w.value)));
       if (hasSetupG && !hasMotionG && !hasAxisCoord) {
         setupBlocks.push(block);
       }

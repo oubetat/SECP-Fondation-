@@ -52,8 +52,17 @@ describe("Industrial Qualification (V12) - Adversarial Suite", () => {
     model.asBuiltState = {
       asBuiltStateId: "SYNTHETIC-001",
       partInstanceId: "PART-001",
-      measurementDatasetId: "DS-001",
-      reconstructedFields: []
+      datasetId: "DS-001",
+      engineeringRevisionId: "REV-A",
+      geometryRevisionId: "REV-A",
+      reconstructionMethod: "POINTWISE",
+      reconstructedPoints: [],
+      coverageRatio: 1.0,
+      unmeasuredVolumeRatio: 0.0,
+      unmeasuredRegions: [],
+      registrationError: { maxError: 0, rmsError: 0 },
+      stateHash: "HASH-SYNTHETIC-001",
+      createdAt: "2026-01-01T00:00:00.000Z"
     };
     
     const result = IndustrialQualificationEngine.runQualification(model, mockScope);
@@ -83,29 +92,78 @@ describe("Industrial Qualification (V12) - Adversarial Suite", () => {
     // Add Manufacturing Profile
     model.manufacturingProfile = {
       profileId: "P-001",
-      processType: "LPBF",
-      constraints: []
+      profileVersion: "1.0",
+      processType: "ADDITIVE_PBF",
+      unitSystem: "SI_MM_MPA",
+      syntheticProfile: false,
+      minWallThickness: 0.5,
+      minFeatureSize: 0.8,
+      maxSpatialGradient: 1000,
+      processResolution: 0.1,
+      materialCompatibility: ["Ti6Al4V"],
+      qualificationStatus: "PHYSICALLY_MANUFACTURED_AND_MEASURED"
     };
 
     // Add Physical As-Built State (Non-synthetic)
     model.asBuiltState = {
       asBuiltStateId: "PHYSICAL-001", // Not "SYNTHETIC"
       partInstanceId: "INST-001",
-      measurementDatasetId: "REAL-DS-001",
-      reconstructedFields: [],
-      uncertaintyMap: new Map() // GATE-08
+      datasetId: "REAL-DS-001",
+      engineeringRevisionId: "REV-A",
+      geometryRevisionId: "REV-A",
+      reconstructionMethod: "POINTWISE",
+      reconstructedPoints: [
+        {
+          x: 5,
+          y: 0,
+          z: 0,
+          reconstructedProperties: {
+            E: { value: 110000, uncertainty: 500, isInterpolated: false, unit: "MPa" }
+          },
+          isMeasured: true,
+          qualityStatus: "VALIDATED"
+        }
+      ],
+      coverageRatio: 1.0,
+      unmeasuredVolumeRatio: 0.0,
+      unmeasuredRegions: [],
+      registrationError: { maxError: 0.01, rmsError: 0.005 },
+      stateHash: "HASH-PHYSICAL-001",
+      createdAt: "2026-01-01T00:00:00.000Z"
     };
 
     // Add Deviation Result
     model.deviationResult = {
-      deviationId: "DEV-001",
-      pointDeviations: [],
-      maxDeviation: 1.5,
-      rmsDeviation: 0.5,
-      conformanceDecision: {
-        verdict: "PASS",
-        rationale: "Within tolerance"
-      }
+      deviationResultId: "DEV-001",
+      engineeringRevisionId: "REV-A",
+      intendedFieldId: "NONE",
+      asBuiltStateId: "PHYSICAL-001",
+      propertyId: "E",
+      criteria: {
+        criteriaId: "CRIT-001",
+        propertyId: "E",
+        thresholdType: "SYMMETRIC_DELTA",
+        maxSymmetricDelta: 5000,
+        unit: "MPa",
+        sourceSpecification: "SPEC-001"
+      },
+      overallStatus: "CONFORMING",
+      regionalSummary: {
+        totalEvaluatedPoints: 1,
+        conformingPointsCount: 1,
+        nonConformingPointsCount: 0,
+        indeterminatePointsCount: 0,
+        unmeasuredPointsCount: 0,
+        coverageRatio: 1.0,
+        maxPositiveDeviation: 1.5,
+        maxNegativeDeviation: 0,
+        maxAbsoluteDeviation: 1.5,
+        rmsDeviation: 0.5,
+        meanDeviation: 0.5
+      },
+      pointRecords: [],
+      resultHash: "HASH-DEV-001",
+      evaluatedAt: "2026-01-01T00:00:00.000Z"
     };
 
     // Add Truth Thread

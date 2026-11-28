@@ -747,7 +747,7 @@ export class AirfoilMeshGenerator {
       }
     };
 
-    (mesh as any).ogridReport = report;
+    mesh.ogridReport = report;
 
     return { mesh, report };
   }

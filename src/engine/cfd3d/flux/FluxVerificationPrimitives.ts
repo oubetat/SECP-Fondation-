@@ -15,7 +15,7 @@ export interface FluxVerificationReport {
   readonly diagnostics: FluxDiagnostic[];
   readonly maxError: number;
   readonly tolerance: number;
-  readonly details?: Record<string, any>;
+  readonly details?: Record<string, unknown>;
 }
 
 export class FluxVerificationPrimitives {

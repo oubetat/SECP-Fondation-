@@ -39,7 +39,7 @@ export class ContactForceAssembler {
       const candidates = ContactDetector.broadPhaseSearch(pair);
       const { projections } = ContactDetector.narrowPhaseSearch(pair, candidates);
 
-      const frictionModel: FrictionModel = pair.tangentialBehavior === 'FRICTIONAL_COULOMB'
+      const frictionModel: FrictionModel = pair.data.tangentialBehavior === 'FRICTIONAL_COULOMB'
         ? new CoulombFrictionModel(pair.parameters.frictionCoefficient || 0.0)
         : new CoulombFrictionModel(0.0);
 
@@ -74,7 +74,7 @@ export class ContactForceAssembler {
         const constraint = ContactConstraint.evaluateNormalConstraint(
           proj.gap,
           pair.parameters,
-          pair.enforcement
+          pair.data.enforcement
         );
 
         if (!constraint.isConstraintActive) {

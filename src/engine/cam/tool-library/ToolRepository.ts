@@ -24,7 +24,7 @@ import { ToolGeometryEngine } from './ToolGeometryEngine';
 import { ToolCuttingCalculator } from './ToolCuttingCalculator';
 import { ToolAssemblyEngine } from './ToolAssemblyEngine';
 import { ToolValidator } from './ToolValidator';
-import { generateDeterministicHash } from '../../../lib/hash';
+import { generateDeterministicHash, generateDeterministicHashSync } from '../../../lib/hash';
 
 export class ToolRepository {
   private static tools: Map<ToolUUID, CAMTool> = new Map();

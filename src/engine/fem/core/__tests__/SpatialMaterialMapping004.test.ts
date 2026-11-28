@@ -7,6 +7,7 @@ import { describe, it, expect } from "vitest";
 import { SpatialMaterialField } from "../SpatialMaterialField";
 import { FEMCore } from "../FEMCore";
 import { FEMModel, DOFComponent } from "../FEMTypes";
+import { DomainBindingTestUtility } from "../../../crossdomain/DomainBindingTestUtility";
 
 describe("SECP-PROGRAMMABLE-MATERIAL-004: Spatial Material Mapping Verification", () => {
   it("PME-004-01: SpatialMaterialField evaluates correctly and enforces bounds", () => {
@@ -83,7 +84,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-004: Spatial Material Mapping Verification"
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, {
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), {
       solverType: 'SPARSE_PCG',
       bcMethod: 'DIRECT_ELIMINATION'
     });
@@ -149,7 +150,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-004: Spatial Material Mapping Verification"
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, {
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), {
       solverType: 'SPARSE_PCG',
       bcMethod: 'DIRECT_ELIMINATION'
     });
@@ -183,7 +184,7 @@ describe("SECP-PROGRAMMABLE-MATERIAL-004: Spatial Material Mapping Verification"
     };
 
     const core = new FEMCore();
-    const result = core.solve(modelHomogeneous, {
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(modelHomogeneous), {
       solverType: 'SPARSE_PCG',
       bcMethod: 'DIRECT_ELIMINATION'
     });

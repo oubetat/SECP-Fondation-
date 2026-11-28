@@ -33,11 +33,13 @@ export class FiveAxisGougeDetector {
     pointIndex: number
   ): { isGougeFree: boolean; gougeEvent?: GougeEvent; gougeMarginMm: number } {
     const allowedTol = surfacePatch.toleranceBandMm || 0.015;
+    const toolDiam = tool.cutterDiameterMm ?? 10;
+    const cornerRad = tool.cornerRadMm ?? (toolDiam / 2);
 
     // 1. Curvature Gouge Check: If concave curvature radius < tool effective cutting radius
     const effRadius = tool.type === 'BALL_NOSE' || tool.type === 'TAPER_BALL'
-      ? tool.diameterMm / 2
-      : (tool.type === 'BULL_NOSE' ? tool.cornerRadMm : tool.diameterMm / 2);
+      ? toolDiam / 2
+      : (tool.type === 'BULL_NOSE' ? cornerRad : toolDiam / 2);
 
     if (surfacePatch.minConcaveRadiusMm > 0 && effRadius > surfacePatch.minConcaveRadiusMm + 1e-4) {
       const overcutDepth = effRadius - surfacePatch.minConcaveRadiusMm;
@@ -64,7 +66,7 @@ export class FiveAxisGougeDetector {
       // If flat endmill is tilted, bottom circular perimeter might gouge into surface
       if (dot < 0.999 && dot > 0.0) {
         const tiltAngle = Math.acos(Math.max(-1, Math.min(1, dot)));
-        const tipGougeDepth = (tool.diameterMm / 2) * Math.sin(tiltAngle) * (1 - Math.cos(tiltAngle));
+        const tipGougeDepth = (toolDiam / 2) * Math.sin(tiltAngle) * (1 - Math.cos(tiltAngle));
         if (tipGougeDepth > allowedTol) {
           return {
             isGougeFree: false,
@@ -92,7 +94,7 @@ export class FiveAxisGougeDetector {
 
     // Ballnose TCP to CC distance must equal tool radius
     if (tool.type === 'BALL_NOSE') {
-      const expectedRadius = tool.diameterMm / 2;
+      const expectedRadius = toolDiam / 2;
       const deviation = Math.abs(distToCC - expectedRadius);
       if (deviation > allowedTol * 2) {
         return {

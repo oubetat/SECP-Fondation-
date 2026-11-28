@@ -181,6 +181,18 @@ export class HierarchicalConstraintBinder {
       const localMatrix = AssemblyTransformMatrix.fromTranslationAndRotation(pos, rot);
       currentWorldMatrix = AssemblyTransformMatrix.multiply(currentWorldMatrix, localMatrix);
 
+      if (!instance.documentId) {
+        const error = `[SECP_ASSEMBLY_OCCURRENCE_MISSING] Occurrence '${segmentId}' in assembly '${currentDoc.documentId}' is missing documentId.`;
+        return {
+          status: 'MISSING_DOCUMENT',
+          worldMatrix: currentWorldMatrix,
+          depth,
+          suppressed: currentSuppressed,
+          error,
+          diagnostic: error
+        };
+      }
+
       // Cycle detection on the active branch
       if (currentStack.includes(instance.documentId)) {
         const cyclePath = [...currentStack, instance.documentId].join(' → ');
@@ -293,7 +305,7 @@ export class HierarchicalConstraintBinder {
         status: localResolution.status,
         documentId: targetDoc.documentId,
         occurrencePath,
-        targetDoc,
+        targetDocument: targetDoc,
         worldMatrix,
         lineageStatus: localResolution.lineageStatus,
         error,
@@ -835,7 +847,7 @@ export class HierarchicalConstraintBinder {
     if (!shape) return undefined;
 
     // Direct Solid topology check
-    const solid: Solid | undefined = (shape as BRepSolid).topology || (shape as Solid);
+    const solid: Solid | undefined = (shape as unknown as BRepSolid).topology || (shape as Solid);
     if (!solid || !solid.outerShell || !solid.outerShell.orientedFaces) {
       return undefined;
     }

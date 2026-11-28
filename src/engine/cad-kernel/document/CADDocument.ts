@@ -27,6 +27,15 @@ export const DEFAULT_UNIT_SYSTEM_MM: UnitSystem = {
   pressure: 'MPa'
 };
 
+export const DEFAULT_UNIT_SYSTEM_SI: UnitSystem = {
+  system: 'SI_M',
+  length: 'm',
+  angle: 'rad',
+  mass: 'kg',
+  force: 'N',
+  pressure: 'Pa'
+};
+
 export type AssemblyTopologyEntityType = 'FACE' | 'EDGE' | 'VERTEX' | 'DATUM' | 'AXIS' | 'PLANE';
 
 export interface AssemblyTopologyReference {
@@ -216,7 +225,7 @@ export interface EngineeringDocument {
   evaluatedShape?: Solid;
   evaluatedSolid?: Solid;
   documentHash?: string;
-  derived?: {
+  derived: {
     geometryHash?: string;
     bRepHash?: string;
     topologyHash?: string;
@@ -235,7 +244,7 @@ export interface EngineeringDocument {
     description?: string;
     [key: string]: any;
   };
-  evidence?: any[];
+  evidence: any[];
   [key: string]: any;
 }
 

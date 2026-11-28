@@ -3,7 +3,7 @@
  * Implements a true parametric and standards-compliant CAD hardware generation suite.
  */
 
-import { PartDefinition, AssemblyComponent, AssemblyConstraint } from './AssemblyConstraintTypes';
+import { PartDefinition, AssemblyComponent, AssemblyConstraint, Transform3D } from './AssemblyConstraintTypes';
 
 export type ThreadRepresentation = 'COSMETIC' | 'REAL';
 export type ComplianceStatus = 'VERIFIED' | 'PARTIAL' | 'UNVERIFIED';
@@ -301,24 +301,29 @@ export class StandardHardwareGenerator {
   ): AssemblyComponent {
     const defaultMatrix = [1, 0, 0, position.x, 0, 1, 0, position.y, 0, 0, 1, position.z, 0, 0, 0, 1];
     
-    return {
-      instanceId: `inst-hdw-${def.hardwareId.toLowerCase()}-${computeDeterministicHash(new Date().toISOString() + Math.random().toString()).substring(0, 6)}`,
+    const id = `inst-hdw-${def.hardwareId.toLowerCase()}-${computeDeterministicHash(new Date().toISOString() + Math.random().toString()).substring(0, 6)}`;
+    const placementTransform = new Transform3D({
+      position,
+      rotation: { x: 0, y: 0, z: 0 },
+      matrix: defaultMatrix
+    });
+    const worldTransform = new Transform3D({
+      position,
+      rotation: { x: 0, y: 0, z: 0 },
+      matrix: defaultMatrix
+    });
+
+    return new AssemblyComponent({
+      id,
+      instanceId: id,
       partId: def.partNumber,
       name: def.name,
-      placementTransform: {
-        position,
-        rotation: { x: 0, y: 0, z: 0 },
-        matrix: defaultMatrix
-      },
-      worldTransform: {
-        position,
-        rotation: { x: 0, y: 0, z: 0 },
-        matrix: defaultMatrix
-      },
+      placementTransform,
+      worldTransform,
       suppressed: false,
       fixed: false,
       revision: def.revision === 'REV-A' ? 1 : 2
-    };
+    });
   }
 
   /**

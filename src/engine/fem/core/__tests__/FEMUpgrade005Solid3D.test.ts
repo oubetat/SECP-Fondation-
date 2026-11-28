@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { TET43DFormulation } from '../TET43DFormulation';
 import { FEMCore } from '../FEMCore';
 import { DOFComponent, FEMModel } from '../FEMTypes';
+import { DomainBindingTestUtility } from '../../../crossdomain/DomainBindingTestUtility';
 
 describe('SECP-FEM-UPGRADE-005: 3D Solid Mechanics (TET4_3D)', () => {
   const formulation = new TET43DFormulation();
@@ -198,7 +199,7 @@ describe('SECP-FEM-UPGRADE-005: 3D Solid Mechanics (TET4_3D)', () => {
       ]
     };
 
-    const result = core.solve(model, { solverType: 'DIRECT_PARTITIONED' });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'DIRECT_PARTITIONED' });
 
     expect(result.equilibrium.ok).toBe(true);
     expect(result.energy.ok).toBe(true);
@@ -262,7 +263,7 @@ describe('SECP-FEM-UPGRADE-005: 3D Solid Mechanics (TET4_3D)', () => {
       ]
     };
 
-    const result = core.solve(model, { solverType: 'SPARSE_PCG', pcgOptions: { maxIterations: 500, tolerance: 1e-8 } });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', pcgOptions: { maxIterations: 500, relativeTolerance: 1e-8 } });
 
     expect(result.solverTypeUsed).toBe('SPARSE_PCG');
     expect(result.equilibrium.ok).toBe(true);

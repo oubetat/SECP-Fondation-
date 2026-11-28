@@ -48,12 +48,15 @@ export class ParametricManufacturingBridge {
       historyManager,
       surfaceParams,
       modifiedConstraintId,
-      intents,
-      preferredProcess
+      intents
     );
 
     const history = historyManager.getHistory();
-    const topologyIdentities = assemblyPipelineReport.surfacePipelineReport.sketchPipelineReport.topologyPipelineReport.topologyIdentities || [];
+    const topoReport = assemblyPipelineReport.surfacePipelineReport.sketchPipelineReport.topologyPipelineReport;
+    const topologyIdentities =
+      'topologyIdentities' in topoReport && Array.isArray(topoReport.topologyIdentities)
+        ? topoReport.topologyIdentities
+        : [];
 
     // 2. Extract Manufacturing Features (056-A Topology-Aware Recognition)
     const features = ProductionFeatureRecognitionEngine.extractManufacturingFeatures(history, topologyIdentities);

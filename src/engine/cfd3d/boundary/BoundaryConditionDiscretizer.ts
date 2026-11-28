@@ -99,12 +99,13 @@ export class BoundaryConditionDiscretizer {
       }
     }
 
+    const bcId = condition.boundaryConditionId ?? condition.boundaryId ?? '';
     const provenanceHash = BoundaryConditionDiscretizer.computeHash(
-      `${condition.boundaryConditionId}:${face.id}:${faceFlux}:${matrixDiagonalContribution}:${sourceContribution}`
+      `${bcId}:${face.id}:${faceFlux}:${matrixDiagonalContribution}:${sourceContribution}`
     );
 
     return {
-      boundaryConditionId: condition.boundaryConditionId,
+      boundaryConditionId: bcId,
       faceId: face.id,
       faceFlux,
       matrixDiagonalContribution,

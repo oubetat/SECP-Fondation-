@@ -4,12 +4,12 @@
  */
 
 import { CfdMesh, CfdMeshMetrics } from '../../mesh/CfdMesh';
-import { CfdCell, CfdFace, Vector3, CfdBoundaryPatch } from '../../mesh/CfdGeneralMeshTypes';
+import { CfdCell, CfdFace, Vector3, CfdBoundaryPatch, CfdBoundaryType } from '../../mesh/CfdGeneralMeshTypes';
 import { CfdScalarField, CfdVectorField } from '../../mesh/CfdField';
 import { NavierStokesSolver } from '../NavierStokesSolver';
 import { NavierStokesConfig, SolverStatus } from '../NavierStokesTypes';
 import { FiniteVolumeDiscretizer } from '../../fvm/FiniteVolumeDiscretizer';
-import { ConvectionSchemeType, FvmOptions } from '../../fvm/FvmTypes';
+import { ConvectionSchemeType, FvmOptions } from '../../fvm/FVMTypes';
 import { ResidualEngine } from '../ResidualEngine';
 import { MeshConvergenceEngine, MeshLevel, MeshStats, QuantityOfInterestType } from '../MeshConvergenceEngine';
 
@@ -78,7 +78,8 @@ export class WallDistanceCalculator {
 
     // Find all faces belonging to a wall patch
     mesh.patches.forEach(patch => {
-      if (patch.type === 'WALL' as any || (patch as any).boundaryType === 'WALL') {
+      const patchWithLegacy: CfdBoundaryPatch & { boundaryType?: string } = patch;
+      if (patchWithLegacy.type === CfdBoundaryType.WALL || patchWithLegacy.boundaryType === 'WALL') {
         patch.faceIds.forEach(fid => {
           const face = mesh.faces.get(fid);
           if (face && face.center) {
@@ -666,9 +667,26 @@ export class RansSolver248 {
     scaleField: number[];
     nutField: number[];
     yPlusField: number[];
-    residualsHistory: any[];
-    finalResiduals: any;
-    diagnostics: any;
+    residualsHistory: {
+      iteration: number;
+      u: number;
+      p: number;
+      k: number;
+      scale: number;
+    }[];
+    finalResiduals: {
+      u: number;
+      p: number;
+      k: number;
+      scale: number;
+    };
+    diagnostics: {
+      meanK: number;
+      maxK: number;
+      meanScale: number;
+      meanNut: number;
+      maxNut: number;
+    };
   } {
     const numCells = mesh.cells.size;
 
@@ -683,7 +701,13 @@ export class RansSolver248 {
     const pressureField: number[] = new Array(numCells).fill(0.0);
     model.initialize(mesh, density, viscosity, refVelocity, charLength);
 
-    const residualsHistory: any[] = [];
+    const residualsHistory: {
+      iteration: number;
+      u: number;
+      p: number;
+      k: number;
+      scale: number;
+    }[] = [];
     let kRes = 1.0;
     let scaleRes = 1.0;
     let uRes = 1.0;

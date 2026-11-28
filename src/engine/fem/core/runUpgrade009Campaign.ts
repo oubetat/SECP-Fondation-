@@ -7,6 +7,7 @@
 
 import { FEMCore } from "./FEMCore";
 import { FEMModel, DOFComponent } from "./FEMTypes";
+import { DomainBindingTestUtility } from "../../crossdomain/DomainBindingTestUtility";
 
 async function runGEOM001_LinearParity() {
   console.log("Running GEOM-001: Small Displacement Linear Parity...");
@@ -49,7 +50,7 @@ async function runGEOM001_LinearParity() {
     elements: new Map(model.elements)
   };
   modelLinear.elements.set("e1", { ...model.elements.get("e1")!, formulationId: "BAR_1D" });
-  const linearResult = core.solve(modelLinear);
+  const linearResult = core.solve(DomainBindingTestUtility.createSealedFemBinding(modelLinear));
   const u_linear = linearResult.displacements.get("n2")!.UX!;
 
   // Nonlinear solve

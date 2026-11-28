@@ -66,7 +66,7 @@ export class Naca0012SstBenchmark {
           finalResiduals: report.results.convergence,
           hashes: {
             mesh: report.results.hashes.meshHash,
-            solution: report.results.hashes.solutionStateHash,
+            solution: report.results.hashes.solutionStateHash ?? '',
             execution: ''
           },
           evidencePath: 'reports/CFD-L4-NACA0012-EVIDENCE.json'
@@ -144,11 +144,11 @@ export class Naca0012SstBenchmark {
     const spanM = 0.2;
     const referenceAreaM2 = 1.0 * spanM;
     const binding = DomainBindingTestUtility.createSealedCfdBinding(fvmMesh, fluid);
-    const solution = Fvm3DNavierStokesSolver.solve(binding, config, referenceAreaM2, Uinf);
+    const solution = Fvm3DNavierStokesSolver.solve(binding, config, undefined, referenceAreaM2, Uinf);
 
     // SECP-CFD-FORENSIC-017: Diagnostic Continuation (+50 iters)
     const hotStartConfig = { ...config, maxIterations: 50 };
-    const continuation = Fvm3DNavierStokesSolver.solve(binding, hotStartConfig, referenceAreaM2, Uinf, undefined, {
+    const continuation = Fvm3DNavierStokesSolver.solve(binding, hotStartConfig, undefined, referenceAreaM2, Uinf, {
        u: solution.velocity.u,
        v: solution.velocity.v,
        w: solution.velocity.w,
@@ -161,7 +161,7 @@ export class Naca0012SstBenchmark {
     const characteristicLength = 1.0 / Math.sqrt(Math.max(fvmMesh.cells.length, 1));
     const clContinuationDelta = Math.abs(continuation.monitors.liftCoefficientCl - solution.monitors.liftCoefficientCl);
     const cdContinuationDelta = Math.abs(continuation.monitors.dragCoefficientCd - solution.monitors.dragCoefficientCd);
-    const cmContinuationDelta = Math.abs(continuation.monitors.pitchingMomentCm - solution.monitors.pitchingMomentCm);
+    const cmContinuationDelta = Math.abs((continuation.monitors.pitchingMomentCm ?? 0) - (solution.monitors.pitchingMomentCm ?? 0));
 
     // Forensic CP and CF extraction
     const cpData: { x: number; cp: number; side: 'upper' | 'lower' }[] = [];
@@ -236,7 +236,7 @@ export class Naca0012SstBenchmark {
     aoa: number;
     re: number;
     mach: number;
-  }): Promise<any> {
+  }) {
     console.log(`[SECP-CFD] Starting Forensic Provenance Multi-Grid Benchmark: NACA 0012, AoA=${options.aoa}°, Re=${options.re.toExponential(2)}`);
 
     // 1. Solve on Fine Mesh (1x resolution)
@@ -369,7 +369,7 @@ export class Naca0012SstBenchmark {
         outletScalingDisclosed: true,
         noEvidenceContradictions: outletScalingInvariant
       },
-      verdict: fineSol.converged && strictGci.validated && outletScalingInvariant ? 'PASS' : 'NOT_PROVEN'
+      verdict: fineSol.converged && strictGci.validated && outletScalingInvariant ? ('PASS' as const) : ('NOT_PROVEN' as const)
     };
 
     return report;

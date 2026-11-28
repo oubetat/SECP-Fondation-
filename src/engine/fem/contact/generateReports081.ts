@@ -16,7 +16,7 @@ export function generateReports081(): void {
   const benchResults = ContactBenchmarkSuite.runAll();
   const advResults = ContactAdversarialSuite.runAll();
 
-  const writeJson = (filename: string, data: any) => {
+  const writeJson = (filename: string, data: unknown) => {
     fs.writeFileSync(path.join(outputDir, filename), JSON.stringify(data, null, 2), "utf-8");
   };
 

@@ -86,7 +86,11 @@ export class ToolSnapshotManager {
     currentTool: CAMTool,
     currentAssembly?: ToolAssembly
   ): ToolChangeInvalidationReport {
-    const snapGeom = snapshot.frozenTool.geometry;
+    if (!snapshot.frozenTool) {
+      throw new Error('ToolSnapshot missing frozenTool for change invalidation evaluation');
+    }
+    const frozenTool = snapshot.frozenTool;
+    const snapGeom = frozenTool.geometry;
     const currGeom = currentTool.geometry;
 
     const geometryChanged = snapGeom.geometryHash !== currGeom.geometryHash;
@@ -104,7 +108,7 @@ export class ToolSnapshotManager {
       snapDims.fluteCount !== currDims.fluteCount;
 
     // Check parameter differences
-    const parametersChanged = JSON.stringify(snapshot.frozenTool.cuttingParameters) !== JSON.stringify(currentTool.cuttingParameters);
+    const parametersChanged = JSON.stringify(frozenTool.cuttingParameters) !== JSON.stringify(currentTool.cuttingParameters);
 
     // Check holder differences
     let holderChanged = false;
@@ -125,7 +129,7 @@ export class ToolSnapshotManager {
     return {
       toolUUID: currentTool.toolUUID,
       currentCatalogVersion: currentTool.version.versionString,
-      snapshotVersion: snapshot.toolVersion,
+      snapshotVersion: snapshot.toolVersion ?? frozenTool.version.versionString,
       geometryChanged,
       dimensionsChanged,
       parametersChanged,

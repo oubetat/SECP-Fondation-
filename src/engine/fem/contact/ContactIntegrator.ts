@@ -35,7 +35,7 @@ export class ContactIntegrator {
     // 2. Narrow phase
     const projections = ContactSearchEngine.narrowPhaseSearch(pair, candidates);
 
-    const contactModel = new ContactModel(pair.parameters, pair.enforcement);
+    const contactModel = new ContactModel(pair.parameters, pair.data.enforcement);
 
     let activeCount = 0;
     let penetrationMax = 0.0;

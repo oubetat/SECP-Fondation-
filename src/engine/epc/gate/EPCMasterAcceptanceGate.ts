@@ -246,7 +246,7 @@ export class EPCMasterAcceptanceGate {
       };
     }
 
-    const refs = completedExecution.evidenceRefs ? Array.from(completedExecution.evidenceRefs) : [];
+    const refs: string[] = completedExecution.evidenceRefs ? [...completedExecution.evidenceRefs] : [];
     return {
       criterion: {
         criterionId: MasterGateCriterionId.EXECUTION,

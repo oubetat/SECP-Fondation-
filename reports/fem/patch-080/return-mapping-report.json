@@ -28,6 +28,8 @@
   "yieldFunctionValue": 5.960464477539063e-8,
   "materialStatus": "PLASTIC",
   "tangent": {
+    "rows": 6,
+    "cols": 6,
     "data": [
       [
         176650741264.30588,
@@ -77,9 +79,7 @@
         0,
         34928652664.21159
       ]
-    ],
-    "rows": 6,
-    "cols": 6
+    ]
   },
   "plasticDissipationIncrement": 202888.97368126683,
   "elasticEnergy": 288751.8906659446,

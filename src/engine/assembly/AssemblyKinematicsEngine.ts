@@ -13,6 +13,7 @@ import {
   KinematicJoint,
   KinematicJointType,
   AssemblyComponent,
+  Transform3D,
   computeTransformMatrix
 } from './AssemblyConstraintTypes';
 

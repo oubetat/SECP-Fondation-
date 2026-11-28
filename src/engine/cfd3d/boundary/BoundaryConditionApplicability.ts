@@ -25,7 +25,7 @@ export class BoundaryConditionApplicability {
     const diagnostics: string[] = [];
 
     // Map valid condition types per field
-    const allowedTypesForField: Record<BoundaryFieldType, BoundaryConditionType[]> = {
+    const allowedTypesForField: Partial<Record<BoundaryFieldType, BoundaryConditionType[]>> = {
       [BoundaryFieldType.VELOCITY]: [
         BoundaryConditionType.FIXED_VELOCITY,
         BoundaryConditionType.NO_SLIP_WALL,

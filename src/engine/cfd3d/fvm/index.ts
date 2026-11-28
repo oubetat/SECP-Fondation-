@@ -3,7 +3,7 @@
  * PATCH-052: Finite Volume Core
  */
 
-export * from './FvmTypes';
+export * from './FVMTypes';
 export * from './FVMGeometry';
 export * from './FVMField';
 export * from './FVMOperators';

@@ -53,10 +53,12 @@ export class BoundaryConditionValidator {
 
     for (const bc of boundaryConditions) {
       const key = `${bc.boundaryPatchId}:${bc.fieldType}`;
-      if (!patchFieldMap.has(key)) {
-        patchFieldMap.set(key, []);
+      let list = patchFieldMap.get(key);
+      if (!list) {
+        list = [];
+        patchFieldMap.set(key, list);
       }
-      patchFieldMap.get(key)!.push(bc);
+      list.push(bc);
     }
 
     for (const [key, bcs] of patchFieldMap.entries()) {

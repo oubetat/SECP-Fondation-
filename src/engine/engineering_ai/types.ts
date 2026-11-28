@@ -1,4 +1,5 @@
 export type EngineeringAIModelType =
+  | 'SURROGATE'
   | 'SURROGATE_MODEL'
   | 'REGRESSION_MODEL'
   | 'CLASSIFICATION_MODEL'
@@ -105,6 +106,9 @@ export interface EngineeringAIModel {
   weightsHash?: string;
   modelBinaryHash?: string;
   runtimeIdentity?: string;
+  qualificationDate?: string;
+  qualifiedBy?: string;
+  benchmarkScore?: number;
 }
 
 export interface EngineeringAIContext {

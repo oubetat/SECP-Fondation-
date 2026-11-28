@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-11-14T09:11:00Z",
+  "reconciliationRef": "TASK007-005-A",
+  "niosh": {
+    "status": "DISCREPANCY_FOUND",
+    "taskId": "TASK-F",
+    "engineOutput": {
+      "rwl": 11.37,
+      "li": 0.63,
+      "multipliers": {
+        "lc": 23,
+        "hm": 0.658,
+        "vm": 0.94,
+        "dm": 1,
+        "am": 0.952,
+        "fm": 0.84,
+        "cm": 1
+      }
+    },
+    "independentCalculation": {
+      "rwl": 12.32,
+      "li": 0.58,
+      "multipliers": {
+        "lc": 23,
+        "hm": 0.658,
+        "vm": 0.94,
+        "dm": 1,
+        "am": 0.952,
+        "fm": 0.91,
+        "cm": 1
+      }
+    },
+    "reconciliation": "DISCREPANCY_FOUND: NIOSHEngine.ts coarse frequency bins round F=2/min up to F=4/min (FM=0.84 vs Waters et al. 1993 Table 5 FM=0.91)."
+  },
+  "rula": "QUALIFIED_BY_UNIT_TESTS",
+  "reba": "QUALIFIED_BY_UNIT_TESTS",
+  "owas": "QUALIFIED_BY_UNIT_TESTS"
+}

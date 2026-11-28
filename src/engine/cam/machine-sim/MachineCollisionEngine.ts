@@ -45,7 +45,7 @@ export class MachineCollisionEngine {
       cadRevisionId: `MACHINE_SIM_BLOCK_${blockIndex}`,
       motionSegment: { startTcp: pose.toolTipWorld, startOrientation: pose.toolOrientationWorld, endTcp: pose.toolTipWorld, endOrientation: pose.toolOrientationWorld, motionType: isRapid ? 'RAPID' : 'FEED' }
     };
-    const canonicalResult = CollisionAuthority.evaluateSync(canonicalInput, MachineSimulationCollisionProvider.PROVIDER_ID);
+    const canonicalResult = CollisionAuthority.evaluateSync(canonicalInput, 'MACHINE_SIMULATION_PROVIDER');
 
     const collisions: CollisionRecord[] = [];
     const volumes = toolAssembly.getCollisionVolumes();

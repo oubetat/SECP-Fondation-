@@ -57,20 +57,20 @@ export class TurbulenceTelemetry {
       simulatedTimeS: simTime,
       modelIdentity,
       cfl,
-      meanK: diagnostics.meanK,
-      maxK: diagnostics.maxK,
+      meanK: diagnostics.meanK ?? 0,
+      maxK: diagnostics.maxK ?? 0,
       meanNut: diagnostics.meanNut,
-      maxNutRatio: nu > 0 ? diagnostics.maxNut / nu : 0,
-      meanProduction: diagnostics.meanProductionK,
-      meanDissipation: diagnostics.meanDissipationK,
-      prodToDissRatio: diagnostics.productionToDissipationRatio,
+      maxNutRatio: nu > 0 ? (diagnostics.maxNut ?? diagnostics.meanNut) / nu : 0,
+      meanProduction: diagnostics.meanProductionK ?? 0,
+      meanDissipation: diagnostics.meanDissipationK ?? 0,
+      prodToDissRatio: diagnostics.productionToDissipationRatio ?? 1,
       maxQCriterion: diagnostics.vortexMetrics.maxQCriterion,
-      maxVorticity: diagnostics.vortexMetrics.maxVorticityMagnitude,
+      maxVorticity: diagnostics.vortexMetrics.maxVorticityMagnitude ?? 0,
       coherentCores: diagnostics.vortexMetrics.coherentVortexCoresCount,
       positivityViolations: posViolations,
       residualK: residuals.k,
       residualOmegaOrEps: residuals.omegaOrEps,
-      stabilityStatus: diagnostics.stabilityStatus
+      stabilityStatus: diagnostics.stabilityStatus ?? 'STABLE'
     };
 
     this.history.push(sample);

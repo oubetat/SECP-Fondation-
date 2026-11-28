@@ -1,7 +1,16 @@
 import { Matrix } from '../core/MathUtils';
+import { ElementComputedStiffness, ElementStrainStressResult, MaterialProperties } from './types';
 
 export class BAR2Element {
-  public static computeStiffness(id: string, coords: number[][], material: any): { Ke: Matrix; stiffnessMatrix: Matrix } {
+  static readonly formulationVersion = 'BAR2-1D-AXIAL-v1';
+  static readonly elementTypeId = 'BAR2';
+
+  public static computeStiffness(
+    elementId: string,
+    coords: number[][],
+    material: MaterialProperties,
+    integrationRuleId = 'GAUSS_1D_2PT'
+  ): ElementComputedStiffness {
     const E = material.E;
     if (E <= 0) throw new Error("Invalid Young's Modulus E");
     const A = material.area ?? 1.0;
@@ -46,17 +55,24 @@ export class BAR2Element {
 
     const n = Ke.length;
     const mat = new Matrix(n, n, Ke);
+    const matrixHash = `BAR2_${n}x${n}_E${E}_A${A}_L${L.toFixed(6)}`;
+
     return {
-      Ke: mat,
-      stiffnessMatrix: mat
+      elementId,
+      elementTypeId: this.elementTypeId,
+      formulationVersion: this.formulationVersion,
+      stiffnessMatrix: mat,
+      integrationRuleId,
+      dofCount: n,
+      matrixHash
     };
   }
 
   public static computeStrainStress(
     coords: number[][],
     u_e: number[],
-    material: any
-  ): { strain: number[]; stress: number[]; vonMisesStress: number } {
+    material: MaterialProperties
+  ): ElementStrainStressResult {
     const E = material?.E || 200e9;
     const dx = coords[1][0] - coords[0][0];
     const dy = (coords[1][1] ?? 0) - (coords[0][1] ?? 0);

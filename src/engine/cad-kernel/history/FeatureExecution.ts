@@ -50,6 +50,7 @@ import { ChamferEngine } from '../modeling/ChamferEngine';
 import { SpringEvaluator } from '../../features/SpringEvaluator';
 
 import { FeatureRegistry277 } from './FeatureRegistry277';
+import { SurfaceEvaluator } from '../evaluator/SurfaceEvaluator';
 
 export type FeatureExecutionStatus =
   | 'SUCCESS'
@@ -439,7 +440,7 @@ export class FeatureExecutor {
     let targetSolid: Solid | undefined;
     if (feature.inputReferences.length > 0) {
       const ref = feature.inputReferences.find(r => r.type === 'SOLID');
-      if (ref) {
+      if (ref && ref.targetFeatureId) {
         targetSolid = context.resolvedInputs.get(ref.targetFeatureId);
       }
     }
@@ -588,7 +589,7 @@ export class FeatureExecutor {
 
     if (!targetSolid && feature.inputReferences.length > 0) {
       const ref = feature.inputReferences[0];
-      const depObj = context.resolvedInputs.get(ref.targetFeatureId);
+      const depObj = ref?.targetFeatureId ? context.resolvedInputs.get(ref.targetFeatureId) : undefined;
       if (depObj && depObj.shapeType === 'SOLID') {
         targetSolid = depObj;
       }
@@ -658,7 +659,7 @@ export class FeatureExecutor {
 
     if (!targetSolid && feature.inputReferences.length > 0) {
       const ref = feature.inputReferences[0];
-      const depObj = context.resolvedInputs.get(ref.targetFeatureId);
+      const depObj = ref?.targetFeatureId ? context.resolvedInputs.get(ref.targetFeatureId) : undefined;
       if (depObj && depObj.shapeType === 'SOLID') {
         targetSolid = depObj;
       }
@@ -707,7 +708,7 @@ export class FeatureExecutor {
     let targetSolid: Solid | undefined;
     if (feature.inputReferences.length > 0) {
       const ref = feature.inputReferences[0];
-      targetSolid = context.resolvedInputs.get(ref.targetFeatureId);
+      targetSolid = ref?.targetFeatureId ? context.resolvedInputs.get(ref.targetFeatureId) : undefined;
     } else if (feature.dependencyIds.length > 0) {
       targetSolid = context.resolvedInputs.get(feature.dependencyIds[0]);
     }
@@ -803,7 +804,7 @@ export class FeatureExecutor {
     let targetSolid: Solid | undefined;
     if (feature.inputReferences.length > 0) {
       const ref = feature.inputReferences[0];
-      targetSolid = context.resolvedInputs.get(ref.targetFeatureId);
+      targetSolid = ref?.targetFeatureId ? context.resolvedInputs.get(ref.targetFeatureId) : undefined;
     } else if (feature.dependencyIds.length > 0) {
       targetSolid = context.resolvedInputs.get(feature.dependencyIds[0]);
     }
@@ -933,7 +934,7 @@ export class FeatureExecutor {
     let targetSolid: Solid | undefined;
     if (feature.inputReferences.length > 0) {
       const ref = feature.inputReferences.find(r => r.type === 'SOLID');
-      if (ref) {
+      if (ref && ref.targetFeatureId) {
         targetSolid = context.resolvedInputs.get(ref.targetFeatureId);
       }
     }
@@ -1081,7 +1082,7 @@ export class FeatureExecutor {
     let targetSolid: Solid | undefined;
     if (feature.inputReferences.length > 0) {
       const ref = feature.inputReferences.find(r => r.type === 'SOLID');
-      if (ref) {
+      if (ref && ref.targetFeatureId) {
         targetSolid = context.resolvedInputs.get(ref.targetFeatureId);
       }
     }
@@ -1245,7 +1246,7 @@ export class FeatureExecutor {
     let targetSolid: Solid | undefined;
     if (feature.inputReferences && feature.inputReferences.length > 0) {
       const ref = feature.inputReferences.find(r => r.type === 'SOLID');
-      if (ref) {
+      if (ref && ref.targetFeatureId) {
         targetSolid = context.resolvedInputs.get(ref.targetFeatureId);
       }
     }
@@ -1732,7 +1733,7 @@ export class FeatureExecutor {
 
     if (!targetSolid && feature.inputReferences.length > 0) {
       const ref = feature.inputReferences[0];
-      const depObj = context.resolvedInputs.get(ref.targetFeatureId);
+      const depObj = ref?.targetFeatureId ? context.resolvedInputs.get(ref.targetFeatureId) : undefined;
       if (depObj && depObj.shapeType === 'SOLID') {
         targetSolid = depObj;
       }
@@ -1779,7 +1780,7 @@ export class FeatureExecutor {
 
     if (!targetSolid && feature.inputReferences.length > 0) {
       const ref = feature.inputReferences[0];
-      const depObj = context.resolvedInputs.get(ref.targetFeatureId);
+      const depObj = ref?.targetFeatureId ? context.resolvedInputs.get(ref.targetFeatureId) : undefined;
       if (depObj && (depObj.shapeType === 'SOLID' || depObj.outerShell)) {
         targetSolid = depObj;
       }
@@ -1835,7 +1836,7 @@ export class FeatureExecutor {
 
     if (!targetSolid && feature.inputReferences.length > 0) {
       const ref = feature.inputReferences[0];
-      const depObj = context.resolvedInputs.get(ref.targetFeatureId);
+      const depObj = ref?.targetFeatureId ? context.resolvedInputs.get(ref.targetFeatureId) : undefined;
       if (depObj && depObj.shapeType === 'SOLID') {
         targetSolid = depObj;
       }
@@ -1882,7 +1883,7 @@ export class FeatureExecutor {
 
     if (!targetSolid && feature.inputReferences.length > 0) {
       const ref = feature.inputReferences[0];
-      const depObj = context.resolvedInputs.get(ref.targetFeatureId);
+      const depObj = ref?.targetFeatureId ? context.resolvedInputs.get(ref.targetFeatureId) : undefined;
       if (depObj && depObj.shapeType === 'SOLID') {
         targetSolid = depObj;
       }

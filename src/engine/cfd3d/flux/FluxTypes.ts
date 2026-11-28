@@ -57,7 +57,7 @@ export interface FluxResult {
   readonly validity: boolean;
   readonly diagnostics: FluxDiagnostic[];
   readonly waveSpeed?: number;
-  readonly evidenceMetadata?: Record<string, any>;
+  readonly evidenceMetadata?: Record<string, unknown>;
 }
 
 export interface BoundaryFluxResult {

@@ -42,4 +42,9 @@ export * from './ergonomics/NIOSHEngine';
 // Interaction & Task Assessment
 export * from './interaction/types';
 export * from './interaction/HumanEnvironmentInteractionEngine';
+export * from './interaction/WorkstationTypes';
+export * from './interaction/WorkstationAnalysisEngine';
+export * from './interaction/IndustrialWorkstationTypes';
+export * from './interaction/IndustrialWorkstationQualificationEngine';
 export * from './canonical/CanonicalInteractionBridge';
+export * from './canonical/CanonicalWorkstationBridge';

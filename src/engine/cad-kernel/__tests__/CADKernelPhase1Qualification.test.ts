@@ -111,16 +111,24 @@ describe('SECP-CAD-KERNEL-PHASE-1-001: Geometric Capability Restoration', () => 
   describe('2. True Fillet and Chamfer Feature Execution', () => {
     it('executes genuine planar chamfer edge bevels with topological mutation and volume reduction', () => {
       const box = kernel.createBox(10 as Meters, 10 as Meters, 10 as Meters, 'box_test');
-      const feature: FeatureNode = {
+      const feature = new FeatureNode({
         id: 'chamfer_01',
+        documentId: 'DOC_QUAL_PHASE1',
         name: 'Chamfer Feature',
         type: 'CHAMFER',
-        parameters: { distance: 1.5 },
+        sequence: 2,
         dependencyIds: ['box_feature'],
-        inputReferences: [{ targetFeatureId: 'box_feature', entityType: 'SOLID' }]
-      };
+        definition: {
+          type: 'CHAMFER',
+          name: 'Chamfer Feature',
+          parameters: { distance: 1.5 },
+          inputReferences: [{ targetFeatureId: 'box_feature', entityType: 'SOLID' }],
+          dependencyIds: ['box_feature']
+        }
+      });
 
       const context = {
+        documentId: 'DOC_QUAL_PHASE1',
         resolvedInputs: new Map([['box_feature', box]]),
         toleranceContext: {
           operation: 'BOOLEAN' as any,
@@ -145,16 +153,24 @@ describe('SECP-CAD-KERNEL-PHASE-1-001: Geometric Capability Restoration', () => 
 
     it('executes genuine cylindrical fillet blend faces with radius constraint and volume reduction', () => {
       const box = kernel.createBox(10 as Meters, 10 as Meters, 10 as Meters, 'box_test');
-      const feature: FeatureNode = {
+      const feature = new FeatureNode({
         id: 'fillet_01',
+        documentId: 'DOC_QUAL_PHASE1',
         name: 'Fillet Feature',
         type: 'FILLET',
-        parameters: { radius: 2.0 },
+        sequence: 2,
         dependencyIds: ['box_feature'],
-        inputReferences: [{ targetFeatureId: 'box_feature', entityType: 'SOLID' }]
-      };
+        definition: {
+          type: 'FILLET',
+          name: 'Fillet Feature',
+          parameters: { radius: 2.0 },
+          inputReferences: [{ targetFeatureId: 'box_feature', entityType: 'SOLID' }],
+          dependencyIds: ['box_feature']
+        }
+      });
 
       const context = {
+        documentId: 'DOC_QUAL_PHASE1',
         resolvedInputs: new Map([['box_feature', box]]),
         toleranceContext: {
           operation: 'BOOLEAN' as any,
@@ -180,6 +196,7 @@ describe('SECP-CAD-KERNEL-PHASE-1-001: Geometric Capability Restoration', () => 
     it('enforces fail-closed rejection for invalid fillet radius and chamfer distance', () => {
       const box = kernel.createBox(10 as Meters, 10 as Meters, 10 as Meters, 'box_test');
       const context = {
+        documentId: 'DOC_QUAL_PHASE1',
         resolvedInputs: new Map([['box_feature', box]]),
         toleranceContext: {
           operation: 'BOOLEAN' as any,
@@ -190,25 +207,39 @@ describe('SECP-CAD-KERNEL-PHASE-1-001: Geometric Capability Restoration', () => 
       };
 
       // Negative distance
-      const negChamfer: FeatureNode = {
+      const negChamfer = new FeatureNode({
         id: 'neg_chamfer',
+        documentId: 'DOC_QUAL_PHASE1',
         name: 'Neg Chamfer',
         type: 'CHAMFER',
-        parameters: { distance: -1 },
+        sequence: 2,
         dependencyIds: ['box_feature'],
-        inputReferences: [{ targetFeatureId: 'box_feature' }]
-      };
+        definition: {
+          type: 'CHAMFER',
+          name: 'Neg Chamfer',
+          parameters: { distance: -1 },
+          inputReferences: [{ targetFeatureId: 'box_feature' }],
+          dependencyIds: ['box_feature']
+        }
+      });
       expect(FeatureExecutor.execute(negChamfer, context).status).toBe('FAILED');
 
       // Collapsing distance exceeding half minimum dimension (10 / 2 = 5)
-      const collapseChamfer: FeatureNode = {
+      const collapseChamfer = new FeatureNode({
         id: 'col_chamfer',
+        documentId: 'DOC_QUAL_PHASE1',
         name: 'Collapse Chamfer',
         type: 'CHAMFER',
-        parameters: { distance: 6.0 },
+        sequence: 3,
         dependencyIds: ['box_feature'],
-        inputReferences: [{ targetFeatureId: 'box_feature' }]
-      };
+        definition: {
+          type: 'CHAMFER',
+          name: 'Collapse Chamfer',
+          parameters: { distance: 6.0 },
+          inputReferences: [{ targetFeatureId: 'box_feature' }],
+          dependencyIds: ['box_feature']
+        }
+      });
       expect(FeatureExecutor.execute(collapseChamfer, context).status).toBe('FAILED');
     });
   });

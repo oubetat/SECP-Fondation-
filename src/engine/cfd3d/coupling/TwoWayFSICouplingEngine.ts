@@ -16,7 +16,7 @@
 
 import { Fvm3DMesh, FvmMesh3D, Vector3D } from '../Fvm3DTypes';
 import { FSIInterfaceMapper } from '../solvers/fsi/FSIInterfaceMapper';
-import { FSIRelaxationManager, FSICouplingStopReason } from '../solvers/fsi/FSIRelaxationManager';
+import { FSIRelaxationManager, FSICouplingStopReason, RelaxationIterationRecord } from '../solvers/fsi/FSIRelaxationManager';
 import { DynamicMeshManager, BoundaryDisplacement3D } from '../solvers/fsi/DynamicMeshManager';
 import { StructuralAnalysisEngine } from '../../structural-physics/StructuralAnalysisEngine';
 import { FEAMesh, BoundaryCondition, LoadDefinition, MeshNode, MeshElement } from '../../structural-physics/StructuralPhysicsTypes';
@@ -49,7 +49,8 @@ export interface FSICouplingResult {
   totalReaction?: { fx: number; fy: number; fz: number };
   maxDisplacementM: number;
   morphedMeshCellCount: number;
-  relaxationHistory?: any[];
+  // 4B5: Typed relaxationHistory using RelaxationIterationRecord from FSIRelaxationManager
+  relaxationHistory?: RelaxationIterationRecord[];
 }
 
 export class TwoWayFSICouplingEngine {
@@ -122,6 +123,7 @@ export class TwoWayFSICouplingEngine {
            stopReason: 'NON_FINITE_NUMERICAL_ERROR',
            fluidBoundaryForces: [],
            structuralDisplacements: [],
+           maxDisplacementM: 0,
            morphedMeshCellCount: fluidMesh.cells.length
          };
       }
@@ -263,12 +265,12 @@ export class TwoWayFSICouplingEngine {
       let feaResult;
       try {
         feaResult = StructuralAnalysisEngine.runFEA(`fsi-coupling-step-${iter}`, feaMesh, bcs, appliedLoads);
-      } catch (err: any) {
+      } catch (_err: unknown) {
         stopReason = 'SOLVER_FAILURE';
         break;
       }
 
-      if (!feaResult.converged || feaResult.equilibriumError > 1.0) {
+      if (!feaResult.converged || (feaResult.equilibriumError ?? 0) > 1.0) {
         stopReason = 'SOLVER_FAILURE';
         break;
       }

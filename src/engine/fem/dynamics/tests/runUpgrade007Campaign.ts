@@ -297,8 +297,9 @@ export function runUpgrade007Campaign() {
     let caught = false;
     try {
       massEngine.assembleSparseMassMatrix(model, dofManager);
-    } catch (e: any) {
-      if (e.message.includes('[INVALID_DENSITY]')) caught = true;
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes('[INVALID_DENSITY]')) caught = true;
     }
 
     records.push({

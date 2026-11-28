@@ -814,7 +814,7 @@ export class HardAcceptanceGate147 {
     results.push({
       gateId: 'tests/cfd/distributed/periodic-restart-validation.test.ts',
       description: 'Validate periodic coupling hashes at restart and trigger fail-fast policies',
-      passed: restartVal.isValid && !failedRestartVal.isValid && failedRestartVal.error?.includes('PERIODIC_COUPLING_INTEGRITY_FAILURE'),
+      passed: restartVal.isValid && !failedRestartVal.isValid && (failedRestartVal.error?.includes('PERIODIC_COUPLING_INTEGRITY_FAILURE') ?? false),
       verdict: 'PERIODIC_RESTART_VALIDATED',
       details: 'Detected correct mapping. Fail-fast triggered successfully on reference mismatch.'
     });

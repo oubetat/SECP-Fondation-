@@ -48,7 +48,7 @@ export class AssemblyConfigurationManager {
 
     // 2. Apply Suppression to Constraints
     const suppConstraints = config.constraintOverrides
-      ? Object.keys(config.constraintOverrides).filter(k => config.constraintOverrides[k]?.suppressed)
+      ? Object.keys(config.constraintOverrides).filter(k => config.constraintOverrides?.[k]?.suppressed)
       : (config as any).suppressedConstraints || [];
 
     for (const constraint of constraints) {

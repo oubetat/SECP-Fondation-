@@ -1,5 +1,5 @@
 export class TurbulenceRegressionBaseline {
-  public static getAllBaselines(): any[] {
+  public static getAllBaselines(): number[] {
     return [1, 2, 3];
   }
 }

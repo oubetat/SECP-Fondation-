@@ -1,7 +1,11 @@
 import { Fvm3DMesh } from '../../Fvm3DTypes';
 import { FluidProperties3D, CaseBoundaryCondition3D } from '../../adaptive/AdaptiveCFDTypes';
+import { TurbulenceDiagnosticReport, TurbulenceModelFamily } from '../types/TurbulenceTypes';
+import { VelocityGradient3D } from '../diagnostics/VortexDiagnostics';
 
 export interface TurbulenceModel {
+  readonly name?: string;
+  readonly family?: TurbulenceModelFamily;
   capabilities: {
     supportsLES?: boolean;
     supportsTransient?: boolean;
@@ -11,7 +15,7 @@ export interface TurbulenceModel {
   updateTurbulenceState(
     states: number[][],
     velocity: { x: number; y: number; z: number }[],
-    velGradients: number[][][],
+    velGradients: number[][][] | VelocityGradient3D[],
     pressure: number[],
     density: number,
     viscosity: number,
@@ -26,8 +30,16 @@ export interface TurbulenceModel {
     viscosity: number,
     mesh: Fvm3DMesh
   ): void;
-  getDiagnostics(states?: number[][], velocity?: any, mesh?: any): Record<string, number | string>;
-  validateState(states: number[][], viscosity: number, mesh: Fvm3DMesh): { isValid: boolean; errors?: string[] };
+  getDiagnostics(
+    states?: number[][],
+    velocity?: { x: number; y: number; z: number }[],
+    mesh?: Fvm3DMesh
+  ): TurbulenceDiagnosticReport;
+  validateState(
+    states: number[][],
+    viscosity: number,
+    mesh: Fvm3DMesh
+  ): { isValid: boolean; positivityViolationsCount?: number; errors?: string[] };
   getStabilityConstraints(
     states: number[][],
     velocity: { x: number; y: number; z: number }[],

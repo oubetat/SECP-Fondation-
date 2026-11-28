@@ -98,7 +98,7 @@ export class ClashEvidenceEngine {
           {
             checkId: 'CHECK_CLASH_VALIDITY',
             name: 'Clash Result Bounding & Geometry Verification',
-            passed: true,
+            status: 'PASS',
             details: `Clash pair ${result.pair.componentAId} vs ${result.pair.componentBId} verified with status ${result.verdict}`
           }
         ]

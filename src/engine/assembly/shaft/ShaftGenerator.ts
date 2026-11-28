@@ -11,7 +11,7 @@ export class ShaftGenerator {
   }): ShaftDefinition {
     const secList = params.sections || [];
     const featList = params.features || [];
-    const matKey = params.material || 'STEEL_42CRMO4';
+    const matKey: ShaftMaterialGrade = params.material || 'ALLOY_STEEL_42CRMO4';
     const totalLength = secList.reduce((acc, s) => acc + (s.length || 0), 0);
     const maxDiameter = secList.length > 0 ? Math.max(...secList.map(s => s.diameter || 0)) : 30;
     

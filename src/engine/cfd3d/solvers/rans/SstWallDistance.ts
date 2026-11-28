@@ -20,18 +20,20 @@ export class SstWallDistance {
       const cc = cell.center;
       let minDistance = Infinity;
 
-      for (const face of wallFaces) {
-        // We use the cell center of adjacent face boundary center as a proxy
-        // Since face has no center directly, we'll project from owner cell or use a small offset
-        const ownerCell = mesh.cells.find(c => c.id === face.ownerCellId);
-        if (ownerCell) {
-          const fc = ownerCell.center;
-          const dx = cc[0] - fc[0];
-          const dy = cc[1] - fc[1];
-          const dz = cc[2] - fc[2];
-          const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-          if (dist < minDistance) {
-            minDistance = dist;
+      if (cc) {
+        for (const face of wallFaces) {
+          // We use the cell center of adjacent face boundary center as a proxy
+          // Since face has no center directly, we'll project from owner cell or use a small offset
+          const ownerCell = mesh.cells.find(c => c.id === face.ownerCellId);
+          const fc = ownerCell?.center;
+          if (fc) {
+            const dx = cc[0] - fc[0];
+            const dy = cc[1] - fc[1];
+            const dz = cc[2] - fc[2];
+            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (dist < minDistance) {
+              minDistance = dist;
+            }
           }
         }
       }

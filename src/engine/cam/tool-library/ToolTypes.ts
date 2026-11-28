@@ -390,20 +390,60 @@ export interface CAMTool {
 // Toolpath Snapshots & Change Invalidation
 // -------------------------------------------------------------
 
+export interface ToolSnapshotGeometry {
+  nominalDiameterMm?: number;
+  cuttingDiameterMm?: number;
+  shankDiameterMm?: number;
+  cuttingEdgeLengthMm?: number;
+  fluteLengthMm?: number;
+  overallLengthMm?: number;
+  fluteCount?: number;
+  helixAngleDeg?: number;
+  cornerType?: CornerGeometryType | string;
+  cornerGeometry?: { type: string; cornerRadiusMm?: number };
+}
+
+export interface ToolSnapshotHolder {
+  holderId: string;
+  name?: string;
+  type?: string;
+  gaugeLengthMm: number;
+  maxDiameterMm: number;
+  segments?: HolderProfileStep[];
+}
+
+export interface ToolSnapshotCuttingParams {
+  spindleRpm: number;
+  cuttingFeedMmMin: number;
+  plungeFeedMmMin: number;
+  rampAngleDeg?: number;
+}
+
 export interface ToolSnapshot {
-  snapshotId: string;
-  toolUUID: ToolUUID;
+  snapshotId?: string;
+  toolUUID?: ToolUUID;
+  toolId?: string;
   toolNumber?: number;
-  toolVersion: string;
-  toolName: string;
-  toolType: ToolType;
-  capturedAtTimestamp: number;
-  geometryHash: string;
-  snapshotHash: string;
-  frozenTool: CAMTool;
+  toolVersion?: string;
+  version?: number | string;
+  toolName?: string;
+  name?: string;
+  toolType?: ToolType | string;
+  type?: ToolType | string;
+  material?: string;
+  capturedAtTimestamp?: number;
+  createdAt?: number;
+  geometryHash?: string;
+  snapshotHash?: string;
+  entityHash?: string;
+  frozenTool?: CAMTool;
   frozenAssembly?: ToolAssembly;
   assignedOperationId?: string;
   assignedOperationName?: string;
+  geometry?: ToolSnapshotGeometry;
+  holder?: ToolSnapshotHolder;
+  cuttingParameters?: ToolSnapshotCuttingParams;
+  defaultCuttingParams?: ToolSnapshotCuttingParams;
 }
 
 export interface ToolChangeInvalidationReport {

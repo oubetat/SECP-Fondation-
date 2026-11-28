@@ -498,8 +498,8 @@ export class ParametricRegenerationEngine {
             return this.createFailureResult(regenerationId, request, 'TOPOLOGY_FAILURE', diagnostics, history);
           }
 
-          const targetNode = history.getFeature(ref.targetFeatureId);
-          if (!targetNode) {
+          const targetNode = ref.targetFeatureId ? history.getFeature(ref.targetFeatureId) : undefined;
+          if (!targetNode || !ref.targetFeatureId) {
             diagnostics.push({
               code: 'TOPOLOGY_REFERENCE_LOST',
               message: `Topological reference target feature '${ref.targetFeatureId}' not found in history`,

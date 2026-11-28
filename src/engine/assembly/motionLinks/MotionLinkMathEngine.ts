@@ -36,7 +36,7 @@ export class MotionLinkMathEngine {
       case 'GEAR_RATIO': {
         const p = link.gearParams;
         if (!p) {
-          const ratio = (link.direction === 'REVERSE' ? -1 : 1) * (link.ratio || 1.0);
+          const ratio = (link.direction === 'OPPOSITE' ? -1 : 1) * (link.ratio || 1.0);
           return {
             isValid: true,
             position: driverPos * ratio,
@@ -83,7 +83,7 @@ export class MotionLinkMathEngine {
       case 'BELT_PULLEY': {
         const p = link.beltParams;
         if (!p) {
-          const ratio = (link.direction === 'REVERSE' ? -1 : 1) * (link.ratio || 1.0);
+          const ratio = (link.direction === 'OPPOSITE' ? -1 : 1) * (link.ratio || 1.0);
           return {
             isValid: true,
             position: driverPos * ratio,
@@ -138,7 +138,7 @@ export class MotionLinkMathEngine {
       }
 
       case 'SCREW_NUT': {
-        const p = link.screwParams;
+        const p = link.screwNutParams;
         const pitch = p ? p.pitchMm : 5.0;
         const starts = p ? (p.numStarts || 1) : 1;
         const handSign = (p && p.hand === 'LEFT_HAND') ? -1.0 : 1.0;
@@ -258,7 +258,7 @@ export class MotionLinkMathEngine {
       }
 
       default: {
-        const ratio = (link.direction === 'REVERSE' ? -1 : 1) * (link.ratio || 1.0);
+        const ratio = (link.direction === 'OPPOSITE' ? -1 : 1) * (link.ratio || 1.0);
         return {
           isValid: true,
           position: driverPos * ratio,

@@ -33,7 +33,7 @@ export class RansTurbulentViscosity {
     
     return {
       muT,
-      capability: RansClosureCapability.IMPLEMENTED,
+      capability: RansClosureCapability.AVAILABLE,
       diagnostics: [`Model ${modelName} active.`]
     };
   }

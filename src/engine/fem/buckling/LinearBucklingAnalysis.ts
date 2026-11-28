@@ -13,19 +13,29 @@
 
 import { FEMCore } from "../core/FEMCore";
 import { DOFComponent, FEMModel } from "../core/FEMTypes";
+import { FEMEvidenceEngine } from "../core/FEMEvidenceEngine";
+import { FemToCoreBinding } from "../../crossdomain/CanonicalDomainBinding";
+import { CanonicalDomainBindingEngine } from "../../crossdomain/CanonicalDomainBindingEngine";
+import { issueSealingCapability } from "../../simulation/SimulationSealingAuthorization";
 import { GeometricStiffnessEngine } from "./GeometricStiffnessEngine";
 import { BucklingEigenSolver } from "./BucklingEigenSolver";
 import { LinearBucklingModeResult, LinearBucklingOptions, LinearBucklingResult } from "./BucklingTypes";
 
 export class LinearBucklingAnalysis {
+  private static readonly sealingCapability = issueSealingCapability(
+    "LINEAR_BUCKLING_ANALYSIS",
+    ["FEM"]
+  );
   private femCore = new FEMCore();
   private geomEngine = new GeometricStiffnessEngine();
   private eigenSolver = new BucklingEigenSolver();
 
   public runBucklingAnalysis(
-    model: FEMModel,
+    modelOrBinding: FEMModel | FemToCoreBinding,
     options: LinearBucklingOptions = {}
   ): LinearBucklingResult {
+    const isBinding = modelOrBinding !== null && typeof modelOrBinding === 'object' && 'executionAuthority' in modelOrBinding;
+    const model: FEMModel = isBinding ? (modelOrBinding as FemToCoreBinding).payload : (modelOrBinding as FEMModel);
     const rejectionReasons: string[] = [];
 
     // 1. Validate inputs and element formulations
@@ -40,7 +50,24 @@ export class LinearBucklingAnalysis {
       }
     }
 
-    const refSol = this.femCore.solve(model, { solverType: 'DIRECT_PARTITIONED' });
+    const binding: FemToCoreBinding = isBinding
+      ? (modelOrBinding as FemToCoreBinding)
+      : CanonicalDomainBindingEngine.sealBinding(
+          CanonicalDomainBindingEngine.createBinding(
+            "FEM",
+            "LINEAR_BUCKLING_MODEL",
+            "REV-BUCKLING",
+            model,
+            FEMEvidenceEngine.hashData(model.nodes),
+            FEMEvidenceEngine.hashData(model.elements),
+            FEMEvidenceEngine.hashData(model.materials),
+            FEMEvidenceEngine.hashData(model.boundaryConditions),
+            FEMEvidenceEngine.hashData(model.loads)
+          ) as FemToCoreBinding,
+          LinearBucklingAnalysis.sealingCapability
+        );
+
+    const refSol = this.femCore.solve(binding, { solverType: 'DIRECT_PARTITIONED' });
 
     if (!refSol.equilibrium.ok) {
       throw new Error(`[REFERENCE_EQUILIBRIUM_FAILURE] Reference static load case failed equilibrium verification: ${refSol.equilibrium.error}`);
@@ -149,7 +176,7 @@ export class LinearBucklingAnalysis {
       matrixMetrics: {
         totalDOFs: dofManager.getTotalDOFCount(),
         freeDOFs: partitionMaterial.freeDOFs.length,
-        constrainedDOFs: partitionMaterial.constrainedDOFs.length,
+        constrainedDOFs: partitionMaterial.constrainedDOFs.size,
         K_ff_nnz: partitionMaterial.K_ff.getNNZ(),
         K_G_nnz: partitionGeom.K_ff.getNNZ()
       },

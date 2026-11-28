@@ -141,11 +141,11 @@ export class CuttingParametersEngine {
   ): CuttingParameters {
     // 1. Spindle RPM: n = (Vc * 1000) / (pi * D)
     const rawRpm = (material.recommendedSurfaceSpeedMMin * 1000) / (Math.PI * tool.diameterMm);
-    const spindleRpm = Math.min(Math.round(rawRpm), tool.maxRpm);
+    const spindleRpm = Math.min(Math.round(rawRpm), tool.maxRpm ?? 24000);
 
     // 2. Feed Rate: Vf = n * Z * Fz
     const rawCuttingFeed = spindleRpm * tool.numberOfFlutes * material.feedPerToothMm;
-    const cuttingFeedMmMin = Math.min(Math.round(rawCuttingFeed), tool.maxFeedMmMin);
+    const cuttingFeedMmMin = Math.min(Math.round(rawCuttingFeed), tool.maxFeedMmMin ?? 10000);
 
     // 3. Entry speeds
     const plungeFeedMmMin = Math.round(cuttingFeedMmMin * 0.3); // 30% of feed for plunge

@@ -123,8 +123,8 @@ export class HardAcceptanceGate239 {
       const forceOk = constraint && constraint.normalPressure > 0;
 
       reg('TEST_01', 'Two Blocks Compression', 'ACTIVATION', 'Verifies contact activation, normal force & no unresolved penetration', !!(active && forceOk));
-    } catch (e: any) {
-      reg('TEST_01', 'Two Blocks Compression', 'ACTIVATION', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_01', 'Two Blocks Compression', 'ACTIVATION', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 02: Separation ---
@@ -142,8 +142,8 @@ export class HardAcceptanceGate239 {
       const forceZero = constraint.normalPressure === 0 && !constraint.isConstraintActive;
 
       reg('TEST_02', 'Separation', 'SEPARATION', 'Verifies contact force vanishes upon separation (F_contact -> 0, state -> OPEN)', forceZero);
-    } catch (e: any) {
-      reg('TEST_02', 'Separation', 'SEPARATION', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_02', 'Separation', 'SEPARATION', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 03: Penalty Convergence ---
@@ -165,8 +165,8 @@ export class HardAcceptanceGate239 {
       const penDecreased = pen2 <= pen1;
 
       reg('TEST_03', 'Penalty Convergence', 'PENALTY', 'Verifies penetration error decreases as penalty stiffness k_p increases', penDecreased);
-    } catch (e: any) {
-      reg('TEST_03', 'Penalty Convergence', 'PENALTY', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_03', 'Penalty Convergence', 'PENALTY', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 04: Contact Tangent ---
@@ -192,8 +192,8 @@ export class HardAcceptanceGate239 {
 
       const tangentChanged = kOpenNorm === 0 && kActiveNorm > 0;
       reg('TEST_04', 'Contact Tangent', 'TANGENT', 'Verifies K_contact dynamically updates from zero to active stiffness', tangentChanged);
-    } catch (e: any) {
-      reg('TEST_04', 'Contact Tangent', 'TANGENT', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_04', 'Contact Tangent', 'TANGENT', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 05: Sliding ---
@@ -204,8 +204,8 @@ export class HardAcceptanceGate239 {
       const forceOk = res.tangentialTraction[0] > 0;
 
       reg('TEST_05', 'Sliding', 'SLIDING', 'Verifies tangential displacement generates friction force and sliding state', isSliding && forceOk);
-    } catch (e: any) {
-      reg('TEST_05', 'Sliding', 'SLIDING', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_05', 'Sliding', 'SLIDING', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 06: Coulomb Friction ---
@@ -221,8 +221,8 @@ export class HardAcceptanceGate239 {
         Math.abs(slipRes.tangentialTraction[0] - limit) < 1e-4;
 
       reg('TEST_06', 'Coulomb Friction', 'FRICTION', 'Verifies ||F_t|| <= mu * F_n holds and transitions STICK -> SLIP', coulombHolds);
-    } catch (e: any) {
-      reg('TEST_06', 'Coulomb Friction', 'FRICTION', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_06', 'Coulomb Friction', 'FRICTION', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 07: Stick ---
@@ -234,8 +234,8 @@ export class HardAcceptanceGate239 {
 
       const isStick = res.frictionStatus === 'STICKING' && res.stateMode === 'STICK';
       reg('TEST_07', 'Stick', 'STICK', 'Verifies F_t < mu * F_n maintains STICK state', isStick);
-    } catch (e: any) {
-      reg('TEST_07', 'Stick', 'STICK', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_07', 'Stick', 'STICK', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 08: Slip ---
@@ -247,8 +247,8 @@ export class HardAcceptanceGate239 {
 
       const isSlip = res.frictionStatus === 'SLIDING' && res.stateMode === 'SLIP';
       reg('TEST_08', 'Slip', 'SLIP', 'Verifies F_t >= mu * F_n transitions to SLIP state', isSlip);
-    } catch (e: any) {
-      reg('TEST_08', 'Slip', 'SLIP', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_08', 'Slip', 'SLIP', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 09: Large Deformation Contact ---
@@ -265,8 +265,8 @@ export class HardAcceptanceGate239 {
 
       const updated = updatedGap !== initialGap && updatedGap < 0;
       reg('TEST_09', 'Large Deformation Contact', 'KINEMATICS', 'Verifies contact detection updates coordinates, normals and gap dynamically during deformation', updated);
-    } catch (e: any) {
-      reg('TEST_09', 'Large Deformation Contact', 'KINEMATICS', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_09', 'Large Deformation Contact', 'KINEMATICS', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 10: Contact Rollback ---
@@ -291,8 +291,8 @@ export class HardAcceptanceGate239 {
       const rollbackOk = restored && restored.penetration === 0.001;
 
       reg('TEST_10', 'Contact Rollback', 'ROLLBACK', 'Verifies failed nonlinear step restores previous committed contact state', !!rollbackOk);
-    } catch (e: any) {
-      reg('TEST_10', 'Contact Rollback', 'ROLLBACK', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_10', 'Contact Rollback', 'ROLLBACK', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 11: Multiple Contact Pairs ---
@@ -305,8 +305,8 @@ export class HardAcceptanceGate239 {
 
       const pairsOk = manager.getPairs().length === 2;
       reg('TEST_11', 'Multiple Contact Pairs', 'MULTI_PAIR', 'Verifies simultaneous management of multiple independent contact pairs', pairsOk);
-    } catch (e: any) {
-      reg('TEST_11', 'Multiple Contact Pairs', 'MULTI_PAIR', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_11', 'Multiple Contact Pairs', 'MULTI_PAIR', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 12: Self Contact ---
@@ -325,8 +325,8 @@ export class HardAcceptanceGate239 {
       const isInvalidCandidate = SelfContactManager.isCandidateValidForSelfContact('n1', ['n1', 'n2']);
 
       reg('TEST_12', 'Self Contact', 'SELF_CONTACT', 'Verifies self-contact pairing excludes invalid self-element nodes', selfPair !== null && isValidCandidate && !isInvalidCandidate);
-    } catch (e: any) {
-      reg('TEST_12', 'Self Contact', 'SELF_CONTACT', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_12', 'Self Contact', 'SELF_CONTACT', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 13: Mesh Refinement ---
@@ -345,8 +345,8 @@ export class HardAcceptanceGate239 {
       const refinedBetter = finePen <= coarsePen;
 
       reg('TEST_13', 'Mesh Refinement', 'REFINEMENT', 'Verifies contact pressure & force convergence under mesh refinement', refinedBetter);
-    } catch (e: any) {
-      reg('TEST_13', 'Mesh Refinement', 'REFINEMENT', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_13', 'Mesh Refinement', 'REFINEMENT', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 14: Determinism ---
@@ -362,8 +362,8 @@ export class HardAcceptanceGate239 {
 
       const deterministic = projA.gap === projB.gap && projA.normal[1] === projB.normal[1];
       reg('TEST_14', 'Determinism', 'DETERMINISM', 'Verifies identical input configurations yield bit-exact contact projections', deterministic);
-    } catch (e: any) {
-      reg('TEST_14', 'Determinism', 'DETERMINISM', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_14', 'Determinism', 'DETERMINISM', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     // --- TEST 15: Negative Test (Unresolvable Penetration) ---
@@ -376,8 +376,8 @@ export class HardAcceptanceGate239 {
       const rejected = !res.converged || res.verdict === 'NOT_CONVERGED';
 
       reg('TEST_15', 'Negative Test', 'INTEGRITY', 'Verifies unresolvable contact configuration returns NON_CONVERGED / CONTACT_FAILURE (no false PASS)', rejected);
-    } catch (e: any) {
-      reg('TEST_15', 'Negative Test', 'INTEGRITY', 'Failed with error', false, e.message);
+    } catch (e: unknown) {
+      reg('TEST_15', 'Negative Test', 'INTEGRITY', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
     const passedChecks = checks.filter(c => c.passed).length;

@@ -14,6 +14,7 @@ import { EPC021Verifier } from '../assembly/EPC021Verifier';
 import { EngineeringEvidencePackageManager } from '../evidence/EngineeringEvidencePackageManager';
 import { RequirementTraceabilityEngine } from '../RequirementTraceabilityEngine';
 import { EvidenceIntegrityService } from '../evidence/EvidenceIntegrityService';
+import { Transform3D } from '../../assembly/AssemblyCore';
 
 describe('SECP EPC-021: Industrial Drone Assembly & Constraint Engine', () => {
 
@@ -87,8 +88,8 @@ describe('SECP EPC-021: Industrial Drone Assembly & Constraint Engine', () => {
       partId: 'PART-DEF-AVIONICS',
       instanceId: 'INST-TEMP-001',
       quantity: 1,
-      localTransform: { position: { x: 0, y: 0, z: 10 } },
-      globalTransform: { position: { x: 0, y: 0, z: 35 } },
+      localTransform: new Transform3D({ position: { x: 0, y: 0, z: 10 } }),
+      globalTransform: new Transform3D({ position: { x: 0, y: 0, z: 35 } }),
       visibility: true,
       suppressionState: 'ACTIVE',
       children: []

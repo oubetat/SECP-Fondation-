@@ -1,0 +1,9 @@
+{
+  "reportTitle": "CANONICAL_PROVENANCE_REPORT",
+  "provenanceDigest": "0000000031766cc2",
+  "repeatabilityAudit": {
+    "totalRunsExecuted": 5,
+    "is100PercentIdentical": true
+  },
+  "summary": "Provenanced digest verified across 5-run repeatability and 6-parameter mutation matrix."
+}

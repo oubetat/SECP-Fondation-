@@ -72,29 +72,33 @@ export class ToolStateChecker {
         // 3. Tool Length & Diameter Limits against Machine Tool Changer Specs
         const snap = availableToolMap.get(toolNum);
         if (snap && machine.toolChanger) {
-          const dims = snap.frozenTool.geometry.dimensions;
-          if (dims.overallLengthMm > machine.toolChanger.maxToolLengthMm) {
+          const overallLenMm = snap.frozenTool?.geometry.dimensions.overallLengthMm ?? snap.geometry?.overallLengthMm ?? 0;
+          const cutDiamMm = snap.frozenTool?.geometry.dimensions.cuttingDiameterMm ?? snap.geometry?.cuttingDiameterMm ?? snap.geometry?.nominalDiameterMm ?? 0;
+          const maxLenMm = machine.toolChanger.maxToolLengthMm ?? Infinity;
+          const maxDiamMm = machine.toolChanger.maxToolDiameterMm ?? Infinity;
+
+          if (overallLenMm > maxLenMm) {
             issues.push({
               id: `ISSUE-TOOL-${issueCounter++}`,
               code: 'TOOL_CHANGER_CAPACITY_EXCEEDED',
               severity: 'ERROR',
               lineIndex: state.lineIndex,
               sequenceNumber: state.blockNumber,
-              actualValue: `${dims.overallLengthMm.toFixed(1)} mm`,
-              expectedValue: `<= ${machine.toolChanger.maxToolLengthMm} mm`,
-              message: `Tool T${toolNum} overall length (${dims.overallLengthMm.toFixed(1)}mm) exceeds machine maximum allowable tool length (${machine.toolChanger.maxToolLengthMm}mm).`
+              actualValue: `${overallLenMm.toFixed(1)} mm`,
+              expectedValue: `<= ${maxLenMm} mm`,
+              message: `Tool T${toolNum} overall length (${overallLenMm.toFixed(1)}mm) exceeds machine maximum allowable tool length (${maxLenMm}mm).`
             });
           }
-          if (dims.cuttingDiameterMm > machine.toolChanger.maxToolDiameterMm) {
+          if (cutDiamMm > maxDiamMm) {
             issues.push({
               id: `ISSUE-TOOL-${issueCounter++}`,
               code: 'TOOL_CHANGER_CAPACITY_EXCEEDED',
               severity: 'ERROR',
               lineIndex: state.lineIndex,
               sequenceNumber: state.blockNumber,
-              actualValue: `${dims.cuttingDiameterMm.toFixed(1)} mm`,
-              expectedValue: `<= ${machine.toolChanger.maxToolDiameterMm} mm`,
-              message: `Tool T${toolNum} cutting diameter (${dims.cuttingDiameterMm.toFixed(1)}mm) exceeds maximum allowable tool changer pocket diameter (${machine.toolChanger.maxToolDiameterMm}mm).`
+              actualValue: `${cutDiamMm.toFixed(1)} mm`,
+              expectedValue: `<= ${maxDiamMm} mm`,
+              message: `Tool T${toolNum} cutting diameter (${cutDiamMm.toFixed(1)}mm) exceeds maximum allowable tool changer pocket diameter (${maxDiamMm}mm).`
             });
           }
         }
@@ -103,7 +107,8 @@ export class ToolStateChecker {
         // If cutter compensation is active (G41/G42) on CNC, verify whether CAM already shifted the centerline
         if (state.cutterCompMode !== 'G40_OFF' && state.isCutting) {
           // If CAM pre-compensated toolpath is used and controller compensation is also active
-          if (snap && snap.frozenTool.geometry.dimensions.cuttingDiameterMm > 0) {
+          const cutDiamMm = snap?.frozenTool?.geometry.dimensions.cuttingDiameterMm ?? snap?.geometry?.cuttingDiameterMm ?? snap?.geometry?.nominalDiameterMm ?? 0;
+          if (snap && cutDiamMm > 0) {
             // If active D offset is called with standard tool diameter without wear-only flag
             // Check for potential double compensation
             issues.push({

@@ -393,8 +393,8 @@ export class RecursiveAssemblyEvaluator {
 
       // Solved local transform relative to this assembly
       const solvedLocalTransform = solverResult.transforms.get(inst.instanceId);
-      const localPos = solvedLocalTransform ? solvedLocalTransform.position : inst.position;
-      const localRot = solvedLocalTransform ? solvedLocalTransform.rotation : inst.rotation;
+      const localPos = solvedLocalTransform ? solvedLocalTransform.position : (inst.position || { x: 0, y: 0, z: 0 });
+      const localRot = solvedLocalTransform ? solvedLocalTransform.rotation : (inst.rotation || { x: 0, y: 0, z: 0 });
 
       // Local 4x4 matrix
       const localMatrix = AssemblyTransformMatrix.fromTranslationAndRotation(localPos, localRot);
@@ -409,14 +409,16 @@ export class RecursiveAssemblyEvaluator {
 
       const worldTransform = AssemblyTransformMatrix.decompose(worldMatrix);
 
+      const targetDocId = inst.documentId || inst.partId || '';
+
       if (!resolver) {
         // No resolver provided: emit unresolved leaf component
         accumulatedComponents.push({
           id: occurrencePath,
           name: `Instance_${inst.instanceId}`,
-          partId: inst.documentId,
+          partId: targetDocId,
           instanceId: inst.instanceId,
-          documentId: inst.documentId,
+          documentId: targetDocId,
           revision: 'REV-A',
           occurrencePath,
           depth: currentDepth,
@@ -431,18 +433,18 @@ export class RecursiveAssemblyEvaluator {
       }
 
       // Check if the referenced document exists in active stack (Cycle Detection)
-      if (activeStack.includes(inst.documentId)) {
-        const cycleStartIndex = activeStack.indexOf(inst.documentId);
-        const cyclePath = [...activeStack.slice(cycleStartIndex), inst.documentId].join(' → ');
+      if (activeStack.includes(targetDocId)) {
+        const cycleStartIndex = activeStack.indexOf(targetDocId);
+        const cyclePath = [...activeStack.slice(cycleStartIndex), targetDocId].join(' → ');
         const errorMsg = `[SECP_ASSEMBLY_CYCLE_DETECTED] [SECP_DOC_CYCLIC] Cyclic document reference detected: ${cyclePath}`;
         diagnostics.push(errorMsg);
 
         accumulatedComponents.push({
           id: occurrencePath,
           name: `Instance_${inst.instanceId}`,
-          partId: inst.documentId,
+          partId: targetDocId,
           instanceId: inst.instanceId,
-          documentId: inst.documentId,
+          documentId: targetDocId,
           revision: 'REV-A',
           occurrencePath,
           depth: currentDepth,
@@ -460,20 +462,20 @@ export class RecursiveAssemblyEvaluator {
       }
 
       // Lookup child document in resolver
-      const childDoc = resolver ? resolver.resolve(inst.documentId, inst.revision) : undefined;
+      const childDoc = resolver ? resolver.resolve(targetDocId, inst.revision) : undefined;
 
       if (!childDoc) {
         // Truthful Missing Child Defense
         const revisionStr = inst.revision ? `, requested revision: ${inst.revision}` : '';
-        const errorMsg = `[SECP_DOC_MISSING] Instance '${inst.instanceId}' (occurrence: '${occurrencePath}') references missing document: '${inst.documentId}'${revisionStr}`;
+        const errorMsg = `[SECP_DOC_MISSING] Instance '${inst.instanceId}' (occurrence: '${occurrencePath}') references missing document: '${targetDocId}'${revisionStr}`;
         diagnostics.push(errorMsg);
 
         accumulatedComponents.push({
           id: occurrencePath,
           name: `Instance_${inst.instanceId}`,
-          partId: inst.documentId,
+          partId: targetDocId,
           instanceId: inst.instanceId,
-          documentId: inst.documentId,
+          documentId: targetDocId,
           revision: 'REV-A',
           occurrencePath,
           depth: currentDepth,
@@ -495,15 +497,15 @@ export class RecursiveAssemblyEvaluator {
 
       if (isSubAssembly) {
         // Push child sub-assembly ID to active stack for branch cycle protection
-        activeStack.push(inst.documentId);
+        activeStack.push(targetDocId);
 
         // Add sub-assembly instance to components list (PATCH-040)
         accumulatedComponents.push({
           id: occurrencePath,
           name: `AssemblyInstance_${inst.instanceId}`,
-          partId: inst.documentId,
+          partId: targetDocId,
           instanceId: inst.instanceId,
-          documentId: inst.documentId,
+          documentId: targetDocId,
           revision: typeof childDoc.revision === 'number' ? `REV-${String.fromCharCode(64 + childDoc.revision)}` : (childDoc.revision || 'REV-A'),
           occurrencePath,
           depth: currentDepth,
@@ -579,15 +581,15 @@ export class RecursiveAssemblyEvaluator {
         let derivedSolid: CadSolidEntity | undefined = undefined;
 
         if (!childResult.success) {
-          const errorMsg = `[SECP_CHILD_EVAL_FAILED] Occurrence '${occurrencePath}' child document '${inst.documentId}' evaluation failed.`;
+          const errorMsg = `[SECP_CHILD_EVAL_FAILED] Occurrence '${occurrencePath}' child document '${targetDocId}' evaluation failed.`;
           diagnostics.push(errorMsg);
 
           accumulatedComponents.push({
             id: occurrencePath,
             name: `Instance_${inst.instanceId}`,
-            partId: inst.documentId,
+            partId: targetDocId,
             instanceId: inst.instanceId,
-            documentId: inst.documentId,
+            documentId: targetDocId,
             revision: typeof childDoc.revision === 'number' ? `REV-${String.fromCharCode(64 + childDoc.revision)}` : (childDoc.revision || 'REV-A'),
             occurrencePath,
             depth: currentDepth,
@@ -623,9 +625,9 @@ export class RecursiveAssemblyEvaluator {
                 scale: { x: 1, y: 1, z: 1 },
                 colorHex: inst.colorHex || baseSolid.colorHex,
                 dimensions: {
-                  dx: SECP_UNIT_CONTRACT.metresToMm(baseSolid.dimensions.dx),
-                  dy: SECP_UNIT_CONTRACT.metresToMm(baseSolid.dimensions.dy),
-                  dz: SECP_UNIT_CONTRACT.metresToMm(baseSolid.dimensions.dz)
+                  dx: SECP_UNIT_CONTRACT.metresToMm(baseSolid.dimensions?.dx ?? 0),
+                  dy: SECP_UNIT_CONTRACT.metresToMm(baseSolid.dimensions?.dy ?? 0),
+                  dz: SECP_UNIT_CONTRACT.metresToMm(baseSolid.dimensions?.dz ?? 0)
                 },
                 volumeM3: baseSolid.volumeM3,
                 centerOfGravity: {
@@ -640,9 +642,9 @@ export class RecursiveAssemblyEvaluator {
           accumulatedComponents.push({
             id: occurrencePath,
             name: `Instance_${inst.instanceId}`,
-            partId: inst.documentId,
+            partId: targetDocId,
             instanceId: inst.instanceId,
-            documentId: inst.documentId,
+            documentId: targetDocId,
             revision: typeof childDoc.revision === 'number' ? `REV-${String.fromCharCode(64 + childDoc.revision)}` : (childDoc.revision || 'REV-A'),
             occurrencePath,
             depth: currentDepth,

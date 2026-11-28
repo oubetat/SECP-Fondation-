@@ -43,8 +43,8 @@ describe('BRepEulerOps — Euler Operators & Topological Fillet Rewiring Engine'
     const fFront = new BRepFace('f_front', new BRepPlane('p_front', v1.geometry, { x: 0, y: -1, z: 0 }), new BRepLoop('l_front', [
       { edge: e1, orientation: Orientation.FORWARD },
       { edge: e10, orientation: Orientation.FORWARD },
-      { edge: e5, orientation: Orientation.REVERSE },
-      { edge: e9, orientation: Orientation.REVERSE }
+      { edge: e5, orientation: Orientation.REVERSED },
+      { edge: e9, orientation: Orientation.REVERSED }
     ]), []);
 
     const fTop = new BRepFace('f_top', new BRepPlane('p_top', v5.geometry, { x: 0, y: 0, z: 1 }), new BRepLoop('l_top', [
@@ -57,22 +57,22 @@ describe('BRepEulerOps — Euler Operators & Topological Fillet Rewiring Engine'
     const fBack = new BRepFace('f_back', new BRepPlane('p_back', v4.geometry, { x: 0, y: 1, z: 0 }), new BRepLoop('l_back', [
       { edge: e3, orientation: Orientation.FORWARD },
       { edge: e11, orientation: Orientation.FORWARD },
-      { edge: e7, orientation: Orientation.REVERSE },
-      { edge: e12, orientation: Orientation.REVERSE }
+      { edge: e7, orientation: Orientation.REVERSED },
+      { edge: e12, orientation: Orientation.REVERSED }
     ]), []);
 
     const fLeft = new BRepFace('f_left', new BRepPlane('p_left', v1.geometry, { x: -1, y: 0, z: 0 }), new BRepLoop('l_left', [
       { edge: e4, orientation: Orientation.FORWARD },
       { edge: e12, orientation: Orientation.FORWARD },
-      { edge: e8, orientation: Orientation.REVERSE },
-      { edge: e9, orientation: Orientation.REVERSE }
+      { edge: e8, orientation: Orientation.REVERSED },
+      { edge: e9, orientation: Orientation.REVERSED }
     ]), []);
 
     const fRight = new BRepFace('f_right', new BRepPlane('p_right', v2.geometry, { x: 1, y: 0, z: 0 }), new BRepLoop('l_right', [
       { edge: e2, orientation: Orientation.FORWARD },
       { edge: e11, orientation: Orientation.FORWARD },
-      { edge: e6, orientation: Orientation.REVERSE },
-      { edge: e10, orientation: Orientation.REVERSE }
+      { edge: e6, orientation: Orientation.REVERSED },
+      { edge: e10, orientation: Orientation.REVERSED }
     ]), []);
 
     const shell = new BRepShell('shell_cube', [

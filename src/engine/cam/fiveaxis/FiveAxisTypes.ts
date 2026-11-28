@@ -85,7 +85,7 @@ export interface FiveAxisMachineDefinition {
   maxSpindleRpm: number;
   rapidFeedMmMin: number;
   singularityConeAngleDeg: number; // Angular threshold for singularity warning (e.g. 0.5° - 2.0°)
-  controllerType: 'FANUC_31I' | 'HEIDENHAIN_TNC640' | 'SIEMENS_840D' | 'HAAS_NGC' | 'MAZAK_SMOOTH' | 'GENERIC_ISO';
+  controllerType?: 'FANUC_31I' | 'HEIDENHAIN_TNC640' | 'SIEMENS_840D' | 'HAAS_NGC' | 'MAZAK_SMOOTH' | 'GENERIC_ISO';
   workOffsetId: string; // e.g. G54, G55
 }
 
@@ -129,6 +129,15 @@ export interface MachineAxesState {
   A: number; // Rotary A [deg]
   B: number; // Rotary B [deg]
   C: number; // Rotary C [deg]
+}
+
+export interface FiveAxisMachinePose {
+  machineCoordinates: { x: number; y: number; z: number; a: number; b: number; c: number };
+  toolVector: Vector3D;
+  contactPoint: Vector3D;
+  feedRateMmMin?: number;
+  isSingular?: boolean;
+  singularityDistance?: number;
 }
 
 export interface IKSolutionBranch {
@@ -201,25 +210,43 @@ export interface KinematicDiagnostic {
 // 8. 5-AXIS TOOLING & COLLISION TYPES
 // ==========================================
 
+export type FiveAxisMoveType =
+  | 'RAPID_APPROACH'
+  | 'CUTTING_SIMULTANEOUS'
+  | 'CUTTING_INDEXED_3P2'
+  | 'SWARF_FLANK'
+  | 'RETRACT'
+  | 'PLUNGE'
+  | 'LINK';
+
 export interface FiveAxisHolderDefinition {
   holderId?: string;
-  holderDiameterMm: number;
+  name?: string;
+  holderDiameterMm?: number;
   gaugeLengthMm: number;
+  gaugeDiameterMm?: number;
+  totalLengthMm?: number;
+  spindleInterface?: string;
   flangeDiameterMm?: number; // Added
-  clearanceMarginMm: number;
-  stages?: { diameterMm: number; lengthMm: number; bottomDiameterMm?: number; topDiameterMm?: number }[];
+  clearanceMarginMm?: number;
+  stages?: { diameterMm?: number; lengthMm: number; bottomDiameterMm?: number; topDiameterMm?: number; stageIndex?: number }[];
 }
 
 export interface FiveAxisToolDefinition {
   toolId: string;
+  name?: string;
   cutterDiameterMm: number;
-  diameterMm?: number; // Alias
   fluteLengthMm: number;
   shoulderLengthMm?: number; // Added
+  overallLengthMm?: number;
   totalLengthMm?: number;
+  fluteCount?: number;
+  spindleClearanceMm?: number;
   stickoutMm: number;
   shankDiameterMm: number;
   holder: FiveAxisHolderDefinition;
+  type?: string;
+  cornerRadMm?: number;
 }
 
 export type CollisionClassification = 
@@ -232,12 +259,184 @@ export type CollisionClassification =
 
 export interface CollisionEvent {
   classification: CollisionClassification;
+  type?: string;
   severity: 'WARNING' | 'CRITICAL' | 'FATAL';
   pointIndex: number;
   penetrationDepthMm: number;
+  minClearanceMm?: number;
+  obstacleDescription?: string;
+  suggestedTiltAdjustmentDeg?: number;
+  location?: Vector3D;
   contactPointWCS: Vector3D;
   collidingComponent: string;
   timestamp?: string;
+}
+
+export type MachineDefinition = FiveAxisMachineDefinition;
+export type FiveAxisKinematicEvidence = FiveAxisKinematicsEvidence;
+
+export type GougeClassification = 'NO_GOUGE' | 'SHANK_GOUGE' | 'HOLDER_GOUGE' | 'BOTTOM_GOUGE' | 'UNDER_CUT';
+export interface GougeEvent {
+  classification?: GougeClassification;
+  type?: string;
+  pointIndex: number;
+  location?: Vector3D;
+  contactPoint?: Vector3D;
+  targetPoint?: Vector3D;
+  gougeDepthMm: number;
+  allowedToleranceMm?: number;
+  affectedSurfaceId?: string;
+  details?: string;
+}
+
+export interface StockBoundingBox {
+  minX?: number;
+  maxX?: number;
+  minY?: number;
+  maxY?: number;
+  minZ?: number;
+  maxZ?: number;
+  min?: Vector3D | { x: number; y: number; z: number };
+  max?: Vector3D | { x: number; y: number; z: number };
+}
+
+export interface RestMaterialRegion {
+  regionId: string;
+  volumeMm3?: number;
+  boundingBox?: StockBoundingBox;
+  centroid?: Vector3D;
+  boundingVolumeMm3?: number;
+  remainingThicknessMm?: number;
+  targetSurfaceId?: string;
+  suggestedToolDiameterMm?: number;
+}
+
+export interface FiveAxisToolpathPoint {
+  x?: number;
+  y?: number;
+  z?: number;
+  position?: Vector3D;
+  toolAxis: Vector3D;
+  moveType?: FiveAxisMoveType | string;
+  feedRate?: number;
+  feedRateMmMin?: number;
+  spindleRpm?: number;
+  normal?: Vector3D;
+  pointIndex?: number;
+  contactPoint?: Vector3D;
+  surfaceNormal?: Vector3D;
+  leadAngleDeg?: number;
+  tiltAngleDeg?: number;
+  curvatureMmInv?: number;
+  holderClearanceMm?: number;
+  gougeMarginMm?: number;
+  isSingularityNear?: boolean;
+  singularityDistance?: number;
+  machineAxes?: MachineAxesState;
+}
+
+export interface FiveAxisTrajectory {
+  trajectoryId?: string;
+  pathId?: string;
+  operationName?: string;
+  machineId?: string;
+  architecture?: MachineArchitectureType;
+  topology?: MachineKinematicTopology;
+  tool?: FiveAxisToolDefinition;
+  machine?: FiveAxisMachineDefinition;
+  points: FiveAxisToolpathPoint[];
+  totalLengthMm: number;
+  estimatedTimeSec?: number;
+  totalCycleTimeSec?: number;
+  totalRotaryTravelPrimaryDeg?: number;
+  totalRotaryTravelSecondaryDeg?: number;
+  maxAxisVelocities?: Record<string, number>;
+  stockVolumeRemovedMm3?: number;
+  fingerprint?: string;
+  capability?: FiveAxisCapability;
+  isValid?: boolean;
+  isCollisionFree?: boolean;
+  isGougeFree?: boolean;
+  isKinematicallyFeasible?: boolean;
+  minHolderClearanceMm?: number;
+  maxSurfaceDeviationMm?: number;
+  diagnostics?: KinematicDiagnostic[];
+}
+
+export interface GCodeBlock {
+  lineNumber?: number;
+  rawText?: string;
+  commandType?: string;
+  targetAxes?: any;
+  feedRate?: number;
+  spindleRpm?: number;
+  toolVector?: Vector3D;
+  isComment?: boolean;
+  commentText?: string;
+}
+
+export interface PostProcessedProgram {
+  programId?: string;
+  programName?: string;
+  programText?: string;
+  controller?: string;
+  header?: string[];
+  blocks?: GCodeBlock[];
+  footer?: string[];
+  totalBlocks?: number;
+  rawGCodeText?: string;
+  checksum?: string;
+  linesCount?: number;
+  isValid?: boolean;
+}
+
+export interface True5AxisVerificationReport {
+  reportId?: string;
+  timestamp?: string;
+  overallPassed?: boolean;
+  totalBenchmarkCases?: number;
+  passedBenchmarkCases?: number;
+  failedBenchmarkCases?: number;
+  results?: any[];
+  isValid?: boolean;
+  errors?: string[];
+  warnings?: string[];
+}
+
+export interface NCSimulationState {
+  currentPointIndex: number;
+  currentPosition?: Vector3D;
+  currentToolAxis?: Vector3D;
+  removedStockVolumeMm3?: number;
+  activeCollisions?: CollisionEvent[];
+  activeCollision?: CollisionEvent | null;
+  activeGouges?: GougeEvent[];
+  activeGouge?: GougeEvent | null;
+  simulationProgress?: number; // 0.0 - 1.0
+  timeStep?: number;
+  elapsedTimeSec?: number;
+  tcpWorld?: Vector3D;
+  toolAxisWorld?: Vector3D;
+  machineAxes?: MachineAxesState;
+  spindleRpm?: number;
+  feedRateMmMin?: number;
+  volumeRemovedCumulativeMm3?: number;
+  instantaneousMRR?: number;
+}
+
+export interface PartComparisonMetrics {
+  maxGougeMm?: number;
+  maxExcessStockMm?: number;
+  meanDeviationMm?: number;
+  inTolerancePercentage?: number;
+  targetCADVolumeMm3?: number;
+  machinedStockVolumeMm3?: number;
+  volumeDifferenceMm3?: number;
+  maxOvercutMm?: number;
+  maxUndercutMm?: number;
+  toleranceBandMm?: number;
+  percentageWithinTolerance?: number;
+  isCertifiedWithinTolerance?: boolean;
 }
 
 // 5. 5-AXIS TRAJECTORY & TOOLPATH POINT

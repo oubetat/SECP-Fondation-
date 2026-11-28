@@ -12,6 +12,7 @@ import { createHash } from 'crypto';
 import { join } from 'path';
 import { FEMCore } from './FEMCore';
 import { DOFComponent, FEMModel, FEMNode, FEMElement, FEMMaterial, FEMSection } from './FEMTypes';
+import { DomainBindingTestUtility } from '../../crossdomain/DomainBindingTestUtility';
 
 export interface CampaignTestRecord {
   testId: string;
@@ -63,7 +64,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computed = res.displacements.get('N2')?.UY ?? 0;
     const ref = -(1000 * Math.pow(1000, 3)) / (3 * 210000 * 10000);
     const absErr = Math.abs(computed - ref);
@@ -114,7 +115,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computed = res.displacements.get('N2')?.UY ?? 0;
     const ref = -(5 * 2.0 * Math.pow(2000, 4)) / (384 * 200000 * 50000);
     const absErr = Math.abs(computed - ref);
@@ -165,7 +166,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computed = res.displacements.get('N2')?.UX ?? 0;
     const ref = (10000 * 500) / (200000 * 100);
     const absErr = Math.abs(computed - ref);
@@ -216,7 +217,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computed = res.displacements.get('N2')?.RZ ?? 0;
     const ref = (100000 * 1000) / (200000 * 10000);
     const absErr = Math.abs(computed - ref);
@@ -267,7 +268,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computed = res.displacements.get('N2')?.UX ?? 0;
     const ref = (20000 * 1000) / (200000 * 100);
     const absErr = Math.abs(computed - ref);
@@ -319,7 +320,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const u2 = res.displacements.get('N2')?.UX ?? 0;
     const v2 = res.displacements.get('N2')?.UY ?? 0;
     const computed = Math.sqrt(u2 * u2 + v2 * v2);
@@ -372,7 +373,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computed = res.displacements.get('N2')?.UX ?? 0;
     const ref = (500 * Math.pow(1000, 3)) / (3 * 200000 * 10000);
     const absErr = Math.abs(computed - ref);
@@ -430,7 +431,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computedNorm = res.equilibrium.residualNorm;
     const ref = 0;
     const absErr = computedNorm;
@@ -482,7 +483,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const r1 = res.reactions[fem.getDOFManager().getDOF('N1', DOFComponent.UY)!.globalId];
     const r2 = res.reactions[fem.getDOFManager().getDOF('N2', DOFComponent.UY)!.globalId];
     const computedTotal = r1 + r2;
@@ -534,7 +535,7 @@ export function runUpgrade003Campaign() {
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const computed = res.displacements.get('N2')?.UY ?? 0;
     const ref = -5.0;
     const absErr = Math.abs(computed - ref);
@@ -581,8 +582,8 @@ export function runUpgrade003Campaign() {
 
     let caught = false;
     try {
-      fem.solve(modelUnstable);
-    } catch (e: any) {
+      fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelUnstable));
+    } catch (e: unknown) {
       caught = true;
     }
 
@@ -626,9 +627,10 @@ export function runUpgrade003Campaign() {
 
     let caught = false;
     try {
-      fem.solve(modelZeroLen);
-    } catch (e: any) {
-      if (e.message.includes('[ZERO_LENGTH_ELEMENT]')) caught = true;
+      fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelZeroLen));
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes('[ZERO_LENGTH_ELEMENT]')) caught = true;
     }
 
     records.push({

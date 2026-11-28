@@ -6,7 +6,7 @@
 export interface RansProvenanceNode {
   readonly id: string;
   readonly type: string;
-  readonly metadata: any;
+  readonly metadata: Record<string, unknown>;
   readonly dependencies: string[];
 }
 

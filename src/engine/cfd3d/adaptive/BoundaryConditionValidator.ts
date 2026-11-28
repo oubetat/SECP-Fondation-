@@ -59,9 +59,13 @@ export class BoundaryConditionValidator {
     const patchFaceMap = new Map<string, number[]>();
     for (const face of prodMesh.faces) {
       if (face.isBoundary) {
-        const type = (face as any).boundaryType || 'WALL';
-        if (!patchFaceMap.has(type)) patchFaceMap.set(type, []);
-        patchFaceMap.get(type)!.push(face.id);
+        const type = String(face.boundaryType || 'WALL');
+        let list = patchFaceMap.get(type);
+        if (!list) {
+          list = [];
+          patchFaceMap.set(type, list);
+        }
+        list.push(face.id);
       }
     }
 

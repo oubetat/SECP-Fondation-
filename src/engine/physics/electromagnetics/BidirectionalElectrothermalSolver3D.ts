@@ -269,10 +269,17 @@ export class BidirectionalElectrothermalSolver3D {
       let maxSigma = -Infinity;
 
       elements.forEach(elem => {
-        const res = esResult.elementResults.get(elem.id)!;
+        const res = esResult.elementResults.get(elem.id);
+        if (!res) {
+          throw new Error(`Missing electrostatic result for element ${elem.id}`);
+        }
         elementHeats.set(elem.id, res.jouleHeatDensity);
 
-        const currSigma = currentElements.find(e => e.id === elem.id)!.conductivity!;
+        const matchedElem = currentElements.find(e => e.id === elem.id);
+        if (!matchedElem || matchedElem.conductivity === undefined) {
+          throw new Error(`Missing conductivity for element ${elem.id}`);
+        }
+        const currSigma = matchedElem.conductivity;
         if (currSigma < minSigma) minSigma = currSigma;
         if (currSigma > maxSigma) maxSigma = currSigma;
 

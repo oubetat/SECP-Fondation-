@@ -62,8 +62,8 @@ export class AssemblyInterferenceEngine {
         const compB = activeComponents[j];
         evaluatedPairs++;
 
-        const partA = parts.get(compA.partId);
-        const partB = parts.get(compB.partId);
+        const partA = compA.partId ? parts.get(compA.partId) : undefined;
+        const partB = compB.partId ? parts.get(compB.partId) : undefined;
 
         if (!partA || !partB) continue;
 

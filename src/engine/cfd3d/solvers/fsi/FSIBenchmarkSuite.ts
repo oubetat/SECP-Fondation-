@@ -89,12 +89,12 @@ export class FSIBenchmarkSuite {
     const testMesh = Fvm3DMeshGenerator.generateBoxMesh(1.0, 0.1, 0.1, 2, 2, 2);
     const snapPre = JSON.stringify(testMesh);
     const invalidInwardDisp = [{ faceId: 12, dx: 0, dy: 0.1, dz: 0 }];
-    const morphInvert = DynamicMeshManager.deformMesh(testMesh, invalidInwardDisp as any);
+    const morphInvert = DynamicMeshManager.deformMesh(testMesh, invalidInwardDisp);
     const snapPost = JSON.stringify(testMesh);
     const rollbackExact = snapPre === snapPost;
 
     const nanDisp = [{ faceId: 0, dx: NaN, dy: 0, dz: 0 }];
-    const morphNaN = DynamicMeshManager.deformMesh(testMesh, nanDisp as any);
+    const morphNaN = DynamicMeshManager.deformMesh(testMesh, nanDisp);
 
     results.push({
       id: 'FSI-BM-002',

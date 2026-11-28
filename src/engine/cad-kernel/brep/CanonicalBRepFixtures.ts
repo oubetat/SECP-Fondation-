@@ -58,10 +58,10 @@ export class CanonicalBRepFixtures {
 
     // 3. Faces
     const fBottom = new BRepFace('f_bot', new BRepPlane('p_bot', v[0].geometry, {x:0,y:0,z:-1}), new BRepLoop('lp_bot', [
-      { edge: e01, orientation: Orientation.REVERSE },
-      { edge: e30, orientation: Orientation.REVERSE },
-      { edge: e23, orientation: Orientation.REVERSE },
-      { edge: e12, orientation: Orientation.REVERSE }
+      { edge: e01, orientation: Orientation.REVERSED },
+      { edge: e30, orientation: Orientation.REVERSED },
+      { edge: e23, orientation: Orientation.REVERSED },
+      { edge: e12, orientation: Orientation.REVERSED }
     ]), []);
 
     const fTop = new BRepFace('f_top', new BRepPlane('p_top', v[4].geometry, {x:0,y:0,z:1}), new BRepLoop('lp_top', [
@@ -74,29 +74,29 @@ export class CanonicalBRepFixtures {
     const fFront = new BRepFace('f_front', new BRepPlane('p_front', v[0].geometry, {x:0,y:-1,z:0}), new BRepLoop('lp_front', [
       { edge: e01, orientation: Orientation.FORWARD },
       { edge: e15, orientation: Orientation.FORWARD },
-      { edge: e45, orientation: Orientation.REVERSE },
-      { edge: e04, orientation: Orientation.REVERSE }
+      { edge: e45, orientation: Orientation.REVERSED },
+      { edge: e04, orientation: Orientation.REVERSED }
     ]), []);
 
     const fBack = new BRepFace('f_back', new BRepPlane('p_back', v[2].geometry, {x:0,y:1,z:0}), new BRepLoop('lp_back', [
       { edge: e23, orientation: Orientation.FORWARD },
       { edge: e37, orientation: Orientation.FORWARD },
-      { edge: e67, orientation: Orientation.REVERSE },
-      { edge: e26, orientation: Orientation.REVERSE }
+      { edge: e67, orientation: Orientation.REVERSED },
+      { edge: e26, orientation: Orientation.REVERSED }
     ]), []);
 
     const fLeft = new BRepFace('f_left', new BRepPlane('p_left', v[0].geometry, {x:-1,y:0,z:0}), new BRepLoop('lp_left', [
       { edge: e30, orientation: Orientation.FORWARD },
       { edge: e04, orientation: Orientation.FORWARD },
-      { edge: e74, orientation: Orientation.REVERSE },
-      { edge: e37, orientation: Orientation.REVERSE }
+      { edge: e74, orientation: Orientation.REVERSED },
+      { edge: e37, orientation: Orientation.REVERSED }
     ]), []);
 
     const fRight = new BRepFace('f_right', new BRepPlane('p_right', v[1].geometry, {x:1,y:0,z:0}), new BRepLoop('lp_right', [
       { edge: e12, orientation: Orientation.FORWARD },
       { edge: e26, orientation: Orientation.FORWARD },
-      { edge: e56, orientation: Orientation.REVERSE },
-      { edge: e15, orientation: Orientation.REVERSE }
+      { edge: e56, orientation: Orientation.REVERSED },
+      { edge: e15, orientation: Orientation.REVERSED }
     ]), []);
 
     const shell = new BRepShell('shell_cube', [

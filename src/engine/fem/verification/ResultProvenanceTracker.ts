@@ -4,8 +4,8 @@ export class ResultProvenanceTracker {
   /**
    * Generates a deterministic hash string for arbitrary serializable payload.
    */
-  public static hashData(data: any): string {
-    const raw = typeof data === 'string' ? data : JSON.stringify(data);
+  public static hashData(data: unknown): string {
+    const raw = typeof data === 'string' ? data : (JSON.stringify(data) ?? '');
     let hashVal = 0;
     for (let i = 0; i < raw.length; i++) {
       hashVal = ((hashVal << 5) - hashVal) + raw.charCodeAt(i);
@@ -19,12 +19,12 @@ export class ResultProvenanceTracker {
    */
   public static createProvenance(
     analysisId: string,
-    meshData: any,
-    materialData: any,
-    loadData: any,
-    bcData: any,
-    solverSettings: any,
-    resultData: any,
+    meshData: unknown,
+    materialData: unknown,
+    loadData: unknown,
+    bcData: unknown,
+    solverSettings: unknown,
+    resultData: unknown,
     analysisType: AnalysisType = AnalysisType.LINEAR_STATIC,
     documentRevision: number = 1
   ): ResultProvenance {
@@ -61,12 +61,12 @@ export class ResultProvenanceTracker {
    */
   public static verifyProvenance(
     provenance: ResultProvenance,
-    meshData: any,
-    materialData: any,
-    loadData: any,
-    bcData: any,
-    solverSettings: any,
-    resultData: any,
+    meshData: unknown,
+    materialData: unknown,
+    loadData: unknown,
+    bcData: unknown,
+    solverSettings: unknown,
+    resultData: unknown,
     documentRevision: number = 1
   ): { valid: boolean; reason?: string } {
     if (!provenance) {

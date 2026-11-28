@@ -17,7 +17,7 @@ export class ElementEvidenceEngine {
     elementTypeId: string,
     formulationVersion: string,
     coords: number[][],
-    material: any,
+    material: unknown,
     integrationRuleId: string,
     matrixHash: string
   ): ElementMatrixEvidence {

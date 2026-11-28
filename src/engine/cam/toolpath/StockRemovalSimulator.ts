@@ -70,7 +70,7 @@ export class StockRemovalSimulator {
         if (!seg.isCutting) continue;
 
         // Sample points along the segment
-        const dist = seg.lengthMm;
+        const dist = seg.lengthMm ?? Math.hypot(seg.endPoint.x - seg.startPoint.x, seg.endPoint.y - seg.startPoint.y, seg.endPoint.z - seg.startPoint.z);
         const steps = Math.max(1, Math.ceil(dist / (toolRadius * 0.4)));
 
         for (let s = 0; s <= steps; s++) {

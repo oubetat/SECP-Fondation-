@@ -1,0 +1,15 @@
+{
+  "revision": 1,
+  "timestamp": "2026-11-12T10:28:21.629Z",
+  "methods": [
+    "Analytical Forward Kinematics",
+    "Iterative CCD/Jacobian Inverse Kinematics"
+  ],
+  "jointConstraints": "Anatomical Range of Motion (ROM) enforced per NASA-STD-3000",
+  "solverIterations": 250,
+  "toleranceMm": 0.5,
+  "status": "VERIFIED",
+  "knownLimitations": [
+    "Bilateral coordinated manipulation not implemented."
+  ]
+}

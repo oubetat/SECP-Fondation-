@@ -1,4 +1,4 @@
-import { test, expect, describe } from 'vitest';
+import { test, expect, describe, it } from 'vitest';
 import { SECP082IndependentCFDVerifier } from '../SECP082IndependentCFDVerifier';
 import { FvmMesh3D, FvmCell3D, FvmFace3D } from '../Fvm3DTypes';
 

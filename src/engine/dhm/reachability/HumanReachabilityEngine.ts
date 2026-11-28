@@ -58,6 +58,12 @@ export class HumanReachabilityEngine {
 
     // 3. Compute Inverse Kinematics for Effector Target
     const initialPose = HumanForwardKinematicsEngine.createDefaultNeutralPose();
+    if (input.humanPlacement) {
+      initialPose.pelvisPositionMm = input.humanPlacement.positionWCS;
+      if (input.humanPlacement.rotationEulerDeg) {
+        initialPose.pelvisRotationEulerDeg = input.humanPlacement.rotationEulerDeg;
+      }
+    }
     const targetTolerance = input.solverOptions?.positionToleranceMm ?? 10.0;
 
     const effectorTarget: IKEffectorTarget = {

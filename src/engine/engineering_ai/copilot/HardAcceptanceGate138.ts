@@ -36,7 +36,7 @@ export class HardAcceptanceGate138 {
     const rawContext: Partial<EngineeringContext> = { projectId: 'P1' }; // Missing revisionId
     const res = EngineeringCopilotCore.resolveContext(rawContext);
     
-    const passed = res.valid === false && res.missing?.includes('revisionId');
+    const passed = Boolean(res.valid === false && res.missing?.includes('revisionId'));
     return {
       gateId: 'GATE-138-CONTEXT',
       description: 'Reject ambiguous queries lacking explicit engineering context',

@@ -804,7 +804,7 @@ export class DesignToolContractRegistry {
         sourceEntities: 'Boundary Edge',
         references: ['Edge ID'],
         expectedMutation: 'Appends FILLET node to features and updates B-Rep shell',
-        status: 'COMPLETE'
+        status: 'ACTIVE'
       },
       inputs: [
         { name: 'Edge Selection', type: 'Topology Edge Reference', source: 'Topology Reference' },
@@ -883,7 +883,7 @@ export class DesignToolContractRegistry {
         sourceEntities: '3D Solid parting boundaries',
         references: ['PartingLine'],
         expectedMutation: 'Generates Core & Cavity split features in history',
-        status: 'COMPLETE'
+        status: 'ACTIVE'
       },
       inputs: [
         { name: 'Parting Line', type: 'Surface Split Path', source: 'Topology Reference' },

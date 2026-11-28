@@ -5,7 +5,7 @@
  */
 
 import { Tolerance } from '../geometry/GeometryTolerance';
-import { AssemblyComponent, AssemblyConstraint, PartDefinition } from './AssemblyConstraintTypes';
+import { AssemblyComponent, AssemblyConstraint, PartDefinition, Transform3D } from './AssemblyConstraintTypes';
 import { KinematicJoint, GearJoint, KinematicSolveResult } from './KinematicTypes';
 import { AssemblyKinematicSolver } from './AssemblyKinematicSolver';
 
@@ -42,8 +42,17 @@ export class KinematicDeterminismValidator {
       // Clone input structures to prevent shared mutation state
       const compClones: AssemblyComponent[] = components.map(c => ({
         ...c,
-        placementTransform: { ...c.placementTransform, position: { ...c.placementTransform.position }, rotation: { ...c.placementTransform.rotation } },
-        worldTransform: { ...c.worldTransform, position: { ...c.worldTransform.position }, rotation: { ...c.worldTransform.rotation }, matrix: [...(c.worldTransform.matrix || [])] }
+        placementTransform: new Transform3D({ ...c.placementTransform, position: { ...c.placementTransform.position }, rotation: { ...c.placementTransform.rotation } }),
+        worldTransform: new Transform3D({
+          ...c.worldTransform,
+          position: { ...c.worldTransform.position },
+          rotation: { ...c.worldTransform.rotation },
+          matrix: Array.isArray(c.worldTransform.matrix)
+            ? (Array.isArray(c.worldTransform.matrix[0])
+                ? (c.worldTransform.matrix as number[][]).map(row => [...row])
+                : [...(c.worldTransform.matrix as number[])])
+            : undefined
+        })
       }));
 
       const res = await AssemblyKinematicSolver.solve(

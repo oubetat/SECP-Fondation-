@@ -53,9 +53,9 @@ export class ConstraintCreationService {
   }
 
   public suggestConstraintType(refA: GeometryReference, refB: GeometryReference): AssemblyConstraintType {
-    if (refA.topologyType === 'PLANAR_FACE' && refB.topologyType === 'PLANAR_FACE') return 'MATE';
-    if (refA.topologyType === 'AXIS' && refB.topologyType === 'AXIS') return 'ALIGN';
-    if (refA.topologyType === 'CYLINDRICAL_FACE' && refB.topologyType === 'CYLINDRICAL_FACE') return 'CONCENTRIC';
-    return 'MATE';
+    if (refA.topologyType === 'PLANAR_FACE' && refB.topologyType === 'PLANAR_FACE') return AssemblyConstraintType.MATE;
+    if (refA.topologyType === 'AXIS' && refB.topologyType === 'AXIS') return AssemblyConstraintType.ALIGN;
+    if (refA.topologyType === 'CYLINDRICAL_FACE' && refB.topologyType === 'CYLINDRICAL_FACE') return AssemblyConstraintType.CONCENTRIC;
+    return AssemblyConstraintType.MATE;
   }
 }

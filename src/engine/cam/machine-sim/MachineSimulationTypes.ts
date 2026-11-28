@@ -4,8 +4,30 @@
  */
 
 import { ControllerDialect } from '../post-processor/PostTypes';
-import { GCodeVerificationResult } from '../verification/GCodeVerificationTypes';
-import { ToolGeometryDefinition, ToolHolderDefinition } from '../tool-library/ToolTypes';
+import { VerificationResult } from '../verification/GCodeVerificationTypes';
+
+export interface ToolGeometryDefinition {
+  id: string;
+  name: string;
+  type: string;
+  cuttingDiameter: number;
+  shankDiameter?: number;
+  fluteLength: number;
+  overallLength: number;
+  flutesCount?: number;
+  cornerType: string;
+  cornerRoundingRadius?: number;
+}
+
+export interface ToolHolderDefinition {
+  id?: string;
+  holderId?: string;
+  name: string;
+  gaugeLength: number;
+  bodyDiameter: number;
+  colletDiameter: number;
+  taperType?: string;
+}
 
 export type MachineKinematicType = '3-AXIS-MILL' | '4-AXIS-TABLE-ROTARY' | '5-AXIS-TABLE-TABLE' | '5-AXIS-HEAD-TABLE' | '5-AXIS-HEAD-HEAD' | 'MILL-TURN';
 
@@ -141,7 +163,7 @@ export interface SimulationTolerances {
 
 export interface MachineSimulationInput {
   ncProgram: string;
-  gcodeVerification?: GCodeVerificationResult;
+  gcodeVerification?: VerificationResult;
   machine: MachineDefinition;
   controller: ControllerDialect;
   tools: Map<number, ToolGeometryDefinition>;

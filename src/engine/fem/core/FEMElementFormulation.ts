@@ -1,5 +1,5 @@
 import { Matrix } from "./MathUtils";
-import { DOFComponent, ElementMatrixResult, ElementNonlinearResult, ElementStressStrainResult, FEMElement, FEMMaterial, FEMModel, FEMSection, IntegrationPointState } from "./FEMTypes";
+import { DOFComponent, ElementMatrixResult, ElementStressStrainResult, FEMElement, FEMMaterial, FEMModel, FEMSection, IntegrationPointState } from "./FEMTypes";
 import { FEMDOFManager } from "./FEMDOFManager";
 import { MaterialStateManager } from "./MaterialStateManager";
 import { ConstitutiveModel } from "./ConstitutiveModel";

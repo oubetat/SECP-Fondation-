@@ -53,6 +53,7 @@ describe('PATCH-029 — Model Edit Transaction Tests', () => {
 
     expect(res.status).toBe('FAILED');
     const shapeAfterRollback = tx.getShape();
+    if (!shapeAfterRollback.outerShell) throw new Error('Expected shapeAfterRollback.outerShell');
     const finalV0 = shapeAfterRollback.outerShell.orientedFaces[0].face.outerLoop.orientedEdges[0].edge.startVertex.geometry;
     expect(finalV0.x).toBe(initialV0.x);
     expect(finalV0.y).toBe(initialV0.y);

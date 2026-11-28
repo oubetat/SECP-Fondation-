@@ -9,7 +9,7 @@
 
 import { Vector3D } from '../../cadKernel';
 import { FiveAxisMachinePose } from '../fiveaxis/FiveAxisTypes';
-import { NCBlockTokens, NCExecutionState, MachineCoordinates, MachineMotionStep, MachineMotionSequence, VerificationIssue, VerificationTolerances, DEFAULT_VERIFICATION_TOLERANCES } from './GCodeVerificationTypes';
+import { NCBlockTokens, NCExecutionState, MachineCoordinates, MachineMotionStep, MachineMotionSequence, MotionReconstructionType, VerificationIssue, VerificationTolerances, DEFAULT_VERIFICATION_TOLERANCES } from './GCodeVerificationTypes';
 import { ModalStateTracker } from './ModalStateTracker';
 import { GCodeTokenizer } from './GCodeTokenizer';
 

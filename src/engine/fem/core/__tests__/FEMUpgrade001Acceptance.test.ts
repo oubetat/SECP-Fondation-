@@ -23,10 +23,11 @@ import { SparsePCGSolver } from "../SparsePCGSolver";
 import { GlobalAssemblyEngine } from "../GlobalAssemblyEngine";
 import { BoundaryConditionEngine } from "../BoundaryConditionEngine";
 import { FEMCore } from "../FEMCore";
-import { FEMModel, DOFComponent } from "../FEMTypes";
+import { FEMModel, DOFComponent, FEMNode, FEMElement } from "../FEMTypes";
 import { FEMDOFManager } from "../FEMDOFManager";
 import { Bar1DFormulation } from "../Bar1DFormulation";
 import { CST2DFormulation } from "../CST2DFormulation";
+import { DomainBindingTestUtility } from "../../../crossdomain/DomainBindingTestUtility";
 
 describe("SECP-FEM-UPGRADE-001: Acceptance Test Suite", () => {
   const formulations = new Map();
@@ -141,7 +142,7 @@ describe("SECP-FEM-UPGRADE-001: Acceptance Test Suite", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, {
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), {
       solverType: 'SPARSE_PCG',
       bcMethod: 'DIRECT_ELIMINATION',
       pcgOptions: { relativeTolerance: 1e-10 }
@@ -185,12 +186,12 @@ describe("SECP-FEM-UPGRADE-001: Acceptance Test Suite", () => {
 
     const core = new FEMCore();
 
-    const directResult = core.solve(model, {
+    const directResult = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), {
       solverType: 'DIRECT_PARTITIONED',
       bcMethod: 'DIRECT_ELIMINATION'
     });
 
-    const pcgResult = core.solve(model, {
+    const pcgResult = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), {
       solverType: 'SPARSE_PCG',
       bcMethod: 'DIRECT_ELIMINATION',
       pcgOptions: { relativeTolerance: 1e-12 }
@@ -249,7 +250,7 @@ describe("SECP-FEM-UPGRADE-001: Acceptance Test Suite", () => {
 
     const core = new FEMCore();
     expect(() => {
-      core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+      core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     }).toThrow();
   });
 
@@ -276,7 +277,7 @@ describe("SECP-FEM-UPGRADE-001: Acceptance Test Suite", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: 'AUTO', bcMethod: 'DIRECT_ELIMINATION' });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'AUTO', bcMethod: 'DIRECT_ELIMINATION' });
 
     expect(result.displacements.get("n1")![DOFComponent.UX]).toBeCloseTo(0.0, 8);
     expect(result.displacements.get("n2")![DOFComponent.UX]).toBeCloseTo(0.05, 8);
@@ -302,7 +303,7 @@ describe("SECP-FEM-UPGRADE-001: Acceptance Test Suite", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
 
     expect(result.equilibrium.ok).toBe(true);
     expect(Math.abs(result.equilibrium.sumFx)).toBeLessThan(1e-10);
@@ -327,8 +328,8 @@ describe("SECP-FEM-UPGRADE-001: Acceptance Test Suite", () => {
   it("SCALE-001: benchmarks sparse scaling and sparsity across increasing DOF counts", () => {
     const numElements = 20;
     const numNodes = numElements + 1;
-    const nodes = new Map<string, any>();
-    const elements = new Map<string, any>();
+    const nodes = new Map<string, FEMNode>();
+    const elements = new Map<string, FEMElement>();
 
     for (let i = 0; i < numNodes; i++) {
       nodes.set(`n${i}`, { nodeId: `n${i}`, x: i * 50, y: 0, z: 0 });
@@ -354,7 +355,7 @@ describe("SECP-FEM-UPGRADE-001: Acceptance Test Suite", () => {
     };
 
     const core = new FEMCore();
-    const result = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const result = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
 
     expect(result.sparseMetrics.totalDOFs).toBe(21);
     expect(result.sparseMetrics.sparsityRatio).toBeGreaterThan(0.85); // Over 85% sparse!

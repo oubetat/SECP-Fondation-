@@ -76,7 +76,7 @@ export class BRepMutationGate277 {
       entityCounts: evidence.entityCounts,
       volume,
       surfaceArea,
-      featureCount: doc.features.length,
+      featureCount: (doc.features || []).length,
       timestamp: Date.now()
     };
   }

@@ -1,22 +1,37 @@
+// PHASE 3 CONTRACT CHANGE: ManufacturingFeatureType enum widened
 export enum ManufacturingFeatureType {
   HOLE = 'HOLE',
   SIMPLE_HOLE = 'SIMPLE_HOLE',
+  HOLE_SIMPLE = 'HOLE_SIMPLE',
   COUNTERBORE_HOLE = 'COUNTERBORE_HOLE',
+  HOLE_COUNTERBORE = 'COUNTERBORE_HOLE',
   COUNTERSINK_HOLE = 'COUNTERSINK_HOLE',
+  HOLE_COUNTERSINK = 'COUNTERSINK_HOLE',
   THROUGH_HOLE = 'THROUGH_HOLE',
+  HOLE_THROUGH = 'THROUGH_HOLE',
   BLIND_HOLE = 'BLIND_HOLE',
+  HOLE_BLIND = 'BLIND_HOLE',
   POCKET = 'POCKET',
+  POCKET_RECTANGULAR = 'POCKET_RECTANGULAR',
+  POCKET_CIRCULAR = 'POCKET_CIRCULAR',
+  POCKET_GENERAL = 'POCKET_GENERAL',
   OPEN_POCKET = 'OPEN_POCKET',
   CLOSED_POCKET = 'CLOSED_POCKET',
   SLOT = 'SLOT',
+  SLOT_THROUGH = 'SLOT_THROUGH',
+  SLOT_BLIND = 'SLOT_BLIND',
   THROUGH_SLOT = 'THROUGH_SLOT',
   BLIND_SLOT = 'BLIND_SLOT',
   STEP = 'STEP',
   INTERNAL_STEP = 'INTERNAL_STEP',
   EXTERNAL_STEP = 'EXTERNAL_STEP',
   CHAMFER = 'CHAMFER',
+  CHAMFER_FEATURE = 'CHAMFER_FEATURE',
   FILLET = 'FILLET',
+  FILLET_FEATURE = 'FILLET_FEATURE',
   FACE = 'FACE',
+  PLANAR_FACE = 'PLANAR_FACE',
+  FACING_REGION = 'FACING_REGION',
   BOSS = 'BOSS',
   CYLINDRICAL_BOSS = 'CYLINDRICAL_BOSS',
   PRISMATIC_BOSS = 'PRISMATIC_BOSS',
@@ -42,6 +57,8 @@ export enum ManufacturingIntent {
   TAPPING = 'TAPPING',
   REAMING = 'REAMING',
   CHAMFERING = 'CHAMFERING',
+  CHAMFER_MILLING = 'CHAMFER_MILLING',
+  FILLET_MILLING = 'FILLET_MILLING',
   POCKET_MILLING = 'POCKET_MILLING',
   FACE_MILLING = 'FACE_MILLING',
   SLOT_MILLING = 'SLOT_MILLING',
@@ -64,6 +81,7 @@ export enum ToolAccessDirection {
   NEG_X = 'NEG_X',
   POS_Y = 'POS_Y',
   NEG_Y = 'NEG_Y',
+  OBLIQUE = 'OBLIQUE',
   MULTI_AXIS = 'MULTI_AXIS'
 }
 
@@ -86,7 +104,10 @@ export interface ManufacturingFeature {
   confidence: ManufacturingFeatureConfidence;
   isManuallyOverridden?: boolean;
   manualOverrideReason?: string;
+  boundingVolume?: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
 }
+
+export type RecognizedFeature = ManufacturingFeature;
 
 export interface HoleFeatureParams {
   diameterMm: number;
@@ -154,6 +175,22 @@ export interface PocketFeatureParams {
   floorZ?: number;
 }
 
+export interface ChamferFeatureParams {
+  widthMm: number;
+  angleDeg: number;
+  edgeIds: string[];
+  adjacentFaceIds: string[];
+  isMachinable: boolean;
+}
+
+export interface FilletFeatureParams {
+  radiusMm: number;
+  isConstantRadius: boolean;
+  edgeIds: string[];
+  adjacentFaceIds: string[];
+  isInteriorCorner: boolean;
+}
+
 
 
 
@@ -188,11 +225,18 @@ export interface ManufacturingFeatureConfidence {
 
 export interface HolePatternCandidate {
   id: string;
-  holeIds: string[];
-  patternType: 'LINEAR' | 'CIRCULAR' | 'GRID';
-  parameters: any;
+  holeIds?: string[];
+  featureIds?: string[];
+  patternType: 'LINEAR' | 'CIRCULAR' | 'GRID' | 'LINEAR_ARRAY' | 'CIRCULAR_BOLT_CIRCLE';
+  parameters?: Record<string, unknown>;
+  holeCount?: number;
+  holeDiameterMm?: number;
+  pitchDistanceMm?: number;
+  boltCircleDiameterMm?: number;
+  angularSpacingDeg?: number;
+  centerLocation?: Vector3D;
+  normalAxis?: Vector3D;
 }
-
 
 export interface Vector3D {
   x: number;
@@ -200,30 +244,8 @@ export interface Vector3D {
   z: number;
 }
 
-export interface FaceGeometryInfo {
-  faceId: string;
-  faceType: string;
-  normal: Vector3D;
-  areaMm2: number;
-  boundingBoxMin: Vector3D;
-  boundingBoxMax: Vector3D;
-  adjacentFaceIds: string[];
-  [key: string]: any;
-}
-
-export interface TopologicalEdgeInfo {
-  edgeId: string;
-  edgeType: string;
-  lengthMm: number;
-  adjacentFaceIds: string[];
-  [key: string]: any;
-}
-
-export interface FaceAdjacencyGraph {
-  nodes: Map<string, FaceGeometryInfo>;
-  edges: TopologicalEdgeInfo[];
-  [key: string]: any;
-}
+export type { FaceGeometryInfo } from './FeatureGeometryAnalyzer';
+export type { TopologicalEdgeInfo, FaceAdjacencyGraph } from './FeatureTopologyAnalyzer';
 
 export interface MachiningFeature {
   id: string;
@@ -235,7 +257,14 @@ export interface MachiningFeature {
 export interface MachiningSetup {
   id: string;
   name: string;
-  direction: ToolAccessDirection;
+  direction?: ToolAccessDirection;
+  orientation?: ToolAccessDirection;
+  orientationVector?: Vector3D;
   features: ManufacturingFeature[];
+  estimatedOperations?: {
+    featureId: string;
+    operationType?: ManufacturingIntent;
+    toolRecommendation: string;
+  }[];
 }
 

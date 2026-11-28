@@ -221,7 +221,7 @@ export interface AdaptiveCFDSolution {
   readonly finalContinuity?: ContinuityMetrics;
   readonly finalPhysicalBounds?: PhysicalBoundsReport;
   readonly finalFluxBalance?: FluxBalanceReport;
-  readonly finalTurbulenceDiagnostics?: any;
+  readonly finalTurbulenceDiagnostics?: unknown;
   readonly conservationTelemetry?: ConservationIterationTelemetry[];
   readonly meshQuality: MeshQualityReport;
   readonly preFlight: PreFlightCheckReport;

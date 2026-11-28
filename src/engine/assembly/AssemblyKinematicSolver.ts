@@ -13,7 +13,7 @@
 
 import { Vector3D } from '../cadKernel';
 import { Tolerance } from '../geometry/GeometryTolerance';
-import { AssemblyComponent, AssemblyConstraint, PartDefinition } from './AssemblyConstraintTypes';
+import { AssemblyComponent, AssemblyConstraint, PartDefinition, Transform3D } from './AssemblyConstraintTypes';
 import { 
   KinematicJoint, 
   GearJoint, 
@@ -113,7 +113,10 @@ export class AssemblyKinematicSolver {
       const rootMatrix = root.worldTransform?.matrix?.length === 16 
         ? root.worldTransform.matrix 
         : AssemblyTransformEngine.fromPositionRotation(root.placementTransform.position, root.placementTransform.rotation);
-      componentTransforms[root.instanceId] = [...rootMatrix];
+      const flatRootMatrix = Array.isArray(rootMatrix[0])
+        ? (rootMatrix as number[][]).flat()
+        : (rootMatrix as number[]);
+      componentTransforms[root.instanceId] = [...flatRootMatrix];
       diagnostics.push(`[Ground] Root component ${root.name} anchored at origin/placement.`);
     }
 
@@ -130,9 +133,9 @@ export class AssemblyKinematicSolver {
         const parentTransform = componentTransforms[parentId] || AssemblyTransformEngine.identity();
 
         // Target position
-        let targetValue = jointCoordinates[incomingJoint.id] !== undefined
+        let targetValue: number = jointCoordinates[incomingJoint.id] !== undefined
           ? jointCoordinates[incomingJoint.id]
-          : incomingJoint.currentPosition;
+          : (incomingJoint.currentPosition ?? 0);
 
         // Validate joint limits
         if (incomingJoint.limits) {

@@ -3,7 +3,7 @@
  * PATCH-244 — Pressure-Velocity Coupling Types
  */
 
-import { CfdCellEquation } from '../../fvm/FvmTypes';
+import { CfdCellEquation } from '../../fvm/FVMTypes';
 import { CfdScalarField, CfdVectorField } from '../../mesh/CfdField';
 
 export interface CouplingIterationResult {

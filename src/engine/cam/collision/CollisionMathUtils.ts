@@ -31,7 +31,7 @@ export class CollisionMathUtils {
     };
   }
 
-  public static length(v: Vector3D): number {
+  public static magnitude(v: Vector3D): number {
     return Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
   }
 
@@ -43,7 +43,7 @@ export class CollisionMathUtils {
   }
 
   public static normalize(v: Vector3D): Vector3D {
-    const len = this.length(v);
+    const len = this.magnitude(v);
     if (len < 1e-12) return { x: 0, y: 0, z: 1 };
     return { x: v.x / len, y: v.y / len, z: v.z / len };
   }

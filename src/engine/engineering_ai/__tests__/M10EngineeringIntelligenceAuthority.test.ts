@@ -31,7 +31,7 @@ describe('M10.1 Engineering Intelligence Authority & Truth Boundary Suite', () =
     baseModel = {
       modelId: 'SURROGATE-STRESS-NN-01',
       modelName: 'Aerospace Wing Stress Surrogate',
-      modelType: 'NEURAL_SURROGATE' as any,
+      modelType: 'SURROGATE_MODEL',
       version: '1.0.0',
       domain: 'AEROSPACE',
       architecture: 'MLP_3_LAYER',
@@ -280,27 +280,48 @@ describe('M10.1 Engineering Intelligence Authority & Truth Boundary Suite', () =
       {
         entityId: 'FACE-PLANAR-01',
         entityType: 'FACE' as const,
-        surfaceType: 'PLANE' as const,
-        geometryHash: 'HASH-FACE-01',
-        adjacentEntityIds: [],
+        geometryType: 'PLANE',
+        dimension: 2,
+        boundingBox: { min: [0, 0, 0] as [number, number, number], max: [60, 40, 0] as [number, number, number] },
+        kernelReference: 'KREF-FACE-01',
+        hash: 'HASH-FACE-01',
         parameters: { areaMm2: 2400 }
       },
       {
         entityId: 'FACE-CYL-01',
         entityType: 'FACE' as const,
-        surfaceType: 'CYLINDER' as const,
-        geometryHash: 'HASH-FACE-02',
-        adjacentEntityIds: [],
+        geometryType: 'CYLINDER',
+        dimension: 2,
+        boundingBox: { min: [0, 0, 0] as [number, number, number], max: [20, 20, 30] as [number, number, number] },
+        kernelReference: 'KREF-FACE-02',
+        hash: 'HASH-FACE-02',
         parameters: { radiusMm: 10, isHole: true }
       }
     ];
+
+    const geoContext = {
+      modelId: objectId,
+      geometryRevision: 'REV-R1-INITIAL',
+      kernelVersion: '1.0.0',
+      topologyVersion: '1.0.0',
+      coordinateSystem: 'CARTESIAN',
+      units: 'mm',
+      toleranceProfile: {
+        linearTolerance: 0.001,
+        angularTolerance: 0.01,
+        topologyTolerance: 1e-6,
+        intersectionTolerance: 1e-5,
+        classificationTolerance: 1e-4
+      },
+      geometryHash: String(ctxR1.geometryState.topologyHash)
+    };
 
     const claim = {
       claimText: 'Cylindrical hole on FACE-NONEXISTENT',
       mentionedEntityIds: ['FACE-NONEXISTENT'] // Hallucinated entity
     };
 
-    const reasoner = new EngineeringGeometryReasoner(ctxR1 as any, geometryEntities);
+    const reasoner = new EngineeringGeometryReasoner(geoContext, geometryEntities);
     const evaluation = reasoner.evaluateClaimAndGrounding(claim);
 
     expect(evaluation.hallucinationCheck.verdict).toBe('UNGROUNDED');
@@ -421,12 +442,12 @@ describe('M10.1 Engineering Intelligence Authority & Truth Boundary Suite', () =
     // Attempting to run an unregistered execution request through CoreExecutionAuthority throws
     await expect(
       CoreExecutionAuthority.execute({
-        executionId: 'EXEC-UNAPPROVED-AI',
-        domainSolverId: 'UNREGISTERED-SOLVER',
+        requestId: 'EXEC-UNAPPROVED-AI',
         engineeringObjectId: objectId,
         revisionId: 'REV-R1-INITIAL',
         executionKind: 'stress-analysis',
         pluginId: 'secp-plugin-unregistered',
+        pluginVersion: '1.0.0',
         parameters: { force: 50000 }
       })
     ).rejects.toThrow();

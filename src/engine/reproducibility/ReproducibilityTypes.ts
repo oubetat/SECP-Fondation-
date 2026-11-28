@@ -265,6 +265,84 @@ export interface EvidencePackage {
   evidenceHash: string;
 }
 
+export type CertificationStatus = 'SEALED_PENDING_AUDIT' | 'CERTIFIED' | 'REVOKED' | 'FAILED';
+
+export type CertificationLevel =
+  | 'LEVEL_0_PACKAGE_INTEGRITY'
+  | 'LEVEL_1_ENVIRONMENT_MATCH'
+  | 'LEVEL_2_NUMERICAL_REPRODUCIBILITY'
+  | 'LEVEL_3_ENGINEERING_REPRODUCIBILITY'
+  | 'LEVEL_4_INDEPENDENT_CERTIFICATION';
+
+export type ComparisonMode = 'STRICT' | 'NUMERIC' | 'ENGINEERING';
+
+export type RevocationReason =
+  | 'CORRUPTED_ARTIFACT'
+  | 'INVALID_HASH'
+  | 'SOLVER_REGRESSION'
+  | 'INVALID_EVIDENCE'
+  | 'TAMPERED_PACKAGE';
+
+export interface StageComparisonResult {
+  stageName: string;
+  originalHash: string;
+  reproducedHash: string;
+  matched: boolean;
+  deltaSummary: string;
+}
+
+export interface ReproducibilityDivergence {
+  divergenceFound: boolean;
+  divergenceStage?: string;
+  iterationNumber?: number;
+  variableName?: string;
+  nodeOrElementId?: number;
+  expectedValue?: number;
+  actualValue?: number;
+  absoluteError?: number;
+  relativeError?: number;
+  classification?: 'NUMERICAL_DIVERGENCE' | 'ROUNDING_DRIFT' | 'HASH_MISMATCH' | 'MISSING_STAGE';
+}
+
+export interface ReproducibilityComparisonReport {
+  comparisonId: string;
+  timestamp: string;
+  comparisonMode: ComparisonMode;
+  overallMatch: boolean;
+  stageResults: StageComparisonResult[];
+  divergence: ReproducibilityDivergence;
+}
+
+export interface ReproducibilityCertificate {
+  certificateId: string;
+  caseId: string;
+  packageHash: string;
+  originalResultHash: string;
+  reproducedResultHash: string;
+  comparisonMode: ComparisonMode;
+  certificationLevel: CertificationLevel;
+  runtime: string;
+  oracleVersion: string;
+  certificationTimestamp: string;
+  certificationStatus: CertificationStatus;
+  revocationReason?: RevocationReason;
+  merkleProofRoot: string;
+  signature: string;
+}
+
+export interface PackageHashes {
+  modelHash: string;
+  materialHash: string;
+  boundaryHash: string;
+  meshHash: string;
+  solverHash: string;
+  seedHash: string;
+  runtimeHash: string;
+  evidenceHash: string;
+  resultHash: string;
+  packageHash: string;
+}
+
 export interface ReproducibilityManifest {
   packageId: string;
   caseId: string;
@@ -272,9 +350,9 @@ export interface ReproducibilityManifest {
   creationTimestamp: string;
   engineeringDomain: EngineeringDomain;
   schemaVersion: string;
-  masterPackageHash: string;
-  hashes: Record<string, string>;
-  isSealed: boolean;
+  inputHash: string;
+  packageHash: string;
+  certificationStatus: CertificationStatus;
   sealingTimestamp?: string;
   authorSignature?: string;
 }
@@ -285,9 +363,11 @@ export interface ReproducibleEngineeringPackage {
   materials: MaterialsPackage;
   boundaryConditions: BoundaryConditionsPackage;
   mesh: MeshPackage;
-  solverSettings: SolverSettingsPackage;
-  deterministicSeed: DeterministicSeedPackage;
-  runtimeSpecification: RuntimeSpecPackage;
-  result: ResultPackage;
+  solver: SolverSettingsPackage;
+  seed: DeterministicSeedPackage;
+  runtime: RuntimeSpecPackage;
   evidence: EvidencePackage;
+  result: ResultPackage;
+  hashes: PackageHashes;
+  isSealed: boolean;
 }

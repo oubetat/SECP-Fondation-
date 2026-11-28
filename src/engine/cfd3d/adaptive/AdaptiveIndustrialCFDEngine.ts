@@ -63,8 +63,8 @@ export class AdaptiveIndustrialCFDEngine {
     const conservationEngine = new ConservationEnforcementEngine();
 
     // Extract reference properties
-    const rho = caseDef.fluid.densityKgM3;
-    const mu = caseDef.fluid.viscosityPaS;
+    const rho = caseDef.fluid.densityKgM3 ?? caseDef.fluid.density ?? 1.225;
+    const mu = caseDef.fluid.viscosityPaS ?? caseDef.fluid.viscosity ?? 1.789e-5;
     const refVel = caseDef.referenceVelocityMS || 10.0;
     const refLength = caseDef.referenceLengthM || 1.0;
     const maxIterations = caseDef.targetConvergence?.maxIterations || 150;
@@ -126,16 +126,16 @@ export class AdaptiveIndustrialCFDEngine {
           momentumTol: caseDef.targetConvergence?.residualTolerance || 1e-4,
           underRelaxationVelocity: 0.7,
           underRelaxationPressure: 0.3,
-          useTurbulenceModel: caseDef.flowRegime === 'LAMINAR' || caseDef.turbulenceModelIdentity === 'LAMINAR' ? false : true,
+          useTurbulenceModel: caseDef.turbulenceModelIdentity === 'LAMINAR' ? false : true,
           turbulenceScheme: (caseDef.turbulenceModelIdentity === 'SST_K_OMEGA' || caseDef.turbulenceModelIdentity === 'KOMEGA_SST') ? 'SST_K_OMEGA' : 'K_EPSILON',
-          upwindScheme: caseDef.spatialScheme === 'SECOND_ORDER_UPWIND' ? 'SECOND_ORDER_UPWIND' : 'FIRST_ORDER_UPWIND'
+          upwindScheme: caseDef.spatialScheme === 'SECOND_ORDER_UPWIND' ? 'CENTRAL_DIFFERENCE' : 'FIRST_ORDER_UPWIND'
         },
         caseDef.referenceAreaM2 || 1.0,
-        refVel,
         refVel
       );
-    } catch (err: any) {
-      failureReason = `SOLVER_EXECUTION_FAILURE: ${err?.message || err}`;
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      failureReason = `SOLVER_EXECUTION_FAILURE: ${errMsg}`;
     }
 
     let converged = Boolean(cfdSolution?.converged);

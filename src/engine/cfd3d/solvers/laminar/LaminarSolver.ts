@@ -13,6 +13,7 @@ import {
   EnergySolveStatus
 } from './LaminarSolverTypes';
 import { LaminarSolverInput, LaminarSolverInputValidator } from './LaminarSolverInput';
+import { LaminarSolverConfig } from './LaminarSolverConfig';
 import { LaminarSolverResult } from './LaminarSolverResult';
 import { LaminarEquationSystem } from './LaminarEquationSystem';
 import { LaminarIteration } from './LaminarIteration';
@@ -107,7 +108,8 @@ export class LaminarSolver {
     });
   }
 
-  private isConverged(residuals: IterationResiduals, config: any): boolean {
+  // 4B5: Typed config parameter with LaminarSolverConfig matching solve() input.config
+  private isConverged(residuals: IterationResiduals, config: LaminarSolverConfig): boolean {
     return residuals.maxResidual < config.absoluteContinuityTolerance;
   }
 

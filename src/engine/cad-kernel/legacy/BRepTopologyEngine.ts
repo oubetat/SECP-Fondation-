@@ -56,7 +56,7 @@ export class BRepTopologyEngine {
     // Fillet modifies topological volume based on exact cylinder sector removal along edge length
     const edgeLength = 10; // Nominal standard edge in mm
     const volumeRemoved = (1 - Math.PI / 4) * (radius * radius) * edgeLength;
-    const newVolume = Math.max(0, solid.volume - (volumeRemoved > 0 ? volumeRemoved : (radius * radius * 0.1)));
+    const newVolume = Math.max(0, (solid.volume ?? 0) - (volumeRemoved > 0 ? volumeRemoved : (radius * radius * 0.1)));
 
     return {
       ...solid,

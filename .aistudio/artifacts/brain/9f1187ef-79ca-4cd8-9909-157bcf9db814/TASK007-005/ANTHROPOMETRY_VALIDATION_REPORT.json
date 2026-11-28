@@ -1,0 +1,22 @@
+{
+  "revision": 1,
+  "timestamp": "2026-11-12T10:28:21.628Z",
+  "source": "ANSUR II (2012) Anthropometric Database",
+  "profiles": [
+    "ANSUR2_FEMALE_P5",
+    "ANSUR2_MALE_P50",
+    "ANSUR2_MALE_P95"
+  ],
+  "landmarks": [
+    "Acromion",
+    "Eye",
+    "Vertex",
+    "Tragion",
+    "Dactylion"
+  ],
+  "units": "mm",
+  "status": "VERIFIED",
+  "knownLimitations": [
+    "Mass fraction distribution is simplified based on 1988 ANSUR data."
+  ]
+}

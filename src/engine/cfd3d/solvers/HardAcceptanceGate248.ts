@@ -11,14 +11,14 @@ export interface GateResult248 {
   testReports: {
     name: string;
     success: boolean;
-    details: any;
+    details: unknown;
   }[];
   timestamp: string;
 }
 
 export class HardAcceptanceGate248 {
   public static runSuite(): GateResult248 {
-    const testReports: { name: string; success: boolean; details: any }[] = [];
+    const testReports: { name: string; success: boolean; details: unknown }[] = [];
 
     // 1. RANS Numerical Equation solving and variables resolution
     testReports.push(this.testRansEquationsSolving());

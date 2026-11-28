@@ -21,7 +21,7 @@ export interface CouplingVerificationReport {
   readonly diagnostics: string[];
   readonly metricValue: number;
   readonly tolerance: number;
-  readonly details?: Record<string, any>;
+  readonly details?: Record<string, unknown>;
 }
 
 export class CouplingVerificationPrimitives {
@@ -117,7 +117,7 @@ export class CouplingVerificationPrimitives {
     refPolicy: PressureReferencePolicy
   ): CouplingVerificationReport {
     if (refPolicy.type === 'NONE') {
-      const hasOutlet = mesh.boundaryConditions.some(b => b.type === 'OUTLET');
+      const hasOutlet = (mesh.boundaryConditions ?? []).some(b => b.type === 'OUTLET');
       if (!hasOutlet) {
         return {
           primitive: 'verifyPressureReference',

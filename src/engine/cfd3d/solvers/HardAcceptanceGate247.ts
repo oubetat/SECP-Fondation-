@@ -5,15 +5,21 @@
 
 import { MeshConvergenceEngine, MeshConvergenceStudyConfig, QuantityOfInterestType, MeshLevel } from './MeshConvergenceEngine';
 
+export interface GateTestReport247 {
+  name: string;
+  success: boolean;
+  details: Record<string, unknown>;
+}
+
 export interface GateResult247 {
   overallVerdict: 'PASS' | 'FAIL';
-  testReports: any[];
+  testReports: GateTestReport247[];
   timestamp: string;
 }
 
 export class HardAcceptanceGate247 {
   public static runSuite(): GateResult247 {
-    const testReports: any[] = [];
+    const testReports: GateTestReport247[] = [];
 
     // Test 01: Distinct Mesh Generation and Quality Auditing
     testReports.push(this.testDistinctMeshGeneration());

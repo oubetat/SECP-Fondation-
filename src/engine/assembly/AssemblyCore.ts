@@ -197,6 +197,7 @@ export class AssemblyConstraint {
   id?: string;
   constraintId?: string;
   assemblyId?: string;
+  name?: string;
   type?: any;
   componentA?: string;
   entityA?: string;
@@ -674,7 +675,7 @@ export class AssemblyCore {
 
     for (const inst of this.instances) {
       if (inst.suppressed) continue;
-      const part = this.getPart(inst.partId);
+      const part = inst.partId ? this.getPart(inst.partId) : undefined;
       const mass = part?.massKg || 1.5;
       const vol = part?.volumeM3 || 0.0002;
       const pos = inst.placementTransform?.position || { x: 0, y: 0, z: 0 };

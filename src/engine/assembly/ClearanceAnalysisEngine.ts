@@ -12,7 +12,6 @@ import { Vector3D } from '../cadKernel';
 import { BoundingBox } from '../geometry/GeometryTypes';
 import { AssemblyComponent, PartDefinition } from './AssemblyConstraintTypes';
 import { EngineeringEventStore } from '../industrial-os/event-model/EngineeringEventStore';
-import { InterferenceDetectionEngine, InterferenceType } from './InterferenceDetectionEngine';
 import * as crypto from 'crypto';
 
 export type ClearanceClassification = 'CLEAR' | 'TOUCHING' | 'CLEARANCE_VIOLATION' | 'CLEARANCE_OK' | 'INTERFERENCE' | 'UNKNOWN';
@@ -310,8 +309,8 @@ export class ClearanceAnalysisEngine {
         const compB = activeComponents[j];
 
         evaluatedPairs++;
-        const partA = parts.get(compA.partId);
-        const partB = parts.get(compB.partId);
+        const partA = compA.partId ? parts.get(compA.partId) : undefined;
+        const partB = compB.partId ? parts.get(compB.partId) : undefined;
 
         if (!partA || !partB) {
           diagnostics.push(`Part definitions not found for pair: ${compA.name} x ${compB.name}`);

@@ -45,6 +45,7 @@ describe('PROMPT-028: Draft / Shell / Rib / Thin Canonical Feature Convergence',
         }
       ],
       evaluatedShape: baseBox,
+      derived: {},
       evidence: [
         {
           evidenceId: 'EV_BASE_1',

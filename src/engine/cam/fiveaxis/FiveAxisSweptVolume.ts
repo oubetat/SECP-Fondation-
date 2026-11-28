@@ -41,6 +41,8 @@ export class ToolSweptVolumeEngine {
 
     // 1. Cutter active flutes capsule
     const fluteLen = tool.fluteLengthMm;
+    const toolDiam = tool.cutterDiameterMm ?? 10;
+    const shoulderLen = tool.shoulderLengthMm ?? (fluteLen + 15);
     const cutterTop0 = this.addScaledVector(p0, axis0, fluteLen);
     const cutterTop1 = this.addScaledVector(p1, axis1, fluteLen);
 
@@ -49,13 +51,13 @@ export class ToolSweptVolumeEngine {
       p0_top: cutterTop0,
       p1_bottom: p1,
       p1_top: cutterTop1,
-      radiusBottom: tool.diameterMm / 2,
-      radiusTop: tool.diameterMm / 2,
+      radiusBottom: toolDiam / 2,
+      radiusTop: toolDiam / 2,
       component: 'CUTTER'
     });
 
     // 2. Shank un-fluted neck capsule
-    const shankLen = Math.max(0, tool.shoulderLengthMm - fluteLen);
+    const shankLen = Math.max(0, shoulderLen - fluteLen);
     if (shankLen > 0) {
       const shankTop0 = this.addScaledVector(cutterTop0, axis0, shankLen);
       const shankTop1 = this.addScaledVector(cutterTop1, axis1, shankLen);
@@ -72,21 +74,24 @@ export class ToolSweptVolumeEngine {
     }
 
     // 3. Multi-stage Holder capsules
-    let currentHolderBase0 = this.addScaledVector(p0, axis0, tool.shoulderLengthMm);
-    let currentHolderBase1 = this.addScaledVector(p1, axis1, tool.shoulderLengthMm);
+    let currentHolderBase0 = this.addScaledVector(p0, axis0, shoulderLen);
+    let currentHolderBase1 = this.addScaledVector(p1, axis1, shoulderLen);
 
-    for (let s = 0; s < tool.holder.stages.length; s++) {
-      const stage = tool.holder.stages[s];
+    const stages = tool.holder?.stages || [];
+    for (let s = 0; s < stages.length; s++) {
+      const stage = stages[s];
       const stageTop0 = this.addScaledVector(currentHolderBase0, axis0, stage.lengthMm);
       const stageTop1 = this.addScaledVector(currentHolderBase1, axis1, stage.lengthMm);
+      const bottomDia = stage.bottomDiameterMm ?? stage.diameterMm ?? 30;
+      const topDia = stage.topDiameterMm ?? stage.diameterMm ?? 35;
 
       capsules.push({
         p0_bottom: currentHolderBase0,
         p0_top: stageTop0,
         p1_bottom: currentHolderBase1,
         p1_top: stageTop1,
-        radiusBottom: stage.bottomDiameterMm / 2,
-        radiusTop: stage.topDiameterMm / 2,
+        radiusBottom: bottomDia / 2,
+        radiusTop: topDia / 2,
         component: 'HOLDER_STAGE',
         stageIndex: s
       });
@@ -98,13 +103,14 @@ export class ToolSweptVolumeEngine {
     // 4. Spindle nose cylinder
     const spindleTop0 = this.addScaledVector(currentHolderBase0, axis0, 80);
     const spindleTop1 = this.addScaledVector(currentHolderBase1, axis1, 80);
+    const flangeDia = tool.holder?.flangeDiameterMm ?? 60;
     capsules.push({
       p0_bottom: currentHolderBase0,
       p0_top: spindleTop0,
       p1_bottom: currentHolderBase1,
       p1_top: spindleTop1,
-      radiusBottom: tool.holder.flangeDiameterMm / 2 + 10,
-      radiusTop: tool.holder.flangeDiameterMm / 2 + 15,
+      radiusBottom: flangeDia / 2 + 10,
+      radiusTop: flangeDia / 2 + 15,
       component: 'SPINDLE'
     });
 

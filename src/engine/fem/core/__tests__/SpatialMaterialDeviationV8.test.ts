@@ -3,7 +3,7 @@ import {
   SpatialMaterialDeviationEngine,
   AcceptanceCriteriaContract
 } from "../SpatialMaterialDeviationEngine";
-import { AsBuiltMaterialState } from "../AsBuiltMaterialStateEngine";
+import { AsBuiltMaterialState, ReconstructedFieldPoint, ReconstructedProperty } from "../AsBuiltMaterialStateEngine";
 import { SpatialMaterialField } from "../SpatialMaterialField";
 import { FEMEvidenceEngine } from "../FEMEvidenceEngine";
 
@@ -11,21 +11,25 @@ describe("SECP-PROGRAMMABLE-MATERIAL-V8-001 Spatial Material Deviation Engine", 
   const createMockAsBuiltState = (
     pts: Array<{ x: number; y: number; z: number; E: number; uncertainty?: number; isMeasured?: boolean }>
   ): AsBuiltMaterialState => {
-    const reconstructedPoints = pts.map(p => ({
-      x: p.x,
-      y: p.y,
-      z: p.z,
-      reconstructedProperties: p.isMeasured === false ? {} : {
-        E: {
+    const reconstructedPoints: ReconstructedFieldPoint[] = pts.map(p => {
+      const reconstructedProperties: Record<string, ReconstructedProperty> = {};
+      if (p.isMeasured !== false) {
+        reconstructedProperties.E = {
           value: p.E,
           uncertainty: p.uncertainty ?? 100.0,
           isInterpolated: false,
           unit: "MPa",
-        },
-      },
-      isMeasured: p.isMeasured !== false,
-      qualityStatus: (p.isMeasured === false ? "UNMEASURED" : "VALIDATED") as any,
-    }));
+        };
+      }
+      return {
+        x: p.x,
+        y: p.y,
+        z: p.z,
+        reconstructedProperties,
+        isMeasured: p.isMeasured !== false,
+        qualityStatus: p.isMeasured === false ? "UNMEASURED" : "VALIDATED",
+      };
+    });
 
     const measuredCount = reconstructedPoints.filter(p => p.isMeasured).length;
     const coverageRatio = reconstructedPoints.length > 0 ? measuredCount / reconstructedPoints.length : 0;

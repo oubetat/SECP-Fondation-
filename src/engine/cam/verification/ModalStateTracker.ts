@@ -48,7 +48,7 @@ export class ModalStateTracker {
       coordinateSystem: 'G54',
       wcsOffset: { x: 0, y: 0, z: 0, a: 0, b: 0, c: 0 },
       activeToolNumber: 1,
-      activeToolId: toolSnapshots.length > 0 ? toolSnapshots[0].frozenTool.toolId : undefined,
+      activeToolId: toolSnapshots.length > 0 ? (toolSnapshots[0].frozenTool?.toolId ?? toolSnapshots[0].toolId) : undefined,
       activeToolSnapshot: toolSnapshots.length > 0 ? toolSnapshots[0] : undefined,
       activeHOffsetNumber: 1,
       activeDOffsetNumber: 1,
@@ -236,7 +236,7 @@ export class ModalStateTracker {
       this.currentState.activeToolNumber = toolNum;
       const snapshot = this.toolSnapshotsMap.get(toolNum);
       if (snapshot) {
-        this.currentState.activeToolId = snapshot.frozenTool.toolId;
+        this.currentState.activeToolId = snapshot.frozenTool?.toolId ?? snapshot.toolId;
         this.currentState.activeToolSnapshot = snapshot;
       }
     }

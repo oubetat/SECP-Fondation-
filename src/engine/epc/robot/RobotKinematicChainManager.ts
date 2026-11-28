@@ -28,7 +28,8 @@ import {
   KinematicChainTraceability,
   RobotKinematicEvidencePackage,
   RobotKinematicProvenanceRecord,
-  EPC043GateReport
+  EPC043GateReport,
+  KinematicStatus
 } from './RobotKinematicTypes';
 
 import { RobotAssemblyManager } from './RobotAssemblyManager';
@@ -66,9 +67,9 @@ export class RobotKinematicChainManager {
     this.jointDesignEngine = jointDesignEngine || new RobotJointDesignEngine();
     this.transmissionEngine = transmissionEngine || new RobotTransmissionEngine();
     this.dofManager = dofManager || new RobotDOFManager(
-      this.assemblyManager,
-      this.jointDesignEngine,
-      this.transmissionEngine
+      this.robotId,
+      this.assemblyId,
+      this.revision
     );
 
     this.initializeKinematicChain();
@@ -774,7 +775,7 @@ export class RobotKinematicChainManager {
     const cycleDetectionResult = validationReport.checks.cycleFree ? 'CYCLE_FREE' : 'CYCLE_DETECTED';
     const assemblyConsistency = validationReport.checks.assemblyConsistent ? 'CONSISTENT' : 'INCONSISTENT';
 
-    const rawEvidence = {
+    const rawEvidence: Omit<RobotKinematicEvidencePackage, 'evidenceHash'> = {
       chainId: this.chainId,
       robotId: this.robotId,
       assemblyId: this.assemblyId,

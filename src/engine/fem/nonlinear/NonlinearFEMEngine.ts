@@ -117,7 +117,7 @@ export class NonlinearFEMEngine {
     });
 
     let currentDisplacements = new Array(totalDOFs).fill(0);
-    const stepController = new NonlinearStepController(problem.solverOptions as any);
+    const stepController = new NonlinearStepController(problem.solverOptions);
     const stepResults: NonlinearStepResult[] = [];
 
     let totalIterations = 0;
@@ -293,7 +293,8 @@ export class NonlinearFEMEngine {
     });
 
     // Approximate max von Mises from internal force gradients & strain energy
-    maxVonMises = Math.sqrt(Math.max(1e-6, totalStrainEnergy * 2.0 * (material as any).E || 2e11));
+    const effectiveE = 'E' in material && typeof material.E === 'number' ? material.E : 2e11;
+    maxVonMises = Math.sqrt(Math.max(1e-6, totalStrainEnergy * 2.0 * effectiveE));
 
     // 2. Contact Assembly
     let fContact = new Array(totalDOFs).fill(0);

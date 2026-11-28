@@ -18,10 +18,11 @@ export class BoundaryConditionRegistry {
   }
 
   public registerCondition(condition: BoundaryConditionIdentity): void {
-    if (this.conditionMap.has(condition.boundaryConditionId)) {
-      throw new Error(`Boundary condition ID '${condition.boundaryConditionId}' is already registered.`);
+    const bcId = condition.boundaryConditionId ?? condition.boundaryId ?? '';
+    if (this.conditionMap.has(bcId)) {
+      throw new Error(`Boundary condition ID '${bcId}' is already registered.`);
     }
-    this.conditionMap.set(condition.boundaryConditionId, condition);
+    this.conditionMap.set(bcId, condition);
   }
 
   public getPatch(patchId: string): BoundaryPatch | undefined {

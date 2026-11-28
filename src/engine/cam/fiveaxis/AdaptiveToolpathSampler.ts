@@ -35,12 +35,15 @@ export class AdaptiveToolpathSampler {
       const p0 = points[i];
       const p1 = points[i + 1];
 
-      refined.push({ ...p0, pointIndex: nextIndex++ });
+      const pos0 = { x: p0.position?.x ?? p0.x ?? 0, y: p0.position?.y ?? p0.y ?? 0, z: p0.position?.z ?? p0.z ?? 0 };
+      const pos1 = { x: p1.position?.x ?? p1.x ?? 0, y: p1.position?.y ?? p1.y ?? 0, z: p1.position?.z ?? p1.z ?? 0 };
+
+      refined.push({ ...p0, pointIndex: nextIndex++, x: pos0.x, y: pos0.y, z: pos0.z });
 
       const dist = Math.hypot(
-        p1.position.x - p0.position.x,
-        p1.position.y - p0.position.y,
-        p1.position.z - p0.position.z
+        pos1.x - pos0.x,
+        pos1.y - pos0.y,
+        pos1.z - pos0.z
       );
 
       // Angular difference between tool axes
@@ -60,15 +63,23 @@ export class AdaptiveToolpathSampler {
 
           // Linear interpolation for position
           const interpPos: Vector3D = {
-            x: Number((p0.position.x + t * (p1.position.x - p0.position.x)).toFixed(4)),
-            y: Number((p0.position.y + t * (p1.position.y - p0.position.y)).toFixed(4)),
-            z: Number((p0.position.z + t * (p1.position.z - p0.position.z)).toFixed(4))
+            x: Number((pos0.x + t * (pos1.x - pos0.x)).toFixed(4)),
+            y: Number((pos0.y + t * (pos1.y - pos0.y)).toFixed(4)),
+            z: Number((pos0.z + t * (pos1.z - pos0.z)).toFixed(4))
           };
 
           // Spherical vector interpolation for tool axis
           const interpAxis = this.slerp(p0.toolAxis, p1.toolAxis, t);
 
+          const lead0 = p0.leadAngleDeg ?? 0;
+          const lead1 = p1.leadAngleDeg ?? 0;
+          const tilt0 = p0.tiltAngleDeg ?? 0;
+          const tilt1 = p1.tiltAngleDeg ?? 0;
+
           refined.push({
+            x: interpPos.x,
+            y: interpPos.y,
+            z: interpPos.z,
             pointIndex: nextIndex++,
             position: interpPos,
             toolAxis: interpAxis,
@@ -78,8 +89,8 @@ export class AdaptiveToolpathSampler {
               z: p0.contactPoint.z + t * ((p1.contactPoint?.z ?? p0.contactPoint.z) - p0.contactPoint.z)
             } : undefined,
             surfaceNormal: p0.surfaceNormal,
-            leadAngleDeg: p0.leadAngleDeg + t * (p1.leadAngleDeg - p0.leadAngleDeg),
-            tiltAngleDeg: p0.tiltAngleDeg + t * (p1.tiltAngleDeg - p0.tiltAngleDeg),
+            leadAngleDeg: lead0 + t * (lead1 - lead0),
+            tiltAngleDeg: tilt0 + t * (tilt1 - tilt0),
             feedRateMmMin: p0.feedRateMmMin,
             spindleRpm: p0.spindleRpm,
             moveType: p0.moveType,

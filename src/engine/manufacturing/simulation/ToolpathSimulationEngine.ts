@@ -257,9 +257,9 @@ export class ToolpathSimulationEngine {
       };
 
       if (p0.rotaryAxes && p1.rotaryAxes) {
-        if (p1.rotaryAxes.a !== undefined) positions.A = p0.rotaryAxes.a + t * (p1.rotaryAxes.a - (p0.rotaryAxes.a || 0));
-        if (p1.rotaryAxes.b !== undefined) positions.B = p0.rotaryAxes.b + t * (p1.rotaryAxes.b - (p0.rotaryAxes.b || 0));
-        if (p1.rotaryAxes.c !== undefined) positions.C = p0.rotaryAxes.c + t * (p1.rotaryAxes.c - (p0.rotaryAxes.c || 0));
+        if (p1.rotaryAxes.a !== undefined) positions.A = (p0.rotaryAxes.a ?? 0) + t * (p1.rotaryAxes.a - (p0.rotaryAxes.a ?? 0));
+        if (p1.rotaryAxes.b !== undefined) positions.B = (p0.rotaryAxes.b ?? 0) + t * (p1.rotaryAxes.b - (p0.rotaryAxes.b ?? 0));
+        if (p1.rotaryAxes.c !== undefined) positions.C = (p0.rotaryAxes.c ?? 0) + t * (p1.rotaryAxes.c - (p0.rotaryAxes.c ?? 0));
       }
 
       samples.push({

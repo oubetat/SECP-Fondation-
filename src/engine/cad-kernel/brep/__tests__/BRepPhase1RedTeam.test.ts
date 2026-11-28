@@ -285,7 +285,7 @@ describe('SECP Phase 1 Red-Team — CAP-SUP-001 (B-Rep Fillet)', () => {
       const corruptEdges = [...f.outerLoop.orientedEdges];
       corruptEdges[0] = { 
         edge: corruptEdges[0].edge, 
-        orientation: corruptEdges[0].orientation === Orientation.FORWARD ? Orientation.REVERSE : Orientation.FORWARD 
+        orientation: corruptEdges[0].orientation === Orientation.FORWARD ? Orientation.REVERSED : Orientation.FORWARD 
       };
       return { face: new BRepFace(f.id, f.geometry, new BRepLoop(f.outerLoop.id, corruptEdges), []), orientation: of.orientation };
     });

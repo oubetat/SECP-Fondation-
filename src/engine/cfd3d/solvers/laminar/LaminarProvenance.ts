@@ -6,7 +6,7 @@
 export interface ProvenanceNode {
   readonly id: string;
   readonly type: string;
-  readonly metadata: any;
+  readonly metadata: unknown;
   readonly dependencies: string[];
 }
 

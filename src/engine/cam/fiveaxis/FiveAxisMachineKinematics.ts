@@ -31,7 +31,9 @@ export class MachineKinematicsEngine {
         machineId: 'TRUNNION_AC_500',
         name: 'DMG MORI NMV 5000 DCG (Table-Table AC)',
         manufacturer: 'DMG MORI',
+        architecture: 'TABLE_TABLE',
         topology: 'TABLE_TABLE_AC',
+        kinematicChain: [],
         linearLimits: {
           X: { min: -350, max: 350, maxVelocity: 50000, maxAcceleration: 5000 },
           Y: { min: -250, max: 250, maxVelocity: 50000, maxAcceleration: 5000 },
@@ -41,12 +43,16 @@ export class MachineKinematicsEngine {
           primary: {
             axis: 'A',
             limits: { min: -120, max: 120, maxVelocity: 18000, maxAcceleration: 2000 },
-            pivotOffsetMm: { x: 0, y: 0, z: 0 }
+            pivotCenterMm: { x: 0, y: 0, z: 0 },
+            axisVector: { x: 1, y: 0, z: 0 },
+            isContinuous: false
           },
           secondary: {
             axis: 'C',
             limits: { min: -720, max: 720, maxVelocity: 36000, maxAcceleration: 3000 },
-            pivotOffsetMm: { x: 0, y: 0, z: 0 }
+            pivotCenterMm: { x: 0, y: 0, z: 0 },
+            axisVector: { x: 0, y: 0, z: 1 },
+            isContinuous: true
           }
         },
         gaugePivotOffsetMm: { x: 0, y: 0, z: 250 },
@@ -54,14 +60,17 @@ export class MachineKinematicsEngine {
         maxSpindleRpm: 20000,
         rapidFeedMmMin: 50000,
         singularityConeAngleDeg: 1.5,
-        controller: 'HEIDENHAIN_TNC640'
+        controllerType: 'HEIDENHAIN_TNC640',
+        workOffsetId: 'G54'
       },
 
       'GANTRY_HEAD_HEAD_AB': {
         machineId: 'GANTRY_HEAD_HEAD_AB',
         name: 'FIDIA GTF3514 / Articulated Head (Head-Head AB)',
         manufacturer: 'FIDIA',
+        architecture: 'HEAD_HEAD',
         topology: 'HEAD_HEAD_AB',
+        kinematicChain: [],
         linearLimits: {
           X: { min: -1000, max: 1000, maxVelocity: 40000, maxAcceleration: 4000 },
           Y: { min: -800, max: 800, maxVelocity: 40000, maxAcceleration: 4000 },
@@ -71,12 +80,16 @@ export class MachineKinematicsEngine {
           primary: {
             axis: 'A',
             limits: { min: -110, max: 110, maxVelocity: 12000, maxAcceleration: 1500 },
-            pivotOffsetMm: { x: 0, y: 0, z: 180 }
+            pivotCenterMm: { x: 0, y: 0, z: 180 },
+            axisVector: { x: 1, y: 0, z: 0 },
+            isContinuous: false
           },
           secondary: {
             axis: 'B',
             limits: { min: -180, max: 180, maxVelocity: 15000, maxAcceleration: 1800 },
-            pivotOffsetMm: { x: 0, y: 0, z: 0 }
+            pivotCenterMm: { x: 0, y: 0, z: 0 },
+            axisVector: { x: 0, y: 1, z: 0 },
+            isContinuous: false
           }
         },
         gaugePivotOffsetMm: { x: 0, y: 0, z: 320 },
@@ -84,14 +97,17 @@ export class MachineKinematicsEngine {
         maxSpindleRpm: 24000,
         rapidFeedMmMin: 40000,
         singularityConeAngleDeg: 2.0,
-        controller: 'SIEMENS_840D'
+        controllerType: 'SIEMENS_840D',
+        workOffsetId: 'G54'
       },
 
       'UNIVERSAL_HEAD_TABLE_BC': {
         machineId: 'UNIVERSAL_HEAD_TABLE_BC',
         name: 'HERMLE C42 U MT (Head-Table BC)',
         manufacturer: 'HERMLE',
+        architecture: 'HEAD_TABLE',
         topology: 'HEAD_TABLE_BC',
+        kinematicChain: [],
         linearLimits: {
           X: { min: -400, max: 400, maxVelocity: 45000, maxAcceleration: 6000 },
           Y: { min: -400, max: 400, maxVelocity: 45000, maxAcceleration: 6000 },
@@ -101,12 +117,16 @@ export class MachineKinematicsEngine {
           primary: {
             axis: 'B',
             limits: { min: -115, max: 115, maxVelocity: 15000, maxAcceleration: 2500 },
-            pivotOffsetMm: { x: 0, y: 0, z: 200 }
+            pivotCenterMm: { x: 0, y: 0, z: 200 },
+            axisVector: { x: 0, y: 1, z: 0 },
+            isContinuous: false
           },
           secondary: {
             axis: 'C',
             limits: { min: -9999, max: 9999, maxVelocity: 48000, maxAcceleration: 4000 },
-            pivotOffsetMm: { x: 0, y: 0, z: 0 }
+            pivotCenterMm: { x: 0, y: 0, z: 0 },
+            axisVector: { x: 0, y: 0, z: 1 },
+            isContinuous: true
           }
         },
         gaugePivotOffsetMm: { x: 0, y: 0, z: 220 },
@@ -114,7 +134,8 @@ export class MachineKinematicsEngine {
         maxSpindleRpm: 18000,
         rapidFeedMmMin: 45000,
         singularityConeAngleDeg: 1.2,
-        controller: 'HEIDENHAIN_TNC640'
+        controllerType: 'HEIDENHAIN_TNC640',
+        workOffsetId: 'G54'
       }
     };
   }

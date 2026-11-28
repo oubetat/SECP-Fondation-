@@ -114,8 +114,7 @@ export class ElementVerificationEngine {
     const coords = this.getStandardCoordinates(type);
     const mat: MaterialProperties = { E: 210e9, nu: 0.3, area: 0.01, thickness: 0.01 };
     const res = this.computeElementStiffness(type, coords, mat);
-    const rawK = res.stiffnessMatrix || res.Ke;
-    const K = rawK instanceof Matrix ? rawK : (Array.isArray(rawK) ? new Matrix(rawK.length, rawK[0].length, rawK) : null);
+    const K = res.stiffnessMatrix;
     return Boolean(K && K.rows > 0 && K.isSymmetric(1e-6));
   }
 
@@ -124,8 +123,7 @@ export class ElementVerificationEngine {
     const coords = this.getStandardCoordinates(type);
     const mat: MaterialProperties = { E: 200e9, nu: 0.3, area: 0.01, thickness: 0.01 };
     const res = this.computeElementStiffness(type, coords, mat);
-    const rawK = res.stiffnessMatrix || res.Ke;
-    const Ke = rawK instanceof Matrix ? rawK : (Array.isArray(rawK) ? new Matrix(rawK.length, rawK[0].length, rawK) : null);
+    const Ke = res.stiffnessMatrix;
     if (!Ke) return false;
 
     // Translation in X (all UX = 1.0, other DOFs = 0)

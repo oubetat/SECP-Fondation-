@@ -259,4 +259,9 @@ export interface EngineeringDesignReviewReport {
     cadKernelVersion: string;
     timestamp: string;
   };
+  plmEcoLink?: {
+    projectId: string;
+    revisionId: string;
+    ecoId?: string;
+  };
 }

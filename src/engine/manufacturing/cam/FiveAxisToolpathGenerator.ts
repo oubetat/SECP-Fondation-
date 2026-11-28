@@ -12,7 +12,9 @@ import {
   OrientationInterpolation
 } from './types';
 import { ToolDefinition, ToolAssembly } from '../toolLibrary/types';
-import { MachineDefinition } from '../kinematics/types';
+import { MachineKinematicModel } from '../kinematics/types';
+
+export type { FiveAxisGeneratorConfig };
 
 export class FiveAxisToolpathGenerator {
   public static generateToolpath(
@@ -20,7 +22,7 @@ export class FiveAxisToolpathGenerator {
     driveCurve: FiveAxisDriveCurve,
     tool: ToolDefinition,
     assembly: ToolAssembly,
-    machine: MachineDefinition,
+    machine: MachineKinematicModel,
     config: FiveAxisGeneratorConfig,
     tolerancePolicy: TolerancePolicy
   ): { verdict: CAMVerdictType; toolpath?: FiveAxisToolpath; machineAxisToolpath?: any } {

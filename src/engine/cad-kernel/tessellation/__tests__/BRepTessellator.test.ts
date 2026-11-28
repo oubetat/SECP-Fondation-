@@ -23,6 +23,7 @@ describe('PATCH-KERNEL-006 — BRep → Mesh Derived Artifact & Topology Preserv
 
     // Verify Topology Preservation Maps
     expect(mesh.topologyMap).toBeDefined();
+    if (!mesh.topologyMap) throw new Error('Expected mesh.topologyMap to be defined');
     expect(mesh.topologyMap.faceTriangleMap).toBeDefined();
     expect(mesh.topologyMap.edgeVertexMap).toBeDefined();
     expect(mesh.topologyMap.vertexIndexMap).toBeDefined();
@@ -43,6 +44,7 @@ describe('PATCH-KERNEL-006 — BRep → Mesh Derived Artifact & Topology Preserv
     // Cryptographic Hashes
     expect(mesh.brepHash).toBeDefined();
     expect(mesh.meshHash).toBeDefined();
+    if (!mesh.brepHash || !mesh.meshHash) throw new Error('Expected brepHash and meshHash to be defined');
     expect(mesh.brepHash.length).toBeGreaterThan(0);
     expect(mesh.meshHash.length).toBeGreaterThan(0);
   });

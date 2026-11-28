@@ -71,7 +71,7 @@ export class CfdEvidenceSerializer {
    * Throws EVIDENCE_SERIALIZATION_FAILURE if iterations were executed but history is empty or inconsistent.
    */
   public static serializeSolutionHistory(
-    solution: Pick<CfdSolution3D, 'iterationHistory' | 'totalIterations'> & { history?: any[] },
+    solution: Pick<CfdSolution3D, 'iterationHistory' | 'totalIterations'> & { history?: CfdIterationLog3D[] },
     options: { producer?: string; consumer?: string; allowEmptyIfZero?: boolean } = {}
   ): SerializedCfdEvidencePackage {
     const producer = options.producer || 'Fvm3DNavierStokesSolver';
@@ -79,7 +79,7 @@ export class CfdEvidenceSerializer {
     const timestamp = new Date().toISOString();
 
     // Canonical field resolution
-    const rawHistory = solution.iterationHistory ?? (solution as any).history;
+    const rawHistory = solution.iterationHistory ?? solution.history;
 
     const iterationsExecuted = solution.totalIterations ?? (rawHistory ? rawHistory.length : 0);
 
@@ -133,14 +133,14 @@ export class CfdEvidenceSerializer {
           pressureChange: item.pressureChange,
           pressureCorrection: item.pressureCorrection,
           rawPPrimeMax: item.pressureCorrection ?? 'NOT_AVAILABLE',
-          pressureCap: (item as any).pressureCap ?? 'NOT_AVAILABLE',
-          appliedPPrimeMax: (item as any).appliedPPrimeMax ?? 'NOT_AVAILABLE',
-          pressureCapActivated: (item as any).pressureCapActivated ?? 'NOT_AVAILABLE',
+          pressureCap: item.pressureCap ?? 'NOT_AVAILABLE',
+          appliedPPrimeMax: item.appliedPPrimeMax ?? 'NOT_AVAILABLE',
+          pressureCapActivated: item.pressureCapActivated ?? 'NOT_AVAILABLE',
           velocityCorrection: item.velocityCorrection,
           maxVelocityMS: item.maxVelocityMS,
           rawVelocityMax: item.maxVelocity ?? item.maxVelocityMS,
-          velocityCap: (item as any).velocityCap ?? 'NOT_AVAILABLE',
-          postCapVelocityMax: (item as any).postCapVelocityMax ?? 'NOT_AVAILABLE',
+          velocityCap: item.velocityCap ?? 'NOT_AVAILABLE',
+          postCapVelocityMax: item.postCapVelocityMax ?? 'NOT_AVAILABLE',
           numberOfVelocityClippedCells: 'MISSING', // Truthful provenance: solver does not track count
           globalMassImbalanceKgS: item.globalMassImbalanceKgS,
           kResidual: item.kResidual ?? 'NOT_AVAILABLE',
@@ -155,8 +155,8 @@ export class CfdEvidenceSerializer {
           cm: item.cm ?? 'NOT_AVAILABLE',
           minPressure: item.minPressure ?? 'NOT_AVAILABLE',
           maxPressure: item.maxPressure ?? 'NOT_AVAILABLE',
-          nanDetected: (item as any).nanDetected ?? isNan,
-          infDetected: (item as any).infDetected ?? isInf
+          nanDetected: item.nanDetected ?? isNan,
+          infDetected: item.infDetected ?? isInf
         });
       }
     }

@@ -16,8 +16,9 @@ export interface Gate377Report {
 export class HardAcceptanceGate377 {
   public static runAcceptanceSuite(result: CfdFlowResult): Gate377Report {
     const start = performance.now();
+    const residual = result.continuityResidual ?? 0;
     const assertions = [
-      { id: 1, description: 'Solver converged', passed: result.residuals < 1e-3, details: `Residuals: ${result.residuals}` },
+      { id: 1, description: 'Solver converged', passed: residual < 1e-3, details: `Residuals: ${residual}` },
       { id: 2, description: 'Reynolds number valid', passed: result.reynoldsNumber > 0, details: `Re: ${result.reynoldsNumber}` },
       { id: 3, description: 'Flow regime classified', passed: !!result.flowRegime, details: `Regime: ${result.flowRegime}` },
       { id: 4, description: 'Velocity field generated', passed: !!result.maxVelocityMS, details: `MaxV: ${result.maxVelocityMS}` }

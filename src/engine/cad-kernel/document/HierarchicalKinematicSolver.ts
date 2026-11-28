@@ -345,7 +345,7 @@ export class HierarchicalKinematicSolver {
       case 'FIXED':
       case 'RIGID':
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           mateType: mate.type,
           jointType: 'RIGID',
           allowedDOFs: 0,
@@ -355,7 +355,7 @@ export class HierarchicalKinematicSolver {
       case 'REVOLUTE':
       case 'PIN':
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           mateType: mate.type,
           jointType: 'REVOLUTE',
           allowedDOFs: 1,
@@ -366,7 +366,7 @@ export class HierarchicalKinematicSolver {
       case 'SLIDER':
       case 'PRISMATIC':
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           mateType: mate.type,
           jointType: 'PRISMATIC',
           allowedDOFs: 1,
@@ -376,7 +376,7 @@ export class HierarchicalKinematicSolver {
 
       case 'CYLINDRICAL':
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           mateType: mate.type,
           jointType: 'CYLINDRICAL',
           allowedDOFs: 2,
@@ -387,7 +387,7 @@ export class HierarchicalKinematicSolver {
       case 'BALL':
       case 'SPHERICAL':
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           mateType: mate.type,
           jointType: 'SPHERICAL',
           allowedDOFs: 3,
@@ -396,7 +396,7 @@ export class HierarchicalKinematicSolver {
 
       case 'PLANAR':
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           mateType: mate.type,
           jointType: 'PLANAR',
           allowedDOFs: 3,
@@ -405,7 +405,7 @@ export class HierarchicalKinematicSolver {
 
       case 'CONCENTRIC':
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           mateType: mate.type,
           jointType: 'CYLINDRICAL',
           allowedDOFs: 2,
@@ -417,7 +417,7 @@ export class HierarchicalKinematicSolver {
       case 'COINCIDENT':
       case 'PARALLEL':
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           mateType: mate.type,
           jointType: 'FREE',
           allowedDOFs: 5,
@@ -426,7 +426,7 @@ export class HierarchicalKinematicSolver {
 
       default:
         return {
-          mateId: mate.id,
+          mateId: mate.id || mate.mateId,
           mateType: mate.type,
           jointType: 'RIGID',
           allowedDOFs: 0,

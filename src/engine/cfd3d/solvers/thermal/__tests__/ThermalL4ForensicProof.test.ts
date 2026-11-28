@@ -18,6 +18,7 @@ import { SparseMatrix } from '../../../linear-solvers/SparseMatrix';
 import { SparseVector } from '../../../linear-solvers/SparseVector';
 import { BiCGSTABSolver } from '../../../linear-solvers/BiCGSTABSolver';
 import { LinearSystem } from '../../../linear-solvers/LinearSystem';
+import { DEFAULT_SOLVER_CONFIGURATION } from '../../../linear-solvers/SolverConfiguration';
 import { HardAcceptanceGate251 } from '../HardAcceptanceGate251';
 import { HeatTransferEvidenceGenerator } from '../HeatTransferEvidence';
 
@@ -226,6 +227,7 @@ describe('PATCH-328B: Forensic L4 Qualification & Genuine 3D Thermal Mesh Proof'
     };
 
     const res = solver.solve(sys, {
+      ...DEFAULT_SOLVER_CONFIGURATION,
       maxIterations: 1000,
       absoluteTolerance: 1e-12,
       relativeTolerance: 1e-12

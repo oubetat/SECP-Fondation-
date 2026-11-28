@@ -99,7 +99,7 @@ export class HardAcceptanceGate144 {
   private static testModuleRegistryAndImmutability(): Gate144Result {
     const modules = WASMKernelRegistry.listModules();
     const reductionMod = WASMKernelRegistry.getModule('WASM-REDUCTION-TREE-V1');
-    const passed = modules.length >= 3 && reductionMod?.moduleHash.startsWith('hash-wasm-');
+    const passed = modules.length >= 3 && (reductionMod?.moduleHash.startsWith('hash-wasm-') ?? false);
 
     return {
       gateId: 'GATE-144-MODULE-REGISTRY-IMMUTABILITY',
@@ -115,7 +115,7 @@ export class HardAcceptanceGate144 {
     const allocPass = memMgr.allocateMemory(16); // 32 + 16 = 48MB
     const allocFail = memMgr.allocateMemory(32); // 48 + 32 = 80MB (exceeds 64MB)
 
-    const passed = allocPass.success && !allocFail.success && allocFail.error?.includes('WASM_MEMORY_LIMIT');
+    const passed = allocPass.success && !allocFail.success && (allocFail.error?.includes('WASM_MEMORY_LIMIT') ?? false);
 
     return {
       gateId: 'GATE-144-MEMORY-MANAGEMENT-BUDGET',
@@ -172,7 +172,7 @@ export class HardAcceptanceGate144 {
       precision: 'FP64'
     });
 
-    const passed = !res.success && res.error?.includes('WASM_SECURITY_VIOLATION');
+    const passed = !res.success && (res.error?.includes('WASM_SECURITY_VIOLATION') ?? false);
 
     return {
       gateId: 'GATE-144-SECURITY-TRUST-POLICY',

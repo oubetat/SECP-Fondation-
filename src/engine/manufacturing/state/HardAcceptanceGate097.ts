@@ -35,7 +35,7 @@ export class HardAcceptanceGate097 {
     );
     checks.push({
       id: "STATE_TRANSITION_REJECTS_RELEASED_TO_DESIGN",
-      passed: !invalidTrans1.valid && invalidTrans1.error?.includes("revert"),
+      passed: Boolean(!invalidTrans1.valid && invalidTrans1.error?.includes("revert")),
       details: "Properly rejected illegal reverse transition from Released back to Design"
     });
 
@@ -45,7 +45,7 @@ export class HardAcceptanceGate097 {
     );
     checks.push({
       id: "STATE_TRANSITION_REJECTS_SCRAPPED_TO_RELEASED",
-      passed: !invalidTrans2.valid && invalidTrans2.error?.includes("scrapped"),
+      passed: Boolean(!invalidTrans2.valid && invalidTrans2.error?.includes("scrapped")),
       details: "Properly rejected illegal recovery from Scrapped directly to Released"
     });
 

@@ -1,8 +1,9 @@
 import { Matrix } from "../core/MathUtils";
 import { NonlinearStructuralSystem, PrescribedDisplacement } from "../material/NonlinearStructuralSystem";
 import { ContactManager } from "./ContactManager";
+import { ContactForceAssemblyResult } from "./ContactForceAssembler";
 import { ContactPair } from "./ContactPair";
-import { ContactPointState, ContactVerdict } from "./types";
+import { ContactConvergenceResult, ContactPointState, ContactVerdict } from "./types";
 
 export interface ContactSolverOptions {
   maxIterations?: number;
@@ -78,8 +79,8 @@ export class ContactSolverEngine {
     let iterations = 0;
     let converged = false;
     let residualNorm = Infinity;
-    let lastForceRes: any = null;
-    let lastConvergenceRes: any = null;
+    let lastForceRes: ContactForceAssemblyResult | null = null;
+    let lastConvergenceRes: ContactConvergenceResult | null = null;
 
     while (iterations < maxIter && !converged) {
       iterations++;

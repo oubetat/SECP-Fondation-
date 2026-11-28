@@ -49,8 +49,9 @@ export class LinearSystem {
     // Validate Kff internal CSR integrity
     try {
       Kff.validate();
-    } catch (err: any) {
-      return { isValid: false, reason: `CSR validation failed on Kff: ${err.message}` };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { isValid: false, reason: `CSR validation failed on Kff: ${msg}` };
     }
 
     return { isValid: true };

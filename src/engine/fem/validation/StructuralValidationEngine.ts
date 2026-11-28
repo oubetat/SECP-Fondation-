@@ -2,6 +2,7 @@ import {
   StructuralValidationEvidence,
   ValidationVerdict,
   ReferenceDataset,
+  ReferenceDatasetData,
   ValidationMetricResult,
   ValidationStatus
 } from "./types";
@@ -15,7 +16,7 @@ export class StructuralValidationEngine {
   public static validate(
     caseId: string,
     analysisId: string,
-    simulationResult: any,
+    simulationResult: ReferenceDatasetData,
     referenceDataset: ReferenceDataset,
     criteria: { metricId: string; threshold: number }[]
   ): StructuralValidationEvidence {

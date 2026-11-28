@@ -12,14 +12,14 @@ export interface GateResult249 {
   testReports: {
     name: string;
     success: boolean;
-    details: any;
+    details: unknown;
   }[];
   timestamp: string;
 }
 
 export class HardAcceptanceGate249 {
   public static runSuite(): GateResult249 {
-    const testReports: { name: string; success: boolean; details: any }[] = [];
+    const testReports: { name: string; success: boolean; details: unknown }[] = [];
 
     // 1. Time Discretization verification (Backward Euler, BDF2, Crank-Nicolson)
     testReports.push(this.testTemporalDiscretization());
@@ -101,7 +101,7 @@ export class HardAcceptanceGate249 {
       initialDeltaT: 0.02,
       minDeltaT: 0.02,
       maxDeltaT: 0.02,
-      temporalScheme: TemporalScheme.BACKWARD_EULER,
+      temporalScheme: TemporalScheme.EULER_IMPLICIT,
       cflLimit: 5.0,
       maxIterationsPerStep: 5,
       convergenceTolerance: 1e-4,
@@ -136,7 +136,7 @@ export class HardAcceptanceGate249 {
       initialDeltaT: 0.01,
       minDeltaT: 0.001,
       maxDeltaT: 0.05,
-      temporalScheme: TemporalScheme.BACKWARD_EULER,
+      temporalScheme: TemporalScheme.EULER_IMPLICIT,
       cflLimit: 1.0, // Low limit to force adaptation / reduction
       maxIterationsPerStep: 5,
       convergenceTolerance: 1e-6, // Strict to trigger non-convergence / reduction
@@ -171,7 +171,7 @@ export class HardAcceptanceGate249 {
       initialDeltaT: 0.02,
       minDeltaT: 0.005,
       maxDeltaT: 0.1,
-      temporalScheme: TemporalScheme.BACKWARD_EULER,
+      temporalScheme: TemporalScheme.EULER_IMPLICIT,
       cflLimit: 0.5, // Force strict stability control
       maxIterationsPerStep: 5,
       convergenceTolerance: 1e-5,
@@ -206,7 +206,7 @@ export class HardAcceptanceGate249 {
       initialDeltaT: 0.01,
       minDeltaT: 0.01,
       maxDeltaT: 0.01,
-      temporalScheme: TemporalScheme.BACKWARD_EULER,
+      temporalScheme: TemporalScheme.EULER_IMPLICIT,
       cflLimit: 10.0,
       maxIterationsPerStep: 5,
       convergenceTolerance: 1e-4,
@@ -248,7 +248,7 @@ export class HardAcceptanceGate249 {
       initialDeltaT: 0.02,
       minDeltaT: 0.001,
       maxDeltaT: 0.05,
-      temporalScheme: TemporalScheme.BACKWARD_EULER,
+      temporalScheme: TemporalScheme.EULER_IMPLICIT,
       cflLimit: 10.0,
       maxIterationsPerStep: 5,
       convergenceTolerance: 1e-5,
@@ -266,7 +266,7 @@ export class HardAcceptanceGate249 {
 
     return {
       name: 'Temporal Refinement Convergence (dt/2, dt/4)',
-      success: result.passed,
+      success: result.passed === true,
       details: {
         convergenceOrder: result.convergenceOrder,
         errors: result.qoiErrors
@@ -289,7 +289,7 @@ export class HardAcceptanceGate249 {
       initialDeltaT: 0.02,
       minDeltaT: 0.02,
       maxDeltaT: 0.02,
-      temporalScheme: TemporalScheme.BACKWARD_EULER,
+      temporalScheme: TemporalScheme.EULER_IMPLICIT,
       cflLimit: 10.0,
       maxIterationsPerStep: 5,
       convergenceTolerance: 1e-5,
@@ -336,7 +336,7 @@ export class HardAcceptanceGate249 {
       initialDeltaT: 0.01,
       minDeltaT: 0.01,
       maxDeltaT: 0.01,
-      temporalScheme: TemporalScheme.BACKWARD_EULER,
+      temporalScheme: TemporalScheme.EULER_IMPLICIT,
       cflLimit: 10.0,
       maxIterationsPerStep: 5,
       convergenceTolerance: 1e-5,
@@ -390,7 +390,7 @@ export class HardAcceptanceGate249 {
       initialDeltaT: 0.01,
       minDeltaT: 0.01,
       maxDeltaT: 0.01,
-      temporalScheme: TemporalScheme.BACKWARD_EULER,
+      temporalScheme: TemporalScheme.EULER_IMPLICIT,
       cflLimit: 10.0,
       maxIterationsPerStep: 5,
       convergenceTolerance: 1e-5,

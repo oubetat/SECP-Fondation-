@@ -3,8 +3,7 @@
  * Tool Assembly Model: Multi-Body Representation of Cutter, Shank, Holder, and Spindle Interface
  */
 
-import { ToolGeometryDefinition, ToolHolderDefinition } from '../tool-library/ToolTypes';
-import { Vector3D } from './MachineSimulationTypes';
+import { ToolGeometryDefinition, ToolHolderDefinition, Vector3D } from './MachineSimulationTypes';
 
 export interface ToolAssemblyCylinder {
   name: string;

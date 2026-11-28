@@ -65,7 +65,7 @@ export class CAMProvenanceEngine {
    * Authority boundary verifier for NC provenance chains against target CAD revision.
    */
   public static verifyProvenanceChain(
-    chain: { derivedArtifactBinding?: DerivedArtifactBindingResult; [key: string]: any },
+    chain: { derivedArtifactBinding?: DerivedArtifactBindingResult },
     targetCadRevisionHash: string,
     targetGeometryHash?: string
   ): DerivedArtifactVerificationResult {

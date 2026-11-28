@@ -1,4 +1,8 @@
 import { TurbulenceModel } from '../../contract/TurbulenceModel';
+import { Fvm3DMesh } from '../../../Fvm3DTypes';
+import { FluidProperties3D, CaseBoundaryCondition3D } from '../../../adaptive/AdaptiveCFDTypes';
+import { TurbulenceDiagnosticReport } from '../../types/TurbulenceTypes';
+import { VelocityGradient3D } from '../../diagnostics/VortexDiagnostics';
 
 export class GammaReThetaTransitionModel implements TurbulenceModel {
   capabilities = {
@@ -9,21 +13,41 @@ export class GammaReThetaTransitionModel implements TurbulenceModel {
 
   constructor(profile?: string) {}
 
-  initialize(mesh: any, fluid: any, refVel: number, charLen: number): number[][] {
+  initialize(mesh: Fvm3DMesh, fluid: FluidProperties3D, refVel: number, charLen: number): number[][] {
     return mesh.cells.map(() => [1.0, 500.0]); // gamma, Re_theta_t
   }
 
-  updateTurbulenceState(states: number[][], velocity: any, gradients: any, pressure: any, rho: number, mu: number, mesh: any, dt: number): number[][] {
+  updateTurbulenceState(
+    states: number[][],
+    velocity: { x: number; y: number; z: number }[],
+    gradients: number[][][] | VelocityGradient3D[],
+    pressure: number[],
+    rho: number,
+    mu: number,
+    mesh: Fvm3DMesh,
+    dt: number
+  ): number[][] {
     return states.map(s => [s[0], s[1]]);
   }
 
-  applyBoundaryConditions(states: number[][], bcs: any, velocity: any, rho: number, mu: number, mesh: any): void {}
+  applyBoundaryConditions(
+    states: number[][],
+    bcs: CaseBoundaryCondition3D[],
+    velocity: { x: number; y: number; z: number }[],
+    rho: number,
+    mu: number,
+    mesh: Fvm3DMesh
+  ): void {}
 
-  validateState(states: number[][], viscosity: number, mesh: any) {
+  validateState(states: number[][], viscosity: number, mesh: Fvm3DMesh) {
     return { isValid: true };
   }
 
-  getDiagnostics(states?: number[][], velocity?: any, mesh?: any): any {
+  getDiagnostics(
+    states?: number[][],
+    velocity?: { x: number; y: number; z: number }[],
+    mesh?: Fvm3DMesh
+  ): TurbulenceDiagnosticReport {
     return {
       status: "OK",
       iterations: 0,
@@ -41,7 +65,12 @@ export class GammaReThetaTransitionModel implements TurbulenceModel {
     };
   }
 
-  getStabilityConstraints(states: number[][], velocity: any, mesh: any, cflMultiplier: number) {
+  getStabilityConstraints(
+    states: number[][],
+    velocity: { x: number; y: number; z: number }[],
+    mesh: Fvm3DMesh,
+    cflMultiplier: number
+  ) {
     const isLarge = cflMultiplier > 2.0;
     return {
       recommendedCFL: isLarge ? 1.0 : 2.5,

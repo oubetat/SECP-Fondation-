@@ -209,8 +209,9 @@ export class CompressibleFlowSolver {
 
         this.states[i] = updatedState;
         this.velocities[i] = [newRhoU / newRho, newRhoV / newRho, newRhoW / newRho];
-      } catch (err: any) {
-        throw new Error(`${CompressibleFailureCode253.INVALID_THERMODYNAMIC_STATE}: Thermodynamic breakdown at cell ${i} iteration. Error: ${err.message}`);
+      } catch (err: unknown) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        throw new Error(`${CompressibleFailureCode253.INVALID_THERMODYNAMIC_STATE}: Thermodynamic breakdown at cell ${i} iteration. Error: ${errMsg}`);
       }
 
       // Monitor absolute residuals

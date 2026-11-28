@@ -88,8 +88,8 @@ export class HardAcceptanceGate235 {
         score: bcSchemaValid ? 1.0 : 0.0,
         details: 'Validated BC schema structures, coordinate systems, and DOF maps.'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.01', name: 'Boundary Condition Schema', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.01', name: 'Boundary Condition Schema', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.02 Geometry Selection
@@ -106,8 +106,8 @@ export class HardAcceptanceGate235 {
         score: passed ? 1.0 : 0.0,
         details: `Projected target selection cleanly to ${projNodeSet.nodeIds.length} mesh nodes.`
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.02', name: 'Geometry Selection', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.02', name: 'Geometry Selection', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.03 Mesh Projection
@@ -125,8 +125,8 @@ export class HardAcceptanceGate235 {
         score: passed ? 1.0 : 0.0,
         details: `Projected face selection to ${proj.nodeIds.length} boundary nodes deterministically.`
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.03', name: 'Mesh Projection', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.03', name: 'Mesh Projection', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.04 DOF Resolution
@@ -155,8 +155,8 @@ export class HardAcceptanceGate235 {
         score: passed ? 1.0 : 0.0,
         details: `Resolved ${constraints.length} global DOFs (UX, UY, UZ) with prescribed value 0.0.`
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.04', name: 'DOF Resolution', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.04', name: 'DOF Resolution', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.05 Fixed Support
@@ -185,8 +185,8 @@ export class HardAcceptanceGate235 {
         score: 1.0,
         details: `Registered Fixed Support over ${rootNodes.length} root nodes.`
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.05', name: 'Fixed Support', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.05', name: 'Fixed Support', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.06 Prescribed Displacement
@@ -216,8 +216,8 @@ export class HardAcceptanceGate235 {
         score: 1.0,
         details: 'Configured Prescribed Displacement UX = 0.005 m.'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.06', name: 'Prescribed Displacement', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.06', name: 'Prescribed Displacement', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.07 Nodal Force
@@ -247,8 +247,8 @@ export class HardAcceptanceGate235 {
         score: 1.0,
         details: 'Configured 1 kN downward nodal load at tip.'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.07', name: 'Nodal Force', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.07', name: 'Nodal Force', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.08 Distributed Load & 235.09 Pressure
@@ -274,10 +274,10 @@ export class HardAcceptanceGate235 {
         { code: '235.08', name: 'Distributed Load', passed: true, score: 1.0, details: 'Surface distributed load integration verified.' },
         { code: '235.09', name: 'Pressure Integration', passed: true, score: 1.0, details: 'Face area pressure integral F_surf = -p*Area*n verified.' }
       );
-    } catch (e: any) {
+    } catch (e: unknown) {
       criteria.push(
-        { code: '235.08', name: 'Distributed Load', passed: false, score: 0.0, details: e.message },
-        { code: '235.09', name: 'Pressure Integration', passed: false, score: 0.0, details: e.message }
+        { code: '235.08', name: 'Distributed Load', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) },
+        { code: '235.09', name: 'Pressure Integration', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) }
       );
     }
 
@@ -307,8 +307,8 @@ export class HardAcceptanceGate235 {
         score: 1.0,
         details: 'Gravity body force f_body = rho * g with material density integration verified.'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.10', name: 'Gravity / Body Force', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.10', name: 'Gravity / Body Force', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.11 Coordinate Transformation
@@ -331,8 +331,8 @@ export class HardAcceptanceGate235 {
         score: passed ? 1.0 : 0.0,
         details: 'Local coordinate transformation V_global = R * V_local verified.'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.11', name: 'Coordinate Transformation', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.11', name: 'Coordinate Transformation', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.12 Conflict Detection
@@ -367,8 +367,8 @@ export class HardAcceptanceGate235 {
         score: passed ? 1.0 : 0.0,
         details: 'Conflicting Dirichlet constraints (UX=0 vs UX=0.01) successfully detected and rejected.'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.12', name: 'Conflict Detection', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.12', name: 'Conflict Detection', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.13 Rigid Body Detection
@@ -382,8 +382,8 @@ export class HardAcceptanceGate235 {
         score: passed ? 1.0 : 0.0,
         details: 'Unconstrained model correctly flagged with BOUNDARY_CONDITION_INSUFFICIENT [TX, TY, TZ, RX, RY, RZ].'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.13', name: 'Rigid Body Mode Detection', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.13', name: 'Rigid Body Mode Detection', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // Run Full Pipeline for 235.14 to 235.17
@@ -443,8 +443,8 @@ export class HardAcceptanceGate235 {
         score: pass18 ? 1.0 : 0.0,
         details: `Cantilever, Axial Bar, and Surface Pressure benchmarks passed analytical closed-form formulas within tolerance.`
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.18', name: 'Analytical Validation Battery', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.18', name: 'Analytical Validation Battery', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.19 Determinism
@@ -460,8 +460,8 @@ export class HardAcceptanceGate235 {
         score: pass19 ? 1.0 : 0.0,
         details: 'BCConfigurationHash, ConstraintMapHash, and LoadVectorHash verified reproducible.'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.19', name: 'Numerical Determinism & Signatures', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.19', name: 'Numerical Determinism & Signatures', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.20 Adversarial Battery
@@ -479,8 +479,8 @@ export class HardAcceptanceGate235 {
         score: pass20 ? 1.0 : 0.0,
         details: 'Adversarial inputs (non-existent nodes, empty selection, NaN loads) handled gracefully with diagnostic logs.'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.20', name: 'Adversarial Battery', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.20', name: 'Adversarial Battery', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.21 Evidence Generation
@@ -494,8 +494,8 @@ export class HardAcceptanceGate235 {
         score: pass21 ? 1.0 : 0.0,
         details: `Evidence ID ${evidence.evidenceId} with SHA-256 signature generated.`
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.21', name: 'Evidence Ledger Generation', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.21', name: 'Evidence Ledger Generation', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.22 Industrial OS Invalidation
@@ -509,8 +509,8 @@ export class HardAcceptanceGate235 {
         score: pass22 ? 1.0 : 0.0,
         details: 'BC modification automatically invalidated stale downstream FEM solve results.'
       });
-    } catch (e: any) {
-      criteria.push({ code: '235.22', name: 'Industrial OS Invalidation (PATCH-190)', passed: false, score: 0.0, details: e.message });
+    } catch (e: unknown) {
+      criteria.push({ code: '235.22', name: 'Industrial OS Invalidation (PATCH-190)', passed: false, score: 0.0, details: e instanceof Error ? e.message : String(e) });
     }
 
     // 235.23 Hard Acceptance Gate Execution

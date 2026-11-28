@@ -57,10 +57,10 @@ export class EPC038Verifier {
     // 5. CHECK-05-GEOMETRY-REGENERATION
     const initialLink2Body = initialResult.parts.find(p => p.id === 'PART-ROB-LINK2-01')?.bodies?.[0];
     const updatedLink2Body = updatedResult.parts.find(p => p.id === 'PART-ROB-LINK2-01')?.bodies?.[0];
-    const geometryRegenerated = !!(initialLink2Body && updatedLink2Body && updatedLink2Body.volume > initialLink2Body.volume);
+    const geometryRegenerated = !!(initialLink2Body && updatedLink2Body && (updatedLink2Body.volume ?? 0) > (initialLink2Body.volume ?? 0));
     checks['CHECK-05-GEOMETRY-REGENERATION'] = {
       passed: geometryRegenerated,
-      message: `Geometry B-Rep volume regenerated dynamically (${initialLink2Body?.volume.toFixed(0)}mm³ -> ${updatedLink2Body?.volume.toFixed(0)}mm³).`
+      message: `Geometry B-Rep volume regenerated dynamically (${(initialLink2Body?.volume ?? 0).toFixed(0)}mm³ -> ${(updatedLink2Body?.volume ?? 0).toFixed(0)}mm³).`
     };
 
     // 6. CHECK-06-ASSEMBLY-MATES-PRESERVED

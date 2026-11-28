@@ -1,6 +1,7 @@
 export interface GateResult252 {
   verdict: 'PASS' | 'FAIL';
-  checks: any[];
+  // 4B5: Replaced any[] with unknown[] for multiphase gate checks
+  checks: unknown[];
 }
 
 export class HardAcceptanceGate252 {

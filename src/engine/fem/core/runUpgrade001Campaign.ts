@@ -16,6 +16,15 @@ import { FEMDOFManager } from "./FEMDOFManager";
 import { Bar1DFormulation } from "./Bar1DFormulation";
 import { CST2DFormulation } from "./CST2DFormulation";
 import { FEMEvidenceEngine } from "./FEMEvidenceEngine";
+import { DomainBindingTestUtility } from "../../crossdomain/DomainBindingTestUtility";
+
+interface Upgrade001TestResult {
+  testId: string;
+  name: string;
+  status: "PASS" | "FAIL";
+  metrics: Record<string, number | boolean | undefined>;
+  details: string;
+}
 
 async function main() {
   console.log("=== SECP-FEM-UPGRADE-001: Sparse Finite Element Solver & Numerical Stability Campaign ===");
@@ -29,7 +38,7 @@ async function main() {
   const bcEngine = new BoundaryConditionEngine();
   const assemblyEngine = new GlobalAssemblyEngine();
 
-  const testResults: any[] = [];
+  const testResults: Upgrade001TestResult[] = [];
 
   // 1. SPARSE-001
   {
@@ -116,7 +125,7 @@ async function main() {
       loads: [{ nodeId: "n2", dof: DOFComponent.UX, value: F }],
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
-    const res = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     const numDisp = res.displacements.get("n2")![DOFComponent.UX]!;
     const relError = Math.abs(numDisp - analyticalDisp) / analyticalDisp;
     const pass = relError < 1e-8 && res.solverDiagnostics?.converged === true;
@@ -153,8 +162,8 @@ async function main() {
         { nodeId: "n3", dof: DOFComponent.UX, value: 0 }
       ]
     };
-    const directRes = core.solve(model, { solverType: 'DIRECT_PARTITIONED', bcMethod: 'DIRECT_ELIMINATION' });
-    const pcgRes = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const directRes = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'DIRECT_PARTITIONED', bcMethod: 'DIRECT_ELIMINATION' });
+    const pcgRes = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     let maxDiff = 0;
     for (const [nodeId, dDisp] of directRes.displacements.entries()) {
       const pDisp = pcgRes.displacements.get(nodeId)!;
@@ -180,8 +189,8 @@ async function main() {
     let rejected = false;
     try {
       SparsePCGSolver.solve(sm, [1.0, 2.0], { maxIterations: 1, relativeTolerance: 1e-15, absoluteTolerance: 1e-15 });
-    } catch (e: any) {
-      if (e.message.includes("PCG_CONVERGENCE_FAILURE")) rejected = true;
+    } catch (e: unknown) {
+      if (e instanceof Error && e.message.includes("PCG_CONVERGENCE_FAILURE")) rejected = true;
     }
     testResults.push({
       testId: "SOLVER-003",
@@ -204,8 +213,8 @@ async function main() {
     };
     let diagnosed = false;
     try {
-      core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
-    } catch (e: any) {
+      core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    } catch (e: unknown) {
       diagnosed = true;
     }
     testResults.push({
@@ -230,7 +239,7 @@ async function main() {
         { nodeId: "n2", dof: DOFComponent.UX, value: 0.05 }
       ]
     };
-    const res = core.solve(model, { solverType: 'AUTO', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'AUTO', bcMethod: 'DIRECT_ELIMINATION' });
     const u1 = res.displacements.get("n1")![DOFComponent.UX];
     const u2 = res.displacements.get("n2")![DOFComponent.UX];
     const pass = Math.abs(u1!) < 1e-12 && Math.abs(u2! - 0.05) < 1e-12;
@@ -254,7 +263,7 @@ async function main() {
       loads: [{ nodeId: "n2", dof: DOFComponent.UX, value: P }],
       boundaryConditions: [{ nodeId: "n1", dof: DOFComponent.UX, value: 0 }]
     };
-    const res = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     const dof1 = core.getDOFManager().getDOF("n1", DOFComponent.UX)!;
     const r1 = res.reactions[dof1.globalId];
     const pass = res.equilibrium.ok && Math.abs(r1 + P) < 1e-8;
@@ -288,8 +297,8 @@ async function main() {
   {
     const numElements = 50;
     const numNodes = numElements + 1;
-    const nodes = new Map<string, any>();
-    const elements = new Map<string, any>();
+    const nodes: FEMModel["nodes"] = new Map();
+    const elements: FEMModel["elements"] = new Map();
     for (let i = 0; i < numNodes; i++) nodes.set(`n${i}`, { nodeId: `n${i}`, x: i * 20, y: 0, z: 0 });
     for (let i = 0; i < numElements; i++) {
       elements.set(`e${i}`, { elementId: `e${i}`, nodeIds: [`n${i}`, `n${i + 1}`], formulationId: "BAR_1D", materialId: "mat1", sectionId: "sec1" });
@@ -303,7 +312,7 @@ async function main() {
       boundaryConditions: [{ nodeId: "n0", dof: DOFComponent.UX, value: 0 }]
     };
     const t0 = performance.now();
-    const res = core.solve(model, { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
+    const res = core.solve(DomainBindingTestUtility.createSealedFemBinding(model), { solverType: 'SPARSE_PCG', bcMethod: 'DIRECT_ELIMINATION' });
     const solveTimeMs = performance.now() - t0;
     const pass = res.sparseMetrics.sparsityRatio > 0.90 && res.equilibrium.ok;
     testResults.push({

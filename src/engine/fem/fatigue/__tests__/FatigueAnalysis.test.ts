@@ -115,8 +115,8 @@ describe("PATCH-086: Fatigue Analysis Foundation", () => {
     };
 
     const result = FatigueAnalysisEngine.evaluateModel(model, [h1, h2]);
-    expect(result.hotspots.length).toBe(2);
-    expect(result.hotspots[0].elementId).toBe(2);
+    expect(result.hotspots?.length).toBe(2);
+    expect(result.hotspots?.[0].elementId).toBe(2);
     expect(result.damage).toBeGreaterThan(0);
   });
 

@@ -237,8 +237,9 @@ export class PersistentTopologyNaming {
     for (const of of solid.outerShell.orientedFaces) {
       const face = of.face;
 
-      if (face.topologyReference && !seenIds.has(face.topologyReference.persistentId)) {
-        seenIds.add(face.topologyReference.persistentId);
+      const facePid = face.topologyReference?.persistentId;
+      if (face.topologyReference && facePid && !seenIds.has(facePid)) {
+        seenIds.add(facePid);
         refs.push(face.topologyReference);
       } else if (face.persistentId && !seenIds.has(face.persistentId)) {
         seenIds.add(face.persistentId);
@@ -261,18 +262,21 @@ export class PersistentTopologyNaming {
       if (face.outerLoop && Array.isArray(face.outerLoop.orientedEdges)) {
         for (const oe of face.outerLoop.orientedEdges) {
           const edge = oe.edge;
-          if (edge.topologyReference && !seenIds.has(edge.topologyReference.persistentId)) {
-            seenIds.add(edge.topologyReference.persistentId);
+          const edgePid = edge.topologyReference?.persistentId;
+          if (edge.topologyReference && edgePid && !seenIds.has(edgePid)) {
+            seenIds.add(edgePid);
             refs.push(edge.topologyReference);
           }
 
-          if (edge.startVertex?.topologyReference && !seenIds.has(edge.startVertex.topologyReference.persistentId)) {
-            seenIds.add(edge.startVertex.topologyReference.persistentId);
+          const startPid = edge.startVertex?.topologyReference?.persistentId;
+          if (edge.startVertex?.topologyReference && startPid && !seenIds.has(startPid)) {
+            seenIds.add(startPid);
             refs.push(edge.startVertex.topologyReference);
           }
 
-          if (edge.endVertex?.topologyReference && !seenIds.has(edge.endVertex.topologyReference.persistentId)) {
-            seenIds.add(edge.endVertex.topologyReference.persistentId);
+          const endPid = edge.endVertex?.topologyReference?.persistentId;
+          if (edge.endVertex?.topologyReference && endPid && !seenIds.has(endPid)) {
+            seenIds.add(endPid);
             refs.push(edge.endVertex.topologyReference);
           }
         }

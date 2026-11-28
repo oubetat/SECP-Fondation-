@@ -1,4 +1,5 @@
 import { Vector3D } from '../cadKernel';
+export type { ToolpathSegment, ToolHolderGeometry, MachiningParameters } from './toolpath/ToolpathTypes';
 
 export interface DigitalThreadTraceabilityNode {
   clMoveId: string;

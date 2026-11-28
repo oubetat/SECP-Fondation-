@@ -59,6 +59,7 @@ describe('PROMPT-027: Holes & Threads Canonical Feature Convergence', () => {
   it('2. Evaluates Simple Blind Hole with conical drill tip via real B-Rep difference', () => {
     const solid = doc.evaluatedShape;
     expect(solid).toBeDefined();
+    if (!solid) throw new Error('Expected doc.evaluatedShape to be defined');
 
     const evalRes = HoleEvaluator.evaluateHole(solid, {
       diameter: 10,
@@ -82,6 +83,7 @@ describe('PROMPT-027: Holes & Threads Canonical Feature Convergence', () => {
 
   it('3. Evaluates Through-All Hole spanning the entire solid thickness', () => {
     const solid = doc.evaluatedShape;
+    if (!solid) throw new Error('Expected doc.evaluatedShape to be defined');
     const evalRes = HoleEvaluator.evaluateHole(solid, {
       diameter: 8,
       throughAll: true,
@@ -94,6 +96,7 @@ describe('PROMPT-027: Holes & Threads Canonical Feature Convergence', () => {
 
   it('4. Evaluates Counterbore Hole with stepped shoulder ring', () => {
     const solid = doc.evaluatedShape;
+    if (!solid) throw new Error('Expected doc.evaluatedShape to be defined');
     const evalRes = HoleEvaluator.evaluateHole(solid, {
       diameter: 6,
       depth: 20,
@@ -111,6 +114,7 @@ describe('PROMPT-027: Holes & Threads Canonical Feature Convergence', () => {
 
   it('5. Evaluates Countersink Hole with chamfer cone geometry', () => {
     const solid = doc.evaluatedShape;
+    if (!solid) throw new Error('Expected doc.evaluatedShape to be defined');
     const evalRes = HoleEvaluator.evaluateHole(solid, {
       diameter: 6,
       depth: 20,
@@ -128,6 +132,7 @@ describe('PROMPT-027: Holes & Threads Canonical Feature Convergence', () => {
 
   it('6. Evaluates Physical Threaded Hole generating authentic 60° metric tooth profiles', () => {
     const solid = doc.evaluatedShape;
+    if (!solid) throw new Error('Expected doc.evaluatedShape to be defined');
     const evalRes = HoleEvaluator.evaluateHole(solid, {
       diameter: 8,
       depth: 15,
@@ -156,6 +161,7 @@ describe('PROMPT-027: Holes & Threads Canonical Feature Convergence', () => {
 
   it('7. Rejects invalid selection when target face does not exist', () => {
     const solid = doc.evaluatedShape;
+    if (!solid) throw new Error('Expected doc.evaluatedShape to be defined');
     const evalRes = HoleEvaluator.evaluateHole(solid, {
       diameter: 8,
       depth: 10,

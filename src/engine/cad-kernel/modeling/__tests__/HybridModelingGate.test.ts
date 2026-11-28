@@ -52,6 +52,7 @@ describe('PATCH-029 — Hybrid Direct + Parametric Modeling Acceptance Gate', ()
 
     // 2. Direct Geometric Editing & Hash Accuracy
     const shape = engine.getActiveShape();
+    if (!shape?.outerShell) throw new Error('Expected shape.outerShell to be defined');
     const faceId = shape.outerShell.orientedFaces[0].face.id;
     const dRes = engine.executeOperation({
       operationId: 'GATE_OP_DIRECT',

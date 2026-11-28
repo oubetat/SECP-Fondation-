@@ -50,8 +50,9 @@ export class MomentumEquationEngine {
       const mF = faceMassFluxes[fIdx]; // Mass flux out of owner (+)
 
       // Distance between cell centers
-      const oCenter = mesh.cells[owner].center;
-      const nCenter = mesh.cells[neighbor].center;
+      const oCenter = mesh.cells[owner]?.center;
+      const nCenter = mesh.cells[neighbor]?.center;
+      if (!oCenter || !nCenter) continue;
       const dx = nCenter[0] - oCenter[0];
       const dy = nCenter[1] - oCenter[1];
       const dz = nCenter[2] - oCenter[2];

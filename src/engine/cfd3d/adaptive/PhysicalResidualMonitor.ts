@@ -101,9 +101,21 @@ export class PhysicalResidualMonitor {
     const refArea = caseDef.referenceAreaM2 || 1.0;
     const q = 0.5 * rho * refVel * refVel;
 
+    const dragCoefficientCd = Math.abs(totalDragX) / (q * refArea + 1e-10);
+    let dragChangePercent20Iters = 0;
+    let isPhysicallyStabilized = iter > 20;
+
+    if (iter > 20) {
+      const prev = this.monitorHistory[this.monitorHistory.length - 20];
+      if (prev) {
+        dragChangePercent20Iters = Math.abs((dragCoefficientCd - prev.dragCoefficientCd) / (prev.dragCoefficientCd + 1e-10)) * 100;
+        isPhysicallyStabilized = dragChangePercent20Iters < 0.1;
+      }
+    }
+
     const snapshot: PhysicalMonitorsSnapshot = {
       iteration: iter,
-      dragCoefficientCd: Math.abs(totalDragX) / (q * refArea + 1e-10),
+      dragCoefficientCd,
       liftCoefficientCl: totalLiftY / (q * refArea + 1e-10),
       totalPressureDropPa: (inletCount > 0 ? inletP / inletCount : 0) - (outletCount > 0 ? outletP / outletCount : 0),
       inletMassFlowKgS: inletMassFlow,
@@ -111,17 +123,9 @@ export class PhysicalResidualMonitor {
       massFlowImbalancePercent: inletMassFlow > 0 ? (Math.abs(inletMassFlow - outletMassFlow) / inletMassFlow) * 100 : 0,
       maxMachNumber: 0, // Not computed here
       wallMaxShearStressPa: 0,
-      dragChangePercent20Iters: 0,
-      isPhysicallyStabilized: iter > 20
+      dragChangePercent20Iters,
+      isPhysicallyStabilized
     };
-
-    if (iter > 20) {
-      const prev = this.monitorHistory[this.monitorHistory.length - 20];
-      if (prev) {
-        (snapshot as any).dragChangePercent20Iters = Math.abs((snapshot.dragCoefficientCd - prev.dragCoefficientCd) / (prev.dragCoefficientCd + 1e-10)) * 100;
-        snapshot.isPhysicallyStabilized = (snapshot as any).dragChangePercent20Iters < 0.1;
-      }
-    }
 
     this.monitorHistory.push(snapshot);
     if (this.monitorHistory.length > 1000) this.monitorHistory.shift();

@@ -53,13 +53,27 @@ export class BRepPlane {
   type: string = 'PLANE';
   public origin: BRepPoint;
   public normal: BRepVector;
+  public id?: string;
 
   constructor(
-    origin: BRepPoint = new BRepPoint(0, 0, 0),
-    normal: BRepVector = new BRepVector(0, 0, 1)
+    arg1?: string | BRepPoint,
+    arg2?: BRepPoint | BRepVector | { x: number; y: number; z: number },
+    arg3?: BRepVector | { x: number; y: number; z: number }
   ) {
-    this.origin = origin;
-    this.normal = normal;
+    const toVector = (v?: BRepVector | { x: number; y: number; z: number }): BRepVector => {
+      if (!v) return new BRepVector(0, 0, 1);
+      if (v instanceof BRepVector) return v;
+      return new BRepVector(v.x, v.y, v.z);
+    };
+
+    if (typeof arg1 === 'string') {
+      this.id = arg1;
+      this.origin = (arg2 as BRepPoint) || new BRepPoint(0, 0, 0);
+      this.normal = toVector(arg3);
+    } else {
+      this.origin = arg1 || new BRepPoint(0, 0, 0);
+      this.normal = toVector(arg2 as (BRepVector | { x: number; y: number; z: number }));
+    }
   }
 
   public evaluate(u: number, v: number): { x: any; y: any; z: any } {
@@ -140,12 +154,13 @@ export class BRepCylinder {
   public height?: number;
   public id?: string;
 
-  constructor(arg1: any, arg2?: any, arg3?: any, arg4?: any) {
+  constructor(arg1: any, arg2?: any, arg3?: any, arg4?: any, arg5?: any) {
     if (typeof arg1 === 'string') {
       this.id = arg1;
       this.origin = arg2;
       this.axis = arg3;
       this.radius = arg4;
+      this.height = arg5;
     } else {
       this.origin = arg1;
       this.axis = arg2;

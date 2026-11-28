@@ -110,7 +110,7 @@ export interface CFDValidationEvidence {
     dtHalfQoI: number;
     dtQuarterQoI: number;
     order: number;
-    converged: boolean;
+    converged?: boolean;
   };
   conservationAudit: {
     massImbalance: number;
@@ -388,7 +388,10 @@ export class CFDValidationGate250 {
     const resMomentum = solverOut.states.map(s => s.residuals.momentum);
     const resEnergy = solverOut.states.map(s => s.residuals.energy);
 
-    const converged = lastState?.residuals.max < solverConfig.convergenceTolerance;
+    const maxResidual = lastState
+      ? Math.max(lastState.residuals.momentum, lastState.residuals.continuity, lastState.residuals.energy)
+      : Infinity;
+    const converged = maxResidual < solverConfig.convergenceTolerance;
     if (!converged) {
       failures.push(CFDFailureType.CONVERGENCE_FAILURE);
     }
@@ -573,10 +576,10 @@ export class CFDValidationGate250 {
 export class HardAcceptanceGate250 {
   public static runSuite(): {
     overallVerdict: 'PROVEN' | 'FAIL';
-    reports: { name: string; success: boolean; details: any }[];
+    reports: { name: string; success: boolean; details: unknown }[];
     timestamp: string;
   } {
-    const reports: { name: string; success: boolean; details: any }[] = [];
+    const reports: { name: string; success: boolean; details: unknown }[] = [];
 
     const mesh = MeshConvergenceEngine.generateCfdChannelMesh(4, 2, 2);
     const config: SolverConfig249 = {
@@ -642,7 +645,7 @@ export class HardAcceptanceGate250 {
 
     reports.push({
       name: 'Temporal Discretization GCI Decay Check',
-      success: evidence.temporalConvergence !== undefined && evidence.temporalConvergence.converged,
+      success: evidence.temporalConvergence !== undefined && evidence.temporalConvergence.converged === true,
       details: { ...evidence.temporalConvergence }
     });
 

@@ -601,8 +601,8 @@ export class HardAcceptanceGate301 {
 
     // 47. Stale Result Detection
     await runAssert(47, 'Stale Result Detection on Input Invalidation', 'PROVENANCE', async () => {
-      const hashA = '0xhash_rev_1';
-      const hashB = '0xhash_rev_2';
+      const hashA: string = '0xhash_rev_1';
+      const hashB: string = '0xhash_rev_2';
       const isStale = hashA !== hashB;
       return { passed: isStale, message: 'Hash divergence flags stale result against updated CAD revision.' };
     });

@@ -169,14 +169,14 @@ export class CapClosureEngine {
         visitedEdgeIds.add(currentOE.edge.id);
         currentLoop.push(currentOE);
 
-        const currentEndVertexId = getOrientedEndVertex(currentOE).id;
+        const currentEndVertexId: string = getOrientedEndVertex(currentOE).id;
         if (currentEndVertexId === loopStartVertexId) {
           loopClosed = true;
           break;
         }
 
-        const nextCandidates = outgoingEdges.get(currentEndVertexId) || [];
-        const nextOE = nextCandidates.find(oe => !visitedEdgeIds.has(oe.edge.id));
+        const nextCandidates: OrientedEdge[] = outgoingEdges.get(currentEndVertexId) || [];
+        const nextOE: OrientedEdge | undefined = nextCandidates.find((oe: OrientedEdge) => !visitedEdgeIds.has(oe.edge.id));
         if (!nextOE) {
           break;
         }

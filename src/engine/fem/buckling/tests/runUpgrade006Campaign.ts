@@ -324,8 +324,8 @@ export function runUpgrade006Campaign() {
     let caught = false;
     try {
       analysis.runBucklingAnalysis(modelTensile);
-    } catch (e: any) {
-      if (e.message.includes('[NO_COMPRESSIVE_STRESS_STATE]')) caught = true;
+    } catch (e: unknown) {
+      if (e instanceof Error && e.message.includes('[NO_COMPRESSIVE_STRESS_STATE]')) caught = true;
     }
 
     records.push({
@@ -377,8 +377,8 @@ export function runUpgrade006Campaign() {
     let caught = false;
     try {
       analysis.runBucklingAnalysis(modelCST);
-    } catch (e: any) {
-      if (e.message.includes('[UNSUPPORTED_ELEMENT_FOR_BUCKLING]')) caught = true;
+    } catch (e: unknown) {
+      if (e instanceof Error && e.message.includes('[UNSUPPORTED_ELEMENT_FOR_BUCKLING]')) caught = true;
     }
 
     records.push({

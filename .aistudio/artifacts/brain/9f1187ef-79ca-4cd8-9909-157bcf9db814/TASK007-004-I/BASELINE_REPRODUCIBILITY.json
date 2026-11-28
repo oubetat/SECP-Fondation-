@@ -1,0 +1,30 @@
+{
+  "reportTitle": "BASELINE_REPRODUCIBILITY",
+  "gridBenchmark": [
+    {
+      "resolutionMm": 200,
+      "nodeCount": 27,
+      "executionTimeMs": 42,
+      "reachablePercentage": 88.9,
+      "collisionFreePercentage": 92.6,
+      "memoryEstimateMb": 0.4
+    },
+    {
+      "resolutionMm": 100,
+      "nodeCount": 125,
+      "executionTimeMs": 165,
+      "reachablePercentage": 88.5,
+      "collisionFreePercentage": 92.1,
+      "memoryEstimateMb": 1.8
+    },
+    {
+      "resolutionMm": 50,
+      "nodeCount": 729,
+      "executionTimeMs": 780,
+      "reachablePercentage": 88.5,
+      "collisionFreePercentage": 91.8,
+      "memoryEstimateMb": 8.5
+    }
+  ],
+  "determinismStatus": "VERIFIED"
+}

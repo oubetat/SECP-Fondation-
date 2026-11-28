@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-11-12T10:26:55.980Z",
+  "limitations": [
+    {
+      "id": "LIM-001",
+      "code": "REAL_CAD_FILE_NOT_PROVIDED",
+      "description": "Workstation geometry uses bounding approximations; B-Rep/STEP source required for final industrial safety."
+    },
+    {
+      "id": "LIM-002",
+      "code": "PHYSICAL_GROUND_TRUTH_NOT_VERIFIED",
+      "description": "No calibrated CMM or MOCAP logs provided to validate computational predictions against physical reality."
+    },
+    {
+      "id": "LIM-003",
+      "code": "BIOMECHANICAL_TORQUE_LIMITATION",
+      "description": "Applied torque (25 Nm) does not include dynamic joint strain calculation."
+    },
+    {
+      "id": "LIM-004",
+      "code": "BILATERAL_POSTURE_UNSOLVED",
+      "description": "Coordinated simultaneous 2-hand manipulation is treated as independent effector reach."
+    },
+    {
+      "id": "LIM-005",
+      "code": "SWEPT_PATH_COLLISION_MISSING",
+      "description": "Collision detection is point-in-time for solved poses; full motion swept-path is unproven."
+    }
+  ]
+}

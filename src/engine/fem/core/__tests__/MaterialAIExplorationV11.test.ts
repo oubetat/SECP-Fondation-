@@ -6,28 +6,30 @@ import { AIMaterialExplorationEngine, ExplorationRequest } from "../AIMaterialEx
 // Mock GoogleGenAI
 vi.mock("@google/genai", () => {
   return {
-    GoogleGenAI: vi.fn().mockImplementation(() => ({
-      models: {
-        generateContent: vi.fn().mockResolvedValue({
-          text: JSON.stringify([
-            {
-              candidateId: "AI-CAND-001",
-              designVariables: { E: 250000 },
-              engineeringReasoning: "Increased stiffness to reduce deflection.",
-              expectedOutcome: "5% reduction in displacement.",
-              confidenceLevel: 0.9
-            },
-            {
-              candidateId: "AI-CAND-002",
-              designVariables: { E: 150000 },
-              engineeringReasoning: "Decreased stiffness for energy absorption.",
-              expectedOutcome: "Higher strain energy.",
-              confidenceLevel: 0.8
-            }
-          ])
-        })
-      }
-    })),
+    GoogleGenAI: vi.fn(function () {
+      return {
+        models: {
+          generateContent: vi.fn().mockResolvedValue({
+            text: JSON.stringify([
+              {
+                candidateId: "AI-CAND-001",
+                designVariables: { E: 250000 },
+                engineeringReasoning: "Increased stiffness to reduce deflection.",
+                expectedOutcome: "5% reduction in displacement.",
+                confidenceLevel: 0.9
+              },
+              {
+                candidateId: "AI-CAND-002",
+                designVariables: { E: 150000 },
+                engineeringReasoning: "Decreased stiffness for energy absorption.",
+                expectedOutcome: "Higher strain energy.",
+                confidenceLevel: 0.8
+              }
+            ])
+          })
+        }
+      };
+    }),
     Type: {
       ARRAY: "ARRAY",
       OBJECT: "OBJECT",

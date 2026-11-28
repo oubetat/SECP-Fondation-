@@ -126,8 +126,8 @@ export class SparseLinearSolver {
     let initResNorm = 0;
     let finalResNorm = 0;
     let relRes = 0;
-    let actualSolver = mode;
-    let actualPrecond = options.preconditionerType ?? 'NONE';
+    let actualSolver: string = mode;
+    let actualPrecond: string = options.preconditionerType ?? 'NONE';
     let success = false;
     let failureReason: string | undefined = undefined;
 
@@ -198,8 +198,8 @@ export class SparseLinearSolver {
       initResNorm = res.initialResidualNorm;
       finalResNorm = res.finalResidualNorm;
       relRes = res.relativeResidual;
-      actualSolver = res.solverType as any;
-      actualPrecond = res.preconditionerType as any;
+      actualSolver = res.solverType;
+      actualPrecond = res.preconditionerType;
       failureReason = res.errorMessage;
     } else if (actualSolver === 'ITERATIVE_GMRES') {
       const res = GMRESSolver.solve(solveMatrix, solveB, {
@@ -213,7 +213,7 @@ export class SparseLinearSolver {
       initResNorm = res.initialResidualNorm;
       finalResNorm = res.finalResidualNorm;
       relRes = res.relativeResidual;
-      actualSolver = 'GMRES' as any;
+      actualSolver = 'GMRES';
       failureReason = res.errorMessage;
     }
 

@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-11-14T09:11:00Z",
+  "reconciliationRef": "TASK007-005-A",
+  "engineTests": {
+    "command": "npx vitest run src/engine/dhm --reporter=verbose",
+    "scope": "src/engine/dhm/__tests__",
+    "testFilesCount": 10,
+    "describeBlocksCount": 25,
+    "testsCount": 147,
+    "passedCount": 147,
+    "failedCount": 0,
+    "skippedCount": 0,
+    "exitCode": 0,
+    "durationSeconds": 79.42,
+    "status": "PASS_IN_ISOLATION",
+    "notes": [
+      "Earlier parallel run under CPU saturation failed 2 tests (HumanReachabilityEngine.test.ts TEST-011 and TEST-012 timed out at 5000ms); isolated re-run exited 0 with 10/10 files and 147/147 tests passing.",
+      "Assertion audit findings: HumanKinematicsEngine.test.ts TEST-017 and HumanReachabilityEngine.test.ts TEST-018 only assert toBeDefined() for RobotInverseKinematicsEngine regression; IndustrialWorkstationQualification.test.ts hardcodes the defective FM=0.840 / RWL=11.37 / LI=0.63 engine output."
+    ]
+  },
+  "uiComponentTests": {
+    "command": "npx vitest run src/components/dhm --reporter=verbose",
+    "scope": "src/components/dhm/__tests__/WorkstationHeatmapView.test.tsx",
+    "status": "NOT_VERIFIED_ENVIRONMENT",
+    "exitCode": 1,
+    "reason": "ERR_MODULE_NOT_FOUND: Cannot find package 'jsdom' imported from vitest dist; jsdom and @testing-library/react are absent from package.json. Also note AUDIT-UI-005 contains no assertions."
+  },
+  "typeCheckStatus": {
+    "repoCommand": "npx tsc --noEmit",
+    "repoStatus": "FAIL",
+    "repoTotalErrors": 3564,
+    "dhmBreakdown": {
+      "dhmProductionSourceErrors": 11,
+      "dhmEngineTestErrors": 34,
+      "dhmUiTestErrors": 7,
+      "nonDhmRepoErrors": 3512
+    },
+    "isolatedDhmCommand": "npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution bundler --jsx react-jsx --skipLibCheck --allowImportingTsExtensions --ignoreConfig src/engine/dhm/index.ts src/components/dhm/interaction/HumanFactorsWorkbench.tsx",
+    "isolatedDhmExitCode": 1,
+    "isolatedDhmErrors": 14,
+    "isolatedDhmStatus": "FAIL"
+  },
+  "lintStatus": {
+    "command": "npm run lint",
+    "scriptDefinition": "tsc --noEmit",
+    "status": "FAIL",
+    "totalErrors": 3564,
+    "note": "Repository-wide and DHM-scoped TypeScript errors preserved; not suppressed or relabeled."
+  },
+  "buildStatus": {
+    "command": "npx vite build --outDir /tmp/audit-dist",
+    "status": "PASS",
+    "exitCode": 0,
+    "modulesTransformed": 1697,
+    "durationSeconds": 7.42
+  },
+  "overallTechnicalClosure": "OPEN_WITH_FINDINGS"
+}

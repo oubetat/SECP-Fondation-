@@ -143,9 +143,10 @@ export interface ConstraintViolation {
 }
 
 export interface NativeCADFeatureTree {
+  featureCount?: number;
   features: Array<{
     featureId: string;
-    type: 'BASE_SKETCH' | 'EXTRUDE_BOSS' | 'CUT_REVOLVE' | 'FILLET' | 'HOLE_PATTERN' | 'LATTICE_FILL';
+    type: 'BASE_SKETCH' | 'EXTRUDE_BOSS' | 'CUT_REVOLVE' | 'FILLET' | 'HOLE_PATTERN' | 'LATTICE_FILL' | 'PAD' | 'WEB' | 'HOLE';
     name: string;
     parameters: Record<string, number | string>;
     isSuppressed: boolean;

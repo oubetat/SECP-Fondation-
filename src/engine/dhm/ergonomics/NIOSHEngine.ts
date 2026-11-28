@@ -42,57 +42,209 @@ export class NIOSHEngine {
     };
   }
 
-  private static calculateRWL(input: NIOSHInput): NIOSHResult {
-    // 1. Calculate Horizontal Distance H (midpoint between ankles to midpoint between hands)
-    const H = Math.sqrt(Math.pow(input.originMm.x, 2) + Math.pow(input.originMm.y, 2)) / 10; // to cm
-    if (H > 63) return this.createErrorResult(NIOSHStatus.OUT_OF_DOMAIN, 'H > 63cm');
-    const HM = H < 25 ? 1.0 : 25 / H;
+  public static evaluateLiftingEquation(input: {
+    loadWeightKg?: number;
+    horizontalDistanceMm?: number;
+    verticalOriginMm?: number;
+    verticalTravelMm?: number;
+    asymmetricAngleDeg?: number;
+    frequencyPerMin?: number;
+    durationHours?: number;
+    couplingQuality?: 'GOOD' | 'FAIR' | 'POOR';
+  }): {
+    status: 'VALID' | 'INSUFFICIENT_DATA' | 'OUT_OF_DOMAIN';
+    liftingIndex?: number;
+    recommendedWeightLimitKg?: number;
+    multipliers: {
+      lc: number;
+      hm: number;
+      vm: number;
+      dm: number;
+      am: number;
+      fm: number;
+      cm: number;
+    };
+    inputBreakdown: {
+      loadWeightKg: number;
+      horizontalDistanceMm: number;
+      verticalOriginMm: number;
+      verticalTravelMm: number;
+      asymmetricAngleDeg: number;
+      frequencyPerMin: number;
+      couplingQuality: string;
+    };
+    insufficientDataReasons: string[];
+  } {
+    const reasons: string[] = [];
 
-    // 2. Calculate Vertical Height V (hands above floor)
-    const V = input.originMm.z / 10;
-    if (V < 0 || V > 175) return this.createErrorResult(NIOSHStatus.OUT_OF_DOMAIN, 'V out of range [0, 175]cm');
-    const VM = 1 - 0.003 * Math.abs(V - 75);
-
-    // 3. Calculate Vertical Travel Distance D
-    const D = Math.abs(input.destinationMm.z - input.originMm.z) / 10;
-    if (D > 175) return this.createErrorResult(NIOSHStatus.OUT_OF_DOMAIN, 'D > 175cm');
-    // If D < 25cm, DM = 1.0. Formula: DM = 0.82 + (4.5 / D)
-    const finalDM = D < 25 ? 1.0 : 0.82 + 4.5 / D;
-
-    // 4. Calculate Asymmetry Multiplier AM
-    const A = Math.abs(input.asymmetryAngleDeg);
-    if (A > 135) return this.createErrorResult(NIOSHStatus.OUT_OF_DOMAIN, 'Asymmetry > 135°');
-    const AM = 1 - 0.0032 * A;
-
-    // 5. Frequency Multiplier FM
-    const FM = this.getFrequencyMultiplier(input.frequency, V, input.durationHours);
-    if (FM === 0) return this.createErrorResult(NIOSHStatus.OUT_OF_DOMAIN, 'Frequency/Duration out of range');
-
-    // 6. Coupling Multiplier CM
-    const CM = this.getCouplingMultiplier(input.coupling, V);
-
-    const rwl = this.LOAD_CONSTANT * HM * Math.max(0, VM) * finalDM * AM * FM * CM;
-    
-    if (rwl <= 0) {
-      return this.createErrorResult(NIOSHStatus.RWL_ZERO, 'Calculated RWL is zero; task is infeasible/prohibited.');
+    if (input.loadWeightKg === undefined || input.loadWeightKg <= 0) {
+      reasons.push('Load weight is missing or invalid.');
+    }
+    if (input.horizontalDistanceMm === undefined || input.horizontalDistanceMm <= 0) {
+      reasons.push('Horizontal distance (H) is missing or uncalibrated from scan.');
+    }
+    if (input.verticalOriginMm === undefined || input.verticalOriginMm < 0) {
+      reasons.push('Vertical origin (V) elevation is missing.');
+    }
+    if (input.verticalTravelMm === undefined || input.verticalTravelMm < 0) {
+      reasons.push('Vertical travel distance (D) is missing.');
     }
 
-    const li = input.loadKg / rwl;
+    if (reasons.length > 0) {
+      return {
+        status: 'INSUFFICIENT_DATA',
+        multipliers: { lc: 23, hm: 0, vm: 0, dm: 0, am: 0, fm: 0, cm: 0 },
+        inputBreakdown: {
+          loadWeightKg: input.loadWeightKg || 0,
+          horizontalDistanceMm: input.horizontalDistanceMm || 0,
+          verticalOriginMm: input.verticalOriginMm || 0,
+          verticalTravelMm: input.verticalTravelMm || 0,
+          asymmetricAngleDeg: input.asymmetricAngleDeg || 0,
+          frequencyPerMin: input.frequencyPerMin || 0,
+          couplingQuality: input.couplingQuality || 'UNKNOWN'
+        },
+        insufficientDataReasons: reasons
+      };
+    }
+
+    const L = input.loadWeightKg!;
+    const H_cm = input.horizontalDistanceMm! / 10;
+    const V_cm = input.verticalOriginMm! / 10;
+    const D_cm = input.verticalTravelMm! / 10;
+    const A_deg = Math.abs(input.asymmetricAngleDeg || 0);
+    const F = input.frequencyPerMin || 1;
+    const duration = input.durationHours || 0.5;
+    const coupling = (input.couplingQuality || 'GOOD').toUpperCase();
+
+    // 1. HM
+    if (H_cm > 63) {
+      return {
+        status: 'OUT_OF_DOMAIN',
+        multipliers: { lc: 23, hm: 0, vm: 0, dm: 0, am: 0, fm: 0, cm: 0 },
+        inputBreakdown: {
+          loadWeightKg: L,
+          horizontalDistanceMm: input.horizontalDistanceMm!,
+          verticalOriginMm: input.verticalOriginMm!,
+          verticalTravelMm: input.verticalTravelMm!,
+          asymmetricAngleDeg: A_deg,
+          frequencyPerMin: F,
+          couplingQuality: coupling
+        },
+        insufficientDataReasons: ['Horizontal distance H exceeds 63 cm NIOSH upper domain limit.']
+      };
+    }
+    const HM = H_cm < 25 ? 1.0 : Math.min(1.0, 25 / H_cm);
+
+    // 2. VM
+    if (V_cm > 175) {
+      return {
+        status: 'OUT_OF_DOMAIN',
+        multipliers: { lc: 23, hm: Number(HM.toFixed(3)), vm: 0, dm: 0, am: 0, fm: 0, cm: 0 },
+        inputBreakdown: {
+          loadWeightKg: L,
+          horizontalDistanceMm: input.horizontalDistanceMm!,
+          verticalOriginMm: input.verticalOriginMm!,
+          verticalTravelMm: input.verticalTravelMm!,
+          asymmetricAngleDeg: A_deg,
+          frequencyPerMin: F,
+          couplingQuality: coupling
+        },
+        insufficientDataReasons: ['Vertical height V exceeds 175 cm NIOSH upper domain limit.']
+      };
+    }
+    const VM = Math.max(0, 1.0 - 0.003 * Math.abs(V_cm - 75));
+
+    // 3. DM
+    const DM = D_cm < 25 ? 1.0 : Math.min(1.0, 0.82 + 4.5 / D_cm);
+
+    // 4. AM
+    const AM = Math.max(0, 1.0 - 0.0032 * A_deg);
+
+    // 5. FM
+    const FM = this.getFrequencyMultiplier(F, V_cm, duration);
+
+    // 6. CM (Coupling Multiplier)
+    const CM = this.getCouplingMultiplier(coupling, V_cm);
+
+    const LC = 23.0;
+    const rwl = LC * HM * VM * DM * AM * FM * CM;
+    
+    if (rwl <= 0) {
+      return {
+        status: 'OUT_OF_DOMAIN',
+        multipliers: { lc: 23, hm: Number(HM.toFixed(3)), vm: Number(VM.toFixed(3)), dm: Number(DM.toFixed(3)), am: Number(AM.toFixed(3)), fm: Number(FM.toFixed(3)), cm: Number(CM.toFixed(3)) },
+        inputBreakdown: {
+          loadWeightKg: L,
+          horizontalDistanceMm: input.horizontalDistanceMm!,
+          verticalOriginMm: input.verticalOriginMm!,
+          verticalTravelMm: input.verticalTravelMm!,
+          asymmetricAngleDeg: A_deg,
+          frequencyPerMin: F,
+          couplingQuality: coupling
+        },
+        insufficientDataReasons: ['Calculated RWL is zero or negative; task is prohibited.']
+      };
+    }
+
+    const rwlFixed = Number(rwl.toFixed(2));
+    const li = Number((L / rwl).toFixed(2));
 
     return {
-      status: NIOSHStatus.VALID_RESULT,
+      status: 'VALID',
+      recommendedWeightLimitKg: rwlFixed,
+      liftingIndex: li,
+      multipliers: {
+        lc: LC,
+        hm: Number(HM.toFixed(3)),
+        vm: Number(VM.toFixed(3)),
+        dm: Number(DM.toFixed(3)),
+        am: Number(AM.toFixed(3)),
+        fm: Number(FM.toFixed(3)),
+        cm: Number(CM.toFixed(3))
+      },
+      inputBreakdown: {
+        loadWeightKg: L,
+        horizontalDistanceMm: input.horizontalDistanceMm!,
+        verticalOriginMm: input.verticalOriginMm!,
+        verticalTravelMm: input.verticalTravelMm!,
+        asymmetricAngleDeg: A_deg,
+        frequencyPerMin: F,
+        couplingQuality: coupling
+      },
+      insufficientDataReasons: []
+    };
+  }
+
+  private static calculateRWL(input: NIOSHInput): NIOSHResult {
+    // Legacy support for ErgonomicEvidence assess()
+    const H = Math.sqrt(Math.pow(input.originMm.x, 2) + Math.pow(input.originMm.y, 2)) / 10;
+    const HM = H < 25 ? 1.0 : (H > 63 ? 0 : 25 / H);
+    const V = input.originMm.z / 10;
+    const VM = Math.max(0, 1 - 0.003 * Math.abs(V - 75));
+    const D = Math.abs(input.destinationMm.z - input.originMm.z) / 10;
+    const DM = D < 25 ? 1.0 : (D > 175 ? 0 : 0.82 + 4.5 / D);
+    const AM = Math.max(0, 1 - 0.0032 * Math.abs(input.asymmetryAngleDeg));
+    const FM = this.getFrequencyMultiplier(input.frequency, V, input.durationHours);
+    const CM = this.getCouplingMultiplier(input.coupling.toUpperCase(), V);
+
+    const rwl = this.LOAD_CONSTANT * HM * VM * DM * AM * FM * CM;
+    const li = rwl > 0 ? input.loadKg / rwl : 999;
+
+    return {
+      status: rwl > 0 ? NIOSHStatus.VALID_RESULT : NIOSHStatus.OUT_OF_DOMAIN,
       rwl: Number(rwl.toFixed(2)),
       li: Number(li.toFixed(2)),
       multipliers: {
         hm: Number(HM.toFixed(3)),
         vm: Number(VM.toFixed(3)),
-        dm: Number(finalDM.toFixed(3)),
+        dm: Number(DM.toFixed(3)),
         am: Number(AM.toFixed(3)),
         fm: Number(FM.toFixed(3)),
         cm: Number(CM.toFixed(3))
       }
     };
   }
+
 
   private static getFrequencyMultiplier(f: number, v: number, duration: number): number {
     // Standard NIOSH FM Table (approximate intervals)
@@ -122,8 +274,9 @@ export class NIOSHEngine {
 
   private static getCouplingMultiplier(c: string, v: number): number {
     const isVLow = v < 75;
-    if (c === 'Good') return 1.0;
-    if (c === 'Fair') return isVLow ? 0.95 : 1.0;
+    const coupling = c.toUpperCase();
+    if (coupling === 'GOOD') return 1.0;
+    if (coupling === 'FAIR') return isVLow ? 0.95 : 1.0;
     // Poor
     return 0.90;
   }
@@ -148,3 +301,4 @@ export class NIOSHEngine {
     return `${res.status}|${res.rwl}|${res.li}`;
   }
 }
+

@@ -127,7 +127,7 @@ export class EPC020EvidenceGenerator {
         loadCasesCount: pkg.loadCaseRegistry.length,
         requirementsCount: pkg.requirementTraceability.length
       },
-      provenanceEvents: pkg.provenanceChain
+      provenanceEvents: [...pkg.provenanceChain]
     });
   }
 }

@@ -76,7 +76,7 @@ export interface CFDMesh {
   boundaries: BoundaryRegistryEntry[];
   dimensionality: 2 | 3;
   provenance: MeshProvenance;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
   toleranceConfig: MeshToleranceConfig;
 }
 
@@ -141,6 +141,7 @@ export interface CFDMeshFace3D {
   isBoundary: boolean;
   center?: [number, number, number];
   boundaryId?: number | string;
+  boundaryType?: BoundaryType | string;
 }
 
 export type Face3D = CFDMeshFace3D;
@@ -157,7 +158,7 @@ export interface CFDMesh3D {
   cells: CFDMeshCell3D[];
   faces: CFDMeshFace3D[];
   boundaryConditions?: CFDMeshBoundaryCondition3D[];
-  nodes?: any[];
-  metadata?: any;
+  nodes?: Node[];
+  metadata?: Record<string, unknown>;
 }
 

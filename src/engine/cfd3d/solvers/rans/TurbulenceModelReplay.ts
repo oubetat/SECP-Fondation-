@@ -12,7 +12,7 @@ import { TurbulenceModelRegistry } from './TurbulenceModelRegistry';
 export class TurbulenceModelReplay {
   public static replayTurbulenceModel(
     identity: TurbulenceModelIdentity,
-    config: any,
+    config: Record<string, unknown>,
     mesh: CFDMesh3D,
     meanState: RansFieldState,
     turbulenceState: TurbulenceModelState,

@@ -98,7 +98,7 @@ export class HardAcceptanceGate300 {
       id: 6,
       name: 'Edge Discretization with Curvature Adaptation',
       category: 'Kernels',
-      passed: flatGeom.surfaces[0].featureEdges.length === 4,
+      passed: (flatGeom.surfaces[0].featureEdges?.length ?? 0) === 4,
       details: 'Boundaries discretized with uniform chordal tolerance',
     });
 

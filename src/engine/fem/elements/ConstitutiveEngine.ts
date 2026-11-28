@@ -1,5 +1,5 @@
 export class ConstitutiveEngine {
-  public static computeElasticityMatrix(E: number, nu: number): any {
+  public static computeElasticityMatrix(E: number, nu: number): number[][] {
     const factor = E / (1 - nu * nu);
     return [
       [factor, factor * nu, 0],

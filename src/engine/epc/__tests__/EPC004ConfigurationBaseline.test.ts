@@ -231,18 +231,21 @@ describe('EPC-004: Engineering Configuration Baseline', () => {
     const mgr = EPC004Verifier.createSampleBaselineManager('016');
     const data = mgr.getData();
 
-    data.dependencyGraph = {
-      nodes: [
-        { nodeId: 'N1', componentType: 'CAD', artifactId: 'CAD-1', revision: 'v1' },
-        { nodeId: 'N2', componentType: 'MESH', artifactId: 'MESH-1', revision: 'v1' }
-      ],
-      edges: [
-        { edgeId: 'E1', sourceNodeId: 'N1', targetNodeId: 'N2', relationship: 'USES' },
-        { edgeId: 'E2', sourceNodeId: 'N2', targetNodeId: 'N1', relationship: 'USES' }
-      ]
+    const invalidData = {
+      ...data,
+      dependencyGraph: {
+        nodes: [
+          { nodeId: 'N1', componentType: 'CAD' as const, artifactId: 'CAD-1', revision: 'v1' },
+          { nodeId: 'N2', componentType: 'MESH' as const, artifactId: 'MESH-1', revision: 'v1' }
+        ],
+        edges: [
+          { edgeId: 'E1', sourceNodeId: 'N1', targetNodeId: 'N2', relationship: 'USES' },
+          { edgeId: 'E2', sourceNodeId: 'N2', targetNodeId: 'N1', relationship: 'USES' }
+        ]
+      }
     };
 
-    expect(() => ConfigurationBaselineValidator.validate(data)).toThrowError(
+    expect(() => ConfigurationBaselineValidator.validate(invalidData)).toThrowError(
       ConfigurationBaselineValidationError
     );
   });

@@ -39,7 +39,7 @@ export interface FluxEvidenceRecord {
 
 export class FluxEvidenceEngine {
 
-  public static hashObject(obj: any): string {
+  public static hashObject(obj: unknown): string {
     const jsonStr = JSON.stringify(obj);
     return crypto.createHash('sha256').update(jsonStr).digest('hex');
   }

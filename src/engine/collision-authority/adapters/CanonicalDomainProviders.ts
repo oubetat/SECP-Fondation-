@@ -97,6 +97,7 @@ export class CamFiveAxisCollisionProvider implements CollisionProvider {
 }
 
 export class MachineSimulationCollisionProvider implements CollisionProvider {
+  public static readonly PROVIDER_ID = 'MACHINE_SIMULATION_PROVIDER';
   public readonly capabilities: CollisionCapabilityDeclaration = {
     providerId: 'MACHINE_SIMULATION_PROVIDER',
     providerName: 'Machine Simulation Provider',

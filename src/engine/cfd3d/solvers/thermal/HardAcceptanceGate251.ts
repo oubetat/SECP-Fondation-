@@ -4,22 +4,9 @@
  */
 
 import { HeatTransferEngine, ThermalBCKind, ThermalMaterialProperties, HeatTransferEvidencePackage } from './EnergyEquationSolver';
+import { GateResult251 } from './ThermalTypes';
 
-export interface GateResult251 {
-  readonly gateId: string;
-  readonly patch: string;
-  readonly overallVerdict: 'PROVEN' | 'PARTIAL' | 'UNPROVEN' | 'SIMULATED' | 'ABSENT';
-  readonly testsPassed: number;
-  readonly testsTotal: number;
-  readonly testReports: {
-    readonly name: string;
-    readonly success: boolean;
-    readonly error?: string;
-    readonly diagnostics?: string[];
-  }[];
-  readonly evidence?: HeatTransferEvidencePackage;
-  readonly timestamp: string;
-}
+export type { GateResult251 };
 
 export class HardAcceptanceGate251 {
   public static runSuite(): GateResult251 {
@@ -60,7 +47,7 @@ export class HardAcceptanceGate251 {
         25.0,
         298.15
       );
-    } catch (err: any) {
+    } catch (_err: unknown) {
       evidence = undefined;
     }
 

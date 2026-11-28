@@ -26,8 +26,9 @@ export class TurbulenceModelSelector {
     unsupportedFeatures: string[]
   ): string[] {
     const incompatibilities: string[] = [];
+    const capabilitiesMap: Record<string, boolean> = { ...model.capabilities };
     for (const feat of unsupportedFeatures) {
-      if ((model.capabilities as any)[feat] === false) {
+      if (capabilitiesMap[feat] === false) {
         incompatibilities.push(`Model ${model.modelId} does not support capability: ${feat}`);
       }
     }

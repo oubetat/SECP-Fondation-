@@ -4,6 +4,11 @@ import { EngineeringPLMEngine } from '../../plm/EngineeringPLMEngine';
 import { ArtifactType, ArtifactStatus } from '../../plm/PLMTypes';
 import { SourcingType } from '../../bom/graph/types';
 import { MaterialLibrary266 } from '../../materials/MaterialLibrary266';
+import {
+  MaterialFamilyType,
+  MaterialSubfamilyType,
+  MaterialDirectionality
+} from '../../materials/MaterialDatabase266Types';
 
 describe('EPC-030 — MANUFACTURING DEFINITION', () => {
   let engineeringRelease: any;
@@ -20,28 +25,33 @@ describe('EPC-030 — MANUFACTURING DEFINITION', () => {
     ];
 
     for (const mat of materials) {
+      const family: MaterialFamilyType = 'METALS';
+      const subfamily: MaterialSubfamilyType = 'OTHER';
+      const directionality: MaterialDirectionality = 'ISOTROPIC';
+
       MaterialLibrary266.saveMaterial({
         id: `${mat.id}-V1`,
         materialId: mat.id,
         canonicalName: mat.name,
         aliases: [],
-        family: 'METALS' as any,
-        subfamily: 'STRUCTURAL' as any,
+        family,
+        subfamily,
         grade: 'GRADE-A',
         temperCondition: 'NOMINAL',
-        standard: { organization: 'INTERNAL', designation: 'SECP-DRONE-STD', title: 'Drone Material Standard' },
+        standard: { organization: 'CUSTOM', designation: 'SECP-DRONE-STD', title: 'Drone Material Standard' },
         version: 1,
         status: 'APPROVED',
         truthStatus: 'PROVEN',
         materialState: 'SOLID',
-        directionality: 'ISOTROPIC' as any,
+        directionality,
         sources: [],
         properties: {
-          DENSITY: { propertyName: 'DENSITY' as any, canonicalValue: mat.density, canonicalUnit: 'kg/m3', originType: 'PUBLISHED' as any, sourceId: 'INTERNAL', confidence: { basis: 'Internal', score: 0.9 } },
-          YOUNGS_MODULUS: { propertyName: 'YOUNGS_MODULUS' as any, canonicalValue: 70e9, canonicalUnit: 'Pa', originType: 'PUBLISHED' as any, sourceId: 'INTERNAL', confidence: { basis: 'Internal', score: 0.9 } },
-          POISSONS_RATIO: { propertyName: 'POISSONS_RATIO' as any, canonicalValue: 0.3, canonicalUnit: 'dimensionless', originType: 'PUBLISHED' as any, sourceId: 'INTERNAL', confidence: { basis: 'Internal', score: 0.9 } },
-          YIELD_STRENGTH: { propertyName: 'YIELD_STRENGTH' as any, canonicalValue: 300e6, canonicalUnit: 'Pa', originType: 'PUBLISHED' as any, sourceId: 'INTERNAL', confidence: { basis: 'Internal', score: 0.9 } },
+          DENSITY: { propertyName: 'DENSITY', canonicalValue: mat.density, canonicalUnit: 'kg/m3', originType: 'PUBLISHED', sourceId: 'INTERNAL', condition: { temperatureK: 293.15 }, validityRange: {}, confidence: { basis: 'Internal', score: 0.9 } },
+          YOUNGS_MODULUS: { propertyName: 'YOUNGS_MODULUS', canonicalValue: 70e9, canonicalUnit: 'Pa', originType: 'PUBLISHED', sourceId: 'INTERNAL', condition: { temperatureK: 293.15 }, validityRange: {}, confidence: { basis: 'Internal', score: 0.9 } },
+          POISSONS_RATIO: { propertyName: 'POISSONS_RATIO', canonicalValue: 0.3, canonicalUnit: 'dimensionless', originType: 'PUBLISHED', sourceId: 'INTERNAL', condition: { temperatureK: 293.15 }, validityRange: {}, confidence: { basis: 'Internal', score: 0.9 } },
+          YIELD_STRENGTH: { propertyName: 'YIELD_STRENGTH', canonicalValue: 300e6, canonicalUnit: 'Pa', originType: 'PUBLISHED', sourceId: 'INTERNAL', condition: { temperatureK: 293.15 }, validityRange: {}, confidence: { basis: 'Internal', score: 0.9 } },
         },
+        evidence: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         revisionHash: `HASH-${mat.id}`

@@ -11,6 +11,7 @@ export interface AssertionResult299 {
 export interface Gate299Report {
   passed: boolean;
   gateId: string;
+  timestamp: string;
   totalTests: number;
   passedTests: number;
   results: AssertionResult299[];

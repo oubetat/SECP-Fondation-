@@ -32,10 +32,11 @@ export class AIOptimizationCandidateGenerator {
       parentCandidateId = best.candidateId;
 
       for (const v of problem.variables) {
-        const currentVal = best.parameters[v.name] ?? v.currentValue;
+        const currentVal = best.parameters[v.name] ?? v.currentValue ?? v.min;
         // Adaptive step reduction as iteration grows
         const stepFactor = Math.max(0.1, 1 - iteration / (problem.stoppingCriteria.maxIterations * 1.2));
-        const delta = (v.step * (Math.random() > 0.5 ? 1 : -1) * stepFactor);
+        const step = v.step ?? (v.max - v.min) / 10;
+        const delta = step * (Math.random() > 0.5 ? 1 : -1) * stepFactor;
         const clamped = Math.min(v.max, Math.max(v.min, Number((currentVal + delta).toFixed(2))));
         parameters[v.name] = clamped;
       }

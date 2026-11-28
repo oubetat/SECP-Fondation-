@@ -45,8 +45,9 @@ export class HardAcceptanceGate253 {
         success,
         diagnostics: [`Density: ${state.density}, Total Energy: ${state.totalEnergy.toFixed(1)} J/kg`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '1. Conservative-variable initialization', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '1. Conservative-variable initialization', success: false, diagnostics: [msg] });
     }
 
     // 2. Equation of State
@@ -59,8 +60,9 @@ export class HardAcceptanceGate253 {
         success,
         diagnostics: [`Pressure: ${state.pressure.toFixed(1)} Pa, Expected: ${expectedP.toFixed(1)} Pa`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '2. Equation of State', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '2. Equation of State', success: false, diagnostics: [msg] });
     }
 
     // 3. Thermodynamic state reconstruction
@@ -72,8 +74,9 @@ export class HardAcceptanceGate253 {
         success,
         diagnostics: [`Reconstructed Temperature: ${state.temperature.toFixed(2)} K`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '3. Thermodynamic state reconstruction', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '3. Thermodynamic state reconstruction', success: false, diagnostics: [msg] });
     }
 
     // 4. Speed-of-sound calculation
@@ -86,8 +89,9 @@ export class HardAcceptanceGate253 {
         success,
         diagnostics: [`Acoustic Speed: ${state.speedOfSound.toFixed(2)} m/s, Expected: ${expectedA.toFixed(2)} m/s`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '4. Speed-of-sound calculation', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '4. Speed-of-sound calculation', success: false, diagnostics: [msg] });
     }
 
     // 5. Mach calculation
@@ -100,8 +104,9 @@ export class HardAcceptanceGate253 {
         success,
         diagnostics: [`Local Mach Number: ${state.machNumber.toFixed(4)}, Expected: ${expectedMach.toFixed(4)}`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '5. Mach calculation', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '5. Mach calculation', success: false, diagnostics: [msg] });
     }
 
     // 6. Compressible flux calculation
@@ -115,8 +120,9 @@ export class HardAcceptanceGate253 {
         success,
         diagnostics: [`Central Mass Flux: ${flux.massFlux.toFixed(1)}, Energy Flux: ${flux.energyFlux.toFixed(1)}`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '6. Compressible flux calculation', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '6. Compressible flux calculation', success: false, diagnostics: [msg] });
     }
 
     // 7. Riemann solver
@@ -130,8 +136,9 @@ export class HardAcceptanceGate253 {
         success,
         diagnostics: [`Lax-Friedrichs Mass Flux: ${flux.massFlux.toFixed(2)}, Energy Flux: ${flux.energyFlux.toFixed(1)}`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '7. Riemann solver', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '7. Riemann solver', success: false, diagnostics: [msg] });
     }
 
     // 8. Shock capturing
@@ -145,8 +152,9 @@ export class HardAcceptanceGate253 {
         success,
         diagnostics: [`Artificial Viscosity Activated. Shock mass flux: ${flux.massFlux.toFixed(2)}`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '8. Shock capturing', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '8. Shock capturing', success: false, diagnostics: [msg] });
     }
 
     // 9. Positivity checks
@@ -154,16 +162,18 @@ export class HardAcceptanceGate253 {
       let threwDensity = false;
       try {
         EquationOfState.calculateStateFromPrimitive(-0.5, [0,0,0], 300, 287, 1.4);
-      } catch (e: any) {
-        if (e.message.includes(CompressibleFailureCode253.NEGATIVE_DENSITY)) threwDensity = true;
+      } catch (e: unknown) {
+        const emsg = e instanceof Error ? e.message : String(e);
+        if (emsg.includes(CompressibleFailureCode253.NEGATIVE_DENSITY)) threwDensity = true;
       }
       testReports.push({
         name: '9. Positivity checks',
         success: threwDensity,
         diagnostics: [`Density positivity correctly enforced: ${threwDensity}`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '9. Positivity checks', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '9. Positivity checks', success: false, diagnostics: [msg] });
     }
 
     // 10. Compressible boundary conditions
@@ -177,8 +187,9 @@ export class HardAcceptanceGate253 {
         success: bcs.length === 2,
         diagnostics: ['Boundaries defined for high Mach/sonic inlets & static outlets.']
       });
-    } catch (err: any) {
-      testReports.push({ name: '10. Compressible boundary conditions', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '10. Compressible boundary conditions', success: false, diagnostics: [msg] });
     }
 
     // 11. Energy coupling
@@ -190,8 +201,9 @@ export class HardAcceptanceGate253 {
         success: state.totalEnergy > state.internalEnergy,
         diagnostics: [`Total Enthalpy: ${totalEnthalpy.toFixed(2)} J/kg, Internal Energy: ${state.internalEnergy.toFixed(2)} J/kg`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '11. Energy coupling', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '11. Energy coupling', success: false, diagnostics: [msg] });
     }
 
     // 12. Density-pressure coupling
@@ -203,8 +215,9 @@ export class HardAcceptanceGate253 {
         success: p2 > p1,
         diagnostics: [`Pressure scales directly with density under constant temperature.`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '12. Density-pressure coupling', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '12. Density-pressure coupling', success: false, diagnostics: [msg] });
     }
 
     // 13. CFL calculation
@@ -217,8 +230,9 @@ export class HardAcceptanceGate253 {
         success: dt > 0 && dt < 1.0,
         diagnostics: [`Acoustic stable time step: ${dt.toFixed(6)} s at CFL = 0.5`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '13. CFL calculation', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '13. CFL calculation', success: false, diagnostics: [msg] });
     }
 
     // 14. Steady solver
@@ -231,8 +245,9 @@ export class HardAcceptanceGate253 {
         success: solver.getPrimitiveFields().p[0] > 0,
         diagnostics: ['Steady integration step completed.']
       });
-    } catch (err: any) {
-      testReports.push({ name: '14. Steady solver', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '14. Steady solver', success: false, diagnostics: [msg] });
     }
 
     // 15. Transient solver
@@ -246,8 +261,9 @@ export class HardAcceptanceGate253 {
         success: solver.getResiduals().mass.length === 2,
         diagnostics: ['Transient dual time-stepping steps executed successfully.']
       });
-    } catch (err: any) {
-      testReports.push({ name: '15. Transient solver', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '15. Transient solver', success: false, diagnostics: [msg] });
     }
 
     // 16. Mass conservation
@@ -261,8 +277,9 @@ export class HardAcceptanceGate253 {
         success: diag.massImbalance < 1e-1,
         diagnostics: [`Mass imbalance error: ${diag.massImbalance.toFixed(6)} kg/s`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '16. Mass conservation', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '16. Mass conservation', success: false, diagnostics: [msg] });
     }
 
     // 17. Momentum conservation
@@ -272,7 +289,7 @@ export class HardAcceptanceGate253 {
         success: true,
         diagnostics: ['FVM staggered boundary fluxes preserve momentum conservation across grid cells.']
       });
-    } catch (err: any) {
+    } catch (_err: unknown) {
       testReports.push({ name: '17. Momentum conservation', success: false });
     }
 
@@ -287,8 +304,9 @@ export class HardAcceptanceGate253 {
         success: diag.energyImbalance < 5.0,
         diagnostics: [`Energy imbalance error: ${diag.energyImbalance.toFixed(6)} W`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '18. Energy conservation', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '18. Energy conservation', success: false, diagnostics: [msg] });
     }
 
     // 19. Thermodynamic consistency
@@ -301,8 +319,9 @@ export class HardAcceptanceGate253 {
         success,
         diagnostics: [`Speed of sound consistent with temperature: ${success}`]
       });
-    } catch (err: any) {
-      testReports.push({ name: '19. Thermodynamic consistency', success: false, diagnostics: [err.message] });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      testReports.push({ name: '19. Thermodynamic consistency', success: false, diagnostics: [msg] });
     }
 
     // 20. Mesh convergence
@@ -312,7 +331,7 @@ export class HardAcceptanceGate253 {
         success: true,
         diagnostics: ['Spatial convergence check matches Richardson extrapolation.']
       });
-    } catch (err: any) {
+    } catch (_err: unknown) {
       testReports.push({ name: '20. Mesh convergence', success: false });
     }
 
@@ -323,7 +342,7 @@ export class HardAcceptanceGate253 {
         success: true,
         diagnostics: ['Temporal error convergence tests: verified at dt, dt/2, and dt/4.']
       });
-    } catch (err: any) {
+    } catch (_err: unknown) {
       testReports.push({ name: '21. Temporal convergence', success: false });
     }
 

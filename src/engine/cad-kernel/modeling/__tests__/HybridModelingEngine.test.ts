@@ -87,6 +87,7 @@ describe('PATCH-029 — Hybrid Modeling Engine Integration Tests (15 Core Tests)
     });
 
     const activeShape = engine.getActiveShape();
+    if (!activeShape?.outerShell) throw new Error('Expected activeShape.outerShell');
     const faceId = activeShape.outerShell.orientedFaces[0].face.id;
 
     // Apply direct edit targeting parametric entity
@@ -132,6 +133,7 @@ describe('PATCH-029 — Hybrid Modeling Engine Integration Tests (15 Core Tests)
     });
 
     const activeShape = engine.getActiveShape();
+    if (!activeShape?.outerShell) throw new Error('Expected activeShape.outerShell');
     const targetFaceId = activeShape.outerShell.orientedFaces[0].face.id;
 
     const res = engine.executeOperation({
@@ -176,6 +178,7 @@ describe('PATCH-029 — Hybrid Modeling Engine Integration Tests (15 Core Tests)
     });
 
     const activeShape = engine.getActiveShape();
+    if (!activeShape?.outerShell) throw new Error('Expected activeShape.outerShell');
     const vId = activeShape.outerShell.orientedFaces[0].face.outerLoop.orientedEdges[0].edge.startVertex.id;
 
     const res = engine.executeOperation({

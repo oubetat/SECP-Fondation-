@@ -3,6 +3,8 @@
  * PATCH-327: Thermal State Validator
  */
 
+import { ThermalBCKind } from './ThermalTypes';
+
 export enum ThermalFailureCode {
   NONE = 'NONE',
   NEGATIVE_TEMPERATURE = 'NEGATIVE_TEMPERATURE',
@@ -179,7 +181,8 @@ export class ThermalStateValidator {
     };
   }
 
-  public static validateBoundaryConditions(bcs: any[]): ThermalValidationResult {
+  // 4B5: Typed boundary condition input structurally matching ThermalBoundaryCondition and tests
+  public static validateBoundaryConditions(bcs: Array<{ id?: string; kind: ThermalBCKind | string; value: number }>): ThermalValidationResult {
     if (!bcs || bcs.length === 0) {
       return {
         valid: false,

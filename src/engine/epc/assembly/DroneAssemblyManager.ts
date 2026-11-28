@@ -1068,7 +1068,7 @@ export class DroneAssemblyManager {
       this.partInstances.set(newNode.instanceId, inst);
     }
 
-    this.recalculateGlobalTransforms(this.rootNode, { position: { x: 0, y: 0, z: 0 } });
+    this.recalculateGlobalTransforms(this.rootNode, new Transform3D({ position: { x: 0, y: 0, z: 0 } }));
     return true;
   }
 
@@ -1093,7 +1093,7 @@ export class DroneAssemblyManager {
 
     const removed = findAndRemove(this.rootNode);
     if (removed) {
-      this.recalculateGlobalTransforms(this.rootNode, { position: { x: 0, y: 0, z: 0 } });
+      this.recalculateGlobalTransforms(this.rootNode, new Transform3D({ position: { x: 0, y: 0, z: 0 } }));
     }
     return removed;
   }
@@ -1115,7 +1115,7 @@ export class DroneAssemblyManager {
     node.parentId = newParentNodeId;
     newParent.children.push(node);
 
-    this.recalculateGlobalTransforms(this.rootNode, { position: { x: 0, y: 0, z: 0 } });
+    this.recalculateGlobalTransforms(this.rootNode, new Transform3D({ position: { x: 0, y: 0, z: 0 } }));
     return true;
   }
 
@@ -1506,13 +1506,11 @@ export class DroneAssemblyManager {
 
     const assemblyRef = configManager.registerAssembly({
       assemblyId: this.assemblyId,
-      assemblyName: this.productName,
       assemblyRevision: this.revision,
       rootComponentId: 'INST-AIRFRAME-001',
-      componentCount: this.getAllPartInstances().length,
       componentReferences: Array.from(this.partInstances.values()).map(inst => ({
         componentId: inst.instanceId,
-        partNumber: inst.partNumber,
+        name: inst.name,
         revision: inst.revision,
         quantity: 1
       }))
@@ -1520,18 +1518,14 @@ export class DroneAssemblyManager {
 
     const bomRef = configManager.registerBOM({
       bomId: 'BOM-IND-DRONE-REV-A',
-      assemblyId: this.assemblyId,
-      bomName: 'Industrial Drone Bill of Materials',
       bomRevision: this.revision,
-      itemCount: this.getAllPartInstances().length,
       entries: Array.from(this.partInstances.values()).map((inst, idx) => ({
         entryId: `BOM-ENTRY-${idx + 1}`,
         componentId: inst.instanceId,
-        partNumber: inst.partNumber,
+        name: inst.name,
         revision: inst.revision || 'REV-A',
         quantity: 1,
-        unit: 'EA',
-        itemType: 'MANUFACTURING'
+        unit: 'EA'
       }))
     });
 
@@ -1590,13 +1584,17 @@ export class DroneAssemblyManager {
     traceEngine.addEdge({
       edgeId: 'EDGE-001',
       sourceId: 'REQ-DRONE-001',
+      sourceType: 'REQUIREMENT',
       targetId: 'FEAT-DRONE-AIRFRAME',
+      targetType: 'DESIGN_FEATURE',
       relationshipType: 'REQUIREMENT_TO_DESIGN_FEATURE'
     });
     traceEngine.addEdge({
       edgeId: 'EDGE-002',
       sourceId: 'FEAT-DRONE-AIRFRAME',
+      sourceType: 'DESIGN_FEATURE',
       targetId: 'ANALYSIS-ASSEMBLY-SOLVER',
+      targetType: 'ANALYSIS',
       relationshipType: 'DESIGN_FEATURE_TO_ANALYSIS'
     });
   }

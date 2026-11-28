@@ -1,0 +1,405 @@
+{
+  "reportTitle": "WORKSTATION_ANALYSIS_RAW_RESULTS",
+  "timestampIso": "2026-11-12T10:21:58.860Z",
+  "taskSequenceResults": {
+    "ANSUR2_FEMALE_P5": {
+      "TASK-A": {
+        "taskId": "TASK-A",
+        "taskName": "Component Retrieval",
+        "profileId": "ANSUR2_FEMALE_P5",
+        "isReachable": false,
+        "reachStatus": "INVALID_INPUT",
+        "isCollisionFree": false,
+        "collisionStatus": "COLLISION_DETECTED",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Component Retrieval is kinematically unreachable for profile ANSUR2_FEMALE_P5."
+        ]
+      },
+      "TASK-B": {
+        "taskId": "TASK-B",
+        "taskName": "Component Positioning",
+        "profileId": "ANSUR2_FEMALE_P5",
+        "isReachable": false,
+        "reachStatus": "INVALID_INPUT",
+        "isCollisionFree": false,
+        "collisionStatus": "COLLISION_DETECTED",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Component Positioning is kinematically unreachable for profile ANSUR2_FEMALE_P5."
+        ]
+      },
+      "TASK-C": {
+        "taskId": "TASK-C",
+        "taskName": "Fastener Installation",
+        "profileId": "ANSUR2_FEMALE_P5",
+        "isReachable": false,
+        "reachStatus": "INVALID_INPUT",
+        "isCollisionFree": false,
+        "collisionStatus": "COLLISION_DETECTED",
+        "visibilityStatus": "VISIBLE_BINOCULAR",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Fastener Installation is kinematically unreachable for profile ANSUR2_FEMALE_P5."
+        ]
+      },
+      "TASK-D": {
+        "taskId": "TASK-D",
+        "taskName": "Torque Application",
+        "profileId": "ANSUR2_FEMALE_P5",
+        "isReachable": false,
+        "reachStatus": "INVALID_INPUT",
+        "isCollisionFree": false,
+        "collisionStatus": "COLLISION_DETECTED",
+        "visibilityStatus": "VISIBLE_BINOCULAR",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Torque Application is kinematically unreachable for profile ANSUR2_FEMALE_P5."
+        ]
+      },
+      "TASK-E": {
+        "taskId": "TASK-E",
+        "taskName": "Component Inspection",
+        "profileId": "ANSUR2_FEMALE_P5",
+        "isReachable": false,
+        "reachStatus": "INVALID_INPUT",
+        "isCollisionFree": false,
+        "collisionStatus": "COLLISION_DETECTED",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Component Inspection is kinematically unreachable for profile ANSUR2_FEMALE_P5."
+        ]
+      },
+      "TASK-F": {
+        "taskId": "TASK-F",
+        "taskName": "Completed Assembly Removal",
+        "profileId": "ANSUR2_FEMALE_P5",
+        "isReachable": false,
+        "reachStatus": "INVALID_INPUT",
+        "isCollisionFree": false,
+        "collisionStatus": "COLLISION_DETECTED",
+        "visibilityStatus": "NOT_EVALUATED",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshLiftingIndex": 0.63,
+        "nioshStatus": "VALID",
+        "nioshBreakdown": {
+          "status": "VALID",
+          "loadWeightKg": 7.2,
+          "recommendedWeightLimitKg": 11.37,
+          "liftingIndex": 0.63,
+          "lc": 23,
+          "hm": 0.658,
+          "vm": 0.94,
+          "dm": 1,
+          "am": 0.952,
+          "fm": 0.84,
+          "cm": 1,
+          "inputs": {
+            "horizontalDistanceMm": 380,
+            "verticalOriginMm": 950,
+            "verticalTravelMm": 200,
+            "asymmetricAngleDeg": 15,
+            "frequencyPerMin": 2,
+            "couplingQuality": "GOOD"
+          },
+          "reasons": []
+        },
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Completed Assembly Removal is kinematically unreachable for profile ANSUR2_FEMALE_P5."
+        ]
+      }
+    },
+    "ANSUR2_MALE_P50": {
+      "TASK-A": {
+        "taskId": "TASK-A",
+        "taskName": "Component Retrieval",
+        "profileId": "ANSUR2_MALE_P50",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Component Retrieval is kinematically unreachable for profile ANSUR2_MALE_P50."
+        ]
+      },
+      "TASK-B": {
+        "taskId": "TASK-B",
+        "taskName": "Component Positioning",
+        "profileId": "ANSUR2_MALE_P50",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Component Positioning is kinematically unreachable for profile ANSUR2_MALE_P50."
+        ]
+      },
+      "TASK-C": {
+        "taskId": "TASK-C",
+        "taskName": "Fastener Installation",
+        "profileId": "ANSUR2_MALE_P50",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Fastener Installation is kinematically unreachable for profile ANSUR2_MALE_P50."
+        ]
+      },
+      "TASK-D": {
+        "taskId": "TASK-D",
+        "taskName": "Torque Application",
+        "profileId": "ANSUR2_MALE_P50",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Torque Application is kinematically unreachable for profile ANSUR2_MALE_P50."
+        ]
+      },
+      "TASK-E": {
+        "taskId": "TASK-E",
+        "taskName": "Component Inspection",
+        "profileId": "ANSUR2_MALE_P50",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Component Inspection is kinematically unreachable for profile ANSUR2_MALE_P50."
+        ]
+      },
+      "TASK-F": {
+        "taskId": "TASK-F",
+        "taskName": "Completed Assembly Removal",
+        "profileId": "ANSUR2_MALE_P50",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "NOT_EVALUATED",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshLiftingIndex": 0.63,
+        "nioshStatus": "VALID",
+        "nioshBreakdown": {
+          "status": "VALID",
+          "loadWeightKg": 7.2,
+          "recommendedWeightLimitKg": 11.37,
+          "liftingIndex": 0.63,
+          "lc": 23,
+          "hm": 0.658,
+          "vm": 0.94,
+          "dm": 1,
+          "am": 0.952,
+          "fm": 0.84,
+          "cm": 1,
+          "inputs": {
+            "horizontalDistanceMm": 380,
+            "verticalOriginMm": 950,
+            "verticalTravelMm": 200,
+            "asymmetricAngleDeg": 15,
+            "frequencyPerMin": 2,
+            "couplingQuality": "GOOD"
+          },
+          "reasons": []
+        },
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Completed Assembly Removal is kinematically unreachable for profile ANSUR2_MALE_P50."
+        ]
+      }
+    },
+    "ANSUR2_MALE_P95": {
+      "TASK-A": {
+        "taskId": "TASK-A",
+        "taskName": "Component Retrieval",
+        "profileId": "ANSUR2_MALE_P95",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Component Retrieval is kinematically unreachable for profile ANSUR2_MALE_P95."
+        ]
+      },
+      "TASK-B": {
+        "taskId": "TASK-B",
+        "taskName": "Component Positioning",
+        "profileId": "ANSUR2_MALE_P95",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Component Positioning is kinematically unreachable for profile ANSUR2_MALE_P95."
+        ]
+      },
+      "TASK-C": {
+        "taskId": "TASK-C",
+        "taskName": "Fastener Installation",
+        "profileId": "ANSUR2_MALE_P95",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Fastener Installation is kinematically unreachable for profile ANSUR2_MALE_P95."
+        ]
+      },
+      "TASK-D": {
+        "taskId": "TASK-D",
+        "taskName": "Torque Application",
+        "profileId": "ANSUR2_MALE_P95",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Torque Application is kinematically unreachable for profile ANSUR2_MALE_P95."
+        ]
+      },
+      "TASK-E": {
+        "taskId": "TASK-E",
+        "taskName": "Component Inspection",
+        "profileId": "ANSUR2_MALE_P95",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "OUTSIDE_VISUAL_FIELD",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshStatus": "NOT_APPLICABLE",
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Component Inspection is kinematically unreachable for profile ANSUR2_MALE_P95."
+        ]
+      },
+      "TASK-F": {
+        "taskId": "TASK-F",
+        "taskName": "Completed Assembly Removal",
+        "profileId": "ANSUR2_MALE_P95",
+        "isReachable": false,
+        "reachStatus": "KINEMATICALLY_UNREACHABLE",
+        "isCollisionFree": true,
+        "collisionStatus": "COLLISION_FREE",
+        "visibilityStatus": "NOT_EVALUATED",
+        "rulaScore": 3,
+        "rebaScore": 3,
+        "owasCategory": 1,
+        "nioshLiftingIndex": 0.63,
+        "nioshStatus": "VALID",
+        "nioshBreakdown": {
+          "status": "VALID",
+          "loadWeightKg": 7.2,
+          "recommendedWeightLimitKg": 11.37,
+          "liftingIndex": 0.63,
+          "lc": 23,
+          "hm": 0.658,
+          "vm": 0.94,
+          "dm": 1,
+          "am": 0.952,
+          "fm": 0.84,
+          "cm": 1,
+          "inputs": {
+            "horizontalDistanceMm": 380,
+            "verticalOriginMm": 950,
+            "verticalTravelMm": 200,
+            "asymmetricAngleDeg": 15,
+            "frequencyPerMin": 2,
+            "couplingQuality": "GOOD"
+          },
+          "reasons": []
+        },
+        "overallFeasibility": "UNFEASIBLE",
+        "rejectionReasons": [
+          "Target Completed Assembly Removal is kinematically unreachable for profile ANSUR2_MALE_P95."
+        ]
+      }
+    }
+  }
+}

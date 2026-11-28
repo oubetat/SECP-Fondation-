@@ -33,7 +33,7 @@ export class ConstitutiveTangentVerifier {
   public static verifyHyperelasticTangent(
     model: {
       computeStressAndTangent: (F: number[][]) => { S_tensor: number[][]; S_voigt: number[]; C_mat: Matrix; J: number; strainEnergy: number };
-      computeStressAndTangentFromC: (C: number[][]) => { S_tensor: number[][]; S_voigt: number[]; C_mat: Matrix; J: number; strainEnergy: number };
+      computeStressAndTangentFromC: (C: number[][], temperature?: number) => { S_tensor: number[][]; S_voigt: number[]; C_mat: Matrix; J: number; strainEnergy: number };
     },
     F_base: number[][],
     temperature?: number,
@@ -86,8 +86,8 @@ export class ConstitutiveTangentVerifier {
         C_minus[c][r] -= delta;
       }
 
-      const { S_voigt: S_plus } = model.computeStressAndTangentFromC(C_plus, temperature as any);
-      const { S_voigt: S_minus } = model.computeStressAndTangentFromC(C_minus, temperature as any);
+      const { S_voigt: S_plus } = model.computeStressAndTangentFromC(C_plus, temperature);
+      const { S_voigt: S_minus } = model.computeStressAndTangentFromC(C_minus, temperature);
 
       for (let i = 0; i < 6; i++) {
         let derivative = (S_plus[i] - S_minus[i]) / (2.0 * delta);
@@ -133,7 +133,7 @@ export class ConstitutiveTangentVerifier {
   public static verifyHyperelasticTangentMultiState(
     model: {
       computeStressAndTangent: (F: number[][]) => { S_tensor: number[][]; S_voigt: number[]; C_mat: Matrix; J: number; strainEnergy: number };
-      computeStressAndTangentFromC: (C: number[][]) => { S_tensor: number[][]; S_voigt: number[]; C_mat: Matrix; J: number; strainEnergy: number };
+      computeStressAndTangentFromC: (C: number[][], temperature?: number) => { S_tensor: number[][]; S_voigt: number[]; C_mat: Matrix; J: number; strainEnergy: number };
     },
     states: { stateName: string; F: number[][]; temperature?: number }[],
     delta = 1e-6,
@@ -164,7 +164,7 @@ export class ConstitutiveTangentVerifier {
   public static verifyRejectionOfIncorrectTangent(
     model: {
       computeStressAndTangent: (F: number[][]) => { S_tensor: number[][]; S_voigt: number[]; C_mat: Matrix; J: number; strainEnergy: number };
-      computeStressAndTangentFromC: (C: number[][]) => { S_tensor: number[][]; S_voigt: number[]; C_mat: Matrix; J: number; strainEnergy: number };
+      computeStressAndTangentFromC: (C: number[][], temperature?: number) => { S_tensor: number[][]; S_voigt: number[]; C_mat: Matrix; J: number; strainEnergy: number };
     },
     F_base: number[][],
     corruptionFactor = 1.25

@@ -1,0 +1,269 @@
+{
+  "reportTitle": "INDUSTRIAL_WORKSTATION_DATA_REGISTER",
+  "engineVersion": "1.0.0-PROD-TASK007-004",
+  "provenanceDigest": "0000000031766cc2",
+  "workstationElements": [
+    {
+      "elementId": "ELM_BENCH",
+      "name": "Heavy Duty Steel Workbench",
+      "category": "WORKBENCH",
+      "cadMetadata": {
+        "sourceCadId": "CAD_WRK_BENCH_HEAVY_001",
+        "sourceRevision": 3,
+        "geometryHash": "a78c910e42d83f12",
+        "units": "mm",
+        "coordinateFrame": "WCS_CELL_ORIGIN",
+        "tessellationToleranceMm": 0.5,
+        "placementWCS": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotationEulerDeg": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      },
+      "dimensionsMm": {
+        "x": 1500,
+        "y": 800,
+        "z": 900
+      },
+      "boundingBoxWCS": {
+        "min": {
+          "x": -750,
+          "y": -400,
+          "z": 0
+        },
+        "max": {
+          "x": 750,
+          "y": 400,
+          "z": 900
+        }
+      },
+      "material": "Structural Steel S235",
+      "massKg": 120
+    },
+    {
+      "elementId": "ELM_FIXTURE",
+      "name": "Pneumatic Assembly Fixture",
+      "category": "FIXTURE",
+      "cadMetadata": {
+        "sourceCadId": "CAD_FIX_MECH_ASY_002",
+        "sourceRevision": 2,
+        "geometryHash": "b94102d87e1a3c55",
+        "units": "mm",
+        "coordinateFrame": "WCS_CELL_ORIGIN",
+        "tessellationToleranceMm": 0.2,
+        "placementWCS": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 900
+          },
+          "rotationEulerDeg": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      },
+      "dimensionsMm": {
+        "x": 400,
+        "y": 300,
+        "z": 150
+      },
+      "boundingBoxWCS": {
+        "min": {
+          "x": -200,
+          "y": -150,
+          "z": 900
+        },
+        "max": {
+          "x": 200,
+          "y": 150,
+          "z": 1050
+        }
+      },
+      "material": "Anodized Aluminum 6061-T6",
+      "massKg": 18.5
+    },
+    {
+      "elementId": "ELM_COMPONENT",
+      "name": "Subassembly Gearbox Case",
+      "category": "COMPONENT",
+      "cadMetadata": {
+        "sourceCadId": "CAD_PRT_SUBASY_MAIN_001",
+        "sourceRevision": 1,
+        "geometryHash": "c12345e67890abcd",
+        "units": "mm",
+        "coordinateFrame": "WCS_CELL_ORIGIN",
+        "tessellationToleranceMm": 0.1,
+        "placementWCS": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 950
+          },
+          "rotationEulerDeg": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      },
+      "dimensionsMm": {
+        "x": 250,
+        "y": 180,
+        "z": 120
+      },
+      "boundingBoxWCS": {
+        "min": {
+          "x": -125,
+          "y": -90,
+          "z": 950
+        },
+        "max": {
+          "x": 125,
+          "y": 90,
+          "z": 1070
+        }
+      },
+      "material": "Cast Aluminum A356",
+      "massKg": 3.5
+    },
+    {
+      "elementId": "ELM_TOOL",
+      "name": "Angle Nutrunner Electric Torque Tool",
+      "category": "TOOL",
+      "cadMetadata": {
+        "sourceCadId": "CAD_TOL_NUTRUNNER_ANG_004",
+        "sourceRevision": 4,
+        "geometryHash": "d987654321fedcba",
+        "units": "mm",
+        "coordinateFrame": "WCS_CELL_ORIGIN",
+        "tessellationToleranceMm": 0.1,
+        "placementWCS": {
+          "position": {
+            "x": 350,
+            "y": -200,
+            "z": 950
+          },
+          "rotationEulerDeg": {
+            "x": 0,
+            "y": 0,
+            "z": 45
+          }
+        }
+      },
+      "dimensionsMm": {
+        "x": 80,
+        "y": 320,
+        "z": 90
+      },
+      "boundingBoxWCS": {
+        "min": {
+          "x": 310,
+          "y": -360,
+          "z": 950
+        },
+        "max": {
+          "x": 390,
+          "y": -40,
+          "z": 1040
+        }
+      },
+      "material": "Composite Housing",
+      "massKg": 1.8
+    },
+    {
+      "elementId": "ELM_BIN_A",
+      "name": "Raw Parts Storage Bin A",
+      "category": "STORAGE_BIN",
+      "cadMetadata": {
+        "sourceCadId": "CAD_WRK_BENCH_HEAVY_001",
+        "sourceRevision": 3,
+        "geometryHash": "a78c910e42d83f12",
+        "units": "mm",
+        "coordinateFrame": "WCS_CELL_ORIGIN",
+        "tessellationToleranceMm": 0.5,
+        "placementWCS": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotationEulerDeg": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      },
+      "dimensionsMm": {
+        "x": 300,
+        "y": 250,
+        "z": 180
+      },
+      "boundingBoxWCS": {
+        "min": {
+          "x": -600,
+          "y": 200,
+          "z": 900
+        },
+        "max": {
+          "x": -300,
+          "y": 450,
+          "z": 1080
+        }
+      },
+      "massKg": 4
+    },
+    {
+      "elementId": "ELM_SAFETY_FRAME",
+      "name": "Transparent Polycarbonate Safety Enclosure",
+      "category": "SAFETY_ENCLOSURE",
+      "cadMetadata": {
+        "sourceCadId": "CAD_WRK_BENCH_HEAVY_001",
+        "sourceRevision": 3,
+        "geometryHash": "a78c910e42d83f12",
+        "units": "mm",
+        "coordinateFrame": "WCS_CELL_ORIGIN",
+        "tessellationToleranceMm": 0.5,
+        "placementWCS": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotationEulerDeg": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      },
+      "dimensionsMm": {
+        "x": 1600,
+        "y": 900,
+        "z": 1200
+      },
+      "boundingBoxWCS": {
+        "min": {
+          "x": -800,
+          "y": -450,
+          "z": 900
+        },
+        "max": {
+          "x": 800,
+          "y": 450,
+          "z": 2100
+        }
+      },
+      "massKg": 45
+    }
+  ]
+}

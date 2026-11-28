@@ -13,6 +13,8 @@ import { SparseMatrix } from "./SparseMatrix";
 import { FEMModel } from "./FEMTypes";
 import { FEMDOFManager } from "./FEMDOFManager";
 import { FEMElementFormulation } from "./FEMElementFormulation";
+import { MaterialStateManager } from "./MaterialStateManager";
+import { ConstitutiveModel } from "./ConstitutiveModel";
 
 export interface SparseAssemblyResult {
   readonly K_sparse: SparseMatrix;
@@ -173,7 +175,7 @@ export class GlobalAssemblyEngine {
     return {
       K,
       F,
-      trace: sparseResult.trace as any[]
+      trace: [...sparseResult.trace]
     };
   }
 

@@ -1,0 +1,102 @@
+{
+  "revision": 4,
+  "artifactCount": 12,
+  "results": [
+    {
+      "filename": "TASK007-004_FINAL_QUALIFICATION_REPORT.md",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 4507,
+      "sha256": "e744594912ccb478efeb9d4423f3c3adc2e516ac799fa4963d152f95aac6d9d2"
+    },
+    {
+      "filename": "CAD_GEOMETRY_VALIDATION_REPORT.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 2255,
+      "sha256": "e62942361f221ef0ecab8172d01bc83da3f644c819c5c04c72776186492c6492"
+    },
+    {
+      "filename": "PHYSICAL_MEASUREMENT_REPORT.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 1972,
+      "sha256": "78b0a9b7e9f3537983b47bb6af0e64851304ec7de224ad1b2158ea0651fa3c15"
+    },
+    {
+      "filename": "INDUSTRIAL_WORKSTATION_DATA_REGISTER.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 6001,
+      "sha256": "b9ce32fac9d933e37af13221f4b4582afe8e87a621766f60d423ebfb1ef4db9d"
+    },
+    {
+      "filename": "WORKSTATION_ANALYSIS_RAW_RESULTS.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 13783,
+      "sha256": "81c23a83105b2f49696fbb84aec7927eaf3bcde6af936d5d43a0e36f72350bb3"
+    },
+    {
+      "filename": "ERGONOMIC_METHOD_VALIDITY_REPORT.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 667,
+      "sha256": "6c0f922e0374c761ed4e2b1a0bc089dc9d9d44b4d6632a0aeb418f5144cca0ac"
+    },
+    {
+      "filename": "PHYSICAL_VS_COMPUTED_COMPARISON.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 181,
+      "sha256": "e453deb430e26f353d25b5458520ece55795b2c07f5b11e3b23f40625d2e8de9"
+    },
+    {
+      "filename": "CANONICAL_PROVENANCE_REPORT.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 2537,
+      "sha256": "09ab82a4876e42f4b1599ec1e94382cb70d6e9d9c12d69966673f53e4d042381"
+    },
+    {
+      "filename": "ANTHROPOMETRIC_PROFILE_REPORT.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 996,
+      "sha256": "4f6b9c3bd644f89ef2a7898d459cae22e824e7d74931994b85a7ac8394cd1038"
+    },
+    {
+      "filename": "TASK_SEQUENCE_DEFINITION.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 3223,
+      "sha256": "74d0d93177e9c211366dce6afcaab09cd50f8ae9e15e5551652878dc51f2d6b3"
+    },
+    {
+      "filename": "ARTIFACT_HASH_VERIFICATION.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 125,
+      "sha256": "3470010eb6259048d8637608459d9ffbe02d20227c1826bfc33f1a7b2e1dc711"
+    },
+    {
+      "filename": "BASELINE_REPRODUCIBILITY.json",
+      "writeSuccess": true,
+      "readbackSuccess": true,
+      "contentMatch": true,
+      "byteLength": 698,
+      "sha256": "4ccb91d21ff53b376e9c0dc48cee8505b0b22e6374ef363742b13cee055cce89"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/app/applet[39m
+
+ [32m✓[39m src/engine/dhm/__tests__/HumanReachabilityEngine.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 7258[2mms[22m[39m
+   [32m✓[39m SECP-HFEE-001 TASK 004 — Human Reachability & Envelopes Test Battery [2m(18)[22m
+     [33m[2m✓[22m[39m TEST-003: Evaluates reachability for Left Hand and Right Hand independently[33m 396[2mms[22m[39m
+     [33m[2m✓[22m[39m TEST-011: Generates bit-for-bit identical 3D reach envelopes across repeated runs[33m 2070[2mms[22m[39m
+     [33m[2m✓[22m[39m TEST-012: Evaluates sampling resolution changes and coverage ratios[33m 2554[2mms[22m[39m
+ [32m✓[39m src/engine/dhm/__tests__/HumanKinematicsEngine.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1995[2mms[22m[39m
+   [32m✓[39m SECP-HFEE-001 TASK 003 — Human Kinematics & Posture Solver Test Battery [2m(17)[22m
+     [33m[2m✓[22m[39m TEST-008: Solves multi-effector IK for Left Hand and Right Hand simultaneously[33m 309[2mms[22m[39m
+     [33m[2m✓[22m[39m TEST-013: Produces bit-for-bit identical solved joint angles across repeated runs[33m 388[2mms[22m[39m
+ [32m✓[39m src/engine/dhm/__tests__/HumanVisionEngine.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+ [32m✓[39m src/engine/dhm/__tests__/DHMDataFoundation.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/engine/dhm/__tests__/IndustrialWorkstationQualification.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 46265[2mms[22m[39m
+   [32m✓[39m TASK007-004-G — Qualification Evidence Integrity Audit Suite [2m(14)[22m
+     [32m✓[39m 2. Five-Run Repeatability Audit [2m(2)[22m
+       [33m[2m✓[22m[39m verifies 5-run repeatability audit with 100% bit-for-bit digest hash identity[33m 28061[2mms[22m[39m
+       [33m[2m✓[22m[39m excludes timestamps and random IDs from provenance digest[33m 11840[2mms[22m[39m
+[90mstdout[2m | src/engine/dhm/__tests__/WorkstationIntegrityAudit.test.ts[2m > [22m[2mSECP-HFEE-001 TASK 007-002-C — Workstation Numerical & Canonical Integrity Audit[2m > [22m[2mF. Performance Profiling Audit[2m > [22m[2mAUDIT-F1: Profiles subsystem timing breakdowns across grid sampling
+[22m[39m[PERF_PROFILE] Total 27-Sample Workstation Heatmap Execution Time: 824.42 ms (18.32 ms/sample)
+
+ [32m✓[39m src/engine/dhm/__tests__/WorkstationIntegrityAudit.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 7259[2mms[22m[39m
+   [32m✓[39m SECP-HFEE-001 TASK 007-002-C — Workstation Numerical & Canonical Integrity Audit [2m(9)[22m
+     [32m✓[39m A. Solver Integrity Audit [2m(1)[22m
+       [33m[2m✓[22m[39m AUDIT-A1: Compares 300-iteration vs 100-iteration solver configurations on identical grid inputs[33m 1826[2mms[22m[39m
+     [32m✓[39m B. Grid Mathematics Audit [2m(2)[22m
+       [33m[2m✓[22m[39m AUDIT-B1: Verifies sample count, unique IDs, unique coordinates, and bounds policies[33m 403[2mms[22m[39m
+       [33m[2m✓[22m[39m AUDIT-B2: Verifies non-divisible extent floor boundary policy[33m 408[2mms[22m[39m
+     [32m✓[39m C. Coordinate-Frame Consistency Audit [2m(2)[22m
+       [33m[2m✓[22m[39m AUDIT-C1: Validates identity, translation, 90-degree yaw, and combined transforms[33m 574[2mms[22m[39m
+     [32m✓[39m D. Sample-State Integrity Audit [2m(1)[22m
+       [33m[2m✓[22m[39m AUDIT-D1: Verifies that 100% of samples are retained and state classifications are uncompromised[33m 1382[2mms[22m[39m
+     [32m✓[39m E. Canonical Provenance & Persistence Audit [2m(2)[22m
+       [33m[2m✓[22m[39m AUDIT-E1: Verifies canonical binding coverage and provenance invalidation on material input mutations[33m 815[2mms[22m[39m
+       [33m[2m✓[22m[39m AUDIT-E2: Explicitly verifies PERSISTENCE_NOT_PROVEN limitation marker[33m 804[2mms[22m[39m
+     [32m✓[39m F. Performance Profiling Audit [2m(1)[22m
+       [33m[2m✓[22m[39m AUDIT-F1: Profiles subsystem timing breakdowns across grid sampling[33m 827[2mms[22m[39m
+ [32m✓[39m src/engine/dhm/__tests__/WorkstationAnalysisEngine.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2423[2mms[22m[39m
+   [32m✓[39m SECP-HFEE-001 TASK 007-002 — Workstation Analysis & Ergonomic Heatmap Engine Test Battery [2m(6)[22m
+     [33m[2m✓[22m[39m TEST-001: Produces bit-for-bit identical 3D spatial field results and provenance hashes across repeated runs[33m 678[2mms[22m[39m
+     [33m[2m✓[22m[39m TEST-005: Evaluates sampling resolution variations (coarse vs fine grid)[33m 1112[2mms[22m[39m
+ [32m✓[39m src/engine/dhm/__tests__/HumanEnvironmentInteraction.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 996[2mms[22m[39m
+   [32m✓[39m HumanEnvironmentInteractionEngine Forensic Audit [2m(5)[22m
+     [33m[2m✓[22m[39m should identify INFEASIBLE_REACH for a target too far away[33m 889[2mms[22m[39m
+ [32m✓[39m src/engine/dhm/__tests__/HumanErgonomicsEngine.test.ts [2m([22m[2m34 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32m✓[39m src/engine/dhm/__tests__/CoordinateTransformFidelity.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[32m147 passed[39m[22m[90m (147)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 10:28:30
+[2m   Duration [22m 71.62s[2m (tests 97%, import 1%, transform 1%)[22m
+

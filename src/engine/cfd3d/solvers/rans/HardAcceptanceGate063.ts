@@ -9,6 +9,9 @@ import { ModelBoundChecker } from './ModelBoundChecker';
 import { RealizabilityChecker } from './RealizabilityChecker';
 import { IndependentTurbulenceModelVerifier } from './IndependentTurbulenceModelVerifier';
 import { TurbulenceModelReplay } from './TurbulenceModelReplay';
+import { CFDMesh3D } from '../../mesh/CFDMeshTypes';
+import { RansFieldState } from './RansSolverTypes';
+import { MaterialProperties } from '../laminar/LaminarSolverTypes';
 
 export interface Gate063Evaluation {
   readonly gateId: string;
@@ -43,9 +46,17 @@ export class HardAcceptanceGate063 {
 
     const identity = model.getIdentity();
 
-    const mockMesh: any = { cells: [] };
-    const mockMeanFlow: any = { meanVelocity: [] };
-    const mockMaterial: any = { density: 1.2, viscosity: 1.8e-5 };
+    const mockMesh: CFDMesh3D = { cells: [], faces: [] };
+    const mockMeanFlow: RansFieldState = {
+      stateId: 'gate-063-mean',
+      meanVelocity: [],
+      meanPressure: [],
+      turbulenceVariables: {},
+      turbulentViscosity: [],
+      hash: 'gate-063-mean-hash',
+      timestamp
+    };
+    const mockMaterial: MaterialProperties = { density: 1.2, viscosity: 1.8e-5, isConstant: true };
     
     const initialState = model.initialize(mockMesh, mockMeanFlow, mockMaterial, {});
     const bounds = ModelBoundChecker.check(initialState);

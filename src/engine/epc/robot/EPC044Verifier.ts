@@ -19,7 +19,7 @@ import {
 } from './RobotForwardKinematicsTypes';
 
 export class EPC044Verifier {
-  public static readonly EPC_ID = 'EPC-044';
+  public static readonly EPC_ID = 'EPC-044' as const;
   public static readonly NAME = 'Forward Kinematics Specification & Verification';
 
   /**
@@ -94,7 +94,7 @@ export class EPC044Verifier {
       evidenceHash: ''
     };
 
-    const rawEvidence = {
+    const rawEvidence: Omit<EPC044EvidencePackage, 'evidenceHash' | 'verdict'> = {
       epcId: EPC044Verifier.EPC_ID,
       robotId: fkResult.robotId,
       revision: fkResult.robotRevision,
@@ -152,7 +152,14 @@ export class EPC044Verifier {
       },
       testResults,
       traceability,
-      timestamp
+      timestamp,
+      provenance: {
+        who: 'SECP-ROBOT-KINEMATICS-ENGINE',
+        what: 'EPC-044 Forward Kinematics Verification',
+        when: timestamp,
+        engine: 'RobotForwardKinematicsEngine',
+        version: '1.0.0'
+      }
     };
 
     const evidenceHash = EvidenceIntegrityService.computeHash(rawEvidence);
@@ -162,7 +169,6 @@ export class EPC044Verifier {
 
     return {
       ...rawEvidence,
-      epcId: 'EPC-044',
       evidenceHash,
       verdict: allPassed ? 'PASS' : 'FAIL'
     };

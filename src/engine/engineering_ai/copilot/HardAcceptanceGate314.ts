@@ -8,6 +8,7 @@
  */
 
 import { EngineeringCopilotService } from './EngineeringCopilotService';
+import { EngineeringActionPlan } from './EngineeringCopilotTypes314';
 import { EvidenceBus314 } from './EvidenceBus314';
 
 export interface GateTestResult314 {
@@ -61,8 +62,8 @@ export class HardAcceptanceGate314 {
     let contextErrCaught = false;
     try {
       this.copilot.createSession('ENG-USER-01', {});
-    } catch (err: any) {
-      if (err.message.includes('CONTEXT_REQUIRED')) contextErrCaught = true;
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('CONTEXT_REQUIRED')) contextErrCaught = true;
     }
     test(2, 'Context Required Guard (Rule 7)', contextErrCaught, 'Exception thrown when mandatory project context is missing.');
 
@@ -120,8 +121,8 @@ export class HardAcceptanceGate314 {
     let busErrCaught = false;
     try {
       this.evidenceBus.queryEvidence({});
-    } catch (err: any) {
-      if (err.message.includes('EVIDENCE_UNAVAILABLE')) busErrCaught = true;
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('EVIDENCE_UNAVAILABLE')) busErrCaught = true;
     }
     this.evidenceBus.setAvailable(true); // Restore
     test(13, 'Evidence Bus Offline Failure Isolation (Rule 195)', busErrCaught, 'EVIDENCE_UNAVAILABLE error raised when Evidence Bus is offline.');
@@ -130,8 +131,8 @@ export class HardAcceptanceGate314 {
     let toolFailedCaught = false;
     try {
       this.copilot.processEngineerRequest('Test bracket with highest accuracy', session, { simulateToolFailure: true });
-    } catch (err: any) {
-      if (err.message.includes('TOOL_FAILED')) toolFailedCaught = true;
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('TOOL_FAILED')) toolFailedCaught = true;
     }
     test(14, 'Tool Execution Failure Handling (Rule 196)', toolFailedCaught, 'TOOL_FAILED reported faithfully on hardware memory exception.');
 
@@ -162,8 +163,8 @@ export class HardAcceptanceGate314 {
     let permDeniedCaught = false;
     try {
       this.copilot.executeActionPlan(releasePlan, viewerSession);
-    } catch (err: any) {
-      if (err.message.includes('PERMISSION_DENIED')) permDeniedCaught = true;
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('PERMISSION_DENIED')) permDeniedCaught = true;
     }
     test(15, 'Role-Based Access Control Permission Guard (Rule 194)', permDeniedCaught, 'PERMISSION_DENIED thrown when VIEWER attempts RELEASE_ACTION.');
 

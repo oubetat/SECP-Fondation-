@@ -3,8 +3,7 @@ import {
   ShaftRecognitionResult, 
   BearingInstance 
 } from './BearingTypes';
-import { AssemblyComponent } from '../AssemblyConstraintTypes';
-import { AssemblyConstraint } from '../AssemblyConstraintTypes';
+import { AssemblyComponent, AssemblyConstraint, Transform3D } from '../AssemblyConstraintTypes';
 
 export class BearingPlacementEngine {
   public static recognizeShaft(
@@ -43,16 +42,16 @@ export class BearingPlacementEngine {
       partNumber: bearing.partNumber,
       name: `${bearing.standard} ${bearing.partNumber} Bearing`,
       assemblyId,
-      placementTransform: {
+      placementTransform: new Transform3D({
         position: { x: 0, y: 0, z: offsetZ },
         rotation: { x: 0, y: 0, z: 0 },
         matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, offsetZ, 0, 0, 0, 1]
-      },
-      worldTransform: {
+      }),
+      worldTransform: new Transform3D({
         position: { x: 0, y: 0, z: offsetZ },
         rotation: { x: 0, y: 0, z: 0 },
         matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, offsetZ, 0, 0, 0, 1]
-      },
+      }),
       motionModel: 'ROTATIONAL_FREE',
       currentRotationDeg: 0,
       innerRingSpeedRpm: 0,

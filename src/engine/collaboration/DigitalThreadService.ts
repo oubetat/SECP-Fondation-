@@ -1,13 +1,36 @@
-import { DigitalThreadNode, DigitalThreadEdge, ThreadProjectionView } from './DigitalThreadTypes';
+import {
+  DigitalThreadNode,
+  DigitalThreadEdge,
+  DigitalThreadNodeType,
+  DigitalThreadRelationshipType,
+  ThreadProjectionView,
+} from './DigitalThreadTypes';
+
+export interface DigitalThreadEntityEventInput {
+  eventType: string;
+  entityId: string;
+  entityType: DigitalThreadNodeType;
+  version: string;
+  actor: {
+    id: string;
+    name: string;
+    role: string;
+    organizationId: string;
+  };
+  payload: Record<string, unknown>;
+}
 
 export class DigitalThreadService {
   private static instance: DigitalThreadService;
+  private static nodeSeq = 0;
+  private static edgeSeq = 0;
 
   private nodes: DigitalThreadNode[] = [
     {
       id: 'PART-TURB-BLADE-REV-B',
       name: 'Turbine Blade High Pressure',
       type: 'PART',
+      category: 'PART',
       revision: 'REV-B',
       status: 'RELEASED',
       owner: 'Aerothermal Lead',
@@ -17,6 +40,7 @@ export class DigitalThreadService {
       id: 'REQ-AERO-089',
       name: 'Max Thermal Resistance Requirement',
       type: 'REQUIREMENT',
+      category: 'REQUIREMENT',
       revision: 'v1.2',
       status: 'APPROVED',
       owner: 'Systems Eng',
@@ -38,6 +62,74 @@ export class DigitalThreadService {
       DigitalThreadService.instance = new DigitalThreadService();
     }
     return DigitalThreadService.instance;
+  }
+
+  public addNode(input: {
+    id?: string;
+    category: DigitalThreadNodeType;
+    name: string;
+    description?: string;
+    revision?: string;
+    status?: string;
+    owner?: string;
+    metadata?: Record<string, unknown>;
+  }): DigitalThreadNode {
+    DigitalThreadService.nodeSeq += 1;
+    const node: DigitalThreadNode = {
+      id: input.id ?? `DT-NODE-${DigitalThreadService.nodeSeq}`,
+      name: input.name,
+      type: input.category,
+      category: input.category,
+      description: input.description ?? '',
+      revision: input.revision ?? '1.0.0',
+      status: input.status ?? 'RECORDED',
+      owner: input.owner ?? 'SYSTEM',
+      timestamp: new Date().toISOString(),
+      metadata: input.metadata ?? {},
+    };
+    this.nodes.push(node);
+    return node;
+  }
+
+  public addEdge(input: {
+    id?: string;
+    sourceId: string;
+    targetId: string;
+    type: DigitalThreadRelationshipType;
+    classification?: string;
+    description?: string;
+    metadata?: Record<string, unknown>;
+  }): DigitalThreadEdge {
+    DigitalThreadService.edgeSeq += 1;
+    const edge: DigitalThreadEdge = {
+      id: input.id ?? `DT-EDGE-${DigitalThreadService.edgeSeq}`,
+      source: input.sourceId,
+      target: input.targetId,
+      sourceNodeId: input.sourceId,
+      targetNodeId: input.targetId,
+      relationship: input.type,
+      classification: input.classification,
+      description: input.description,
+      metadata: input.metadata ?? {},
+    };
+    this.edges.push(edge);
+    return edge;
+  }
+
+  public static recordEntityEvent(event: DigitalThreadEntityEventInput): DigitalThreadNode {
+    const service = this.getInstance();
+    return service.addNode({
+      id: event.entityId,
+      category: event.entityType,
+      name: `${event.eventType}:${event.entityId}`,
+      revision: event.version,
+      status: 'RECORDED',
+      owner: event.actor.id,
+      metadata: {
+        actor: event.actor,
+        ...event.payload,
+      },
+    });
   }
 
   public getNodes(): DigitalThreadNode[] {

@@ -79,9 +79,7 @@ export class UnitRegistry {
     this.register({ id: 'celsius', symbol: '°C', name: 'Celsius', dimension: Dimension.TEMPERATURE, scale: 1, offset: 273.15, system: 'METRIC', aliases: ['C'] });
 
     // DERIVED
-    this.register({ id: 'hertz', symbol: 'Hz', name: 'Hertz', dimension: Dimension.TIME.divide(Dimension.TIME).divide(Dimension.TIME), scale: 1, offset: 0, system: 'SI', aliases: [] }); // T^-1 actually
-    // Fix Hertz dimension
-    this.units.get('hertz')!.dimension = Dimension.SCALAR.divide(Dimension.TIME);
+    this.register({ id: 'hertz', symbol: 'Hz', name: 'Hertz', dimension: Dimension.SCALAR.divide(Dimension.TIME), scale: 1, offset: 0, system: 'SI', aliases: [] });
 
     this.register({ id: 'newton', symbol: 'N', name: 'Newton', dimension: Dimension.FORCE, scale: 1, offset: 0, system: 'SI', aliases: [] });
     this.register({ id: 'pascal', symbol: 'Pa', name: 'Pascal', dimension: Dimension.PRESSURE, scale: 1, offset: 0, system: 'SI', aliases: [] });

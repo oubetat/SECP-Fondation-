@@ -175,8 +175,8 @@ export class GearInvoluteEngine {
 
       // 3. Tip Land (Arc connecting top of left flank to top of right flank)
       const tipLand: InvolutePoint2D[] = [];
-      const tipAngleLeft = leftFlank[leftFlank.length - 1].angleRad;
-      const tipAngleRight = rightFlank[0].angleRad;
+      const tipAngleLeft = leftFlank[leftFlank.length - 1]?.angleRad ?? 0;
+      const tipAngleRight = rightFlank[0]?.angleRad ?? 0;
       const tipSteps = 4;
       for (let j = 0; j <= tipSteps; j++) {
         const tAngle = tipAngleLeft + (j / tipSteps) * (tipAngleRight - tipAngleLeft);
@@ -190,7 +190,7 @@ export class GearInvoluteEngine {
 
       // 4. Root Fillet & Transition Left
       const rootFilletLeft: InvolutePoint2D[] = [];
-      const baseAngleLeft = leftFlank[0].angleRad;
+      const baseAngleLeft = leftFlank[0]?.angleRad ?? 0;
       const rootStepAngleLeft = baseAngleLeft - (toothAngularPitch - toothAnglePitch) / 8;
       rootFilletLeft.push({
         x: rRoot * Math.cos(rootStepAngleLeft),
@@ -201,7 +201,7 @@ export class GearInvoluteEngine {
 
       // 5. Root Fillet & Transition Right
       const rootFilletRight: InvolutePoint2D[] = [];
-      const baseAngleRight = rightFlank[rightFlank.length - 1].angleRad;
+      const baseAngleRight = rightFlank[rightFlank.length - 1]?.angleRad ?? 0;
       const rootStepAngleRight = baseAngleRight + (toothAngularPitch - toothAnglePitch) / 8;
       rootFilletRight.push({
         x: rRoot * Math.cos(rootStepAngleRight),

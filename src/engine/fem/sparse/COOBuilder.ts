@@ -5,9 +5,13 @@ export class COOBuilder {
   readonly cols: number;
   private entries: Map<string, number> = new Map();
 
-  constructor(rows: number, cols: number) {
+  constructor(rows: number, cols: number, _estimatedNNZ: number = 0) {
     this.rows = rows;
     this.cols = cols;
+  }
+
+  public reserve(_capacity: number): void {
+    // Dynamic map backing reserves entries on demand
   }
 
   public add(row: number, col: number, val: number): void {
@@ -17,18 +21,34 @@ export class COOBuilder {
     this.entries.set(key, curr + val);
   }
 
-  public addBlock(rowIndices: number[], colIndices: number[], block: number[][]): void {
+  public addBlock(rowIndices: number[], colIndices: number[], block: number[][] | Float64Array | number[]): void {
+    const numCols = colIndices.length;
+    const isFlat = block instanceof Float64Array || (Array.isArray(block) && block.length > 0 && typeof block[0] === 'number');
+
     for (let i = 0; i < rowIndices.length; i++) {
       const r = rowIndices[i];
       if (r < 0 || r >= this.rows) continue;
-      const rowBlock = block[i];
-      if (!rowBlock) continue;
-      for (let j = 0; j < colIndices.length; j++) {
-        const c = colIndices[j];
-        if (c < 0 || c >= this.cols) continue;
-        const val = rowBlock[j];
-        if (val !== undefined && val !== 0) {
-          this.add(r, c, val);
+
+      if (isFlat) {
+        const flatBlock = block as Float64Array | number[];
+        for (let j = 0; j < numCols; j++) {
+          const c = colIndices[j];
+          if (c < 0 || c >= this.cols) continue;
+          const val = flatBlock[i * numCols + j];
+          if (val !== undefined && val !== 0) {
+            this.add(r, c, val);
+          }
+        }
+      } else {
+        const rowBlock = (block as number[][])[i];
+        if (!rowBlock) continue;
+        for (let j = 0; j < numCols; j++) {
+          const c = colIndices[j];
+          if (c < 0 || c >= this.cols) continue;
+          const val = rowBlock[j];
+          if (val !== undefined && val !== 0) {
+            this.add(r, c, val);
+          }
         }
       }
     }
@@ -39,7 +59,7 @@ export class COOBuilder {
     const sortedKeys = Array.from(this.entries.keys())
       .map(k => {
         const [r, c] = k.split(',').map(Number);
-        return { r, c, val: this.entries.get(k)! };
+        return { r, c, val: this.entries.get(k) ?? 0 };
       })
       .filter(item => {
         if (policy === 'PRUNE') {

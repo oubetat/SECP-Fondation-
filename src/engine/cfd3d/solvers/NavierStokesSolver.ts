@@ -6,7 +6,7 @@
 import { CfdMesh } from '../mesh/CfdMesh';
 import { CfdScalarField, CfdVectorField } from '../mesh/CfdField';
 import { FiniteVolumeDiscretizer } from '../fvm/FiniteVolumeDiscretizer';
-import { ConvectionSchemeType, FvmOptions, CfdCellEquation } from '../fvm/FvmTypes';
+import { ConvectionSchemeType, FvmOptions, CfdCellEquation } from '../fvm/FVMTypes';
 import { 
   NavierStokesConfig, 
   NavierStokesIterationResult, 

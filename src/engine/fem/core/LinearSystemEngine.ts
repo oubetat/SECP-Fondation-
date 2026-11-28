@@ -20,8 +20,9 @@ export class LinearSystemEngine {
   public solve(K: Matrix, F: number[]): number[] {
     try {
       return solveLinearSystem(K, F);
-    } catch (e: any) {
-      if (e.message && (e.message.includes("singular") || e.message.includes("NUMERICAL_SINGULARITY"))) {
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes("singular") || msg.includes("NUMERICAL_SINGULARITY")) {
         throw new Error("UNEXPECTED_SINGULARITY: or UNDER_CONSTRAINED_MODEL");
       }
       throw e;
@@ -39,12 +40,13 @@ export class LinearSystemEngine {
   ): PCGResult {
     try {
       return SparsePCGSolver.solve(K, F, options);
-    } catch (e: any) {
-      if (e.message && e.message.includes("PCG_NON_SPD")) {
-        throw new Error(`[NUMERICAL_FAILURE] System is not Symmetric Positive-Definite (under-constrained or mechanism detected): ${e.message}`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes("PCG_NON_SPD")) {
+        throw new Error(`[NUMERICAL_FAILURE] System is not Symmetric Positive-Definite (under-constrained or mechanism detected): ${msg}`);
       }
-      if (e.message && e.message.includes("PCG_CONVERGENCE_FAILURE")) {
-        throw new Error(`[SOLVER_DIVERGENCE] PCG failed to reach convergence: ${e.message}`);
+      if (msg.includes("PCG_CONVERGENCE_FAILURE")) {
+        throw new Error(`[SOLVER_DIVERGENCE] PCG failed to reach convergence: ${msg}`);
       }
       throw e;
     }

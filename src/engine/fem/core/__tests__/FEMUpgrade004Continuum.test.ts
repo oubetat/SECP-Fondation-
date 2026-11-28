@@ -3,6 +3,7 @@ import { FEMCore } from '../FEMCore';
 import { T62DFormulation } from '../T62DFormulation';
 import { Q42DFormulation } from '../Q42DFormulation';
 import { DOFComponent, FEMModel, FEMNode, FEMElement, FEMMaterial, FEMSection } from '../FEMTypes';
+import { DomainBindingTestUtility } from '../../../crossdomain/DomainBindingTestUtility';
 
 describe('SECP-FEM-UPGRADE-004: Advanced 2D Continuum Elements (T6 & Q4) Test Suite', () => {
 
@@ -69,7 +70,7 @@ describe('SECP-FEM-UPGRADE-004: Advanced 2D Continuum Elements (T6 & Q4) Test Su
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const elemResult = res.fields.elementFields.get('E1');
     expect(elemResult).toBeDefined();
 
@@ -119,7 +120,7 @@ describe('SECP-FEM-UPGRADE-004: Advanced 2D Continuum Elements (T6 & Q4) Test Su
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     expect(res.equilibrium.ok).toBe(true);
   });
 
@@ -189,7 +190,7 @@ describe('SECP-FEM-UPGRADE-004: Advanced 2D Continuum Elements (T6 & Q4) Test Su
       boundaryConditions: []
     };
 
-    expect(() => fem.solve(modelDegenerate)).toThrow('[INVERTED_OR_DEGENERATE_ELEMENT]');
+    expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelDegenerate))).toThrow('[INVERTED_OR_DEGENERATE_ELEMENT]');
   });
 
 
@@ -242,7 +243,7 @@ describe('SECP-FEM-UPGRADE-004: Advanced 2D Continuum Elements (T6 & Q4) Test Su
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const elemResult = res.fields.elementFields.get('E1');
     expect(elemResult).toBeDefined();
 
@@ -281,7 +282,7 @@ describe('SECP-FEM-UPGRADE-004: Advanced 2D Continuum Elements (T6 & Q4) Test Su
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     const u2 = res.displacements.get('N2')?.UX ?? 0;
     // P_total = 100,000 N, L = 1000 mm, E = 200,000 MPa, A = 1000 mm^2
     // delta = P * L / (E * A) = 100000 * 1000 / (200000 * 1000) = 0.5 mm
@@ -322,7 +323,7 @@ describe('SECP-FEM-UPGRADE-004: Advanced 2D Continuum Elements (T6 & Q4) Test Su
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     expect(res.equilibrium.ok).toBe(true);
   });
 
@@ -349,7 +350,7 @@ describe('SECP-FEM-UPGRADE-004: Advanced 2D Continuum Elements (T6 & Q4) Test Su
       boundaryConditions: []
     };
 
-    expect(() => fem.solve(modelInverted)).toThrow('[INVERTED_OR_DEGENERATE_ELEMENT]');
+    expect(() => fem.solve(DomainBindingTestUtility.createSealedFemBinding(modelInverted))).toThrow('[INVERTED_OR_DEGENERATE_ELEMENT]');
   });
 
   it('Q4-007: Gauss integration rule area verification (2x2 rule)', () => {
@@ -400,7 +401,7 @@ describe('SECP-FEM-UPGRADE-004: Advanced 2D Continuum Elements (T6 & Q4) Test Su
       ]
     };
 
-    const res = fem.solve(model);
+    const res = fem.solve(DomainBindingTestUtility.createSealedFemBinding(model));
     expect(res.equilibrium.ok).toBe(true);
     expect(res.sparseMetrics.totalDOFs).toBeGreaterThan(10);
   });

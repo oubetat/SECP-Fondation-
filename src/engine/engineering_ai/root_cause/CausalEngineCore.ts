@@ -7,16 +7,17 @@ export class FailureNormalizer {
 
     // Extract from diagnostics
     record.diagnostics.forEach(diag => {
+      const eventName = diag.event ?? 'UNKNOWN_EVENT';
       signatures.push({
         failureId: `FAIL-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
         domain: 'SIMULATION',
-        category: this.mapEventToCategory(diag.event),
-        observable: diag.event,
+        category: this.mapEventToCategory(eventName),
+        observable: eventName,
         metric: 'DIAGNOSTIC_VERDICT',
         observedValue: diag.verdict === 'FAILED' ? 1 : 0,
         expectedRange: [0, 0],
         threshold: 0,
-        severity: diag.severity as any || 'MAJOR',
+        severity: (diag.severity as FailureSignature['severity']) || 'MAJOR',
         source: 'DIAGNOSTIC_ENGINE'
       });
     });
