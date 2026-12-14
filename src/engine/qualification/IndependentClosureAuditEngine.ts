@@ -15,6 +15,9 @@ import { SystemQualificationEngine, SystemQualificationReport } from './SystemQu
 import { QualificationChangeImpact } from './QualificationChangeImpact';
 import { NodalCircuitSolver } from '../engineeringCore/NodalCircuitSolver';
 import { computeMultidomainCanonicalHash } from '../crossdomain/MultidomainPcbIntegrationEngine';
+import { CanonicalDomainBindingEngine } from '../crossdomain/CanonicalDomainBindingEngine';
+import { ElectricalToCoreBinding } from '../crossdomain/CanonicalDomainBinding';
+import { issueSealingCapability } from '../simulation/SimulationSealingAuthorization';
 import { writeFileSync } from 'fs';
 import { join } from 'path';
 
@@ -38,6 +41,11 @@ export interface IndependentClosureAuditReport {
 }
 
 export class IndependentClosureAuditEngine {
+  private static readonly sealingCapability = issueSealingCapability(
+    'INDEPENDENT_CLOSURE_AUDIT',
+    ['ELECTRICAL']
+  );
+
   /**
    * Executes all 5 Independent Closure Audit Gates (P5-C1 through P5-C5).
    */
@@ -80,7 +88,22 @@ export class IndependentClosureAuditEngine {
     // Gate P5-C2: Independent Solver Mathematical & Physical Verification
     // =========================================================================
     // Independently run Nodal Circuit Solver and check KCL/KVL balance and energy conservation
-    const nodalResult = NodalCircuitSolver.solveDetailed(system.multidomainAssembly.electricalCircuit);
+    const circuitBinding = CanonicalDomainBindingEngine.createBinding(
+      'ELECTRICAL',
+      system.systemId,
+      system.revisionId,
+      system.multidomainAssembly.electricalCircuit,
+      'audit-geo-hash',
+      'audit-topo-hash',
+      'audit-mat-hash',
+      'audit-env-hash',
+      'audit-phys-hash'
+    ) as ElectricalToCoreBinding;
+    CanonicalDomainBindingEngine.sealBinding(
+      circuitBinding,
+      IndependentClosureAuditEngine.sealingCapability
+    );
+    const nodalResult = NodalCircuitSolver.solveDetailed(circuitBinding);
     const powerResidue = Math.abs(nodalResult.powerBalance.imbalanceWatts);
     const p5c2Passed = nodalResult.success && powerResidue <= 1e-12;
 

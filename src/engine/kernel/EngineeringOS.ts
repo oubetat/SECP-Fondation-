@@ -25,8 +25,17 @@ import { initializeAuthorityHandshake } from '../simulation/SimulationAuthorityI
 import { SimulationEngine } from '../simulation/SimulationEngine';
 
 import { SimulationExecutionRegistry } from '../simulation/SimulationExecutionRegistry';
-import { SimulationScenarioRegistry } from '../simulation/SimulationScenarioRegistry';
 import { SimulationIdentityService } from '../simulation/SimulationIdentityService';
+
+export interface EngineeringSystemState {
+  readonly truthEngine: EngineeringObject[];
+  readonly activeTransactions: number;
+  readonly computeResources: ReadonlyArray<{
+    readonly type: 'CPU' | 'WASM' | 'GPU';
+    readonly available: boolean;
+    readonly performanceScore: number;
+  }>;
+}
 
 export class EngineeringOS {
   private static instance: EngineeringOS;
@@ -43,11 +52,21 @@ export class EngineeringOS {
   }
 
   /**
+   * Ensures the authoritative EvidenceBus -> EngineeringEvidenceLedger pipeline is wired.
+   */
+  public ensureEvidenceChainInitialized(): () => void {
+    return EngineeringEvidenceLedger.getInstance().subscribeToEvidenceBus(EvidenceBus.getInstance());
+  }
+
+  /**
    * Initializes a core engineering workflow context.
    */
   public boot(): void {
     console.log('[SECP OS] Booting Engineering OS Architecture 2.0...');
-    
+
+    // Wire authoritative EvidenceBus -> EngineeringEvidenceLedger integration at composition root
+    this.ensureEvidenceChainInitialized();
+
     // Initialize Simulation Authority Boundary
     try {
       initializeAuthorityHandshake();
@@ -131,9 +150,9 @@ export class EngineeringOS {
     console.log(`[SECP OS] Invalidated ${invalidated.length} downstream objects.`);
   }
 
-  public getSystemState(): any {
+  public getSystemState(): EngineeringSystemState {
     return {
-      truthEngine: this.truthEngine.getAllObjects(),
+      truthEngine: this.truthEngine.listAll(),
       activeTransactions: 0,
       computeResources: [
         { type: 'CPU', available: true, performanceScore: 92 },
@@ -174,7 +193,6 @@ export class EngineeringOS {
 
     // Identity, Telemetry & PLM
     SimulationExecutionRegistry.clear();
-    SimulationScenarioRegistry.clear();
     SimulationIdentityService.clear();
     EngineeringIdentityService.getInstance().clear();
     EngineeringTelemetryEngine.getInstance().clearCache();

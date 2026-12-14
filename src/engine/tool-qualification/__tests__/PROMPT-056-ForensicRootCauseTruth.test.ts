@@ -149,7 +149,7 @@ describe('PROMPT-056 — Forensic Root-Cause Regression & Truth Suite', () => {
       expect(targetFeatureId).toBe('FEAT-1');
 
       // Feature FEAT-1 does not exist in features array
-      const found = doc.features.find(f => (f.featureId || f.id) === targetFeatureId);
+      const found = doc.features.find((f: any) => (f.featureId || f.id) === targetFeatureId);
       expect(found).toBeUndefined();
     });
   });

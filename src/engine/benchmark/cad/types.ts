@@ -92,6 +92,17 @@ export interface CADBenchmarkComparison {
   topologyMatched: boolean;
 }
 
+export interface BenchmarkComparisonResult extends CADBenchmarkComparison {
+  deviationDescription?: string;
+}
+
+export type BenchmarkTolerance =
+  | number
+  | {
+      geometricDistanceTol?: number;
+      relativeTol?: number;
+    };
+
 export interface CADBenchmarkResult {
   caseId: string;
   name: string;

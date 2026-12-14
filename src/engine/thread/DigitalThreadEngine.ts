@@ -149,7 +149,7 @@ export class DigitalThreadEngine {
     this.state.evidenceChain = [
       {
         id: `EVID-CFD-${Date.now()}`,
-        cadGeometryHash: this.state.cadEntity.geometryHash,
+        cadGeometryHash: this.state.cadEntity.geometryHash || '',
         status: 'CURRENT',
         authority: 'SYSTEM_SOLVER',
         context: {

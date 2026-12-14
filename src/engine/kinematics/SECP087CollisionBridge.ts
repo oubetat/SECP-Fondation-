@@ -80,8 +80,17 @@ export class SECP087CollisionBridge {
       const msgs: string[] = [];
 
       // Check surface distance for gouges and holder clearance
-      const u = pt.position.x / (surface.width || 100);
-      const v = pt.position.y / (surface.height || 100);
+      const surfacePts = surface.controlPoints.flat();
+      const surfaceWidth =
+        (surfacePts.length > 0
+          ? Math.max(...surfacePts.map(p => p.x)) - Math.min(...surfacePts.map(p => p.x))
+          : 0) || 100;
+      const surfaceHeight =
+        (surfacePts.length > 0
+          ? Math.max(...surfacePts.map(p => p.y)) - Math.min(...surfacePts.map(p => p.y))
+          : 0) || 100;
+      const u = pt.position.x / surfaceWidth;
+      const v = pt.position.y / surfaceHeight;
       const deriv = SECP083ClassASurfaceCore.evaluateSurfaceDerivatives(surface, u, v);
       const distToSurface = Math.hypot(
         pt.position.x - deriv.point.x,

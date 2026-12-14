@@ -23,12 +23,14 @@ export class CFDConservationAuditor {
     let totalOutflowKgS = 0.0;
 
     const rho = fluid.densityKgM3;
-    const hasFaceFluxes = Array.isArray(solution.faceFluxes) && solution.faceFluxes.length === mesh.faces.length;
+    const faceFluxes = Array.isArray(solution.faceFluxes) && solution.faceFluxes.length === mesh.faces.length
+      ? solution.faceFluxes
+      : null;
 
     for (const face of mesh.faces) {
       if (face.boundaryType === 'INLET') {
-        if (hasFaceFluxes) {
-          totalInflowKgS += Math.abs(solution.faceFluxes[face.faceId]);
+        if (faceFluxes) {
+          totalInflowKgS += Math.abs(faceFluxes[face.faceId]);
         } else {
           const u = face.u_bc ?? 0;
           const v = face.v_bc ?? 0;
@@ -37,8 +39,8 @@ export class CFDConservationAuditor {
           totalInflowKgS += Math.abs(rho * vn * face.area);
         }
       } else if (face.boundaryType === 'OUTLET') {
-        if (hasFaceFluxes) {
-          totalOutflowKgS += Math.abs(solution.faceFluxes[face.faceId]);
+        if (faceFluxes) {
+          totalOutflowKgS += Math.abs(faceFluxes[face.faceId]);
         } else {
           const c = face.ownerCellId;
           if (c >= 0 && c < solution.velocity.u.length) {

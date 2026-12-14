@@ -30,12 +30,18 @@ export const CFDBenchmarkPanel: React.FC = () => {
 
   // Interactive Adaptive Engine state
   const [simVelocity, setSimVelocity] = useState<number | null>(null);
-  const [simDensity] = useState<number | null>(null);
-  const [simViscosity] = useState<number | null>(null);
+  const [simDensity, setSimDensity] = useState<number | null>(null);
+  const [simViscosity, setSimViscosity] = useState<number | null>(null);
   const [simTargetCFL, setSimTargetCFL] = useState<number | null>(null);
   const [simMaxIters, setSimMaxIters] = useState<number | null>(null);
   const [simSolution, setSimSolution] = useState<AdaptiveCFDSolution | null>(null);
   const [isSimRunning, setIsSimRunning] = useState<boolean>(false);
+
+  const isSimReady =
+    simVelocity !== null &&
+    simDensity !== null &&
+    simViscosity !== null &&
+    simMaxIters !== null;
 
   const runAllBenchmarks = async () => {
     setIsRunning(true);
@@ -62,6 +68,14 @@ export const CFDBenchmarkPanel: React.FC = () => {
   };
 
   const runAdaptiveSimulation = async () => {
+    if (
+      simVelocity === null ||
+      simDensity === null ||
+      simViscosity === null ||
+      simMaxIters === null
+    ) {
+      return;
+    }
     setIsSimRunning(true);
     try {
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -110,7 +124,6 @@ export const CFDBenchmarkPanel: React.FC = () => {
 
   useEffect(() => {
     runAllBenchmarks();
-    runAdaptiveSimulation();
   }, []);
 
   const handleCopy = () => {
@@ -460,14 +473,16 @@ export const CFDBenchmarkPanel: React.FC = () => {
                 <div>
                   <div className="flex justify-between text-slate-400 mb-1">
                     <span>Inflow Velocity (m/s)</span>
-                    <span className="font-mono text-cyan-400">{simVelocity} m/s</span>
+                    <span className="font-mono text-cyan-400">
+                      {simVelocity !== null ? `${simVelocity} m/s` : 'UNASSIGNED'}
+                    </span>
                   </div>
                   <input
                     type="range"
                     min="1"
                     max="50"
                     step="1"
-                    value={simVelocity}
+                    value={simVelocity ?? 1}
                     onChange={e => setSimVelocity(parseFloat(e.target.value))}
                     className="w-full accent-cyan-500"
                   />
@@ -476,14 +491,16 @@ export const CFDBenchmarkPanel: React.FC = () => {
                 <div>
                   <div className="flex justify-between text-slate-400 mb-1">
                     <span>Target Convective CFL</span>
-                    <span className="font-mono text-cyan-400">{simTargetCFL}</span>
+                    <span className="font-mono text-cyan-400">
+                      {simTargetCFL !== null ? simTargetCFL : 'UNASSIGNED'}
+                    </span>
                   </div>
                   <input
                     type="range"
                     min="0.5"
                     max="10"
                     step="0.5"
-                    value={simTargetCFL}
+                    value={simTargetCFL ?? 0.5}
                     onChange={e => setSimTargetCFL(parseFloat(e.target.value))}
                     className="w-full accent-cyan-500"
                   />
@@ -492,23 +509,52 @@ export const CFDBenchmarkPanel: React.FC = () => {
                 <div>
                   <div className="flex justify-between text-slate-400 mb-1">
                     <span>Max Iterations</span>
-                    <span className="font-mono text-cyan-400">{simMaxIters}</span>
+                    <span className="font-mono text-cyan-400">
+                      {simMaxIters !== null ? simMaxIters : 'UNASSIGNED'}
+                    </span>
                   </div>
                   <input
                     type="range"
                     min="20"
                     max="200"
                     step="10"
-                    value={simMaxIters}
-                    onChange={e => setSimMaxIters(parseInt(e.target.value))}
+                    value={simMaxIters ?? 20}
+                    onChange={e => setSimMaxIters(parseInt(e.target.value, 10))}
                     className="w-full accent-cyan-500"
                   />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-slate-400 block mb-1">Density (kg/m³)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={simDensity ?? ''}
+                      placeholder="UNASSIGNED"
+                      onChange={e => setSimDensity(e.target.value === '' ? null : parseFloat(e.target.value))}
+                      className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs font-mono text-cyan-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-slate-400 block mb-1">Viscosity (Pa·s)</label>
+                    <input
+                      type="number"
+                      step="0.000001"
+                      min="0"
+                      value={simViscosity ?? ''}
+                      placeholder="UNASSIGNED"
+                      onChange={e => setSimViscosity(e.target.value === '' ? null : parseFloat(e.target.value))}
+                      className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs font-mono text-cyan-300"
+                    />
+                  </div>
                 </div>
 
                 <div className="pt-2">
                   <button
                     onClick={runAdaptiveSimulation}
-                    disabled={isSimRunning}
+                    disabled={isSimRunning || !isSimReady}
                     className="w-full py-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-medium rounded-lg text-xs flex items-center justify-center gap-2 transition"
                   >
                     <Play className={`w-3.5 h-3.5 ${isSimRunning ? 'animate-spin' : ''}`} />
@@ -776,16 +822,16 @@ export const CFDBenchmarkPanel: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredRecords.map(rec => (
               <div
-                key={rec.caseId}
+                key={rec.testId}
                 onClick={() => setSelectedRecord(rec)}
                 className={`p-4 rounded-xl border cursor-pointer transition ${
-                  selectedRecord?.caseId === rec.caseId
+                  selectedRecord?.testId === rec.testId
                     ? 'bg-slate-800/90 border-cyan-500/60 shadow-md'
                     : 'bg-slate-900 border-slate-800 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-mono text-cyan-400">{rec.caseId}</span>
+                  <span className="text-[10px] font-mono text-cyan-400">{rec.testId}</span>
                   <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/40">
                     {rec.verdict}
                   </span>
@@ -793,7 +839,7 @@ export const CFDBenchmarkPanel: React.FC = () => {
                 <div className="text-xs font-semibold text-white">{rec.title}</div>
                 <div className="text-[11px] text-slate-400 mt-1 line-clamp-2">{rec.description}</div>
                 <div className="mt-3 flex items-center justify-between text-[10px] font-mono text-slate-400 border-t border-slate-800/80 pt-2">
-                  <span>Iterations: {rec.iterationsExecuted}</span>
+                  <span>Iterations: {rec.iterations}</span>
                   <span>Solve time: {rec.solveTimeMs.toFixed(1)} ms</span>
                 </div>
               </div>

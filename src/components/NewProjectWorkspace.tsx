@@ -62,10 +62,10 @@ export function NewProjectWorkspace({
               whileTap={{ scale: 0.98 }}
               onClick={() => {
                 if (template.id === 'blank') {
-                  setCanonicalDocument(SketchUIIntegration.createEmptyDocument('DOC_BLANK_001'));
+                  setCanonicalDocument(SketchUIIntegration.createEmptyDocument('DOC_BLANK_001').document);
                   onSelectProject('BLANK', 'PATCH-001'); // Default to domain database
                 } else if (template.id === 'industrial-drone') {
-                  setCanonicalDocument(SketchUIIntegration.createIndustrialDroneDocument('DOC_DRONE_001'));
+                  setCanonicalDocument(SketchUIIntegration.createIndustrialDroneDocument('DOC_DRONE_001').document);
                   onSelectProject('INDUSTRIAL_DRONE', 'DRONE-HOME');
                 }
               }}

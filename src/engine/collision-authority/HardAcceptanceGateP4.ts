@@ -291,7 +291,7 @@ export class HardAcceptanceGateP4 {
       gateId: 'G18',
       requirement: 'Continuous motion transforms bound to document snapshot',
       evidence: `snapshotId=${canonicalGeo.snapshotId}`,
-      passed: canonicalGeo.snapshotId.startsWith('SNAP-')
+      passed: Boolean(canonicalGeo.snapshotId?.startsWith('SNAP-'))
     });
 
     // G19: CAM Runtime Binding

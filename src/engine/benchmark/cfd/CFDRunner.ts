@@ -35,7 +35,7 @@ export class CFDRunner {
     }
 
     const solveTimeMs = performance.now() - t0;
-    const iterations = solution ? solution.iterations : 0;
+    const iterations = (solution ? solution.iterations : 0) ?? 0;
     const timePerIterationMs = iterations > 0 ? solveTimeMs / iterations : 0;
 
     // Handle energy case (TC-CFD-B03)

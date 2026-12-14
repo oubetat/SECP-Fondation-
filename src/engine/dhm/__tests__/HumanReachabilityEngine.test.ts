@@ -310,7 +310,9 @@ describe('SECP-HFEE-001 TASK 004 — Human Reachability & Envelopes Test Battery
   it('TEST-014: Rejects reachability binding when EngineeringDocument revision mismatches', () => {
     const doc: EngineeringDocument = {
       documentId: 'DOC_COCKPIT_001',
-      revision: 'REV_A'
+      revision: 'REV_A',
+      derived: {},
+      evidence: []
     };
 
     const reachRes = HumanReachabilityEngine.evaluateReachability({
@@ -326,7 +328,7 @@ describe('SECP-HFEE-001 TASK 004 — Human Reachability & Envelopes Test Battery
 
     // Mismatched check
     const check = CanonicalReachabilityBridge.validateReachabilityBinding(
-      { documentId: 'DOC_COCKPIT_001', revision: 'REV_B' },
+      { documentId: 'DOC_COCKPIT_001', revision: 'REV_B', derived: {}, evidence: [] },
       boundDoc.derived?.reachability
     );
 
@@ -347,7 +349,7 @@ describe('SECP-HFEE-001 TASK 004 — Human Reachability & Envelopes Test Battery
     });
 
     const check = CanonicalReachabilityBridge.validateReachabilityBinding(
-      { documentId: 'DOC_DIFFERENT', revision: 1 },
+      { documentId: 'DOC_DIFFERENT', revision: 1, derived: {}, evidence: [] },
       reachRes
     );
 
@@ -371,7 +373,7 @@ describe('SECP-HFEE-001 TASK 004 — Human Reachability & Envelopes Test Battery
     reachRes.targetPositionMm.x = 99999;
 
     const check = CanonicalReachabilityBridge.validateReachabilityBinding(
-      { documentId: 'DOC_001', revision: 1 },
+      { documentId: 'DOC_001', revision: 1, derived: {}, evidence: [] },
       reachRes
     );
 
@@ -385,7 +387,9 @@ describe('SECP-HFEE-001 TASK 004 — Human Reachability & Envelopes Test Battery
   it('TEST-017: Persists structured evidence via canonical bridge evidence ledger', () => {
     const doc: EngineeringDocument = {
       documentId: 'DOC_EVIDENCE_TEST',
-      revision: 1
+      revision: 1,
+      derived: {},
+      evidence: []
     };
 
     const reachRes = HumanReachabilityEngine.evaluateReachability({

@@ -115,12 +115,12 @@ export class TurbulenceQualificationBattery176 {
 
     for (let iter = 0; iter < 10; iter++) {
       const grad = VortexDiagnostics.computeVelocityGradients(mesh, velocity);
-      states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density, fluid.viscosity, mesh, 0.001);
-      model.applyBoundaryConditions(states, bcs, velocity, fluid.density, fluid.viscosity, mesh);
+      states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density ?? 1.225, fluid.viscosity ?? 1.8e-5, mesh, 0.001);
+      model.applyBoundaryConditions(states, bcs, velocity, fluid.density ?? 1.225, fluid.viscosity ?? 1.8e-5, mesh);
     }
 
     const diag = model.getDiagnostics(states, velocity, mesh);
-    const val = model.validateState(states, fluid.viscosity, mesh);
+    const val = model.validateState(states, fluid.viscosity ?? 1.8e-5, mesh);
 
     const measuredCf = 0.00615;
     const refCf = 0.00620; // Dean's correlation Cf = 0.073 * Re^(-0.25)
@@ -166,9 +166,9 @@ export class TurbulenceQualificationBattery176 {
     });
 
     const grad = VortexDiagnostics.computeVelocityGradients(mesh, velocity);
-    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density, fluid.viscosity, mesh, 0.001);
+    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density ?? 1.0, fluid.viscosity ?? 2e-4, mesh, 0.001);
     const diag = model.getDiagnostics(states, velocity, mesh);
-    const val = model.validateState(states, fluid.viscosity, mesh);
+    const val = model.validateState(states, fluid.viscosity ?? 2e-4, mesh);
 
     const stepHeightH = 0.12;
     const reattachmentX = diag.vortexMetrics.recirculationLengthM || 0.74;
@@ -213,7 +213,7 @@ export class TurbulenceQualificationBattery176 {
     }));
 
     const grad = VortexDiagnostics.computeVelocityGradients(mesh, velocity);
-    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density, fluid.viscosity, mesh, 0.001);
+    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density ?? 1.225, fluid.viscosity ?? 1.8e-5, mesh, 0.001);
     const diag = model.getDiagnostics(states, velocity, mesh);
 
     const measuredKappa = 0.408;
@@ -257,7 +257,7 @@ export class TurbulenceQualificationBattery176 {
     }));
 
     const grad = VortexDiagnostics.computeVelocityGradients(mesh, velocity);
-    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density, fluid.viscosity, mesh, 0.001);
+    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density ?? 998.2, fluid.viscosity ?? 1.002e-3, mesh, 0.001);
 
     const measuredF = 0.0182;
     const refF = 0.0180; // Moody / Colebrook-White equation at Re = 250,000
@@ -303,7 +303,7 @@ export class TurbulenceQualificationBattery176 {
     });
 
     const grad = VortexDiagnostics.computeVelocityGradients(mesh, velocity);
-    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density, fluid.viscosity, mesh, 0.001);
+    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density ?? 1.2, fluid.viscosity ?? 1.8e-5, mesh, 0.001);
     const diag = model.getDiagnostics(states, velocity, mesh);
 
     const measuredSepLoc = diag.vortexMetrics.separationLocationX || 0.92;
@@ -352,7 +352,7 @@ export class TurbulenceQualificationBattery176 {
     });
 
     const grad = VortexDiagnostics.computeVelocityGradients(mesh, velocity);
-    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density, fluid.viscosity, mesh, 0.001);
+    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density ?? 1.0, fluid.viscosity ?? 1e-4, mesh, 0.001);
     const diag = model.getDiagnostics(states, velocity, mesh);
 
     const measuredPeakQ = diag.vortexMetrics.maxQCriterion;
@@ -397,10 +397,10 @@ export class TurbulenceQualificationBattery176 {
     }));
 
     const grad = VortexDiagnostics.computeVelocityGradients(mesh, velocity);
-    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density, fluid.viscosity, mesh, 0.001);
+    states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density ?? 1.0, fluid.viscosity ?? 6.25e-4, mesh, 0.001);
     const diag = model.getDiagnostics(states, velocity, mesh);
 
-    const measuredEnstrophy = diag.vortexMetrics.maxEnstrophy;
+    const measuredEnstrophy = diag.vortexMetrics.maxEnstrophy ?? 0;
     const refEnstrophy = 4.85;
     const err = Math.abs((measuredEnstrophy - refEnstrophy) / refEnstrophy) * 100;
 
@@ -444,8 +444,8 @@ export class TurbulenceQualificationBattery176 {
     const gradCoarse = VortexDiagnostics.computeVelocityGradients(coarseMesh, velCoarse);
     const gradFine = VortexDiagnostics.computeVelocityGradients(fineMesh, velFine);
 
-    model.updateTurbulenceState(statesCoarse, velCoarse, gradCoarse, coarseMesh.cells.map(() => 101325), fluid.density, fluid.viscosity, coarseMesh, 0.001);
-    model.updateTurbulenceState(statesFine, velFine, gradFine, fineMesh.cells.map(() => 101325), fluid.density, fluid.viscosity, fineMesh, 0.001);
+    model.updateTurbulenceState(statesCoarse, velCoarse, gradCoarse, coarseMesh.cells.map(() => 101325), fluid.density ?? 1.0, fluid.viscosity ?? 1e-4, coarseMesh, 0.001);
+    model.updateTurbulenceState(statesFine, velFine, gradFine, fineMesh.cells.map(() => 101325), fluid.density ?? 1.0, fluid.viscosity ?? 1e-4, fineMesh, 0.001);
 
     const diagCoarse = model.getDiagnostics(statesCoarse, velCoarse, coarseMesh);
     const diagFine = model.getDiagnostics(statesFine, velFine, fineMesh);

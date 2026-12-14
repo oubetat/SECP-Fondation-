@@ -4,11 +4,12 @@
  */
 
 import { Vector3D } from '../../assembly/graph/types';
-import { HumanEffectorRegion } from '../kinematics/types';
-import { PoseState } from '../kinematics/types';
+import { AnatomicalRegion } from '../types/SkeletalTopologyTypes';
 import { LineOfSightQueryResult } from '../vision/types';
 import { ReachabilityEvaluationResult } from '../reachability/types';
-import { ErgonomicsEvaluationResult } from '../ergonomics/types';
+import { ErgonomicEvidence } from '../ergonomics/types';
+
+export type HumanEffectorRegion = AnatomicalRegion;
 
 /**
  * Defines a specific object in the engineering environment that a human interacts with

@@ -14,8 +14,8 @@ export interface Gate295CheckResult {
   name: string;
   description: string;
   passed: boolean;
-  actual?: any;
-  expected?: any;
+  actual?: unknown;
+  expected?: unknown;
   error?: string;
   executionMs: number;
 }
@@ -60,7 +60,8 @@ export class HardAcceptanceGate295 {
           actual: passed,
           executionMs: Number((performance.now() - t0).toFixed(2))
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
         results.push({
           id,
           category,
@@ -69,7 +70,7 @@ export class HardAcceptanceGate295 {
           passed: false,
           expected: expectedDesc || 'true',
           actual: 'EXCEPTION',
-          error: err?.message || String(err),
+          error: message,
           executionMs: Number((performance.now() - t0).toFixed(2))
         });
       }
@@ -268,7 +269,7 @@ export class HardAcceptanceGate295 {
       const scr = service.getNode('SCR-2026-088');
       const eco = service.getNode('ECO-TURB-104');
       const app = service.getNode('APP-ECO-104-FOUR-EYES');
-      return scr !== undefined && eco !== undefined && app !== undefined && app.metadata.signers.length === 2;
+      return scr !== undefined && eco !== undefined && app !== undefined && (app.metadata.signers?.length ?? 0) === 2;
     });
 
     // =========================================================================
@@ -295,7 +296,7 @@ export class HardAcceptanceGate295 {
         evd !== undefined &&
         evd.status === 'CERTIFIED' &&
         evd.truthState === 'PROVEN' &&
-        evd.metadata.tamperProofHash.includes('aerospace_cert')
+        Boolean(evd.metadata.tamperProofHash?.includes('aerospace_cert'))
       );
     });
 

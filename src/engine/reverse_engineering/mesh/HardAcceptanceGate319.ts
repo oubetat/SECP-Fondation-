@@ -342,8 +342,13 @@ export class HardAcceptanceGate319 {
     // 18. Evidence Bus Emission (MESH_HEALING_COMPLETED)
     const committedMesh = healingEngine.commit(session);
     const evidenceBus = EvidenceBus314.getInstance();
-    const healingEvidence = evidenceBus.queryEvidence({ source: 'CAD_KERNEL', status: 'VALIDATED' })
-      .find(e => e.metrics.outputMeshId === committedMesh.healedMeshId);
+    const healingEvidence = evidenceBus.queryEvidence({ source: 'CAD_KERNEL' })
+      .find(e =>
+        e.status === 'VALIDATED' &&
+        typeof e.metrics === 'object' &&
+        e.metrics !== null &&
+        Object.getOwnPropertyDescriptor(e.metrics, 'outputMeshId')?.value === committedMesh.healedMeshId
+      );
 
     assertions.push({
       id: 'A18',

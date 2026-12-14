@@ -12,11 +12,50 @@ interface WasmMessage {
   kernelId: string;
   wasmUrl: string;
   wasmHash: string;
-  inputs: Record<string, any>;
+  inputs: Record<string, unknown>;
   memoryConfig: {
     initialPages: number;
     maximumPages?: number;
   };
+}
+
+type WasmNumericFn = (...args: number[]) => number;
+
+function getKernelFn(exports: WebAssembly.Exports, name: string): WasmNumericFn | undefined {
+  const candidate = exports[name];
+  return typeof candidate === 'function' ? (candidate as WasmNumericFn) : undefined;
+}
+
+function getWasmMemory(exports: WebAssembly.Exports): WebAssembly.Memory {
+  const mem = exports.memory;
+  if (!(mem instanceof WebAssembly.Memory)) {
+    throw new Error('[HPC-Worker] WASM memory export is missing or invalid');
+  }
+  return mem;
+}
+
+function readNumber(inputs: Record<string, unknown>, key: string): number {
+  const val = inputs[key];
+  if (typeof val !== 'number' || Number.isNaN(val)) {
+    throw new Error(`[HPC-Worker] Expected finite numeric input '${key}'`);
+  }
+  return val;
+}
+
+function readInt32Array(inputs: Record<string, unknown>, key: string): Int32Array {
+  const val = inputs[key];
+  if (!(val instanceof Int32Array)) {
+    throw new Error(`[HPC-Worker] Expected Int32Array input '${key}'`);
+  }
+  return val;
+}
+
+function readFloat64Array(inputs: Record<string, unknown>, key: string): Float64Array {
+  const val = inputs[key];
+  if (!(val instanceof Float64Array)) {
+    throw new Error(`[HPC-Worker] Expected Float64Array input '${key}'`);
+  }
+  return val;
 }
 
 // Helper function to align memory offsets to 8-byte boundaries
@@ -77,26 +116,32 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
 
   try {
     const instance = await loadWasm(wasmUrl, wasmHash);
-    const exports = instance.exports as any;
+    const exports: WebAssembly.Exports = instance.exports;
+    const kernelFn = getKernelFn(exports, kernelId);
 
-    if (!exports[kernelId]) {
+    if (!kernelFn) {
       throw new Error(`[HPC-Worker] Kernel '${kernelId}' not found in WASM exports`);
     }
 
     const startTime = performance.now();
     
     // Execute Native Kernel
-    let result: any;
+    let result: unknown;
     if (kernelId === 'native_add') {
-      result = exports.native_add(inputs.a, inputs.b);
+      result = kernelFn(readNumber(inputs, 'a'), readNumber(inputs, 'b'));
     } else if (kernelId === 'native_multiply') {
-      result = exports.native_multiply(inputs.a, inputs.b);
+      result = kernelFn(readNumber(inputs, 'a'), readNumber(inputs, 'b'));
     } else if (kernelId === 'native_fea_cg_solve') {
       // Memory Management for CG Solve
-      const { n, rowPtr, colInd, values, b, tolerance, maxIterations } = inputs;
-      
-      const memory = exports.memory as WebAssembly.Memory;
-      const mem8 = new Uint8Array(memory.buffer);
+      const n = readNumber(inputs, 'n');
+      const rowPtr = readInt32Array(inputs, 'rowPtr');
+      const colInd = readInt32Array(inputs, 'colInd');
+      const values = readFloat64Array(inputs, 'values');
+      const b = readFloat64Array(inputs, 'b');
+      const tolerance = readNumber(inputs, 'tolerance');
+      const maxIterations = readNumber(inputs, 'maxIterations');
+
+      const memory = getWasmMemory(exports);
       const mem32 = new Int32Array(memory.buffer);
       const memF64 = new Float64Array(memory.buffer);
 
@@ -137,7 +182,7 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
       currentPtr = align8(currentPtr + 8);
 
       // Invoke Native WASM
-      const iterations = exports.native_fea_cg_solve(
+      const iterations = kernelFn(
         n, rowPtrPtr, colIndPtr, valPtr, bPtr, xPtr,
         tolerance, maxIterations,
         rPtr, pPtr, ApPtr, outResPtr
@@ -155,9 +200,13 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
       };
     } else if (kernelId === 'native_cfd_momentum_flux') {
       // Memory Management for CFD Flux
-      const { nFaces, cellDataL, cellDataR, normals, areas } = inputs;
-      
-      const memory = exports.memory as WebAssembly.Memory;
+      const nFaces = readNumber(inputs, 'nFaces');
+      const cellDataL = readFloat64Array(inputs, 'cellDataL');
+      const cellDataR = readFloat64Array(inputs, 'cellDataR');
+      const normals = readFloat64Array(inputs, 'normals');
+      const areas = readFloat64Array(inputs, 'areas');
+
+      const memory = getWasmMemory(exports);
       const memF64 = new Float64Array(memory.buffer);
 
       let currentPtr = 1024;
@@ -182,7 +231,7 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
       currentPtr = align8(currentPtr + nFaces * 5 * 8); // [f_rho, f_u, f_v, f_w, f_e] per face
 
       // Invoke Native CFD Kernel
-      exports.native_cfd_momentum_flux(
+      kernelFn(
         nFaces, LPtr, RPtr, normPtr, areaPtr, outPtr
       );
 
@@ -195,9 +244,10 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
       };
     } else if (kernelId === 'native_cam_5axis_bulk') {
       // Memory Management for CAM 5-Axis Kinematics
-      const { nPoints, cartesianPts } = inputs;
-      
-      const memory = exports.memory as WebAssembly.Memory;
+      const nPoints = readNumber(inputs, 'nPoints');
+      const cartesianPts = readFloat64Array(inputs, 'cartesianPts');
+
+      const memory = getWasmMemory(exports);
       const memF64 = new Float64Array(memory.buffer);
 
       let currentPtr = 1024;
@@ -210,7 +260,7 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
       currentPtr = align8(currentPtr + nPoints * 6 * 8); // [xm, ym, zm, a, c, status] per point
 
       // Invoke Native CAM Kernel
-      exports.native_cam_5axis_bulk(nPoints, inPtr, outPtr);
+      kernelFn(nPoints, inPtr, outPtr);
 
       // Extract results
       const machinePoints = new Float64Array(memory.buffer, outPtr, nPoints * 6).slice();
@@ -220,9 +270,13 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
         pointCount: nPoints
       };
     } else if (kernelId === 'native_geom_bulk_execute') {
-      const { nOps, opTypes, inputs: packedInputs, inputOffsets, outputOffsets } = inputs;
-      
-      const memory = exports.memory as WebAssembly.Memory;
+      const nOps = readNumber(inputs, 'nOps');
+      const opTypes = readInt32Array(inputs, 'opTypes');
+      const packedInputs = readFloat64Array(inputs, 'inputs');
+      const inputOffsets = readInt32Array(inputs, 'inputOffsets');
+      const outputOffsets = readInt32Array(inputs, 'outputOffsets');
+
+      const memory = getWasmMemory(exports);
       const mem32 = new Int32Array(memory.buffer);
       const memF64 = new Float64Array(memory.buffer);
 
@@ -254,7 +308,7 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
       currentPtr = align8(currentPtr + nOps * 4);
 
       // Execute bulk native geometry operations
-      exports.native_geom_bulk_execute(
+      kernelFn(
         nOps,
         opTypesPtr,
         inputsPtr,
@@ -274,8 +328,9 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
         opCount: nOps
       };
     } else {
-      // Call generic export if possible (risky but allowed for forensic verification)
-      result = exports[kernelId](...Object.values(inputs));
+      // Call generic numeric export if possible
+      const numericArgs = Object.values(inputs).filter((v): v is number => typeof v === 'number');
+      result = kernelFn(...numericArgs);
     }
 
     const endTime = performance.now();
@@ -292,11 +347,12 @@ self.onmessage = async (e: MessageEvent<WasmMessage>) => {
       }
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
     self.postMessage({
       commandId,
       status: 'FAILED',
-      error: error.message,
+      error: errorMessage,
       metadata: {
         wasmHash: currentWasmHash,
         kernelId

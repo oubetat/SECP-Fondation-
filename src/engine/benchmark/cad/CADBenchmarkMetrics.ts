@@ -75,7 +75,7 @@ export class CADBenchmarkMetricsCollector {
     if (metrics.wallTimeMs <= 0 || !Number.isFinite(metrics.wallTimeMs)) {
       return { valid: false, reason: 'Invalid or zero wallTimeMs measurement' };
     }
-    if (metrics.iterationCount < 1) {
+    if ((metrics.iterationCount ?? 0) < 1) {
       return { valid: false, reason: 'Iteration count must be >= 1' };
     }
     if (!metrics.executionTimestamp || isNaN(Date.parse(metrics.executionTimestamp))) {

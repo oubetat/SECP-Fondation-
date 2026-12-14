@@ -90,7 +90,7 @@ export class HardAcceptanceGate155 {
         name: 'Mock Provider',
         type: 'CPU',
         canProvide: (id) => id === 'capability:cad.brep.test',
-        execute: async () => 'result' as any,
+        execute: async <TInput, TResult>(_id: string, _input: TInput): Promise<TResult> => 'result' as unknown as TResult,
         verify: async () => true
       };
       checks.providerAbstractionWorking = mockProvider.canProvide('capability:cad.brep.test');
@@ -260,7 +260,7 @@ export class HardAcceptanceGate155 {
         name: 'Mock',
         type: 'CPU',
         canProvide: () => true,
-        execute: async () => ({}) as any,
+        execute: async <TInput, TResult>(_id: string, _input: TInput): Promise<TResult> => ({}) as unknown as TResult,
         verify: async () => true
       };
       testRes.registerProvider(mockProvider);
@@ -303,7 +303,7 @@ export class HardAcceptanceGate155 {
         name: 'CPU Simulation Provider',
         type: 'CPU', // Actually is CPU type!
         canProvide: () => true,
-        execute: async () => ({}) as any,
+        execute: async <TInput, TResult>(_id: string, _input: TInput): Promise<TResult> => ({}) as unknown as TResult,
         verify: async () => true
       };
       testRes.registerProvider(cpuProvider);
@@ -356,7 +356,7 @@ export class HardAcceptanceGate155 {
       const cap = testReg.get('capability:cad.test');
       if (cap) {
         // Attempt UI mutation
-        (cap as any).status = 'PROVEN';
+        (cap as { status: string }).status = 'PROVEN';
       }
       checks.uiBypassPrevented = cap !== undefined && cap.status === 'UNPROVEN';
     } catch {

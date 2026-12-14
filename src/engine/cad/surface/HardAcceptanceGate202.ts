@@ -43,7 +43,7 @@ export class HardAcceptanceGate202 {
     // 1. Feature Integration
     try {
       part = SurfaceEngine.createSurfaceFeature(part, 'LOFT', { tension: 1 }, ['curve1', 'curve2']);
-      const hasFeature = part.bodies![0].features.some(f => f.type === 'LOFT');
+      const hasFeature = Boolean(part.bodies?.[0]?.features?.some(f => f.type === 'LOFT'));
       recordCheck('SURF-01', 'Surface Feature Tree Integration', hasFeature, 
         hasFeature ? 'Surface features correctly added to parametric tree.' : 'Failed to integrate feature.');
     } catch(e: any) {

@@ -1,6 +1,12 @@
 /**
  * SECP Industrial OS v2 — PATCH-157: Evidence Verifier
  * Pure, deterministic verification engine for Evidence Envelopes.
+ *
+ * TRUST BOUNDARY:
+ * - Verifies deterministic SHA-256 digests (`payloadHash` and `envelopeHash`) and optional
+ *   parent-evidence, CapabilityRegistry, and EventStore correlation links.
+ * - Does NOT verify asymmetric public-key signatures or hardware attestation roots of trust;
+ *   source identity rests on in-process `TrustedSourcePolicy` / `CapabilityRegistry` enforcement.
  */
 
 import * as crypto from 'crypto';

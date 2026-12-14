@@ -44,12 +44,7 @@ export const DroneProofReportPanel: React.FC<DroneProofReportPanelProps> = ({
     },
     cae: {
       caeModelId: 'FEA-1',
-      associatedCadId: 'CAD-1',
-      caeType: 'STRUCTURAL_FEM',
-      solverName: 'NASTRAN_SECP',
-      meshElementsCount: 154000,
-      meshNodesCount: 300000,
-      loadsDescription: 'Concentrated symmetric arm press load of 350N'
+      analysisCases: ['FEA-1']
     },
     fea: {
       analysisId: 'FEA-1',
@@ -81,14 +76,13 @@ export const DroneProofReportPanel: React.FC<DroneProofReportPanelProps> = ({
     },
     manufacturing: {
       mfgDefinitionId: 'MFG-A',
-      partDefinition: { partId: 'PART-1', description: 'Drone Arm LF CNC' },
+      partDefinition: { partId: 'PART-1', name: 'Drone Arm LF CNC' },
       material: 'MAT-AL-7075-T6',
       process: ['CNC_3X_MILL', 'POST_HEAT_TREAT'],
       bomId: 'BOM-1',
+      camOperation: 'CNC_3X_MILL',
       mfgRevision: 'REV-A',
-      toolpathId: 'TP-1',
-      gcodeHash: 'HASH-GC-92834',
-      status: 'VERIFIED'
+      toolpathId: 'TP-1'
     },
     requirements: [
       {
@@ -443,7 +437,7 @@ export const DroneProofReportPanel: React.FC<DroneProofReportPanelProps> = ({
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as 'summary' | 'requirements' | 'engineering' | 'thread' | 'review' | 'limitations' | 'json')}
               className={`flex items-center gap-1.5 px-4 py-2.5 font-bold text-xs border-b-2 transition whitespace-nowrap ${isActive ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600 hover:border-slate-200'}`}
             >
               <Icon className="w-4 h-4" />
@@ -467,7 +461,7 @@ export const DroneProofReportPanel: React.FC<DroneProofReportPanelProps> = ({
               <div>
                 <h3 className="text-base font-black text-slate-900 mb-2">Executive Summary</h3>
                 <p className="text-slate-600 text-sm leading-relaxed font-medium">
-                  {report.executiveSummary.executiveSummary}
+                  {report.executiveSummary.product} — Mission: {report.executiveSummary.mission} • Verdict: {report.executiveSummary.finalVerdict} ({report.executiveSummary.evidenceStatus})
                 </p>
               </div>
 

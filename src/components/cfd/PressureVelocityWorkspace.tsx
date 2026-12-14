@@ -107,7 +107,7 @@ export const PressureVelocityWorkspace: React.FC = () => {
             Pressure-Velocity Coupling Engine (SIMPLE / Rhie-Chow)
           </h1>
           <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-            Collocated grid Rhie-Chow face flux interpolation, Poisson pressure correction equation solving $\nabla \cdot \vec{u}^* = \nabla \cdot (d \nabla p')$, and conservative mass enforcement.
+            Collocated grid Rhie-Chow face flux interpolation, Poisson pressure correction equation solving ∇ · u⃗* = ∇ · (d ∇p&apos;), and conservative mass enforcement.
           </p>
         </div>
 
@@ -216,7 +216,7 @@ export const PressureVelocityWorkspace: React.FC = () => {
 
                 <div>
                   <div className="flex justify-between text-xs text-slate-400">
-                    <span>Iteration Steps ($N_{iter}$)</span>
+                    <span>Iteration Steps (N_iter)</span>
                     <span className="font-mono text-amber-400">{iterations}</span>
                   </div>
                   <input
@@ -274,7 +274,7 @@ export const PressureVelocityWorkspace: React.FC = () => {
                 <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
                   <div className="grid grid-cols-4 p-3 bg-slate-900/60 border-b border-slate-800 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                     <span>Iteration</span>
-                    <span>Continuity ($||\nabla \cdot \vec{u}||$)</span>
+                    <span>Continuity (||∇ · u⃗||)</span>
                     <span>U-Momentum Res</span>
                     <span>Pressure Res ($p'$)</span>
                   </div>

@@ -4,10 +4,11 @@ import {
   ElectricalComponent,
   CircuitSolveResult
 } from '../engine/electricalWorkbench';
-import { Zap, Power, ShieldAlert, Cpu, Activity, RefreshCw, Layers, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Zap, Power, ShieldAlert, Cpu, Activity, RefreshCw, Layers, CheckCircle2, AlertTriangle, Flame } from 'lucide-react';
+import { EngineeringDocument } from '../engine/cad-kernel/document/CADDocument';
 
 export interface ElectricalWorkbenchPanelProps {
-  canonicalDocument?: any;
+  canonicalDocument?: EngineeringDocument | null;
 }
 
 export const ElectricalWorkbenchPanel: React.FC<ElectricalWorkbenchPanelProps> = ({ canonicalDocument }) => {

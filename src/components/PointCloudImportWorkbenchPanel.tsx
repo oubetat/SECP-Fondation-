@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { PointCloudImportService } from '../engine/reverse_engineering/point_cloud/PointCloudImportService';
 import { PointCloudParsers315 } from '../engine/reverse_engineering/point_cloud/PointCloudParsers315';
-import { PointCloudDataset, Point3D } from '../engine/reverse_engineering/point_cloud/PointCloudTypes315';
+import { Point3D } from '../engine/reverse_engineering/point_cloud/PointCloudTypes315';
 import { HardAcceptanceGate315, GateTestResult315 } from '../engine/reverse_engineering/point_cloud/HardAcceptanceGate315';
 
 export const PointCloudImportWorkbenchPanel: React.FC = () => {
@@ -49,8 +49,7 @@ export const PointCloudImportWorkbenchPanel: React.FC = () => {
         x: Number((r * Math.cos(angle)).toFixed(4)),
         y: Number((r * Math.sin(angle)).toFixed(4)),
         z: Number(z.toFixed(4)),
-        intensity: Math.random(),
-        confidence: 0.98
+        intensity: Math.random()
       });
     }
 
@@ -69,11 +68,10 @@ export const PointCloudImportWorkbenchPanel: React.FC = () => {
 
   const handleRunGate315 = () => {
     const gate = new HardAcceptanceGate315();
-    const results = gate.runTestBattery();
+    const { passed, passedCount, totalAssertions, results } = gate.runAllAssertions();
     setGateResults(results);
     setActiveTab('GATE315');
-    const passed = results.every(r => r.passed);
-    setFeedback(`Gate 315 evaluated: ${passed ? 'PASSED (100%)' : 'FAILED'} (${results.filter(r => r.passed).length}/${results.length} assertions).`);
+    setFeedback(`Gate 315 evaluated: ${passed ? 'PASSED (100%)' : 'FAILED'} (${passedCount}/${totalAssertions} assertions).`);
   };
 
   return (
@@ -161,31 +159,34 @@ export const PointCloudImportWorkbenchPanel: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {datasets.map(ds => (
-                <div
-                  key={ds.datasetId}
-                  onClick={() => {
-                    setActiveDatasetId(ds.datasetId);
-                    setActiveTab('INSPECTOR');
-                  }}
-                  className={`p-4 rounded-xl border transition cursor-pointer ${
-                    ds.datasetId === activeDatasetId ? 'bg-indigo-950/20 border-indigo-500/50 text-slate-200' : 'bg-slate-950/60 border-slate-850 text-slate-400 hover:bg-slate-900/60'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-slate-200">{ds.datasetName}</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800">
-                      {ds.sourceFormat}
-                    </span>
-                  </div>
+              {datasets.map(ds => {
+                const nativeMeta = service.getAllImportedClouds().find(c => c.pointCloudId === ds.datasetId);
+                return (
+                  <div
+                    key={ds.datasetId}
+                    onClick={() => {
+                      setActiveDatasetId(ds.datasetId);
+                      setActiveTab('INSPECTOR');
+                    }}
+                    className={`p-4 rounded-xl border transition cursor-pointer ${
+                      ds.datasetId === activeDatasetId ? 'bg-indigo-950/20 border-indigo-500/50 text-slate-200' : 'bg-slate-950/60 border-slate-850 text-slate-400 hover:bg-slate-900/60'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-slate-200">{ds.datasetName}</span>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800">
+                        {ds.format}
+                      </span>
+                    </div>
 
-                  <div className="mt-3 text-xs text-slate-400 space-y-1 font-mono">
-                    <div>Point Count: <strong className="text-indigo-400">{ds.points.length.toLocaleString()}</strong></div>
-                    <div>Units: <strong className="text-slate-300">{ds.unit}</strong></div>
-                    <div>Sensor: <span className="text-slate-300">{ds.sensorModel || 'Generic Optical'}</span></div>
+                    <div className="mt-3 text-xs text-slate-400 space-y-1 font-mono">
+                      <div>Point Count: <strong className="text-indigo-400">{ds.points.length.toLocaleString()}</strong></div>
+                      <div>Units: <strong className="text-slate-300">{nativeMeta?.units ?? 'mm'}</strong></div>
+                      <div>Sensor: <span className="text-slate-300">{nativeMeta?.scanProvenance.scannerModel || 'Generic Optical'}</span></div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

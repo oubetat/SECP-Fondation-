@@ -80,17 +80,16 @@ describe('SECP Alternate Authority & Certificate Substitution Adversarial Suite'
   it('6. should reject Fake SECP Production Manifest if not registered in MetrologyEngine store', () => {
     const fakeCert: QualityVerificationCertificate = {
       certificateId: 'CERT-FAKE-PROD-001',
-      sessionId: 'SESS-FAKE-01',
-      planId: 'PLAN-01',
-      partSerialNumber: 'SN-999',
-      instrumentId: 'INST-01',
+      measurementSessionId: 'SESS-FAKE-01',
+      partInstanceSerialNumber: 'SN-999',
+      partRevision: 'REV-A',
+      jobId: 'JOB-FAKE-01',
       cadRevisionHash: canonicalRevisionHash,
       overallStatus: 'PASS',
       disposition: 'ACCEPTED',
       evidenceGrade: 'LEVEL_3_PHYSICAL_TELEMETRY',
-      issuedAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + 86400000).toISOString(),
-      authoritySignature: 'SIG-FAKE',
+      evaluationTimestamp: new Date().toISOString(),
+      evaluationHash: 'EVAL-FAKE-01',
       provenanceHash: 'SECP-PROD-UNREGISTERED-MANIFEST-999',
       rawMeasurementHash: '1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'
     };
@@ -106,13 +105,13 @@ describe('SECP Alternate Authority & Certificate Substitution Adversarial Suite'
       measurementSessionId: 'SESS-EMPTY-01',
       partInstanceSerialNumber: 'SN-999',
       partRevision: 'REV-A',
-      instrumentId: 'INST-01',
+      jobId: 'JOB-EMPTY-01',
       cadRevisionHash: canonicalRevisionHash,
       overallStatus: 'PASS',
       disposition: 'ACCEPTED',
       evidenceGrade: 'LEVEL_3_PHYSICAL_TELEMETRY',
       evaluationTimestamp: new Date().toISOString(),
-      authoritySignature: 'SIG-FAKE',
+      evaluationHash: 'EVAL-EMPTY-01',
       provenanceHash: 'SECP-PROD-EMPTY-TELEMETRY',
       rawMeasurementHash: 'E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855' // Empty hash
     };
@@ -133,13 +132,13 @@ describe('SECP Alternate Authority & Certificate Substitution Adversarial Suite'
       measurementSessionId: 'SESS-VALID-01',
       partInstanceSerialNumber: 'SN-999',
       partRevision: 'REV-A',
-      instrumentId: 'INST-01',
+      jobId: 'JOB-VALID-01',
       cadRevisionHash: 'REV-REVISION-A',
       overallStatus: 'PASS',
       disposition: 'ACCEPTED',
       evidenceGrade: 'LEVEL_3_PHYSICAL_TELEMETRY',
       evaluationTimestamp: new Date().toISOString(),
-      authoritySignature: 'SIG-VALID',
+      evaluationHash: 'EVAL-VALID-01',
       provenanceHash: 'SECP-PROD-VALID-001',
       rawMeasurementHash: '1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'
     };
@@ -160,13 +159,13 @@ describe('SECP Alternate Authority & Certificate Substitution Adversarial Suite'
       measurementSessionId: 'SESS-01',
       partInstanceSerialNumber: 'SN-999',
       partRevision: 'REV-A',
-      instrumentId: 'INST-01',
+      jobId: 'JOB-DB-01',
       cadRevisionHash: canonicalRevisionHash,
       overallStatus: 'PASS',
       disposition: 'ACCEPTED',
       evidenceGrade: 'LEVEL_3_PHYSICAL_TELEMETRY',
       evaluationTimestamp: new Date().toISOString(),
-      authoritySignature: 'SIG-DB',
+      evaluationHash: 'EVAL-DB-01',
       provenanceHash: 'SECP-PROD-DB-001',
       rawMeasurementHash: '1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'
     };

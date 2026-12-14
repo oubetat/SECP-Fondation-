@@ -5,9 +5,10 @@
  * ARCHITECTURAL RULE:
  * - Projections are READ-ONLY views of the canonical EngineeringDocument.
  * - Zero local React state for engineering parameters or geometry.
+ * - Strictly deterministic (zero Math.random()) and tightly bound to canonical evaluation state.
  */
 
-import { EngineeringDocument } from '../cad-kernel/document/CADDocument';
+import { EngineeringDocument, CADFeature, TopologyLineage } from '../cad-kernel/document/CADDocument';
 import {
   FeatureTreeProjectionItem,
   PropertiesProjection,
@@ -18,6 +19,12 @@ import {
   EvidenceProjection,
   DerivedStatusProjection
 } from './SyncTypes';
+
+interface ExecutionResultSummary {
+  success?: boolean;
+  error?: string;
+  actionId?: string;
+}
 
 export class CanonicalProjections {
   private static parseRev(rev: string | number | undefined): number {
@@ -58,13 +65,27 @@ export class CanonicalProjections {
 
     // 2. Map Features
     if (doc.features) {
-      doc.features.forEach((feature: any) => {
+      doc.features.forEach((feature: CADFeature) => {
+        const featRecord = feature as Record<string, unknown>;
         const featureId = feature.featureId || feature.id;
         const type = feature.type || 'FEATURE';
         const name = feature.name || `${type}_${featureId.substring(0, 4)}`;
         const suppressed = feature.suppressed ?? false;
-        const regState = feature.regenerationStatus || 'VALID';
-        const valStatus = feature.status || 'VALID';
+        const rawReg = featRecord.regenerationStatus;
+        const regState: 'VALID' | 'DIRTY' | 'FAILED' | 'PENDING' =
+          rawReg === 'DIRTY' || rawReg === 'FAILED' || rawReg === 'PENDING' ? rawReg : 'VALID';
+        const rawVal = featRecord.status;
+        const valStatus: 'VALID' | 'INVALID' | 'UNPROVEN' =
+          rawVal === 'INVALID' || rawVal === 'UNPROVEN' ? rawVal : 'VALID';
+        const children = Array.isArray(featRecord.children)
+          ? featRecord.children.filter((c): c is string => typeof c === 'string')
+          : [];
+        const deps = Array.isArray(featRecord.dependencyIds)
+          ? featRecord.dependencyIds.filter((d): d is string => typeof d === 'string')
+          : (Array.isArray(featRecord.dependencies)
+              ? featRecord.dependencies.filter((d): d is string => typeof d === 'string')
+              : []);
+        const defHash = typeof featRecord.definitionHash === 'string' ? featRecord.definitionHash : undefined;
 
         items.push({
           id: featureId,
@@ -75,12 +96,12 @@ export class CanonicalProjections {
           type,
           suppressed,
           active: false,
-          children: feature.children || [],
-          dependencies: feature.dependencyIds || feature.dependencies || [],
+          children,
+          dependencies: deps,
           regenerationState: regState,
           validationStatus: valStatus,
-          evidenceHash: feature.definitionHash
-            ? `EPC-FEAT-${feature.definitionHash.substring(0, 6)}`
+          evidenceHash: defHash
+            ? `EPC-FEAT-${defHash.substring(0, 6)}`
             : `EPC-FEAT-${featureId.substring(0, 4)}`
         });
       });
@@ -98,11 +119,12 @@ export class CanonicalProjections {
   ): PropertiesProjection {
     const items: PropertyItem[] = [];
 
-    // 1. Add Document Global Driving Parameters
+    // 1. Add Document Global Driving Parameters deterministically
     if (doc.parameters) {
-      doc.parameters.forEach(p => {
+      doc.parameters.forEach((p, idx) => {
+        const deterministicId = p.id || `PARAM-${doc.documentId}-${p.name}-${idx}`;
         items.push({
-          id: p.id || `PARAM-${Math.random().toString(36).substring(2, 9)}`,
+          id: deterministicId,
           name: p.name,
           value: p.value,
           unit: p.unit || doc.units?.length || 'mm',
@@ -115,14 +137,28 @@ export class CanonicalProjections {
 
     // 2. Add Selected Feature Parameters
     if (selectedFeatureId && doc.features) {
-      const feat = doc.features.find((f: any) => (f.featureId || f.id) === selectedFeatureId);
+      const feat = doc.features.find((f: CADFeature) => (f.featureId || f.id) === selectedFeatureId);
       if (feat) {
-        const params = feat.parameters || feat.definition?.parameters || {};
+        const featRecord = feat as Record<string, unknown>;
+        const defObj =
+          featRecord.definition && typeof featRecord.definition === 'object' && !Array.isArray(featRecord.definition)
+            ? (featRecord.definition as Record<string, unknown>)
+            : undefined;
+        const params =
+          (feat.parameters && typeof feat.parameters === 'object' ? feat.parameters : undefined) ||
+          (defObj?.parameters && typeof defObj.parameters === 'object'
+            ? (defObj.parameters as Record<string, unknown>)
+            : {});
+
         Object.entries(params).forEach(([key, val]) => {
+          const normalizedVal: string | number =
+            typeof val === 'number' || typeof val === 'string'
+              ? val
+              : (typeof val === 'boolean' ? String(val) : JSON.stringify(val));
           items.push({
             id: `PARAM-${selectedFeatureId}-${key}`,
             name: `${feat.name || 'Feature'} -> ${key}`,
-            value: typeof val === 'object' && val !== null ? JSON.stringify(val) : val,
+            value: normalizedVal,
             unit: doc.units?.length || 'mm',
             documentRevision: CanonicalProjections.parseRev(doc.revision),
             sourceFeatureId: selectedFeatureId
@@ -140,28 +176,62 @@ export class CanonicalProjections {
   }
 
   /**
-   * Derives Viewport Geometry Projection from canonical evaluated shape / mesh.
+   * Derives Viewport Geometry Projection strictly from canonical evaluated shape / derived state.
+   * Clears bRepHash and marks isStale when outputStatus is STALE/INVALIDATED/PENDING,
+   * evaluatedRevision mismatches document revision, or latest evidence verdict is INVALID.
    */
   public static deriveViewport(doc: EngineeringDocument): ViewportGeometryProjection {
-    const mesh = doc.derived?.mesh;
-    const bRepHash = (doc.topologyMap as any)?.hashes?.geometryHash || (doc.evaluatedShape as any)?.id;
+    const docRevNum = CanonicalProjections.parseRev(doc.revision);
+    const latestEvidence = doc.evidence?.[doc.evidence.length - 1];
+    const hasEvaluatedRevisionMismatch =
+      doc.derived?.evaluatedRevision !== undefined &&
+      CanonicalProjections.parseRev(doc.derived.evaluatedRevision) !== docRevNum;
+
+    const isStale =
+      doc.derived?.outputStatus === 'INVALIDATED' ||
+      doc.derived?.outputStatus === 'STALE' ||
+      doc.derived?.outputStatus === 'PENDING' ||
+      latestEvidence?.verdict === 'INVALID' ||
+      hasEvaluatedRevisionMismatch;
+
+    const mesh = isStale ? undefined : doc.derived?.mesh;
+    const topoRecord = doc.topologyMap as (TopologyLineage & { hashes?: { geometryHash?: string } }) | undefined;
+    const bRepHash = isStale
+      ? undefined
+      : (doc.derived?.bRepHash || topoRecord?.hashes?.geometryHash || latestEvidence?.geometryHash || doc.evaluatedShape?.id);
 
     let faces = 0;
     let edges = 0;
     let vertices = 0;
-    let solids = doc.evaluatedShape ? 1 : 0;
+    const solids = !isStale && doc.evaluatedShape ? 1 : 0;
 
-    if (doc.evaluatedShape && (doc.evaluatedShape as any).outerShell) {
-      const shell = (doc.evaluatedShape as any).outerShell;
-      faces = shell.orientedFaces?.length || 0;
+    if (!isStale && doc.evaluatedShape && doc.evaluatedShape.outerShell) {
+      const shell = doc.evaluatedShape.outerShell;
+      const orientedFaces = shell.orientedFaces || [];
+      faces = orientedFaces.length;
+      const edgeIds = new Set<string>();
+      const vertexIds = new Set<string>();
+      for (const oface of orientedFaces) {
+        const face = oface.face;
+        const loops = [...(face.outerLoop ? [face.outerLoop] : []), ...(face.innerLoops || [])];
+        for (const loop of loops) {
+          for (const oe of loop.orientedEdges || []) {
+            if (oe.edge?.id) edgeIds.add(oe.edge.id);
+            if (oe.edge?.startVertex?.id) vertexIds.add(oe.edge.startVertex.id);
+            if (oe.edge?.endVertex?.id) vertexIds.add(oe.edge.endVertex.id);
+          }
+        }
+      }
+      edges = edgeIds.size;
+      vertices = vertexIds.size;
     }
 
     return {
       documentId: doc.documentId,
-      documentRevision: CanonicalProjections.parseRev(doc.revision),
+      documentRevision: docRevNum,
       mesh,
       bRepHash,
-      isStale: false,
+      isStale,
       topologyCount: {
         solids,
         faces,
@@ -186,10 +256,9 @@ export class CanonicalProjections {
       };
     }
 
-    // Check if selected feature exists in doc
     if (currentSelection.entityType === 'FEATURE' && currentSelection.featureId) {
       const featureExists = doc.features?.some(
-        (f: any) => (f.featureId || f.id) === currentSelection.featureId
+        (f: CADFeature) => (f.featureId || f.id) === currentSelection.featureId
       );
       if (featureExists) {
         return {
@@ -211,7 +280,6 @@ export class CanonicalProjections {
       }
     }
 
-    // Check topology references in doc topologyMap
     const faceMap = doc.topologyMap?.faceMap || {};
     const edgeMap = doc.topologyMap?.edgeMap || {};
     const vertexMap = doc.topologyMap?.vertexMap || {};
@@ -274,7 +342,7 @@ export class CanonicalProjections {
    */
   public static deriveStatus(
     doc: EngineeringDocument,
-    executionResult?: any
+    executionResult?: ExecutionResultSummary
   ): DerivedStatusProjection {
     const docRevNum = CanonicalProjections.parseRev(doc.revision);
     if (executionResult && executionResult.success === false) {

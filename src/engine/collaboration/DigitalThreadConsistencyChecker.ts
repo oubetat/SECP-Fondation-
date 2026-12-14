@@ -66,6 +66,7 @@ export const VALID_RELATIONSHIP_RULES: Array<{
   { sourceType: 'CAM_FEATURE', relationship: 'DERIVED_FROM', targetType: 'PART' },
   { sourceType: 'CAM_FEATURE', relationship: 'DERIVED_FROM', targetType: 'REVISION' },
   { sourceType: 'CAM_OPERATION', relationship: 'BASED_ON', targetType: 'CAM_FEATURE' },
+  { sourceType: 'CAM_OPERATION', relationship: 'BASED_ON', targetType: 'PART' },
   { sourceType: 'CAM_OPERATION', relationship: 'DEPENDS_ON', targetType: 'MATERIAL' },
   { sourceType: 'TOOLPATH', relationship: 'GENERATED_FROM', targetType: 'CAM_OPERATION' },
   { sourceType: 'GCODE', relationship: 'GENERATED_FROM', targetType: 'TOOLPATH' },
@@ -92,6 +93,7 @@ export const VALID_RELATIONSHIP_RULES: Array<{
   { sourceType: 'ECO', relationship: 'MODIFIES', targetType: 'REVISION' },
   { sourceType: 'ECO', relationship: 'MODIFIES', targetType: 'ASSEMBLY' },
   { sourceType: 'APPROVAL', relationship: 'APPROVED_BY', targetType: 'ECO' },
+  { sourceType: 'APPROVAL', relationship: 'APPROVED_BY', targetType: 'PART' },
   { sourceType: 'APPROVAL', relationship: 'APPROVED_BY', targetType: 'REVISION' },
   { sourceType: 'APPROVAL', relationship: 'APPROVED_BY', targetType: 'SUPPLIER_PACKAGE' },
 
@@ -150,23 +152,25 @@ export class DigitalThreadConsistencyChecker {
       }
 
       if (sourceExists && targetExists) {
-        const sNode = nodes.get(edge.sourceNodeId)!;
-        const tNode = nodes.get(edge.targetNodeId)!;
+        const sNode = nodes.get(edge.sourceNodeId);
+        const tNode = nodes.get(edge.targetNodeId);
 
-        // Check typed compatibility
-        if (!this.isValidRelationship(sNode.type, edge.relationshipType, tNode.type)) {
-          invalidRevisionLinks.push({
-            edgeId: edge.id,
-            reason: `Invalid relationship: ${sNode.type} cannot connect to ${tNode.type} via ${edge.relationshipType}`
-          });
-        }
+        if (sNode && tNode) {
+          // Check typed compatibility
+          if (!this.isValidRelationship(sNode.type, edge.relationshipType, tNode.type)) {
+            invalidRevisionLinks.push({
+              edgeId: edge.id,
+              reason: `Invalid relationship: ${sNode.type} cannot connect to ${tNode.type} via ${edge.relationshipType}`
+            });
+          }
 
-        // Check project & tenant cross-boundary sanity
-        if (sNode.tenantId !== tNode.tenantId) {
-          invalidRevisionLinks.push({
-            edgeId: edge.id,
-            reason: `Tenant isolation violation: Edge crosses tenant ${sNode.tenantId} to ${tNode.tenantId}`
-          });
+          // Check project & tenant cross-boundary sanity
+          if (sNode.tenantId && tNode.tenantId && sNode.tenantId !== tNode.tenantId) {
+            invalidRevisionLinks.push({
+              edgeId: edge.id,
+              reason: `Tenant isolation violation: Edge crosses tenant ${sNode.tenantId} to ${tNode.tenantId}`
+            });
+          }
         }
       }
     });
@@ -176,15 +180,19 @@ export class DigitalThreadConsistencyChecker {
     const outgoingEdgeSourceMap = new Map<string, DigitalThreadEdge[]>();
 
     edges.forEach(edge => {
-      if (!incomingEdgeTargetMap.has(edge.targetNodeId)) {
-        incomingEdgeTargetMap.set(edge.targetNodeId, []);
+      let targetList = incomingEdgeTargetMap.get(edge.targetNodeId);
+      if (!targetList) {
+        targetList = [];
+        incomingEdgeTargetMap.set(edge.targetNodeId, targetList);
       }
-      incomingEdgeTargetMap.get(edge.targetNodeId)!.push(edge);
+      targetList.push(edge);
 
-      if (!outgoingEdgeSourceMap.has(edge.sourceNodeId)) {
-        outgoingEdgeSourceMap.set(edge.sourceNodeId, []);
+      let sourceList = outgoingEdgeSourceMap.get(edge.sourceNodeId);
+      if (!sourceList) {
+        sourceList = [];
+        outgoingEdgeSourceMap.set(edge.sourceNodeId, sourceList);
       }
-      outgoingEdgeSourceMap.get(edge.sourceNodeId)!.push(edge);
+      sourceList.push(edge);
     });
 
     nodes.forEach(node => {
@@ -237,8 +245,26 @@ export class DigitalThreadConsistencyChecker {
     score -= cycles.length * 25;
     score = Math.max(0, Math.min(100, score));
 
+    const isValid = brokenEdges.length === 0 && invalidRevisionLinks.length === 0 && cycles.length === 0 && score >= 80;
+    const issues = [
+      ...brokenEdges.map(b => ({
+        issueId: `BROKEN-${b.edgeId}`,
+        severity: 'ERROR' as const,
+        message: `Broken edge ${b.edgeId}: missing ${b.isSource ? 'source' : 'target'} node ${b.missingNodeId}`,
+        affectedNodeIds: [b.missingNodeId]
+      })),
+      ...invalidRevisionLinks.map(l => ({
+        issueId: `LINK-${l.edgeId}`,
+        severity: 'ERROR' as const,
+        message: l.reason,
+        affectedNodeIds: []
+      }))
+    ];
+    const now = Date.now();
+
     return {
-      valid: brokenEdges.length === 0 && invalidRevisionLinks.length === 0 && cycles.length === 0 && score >= 80,
+      isValid,
+      valid: isValid,
       integrityScore: score,
       brokenEdges,
       orphanResults,
@@ -246,9 +272,13 @@ export class DigitalThreadConsistencyChecker {
       circularDependencies: cycles,
       invalidRevisionLinks,
       unverifiedReleases,
+      issues,
+      checkedAt: new Date(now).toISOString(),
+      timestamp: now,
       evaluatedNodesCount: nodes.size,
       evaluatedEdgesCount: edges.size,
-      timestamp: Date.now()
+      evaluatedNodeCount: nodes.size,
+      evaluatedEdgeCount: edges.size
     };
   }
 

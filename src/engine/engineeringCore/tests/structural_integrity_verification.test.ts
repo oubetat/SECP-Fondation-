@@ -15,6 +15,7 @@ import {
 } from '../StructuralPlateSolver';
 import {
   PcbStructuralBoardConfig,
+  StructuralBoundaryType,
   STANDARD_PCB_STRUCTURAL_MATERIALS,
   calculateStructuralModelHash
 } from '../PcbStructuralModel';

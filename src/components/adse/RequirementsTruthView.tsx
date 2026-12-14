@@ -14,6 +14,7 @@ import {
   ADSEWorkbenchBridge, 
   RequirementTruthProfile 
 } from '../../engine/adse/workbench/ADSEWorkbenchBridge';
+import { ADSERequirement } from '../../engine/adse/p1/types';
 
 interface Props {
   onSelectEntity?: (canonicalId: string) => void;
@@ -21,12 +22,12 @@ interface Props {
 
 export const RequirementsTruthView: React.FC<Props> = ({ onSelectEntity }) => {
   const bridge = ADSEWorkbenchBridge.getInstance();
-  const [requirements, setRequirements] = useState<any[]>([]);
+  const [requirements, setRequirements] = useState<ADSERequirement[]>([]);
   const [selectedReqId, setSelectedReqId] = useState<string | null>(null);
   const [truthProfile, setTruthProfile] = useState<RequirementTruthProfile | null>(null);
 
   useEffect(() => {
-    const all = bridge.p1.requirements.getAll();
+    const all = bridge.p1.requirements.getAllRequirements();
     setRequirements(all);
     if (all.length > 0 && !selectedReqId) {
       setSelectedReqId(all[0].id);
@@ -75,7 +76,7 @@ export const RequirementsTruthView: React.FC<Props> = ({ onSelectEntity }) => {
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-cyan-400">{req.id}</span>
                     <span className="text-[9px] font-mono px-1 rounded bg-slate-800 text-slate-400 uppercase">
-                      {req.category || 'FUNCTIONAL'}
+                      {req.type || 'FUNCTIONAL'}
                     </span>
                   </div>
                   <div className="text-xs font-medium truncate">{req.title || req.statement}</div>

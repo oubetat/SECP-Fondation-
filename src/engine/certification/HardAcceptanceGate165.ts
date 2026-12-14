@@ -677,7 +677,7 @@ export class HardAcceptanceGate165 {
       id: 'SEC-165-24',
       name: 'Adversarial Check 24: Out of Tolerance Inspection',
       description: 'Inspection measurements exceeding allowable engineering tolerances block certification.',
-      passed: !outOfTolResult.success && outOfTolResult.errors.some(e => e.includes('tolerance')),
+      passed: !outOfTolResult.success && outOfTolResult.errors.some((e: string) => e.includes('tolerance')),
       verdict: outOfTolResult.certificate?.certificationStatus || 'FAILED',
     });
 
@@ -699,7 +699,7 @@ export class HardAcceptanceGate165 {
       id: 'SEC-165-25',
       name: 'Adversarial Check 25: Fabricated/Unproven Machine Run',
       description: 'Demanding real execution evidence fails certificate issuance if execution records are missing.',
-      passed: !emptyExecResult.success && emptyExecResult.errors.some(e => e.includes('execution')),
+      passed: !emptyExecResult.success && emptyExecResult.errors.some((e: string) => e.includes('execution')),
       verdict: emptyExecResult.certificate?.certificationStatus || 'FAILED',
     });
 

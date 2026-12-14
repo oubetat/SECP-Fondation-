@@ -2,6 +2,16 @@ import * as crypto from 'crypto';
 import { EngineeringEvidenceRecord } from './types';
 import { EvidenceCanonicalizer } from './EvidenceCanonicalizer';
 
+/**
+ * TRUST BOUNDARY NOTE:
+ * - `EvidenceHasher.sha256()` computes a standard cryptographic SHA-256 hex digest.
+ * - `generateStableEvidenceId()`, `hashPayload()`, `hashRecord()`, `hashEntry()`, and
+ *   `hashLedgerEntry()` currently wrap a deterministic 32-bit `simpleHash` helper for
+ *   backward compatibility with legacy ledger fixtures/tests. They detect accidental
+ *   structural mutation inside the process, NOT adversarial cryptographic preimage attacks.
+ * - Full SHA-256 evidence integrity is provided at the EvidenceBus layer via
+ *   `EvidenceEnvelopeFactory` and `EvidenceVerifier`.
+ */
 export class EvidenceHasher {
   public static readonly GENESIS_PREVIOUS_HASH = '0000000000000000000000000000000000000000000000000000000000000000';
 
@@ -20,7 +30,7 @@ export class EvidenceHasher {
     return `EVID-${this.simpleHash(payload)}`;
   }
 
-  public static hashPayload(payload: any): string {
+  public static hashPayload(payload: unknown): string {
     const canon = EvidenceCanonicalizer.canonicalize(payload);
     return `sha256-payload-${this.simpleHash(canon)}`;
   }
@@ -34,11 +44,11 @@ export class EvidenceHasher {
     return `sha256-entry-${this.simpleHash(entryHashInput)}`;
   }
 
-  public static hashObject(payload: any): string {
+  public static hashObject(payload: unknown): string {
     return this.hashPayload(payload);
   }
 
-  public static hashCanonicalRecord(record: any): string {
+  public static hashCanonicalRecord(record: EngineeringEvidenceRecord): string {
     return this.hashRecord(record);
   }
 

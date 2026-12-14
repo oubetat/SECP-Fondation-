@@ -24,7 +24,8 @@ export class FeatureDependencyGraph {
     if (!feature) return [];
 
     const path: string[] = [];
-    feature.dependencyIds.forEach(depId => {
+    const deps: string[] = Array.isArray(feature.dependencyIds) ? feature.dependencyIds : [];
+    deps.forEach((depId: string) => {
       path.push(...this.getFeaturePath(part, depId));
     });
 
@@ -34,15 +35,17 @@ export class FeatureDependencyGraph {
 
   public static regenerate(part: CADPart): CADPart {
     // Replay features sequentially in the dependency tree order to regenerate geometry
-    let currentVersion = part.version + 1;
+    const currentVersion = part.version + 1;
     
     // Simulate updating B-Rep solid attributes deterministically based on feature parameters
     const updatedSolids = part.solids.map(solid => {
       const scaleMultiplier = part.features.length * 1.05;
+      const baseVolume = solid.volume ?? 0;
+      const baseMass = (solid as { mass?: number }).mass ?? 0;
       return {
         ...solid,
-        volume: solid.volume * scaleMultiplier,
-        mass: solid.mass * scaleMultiplier
+        volume: baseVolume * scaleMultiplier,
+        mass: baseMass * scaleMultiplier
       };
     });
 

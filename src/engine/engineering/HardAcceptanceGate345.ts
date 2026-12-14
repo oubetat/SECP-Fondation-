@@ -703,7 +703,8 @@ export class HardAcceptanceGate345 {
         failureType: FailureClassification.UNKNOWN_FAILURE,
         severity: FailureSeverity.WARNING,
         errorCode: 'ERR_UNSUPPORTED',
-        errorMessage: 'Unsupported recovery protocol'
+        errorMessage: 'Unsupported recovery protocol',
+        stackOrDiagnosticRef: 'src/engine/legacy/UnsupportedModule.ts:1'
       });
       // Override policy to unsupported
       failUnsup.recoveryPolicy = {
@@ -771,7 +772,8 @@ export class HardAcceptanceGate345 {
         failureType: FailureClassification.NUMERICAL_FAILURE,
         severity: FailureSeverity.RECOVERABLE,
         errorCode: 'ERR_PARETO_LOCAL_MINIMA',
-        errorMessage: 'Optimizer stuck in infeasible geometry constraint region'
+        errorMessage: 'Optimizer stuck in infeasible geometry constraint region',
+        stackOrDiagnosticRef: 'src/engine/engineering_ai/OptimizationSolver.ts:88'
       });
       const aiRecov = await this.engine.executeRecovery(failAI.failureId, { aiProposed: true });
       addCheck('PATCH345_AIRecoveryGovernance', 'AI Recovery Proposal Governance & Mandatory Policy Authorization',

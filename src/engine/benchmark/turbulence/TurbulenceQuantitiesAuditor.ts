@@ -14,7 +14,7 @@ import { CfdSolution3D } from '../../cfd3d/Fvm3DTypes';
 export class TurbulenceQuantitiesAuditor {
   public static auditSolution(solution: CfdSolution3D): TurbulentQuantitiesReport {
     const turb = solution.turbulence;
-    if (!turb || !turb.k || turb.k.length === 0) {
+    if (!turb || !turb.k || !turb.epsilon || !turb.nut || turb.k.length === 0) {
       return {
         kMin: 0, kMax: 0, kMean: 0,
         epsMin: 0, epsMax: 0, epsMean: 0,

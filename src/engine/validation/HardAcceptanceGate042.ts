@@ -119,7 +119,10 @@ export class HardAcceptanceGate042 {
 
       // 2. Geometry & B-Rep
       stagesLog.push('[Gate-042] Stage 2: B-Rep Fidelity & Analytics with GeometryValidationEngine.');
-      const finalShape = updatedTree['Boolean001'].outputHandle!;
+      const finalShape = updatedTree['Boolean001']?.outputHandle;
+      if (!finalShape) {
+        throw new Error('Boolean001 did not produce an output shape handle.');
+      }
       const geomReport = await GeometryValidationEngine.validate(finalShape);
       
       report.geometry.brepValid = geomReport.isValid;
@@ -143,8 +146,8 @@ export class HardAcceptanceGate042 {
       // 3. Determinism
       stagesLog.push('[Gate-042] Stage 3: Deterministic Rebuild & Identity Persistence.');
       const { updatedTree: secondRebuild } = await FeatureTreeEngine.rebuild(tree);
-      const hash1 = updatedTree['Boolean001'].outputHandle?.identityHash;
-      const hash2 = secondRebuild['Boolean001'].outputHandle?.identityHash;
+      const hash1 = updatedTree['Boolean001']?.outputHandle?.identityHash;
+      const hash2 = secondRebuild['Boolean001']?.outputHandle?.identityHash;
       
       report.determinism.rebuild = 'PASS';
       report.determinism.shapeIdentity = (hash1 === hash2 && hash1 !== undefined) ? 'PASS' : 'FAIL';
@@ -160,14 +163,18 @@ export class HardAcceptanceGate042 {
 
       // 5. Provenance
       stagesLog.push('[Gate-042] Stage 5: Provenance Evidence Chain.');
-      const prov = updatedTree['Boolean001'].provenance;
+      const prov = updatedTree['Boolean001']?.provenance;
       report.provenance = (prov && prov.outputShapeHash === hash1 && prov.kernel === manifest.kernel) ? 'PASS' : 'FAIL';
 
       // Final Status Check
       const allFeatures = Object.values(report.features).every(v => v === 'PASS');
-      const allGeom = report.geometry.brepValid && 
-                      ['volume', 'surfaceArea', 'centroid', 'boundingBox', 'topology', 'tessellation']
-                      .every(k => (report.geometry as any)[k] === 'PASS');
+      const allGeom = report.geometry.brepValid &&
+                      report.geometry.volume === 'PASS' &&
+                      report.geometry.surfaceArea === 'PASS' &&
+                      report.geometry.centroid === 'PASS' &&
+                      report.geometry.boundingBox === 'PASS' &&
+                      report.geometry.topology === 'PASS' &&
+                      report.geometry.tessellation === 'PASS';
       const allDet = Object.values(report.determinism).every(v => v === 'PASS');
       const stepOk = report.step.ap203 === 'VERIFIED' || report.step.ap214 === 'VERIFIED';
 
@@ -178,15 +185,16 @@ export class HardAcceptanceGate042 {
         stagesLog.push('[Gate-042] FINAL MASTER ACCEPTANCE REJECTED: Regression failures detected.');
       }
 
-    } catch (e: any) {
-      stagesLog.push(`[Gate-042] CRITICAL_EXCEPTION: ${e.message}`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      stagesLog.push(`[Gate-042] CRITICAL_EXCEPTION: ${msg}`);
       report.status = 'FAIL';
     }
 
     return report;
   }
 
-  public static async runAcceptanceGate(): Promise<any> {
+  public static async runAcceptanceGate(): Promise<FinalAcceptanceGate042Report> {
     return this.runGateVerification();
   }
 }

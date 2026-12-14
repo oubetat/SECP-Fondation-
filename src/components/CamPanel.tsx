@@ -38,7 +38,8 @@ import {
 } from 'lucide-react';
 import { EngineeringDocument, CAMModel } from '../engine/cad-kernel/document/CADDocument';
 import { CadSolidEntity } from '../engine/cadKernel';
-import { deriveTruthProvenance, TruthOrigin, CanonicalPickResult } from '../engine/context/EngineeringContext';
+import { deriveTruthProvenance, TruthOrigin } from '../engine/context/EngineeringContext';
+import { CanonicalPickResult } from '../engine/viewport/CanonicalPickingContract';
 import { useEngineeringToolContext } from '../engine/telemetry/useEngineeringToolContext';
 import { EngineeringToolContext } from '../engine/telemetry/EngineeringToolContext';
 
@@ -127,17 +128,15 @@ export const CamPanel: React.FC<CamPanelProps> = ({
   const camJob: CamJobPackage = useMemo(() => {
     if (geometryStats.isEmpty) {
       return {
-        jobId: 'CAM_JOB_EMPTY',
+        processType,
         machineName: 'Haas VF-2SS 3-Axis CNC',
-        stockDimensions: [0, 0, 0],
         features: [],
-        toolpaths: [],
+        toolpathPoints: [],
         gCodeOutput: `% 000000 (ACTIVE_PROJECT_EMPTY_CANVAS)\n(No 3D CAD Solids created in current session)\n(Draw a 2D profile in Sketcher & Extrude in Feature Tree to generate CNC G-Code)\nM30`,
         totalEstimatedTimeMin: 0,
         materialRemovalRateCm3Min: 0,
-        verificationPassed: true,
-        hash: 'CAM_EMPTY_HASH'
-      } as any;
+        clDataHash: 'CAM_EMPTY_HASH'
+      };
     }
 
     const job = CamEngine.generateCamJob(processType, geometryStats.dx, geometryStats.dy, geometryStats.dz);
@@ -150,7 +149,7 @@ export const CamPanel: React.FC<CamPanelProps> = ({
         stockDimensions: [geometryStats.dx, geometryStats.dy, geometryStats.dz],
         toolpaths: job.features.map(f => ({
           operationId: f.id,
-          type: f.type as any,
+          type: f.type,
           toolId: f.recommendedTool,
           feedRate: 800,
           spindleRpm: 12000,
@@ -199,7 +198,7 @@ export const CamPanel: React.FC<CamPanelProps> = ({
       hasActiveGeometry,
       algorithmType: 'PARAMETRIC_CAM',
       documentId: canonicalDocument?.documentId,
-      revision: canonicalDocument?.revision,
+      revision: typeof canonicalDocument?.revision === 'number' ? canonicalDocument.revision : undefined,
       inputHash: `STOCK_${geometryStats.dx}x${geometryStats.dy}x${geometryStats.dz}`,
       isExecuting: false,
       hasResult: Boolean(camJob),
@@ -274,7 +273,7 @@ export const CamPanel: React.FC<CamPanelProps> = ({
           </div>
           {selectedCanonicalFace && (
             <div className="text-right text-xs font-mono text-amber-400 bg-amber-950/40 px-3 py-1 rounded-lg border border-amber-500/30">
-              G54 Datum: {selectedCanonicalFace.faceTag || selectedCanonicalFace.faceId}
+              G54 Datum: {selectedCanonicalFace.persistentId || selectedCanonicalFace.faceId}
             </div>
           )}
         </div>

@@ -4,8 +4,11 @@ import {
   SchematicComponent,
   SchematicNet,
   PcbDesign,
-  MechanicalEnclosureIntegration
+  MechanicalEnclosureIntegration,
+  PcbGateReport,
+  PcbAssertionResult
 } from '../engine/pcbEngine';
+import { CadGeometryKernel } from '../engine/cadKernel';
 import {
   MultidomainPcbIntegrationEngine,
   MultidomainPcbHardAcceptanceGate,
@@ -22,7 +25,7 @@ import { SpatialThermalFieldResult } from '../engine/engineeringCore/SpatialTher
 import { SignalIntegrityResult } from '../engine/pcb/PcbSignalIntegrityEngine';
 
 export interface PcbWorkbenchPanelProps {
-  canonicalDocument?: any;
+  canonicalDocument?: { features?: unknown[] } | null;
   onNavigateTab?: (tab: string) => void;
 }
 
@@ -39,7 +42,7 @@ export const PcbWorkbenchPanel: React.FC<PcbWorkbenchPanelProps> = ({
   const [schematic, setSchematic] = useState<{ components: SchematicComponent[]; nets: SchematicNet[] } | null>(null);
 
   const [activeTab, setActiveTab] = useState<'SCHEMATIC' | 'PCB_2D' | 'MCAD_3D' | 'GATE_326' | 'MULTIDOMAIN_PHASE4'>('PCB_2D');
-  const [gateReport, setGateReport] = useState<any | null>(null);
+  const [gateReport, setGateReport] = useState<PcbGateReport | null>(null);
   const [multidomainReport, setMultidomainReport] = useState<MultidomainPcbGateReport | null>(null);
   const [thermalResults, setThermalResults] = useState<SpatialThermalFieldResult | null>(null);
   const [siResults, setSiResults] = useState<Record<string, SignalIntegrityResult>>({});
@@ -209,14 +212,14 @@ export const PcbWorkbenchPanel: React.FC<PcbWorkbenchPanelProps> = ({
     // Draw Heatmap Overlay if active
     if (showHeatmap && thermalResults) {
       ctx.globalAlpha = 0.5;
-      const resX = thermalResults.gridX;
-      const resY = thermalResults.gridY;
+      const resX = thermalResults.gridResolutionX;
+      const resY = thermalResults.gridResolutionY;
       const cellW = (pcb.boardWidthMm * scale) / resX;
       const cellH = (pcb.boardHeightMm * scale) / resY;
 
       for (let y = 0; y < resY; y++) {
         for (let x = 0; x < resX; x++) {
-          const temp = thermalResults.temperatureMatrix[y][x];
+          const temp = thermalResults.temperaturesC[y][x];
           const norm = Math.max(0, Math.min(1, (temp - 25) / (thermalResults.maxTemperatureC - 25 || 1)));
           
           // Color mapping: Blue (25C) -> Red (Max)
@@ -570,7 +573,7 @@ export const PcbWorkbenchPanel: React.FC<PcbWorkbenchPanelProps> = ({
                     </div>
                     <div className="space-y-1">
                       <span className="text-slate-500 block uppercase">Board Average</span>
-                      <span className="text-emerald-400 font-bold">{thermalResults.averageTemperatureC.toFixed(1)} °C</span>
+                      <span className="text-emerald-400 font-bold">{thermalResults.avgTemperatureC.toFixed(1)} °C</span>
                     </div>
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input 
@@ -692,16 +695,14 @@ export const PcbWorkbenchPanel: React.FC<PcbWorkbenchPanelProps> = ({
               <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden h-80 relative">
                 <CadViewport3D 
                   activeProjectType="CUSTOM_SOLID"
-                  activeSolid={{
+                  activeSolid={pcb ? {
+                    ...CadGeometryKernel.createBox(pcb.boardWidthMm, pcb.boardHeightMm, pcb.thicknessMm, 'PCB Substrate & Enclosure'),
                     id: 'PCB_SUBSTRATE',
-                    name: 'PCB Substrate & Enclosure',
-                    type: 'BOX',
-                    dimensions: { dx: pcb.boardWidthMm / 1000, dy: pcb.boardHeightMm / 1000, dz: pcb.thicknessMm / 1000 },
                     colorHex: '#064e3b'
-                  }}
+                  } : null}
                   simulationResults={thermalResults ? {
                     type: 'THERMAL',
-                    values: thermalResults.temperatureMatrix.flat(),
+                    values: thermalResults.temperaturesC.flat(),
                     minValue: 25,
                     maxValue: thermalResults.maxTemperatureC,
                     unit: '°C'
@@ -814,7 +815,7 @@ export const PcbWorkbenchPanel: React.FC<PcbWorkbenchPanelProps> = ({
                 </div>
 
                 <div className="divide-y divide-slate-800/60 max-h-[420px] overflow-y-auto font-mono text-xs">
-                  {gateReport.assertions.map((a: any) => (
+                  {gateReport.assertions.map((a: PcbAssertionResult) => (
                     <div key={a.id} className="p-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 hover:bg-slate-900/40 transition">
                       <div className="flex items-start gap-3">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${

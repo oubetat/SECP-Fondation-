@@ -41,32 +41,30 @@ export class TrustTestFixtures {
       [key: string]: any;
     }
   ): FactoryDeviceProvisioningManifest {
-    const targetAuthorityKeys = params.authorityKeyPair || this.generateRsaKeyPair();
+    const targetAuthorityKeys = params.authorityKeyPair || this.generateEcKeyPair();
     const privateKeyPem = (targetAuthorityKeys as any).privateKeyPem || (targetAuthorityKeys as any).privateKey;
 
-    const { authorityKeyPair, ...restParams } = params;
+    const { authorityKeyPair, status, deviceSerial, productionDriverId, driverVersion, calibrationIdentity, ...extraParams } = params;
     const now = new Date();
-    const serial = restParams.deviceSerial || `SER-${restParams.deviceId}-99`;
-    const driverId = restParams.productionDriverId || `DRIVER-${restParams.deviceId}`;
+    const serial = deviceSerial || `SER-${params.deviceId}-99`;
+    const driverId = productionDriverId || `DRIVER-${params.deviceId}`;
 
     const manifestData: any = {
+      ...extraParams,
       manifestVersion: '1.0.0',
       factoryAuthorityId: FactoryProvisioningAuthority.CANONICAL_FACTORY_AUTHORITY_ID,
-      deviceId: restParams.deviceId,
       deviceSerial: serial,
       manufacturer: 'ZEISS',
       model: 'PRISMO_NAVIGATOR_V2',
       deviceType: 'PRODUCTION_PHYSICAL_CMM',
-      hardwarePublicKey: restParams.hardwarePublicKey,
       signatureAlgorithm: 'ECDSA-SECP256K1',
       productionDriverId: driverId,
-      driverVersion: restParams.driverVersion || '2.4.0-PROD',
-      calibrationIdentity: restParams.calibrationIdentity || `CAL-${restParams.deviceId}-2026`,
+      driverVersion: driverVersion || '2.4.0-PROD',
+      calibrationIdentity: calibrationIdentity || `CAL-${params.deviceId}-2026`,
       calibrationCertificateHash: 'CERT_HASH_CAL_ZEISS_001_VALID',
-      provisioningCertificateId: `CERT-INIT-${restParams.deviceId}`,
+      provisioningCertificateId: `CERT-INIT-${params.deviceId}`,
       provisioningTimestamp: now.toISOString(),
-      status: restParams.status || 'PROVISIONED',
-      ...restParams
+      status: status || 'PROVISIONED'
     };
 
     return FactoryProvisioningAuthority.createSignedManifest(manifestData, privateKeyPem);
@@ -86,16 +84,16 @@ export class TrustTestFixtures {
     algorithm?: 'ECDSA-SECP256K1' | 'ED25519' | string;
     [key: string]: any;
   }): ProvisionedDriverRecord {
-    const serial = params.deviceSerial || `SER-${params.driverId}-001`;
-    const instId = params.instrumentId || `INST-${params.driverId}`;
+    const { deviceSerial, instrumentId, validFrom, validUntil, status, ...extraDriverParams } = params;
+    const serial = deviceSerial || `SER-${params.driverId}-001`;
+    const instId = instrumentId || `INST-${params.driverId}`;
     const now = new Date();
-    const vFrom = params.validFrom || new Date(now.getTime() - 3600000).toISOString();
-    const vUntil = params.validUntil || new Date(now.getTime() + 86400000 * 365).toISOString();
+    const vFrom = validFrom || new Date(now.getTime() - 3600000).toISOString();
+    const vUntil = validUntil || new Date(now.getTime() + 86400000 * 365).toISOString();
 
     const recordData: any = {
-      driverId: params.driverId,
+      ...extraDriverParams,
       driverType: 'PRODUCTION_PHYSICAL_CMM',
-      publicKeyPem: params.publicKeyPem,
       deviceManufacturer: 'ZEISS',
       deviceModel: 'PRISMO_NAVIGATOR',
       deviceSerial: serial,
@@ -103,13 +101,12 @@ export class TrustTestFixtures {
       certificateId: `CERT-DRIVER-${params.driverId}`,
       validFrom: vFrom,
       validUntil: vUntil,
-      status: params.status || 'ACTIVE',
+      status: status || 'ACTIVE',
       deviceBinding: {
         instrumentId: instId,
         serialNumber: serial,
         modelHash: 'HASH_ZEISS_PRISMO_001'
-      },
-      ...params
+      }
     };
 
     const recordHash = ProductionTrustRegistry.computeDriverRecordHash(recordData);

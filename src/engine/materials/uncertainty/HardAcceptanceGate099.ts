@@ -116,7 +116,7 @@ export class HardAcceptanceGate099 {
     const covCheck = MaterialUncertaintyEngine.validateCovarianceMatrix(invalidCov);
     checks.push({
       id: "COVARIANCE_ASYMMETRY_REJECTION",
-      passed: !covCheck.valid && covCheck.error?.includes("Asymmetric"),
+      passed: Boolean(!covCheck.valid && covCheck.error?.includes("Asymmetric")),
       details: "Successfully detected and rejected asymmetric element in the covariance matrix"
     });
 

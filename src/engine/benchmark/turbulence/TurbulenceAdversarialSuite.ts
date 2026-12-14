@@ -59,7 +59,7 @@ export class TurbulenceAdversarialSuite {
         testName: 'Incompatible Boundary Condition (Negative Viscosity)',
         attackVector: 'Negative viscosity mu = -1.81e-5 Pa.s injected into fluid properties',
         expectedOutcome: 'INVALID',
-        actualOutcome: isGuardException ? 'INVALID' : 'UNEXPECTED_ERROR',
+        actualOutcome: isGuardException ? 'INVALID' : 'FAIL',
         detectedBy: 'Solver Pre-validation Gate',
         passed: isGuardException,
         details: isGuardException

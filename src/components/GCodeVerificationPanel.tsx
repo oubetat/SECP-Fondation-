@@ -2,7 +2,8 @@ import React, { useState, useMemo } from "react";
 import { ShieldCheck, AlertTriangle, CheckCircle2, XCircle, FileCode, Layers, Activity, Cpu, RefreshCw, Play, RotateCcw, Zap, HelpCircle, Terminal, Crosshair, Sliders, Database } from 'lucide-react';
 import { ControllerProfileEngine } from "../engine/manufacturing/post/ControllerProfileEngine";
 import { MachineProfileEngine } from "../engine/manufacturing/post/MachineProfileEngine";
-import { MachineAxisToolpath } from "../engine/manufacturing/post/types";
+import { MachineAxisToolpath, SpindleDirection } from "../engine/manufacturing/post/types";
+import { PropertySourceType } from "../engine/materials/types";
 import {
   GCodeVerificationAdversarialSuite,
   AdversarialSuiteSummary
@@ -55,6 +56,7 @@ export const GCodeVerificationPanel: React.FC = () => {
   const [gateResult, setGateResult] = useState<HardAcceptanceResult108 | null>(null);
   const [adversarialSummary, setAdversarialSummary] = useState<AdversarialSuiteSummary | null>(null);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
+  const [verificationFeedback, setVerificationFeedback] = useState<string | null>(null);
 
   // Removed baselineToolpath implicit state. Must be derived or explicitly loaded.
   const [baselineToolpath, setBaselineToolpath] = useState<MachineAxisToolpath | null>(null);
@@ -68,7 +70,7 @@ export const GCodeVerificationPanel: React.FC = () => {
       coordinateSystem: "WORK_PIECE",
       provenance: {
         sourceId: "PROV_BENCHMARK_01",
-        sourceType: "BENCHMARK" as any,
+        sourceType: PropertySourceType.EXPERIMENT,
         reference: "REFERENCE_BENCHMARK: Standard 5-Axis Test",
         timestamp: new Date().toISOString(),
         author: "SECP METROLOGY",
@@ -80,7 +82,7 @@ export const GCodeVerificationPanel: React.FC = () => {
           rotaryAxes: { a: 0, b: 0, c: 0 },
           feedRate: 5000,
           spindleSpeed: 10000,
-          spindleDirection: "CW" as any,
+          spindleDirection: SpindleDirection.CW,
           coolantState: { flood: false, mist: false, throughSpindle: false, air: false },
           sequenceNumber: 1,
           toolNumber: 1,
@@ -92,7 +94,7 @@ export const GCodeVerificationPanel: React.FC = () => {
           rotaryAxes: { a: 10, b: 0, c: 30 },
           feedRate: 1500,
           spindleSpeed: 10000,
-          spindleDirection: "CW" as any,
+          spindleDirection: SpindleDirection.CW,
           coolantState: { flood: true, mist: false, throughSpindle: false, air: false },
           sequenceNumber: 2,
           toolNumber: 1,
@@ -104,7 +106,7 @@ export const GCodeVerificationPanel: React.FC = () => {
           rotaryAxes: { a: 10, b: 0, c: 60 },
           feedRate: 1500,
           spindleSpeed: 10000,
-          spindleDirection: "CW" as any,
+          spindleDirection: SpindleDirection.CW,
           coolantState: { flood: true, mist: false, throughSpindle: false, air: false },
           sequenceNumber: 3,
           toolNumber: 1,
@@ -113,13 +115,15 @@ export const GCodeVerificationPanel: React.FC = () => {
         }
       ]
     });
+    setVerificationFeedback(null);
   };
 
   const handleRunVerification = () => {
     if (!baselineToolpath) {
-      alert("UNAVAILABLE: No canonical CAM toolpath selected for verification. Load a Reference Benchmark or generate a CAM toolpath first.");
+      setVerificationFeedback("UNAVAILABLE: No canonical CAM toolpath selected for verification. Load a Reference Benchmark or generate a CAM toolpath first.");
       return;
     }
+    setVerificationFeedback(null);
 
     setIsVerifying(true);
     setTimeout(() => {
@@ -167,7 +171,7 @@ export const GCodeVerificationPanel: React.FC = () => {
         },
         provenance: {
           sourceId: "PROV_LIVE_VERIFY",
-          sourceType: "STANDARD" as any,
+          sourceType: PropertySourceType.EXPERIMENT,
           reference: "Live Interactive Verification Run",
           timestamp: new Date().toISOString(),
           author: "Interactive SECP Engineer",
@@ -240,6 +244,13 @@ export const GCodeVerificationPanel: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {verificationFeedback && (
+          <div className="mt-4 p-3 rounded-lg bg-amber-950/60 border border-amber-700/60 text-amber-300 text-xs font-mono flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
+            <span>{verificationFeedback}</span>
+          </div>
+        )}
 
         {/* Tab Navigation */}
         <div className="flex border-b border-slate-800 mt-4 gap-2 text-xs font-mono">
@@ -455,7 +466,7 @@ export const GCodeVerificationPanel: React.FC = () => {
                       <div className="font-bold text-slate-200">{verificationReport.metrics.totalSamplesEvaluated}</div>
                     </div>
                   </div>
-                  {baselineToolpath?.provenance.sourceType === "BENCHMARK" && (
+                  {baselineToolpath?.provenance.reference.includes("REFERENCE_BENCHMARK") && (
                     <div className="p-2 bg-purple-900/10 border border-purple-500/20 rounded text-[9px] text-purple-400 font-bold uppercase tracking-tighter text-center">
                       Verification performed against REFERENCE_BENCHMARK
                     </div>

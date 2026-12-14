@@ -167,7 +167,7 @@ export function IndependentAuditPackagePanel() {
             </div>
             <div className="flex justify-between">
               <span className="text-slate-400">Auditor Identity:</span>
-              <span className="text-indigo-300 font-mono text-xs">{auditPackage.engineeringIdentity}</span>
+              <span className="text-indigo-300 font-mono text-xs">{auditPackage.evidence?.[0]?.creatorIdentity || 'AUDITOR-SECP'}</span>
             </div>
           </div>
         </div>
@@ -181,10 +181,10 @@ export function IndependentAuditPackagePanel() {
             </span>
           </div>
           <div className="grid grid-cols-6 gap-1 pt-1">
-            {[0, 1, 2, 3, 4, 5].map((level) => (
+            {([0, 1, 2, 3, 4, 5] as const).map((level) => (
               <button
                 key={level}
-                onClick={() => handleLevelChange(level as any)}
+                onClick={() => handleLevelChange(level)}
                 className={`py-1.5 rounded text-xs font-mono transition-all border ${
                   independenceLevel === level
                     ? 'bg-indigo-600 text-white border-indigo-500 shadow'
@@ -227,7 +227,7 @@ export function IndependentAuditPackagePanel() {
           <div className="pt-1.5 flex items-center justify-between text-xs text-slate-400 font-mono">
             <span>Root Hash Check:</span>
             <span className={`text-[10px] ${gateResult.passed ? 'text-indigo-400' : 'text-rose-500 line-through'}`}>
-              {(gateResult?.packageHash || 'HASH0000000000000000').slice(0, 16)}...{(gateResult?.packageHash || 'HASH0000000000000000').slice(-8)}
+              {(auditPackage.packageHash || 'HASH0000000000000000').slice(0, 16)}...{(auditPackage.packageHash || 'HASH0000000000000000').slice(-8)}
             </span>
           </div>
 
@@ -244,19 +244,19 @@ export function IndependentAuditPackagePanel() {
 
       {/* Main Tab Switcher */}
       <div className="flex flex-wrap border-b border-slate-800 gap-1" id="iap-tabs">
-        {[
+        {([
           { id: 'claims', label: 'Capability Claims', icon: Grid },
           { id: 'evidence', label: 'Evidence Manifest', icon: FileCode },
           { id: 'reproduction', label: 'Reproduction Protocol', icon: Terminal },
           { id: 'failures', label: 'Disclosures & Roadmaps', icon: AlertTriangle },
           { id: 'adversarial', label: 'Adversarial Tamper Lab', icon: Flame },
           { id: 'gate', label: 'Gate Verification Checklist', icon: ShieldCheck }
-        ].map((tab) => {
+        ] as const).map((tab) => {
           const IconComponent = tab.icon;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center space-x-2 px-4 py-2.5 text-xs font-medium transition-all border-t-2 ${
                 activeTab === tab.id
                   ? 'bg-slate-900 border-indigo-500 text-indigo-400'
@@ -452,16 +452,22 @@ export function IndependentAuditPackagePanel() {
 
                 <div className="space-y-6">
                   {auditPackage.reproductionProcedures.map((proc) => {
-                    const claim = auditPackage.claims.find(c => c.id === proc.claimId);
+                    const claim = auditPackage.claims.find(c => c.reproductionProcedureId === proc.procedureId);
+                    const procKey = proc.procedureId;
+                    const envRequirements = [
+                      auditPackage.environmentFingerprint.os,
+                      auditPackage.environmentFingerprint.nodeVersion,
+                      auditPackage.environmentFingerprint.kernelCommit
+                    ];
                     return (
-                      <div key={proc.id} className="bg-slate-950 border border-slate-800 p-5 rounded space-y-4">
+                      <div key={procKey} className="bg-slate-950 border border-slate-800 p-5 rounded space-y-4">
                         <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                           <div>
-                            <span className="text-[10px] font-mono text-indigo-400">{proc.id} — Associated Claim: {proc.claimId}</span>
-                            <h4 className="text-sm font-semibold text-slate-100">{claim?.capability || 'Unknown'}</h4>
+                            <span className="text-[10px] font-mono text-indigo-400">{procKey} — Associated Claim: {claim?.id || 'ALL'}</span>
+                            <h4 className="text-sm font-semibold text-slate-100">{claim?.capability || 'Full Audit Suite'}</h4>
                           </div>
                           <span className="bg-slate-900 text-slate-400 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-800">
-                            Version: {proc.projectVersion}
+                            Version: {auditPackage.projectRevision}
                           </span>
                         </div>
 
@@ -470,7 +476,7 @@ export function IndependentAuditPackagePanel() {
                             <div>
                               <span className="text-slate-500 font-mono block">Environment Requirements:</span>
                               <div className="flex flex-wrap gap-1 mt-1">
-                                {proc.environmentRequirements.map((req, idx) => (
+                                {envRequirements.map((req, idx) => (
                                   <span key={idx} className="bg-slate-900 text-slate-300 text-[10px] px-2 py-0.5 rounded border border-slate-850">
                                     {req}
                                   </span>
@@ -488,12 +494,12 @@ export function IndependentAuditPackagePanel() {
                           <div className="space-y-2">
                             <div>
                               <span className="text-slate-500 font-mono block">Tolerance Threshold:</span>
-                              <p className="text-slate-300 mt-0.5 font-mono">{proc.tolerance}</p>
+                              <p className="text-slate-300 mt-0.5 font-mono">Deterministic Match (0% Drift)</p>
                             </div>
                             <div>
                               <span className="text-slate-500 font-mono block">Failure Outcome Interpretation:</span>
                               <p className="text-slate-300 mt-0.5 text-rose-300 leading-normal bg-rose-950/10 p-2 rounded border border-rose-950/20">
-                                {proc.failureInterpretation}
+                                Any test failure or cryptographic mismatch halts certification under Gate 189.
                               </p>
                             </div>
                           </div>
@@ -507,24 +513,24 @@ export function IndependentAuditPackagePanel() {
                               Interactive Workspace Console
                             </span>
                             <button
-                              onClick={() => runReproduction(proc.claimId, proc.runCommand)}
-                              disabled={reproducingMap[proc.claimId]}
+                              onClick={() => runReproduction(procKey, proc.runCommand)}
+                              disabled={reproducingMap[procKey]}
                               className="bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 text-white text-xs font-mono px-3 py-1 rounded flex items-center space-x-1 transition-all"
                             >
-                              <RotateCw className={`w-3.5 h-3.5 ${reproducingMap[proc.claimId] ? 'animate-spin' : ''}`} />
-                              <span>{reproducingMap[proc.claimId] ? 'Executing...' : 'Run Procedure'}</span>
+                              <RotateCw className={`w-3.5 h-3.5 ${reproducingMap[procKey] ? 'animate-spin' : ''}`} />
+                              <span>{reproducingMap[procKey] ? 'Executing...' : 'Run Procedure'}</span>
                             </button>
                           </div>
 
                           <div className="bg-black/40 rounded p-3 font-mono text-xs text-indigo-300 space-y-1">
                             <div className="text-slate-500">$ {proc.runCommand}</div>
-                            {reproducingMap[proc.claimId] && (
+                            {reproducingMap[procKey] && (
                               <div className="text-slate-400 animate-pulse">Running test suites. Fetching code symbols from ledger...</div>
                             )}
-                            {reproductionResults[proc.claimId] && (
-                              <div className="text-emerald-400">{reproductionResults[proc.claimId]}</div>
+                            {reproductionResults[procKey] && (
+                              <div className="text-emerald-400">{reproductionResults[procKey]}</div>
                             )}
-                            {!reproducingMap[proc.claimId] && !reproductionResults[proc.claimId] && (
+                            {!reproducingMap[procKey] && !reproductionResults[procKey] && (
                               <div className="text-slate-500">Console idle. Click Run Procedure to start execution.</div>
                             )}
                           </div>
@@ -723,30 +729,36 @@ export function IndependentAuditPackagePanel() {
                 </div>
 
                 <div className="space-y-2.5">
-                  {gateResult.checks.map((check, idx) => (
-                    <div
-                      key={idx}
-                      className={`p-3.5 rounded border transition-all flex items-start space-x-3 text-xs ${
-                        check.passed
-                          ? 'bg-slate-900/60 border-slate-800'
-                          : 'bg-rose-950/10 border-rose-500/30 text-rose-200'
-                      }`}
-                    >
+                  {gateResult.violations.length === 0 ? (
+                    <div className="p-3.5 rounded border transition-all flex items-start space-x-3 text-xs bg-slate-900/60 border-slate-800">
                       <div className="mt-0.5 shrink-0">
-                        {check.passed ? (
-                          <CheckCircle className="w-4 h-4 text-emerald-400" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-rose-400" />
-                        )}
+                        <CheckCircle className="w-4 h-4 text-emerald-400" />
                       </div>
                       <div className="space-y-1">
-                        <div className="font-semibold text-slate-100">{check.criterion}</div>
+                        <div className="font-semibold text-slate-100">Cryptographic Hash &amp; Evidence Integrity Verified</div>
                         <div className="text-slate-400 leading-normal font-mono text-[11px]">
-                          {check.details || "Pending check execution."}
+                          Package SHA-256 hash matches canonical digest and all {auditPackage.claims.length} capability claims resolve to registered evidence artifacts.
                         </div>
                       </div>
                     </div>
-                  ))}
+                  ) : (
+                    gateResult.violations.map((violation, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded border transition-all flex items-start space-x-3 text-xs bg-rose-950/10 border-rose-500/30 text-rose-200"
+                      >
+                        <div className="mt-0.5 shrink-0">
+                          <XCircle className="w-4 h-4 text-rose-400" />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="font-semibold text-slate-100">Gate Integrity Violation #{idx + 1}</div>
+                          <div className="text-slate-400 leading-normal font-mono text-[11px]">
+                            {violation}
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             )}

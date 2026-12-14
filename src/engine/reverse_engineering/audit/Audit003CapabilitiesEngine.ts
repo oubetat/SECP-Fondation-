@@ -29,6 +29,7 @@ import { BRepValidator323 } from '../surfaces/BRepValidator323';
 import { NaturalLanguageCADService } from '../../engineering_ai/nl_cad/NaturalLanguageCADService';
 import { HealedMeshDataset } from '../mesh/MeshHealingEngine319';
 import { ClassificationStatus, ConfidenceLevel } from '../features/ParametricFeatureTypes324';
+import { NURBSSurface322 } from '../surfaces/NURBSTypes322';
 
 export interface ScanFittingProofResult {
   scanMeshId: string;
@@ -131,30 +132,89 @@ export class Audit003CapabilitiesEngine {
     return {
       healedMeshId: meshId,
       parentMeshId: 'RAW-SCAN-001',
+      registrationId: 'REG-AUDIT-003',
       status: 'COMMITTED',
-      vertices: rawVerts as any,
-      triangles: rawTris as any,
-      halfEdges: rawHalfEdges as any,
+      vertices: rawVerts,
+      triangles: rawTris,
+      halfEdges: rawHalfEdges,
+      defectsDetected: [],
+      defectsRepaired: [],
       units: 'mm',
       globalCoordinateFrame: 'WORLD_MM',
       bounds: {
         minX: -size, minY: -size, minZ: 0,
         maxX: size, maxY: size, maxZ: size,
-        sizeX: size * 2, sizeY: size * 2, sizeZ: size,
-        center: [0, 0, size / 2],
         diagonalMm: Math.sqrt(4 * size * size * 3)
       },
       topologyMetrics: {
-        isManifold: true,
-        closed: true,
-        holeCount: 0,
+        vertexCount: rawVerts.length,
+        triangleCount: rawTris.length,
+        edgeCount: rawHalfEdges.length,
+        boundaryEdgeCount: 0,
+        nonManifoldEdgeCount: 0,
+        duplicateVertexCount: 0,
+        duplicateTriangleCount: 0,
         degenerateTriangleCount: 0,
-        nonManifoldEdgeCount: 0
+        connectedComponentsCount: 1,
+        isManifold: true,
+        isWatertight: true,
+        hasOpenBoundaries: false,
+        minTriangleAreaMm2: 5000,
+        maxTriangleAreaMm2: 5000,
+        meanTriangleAreaMm2: 5000,
+        aspectRatioMin: 1,
+        aspectRatioMax: 1.414,
+        aspectRatioMean: 1.414
+      },
+      topologyChangeReport: {
+        verticesBefore: rawVerts.length,
+        verticesAfter: rawVerts.length,
+        verticesDelta: 0,
+        trianglesBefore: rawTris.length,
+        trianglesAfter: rawTris.length,
+        trianglesDelta: 0,
+        halfEdgesBefore: rawHalfEdges.length,
+        halfEdgesAfter: rawHalfEdges.length,
+        nonManifoldEdgesBefore: 0,
+        nonManifoldEdgesAfter: 0,
+        boundaryEdgesBefore: 0,
+        boundaryEdgesAfter: 0,
+        degenerateFacesRemoved: 0,
+        duplicateVerticesMerged: 0,
+        invertedNormalsFlipped: 0,
+        holesFilledCount: 0,
+        topologyChanged: false
+      },
+      deviationReport: {
+        referenceCloudId: 'RAW-SCAN-001',
+        preHealingRmseMm: 0,
+        postHealingRmseMm: 0,
+        maxDisplacementMm: 0,
+        meanDisplacementMm: 0,
+        preHealingMaxDevMm: 0,
+        postHealingMaxDevMm: 0,
+        outOfToleranceCount: 0,
+        toleranceMm: 0.05,
+        deviationIncreased: false
       },
       provenance: {
+        healedMeshId: meshId,
         parentMeshId: 'RAW-SCAN-001',
-        healingOperations: ['NORMAL_UNIFY', 'HOLE_FILL'],
-        timestamp: new Date().toISOString()
+        registrationId: 'REG-AUDIT-003',
+        policy: {
+          mode: 'AUTOMATIC',
+          mergeVerticesToleranceMm: 0.02,
+          maxAutoFillHoleAreaMm2: 25,
+          protectPhysicalHoles: true,
+          allowNormalReorientation: true,
+          cleanupDegenerateTriangles: true,
+          maxAllowedHealingDeviationMm: 0.05
+        },
+        executedOperations: ['REORIENT_INVERTED_NORMALS', 'FILL_SMALL_HOLE'],
+        timestamp: new Date().toISOString(),
+        executionTimeMs: 1,
+        healedMeshHash: `MESH-HASH-${meshId}`,
+        topologyHash: `TOPO-HASH-${meshId}`
       },
       createdAt: new Date().toISOString()
     };
@@ -208,7 +268,7 @@ export class Audit003CapabilitiesEngine {
     // Step 2: Surface & Primitive Fitting
     trace.push('2. Executing SurfaceFitter321A for analytical primitive extraction...');
     // Extract point clusters from mesh vertices
-    const pointsCluster: number[][] = (mesh.vertices as any[]).map(v => [v.x, v.y, v.z]);
+    const pointsCluster: number[][] = mesh.vertices.map(v => [v.x, v.y, v.z]);
     const planeFit = SurfaceFitter321A.fitPlane(pointsCluster);
     const fittedPrimitivesCount = planeFit.valid ? 1 : 0;
     trace.push(`   Fitted ${fittedPrimitivesCount} geometric plane primitive (RMS Residual: ${planeFit.rmsResidual.toFixed(4)}).`);
@@ -237,9 +297,9 @@ export class Audit003CapabilitiesEngine {
     trace.push(`   Extracted ${provenCandidates.length} PROVEN parametric feature nodes.`);
 
     const flatVerts: number[] = [];
-    (mesh.vertices as any[]).forEach(v => flatVerts.push(v.x, v.y, v.z));
+    mesh.vertices.forEach(v => flatVerts.push(v.x, v.y, v.z));
     const flatIndices: number[] = [];
-    (mesh.triangles as any[]).forEach(t => flatIndices.push(t.v0, t.v1, t.v2));
+    mesh.triangles.forEach(t => flatIndices.push(t.v0, t.v1, t.v2));
 
     // Step 5: Convert and Commit to Canonical EngineeringDocument SOT
     trace.push('5. Committing parametric feature tree to authoritative EngineeringDocument SOT...');
@@ -250,12 +310,13 @@ export class Audit003CapabilitiesEngine {
       sketches: [],
       constraints: [],
       features: provenCandidates.map(c => ({
+        id: c.id,
         featureId: c.id,
         name: c.name,
         type: c.type,
         status: c.status,
         confidence: c.confidenceScore,
-        parameters: c.parameters.reduce((acc, p) => ({ ...acc, [p.id]: p.value }), {}),
+        parameters: c.parameters.reduce<Record<string, unknown>>((acc, p) => ({ ...acc, [p.id]: p.value }), {}),
         suppressed: c.isSuppressed
       })),
       parameters: [],
@@ -299,7 +360,7 @@ export class Audit003CapabilitiesEngine {
       documentRevision: doc.revision,
       brepHash: doc.derived?.mesh?.brepHash || '',
       meshHash: doc.derived?.mesh?.meshHash || '',
-      isSuccess: provenCandidates.length > 0 && doc.features.length > 0,
+      isSuccess: provenCandidates.length > 0 && (doc.features?.length ?? 0) > 0,
       pipelineTrace: trace
     };
   }
@@ -338,9 +399,9 @@ export class Audit003CapabilitiesEngine {
     trace.push(`4. BRepValidator323 Validation: Is Watertight = ${isWatertight}, Is Manifold = ${isManifold}`);
 
     const flatVerts: number[] = [];
-    (mesh.vertices as any[]).forEach(v => flatVerts.push(v.x, v.y, v.z));
+    mesh.vertices.forEach(v => flatVerts.push(v.x, v.y, v.z));
     const flatIndices: number[] = [];
-    (mesh.triangles as any[]).forEach(t => flatIndices.push(t.v0, t.v1, t.v2));
+    mesh.triangles.forEach(t => flatIndices.push(t.v0, t.v1, t.v2));
 
     // Step 3: Populate Canonical EngineeringDocument
     trace.push('5. Creating Canonical EngineeringDocument SOT from reconstructed B-Rep...');
@@ -352,6 +413,7 @@ export class Audit003CapabilitiesEngine {
       constraints: [],
       features: [
         {
+          id: 'RECONSTRUCTED_BREP_SOLID',
           featureId: 'RECONSTRUCTED_BREP_SOLID',
           name: 'Watertight Solid B-Rep',
           type: 'BREP_SOLID',
@@ -412,7 +474,8 @@ export class Audit003CapabilitiesEngine {
     trace.push('2. Executing NaturalLanguageCADService for NL parsing & staging plan...');
     const nlService = new NaturalLanguageCADService();
     const nlResult = nlService.processPrompt(prompt);
-    trace.push(`   Parsed Intent Command: '${nlResult.intent.primaryOperation || 'CREATE_PART'}', Step Count: ${nlResult.constructionPlan.orderedSteps.length}`);
+    const parsedIntentCommand = nlResult.constructionPlan.orderedSteps[0]?.action || nlResult.intent.entities?.partType || 'CREATE_PART';
+    trace.push(`   Parsed Intent Command: '${parsedIntentCommand}', Step Count: ${nlResult.constructionPlan.orderedSteps.length}`);
 
     // Step 3: Canonical SOT Commit
     trace.push('3. Committing staged NL CAD construction plan to Canonical EngineeringDocument SOT...');
@@ -422,9 +485,9 @@ export class Audit003CapabilitiesEngine {
 
     const sampleMesh = this.createSampleScanMesh('NLCAD-CANONICAL-MESH');
     const flatVerts: number[] = [];
-    (sampleMesh.vertices as any[]).forEach(v => flatVerts.push(v.x, v.y, v.z));
+    sampleMesh.vertices.forEach(v => flatVerts.push(v.x, v.y, v.z));
     const flatIndices: number[] = [];
-    (sampleMesh.triangles as any[]).forEach(t => flatIndices.push(t.v0, t.v1, t.v2));
+    sampleMesh.triangles.forEach(t => flatIndices.push(t.v0, t.v1, t.v2));
 
     const docId = `DOC-NLCAD-${nlResult.intent.intentId}`;
     const doc: EngineeringDocument = {
@@ -434,6 +497,7 @@ export class Audit003CapabilitiesEngine {
       sketches: [],
       constraints: [],
       features: Array.from(tree.nodes.values()).map(node => ({
+        id: node.featureId,
         featureId: node.featureId,
         name: node.featureName,
         type: node.featureType,
@@ -468,7 +532,7 @@ export class Audit003CapabilitiesEngine {
     };
 
     this.stateOwnershipEngine.registerCanonicalDocument(doc);
-    trace.push(`4. Canonical SOT committed: Revision = ${doc.revision}, Features = ${doc.features.length}`);
+    trace.push(`4. Canonical SOT committed: Revision = ${doc.revision}, Features = ${doc.features?.length ?? 0}`);
 
     // Step 4: Evaluation & Viewport Render
     trace.push('5. Evaluating document for Viewport rendering...');
@@ -482,7 +546,7 @@ export class Audit003CapabilitiesEngine {
 
     return {
       prompt,
-      parsedIntentCommand: nlResult.intent.primaryOperation || 'CREATE_PART',
+      parsedIntentCommand,
       stagedPlanStepsCount: nlResult.constructionPlan.orderedSteps.length,
       committedDocument: doc,
       revisionId: plmCommit.revisionId,

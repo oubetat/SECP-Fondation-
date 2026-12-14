@@ -107,7 +107,7 @@ export class ProcessDriftEngine {
     } else {
       // Check if process has returned from out of bounds
       const isHistoricalViolating = y.slice(0, n - 3).some(val => val > ucl || val < lcl);
-      const isLatestCentered = Math.abs(latestValue - baseline.controlLimits.cl) < baseline.controlLimits.sigma;
+      const isLatestCentered = Math.abs(latestValue - baseline.controlLimits.cl) < (baseline.controlLimits.sigma ?? baseline.standardDeviation);
       if (isHistoricalViolating && isLatestCentered) {
         state = 'RECOVERING';
         description = 'Process exhibits recovery behavior, returning to historical center-line averages after adjustments.';

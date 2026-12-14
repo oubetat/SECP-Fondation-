@@ -42,7 +42,8 @@ import {
   OPCUASensorDriver,
   SensorQualityEngine,
   SensorFusionEngine,
-  SensorTransformUtils
+  SensorTransformUtils,
+  CoordinateTransformation
 } from '../engine/digital_twin/SensorIntegrationEngine';
 import { EvidenceBus314 } from '../engine/engineering_ai/copilot/EvidenceBus314';
 
@@ -372,7 +373,7 @@ export const SensorIntegrationPanel: React.FC = () => {
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as typeof activeTab)}
             className={`flex items-center gap-2 px-4 py-2.5 text-xs uppercase tracking-wider font-semibold border-b-2 transition-all ${
               activeTab === tab.id
                 ? 'border-cyan-400 text-white bg-gray-900/60'
@@ -463,7 +464,7 @@ export const SensorIntegrationPanel: React.FC = () => {
                     <button
                       key={anom.id}
                       onClick={() => {
-                        setActiveAnomaly(anom.id as any);
+                        setActiveAnomaly(anom.id as typeof activeAnomaly);
                         pushLog(`Simulating Malfunction Injector: ${anom.id}`, 'warn');
                       }}
                       className={`w-full text-left py-2 px-3 text-xs border font-medium transition-all ${
@@ -990,7 +991,7 @@ export const SensorIntegrationPanel: React.FC = () => {
                   ].map(flt => (
                     <button
                       key={flt.id}
-                      onClick={() => setFilterPassed(flt.id as any)}
+                      onClick={() => setFilterPassed(flt.id as typeof filterPassed)}
                       className={`px-3 py-2 text-xs font-semibold uppercase tracking-wider border transition ${
                         filterPassed === flt.id 
                           ? 'bg-cyan-500 text-black border-cyan-500' 

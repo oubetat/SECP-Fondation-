@@ -420,8 +420,7 @@ export class AsBuiltMaterialStateEngine {
     const asBuiltStateId = `ABState_${dataset.datasetId}_${Date.now()}`;
     const createdAt = new Date().toISOString();
 
-    const partialState = {
-      asBuiltStateId,
+    const canonicalPayload = {
       datasetId: dataset.datasetId,
       partInstanceId: dataset.partInstanceId,
       engineeringRevisionId: dataset.engineeringRevisionId,
@@ -432,13 +431,14 @@ export class AsBuiltMaterialStateEngine {
       unmeasuredVolumeRatio,
       unmeasuredRegions: unmeasuredBoundingBoxes.slice(0, 10),
       registrationError: { maxError: 0.0, rmsError: 0.0 },
-      createdAt,
     };
 
-    const stateHash = FEMEvidenceEngine.hashData(partialState);
+    const stateHash = FEMEvidenceEngine.hashData(canonicalPayload);
 
     return {
-      ...partialState,
+      asBuiltStateId,
+      ...canonicalPayload,
+      createdAt,
       stateHash,
     };
   }

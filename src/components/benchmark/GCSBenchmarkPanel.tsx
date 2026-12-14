@@ -11,10 +11,18 @@ import {
   ProductionBenchmarkCaseResult
 } from '../../engine/benchmark/gcs/ProductionGCSBenchmarkSuite';
 import { HardAcceptanceGate173, HardGate173Report } from '../../engine/benchmark/gcs/HardAcceptanceGate173';
-import { Spatial3DEntity, Production3DConstraint } from '../../engine/gcs3d/Production3DGCSTypes';
+import { GCSBenchmarkBattery } from '../../engine/benchmark/gcs/GCSBenchmarkBattery';
+import { Spatial3DEntity, SpatialPoint3D, Production3DConstraint } from '../../engine/gcs3d/Production3DGCSTypes';
 import { NonlinearSpatialSolver } from '../../engine/gcs3d/NonlinearSpatialSolver';
 import { ViewportDragController } from '../../engine/gcs3d/ViewportDragController';
 import { DatumReferenceEngine } from '../../engine/gcs3d/DatumReferenceEngine';
+
+function getPoint3DCoords(ent?: Spatial3DEntity): SpatialPoint3D | null {
+  if (!ent || (ent.geometry.type !== 'POINT_3D' && ent.geometry.type !== 'DATUM_POINT')) {
+    return null;
+  }
+  return ent.geometry.data;
+}
 
 export const GCSBenchmarkPanel: React.FC = () => {
   const [batteryReport, setBatteryReport] = useState<ProductionBenchmarkBatteryReport | null>(null);
@@ -106,10 +114,11 @@ export const GCSBenchmarkPanel: React.FC = () => {
 
   const runBenchmark = () => {
     setIsRunning(true);
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
         const rep = ProductionGCSBenchmarkSuite.runAll();
-        const gate = HardAcceptanceGate173.evaluateProductionGate(rep);
+        const legacyBattery = await GCSBenchmarkBattery.runFullBattery();
+        const gate = HardAcceptanceGate173.evaluateGate(legacyBattery);
         setBatteryReport(rep);
         setGateReport(gate);
         if (rep.caseResults.length > 0) {
@@ -171,9 +180,9 @@ export const GCSBenchmarkPanel: React.FC = () => {
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 3;
 
-    const p1 = interactiveEntities['P1-ANCHOR']?.geometry.data as any;
-    const p2 = interactiveEntities['P2-JOINT']?.geometry.data as any;
-    const p3 = interactiveEntities['P3-END']?.geometry.data as any;
+    const p1 = getPoint3DCoords(interactiveEntities['P1-ANCHOR']);
+    const p2 = getPoint3DCoords(interactiveEntities['P2-JOINT']);
+    const p3 = getPoint3DCoords(interactiveEntities['P3-END']);
 
     if (p1 && p2) {
       ctx.beginPath();
@@ -211,8 +220,8 @@ export const GCSBenchmarkPanel: React.FC = () => {
     }
 
     // Draw Nodes
-    Object.values(interactiveEntities).forEach((ent: any) => {
-      const pos = ent.geometry.data as any;
+    Object.values(interactiveEntities).forEach((ent) => {
+      const pos = getPoint3DCoords(ent);
       if (!pos) return;
 
       ctx.beginPath();
@@ -236,9 +245,10 @@ export const GCSBenchmarkPanel: React.FC = () => {
     const clickX = e.clientX - rect.left;
     const clickY = e.clientY - rect.top;
 
-    for (const [id, ent] of Object.entries(interactiveEntities) as [string, any][]) {
+    for (const [id, ent] of Object.entries(interactiveEntities)) {
       if (ent.isFixed) continue;
-      const pos = ent.geometry.data as any;
+      const pos = getPoint3DCoords(ent);
+      if (!pos) continue;
       const dist = Math.sqrt((clickX - pos.x) ** 2 + (clickY - pos.y) ** 2);
       if (dist < 20) {
         setActiveDragId(id);
@@ -256,19 +266,27 @@ export const GCSBenchmarkPanel: React.FC = () => {
     const currY = e.clientY - rect.top;
 
     const res = dragController.updateDrag({ x: currX, y: currY, z: 0 });
-    setInteractiveEntities({ ...res.entities });
+    const dragSolve = NonlinearSpatialSolver.solve(res.entities, interactiveConstraints);
+    setInteractiveEntities({ ...dragSolve.entities });
     setDragFeedback({
-      state: res.feedback.state,
-      remainingDOF: res.feedback.remainingDOF,
-      residualNorm: res.feedback.residualNorm,
-      solveTimeMs: res.feedback.solveTimeMs
+      state: dragSolve.state,
+      remainingDOF: dragSolve.dofReport.remainingDOF,
+      residualNorm: dragSolve.residualNorm,
+      solveTimeMs: dragSolve.solveTimeMs
     });
   };
 
   const handleCanvasMouseUp = () => {
     if (activeDragId && dragController) {
-      const finalEntities = dragController.endDrag();
-      setInteractiveEntities(finalEntities);
+      dragController.endDrag();
+      const finalSolve = NonlinearSpatialSolver.solve(interactiveEntities, interactiveConstraints);
+      setInteractiveEntities({ ...finalSolve.entities });
+      setDragFeedback({
+        state: finalSolve.state,
+        remainingDOF: finalSolve.dofReport.remainingDOF,
+        residualNorm: finalSolve.residualNorm,
+        solveTimeMs: finalSolve.solveTimeMs
+      });
       setActiveDragId(null);
     }
   };
@@ -412,9 +430,13 @@ export const GCSBenchmarkPanel: React.FC = () => {
         </div>
 
         <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-          <div className="text-[11px] font-medium text-slate-400">Hard Gates (173-A to M)</div>
-          <div className="text-2xl font-bold text-cyan-400 mt-1">13 / 13</div>
-          <div className="text-[10px] text-cyan-500/80 mt-0.5">All Acceptance Gates Certified</div>
+          <div className="text-[11px] font-medium text-slate-400">Hard Gate 173 Checks</div>
+          <div className="text-2xl font-bold text-cyan-400 mt-1">
+            {gateReport ? `${gateReport.checks.filter(c => c.passed).length} / ${gateReport.checks.length}` : '0 / 8'}
+          </div>
+          <div className="text-[10px] text-cyan-500/80 mt-0.5">
+            {gateReport ? gateReport.verdict : 'Awaiting Execution'}
+          </div>
         </div>
 
         <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
@@ -541,10 +563,10 @@ export const GCSBenchmarkPanel: React.FC = () => {
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-300">
-                    Max Violation: {selectedCase.oracleReport.maxGeometricViolation.toExponential(3)}mm
+                    Max Error: {selectedCase.oracleReport.maxError !== undefined ? `${selectedCase.oracleReport.maxError.toExponential(3)}mm` : 'N/A'}
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    Claimed DOF ({selectedCase.oracleReport.dofVerification.claimedDOF}) matches verified physical DOF ({selectedCase.oracleReport.dofVerification.verifiedDOF})
+                    Violations: {selectedCase.oracleReport.violations?.length ?? 0}
                   </div>
                 </div>
 
@@ -669,19 +691,23 @@ export const GCSBenchmarkPanel: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3 font-mono">
-              <span className="text-xs text-slate-400">{gateReport.gateId}</span>
-              <span className="text-xs px-3 py-1 bg-emerald-500/20 text-emerald-300 font-bold rounded-full border border-emerald-500/40">
-                PASSED ({gateReport.passedGates} / {gateReport.totalGates})
+              <span className="text-xs text-slate-400">HARD_GATE_173</span>
+              <span className={`text-xs px-3 py-1 font-bold rounded-full border ${
+                gateReport.overallPassed
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                  : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+              }`}>
+                {gateReport.verdict} ({gateReport.checks.filter(c => c.passed).length} / {gateReport.checks.length})
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {gateReport.checks.map(c => (
-              <div key={c.id} className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2">
+            {gateReport.checks.map((c, idx) => (
+              <div key={c.name} className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono px-2 py-0.5 bg-slate-800 text-slate-300 rounded font-bold">
-                    GATE {c.code}
+                    CHECK #{idx + 1}
                   </span>
                   {c.passed ? (
                     <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
@@ -690,14 +716,14 @@ export const GCSBenchmarkPanel: React.FC = () => {
                   )}
                 </div>
                 <div className="text-xs font-semibold text-slate-200">{c.name}</div>
-                <div className="text-[11px] text-slate-400 leading-relaxed font-sans">{c.details}</div>
+                <div className="text-[11px] text-slate-400 leading-relaxed font-sans">{c.description}</div>
               </div>
             ))}
           </div>
 
           <div className="pt-4 border-t border-slate-800 flex flex-col md:flex-row md:items-center justify-between text-xs text-slate-400 font-mono gap-2">
-            <div>Cryptographic Signature: <span className="text-slate-200">{gateReport.cryptographicSignature}</span></div>
-            <div>Certified At: <span className="text-slate-200">{gateReport.timestamp}</span></div>
+            <div>Gate Summary: <span className="text-slate-200">{gateReport.summary}</span></div>
+            <div>Verdict: <span className="text-slate-200">{gateReport.verdict}</span></div>
           </div>
         </div>
       )}

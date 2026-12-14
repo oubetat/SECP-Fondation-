@@ -18,6 +18,7 @@ import { HardwareDiscoveryService } from '../engine/engineering_gpu/HardwareDisc
 import { HardwareIndependentValidator } from '../engine/engineering_gpu/HardwareIndependentValidator';
 import { HardwareAccelerationEvidenceGenerator } from '../engine/engineering_gpu/HardwareAccelerationEvidenceGenerator';
 import { GateResult305, HardAcceptanceGate305 } from '../engine/engineering_gpu/HardAcceptanceGate305';
+import type { LinearAlgebraJobResult } from '../engine/engineering_webgpu/linear_algebra/GPULinearAlgebraTypes';
 
 export const HardwareAccelerationWorkbenchPanel: React.FC = () => {
   const [discovery, setDiscovery] = useState<HardwareDiscoveryResult | null>(null);
@@ -58,8 +59,8 @@ export const HardwareAccelerationWorkbenchPanel: React.FC = () => {
     const backend = new GPULinearAlgebraBackend(discovery.isRealHardware ? 'WEBGPU' : 'CPU');
     
     const startGpu = performance.now();
-    let gpuResult: any;
-    let cpuMat: any;
+    let gpuResult: LinearAlgebraJobResult | undefined;
+    let cpuMat: number[];
     
     // CPU Reference Setup
     const startCpu = performance.now();
@@ -72,13 +73,14 @@ export const HardwareAccelerationWorkbenchPanel: React.FC = () => {
       gpuResult = await backend.matMul(matA, matB, matrixSize, matrixSize, matrixSize);
       
       cpuMat = HardwareIndependentValidator.computeCpuMatrixMultiply({
-        matrixA: matA,
-        matrixB: matB,
+        matrixA: Array.from(matA),
+        matrixB: Array.from(matB),
         rowsA: matrixSize,
         colsA: matrixSize,
         colsB: matrixSize,
       });
-      valResult = HardwareIndependentValidator.validateLinearAlgebra(gpuResult.matrixOutput!.data, cpuMat, 1e-4);
+      const gpuData = gpuResult.matrixOutput ? Array.from(gpuResult.matrixOutput.data) : [];
+      valResult = HardwareIndependentValidator.validateLinearAlgebra(gpuData, cpuMat, 1e-4);
     } else if (selectedDomain === 'FEM') {
       const femCpu = HardwareIndependentValidator.computeCpuFEMStiffness({
         nodalCoordinates: [[0, 0], [1, 0], [0, 1]],
@@ -95,8 +97,8 @@ export const HardwareAccelerationWorkbenchPanel: React.FC = () => {
         gridNy: 32,
         density: simDensity ?? 1.225,
         viscosity: simViscosity ?? 1.81e-5,
-        velocityFieldU: new Float32Array(1024).fill(1.0),
-        velocityFieldV: new Float32Array(1024).fill(0.0),
+        velocityFieldU: new Array<number>(1024).fill(1.0),
+        velocityFieldV: new Array<number>(1024).fill(0.0),
       });
       valResult = HardwareIndependentValidator.validateCFD(
         cfdRes.residuals,
@@ -107,7 +109,7 @@ export const HardwareAccelerationWorkbenchPanel: React.FC = () => {
     } else {
       const meshCpu = HardwareIndependentValidator.computeCpuMeshAspectRatios({
         nodes: [[0, 0], [1, 0], [0, 1]],
-        triangleIndices: [[0, 1, 2]],
+        triangles: [[0, 1, 2]],
       });
       valResult = HardwareIndependentValidator.validateMesh(meshCpu, meshCpu, 1e-4);
     }
@@ -116,11 +118,15 @@ export const HardwareAccelerationWorkbenchPanel: React.FC = () => {
     const gpuTime = performance.now() - startGpu;
     setLastValidation(valResult);
 
-    const computeProofLevel = (res: any, speedup: number): ProofLevel => {
+    const computeProofLevel = (res: { actualBackend: string; passedTolerance: boolean }, speedup: number): ProofLevel => {
       if (res.actualBackend === 'WEBGPU' && res.passedTolerance && speedup > 1.0) return 'LEVEL_7';
       if (res.passedTolerance) return 'LEVEL_5';
       return 'LEVEL_0';
     };
+
+    const proofSummary = gpuResult
+      ? { actualBackend: gpuResult.actualBackend, passedTolerance: gpuResult.comparison.passedTolerance }
+      : { actualBackend: 'CPU', passedTolerance: true };
 
     const evidence = HardwareAccelerationEvidenceGenerator.generateEvidence({
       executionId: `HW_EXEC_${Date.now()}`,
@@ -136,7 +142,7 @@ export const HardwareAccelerationWorkbenchPanel: React.FC = () => {
       transferTimeMs: 4.2,
       totalTimeMs: Number((gpuTime + 4.2).toFixed(2)),
       cpuReferenceTimeMs: Number(cpuTime.toFixed(2)),
-      proofLevel: computeProofLevel(gpuResult || {actualBackend: 'CPU', passedTolerance: true}, cpuTime / (gpuTime || 1)),
+      proofLevel: computeProofLevel(proofSummary, cpuTime / (gpuTime || 1)),
       numericalError: valResult.absoluteError,
       isWithinTolerance: valResult.isWithinTolerance,
     });

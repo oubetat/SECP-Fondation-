@@ -89,7 +89,7 @@ export class FeatureRecognitionEngine320 {
     }
 
     // 3. Region Growing
-    const tolerance = settings.normalToleranceDeg || settings.curvatureThresholdDeg || 15.0;
+    const tolerance = settings.normalToleranceDeg || settings.curvatureTolerance || 15.0;
     const normalThreshold = Math.cos(tolerance * Math.PI / 180);
 
     for (let i = 0; i < faceCount; i++) {
@@ -146,9 +146,9 @@ export class FeatureRecognitionEngine320 {
         const v1 = mesh.vertices[tri.v1];
         const v2 = mesh.vertices[tri.v2];
         points.push([v0.x, v0.y, v0.z], [v1.x, v1.y, v1.z], [v2.x, v2.y, v2.z]);
-        if (v0.normal) normals.push(v0.normal as [number, number, number]);
-        if (v1.normal) normals.push(v1.normal as [number, number, number]);
-        if (v2.normal) normals.push(v2.normal as [number, number, number]);
+        if (v0.normal) normals.push([v0.normal.nx, v0.normal.ny, v0.normal.nz]);
+        if (v1.normal) normals.push([v1.normal.nx, v1.normal.ny, v1.normal.nz]);
+        if (v2.normal) normals.push([v2.normal.nx, v2.normal.ny, v2.normal.nz]);
       });
 
       // Try fitting both and pick best based on residual / geometric intent

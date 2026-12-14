@@ -229,16 +229,26 @@ describe('PROMPT-048: Canonical Spring Engineering Integration', () => {
     expect(geometry.signature).toContain('Mean(25.000)');
     expect(geometry.signature).toContain('Pitch(10.000)'); // 100 / 10
     expect(geometry.signature).toContain('Coils(10)');
-    expect(geometry.topology.facesCount).toBe(1);
+    expect(geometry.topology.facesCount).toBeGreaterThan(20);
+    expect(geometry.topology.facesCount).toBe(evalResult.evaluatedShape?.outerShell.orientedFaces.length);
+    expect(geometry.topology.edgesCount).toBeGreaterThan(20);
+    expect(geometry.topology.verticesCount).toBeGreaterThan(20);
+    expect(geometry.topology.manifoldStatus).toBe('MANIFOLD');
+    expect(geometry.topology.volumeM3).toBeGreaterThan(0);
     expect(geometry.topology.isWatertight).toBe(true);
     expect(geometry.id).toContain('SOLID_SPRING_FEAT-SPRING');
+    expect(evalResult.evaluatedShape).toBeDefined();
+    expect(evalResult.evaluatedShape?.outerShell.orientedFaces.length).toBeGreaterThan(20);
+    expect(evalResult.derivedArtifacts?.bRepHash).toBeDefined();
+    expect(evalResult.derivedArtifacts?.mesh?.vertices?.length).toBeGreaterThan(0);
+    expect(DocumentEvaluator.requireValidEvaluatedShape(doc)).toBe(evalResult.evaluatedShape);
   });
 
   it('SPR-011 to SPR-017: Parametric Mutation updates canonical Geometry', () => {
     const doc = DocumentEvaluator.createDocument({ documentId: 'DOC-SPRING-2' });
     if (!doc.features) throw new Error('doc.features missing');
-    
-    doc.features.push(new FeatureNode({
+
+    const springNode = new FeatureNode({
       id: 'FEAT-SPRING',
       documentId: 'DOC-SPRING-2',
       type: 'SPRING',
@@ -258,36 +268,60 @@ describe('PROMPT-048: Canonical Spring Engineering Integration', () => {
         },
         inputReferences: []
       }
-    }));
-    
-    DocumentEvaluator.evaluate(doc);
-    let springFeat = doc.features[0];
+    });
+    doc.features.push(springNode);
+
+    const eval1 = DocumentEvaluator.evaluate(doc);
+    expect(eval1.success).toBe(true);
+    let springFeat = doc.features[0] as FeatureNode;
     const initialSignature = springFeat.outputGeometry.signature;
-    
+    const initialDefinitionHash = springFeat.definitionHash;
+    const initialRevision = doc.revision;
+
     expect(initialSignature).toContain('Wire(2.000)');
     expect(initialSignature).toContain('Mean(20.000)');
-    
-    // Mutate parameters
-    springFeat.definition.parameters = {
-      ...springFeat.definition.parameters,
-      wireDiameterMm: 3.5,
-      meanDiameterMm: 30.0,
-      activeCoilsCount: 8,
-      freeLengthMm: 60.0
-    };
-    springFeat.parameters = springFeat.definition.parameters;
-    springFeat.state = 'STALE'; // trigger regeneration
-    
-    DocumentEvaluator.evaluate(doc);
+
+    // Mutate parameters strictly via the canonical mutation API
+    const mutation = DocumentEvaluator.updateFeatureDefinition(doc, 'FEAT-SPRING', {
+      parameters: {
+        ...springFeat.definition.parameters,
+        wireDiameterMm: 3.5,
+        meanDiameterMm: 30.0,
+        activeCoilsCount: 8,
+        freeLengthMm: 60.0
+      }
+    });
+
+    expect(mutation.revisionBefore).toBe(initialRevision);
+    expect(mutation.revisionAfter).toBe(2);
+    expect(mutation.definitionHashAfter).not.toBe(initialDefinitionHash);
+    expect(springFeat.state).toBe('STALE');
+    expect(springFeat.outputGeometry).toBeUndefined();
+    expect(springFeat.historicalOutput?.outputGeometry?.signature).toBe(initialSignature);
+
+    const eval2 = DocumentEvaluator.evaluate(doc);
+    expect(eval2.success).toBe(true);
     if (!doc.features) throw new Error('doc.features missing');
-    springFeat = doc.features[0];
+    springFeat = doc.features[0] as FeatureNode;
     const updatedSignature = springFeat.outputGeometry.signature;
-    
+
+    expect(springFeat.state).toBe('VALID');
+    expect(springFeat.outputProvenance?.definitionHash).toBe(mutation.definitionHashAfter);
+    expect(springFeat.outputProvenance?.revision).toBe(2);
     expect(updatedSignature).not.toBe(initialSignature);
     expect(updatedSignature).toContain('Wire(3.500)');
     expect(updatedSignature).toContain('Mean(30.000)');
     expect(updatedSignature).toContain('Pitch(7.500)'); // 60 / 8
     expect(updatedSignature).toContain('Coils(8)');
+    expect(eval2.document.derived.outputStatus).toBe('VALID');
+    expect(springFeat.outputProvenance?.geometryHash).toBeDefined();
+    expect(eval2.document.evidence.length).toBe(2);
+    expect(eval2.document.evidence[1].verdict).toBe('VALID');
+    expect(eval2.document.evidence[1].featureHash).not.toBe(eval1.document.evidence[0].featureHash);
+    expect(eval2.document.evidence[1].canonicalHash).not.toBe(eval1.document.evidence[0].canonicalHash);
+    expect(eval2.evaluatedShape).toBeDefined();
+    expect(eval2.derivedArtifacts?.bRepHash).toBeDefined();
+    expect(eval2.derivedArtifacts?.bRepHash).not.toBe(eval1.derivedArtifacts?.bRepHash);
   });
 
   it('SPR-018: End-to-End STEP AP214 and IGES 5.3 Export Verification', () => {

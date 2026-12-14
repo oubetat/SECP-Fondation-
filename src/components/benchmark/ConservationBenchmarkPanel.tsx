@@ -76,55 +76,56 @@ export const ConservationBenchmarkPanel: React.FC = () => {
     setIsSimRunning(true);
     setTimeout(() => {
       const dim = simResolution === 'coarse' ? { nx: 6, ny: 4, nz: 3 } : simResolution === 'medium' ? { nx: 10, ny: 6, nz: 4 } : { nx: 14, ny: 8, nz: 5 };
-      const mesh = Fvm3DMeshGenerator.generateStructuredBoxMesh(
+      const mesh = Fvm3DMeshGenerator.generateBoxMesh(
         0.5, 0.2, 0.15,
-        dim.nx, dim.ny, dim.nz
+        dim.nx, dim.ny, dim.nz,
+        { x: simInletVel, y: 0, z: 0 }
       );
 
       const caseDef: CaseDefinition3D = {
         caseId: `CASE-LIVE-CONS-${Date.now().toString(16).slice(-4)}`,
         name: 'Conjugate Mass & Thermal Conservation Invariant Channel',
         description: 'Real-time 3D FVM Navier-Stokes with boundary mass and heat flux verification',
-        fluidProperties: {
-          density: 1.225,
-          viscosity: simViscosity,
-          specificHeat: 1005,
-          thermalConductivity: 0.026
+        dimension: '3D',
+        flowRegime: 'INCOMPRESSIBLE',
+        referenceVelocityMS: simInletVel,
+        characteristicLengthM: 0.2,
+        fluid: {
+          densityKgM3: 1.225,
+          viscosityPaS: simViscosity,
+          specificHeatRatioGamma: 1.4,
+          specificGasConstantR: 287.058,
+          thermalConductivityWMK: 0.026
         },
         boundaryConditions: [
           {
-            patchId: 'inlet',
-            patchType: 'INLET',
-            velocity: [simInletVel, 0, 0],
-            temperature: 300,
-            turbulenceIntensity: 0.05
+            patchId: 'INLET',
+            name: 'inlet',
+            type: 'INLET',
+            velocity: { x: simInletVel, y: 0, z: 0 },
+            temperatureK: 300
           },
           {
-            patchId: 'outlet',
-            patchType: 'OUTLET',
-            pressure: 0
+            patchId: 'OUTLET',
+            name: 'outlet',
+            type: 'OUTLET',
+            pressurePa: 0
           },
           {
-            patchId: 'heated_wall',
-            patchType: 'WALL',
-            wallType: 'NO_SLIP',
-            heatFlux: simHeatFlux
+            patchId: 'WALL',
+            name: 'heated_wall',
+            type: 'WALL',
+            wallTemperatureK: 300 + simHeatFlux * 0.01
           }
         ],
-        solverControls: {
+        targetConvergence: {
           maxIterations: 60,
-          targetCFL: 1.0,
-          convergenceTolerance: 1e-4,
-          conservationTolerance: 1e-5,
-          relaxationFactors: {
-            momentum: 0.7,
-            pressure: 0.3,
-            energy: 0.8
-          }
+          residualTolerance: 1e-4,
+          monitorTolerance: 1e-5
         }
       };
 
-      const solution = AdaptiveIndustrialCFDEngine.solveCase(mesh, caseDef);
+      const solution = AdaptiveIndustrialCFDEngine.runSimulation(caseDef, mesh);
       setLiveSolution(solution);
       setIsSimRunning(false);
     }, 250);
@@ -154,7 +155,7 @@ export const ConservationBenchmarkPanel: React.FC = () => {
             CFD Conservation Enforcement Battery & Invariant Gate
           </h1>
           <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-            Real-time inline conservation law enforcement: mass continuity ($\nabla \cdot \vec{u} = 0$), 3D momentum balances, total energy first law ($\Delta E = Q - W$), and thermodynamic step rejection.
+            Real-time inline conservation law enforcement: mass continuity (∇ · u = 0), 3D momentum balances, total energy first law (ΔE = Q - W), and thermodynamic step rejection.
           </p>
         </div>
 
@@ -370,15 +371,19 @@ export const ConservationBenchmarkPanel: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between text-slate-400">
                     <span>Iterations Taken:</span>
-                    <span className="text-slate-200">{selectedCase.solution.iterations}</span>
+                    <span className="text-slate-200">{selectedCase.solution.totalIterations}</span>
                   </div>
                   <div className="flex items-center justify-between text-slate-400">
                     <span>Max Velocity Magnitude:</span>
-                    <span className="text-cyan-400">{selectedCase.solution.metrics.maxVelocity.toFixed(3)} m/s</span>
+                    <span className="text-cyan-400">
+                      {selectedCase.solution.finalPhysicalBounds
+                        ? `${selectedCase.solution.finalPhysicalBounds.maxVelocity.toFixed(3)} m/s`
+                        : 'UNAVAILABLE'}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between text-slate-400">
-                    <span>Max Pressure Drop:</span>
-                    <span className="text-amber-400">{selectedCase.solution.metrics.maxPressure.toFixed(2)} Pa</span>
+                    <span>Total Pressure Drop:</span>
+                    <span className="text-amber-400">{selectedCase.solution.finalMonitors.totalPressureDropPa.toFixed(2)} Pa</span>
                   </div>
                 </div>
               </div>
@@ -522,7 +527,7 @@ export const ConservationBenchmarkPanel: React.FC = () => {
 
                 <div>
                   <div className="flex justify-between text-xs text-slate-400">
-                    <span>Dynamic Viscosity ($\mu$)</span>
+                    <span>Dynamic Viscosity (μ)</span>
                     <span className="font-mono text-amber-400">{simViscosity} Pa·s</span>
                   </div>
                   <input
@@ -538,7 +543,7 @@ export const ConservationBenchmarkPanel: React.FC = () => {
 
                 <div>
                   <div className="flex justify-between text-xs text-slate-400">
-                    <span>Wall Heat Flux ($q$)</span>
+                    <span>Wall Heat Flux (q)</span>
                     <span className="font-mono text-rose-400">{simHeatFlux} W/m²</span>
                   </div>
                   <input
@@ -601,48 +606,48 @@ export const ConservationBenchmarkPanel: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold">Iterations</span>
-                    <div className="text-lg font-mono font-bold text-white mt-0.5">{liveSolution.iterations}</div>
+                    <div className="text-lg font-mono font-bold text-white mt-0.5">{liveSolution.totalIterations}</div>
                   </div>
                   <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold">Mass Imbalance</span>
                     <div className="text-lg font-mono font-bold text-cyan-400 mt-0.5">
-                      {liveSolution.metrics.massImbalance.toExponential(2)}
+                      {(liveSolution.finalMassConservation?.massImbalanceKgS ?? liveSolution.finalMonitors.massFlowImbalancePercent).toExponential(2)}
                     </div>
                   </div>
                   <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
-                    <span className="text-[10px] text-slate-500 uppercase font-bold">Max Velocity</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold">Max Residual</span>
                     <div className="text-lg font-mono font-bold text-emerald-400 mt-0.5">
-                      {liveSolution.metrics.maxVelocity.toFixed(2)} <span className="text-xs text-slate-500">m/s</span>
+                      {liveSolution.finalResiduals.maxResidual.toExponential(2)}
                     </div>
                   </div>
                   <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold">Pressure Drop</span>
                     <div className="text-lg font-mono font-bold text-amber-400 mt-0.5">
-                      {liveSolution.metrics.maxPressure.toFixed(1)} <span className="text-xs text-slate-500">Pa</span>
+                      {liveSolution.finalMonitors.totalPressureDropPa.toFixed(1)} <span className="text-xs text-slate-500">Pa</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Simulated Field Visualizer */}
+                {/* Convergence & Continuity Visualizer */}
                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
                   <div className="flex items-center justify-between text-xs text-slate-400">
-                    <span className="font-bold">Cell Velocity Distribution Profile</span>
-                    <span className="font-mono text-[11px] text-cyan-400">Total Cells: {liveSolution.fields.velocity.length}</span>
+                    <span className="font-bold">Iteration Continuity Residual Profile</span>
+                    <span className="font-mono text-[11px] text-cyan-400">Total Cells: {liveSolution.meshQuality.totalCells}</span>
                   </div>
                   <div className="grid grid-cols-8 gap-1.5">
-                    {liveSolution.fields.velocity.slice(0, 32).map((v, idx) => {
-                      const mag = Math.sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2);
-                      const norm = Math.min(1, mag / (simInletVel * 1.5 || 1));
+                    {liveSolution.convergenceHistory.slice(-32).map((entry) => {
+                      const res = entry.residuals.continuityL2;
+                      const norm = Math.min(1, Math.max(0, 1 + Math.log10(Math.max(res, 1e-8)) / 8));
                       return (
                         <div
-                          key={idx}
-                          title={`Cell ${idx}: |v|=${mag.toFixed(2)} m/s`}
+                          key={entry.iteration}
+                          title={`Iter ${entry.iteration}: L2=${res.toExponential(2)}`}
                           className="h-9 rounded flex items-center justify-center text-[9px] font-mono font-bold transition"
                           style={{
                             backgroundColor: `rgba(${Math.round(20 + 200 * norm)}, ${Math.round(100 + 100 * (1 - norm))}, ${Math.round(240 * (1 - norm))}, 0.6)`
                           }}
                         >
-                          {mag.toFixed(1)}
+                          {res.toExponential(0)}
                         </div>
                       );
                     })}

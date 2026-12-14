@@ -41,7 +41,7 @@ export class HardAcceptanceGate201 {
       part = MultiBodyEngine.createBody(part, 'Body A');
       part = MultiBodyEngine.createBody(part, 'Body B');
       
-      const hasTwoBodies = part.bodies && part.bodies.length === 2;
+      const hasTwoBodies = Boolean(part.bodies && part.bodies.length === 2);
       recordCheck('MB-01', 'Create Multiple Bodies', hasTwoBodies,
         hasTwoBodies ? 'Successfully created multiple distinct bodies in one part.' : 'Failed to create multiple bodies.');
       
@@ -80,8 +80,8 @@ export class HardAcceptanceGate201 {
       const solidA = this.createMockSolid('solid-A');
       const solidB = this.createMockSolid('solid-B');
 
-      part = MultiBodyEngine.updateBodyBRep(part, part.bodies![0].id, solidA, 1000, 10);
-      part = MultiBodyEngine.updateBodyBRep(part, part.bodies![1].id, solidB, 2000, 20);
+      part = MultiBodyEngine.updateBodyBRep(part, part.bodies![0].id, solidA, 10, 1000);
+      part = MultiBodyEngine.updateBodyBRep(part, part.bodies![1].id, solidB, 20, 2000);
 
       const independentBReps = part.bodies![0].brepSolid !== undefined && part.bodies![1].brepSolid !== undefined &&
                                part.bodies![0].brepSolid?.id !== part.bodies![1].brepSolid?.id;

@@ -164,7 +164,7 @@ export const LinearSolverWorkspace: React.FC = () => {
                 {t.passed ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
                 <div>
                   <div className="font-bold text-slate-200">{t.id}: {t.name}</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">{t.message}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{t.details}</div>
                 </div>
               </div>
             ))}

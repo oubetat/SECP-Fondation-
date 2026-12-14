@@ -94,20 +94,20 @@ export class AnalyticalReconstructionEngine321A {
     let bestScore = Infinity;
 
     for (const [type, fit] of fits.entries()) {
-      if (!fit.valid) continue;
-      
+      if (!fit.valid || !fit.parameters) continue;
+
       // Reject fits that exceed hard tolerances
       if (fit.rmsResidual > settings.maxRmsToleranceMm || fit.maxResidual > settings.maxErrorToleranceMm) {
         continue;
       }
 
+      const fitParams = fit.parameters;
       // Reject degenerate large radii which are just planes in disguise
       if (type === 'SPHERE' || type === 'CYLINDER') {
-        if (fit.parameters.radius > MAX_RADIUS) continue;
-        if (fit.parameters.radius < 1e-4) continue;
+        if (fitParams.radius === undefined || fitParams.radius > MAX_RADIUS || fitParams.radius < 1e-4) continue;
       }
       if (type === 'CONE') {
-        if (fit.parameters.halfAngleDeg < 1 || fit.parameters.halfAngleDeg > 89) continue;
+        if (fitParams.halfAngleDeg === undefined || fitParams.halfAngleDeg < 1 || fitParams.halfAngleDeg > 89) continue;
       }
 
       // Model Selection Score: RMS heavily weighted, but slight penalty for complexity.
@@ -126,10 +126,10 @@ export class AnalyticalReconstructionEngine321A {
       }
     }
 
-    if (!bestType || !bestFit) {
+    if (!bestType || !bestFit || !bestFit.parameters) {
       this.evidenceBus.registerEvidence(
         'AnalyticalReconstructionEngine321A',
-        `surf-${segment.segmentId}`,
+        `surf-${segId}`,
         'REVISION-321A',
         'FITTING_FAILED',
         { reason: 'NO_VALID_MODEL' },
@@ -138,11 +138,11 @@ export class AnalyticalReconstructionEngine321A {
       return null;
     }
 
-    const surfaceId = `surf-${segment.segmentId}-${Date.now()}`;
+    const surfaceId = `surf-${segId}-${Date.now()}`;
 
     const analyticalSurface: AnalyticalSurface321A = {
       surfaceId,
-      sourceRegionId: segment.segmentId,
+      sourceRegionId: segId,
       surfaceType: bestType,
       coordinateFrame: session.parentMesh.globalCoordinateFrame,
       units: 'mm',
@@ -160,7 +160,7 @@ export class AnalyticalReconstructionEngine321A {
       validationStatus: 'VALID',
       provenance: {
         parentMeshId: session.parentMesh.meshId,
-        parentRegionId: segment.segmentId,
+        parentRegionId: segId,
         fittingAlgorithm: 'AnalyticalReconstructionEngine321A_LeastSquares',
         timestamp: new Date().toISOString(),
         vertexIndices: segment.vertices.map((v, idx) => {

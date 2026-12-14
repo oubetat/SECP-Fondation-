@@ -18,6 +18,7 @@ import { FeatureNode, FeatureId } from '../history/FeatureNode';
 import { FeatureDependencyGraph } from '../history/FeatureDependency';
 import { FeatureExecutor, FeatureExecutionContext } from '../history/FeatureExecution';
 import { BRepValidator } from '../brep/BRepValidator';
+import { BRepHasher } from '../topology/BRepHasher';
 import { ConstraintPropagationEngine, ConstraintPropagationRequest } from '../constraints/ConstraintPropagationEngine';
 import { EngineeringHashChain } from '../../evidence/EngineeringHashChain';
 import { EngineeringIdentity } from '../../identity/CanonicalEngineeringIdentity';
@@ -212,19 +213,36 @@ export class ParametricRegenerationEngine {
     const snapshots = history.getAllFeatures().map(f => ({
       node: f,
       state: f.state,
+      status: f.status,
       regenerationStatus: f.regenerationStatus,
-      outputGeometry: f.outputGeometry ? JSON.parse(JSON.stringify(f.outputGeometry)) : undefined,
+      outputStatus: f.outputStatus,
+      outputGeometry: f.outputGeometry !== undefined ? JSON.parse(JSON.stringify(f.outputGeometry)) : undefined,
+      resultSolidId: f.resultSolidId,
+      outputReferences: JSON.parse(JSON.stringify(f.outputReferences || [])),
+      outputProvenance: f.outputProvenance !== undefined ? JSON.parse(JSON.stringify(f.outputProvenance)) : undefined,
+      historicalOutput: f.historicalOutput !== undefined ? JSON.parse(JSON.stringify(f.historicalOutput)) : undefined,
+      historicalOutputs: JSON.parse(JSON.stringify(f.historicalOutputs || [])),
       parameters: JSON.parse(JSON.stringify(f.parameters)),
       definition: JSON.parse(JSON.stringify(f.definition)),
+      definitionHash: f.definitionHash,
     }));
 
     const rollback = () => {
       for (const snap of snapshots) {
         snap.node.state = snap.state;
+        snap.node.status = snap.status;
         snap.node.regenerationStatus = snap.regenerationStatus;
+        snap.node.outputStatus = snap.outputStatus;
         snap.node.outputGeometry = snap.outputGeometry;
-        snap.node.parameters = snap.parameters;
+        snap.node.resultSolidId = snap.resultSolidId;
+        snap.node.outputReferences = snap.outputReferences;
+        snap.node.outputProvenance = snap.outputProvenance;
+        snap.node.historicalOutput = snap.historicalOutput;
+        snap.node.historicalOutputs = snap.historicalOutputs;
         snap.node.definition = snap.definition;
+        snap.node.parameters = snap.parameters;
+        snap.node.definition.parameters = snap.parameters;
+        snap.node.definitionHash = snap.definitionHash;
       }
     };
 
@@ -325,14 +343,27 @@ export class ParametricRegenerationEngine {
 
     // 5. Update changed root parameter if present
     if (changedFeatureId && request.targetParameter && request.newValue !== undefined) {
-      const node = history.getFeature(changedFeatureId)!;
-      node.state = 'STALE';
-      node.regenerationStatus = 'PENDING';
-      
-      // If it's a non-sketch simple numeric update (like EXTRUDE width or FILLET radius)
-      if (node.parameters && request.targetParameter in node.parameters) {
-        (node.parameters as any)[request.targetParameter] = request.newValue;
-        node.definition.parameters = node.parameters;
+      const node = history.getFeature(changedFeatureId);
+      if (node) {
+        node.invalidateOutput('PARAMETRIC_REGEN_MUTATION', 'SUPERSEDED', request.currentModelRevision);
+        node.status = 'DIRTY';
+        node.state = node.suppressed ? 'SUPPRESSED' : 'STALE';
+        node.regenerationStatus = node.suppressed ? 'SKIPPED' : 'PENDING';
+
+        // If it's a non-sketch simple numeric update (like EXTRUDE width or FILLET radius)
+        const nodeParams = node.parameters as Record<string, unknown>;
+        if (nodeParams && request.targetParameter in nodeParams) {
+          nodeParams[request.targetParameter] = request.newValue;
+          node.definition.parameters = node.parameters;
+          const { canonicalHash } = EngineeringHashChain.computeCanonicalHash({
+            type: node.type,
+            name: node.name,
+            parameters: node.parameters,
+            inputReferences: node.inputReferences,
+            dependencyIds: node.dependencyIds
+          });
+          node.definitionHash = canonicalHash;
+        }
       }
     }
 
@@ -474,12 +505,26 @@ export class ParametricRegenerationEngine {
           // Propagate updated GCS solutions to local feature variables
           if (propResult.updatedModel2D) {
             const updatedEntities = propResult.updatedModel2D.entities;
-            for (const entity of (featureNode.parameters as any).entities) {
-              const solved = updatedEntities.find(s => s.id.artifactId === entity.id);
-              if (solved && solved.geometry) {
-                entity.data = solved.geometry;
+            const sketchParams = featureNode.parameters as Record<string, unknown>;
+            const rawEntities = Array.isArray(sketchParams.entities) ? sketchParams.entities : [];
+            for (const entity of rawEntities) {
+              if (entity && typeof entity === 'object') {
+                const entObj = entity as Record<string, unknown>;
+                const solved = updatedEntities.find(s => s.id.artifactId === entObj.id);
+                if (solved && solved.geometry) {
+                  entObj.data = solved.geometry;
+                }
               }
             }
+            featureNode.definition.parameters = featureNode.parameters;
+            const { canonicalHash: sketchHash } = EngineeringHashChain.computeCanonicalHash({
+              type: featureNode.type,
+              name: featureNode.name,
+              parameters: featureNode.parameters,
+              inputReferences: featureNode.inputReferences,
+              dependencyIds: featureNode.dependencyIds
+            });
+            featureNode.definitionHash = sketchHash;
           }
         }
       }
@@ -567,9 +612,31 @@ export class ParametricRegenerationEngine {
           return this.createFailureResult(regenerationId, request, 'GEOMETRY_FAILURE', diagnostics, history);
         }
 
-        featureNode.state = 'VALID';
-        featureNode.regenerationStatus = 'SUCCESS';
-        featureNode.outputGeometry = result.outputGeometry;
+        let geometryHash: string | undefined;
+        try {
+          if (
+            result.outputGeometry &&
+            typeof result.outputGeometry === 'object' &&
+            result.outputGeometry.outerShell &&
+            Array.isArray(result.outputGeometry.outerShell.orientedFaces)
+          ) {
+            geometryHash = BRepHasher.computeEvidence(result.outputGeometry).geometryHash;
+          } else if (result.outputGeometry !== undefined) {
+            geometryHash = EngineeringHashChain.computeCanonicalHash(result.outputGeometry).canonicalHash;
+          }
+        } catch {
+          // Non-hashable intermediate outputs leave geometryHash undefined
+        }
+        const solidId =
+          result.outputGeometry &&
+          typeof result.outputGeometry === 'object' &&
+          typeof result.outputGeometry.id === 'string'
+            ? result.outputGeometry.id
+            : undefined;
+        featureNode.markValid(result.outputGeometry, solidId, {
+          revision: request.currentModelRevision + 1,
+          geometryHash
+        });
         resolvedOutputs.set(featureId, result.outputGeometry);
         featureResults[featureId] = result.outputGeometry;
         geometryResults.push({ featureId, status: 'VALID', geom: result.outputGeometry });

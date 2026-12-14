@@ -78,7 +78,7 @@ export class MQTTConnector extends BaseIndustrialProtocolConnector {
   /**
    * Processes incoming MQTT message packet
    */
-  public handleMessage(topic: string, payload: any, sequence?: number): { packet?: RawTelemetryPacket; error?: string } {
+  public handleMessage(topic: string, payload: unknown, sequence?: number): { packet?: RawTelemetryPacket; error?: string } {
     if (this.state !== 'CONNECTED' && this.state !== 'SUBSCRIBED') {
       this.errorCount++;
       return { error: 'MQTT Connector is disconnected' };
@@ -96,6 +96,9 @@ export class MQTTConnector extends BaseIndustrialProtocolConnector {
     this.sequenceCounter.set(topic, seq);
 
     const packetId = TelemetryHasher.generateEventId(this.config.connectorId, sub.deviceId, seq, now);
+    const value = payload !== null && typeof payload === 'object' && 'value' in payload
+      ? (payload as Record<string, unknown>).value
+      : payload;
 
     const packet: RawTelemetryPacket = {
       packetId,

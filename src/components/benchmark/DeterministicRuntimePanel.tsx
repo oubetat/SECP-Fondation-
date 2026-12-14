@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, CheckCircle, XCircle, RefreshCw, GitCommit, Cpu, Layers, Activity, Code, Lock, Search, Database, Terminal, FileCheck, Zap, Sliders, Scale, Binary, HelpCircle, RuntimeBackend, DeterministicEngineeringArtifact, FirstDivergenceLocation } from 'lucide-react';
+import { ShieldCheck, CheckCircle, XCircle, RefreshCw, GitCommit, Cpu, Layers, Activity, Code, Lock, Search, Database, Terminal, FileCheck, Zap, Sliders, Scale, Binary, HelpCircle } from 'lucide-react';
 
 import { HardAcceptanceGate182, Gate182Report } from '../../engine/HardAcceptanceGate182';
 import { DeterministicEngineeringEngine } from '../../engine/determinism/DeterministicEngineeringEngine';
@@ -81,20 +81,22 @@ export const DeterministicRuntimePanel: React.FC = () => {
 
       {/* Navigation Tabs */}
       <div className="flex border-b border-slate-800 mb-6 space-x-1 overflow-x-auto pb-1">
-        {[
-          { id: 'GATE182', label: 'Hard Acceptance Gate 182', icon: ShieldCheck },
-          { id: 'CHAIN_TRACE', label: 'Engineering Chain Hashes', icon: GitCommit },
-          { id: 'DIVERGENCE', label: 'First-Divergence Localizer', icon: Search },
-          { id: 'CROSS_RUNTIME', label: 'Cross-Runtime Matrix', icon: Cpu },
-          { id: 'REDUCTION_PRNG', label: 'Compensated Reduction & PRNG', icon: Sliders },
-          { id: 'ORACLE', label: 'Independent Oracle Audit', icon: Lock }
-        ].map((tab) => {
+        {(
+          [
+            { id: 'GATE182', label: 'Hard Acceptance Gate 182', icon: ShieldCheck },
+            { id: 'CHAIN_TRACE', label: 'Engineering Chain Hashes', icon: GitCommit },
+            { id: 'DIVERGENCE', label: 'First-Divergence Localizer', icon: Search },
+            { id: 'CROSS_RUNTIME', label: 'Cross-Runtime Matrix', icon: Cpu },
+            { id: 'REDUCTION_PRNG', label: 'Compensated Reduction & PRNG', icon: Sliders },
+            { id: 'ORACLE', label: 'Independent Oracle Audit', icon: Lock }
+          ] as const
+        ).map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg font-medium text-xs md:text-sm whitespace-nowrap transition-colors ${
                 isActive
                   ? 'bg-slate-900 text-sky-400 border-t-2 border-sky-500 font-semibold'

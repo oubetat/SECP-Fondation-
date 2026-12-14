@@ -116,12 +116,40 @@ const rotateVecAroundAxis = (v: Vector, u: Vector, angleRad: number): Vector => 
   };
 };
 
+type Profile2DInput = { x: number; y: number }[] | Profile2D | Record<string, unknown>;
+type SectionInput = Array<{ x: number; y: number; z?: number }> | Profile2D | Record<string, unknown>;
+type SweepPathInput =
+  | Array<{ x: number; y: number; z?: number }>
+  | Array<{ points?: Array<{ x: number; y: number; z?: number }>; type?: string; data?: Record<string, number> }>
+  | { points?: Array<{ x: number; y: number; z?: number }>; entities?: unknown }
+  | Record<string, unknown>;
+
+interface AnalyticSolidProps {
+  analyticVolume?: number;
+  analyticSurfaceArea?: number;
+  analyticGeometry?: Record<string, unknown>;
+}
+
+const extractPointsFromProfileInput = (input: Profile2DInput): Array<{ x: number; y: number }> => {
+  if (Array.isArray(input)) {
+    return input;
+  }
+  if (input && typeof input === 'object' && 'points' in input && Array.isArray((input as { points?: unknown }).points)) {
+    return (input as { points: Array<{ x: number; y: number }> }).points;
+  }
+  if (input && typeof input === 'object') {
+    const extracted = SketchProfileExtractor.extract(input as Parameters<typeof SketchProfileExtractor.extract>[0]);
+    return extracted.points;
+  }
+  return [];
+};
+
 export class BRepKernel {
   /**
    * Static convenience method for extruding a 2D profile / sketch polygon into a B-Rep Solid.
    */
   public static extrudePolygon(
-    points2DMmOrProfile: { x: number; y: number }[] | Profile2D | any,
+    points2DMmOrProfile: Profile2DInput,
     depthM: Meters,
     idPrefix = 'extrude'
   ): BRepSolid {
@@ -132,7 +160,7 @@ export class BRepKernel {
    * Static convenience method for revolving a 2D profile / sketch polygon into a B-Rep Solid.
    */
   public static revolve(
-    pointsMmOrM: { x: number; y: number }[] | Profile2D | any,
+    pointsMmOrM: Profile2DInput,
     angleDegrees: number,
     axisPoint: Point = { x: 0 as Meters, y: 0 as Meters, z: 0 as Meters },
     axisDir: Vector = { x: 0, y: 0, z: 1 },
@@ -146,8 +174,8 @@ export class BRepKernel {
    * Static convenience method for sweeping a 2D profile along a 3D path into a B-Rep Solid.
    */
   public static sweep(
-    pointsMmOrM: { x: number; y: number }[] | Profile2D | any,
-    pathInput: any,
+    pointsMmOrM: Profile2DInput,
+    pathInput: SweepPathInput,
     options: BRepSweepOptions = {}
   ): BRepSolid {
     return BRepKernel.getCanonical().sweep(pointsMmOrM, pathInput, options);
@@ -157,7 +185,7 @@ export class BRepKernel {
    * Static convenience method for lofting multiple cross-sections into a B-Rep Solid.
    */
   public static loft(
-    sections: Array<Array<{ x: number; y: number; z?: number }> | Profile2D | any>,
+    sections: SectionInput[],
     options: BRepLoftOptions = {}
   ): BRepSolid {
     return BRepKernel.getCanonical().loft(sections, options);
@@ -169,21 +197,13 @@ export class BRepKernel {
    * depthM is in Meters.
    */
   public extrudePolygon(
-    pointsMmOrM: { x: number; y: number }[] | Profile2D | any,
+    pointsMmOrM: Profile2DInput,
     depthM: Meters,
     idPrefix = 'extrude',
     origin: Point = { x: 0 as Meters, y: 0 as Meters, z: 0 as Meters },
     inputUnits: 'mm' | 'm' = 'mm'
   ): BRepSolid {
-    let rawPoints: { x: number; y: number }[] = [];
-    if (Array.isArray(pointsMmOrM)) {
-      rawPoints = pointsMmOrM;
-    } else if (pointsMmOrM && Array.isArray(pointsMmOrM.points)) {
-      rawPoints = pointsMmOrM.points;
-    } else if (pointsMmOrM) {
-      const extracted = SketchProfileExtractor.extract(pointsMmOrM);
-      rawPoints = extracted.points;
-    }
+    const rawPoints = extractPointsFromProfileInput(pointsMmOrM);
 
     const N = rawPoints.length;
     if (N < 3) {
@@ -348,22 +368,14 @@ export class BRepKernel {
    * axisPoint and axisDir define the rotational axis.
    */
   public revolve(
-    pointsMmOrM: { x: number; y: number }[] | Profile2D | any,
+    pointsMmOrM: Profile2DInput,
     angleDegrees: number,
     axisPoint: Point = { x: 0 as Meters, y: 0 as Meters, z: 0 as Meters },
     axisDir: Vector = { x: 0, y: 0, z: 1 },
     idPrefix = 'revolve',
     inputUnits: 'mm' | 'm' = 'mm'
   ): BRepSolid {
-    let rawPoints: { x: number; y: number }[] = [];
-    if (Array.isArray(pointsMmOrM)) {
-      rawPoints = pointsMmOrM;
-    } else if (pointsMmOrM && Array.isArray(pointsMmOrM.points)) {
-      rawPoints = pointsMmOrM.points;
-    } else if (pointsMmOrM) {
-      const extracted = SketchProfileExtractor.extract(pointsMmOrM);
-      rawPoints = extracted.points;
-    }
+    const rawPoints = extractPointsFromProfileInput(pointsMmOrM);
 
     const N = rawPoints.length;
     if (N < 3) {
@@ -446,19 +458,60 @@ export class BRepKernel {
       vertices.push(sliceVertices);
     }
 
+    const ringCount = isFull360 ? slices : slices + 1;
+    const ringEdges: Edge[][] = [];
+    for (let s = 0; s < ringCount; s++) {
+      const row: Edge[] = [];
+      for (let i = 0; i < N; i++) {
+        const nextI = (i + 1) % N;
+        const vStart = vertices[s][i];
+        const vEnd = vertices[s][nextI];
+        row.push(
+          new BRepEdge(
+            `${idPrefix}-e-ring-s${s}-i${i}`,
+            new SegmentCurve(vStart.geometry, vEnd.geometry),
+            vStart,
+            vEnd
+          )
+        );
+      }
+      ringEdges.push(row);
+    }
+
+    const sliceEdges: Edge[][] = [];
+    for (let s = 0; s < slices; s++) {
+      const nextS = isFull360 && s + 1 === slices ? 0 : s + 1;
+      const row: Edge[] = [];
+      for (let i = 0; i < N; i++) {
+        const vStart = vertices[s][i];
+        const vEnd = vertices[nextS][i];
+        row.push(
+          new BRepEdge(
+            `${idPrefix}-e-long-s${s}-i${i}`,
+            new SegmentCurve(vStart.geometry, vEnd.geometry),
+            vStart,
+            vEnd
+          )
+        );
+      }
+      sliceEdges.push(row);
+    }
+
     const orientedFaces: OrientedFace[] = [];
 
     // Start Cap (only if not a full 360 revolve)
     if (!isFull360) {
       const startEdges: OrientedEdge[] = [];
       for (let i = N - 1; i >= 0; i--) {
-        const next = (i + 1) % N;
-        const curve = new SegmentCurve(vertices[0][i].geometry, vertices[0][next].geometry);
-        const edge = new BRepEdge(`${idPrefix}-e-start-${i}`, curve, vertices[0][i], vertices[0][next]);
-        startEdges.push({ edge, orientation: Orientation.REVERSED });
+        startEdges.push({ edge: ringEdges[0][i], orientation: Orientation.REVERSED });
       }
       const startLoop = new BRepLoop(`${idPrefix}-loop-start`, startEdges);
-      const startFace = new BRepFace(`${idPrefix}-face-start`, new PlanarSurfaceGeometry(effAxisPoint, { x: 0, y: 0, z: -1 }), startLoop, []);
+      const startFace = new BRepFace(
+        `${idPrefix}-face-start`,
+        new PlanarSurfaceGeometry(effAxisPoint, { x: 0, y: 0, z: -1 }),
+        startLoop,
+        []
+      );
       orientedFaces.push({ face: startFace, orientation: Orientation.FORWARD });
     }
 
@@ -466,40 +519,49 @@ export class BRepKernel {
     if (!isFull360) {
       const endEdges: OrientedEdge[] = [];
       for (let i = 0; i < N; i++) {
-        const next = (i + 1) % N;
-        const curve = new SegmentCurve(vertices[slices][i].geometry, vertices[slices][next].geometry);
-        const edge = new BRepEdge(`${idPrefix}-e-end-${i}`, curve, vertices[slices][i], vertices[slices][next]);
-        endEdges.push({ edge, orientation: Orientation.FORWARD });
+        endEdges.push({ edge: ringEdges[slices][i], orientation: Orientation.FORWARD });
       }
       const endLoop = new BRepLoop(`${idPrefix}-loop-end`, endEdges);
-      const endFace = new BRepFace(`${idPrefix}-face-end`, new PlanarSurfaceGeometry(effAxisPoint, { x: 0, y: 0, z: 1 }), endLoop, []);
+      const endFace = new BRepFace(
+        `${idPrefix}-face-end`,
+        new PlanarSurfaceGeometry(effAxisPoint, { x: 0, y: 0, z: 1 }),
+        endLoop,
+        []
+      );
       orientedFaces.push({ face: endFace, orientation: Orientation.FORWARD });
     }
 
-    // Side Faces (Quads between slices)
+    // Side Faces (Quads between slices, sharing ringEdges & sliceEdges cleanly)
     for (let s = 0; s < slices; s++) {
+      const nextRingIdx = isFull360 && s + 1 === slices ? 0 : s + 1;
       for (let i = 0; i < N; i++) {
         const nextI = (i + 1) % N;
-        const nextS = s + 1;
-        
         const v1 = vertices[s][i];
         const v2 = vertices[s][nextI];
-        const v3 = vertices[nextS][nextI];
-        const v4 = vertices[nextS][i];
+        const v4 = vertices[nextRingIdx][i];
 
-        const e1 = new BRepEdge(`${idPrefix}-e-s${s}-i${i}-h`, new SegmentCurve(v1.geometry, v2.geometry), v1, v2);
-        const e2 = new BRepEdge(`${idPrefix}-e-s${s}-i${nextI}-v`, new SegmentCurve(v2.geometry, v3.geometry), v2, v3);
-        const e3 = new BRepEdge(`${idPrefix}-e-s${nextS}-i${i}-h`, new SegmentCurve(v3.geometry, v4.geometry), v3, v4);
-        const e4 = new BRepEdge(`${idPrefix}-e-s${s}-i${i}-v`, new SegmentCurve(v4.geometry, v1.geometry), v4, v1);
+        const e1 = ringEdges[s][i];
+        const e2 = sliceEdges[s][nextI];
+        const e3 = ringEdges[nextRingIdx][i];
+        const e4 = sliceEdges[s][i];
 
         const loop = new BRepLoop(`${idPrefix}-loop-s${s}-i${i}`, [
           { edge: e1, orientation: Orientation.FORWARD },
           { edge: e2, orientation: Orientation.FORWARD },
-          { edge: e3, orientation: Orientation.FORWARD },
-          { edge: e4, orientation: Orientation.FORWARD }
+          { edge: e3, orientation: Orientation.REVERSED },
+          { edge: e4, orientation: Orientation.REVERSED }
         ]);
 
-        const sideFace = new BRepFace(`${idPrefix}-face-s${s}-i${i}`, new PlanarSurfaceGeometry(v1.geometry, { x: 1, y: 0, z: 0 }), loop, []);
+        const d1 = { x: v2.geometry.x - v1.geometry.x, y: v2.geometry.y - v1.geometry.y, z: v2.geometry.z - v1.geometry.z };
+        const d2 = { x: v4.geometry.x - v1.geometry.x, y: v4.geometry.y - v1.geometry.y, z: v4.geometry.z - v1.geometry.z };
+        const sideNormal = normalizeVec(crossVec(d1, d2));
+
+        const sideFace = new BRepFace(
+          `${idPrefix}-face-s${s}-i${i}`,
+          new PlanarSurfaceGeometry(v1.geometry, sideNormal),
+          loop,
+          []
+        );
         orientedFaces.push({ face: sideFace, orientation: Orientation.FORWARD });
       }
     }
@@ -514,23 +576,15 @@ export class BRepKernel {
    * planar caps, outer shell, and topologically sound volume & surface area.
    */
   public sweep(
-    pointsMmOrM: { x: number; y: number }[] | Profile2D | any,
-    pathInput: any,
+    pointsMmOrM: Profile2DInput,
+    pathInput: SweepPathInput,
     options: BRepSweepOptions = {}
   ): BRepSolid {
     const idPrefix = options.idPrefix || 'sweep';
     const inputUnits = options.inputUnits || 'mm';
 
     // 1. Extract Profile Points
-    let rawPoints: { x: number; y: number }[] = [];
-    if (Array.isArray(pointsMmOrM)) {
-      rawPoints = pointsMmOrM;
-    } else if (pointsMmOrM && Array.isArray(pointsMmOrM.points)) {
-      rawPoints = pointsMmOrM.points;
-    } else if (pointsMmOrM) {
-      const extracted = SketchProfileExtractor.extract(pointsMmOrM);
-      rawPoints = extracted.points;
-    }
+    const rawPoints = extractPointsFromProfileInput(pointsMmOrM);
 
     const N = rawPoints.length;
     if (N < 3) {
@@ -543,14 +597,24 @@ export class BRepKernel {
     }));
 
     // 2. Extract Path Points
+    type PathSegmentLike = {
+      type?: string;
+      data?: Record<string, number>;
+      points?: Array<{ x: number; y: number; z?: number }>;
+      x?: number;
+      y?: number;
+      z?: number;
+    };
     let rawPath: Array<{ x: number; y: number; z?: number }> = [];
     if (Array.isArray(pathInput)) {
-      if (pathInput.length > 0 && pathInput[0].points && Array.isArray(pathInput[0].points)) {
-        rawPath = pathInput[0].points;
-      } else if (pathInput.length > 0 && typeof pathInput[0].x === 'number') {
-        rawPath = pathInput;
-      } else if (pathInput.length > 0 && pathInput[0].type === 'LINE') {
-        for (const e of pathInput) {
+      const first = pathInput[0] as PathSegmentLike | undefined;
+      if (pathInput.length > 0 && first && Array.isArray(first.points)) {
+        rawPath = first.points;
+      } else if (pathInput.length > 0 && first && typeof first.x === 'number') {
+        rawPath = pathInput as Array<{ x: number; y: number; z?: number }>;
+      } else if (pathInput.length > 0 && first && first.type === 'LINE') {
+        for (const item of pathInput) {
+          const e = item as PathSegmentLike;
           const x1 = e.data?.x1 ?? e.points?.[0]?.x ?? 0;
           const y1 = e.data?.y1 ?? e.points?.[0]?.y ?? 0;
           const z1 = e.data?.z1 ?? e.points?.[0]?.z ?? 0;
@@ -563,11 +627,15 @@ export class BRepKernel {
           rawPath.push({ x: x2, y: y2, z: z2 });
         }
       }
-    } else if (pathInput && Array.isArray(pathInput.points)) {
-      rawPath = pathInput.points;
-    } else if (pathInput && pathInput.entities) {
-      const ents = Array.isArray(pathInput.entities) ? pathInput.entities : Object.values(pathInput.entities);
-      for (const e of ents as any[]) {
+    } else if (pathInput && typeof pathInput === 'object' && 'points' in pathInput && Array.isArray(pathInput.points)) {
+      rawPath = pathInput.points as Array<{ x: number; y: number; z?: number }>;
+    } else if (pathInput && typeof pathInput === 'object' && 'entities' in pathInput && pathInput.entities) {
+      const entitiesContainer = pathInput.entities;
+      const ents = Array.isArray(entitiesContainer)
+        ? entitiesContainer
+        : Object.values(entitiesContainer as Record<string, unknown>);
+      for (const item of ents) {
+        const e = item as PathSegmentLike;
         const x1 = e.data?.x1 ?? e.points?.[0]?.x ?? 0;
         const y1 = e.data?.y1 ?? e.points?.[0]?.y ?? 0;
         const z1 = e.data?.z1 ?? e.points?.[0]?.z ?? 0;
@@ -790,16 +858,51 @@ export class BRepKernel {
       vertices.push(stationVertices);
     }
 
-    // 6. Build Topological Faces
+    // 6. Pre-allocate shared ring & longitudinal edges for closed manifold incidence
+    const ringEdges: Edge[][] = [];
+    for (let k = 0; k < M; k++) {
+      const row: Edge[] = [];
+      for (let i = 0; i < N; i++) {
+        const next = (i + 1) % N;
+        const vStart = vertices[k][i];
+        const vEnd = vertices[k][next];
+        row.push(
+          new BRepEdge(
+            `${idPrefix}-e-ring-k${k}-i${i}`,
+            new SegmentCurve(vStart.geometry, vEnd.geometry),
+            vStart,
+            vEnd
+          )
+        );
+      }
+      ringEdges.push(row);
+    }
+
+    const longEdges: Edge[][] = [];
+    for (let k = 0; k < M - 1; k++) {
+      const row: Edge[] = [];
+      for (let i = 0; i < N; i++) {
+        const vStart = vertices[k][i];
+        const vEnd = vertices[k + 1][i];
+        row.push(
+          new BRepEdge(
+            `${idPrefix}-e-long-k${k}-i${i}`,
+            new SegmentCurve(vStart.geometry, vEnd.geometry),
+            vStart,
+            vEnd
+          )
+        );
+      }
+      longEdges.push(row);
+    }
+
+    // 7. Build Topological Faces sharing ringEdges and longEdges cleanly
     const orientedFaces: OrientedFace[] = [];
 
     // Start Cap (k = 0): Reverse traversal so outward normal points in -tangent direction
     const startEdges: OrientedEdge[] = [];
     for (let i = N - 1; i >= 0; i--) {
-      const next = (i + 1) % N;
-      const curve = new SegmentCurve(vertices[0][i].geometry, vertices[0][next].geometry);
-      const edge = new BRepEdge(`${idPrefix}-e-start-${i}`, curve, vertices[0][i], vertices[0][next]);
-      startEdges.push({ edge, orientation: Orientation.REVERSED });
+      startEdges.push({ edge: ringEdges[0][i], orientation: Orientation.REVERSED });
     }
     const startLoop = new BRepLoop(`${idPrefix}-loop-start`, startEdges);
     const startFace = new BRepFace(
@@ -816,10 +919,7 @@ export class BRepKernel {
     // End Cap (k = M - 1): Forward traversal so outward normal points in +tangent direction
     const endEdges: OrientedEdge[] = [];
     for (let i = 0; i < N; i++) {
-      const next = (i + 1) % N;
-      const curve = new SegmentCurve(vertices[M - 1][i].geometry, vertices[M - 1][next].geometry);
-      const edge = new BRepEdge(`${idPrefix}-e-end-${i}`, curve, vertices[M - 1][i], vertices[M - 1][next]);
-      endEdges.push({ edge, orientation: Orientation.FORWARD });
+      endEdges.push({ edge: ringEdges[M - 1][i], orientation: Orientation.FORWARD });
     }
     const endLoop = new BRepLoop(`${idPrefix}-loop-end`, endEdges);
     const endFace = new BRepFace(
@@ -835,25 +935,24 @@ export class BRepKernel {
 
     // Lateral Faces: Quad faces connecting station k and station k + 1
     for (let k = 0; k < M - 1; k++) {
+      const nextK = k + 1;
       for (let i = 0; i < N; i++) {
         const nextI = (i + 1) % N;
-        const nextK = k + 1;
 
         const v1 = vertices[k][i];
         const v2 = vertices[k][nextI];
-        const v3 = vertices[nextK][nextI];
         const v4 = vertices[nextK][i];
 
-        const e1 = new BRepEdge(`${idPrefix}-e-k${k}-i${i}-h0`, new SegmentCurve(v1.geometry, v2.geometry), v1, v2);
-        const e2 = new BRepEdge(`${idPrefix}-e-k${k}-i${nextI}-v`, new SegmentCurve(v2.geometry, v3.geometry), v2, v3);
-        const e3 = new BRepEdge(`${idPrefix}-e-k${nextK}-i${i}-h1`, new SegmentCurve(v3.geometry, v4.geometry), v3, v4);
-        const e4 = new BRepEdge(`${idPrefix}-e-k${k}-i${i}-v0`, new SegmentCurve(v4.geometry, v1.geometry), v4, v1);
+        const e1 = ringEdges[k][i];
+        const e2 = longEdges[k][nextI];
+        const e3 = ringEdges[nextK][i];
+        const e4 = longEdges[k][i];
 
         const loop = new BRepLoop(`${idPrefix}-loop-k${k}-i${i}`, [
           { edge: e1, orientation: Orientation.FORWARD },
           { edge: e2, orientation: Orientation.FORWARD },
-          { edge: e3, orientation: Orientation.FORWARD },
-          { edge: e4, orientation: Orientation.FORWARD }
+          { edge: e3, orientation: Orientation.REVERSED },
+          { edge: e4, orientation: Orientation.REVERSED }
         ]);
 
         // Calculate outward face normal via cross product (v2 - v1) x (v4 - v1)
@@ -871,7 +970,7 @@ export class BRepKernel {
       }
     }
 
-    // 7. Assemble Verified B-Rep Shell & Solid
+    // 8. Assemble Verified B-Rep Shell & Solid
     const shell = new BRepShell(`${idPrefix}-shell`, orientedFaces);
     return new BRepSolid(`${idPrefix}-solid`, shell, []);
   }
@@ -880,7 +979,7 @@ export class BRepKernel {
    * Loft multiple cross-sections into a verified, canonical B-Rep Solid.
    */
   public loft(
-    sectionsInput: Array<Array<{ x: number; y: number; z?: number }> | Profile2D | any>,
+    sectionsInput: SectionInput[],
     options: BRepLoftOptions = {}
   ): BRepSolid {
     if (!sectionsInput || !Array.isArray(sectionsInput) || sectionsInput.length < 2) {
@@ -894,24 +993,38 @@ export class BRepKernel {
     // 1. Extract 3D points per section
     const rawSections: Array<Array<{ x: Meters; y: Meters; z: Meters }>> = [];
 
+    type SectionRecordLike = {
+      vertices?: Array<{ x: number; y: number; z?: number }>;
+      boundary?: Array<{ x: number; y: number; z?: number }>;
+      points?: Array<{ x: number; y: number; z?: number }>;
+      entities?: unknown;
+    };
+
     for (let s = 0; s < sectionsInput.length; s++) {
       const rawSec = sectionsInput[s];
       let pts2DOr3D: Array<{ x: number; y: number; z?: number }> = [];
 
       if (Array.isArray(rawSec)) {
         pts2DOr3D = rawSec;
-      } else if (rawSec?.vertices && Array.isArray(rawSec.vertices)) {
-        pts2DOr3D = rawSec.vertices;
-      } else if (rawSec?.boundary && Array.isArray(rawSec.boundary)) {
-        pts2DOr3D = rawSec.boundary;
-      } else if (rawSec?.points && Array.isArray(rawSec.points)) {
-        pts2DOr3D = rawSec.points;
-      } else if (rawSec?.entities && Array.isArray(rawSec.entities)) {
-        const prof = SketchProfileExtractor.extract(rawSec.entities) as any;
-        pts2DOr3D = prof?.vertices || prof?.points || prof?.boundary || [];
-      } else {
-        const prof = SketchProfileExtractor.extract(rawSec) as any;
-        pts2DOr3D = prof?.vertices || prof?.points || prof?.boundary || [];
+      } else if (rawSec && typeof rawSec === 'object') {
+        const secObj = rawSec as SectionRecordLike;
+        if (Array.isArray(secObj.vertices)) {
+          pts2DOr3D = secObj.vertices;
+        } else if (Array.isArray(secObj.boundary)) {
+          pts2DOr3D = secObj.boundary;
+        } else if (Array.isArray(secObj.points)) {
+          pts2DOr3D = secObj.points;
+        } else if (Array.isArray(secObj.entities)) {
+          const prof = SketchProfileExtractor.extract(
+            secObj.entities as Parameters<typeof SketchProfileExtractor.extract>[0]
+          ) as unknown as SectionRecordLike;
+          pts2DOr3D = prof.vertices || prof.points || prof.boundary || [];
+        } else {
+          const prof = SketchProfileExtractor.extract(
+            rawSec as Parameters<typeof SketchProfileExtractor.extract>[0]
+          ) as unknown as SectionRecordLike;
+          pts2DOr3D = prof.vertices || prof.points || prof.boundary || [];
+        }
       }
 
       if (pts2DOr3D.length < 3) {
@@ -993,16 +1106,50 @@ export class BRepKernel {
       vertices.push(row);
     }
 
+    // 4b. Pre-allocate shared ring & longitudinal edges for closed manifold incidence
+    const ringEdges: BRepEdge[][] = [];
+    for (let k = 0; k < numRings; k++) {
+      const row: BRepEdge[] = [];
+      for (let i = 0; i < numPts; i++) {
+        const nextI = (i + 1) % numPts;
+        const v1 = vertices[k][i];
+        const v2 = vertices[k][nextI];
+        row.push(
+          new BRepEdge(
+            `${idPrefix}-e-ring-k${k}-i${i}`,
+            new SegmentCurve(v1.geometry, v2.geometry),
+            v1,
+            v2
+          )
+        );
+      }
+      ringEdges.push(row);
+    }
+
+    const longEdges: BRepEdge[][] = [];
+    for (let k = 0; k < numRings - 1; k++) {
+      const row: BRepEdge[] = [];
+      for (let i = 0; i < numPts; i++) {
+        const v1 = vertices[k][i];
+        const v2 = vertices[k + 1][i];
+        row.push(
+          new BRepEdge(
+            `${idPrefix}-e-long-k${k}-i${i}`,
+            new SegmentCurve(v1.geometry, v2.geometry),
+            v1,
+            v2
+          )
+        );
+      }
+      longEdges.push(row);
+    }
+
     const orientedFaces: { face: BRepFace; orientation: Orientation }[] = [];
 
-    // 5. Start Cap Face (Ring 0, normal facing outward away from loft)
+    // 5. Start Cap Face (Ring 0, reverse perimeter so normal faces outward away from loft)
     const startEdges: { edge: BRepEdge; orientation: Orientation }[] = [];
     for (let i = numPts - 1; i >= 0; i--) {
-      const nextI = (i - 1 + numPts) % numPts;
-      const v1 = vertices[0][i];
-      const v2 = vertices[0][nextI];
-      const edge = new BRepEdge(`${idPrefix}-e-start-${i}`, new SegmentCurve(v1.geometry, v2.geometry), v1, v2);
-      startEdges.push({ edge, orientation: Orientation.FORWARD });
+      startEdges.push({ edge: ringEdges[0][i], orientation: Orientation.REVERSED });
     }
     const startLoop = new BRepLoop(`${idPrefix}-loop-start`, startEdges);
     const startFace = new BRepFace(
@@ -1013,14 +1160,10 @@ export class BRepKernel {
     );
     orientedFaces.push({ face: startFace, orientation: Orientation.FORWARD });
 
-    // 6. End Cap Face (Ring numRings - 1, normal facing outward along loft)
+    // 6. End Cap Face (Ring numRings - 1, forward perimeter so normal faces outward along loft)
     const endEdges: { edge: BRepEdge; orientation: Orientation }[] = [];
     for (let i = 0; i < numPts; i++) {
-      const nextI = (i + 1) % numPts;
-      const v1 = vertices[numRings - 1][i];
-      const v2 = vertices[numRings - 1][nextI];
-      const edge = new BRepEdge(`${idPrefix}-e-end-${i}`, new SegmentCurve(v1.geometry, v2.geometry), v1, v2);
-      endEdges.push({ edge, orientation: Orientation.FORWARD });
+      endEdges.push({ edge: ringEdges[numRings - 1][i], orientation: Orientation.FORWARD });
     }
     const endLoop = new BRepLoop(`${idPrefix}-loop-end`, endEdges);
     const endFace = new BRepFace(
@@ -1031,26 +1174,25 @@ export class BRepKernel {
     );
     orientedFaces.push({ face: endFace, orientation: Orientation.FORWARD });
 
-    // 7. Lateral Quad Faces between consecutive rings
+    // 7. Lateral Quad Faces sharing ringEdges & longEdges between consecutive rings
     for (let k = 0; k < numRings - 1; k++) {
       const nextK = k + 1;
       for (let i = 0; i < numPts; i++) {
         const nextI = (i + 1) % numPts;
         const v1 = vertices[k][i];
         const v2 = vertices[k][nextI];
-        const v3 = vertices[nextK][nextI];
         const v4 = vertices[nextK][i];
 
-        const e1 = new BRepEdge(`${idPrefix}-e-k${k}-i${i}-h0`, new SegmentCurve(v1.geometry, v2.geometry), v1, v2);
-        const e2 = new BRepEdge(`${idPrefix}-e-k${k}-i${nextI}-v`, new SegmentCurve(v2.geometry, v3.geometry), v2, v3);
-        const e3 = new BRepEdge(`${idPrefix}-e-k${nextK}-i${i}-h1`, new SegmentCurve(v3.geometry, v4.geometry), v3, v4);
-        const e4 = new BRepEdge(`${idPrefix}-e-k${k}-i${i}-v0`, new SegmentCurve(v4.geometry, v1.geometry), v4, v1);
+        const e1 = ringEdges[k][i];
+        const e2 = longEdges[k][nextI];
+        const e3 = ringEdges[nextK][i];
+        const e4 = longEdges[k][i];
 
         const loop = new BRepLoop(`${idPrefix}-loop-k${k}-i${i}`, [
           { edge: e1, orientation: Orientation.FORWARD },
           { edge: e2, orientation: Orientation.FORWARD },
-          { edge: e3, orientation: Orientation.FORWARD },
-          { edge: e4, orientation: Orientation.FORWARD }
+          { edge: e3, orientation: Orientation.REVERSED },
+          { edge: e4, orientation: Orientation.REVERSED }
         ]);
 
         const d1 = { x: v2.geometry.x - v1.geometry.x, y: v2.geometry.y - v1.geometry.y, z: v2.geometry.z - v1.geometry.z };
@@ -1079,7 +1221,7 @@ export class BRepKernel {
       { x: dxM as number, y: dyM as number },
       { x: 0, y: dyM as number }
     ];
-    return this.extrudePolygon(pts as any, dzM, idPrefix, origin, 'm');
+    return this.extrudePolygon(pts, dzM, idPrefix, origin, 'm');
   }
 
   public createCylinder(radiusM: Meters, heightM: Meters, idPrefix = 'cylinder'): BRepSolid {
@@ -1092,7 +1234,7 @@ export class BRepKernel {
         y: (radiusM as number) * Math.sin(th)
       });
     }
-    return this.extrudePolygon(pts as any, heightM, idPrefix, undefined, 'm');
+    return this.extrudePolygon(pts, heightM, idPrefix, undefined, 'm');
   }
 
   public createSphere(radiusM: Meters, idPrefix = 'sphere', origin: Point = { x: 0 as Meters, y: 0 as Meters, z: 0 as Meters }): BRepSolid {
@@ -1107,12 +1249,13 @@ export class BRepKernel {
 
     const nLat = 12; // latitude subdivisions
     const nLon = 24; // longitude subdivisions
+    const numRings = nLat - 1;
 
     // North pole and South pole vertices
     const vNorth = new BRepVertex(`${idPrefix}-v-north`, { x: ox, y: oy, z: oz + r });
     const vSouth = new BRepVertex(`${idPrefix}-v-south`, { x: ox, y: oy, z: oz - r });
 
-    // Grid of intermediate vertices [j = 0..nLat-2][i = 0..nLon-1]
+    // Grid of intermediate vertices [j = 0..numRings-1][i = 0..nLon-1]
     const grid: BRepVertex[][] = [];
     for (let j = 1; j < nLat; j++) {
       const phi = (j / nLat) * Math.PI;
@@ -1131,82 +1274,91 @@ export class BRepKernel {
       grid.push(ring);
     }
 
-    const orientedFaces: { face: BRepFace; orientation: Orientation }[] = [];
-    const sphereSurface = new BRepSphere(new BRepPoint(ox, oy, oz), r);
+    // Pre-allocate shared sphere topology edges
+    const ringEdges: BRepEdge[][] = [];
+    for (let rIdx = 0; rIdx < numRings; rIdx++) {
+      const row: BRepEdge[] = [];
+      for (let i = 0; i < nLon; i++) {
+        const nextI = (i + 1) % nLon;
+        const vA = grid[rIdx][i];
+        const vB = grid[rIdx][nextI];
+        row.push(new BRepEdge(`${idPrefix}-e-ring-${rIdx}-${i}`, new SegmentCurve(vA.geometry, vB.geometry), vA, vB));
+      }
+      ringEdges.push(row);
+    }
 
-    // 1. North Pole triangle cap
+    const northEdges: BRepEdge[] = [];
+    for (let i = 0; i < nLon; i++) {
+      const vB = grid[0][i];
+      northEdges.push(new BRepEdge(`${idPrefix}-e-north-${i}`, new SegmentCurve(vNorth.geometry, vB.geometry), vNorth, vB));
+    }
+
+    const bandEdges: BRepEdge[][] = [];
+    for (let rIdx = 0; rIdx < numRings - 1; rIdx++) {
+      const row: BRepEdge[] = [];
+      for (let i = 0; i < nLon; i++) {
+        const vA = grid[rIdx][i];
+        const vB = grid[rIdx + 1][i];
+        row.push(new BRepEdge(`${idPrefix}-e-band-${rIdx}-${i}`, new SegmentCurve(vA.geometry, vB.geometry), vA, vB));
+      }
+      bandEdges.push(row);
+    }
+
+    const southEdges: BRepEdge[] = [];
+    for (let i = 0; i < nLon; i++) {
+      const vA = grid[numRings - 1][i];
+      southEdges.push(new BRepEdge(`${idPrefix}-e-south-${i}`, new SegmentCurve(vA.geometry, vSouth.geometry), vA, vSouth));
+    }
+
+    const orientedFaces: { face: BRepFace; orientation: Orientation }[] = [];
+    const sphereSurface = new BRepSphere(new BRepPoint(ox, oy, oz), r) as unknown as Surface;
+
+    // 1. North Pole triangle cap (vNorth -> grid[0][i] -> grid[0][nextI] -> vNorth)
     for (let i = 0; i < nLon; i++) {
       const nextI = (i + 1) % nLon;
-      const v1 = vNorth;
-      const v2 = grid[0][i];
-      const v3 = grid[0][nextI];
-
-      const e1 = new BRepEdge(`${idPrefix}-e-north-${i}-0`, v1, v2, new SegmentCurve(v1.geometry, v2.geometry));
-      const e2 = new BRepEdge(`${idPrefix}-e-top-ring-${i}`, v2, v3, new SegmentCurve(v2.geometry, v3.geometry));
-      const e3 = new BRepEdge(`${idPrefix}-e-north-${nextI}-1`, v3, v1, new SegmentCurve(v3.geometry, v1.geometry));
-
       const loop = new BRepLoop(`${idPrefix}-loop-north-${i}`, [
-        { edge: e1, orientation: Orientation.FORWARD },
-        { edge: e2, orientation: Orientation.FORWARD },
-        { edge: e3, orientation: Orientation.FORWARD }
+        { edge: northEdges[i], orientation: Orientation.FORWARD },
+        { edge: ringEdges[0][i], orientation: Orientation.FORWARD },
+        { edge: northEdges[nextI], orientation: Orientation.REVERSED }
       ]);
-      const face = new BRepFace(`${idPrefix}-face-north-${i}`, loop, [], sphereSurface as any);
+      const face = new BRepFace(`${idPrefix}-face-north-${i}`, sphereSurface, loop, []);
       orientedFaces.push({ face, orientation: Orientation.FORWARD });
     }
 
     // 2. Intermediate quad bands
-    for (let j = 0; j < nLat - 2; j++) {
+    for (let j = 0; j < numRings - 1; j++) {
       for (let i = 0; i < nLon; i++) {
         const nextI = (i + 1) % nLon;
-        const vA = grid[j][i];
-        const vB = grid[j + 1][i];
-        const vC = grid[j + 1][nextI];
-        const vD = grid[j][nextI];
-
-        const e1 = new BRepEdge(`${idPrefix}-e-band-${j}-${i}-1`, vA, vB, new SegmentCurve(vA.geometry, vB.geometry));
-        const e2 = new BRepEdge(`${idPrefix}-e-band-${j}-${i}-2`, vB, vC, new SegmentCurve(vB.geometry, vC.geometry));
-        const e3 = new BRepEdge(`${idPrefix}-e-band-${j}-${i}-3`, vC, vD, new SegmentCurve(vC.geometry, vD.geometry));
-        const e4 = new BRepEdge(`${idPrefix}-e-band-${j}-${i}-4`, vD, vA, new SegmentCurve(vD.geometry, vA.geometry));
-
         const loop = new BRepLoop(`${idPrefix}-loop-band-${j}-${i}`, [
-          { edge: e1, orientation: Orientation.FORWARD },
-          { edge: e2, orientation: Orientation.FORWARD },
-          { edge: e3, orientation: Orientation.FORWARD },
-          { edge: e4, orientation: Orientation.FORWARD }
+          { edge: bandEdges[j][i], orientation: Orientation.FORWARD },
+          { edge: ringEdges[j + 1][i], orientation: Orientation.FORWARD },
+          { edge: bandEdges[j][nextI], orientation: Orientation.REVERSED },
+          { edge: ringEdges[j][i], orientation: Orientation.REVERSED }
         ]);
-        const face = new BRepFace(`${idPrefix}-face-band-${j}-${i}`, loop, [], sphereSurface as any);
+        const face = new BRepFace(`${idPrefix}-face-band-${j}-${i}`, sphereSurface, loop, []);
         orientedFaces.push({ face, orientation: Orientation.FORWARD });
       }
     }
 
-    // 3. South Pole triangle cap
-    const lastRow = grid[grid.length - 1];
+    // 3. South Pole triangle cap (grid[numRings-1][nextI] -> grid[numRings-1][i] -> vSouth -> grid[numRings-1][nextI])
     for (let i = 0; i < nLon; i++) {
       const nextI = (i + 1) % nLon;
-      const v1 = lastRow[nextI];
-      const v2 = lastRow[i];
-      const v3 = vSouth;
-
-      const e1 = new BRepEdge(`${idPrefix}-e-bot-ring-${i}`, v1, v2, new SegmentCurve(v1.geometry, v2.geometry));
-      const e2 = new BRepEdge(`${idPrefix}-e-south-${i}-0`, v2, v3, new SegmentCurve(v2.geometry, v3.geometry));
-      const e3 = new BRepEdge(`${idPrefix}-e-south-${nextI}-1`, v3, v1, new SegmentCurve(v3.geometry, v1.geometry));
-
       const loop = new BRepLoop(`${idPrefix}-loop-south-${i}`, [
-        { edge: e1, orientation: Orientation.FORWARD },
-        { edge: e2, orientation: Orientation.FORWARD },
-        { edge: e3, orientation: Orientation.FORWARD }
+        { edge: ringEdges[numRings - 1][i], orientation: Orientation.REVERSED },
+        { edge: southEdges[i], orientation: Orientation.FORWARD },
+        { edge: southEdges[nextI], orientation: Orientation.REVERSED }
       ]);
-      const face = new BRepFace(`${idPrefix}-face-south-${i}`, loop, [], sphereSurface as any);
+      const face = new BRepFace(`${idPrefix}-face-south-${i}`, sphereSurface, loop, []);
       orientedFaces.push({ face, orientation: Orientation.FORWARD });
     }
 
     const shell = new BRepShell(`${idPrefix}-shell`, orientedFaces);
     const solid = new BRepSolid(`${idPrefix}-solid`, shell, []);
 
-    // Authoritative analytical properties
-    (solid as any).analyticVolume = (4.0 / 3.0) * Math.PI * Math.pow(r, 3);
-    (solid as any).analyticSurfaceArea = 4.0 * Math.PI * Math.pow(r, 2);
-    (solid as any).analyticGeometry = {
+    const analyticTarget = solid as BRepSolid & AnalyticSolidProps;
+    analyticTarget.analyticVolume = (4.0 / 3.0) * Math.PI * Math.pow(r, 3);
+    analyticTarget.analyticSurfaceArea = 4.0 * Math.PI * Math.pow(r, 2);
+    analyticTarget.analyticGeometry = {
       type: 'SPHERE',
       radius: r,
       origin: { x: ox, y: oy, z: oz },
@@ -1230,7 +1382,7 @@ export class BRepKernel {
         y: avgRadius * Math.sin(th)
       });
     }
-    return this.extrudePolygon(pts as any, heightM, idPrefix, undefined, 'm');
+    return this.extrudePolygon(pts, heightM, idPrefix, undefined, 'm');
   }
 
   public createTorus(rMajorM: Meters, rMinorM: Meters, idPrefix = 'torus', origin: Point = { x: 0 as Meters, y: 0 as Meters, z: 0 as Meters }): BRepSolid {
@@ -1273,32 +1425,41 @@ export class BRepKernel {
       grid.push(ring);
     }
 
+    // Pre-allocate shared uEdges & vEdges
+    const uEdges: BRepEdge[][] = [];
+    const vEdges: BRepEdge[][] = [];
+    for (let i = 0; i < nU; i++) {
+      const nextI = (i + 1) % nU;
+      const uRow: BRepEdge[] = [];
+      const vRow: BRepEdge[] = [];
+      for (let j = 0; j < nV; j++) {
+        const nextJ = (j + 1) % nV;
+        const vCurr = grid[i][j];
+        const vNextU = grid[nextI][j];
+        const vNextV = grid[i][nextJ];
+        uRow.push(new BRepEdge(`${idPrefix}-e-u-${i}-${j}`, new SegmentCurve(vCurr.geometry, vNextU.geometry), vCurr, vNextU));
+        vRow.push(new BRepEdge(`${idPrefix}-e-v-${i}-${j}`, new SegmentCurve(vCurr.geometry, vNextV.geometry), vCurr, vNextV));
+      }
+      uEdges.push(uRow);
+      vEdges.push(vRow);
+    }
+
     const orientedFaces: { face: BRepFace; orientation: Orientation }[] = [];
-    const torusSurface = new BRepTorus(new BRepPoint(ox, oy, oz), new BRepVector(0, 0, 1), R, r);
+    const torusSurface = new BRepTorus(new BRepPoint(ox, oy, oz), new BRepVector(0, 0, 1), R, r) as unknown as Surface;
 
     for (let i = 0; i < nU; i++) {
       const nextI = (i + 1) % nU;
       for (let j = 0; j < nV; j++) {
         const nextJ = (j + 1) % nV;
 
-        const vA = grid[i][j];
-        const vB = grid[nextI][j];
-        const vC = grid[nextI][nextJ];
-        const vD = grid[i][nextJ];
-
-        const e1 = new BRepEdge(`${idPrefix}-e-${i}-${j}-1`, vA, vB, new SegmentCurve(vA.geometry, vB.geometry));
-        const e2 = new BRepEdge(`${idPrefix}-e-${i}-${j}-2`, vB, vC, new SegmentCurve(vB.geometry, vC.geometry));
-        const e3 = new BRepEdge(`${idPrefix}-e-${i}-${j}-3`, vC, vD, new SegmentCurve(vC.geometry, vD.geometry));
-        const e4 = new BRepEdge(`${idPrefix}-e-${i}-${j}-4`, vD, vA, new SegmentCurve(vD.geometry, vA.geometry));
-
         const loop = new BRepLoop(`${idPrefix}-loop-${i}-${j}`, [
-          { edge: e1, orientation: Orientation.FORWARD },
-          { edge: e2, orientation: Orientation.FORWARD },
-          { edge: e3, orientation: Orientation.FORWARD },
-          { edge: e4, orientation: Orientation.FORWARD }
+          { edge: uEdges[i][j], orientation: Orientation.FORWARD },
+          { edge: vEdges[nextI][j], orientation: Orientation.FORWARD },
+          { edge: uEdges[i][nextJ], orientation: Orientation.REVERSED },
+          { edge: vEdges[i][j], orientation: Orientation.REVERSED }
         ]);
 
-        const face = new BRepFace(`${idPrefix}-face-${i}-${j}`, loop, [], torusSurface as any);
+        const face = new BRepFace(`${idPrefix}-face-${i}-${j}`, torusSurface, loop, []);
         orientedFaces.push({ face, orientation: Orientation.FORWARD });
       }
     }
@@ -1306,10 +1467,10 @@ export class BRepKernel {
     const shell = new BRepShell(`${idPrefix}-shell`, orientedFaces);
     const solid = new BRepSolid(`${idPrefix}-solid`, shell, []);
 
-    // Authoritative analytical properties
-    (solid as any).analyticVolume = 2.0 * Math.PI * Math.PI * R * Math.pow(r, 2);
-    (solid as any).analyticSurfaceArea = 4.0 * Math.PI * Math.PI * R * r;
-    (solid as any).analyticGeometry = {
+    const analyticTarget = solid as BRepSolid & AnalyticSolidProps;
+    analyticTarget.analyticVolume = 2.0 * Math.PI * Math.PI * R * Math.pow(r, 2);
+    analyticTarget.analyticSurfaceArea = 4.0 * Math.PI * Math.PI * R * r;
+    analyticTarget.analyticGeometry = {
       type: 'TORUS',
       rMajor: R,
       rMinor: r,
@@ -1326,8 +1487,9 @@ export class BRepKernel {
    * Correctly accounts for Orientation.REVERSED on inner cavity faces and interior voids.
    */
   public computeVolume(solid: BRepSolid, options?: { rawDivergence?: boolean }): number {
-    if (!options?.rawDivergence && solid && typeof (solid as any).analyticVolume === 'number') {
-      return (solid as any).analyticVolume;
+    const analytic = (solid as BRepSolid & AnalyticSolidProps | undefined)?.analyticVolume;
+    if (!options?.rawDivergence && typeof analytic === 'number') {
+      return analytic;
     }
     let vol6 = 0;
     const shells = [solid?.outerShell, ...(solid?.voids || [])];
@@ -1367,8 +1529,9 @@ export class BRepKernel {
    * Evaluates exact Surface Area (in SI m^2) of all faces in the B-Rep solid.
    */
   public computeSurfaceArea(solid: BRepSolid, options?: { rawSurfaceArea?: boolean }): number {
-    if (!options?.rawSurfaceArea && solid && typeof (solid as any).analyticSurfaceArea === 'number') {
-      return (solid as any).analyticSurfaceArea;
+    const analyticArea = (solid as BRepSolid & AnalyticSolidProps | undefined)?.analyticSurfaceArea;
+    if (!options?.rawSurfaceArea && typeof analyticArea === 'number') {
+      return analyticArea;
     }
     let totalArea = 0;
     const shells = [solid?.outerShell, ...(solid?.voids || [])];
@@ -1408,14 +1571,14 @@ export class BRepKernel {
   /**
    * Evaluates exact volumetric 3D B-Rep Boolean Intersection (A ∩ B).
    */
-  public static booleanIntersection(bodyA: any, bodyB: any): any {
+  public static booleanIntersection(bodyA: BRepSolid | Solid, bodyB: BRepSolid | Solid): unknown {
     if (!bodyA || !bodyB) {
       throw new Error('[NULL_INTERSECTION_DISJOINT_BODIES] Cannot compute boolean intersection on null/empty operands');
     }
-    return BooleanEngine.execute('INTERSECTION', bodyA, bodyB);
+    return BooleanEngine.execute('INTERSECTION' as BooleanOperation, bodyA as Solid, bodyB as Solid);
   }
 
-  public booleanIntersection(bodyA: any, bodyB: any): any {
+  public booleanIntersection(bodyA: BRepSolid | Solid, bodyB: BRepSolid | Solid): unknown {
     return BRepKernel.booleanIntersection(bodyA, bodyB);
   }
 

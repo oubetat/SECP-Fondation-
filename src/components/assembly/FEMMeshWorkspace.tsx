@@ -104,19 +104,24 @@ export const FEMMeshWorkspace: React.FC = () => {
 
     const dims: Record<string, number> = {};
     if (geometryType === 'RECTANGLE') {
+      if (width === null || height === null) return;
       dims.width = width;
       dims.height = height;
     } else if (geometryType === 'CIRCLE') {
+      if (radius === null) return;
       dims.radius = radius;
     } else if (geometryType === 'PLATE_WITH_HOLE') {
+      if (width === null || height === null || holeRadius === null) return;
       dims.width = width;
       dims.height = height;
       dims.holeRadius = holeRadius;
     } else if (geometryType === 'BOX') {
+      if (dx === null || dy === null || dz === null) return;
       dims.dx = dx;
       dims.dy = dy;
       dims.dz = dz;
     } else if (geometryType === 'CYLINDER') {
+      if (cylRadius === null || cylHeight === null) return;
       dims.radius = cylRadius;
       dims.height = cylHeight;
     }
@@ -134,7 +139,7 @@ export const FEMMeshWorkspace: React.FC = () => {
       setValidationReport(report);
       setSelectedNodeId(null);
       setSelectedElementId(null);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
     }
   };
@@ -430,10 +435,11 @@ export const FEMMeshWorkspace: React.FC = () => {
     // Draw Boundary Supports / Loads
     if (showBoundaries) {
       for (const node of mesh.nodes) {
-        if (node.boundaryTags.length > 0) {
+        const boundaryTags = node.boundaryTags ?? [];
+        if (boundaryTags.length > 0) {
           const { px, py } = project(node);
 
-          if (node.boundaryTags.includes('FIXED_SUPPORT')) {
+          if (boundaryTags.includes('FIXED_SUPPORT')) {
             // Draw support triangle icon
             ctx.fillStyle = '#EF4444'; // Red for fixed
             ctx.beginPath();
@@ -444,7 +450,7 @@ export const FEMMeshWorkspace: React.FC = () => {
             ctx.fill();
           }
 
-          if (node.boundaryTags.includes('LOAD_FACE') || node.boundaryTags.includes('PRESSURE_FACE')) {
+          if (boundaryTags.includes('LOAD_FACE') || boundaryTags.includes('PRESSURE_FACE')) {
             // Draw force load arrow
             ctx.strokeStyle = '#3B82F6'; // Blue force vector
             ctx.lineWidth = 2.5;
@@ -457,7 +463,7 @@ export const FEMMeshWorkspace: React.FC = () => {
             ctx.stroke();
           }
 
-          if (node.boundaryTags.includes('CONTACT')) {
+          if (boundaryTags.includes('CONTACT')) {
             // Draw contact circle highlight
             ctx.strokeStyle = '#10B981'; // Green for contact
             ctx.lineWidth = 1.5;
@@ -512,7 +518,7 @@ export const FEMMeshWorkspace: React.FC = () => {
               <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Geometry Shell Profile</label>
               <select
                 value={geometryType}
-                onChange={(e) => setGeometryType(e.target.value as any)}
+                onChange={(e) => setGeometryType(e.target.value as 'RECTANGLE' | 'CIRCLE' | 'PLATE_WITH_HOLE' | 'BOX' | 'CYLINDER')}
                 className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded p-2 focus:outline-none focus:border-amber-500"
               >
                 <option value="RECTANGLE">2D Plate Rectangle (2D)</option>
@@ -634,7 +640,7 @@ export const FEMMeshWorkspace: React.FC = () => {
                 <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Element Formulation</label>
                 <select
                   value={elementType}
-                  onChange={(e) => setElementType(e.target.value as any)}
+                  onChange={(e) => setElementType(e.target.value as 'TRI' | 'QUAD' | 'TET' | 'HEX')}
                   className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded p-2 focus:outline-none focus:border-amber-500"
                 >
                   {(geometryType === 'RECTANGLE' || geometryType === 'PLATE_WITH_HOLE') && (
@@ -774,7 +780,7 @@ export const FEMMeshWorkspace: React.FC = () => {
                   <span className="text-blue-400 font-bold block border-b border-blue-500/10 pb-1 uppercase">Node Metadata Selected</span>
                   <div>ID: <span className="text-slate-100 font-bold">{selectedNode.id}</span></div>
                   <div>Coords: <span className="text-slate-100 font-bold">X: {selectedNode.x.toFixed(4)}, Y: {selectedNode.y.toFixed(4)}, Z: {selectedNode.z.toFixed(4)}</span></div>
-                  <div>Boundary Tags: <span className="text-amber-400">{selectedNode.boundaryTags.join(', ') || 'NONE (INTERIOR)'}</span></div>
+                  <div>Boundary Tags: <span className="text-amber-400">{(selectedNode.boundaryTags ?? []).join(', ') || 'NONE (INTERIOR)'}</span></div>
                 </div>
               )}
 

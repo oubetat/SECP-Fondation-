@@ -26,27 +26,98 @@ export const FeatureRecognitionWorkbenchPanel: React.FC = () => {
     setIsProcessing(true);
     
     // Canonical standard mesh dataset
+    const nowIso = new Date().toISOString();
+    const defaultPolicy = {
+      mode: 'CONSERVATIVE' as const,
+      mergeVerticesToleranceMm: 0.02,
+      maxAutoFillHoleAreaMm2: 25.0,
+      protectPhysicalHoles: true,
+      allowNormalReorientation: true,
+      cleanupDegenerateTriangles: true,
+      maxAllowedHealingDeviationMm: 0.05
+    };
     const canonicalMesh: HealedMeshDataset = {
       healedMeshId: 'MESH-CANONICAL-CYLINDER-HEALED',
       parentMeshId: 'MESH-CANONICAL-CYLINDER-RAW',
+      registrationId: 'REG-CANONICAL-01',
       status: 'COMMITTED',
       vertices: [
-        { vertexId: 'v1', position: [0, 0, 0], normal: [0, 0, -1], curvature: { gaussian: 0, mean: 0, k1: 0, k2: 0, principalDir1: [1, 0, 0], principalDir2: [0, 1, 0] }, incidentTriangles: ['t1'], boundaryStatus: false, reliabilityWeight: 1.0 },
-        { vertexId: 'v2', position: [50, 0, 0], normal: [1, 0, 0], curvature: { gaussian: 0, mean: 0.02, k1: 0.02, k2: 0, principalDir1: [0, 1, 0], principalDir2: [0, 0, 1] }, incidentTriangles: ['t1'], boundaryStatus: false, reliabilityWeight: 1.0 },
-        { vertexId: 'v3', position: [0, 50, 0], normal: [0, 1, 0], curvature: { gaussian: 0, mean: 0.02, k1: 0.02, k2: 0, principalDir1: [1, 0, 0], principalDir2: [0, 0, 1] }, incidentTriangles: ['t1'], boundaryStatus: false, reliabilityWeight: 1.0 }
+        { vertexId: 1, x: 0, y: 0, z: 0, normal: { nx: 0, ny: 0, nz: -1, confidence: 1.0, isOriented: true }, sourceType: 'MEASURED', confidence: 1.0 },
+        { vertexId: 2, x: 50, y: 0, z: 0, normal: { nx: 1, ny: 0, nz: 0, confidence: 1.0, isOriented: true }, sourceType: 'MEASURED', confidence: 1.0 },
+        { vertexId: 3, x: 0, y: 50, z: 0, normal: { nx: 0, ny: 1, nz: 0, confidence: 1.0, isOriented: true }, sourceType: 'MEASURED', confidence: 1.0 }
       ],
       triangles: [
-        { triangleId: 't1', vertexIndices: [0, 1, 2], normal: [0, 0, 1], areaMm2: 1250, qualityMetric: 0.98, boundaryEdges: [] }
+        { triangleId: 1, v0: 0, v1: 1, v2: 2, normal: [0, 0, 1], area: 1250, isDegenerate: false, isInterpolated: false }
       ],
       halfEdges: [],
       defectsDetected: [],
       defectsRepaired: [],
       units: 'mm',
       globalCoordinateFrame: 'WORLD_MM',
-      bounds: { minX: 0, minY: 0, minZ: 0, maxX: 50, maxY: 50, maxZ: 100, sizeX: 50, sizeY: 50, sizeZ: 100, center: [25, 25, 50], diagonalMm: 122.47 },
-      topologyMetrics: { isManifold: true, closed: true, holeCount: 0, degenerateTriangleCount: 0, nonManifoldEdgeCount: 0 },
-      provenance: { parentMeshId: 'MESH-CANONICAL-CYLINDER-RAW', healingOperations: ['DUP_MERGE', 'HOLE_FILL'], timestamp: new Date().toISOString() },
-      createdAt: new Date().toISOString()
+      bounds: { minX: 0, minY: 0, minZ: 0, maxX: 50, maxY: 50, maxZ: 100, diagonalMm: 122.47 },
+      topologyMetrics: {
+        vertexCount: 3,
+        triangleCount: 1,
+        edgeCount: 3,
+        boundaryEdgeCount: 3,
+        nonManifoldEdgeCount: 0,
+        duplicateVertexCount: 0,
+        duplicateTriangleCount: 0,
+        degenerateTriangleCount: 0,
+        connectedComponentsCount: 1,
+        isManifold: true,
+        isWatertight: false,
+        hasOpenBoundaries: true,
+        minTriangleAreaMm2: 1250,
+        maxTriangleAreaMm2: 1250,
+        meanTriangleAreaMm2: 1250,
+        aspectRatioMin: 1,
+        aspectRatioMax: 1.414,
+        aspectRatioMean: 1.2
+      },
+      topologyChangeReport: {
+        verticesBefore: 3,
+        verticesAfter: 3,
+        verticesDelta: 0,
+        trianglesBefore: 1,
+        trianglesAfter: 1,
+        trianglesDelta: 0,
+        halfEdgesBefore: 0,
+        halfEdgesAfter: 0,
+        nonManifoldEdgesBefore: 0,
+        nonManifoldEdgesAfter: 0,
+        boundaryEdgesBefore: 3,
+        boundaryEdgesAfter: 3,
+        degenerateFacesRemoved: 0,
+        duplicateVerticesMerged: 0,
+        invertedNormalsFlipped: 0,
+        holesFilledCount: 0,
+        topologyChanged: false
+      },
+      deviationReport: {
+        referenceCloudId: 'PTCLOUD-CANONICAL-01',
+        preHealingRmseMm: 0.012,
+        postHealingRmseMm: 0.012,
+        maxDisplacementMm: 0,
+        meanDisplacementMm: 0,
+        preHealingMaxDevMm: 0.02,
+        postHealingMaxDevMm: 0.02,
+        outOfToleranceCount: 0,
+        toleranceMm: 0.05,
+        deviationIncreased: false
+      },
+      provenance: {
+        healedMeshId: 'MESH-CANONICAL-CYLINDER-HEALED',
+        parentMeshId: 'MESH-CANONICAL-CYLINDER-RAW',
+        registrationId: 'REG-CANONICAL-01',
+        policy: defaultPolicy,
+        executedOperations: ['MERGE_DUPLICATE_VERTICES', 'FILL_SMALL_HOLE'],
+        timestamp: nowIso,
+        executionTimeMs: 12,
+        healedMeshHash: 'HASH-HEALED-CYLINDER-01',
+        topologyHash: 'HASH-TOPO-CYLINDER-01'
+      },
+      createdAt: nowIso
     };
 
     const engine = FeatureRecognitionEngine320.getInstance();

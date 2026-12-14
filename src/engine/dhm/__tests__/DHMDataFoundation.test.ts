@@ -245,7 +245,9 @@ describe('SECP-HFEE-001 TASK 002 — DHM Data Foundation Test Battery', () => {
     const mockDoc: EngineeringDocument = {
       documentId: 'DOC_CAD_DRONE_001',
       revision: 'REV_2.1',
-      type: 'ASSEMBLY'
+      type: 'ASSEMBLY',
+      derived: {},
+      evidence: []
     };
 
     const p50 = registry.getProfile('ANSUR2_MALE_P50')!;
@@ -274,7 +276,9 @@ describe('SECP-HFEE-001 TASK 002 — DHM Data Foundation Test Battery', () => {
   it('TEST-013: Detects unauthorized mutation or tamper of DHM model instance', () => {
     const mockDoc: EngineeringDocument = {
       documentId: 'DOC_CAD_DRONE_001',
-      revision: 1
+      revision: 1,
+      derived: {},
+      evidence: []
     };
 
     const p50 = registry.getProfile('ANSUR2_MALE_P50')!;
@@ -329,7 +333,9 @@ describe('SECP-HFEE-001 TASK 002 — DHM Data Foundation Test Battery', () => {
       documentId: 'DOC_WORKBENCH_ASSEMBLY_001',
       revision: 'R1',
       type: 'ASSEMBLY',
-      features: []
+      features: [],
+      derived: {},
+      evidence: []
     };
 
     const p50 = registry.getProfile('ANSUR2_MALE_P50')!;

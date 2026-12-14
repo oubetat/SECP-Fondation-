@@ -538,7 +538,11 @@ export class SECP075ForensicVerificationEngine {
       qualityMetrics: { aspectRatioMin: 1, aspectRatioMax: 1, jacobianDeterminantMin: 1, isValid: true }
     };
 
-    const bcs: BoundaryCondition[] = [{ id: 'bc1', nodeId: 1, type: 'FIXED', constrainedDOFs: [true] }];
+    const bcs: BoundaryCondition[] = [
+      { id: 'bc1', nodeId: 1, type: 'FIXED', constrainedDOFs: [true, true, true] },
+      { id: 'bc2', nodeId: 2, type: 'FIXED', constrainedDOFs: [false, true, true] },
+      { id: 'bc3', nodeId: 3, type: 'FIXED', constrainedDOFs: [false, true, true] }
+    ];
     const loads: LoadDefinition[] = [{ id: 'ld1', nodeId: 3, type: 'FORCE', forceVector: { x: 2000, y: 0, z: 0 } }];
 
     const reduced = GlobalAssemblyEngine.assembleReducedSystem(mesh, bcs, loads);
@@ -628,7 +632,10 @@ export class SECP075ForensicVerificationEngine {
       qualityMetrics: { aspectRatioMin: 1, aspectRatioMax: 1, jacobianDeterminantMin: 1, isValid: true }
     };
 
-    const bcs: BoundaryCondition[] = [{ id: 'bc1', nodeId: 1, type: 'FIXED', constrainedDOFs: [true] }];
+    const bcs: BoundaryCondition[] = [
+      { id: 'bc1', nodeId: 1, type: 'FIXED', constrainedDOFs: [true, true, true] },
+      { id: 'bc2', nodeId: 2, type: 'FIXED', constrainedDOFs: [false, true, true] }
+    ];
     const loads: LoadDefinition[] = [{ id: 'ld1', nodeId: 2, type: 'FORCE', forceVector: { x: 5000, y: 0, z: 0 } }];
 
     const reduced = GlobalAssemblyEngine.assembleReducedSystem(mesh, bcs, loads);

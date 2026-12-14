@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createHash } from 'crypto';
 import { CoreExecutionAuthority } from '../../execution/CoreExecutionAuthority';
+import { CoreExecutionRequest } from '../../execution/CoreExecutionTypes';
 import { GenericExecutionRegistry } from '../../execution/GenericExecutionRegistry';
 import { RevisionEngine } from '../../revision/RevisionEngine';
 import { RevisionLifecycleState } from '../../revision/types';
@@ -66,7 +67,7 @@ describe('M9 Cross-Domain Engineering Truth Adversarial Battery (M9-01–M9-14)'
     releasedGeomHash = rev.snapshot?.geometryState?.geometryHash!;
   });
 
-  const getRequest = (pluginId: string, executionKind: string, params: Record<string, any>) => ({
+  const getRequest = (pluginId: string, executionKind: string, params: Record<string, any>): CoreExecutionRequest => ({
     requestId: `REQ-${pluginId.toUpperCase()}-M9`,
     engineeringObjectId: objectId,
     revisionId: 'REV-M9-100',
@@ -301,7 +302,7 @@ describe('M9 Cross-Domain Engineering Truth Adversarial Battery (M9-01–M9-14)'
       artifactHash: releasedRevHash,
       evidenceRecords: [], // NO EVIDENCE
       verificationSummaries: [],
-      scope: [CertificationScope.SIMULATION_ACCURACY],
+      scope: [CertificationScope.SIMULATION_RESULT],
       issuer: 'ROGUE_PLUGIN'
     });
     

@@ -55,8 +55,8 @@ export class GCodeParser {
 
         switch (cmd) {
           case 'G':
-            if (val === 0) { state?.motionMode = 'G0'; }
-            else if (val === 1) { state?.motionMode = 'G1'; }
+            if (val === 0) { if (state) state.motionMode = 'G0'; }
+            else if (val === 1) { if (state) state.motionMode = 'G1'; }
             else if (val === 20) { state.unitMode = 'G20'; }
             else if (val === 21) { state.unitMode = 'G21'; }
             else if (val === 90) { state.absMode = true; }

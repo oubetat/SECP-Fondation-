@@ -26,7 +26,7 @@ export interface NativeSECPWriteResult {
 }
 
 export class NativeSECPWriter {
-  public static readonly FORMAT_ID = 'SECP-NATIVE';
+  public static readonly FORMAT_ID: 'SECP-NATIVE' = 'SECP-NATIVE';
   public static readonly FORMAT_VERSION = '1.0.0';
   public static readonly SCHEMA_VERSION = '1.0.0';
 

@@ -80,7 +80,9 @@ export function runAllUserFacingTabsForensic() {
       mates: [
         { mateId: 'mate-01', type: 'CONCENTRIC', instanceAId: 'inst-01', instanceBId: 'inst-02' }
       ]
-    }
+    },
+    derived: {},
+    evidence: []
   };
 
   const engine = EngineeringTelemetryEngine.getInstance();

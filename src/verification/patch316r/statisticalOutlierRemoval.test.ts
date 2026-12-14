@@ -274,12 +274,14 @@ describe('PATCH-316R — Statistical Outlier Removal (SOR) Forensic Verification
     const ev1 = evidenceBus.queryEvidence({ revisionId: 'REV-A1' }).find(e => e.source === 'CAD_KERNEL');
     const ev2 = evidenceBus.queryEvidence({ revisionId: 'REV-A2' }).find(e => e.source === 'CAD_KERNEL');
 
-    if (!ev1 || !ev2) {
+    if (!ev1 || !ev2 || !ev1.metrics || !ev2.metrics) {
       throw new Error('Required evidence was not found in the evidence bus.');
     }
 
     expect(ev1).toBeDefined();
     expect(ev2).toBeDefined();
+    expect(ev1.metrics).toBeDefined();
+    expect(ev2.metrics).toBeDefined();
 
     // Verify statistical values exist and are dynamic (causal)
     expect(ev1.metrics.globalMeanDistanceMm).toBeDefined();

@@ -20,7 +20,7 @@ export class SurfaceSewingAndBRep {
     surface: BRepNURBSSurface | NURBSSurfaceData
   ): SurfaceQualityReport {
     const data = NURBSEngine.toNURBSSurfaceData(surface);
-    const id = data.surfaceId;
+    const id = data.surfaceId ?? data.id ?? 'NURBS_SURFACE';
 
     let minK = Infinity;
     let maxK = -Infinity;
@@ -172,6 +172,7 @@ export class SurfaceSewingAndBRep {
     }
 
     return {
+      type: 'SHELL',
       shellId: `SHELL_${Math.abs(hash).toString(16)}`,
       surfacesCount: surfaces.length,
       isClosedShell,
@@ -190,7 +191,7 @@ export class SurfaceSewingAndBRep {
     tolerance: number = 1e-4
   ): SewResult {
     const res = this.sewSurfaces(surfaces, tolerance);
-    return { ...res, isSolid: false }; // Knit only produces a shell
+    return { ...res, type: 'SHELL', isSolid: false }; // Knit only produces a shell
   }
 
   /**
@@ -203,9 +204,9 @@ export class SurfaceSewingAndBRep {
     const res = this.sewSurfaces(surfaces, tolerance);
     if (!res.isClosedShell) {
        console.warn("Sewing to solid failed: Shell is not closed.");
-       return { ...res, isSolid: false };
+       return { ...res, type: 'SHELL', isSolid: false };
     }
-    return { ...res, isSolid: true };
+    return { ...res, type: 'SOLID', isSolid: true };
   }
 
   /**

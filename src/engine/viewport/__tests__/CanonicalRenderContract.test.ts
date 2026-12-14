@@ -56,7 +56,7 @@ describe('SECP-3D-CANONICAL-CONTRACT-001: Canonical 3D Rendering Contract', () =
     const docRev2: EngineeringDocument = {
       ...evalResult1.document,
       revision: 2,
-      parameters: evalResult1.document.parameters.map(p => p.name === 'width' ? { ...p, value: 80 } : p)
+      parameters: (evalResult1.document.parameters ?? []).map(p => p.name === 'width' ? { ...p, value: 80 } : p)
     };
     const evalResult2 = DocumentEvaluator.evaluate(docRev2);
     const renderData2 = createCanonicalRenderData(evalResult2.document);

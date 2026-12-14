@@ -15,9 +15,9 @@ export interface GateReport275 {
   rules: DesignSpaceTestCase275[];
   digitalCertificateSHA256: string;
   testBatterySummary: {
-    passed: boolean;
+    passedState: boolean;
     passRate: number;
-    passed: number;
+    passedCount: number;
     total: number;
   };
   provenanceTrail: string[];

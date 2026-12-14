@@ -93,7 +93,7 @@ export class EnterpriseGovernanceEngine {
       },
       operation: enrichedContext.requestedAction,
       revisionId: enrichedContext.object?.revisionId,
-      state: enrichedContext.object ? { stateType: enrichedContext.object.status } as any : undefined,
+      state: enrichedContext.object ? { stateType: enrichedContext.object.status } : undefined,
       actor: {
         id: enrichedContext.identity,
         type: 'USER',
@@ -117,8 +117,12 @@ export class EnterpriseGovernanceEngine {
     // 3. Map Policy Effect to Governance Verdict
     const verdict = this.mapPolicyEffectToVerdict(policyResult.overallEffect);
     
-    // 4. Record Governance Audit Event (Evidence)
-    this.recordGovernanceAudit(enrichedContext, verdict, policyResult);
+    // 4. Record Governance Audit Event (Evidence), or defer until caller persistence commits
+    const shouldDefer = Boolean(context.deferAuditPublish) && verdict !== 'DENY' && verdict !== 'REQUIRE_REVIEW';
+    const flushAudit = () => this.recordGovernanceAudit(enrichedContext, verdict, policyResult);
+    if (!shouldDefer) {
+      flushAudit();
+    }
 
     return {
       decisionId,
@@ -127,7 +131,8 @@ export class EnterpriseGovernanceEngine {
       policiesEvaluated: policyResult.decisions.map(d => `${d.policyId} v${d.policyVersion}`),
       requiredEvidence: this.extractRequiredEvidence(policyResult),
       context: enrichedContext,
-      evaluatedAt: new Date().toISOString()
+      evaluatedAt: new Date().toISOString(),
+      flushAudit: shouldDefer ? flushAudit : undefined
     };
   }
 
@@ -155,7 +160,7 @@ export class EnterpriseGovernanceEngine {
   }
 
   private recordGovernanceAudit(context: GovernanceContext, verdict: GovernanceVerdict, policyResult: AggregatePolicyDecision): void {
-    this.evidenceBus.publish({
+    this.evidenceBus.publishSync({
       evidenceType: 'SECURITY_EVIDENCE',
       sourceCapability: 'GOVERNANCE_ENGINE',
       sourceOperation: context.requestedAction,

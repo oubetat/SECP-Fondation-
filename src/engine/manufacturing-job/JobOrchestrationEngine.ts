@@ -158,17 +158,20 @@ export class JobOrchestrationEngine {
     priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' = 'MEDIUM'
   ): ManufacturingJob {
     const clPkg = execPackage.verifiedCLData;
-    const toolIds = clPkg.trajectories.map(t => t.tool.toolId);
+    const toolIds = (clPkg?.trajectories ?? [])
+      .map(t => t.tool?.toolId)
+      .filter((id): id is string => Boolean(id));
     const materialType = 'AL-6061-T6';
-    const routing = this.createStandardRouting(execPackage.machineDefinition.machineId, toolIds, materialType);
+    const machineId = execPackage.machineDefinition?.machineId ?? execPackage.machineId ?? 'MCH-UNKNOWN';
+    const routing = this.createStandardRouting(machineId, toolIds, materialType);
 
     const tempJob: Omit<ManufacturingJob, 'provenanceHash'> = {
       jobId,
       partId,
-      partRevision: execPackage.revisionId,
+      partRevision: execPackage.revisionId ?? clPkg?.partRevisionId ?? 'REV-1',
       executionPackageId: execPackage.packageId,
-      ncProgramHash: execPackage.ncProgramHash,
-      machineId: execPackage.machineDefinition.machineId,
+      ncProgramHash: execPackage.ncProgramHash ?? execPackage.executionPackageHash ?? execPackage.packageHash ?? '',
+      machineId,
       materialType,
       quantityOrdered: quantity,
       quantityCompleted: 0,
@@ -276,8 +279,12 @@ export class JobOrchestrationEngine {
     // Leverage NC change analyzer directly
     const ncImpact = NCExecutionBridge.analyzeChangeImpact(oldPkg, newPkg);
 
-    const isNCPackageModified = oldPkg.executionPackageHash !== newPkg.executionPackageHash;
-    const isMachineIdModified = oldPkg.machineDefinition.machineId !== newPkg.machineDefinition.machineId;
+    const oldPkgHash = oldPkg.executionPackageHash ?? oldPkg.packageHash ?? '';
+    const newPkgHash = newPkg.executionPackageHash ?? newPkg.packageHash ?? '';
+    const isNCPackageModified = oldPkgHash !== newPkgHash;
+    const oldMachineId = oldPkg.machineDefinition?.machineId ?? oldPkg.machineId ?? '';
+    const newMachineId = newPkg.machineDefinition?.machineId ?? newPkg.machineId ?? '';
+    const isMachineIdModified = oldMachineId !== newMachineId;
     const isTopologyModified = ncImpact.isTopologyChanged;
 
     let actionRequired: 'NONE' | 'REVIEW_SCHEDULE' | 'REVALIDATE_MACHINE' | 'REPLAN_JOB' | 'FULL_REGENERATION' = 'NONE';
@@ -296,8 +303,8 @@ export class JobOrchestrationEngine {
 
     return {
       jobId: job.jobId,
-      oldNCOrPackageHash: oldPkg.executionPackageHash,
-      newNCOrPackageHash: newPkg.executionPackageHash,
+      oldNCOrPackageHash: oldPkgHash,
+      newNCOrPackageHash: newPkgHash,
       isNCPackageModified,
       isMachineIdModified,
       isTopologyModified,

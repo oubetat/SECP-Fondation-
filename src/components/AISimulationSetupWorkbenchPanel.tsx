@@ -22,9 +22,8 @@ import {
 } from 'lucide-react';
 import { AISimulationSetupService } from '../engine/engineering_ai/simulation_setup/AISimulationSetupService';
 import { 
-  AISimulationSetupSession, 
-  EngineeringSimulationCase, 
-  SimulationExecutionPackage 
+  EngineeringSimulationCase,
+  SimulationType
 } from '../engine/engineering_ai/simulation_setup/AISimulationSetupTypes310';
 import { HardAcceptanceGate310, HardAcceptanceGate310Report } from '../engine/engineering_ai/simulation_setup/HardAcceptanceGate310';
 import { HPCScheduler } from '../engine/engineering_hpc/HPCScheduler';
@@ -33,10 +32,11 @@ export const AISimulationSetupWorkbenchPanel: React.FC = () => {
   const [service] = useState(() => new AISimulationSetupService());
   const [activeTab, setActiveTab] = useState<'SETUP' | 'CASES' | 'PACKAGE' | 'GATE310'>('SETUP');
 
+  const [cases, setCases] = useState<EngineeringSimulationCase[]>(() => service.getAllCases());
   const [activeCaseId, setActiveCaseId] = useState<string>('');
   const [promptIntent, setPromptIntent] = useState<string>('Static structural FEA of turbine blade under 12,000 RPM centrifugal load and 850°C thermal boundary');
   const [cadPartId, setCadPartId] = useState<string>('PART-TURBINE-BLADE-01');
-  const [physicsDomain, setPhysicsDomain] = useState<'STRUCTURAL' | 'CFD' | 'THERMAL' | 'MODAL'>('STRUCTURAL');
+  const [physicsDomain, setPhysicsDomain] = useState<SimulationType>('STRUCTURAL_FEM');
 
   const [feedback, setFeedback] = useState<string>('');
   const [gateReport, setGateReport] = useState<HardAcceptanceGate310Report | null>(null);
@@ -44,19 +44,17 @@ export const AISimulationSetupWorkbenchPanel: React.FC = () => {
   const [tick, setTick] = useState<number>(0);
   const refresh = () => setTick(t => t + 1);
 
-  const cases = useMemo(() => service.getAllCases(), [service, tick]);
-  const activeCase = useMemo(() => cases.find(c => c.caseId === activeCaseId) || (cases.length > 0 ? cases[0] : null), [cases, activeCaseId]);
+  const activeCase = useMemo(
+    () => cases.find(c => c.caseId === activeCaseId) || (cases.length > 0 ? cases[0] : null),
+    [cases, activeCaseId, tick]
+  );
 
   const [scheduler] = useState(() => new HPCScheduler());
 
   const handleAssembleCase = () => {
-    // 1. Create session (implicitly handled as in createSimulationCase)
-    const session = service.createSession('PRJ-WORKBENCH', 'REV-A-01');
-    
-    // 2. Use user inputs
-    const newCase = service.proposeSimulationCaseFromIntent(session, promptIntent, physicsDomain as any);
-    
-    // 3. Update state
+    const session = service.createSession('PRJ-WORKBENCH', cadPartId || 'REV-A-01');
+    const newCase = service.proposeSimulationCaseFromIntent(session, promptIntent, physicsDomain);
+    setCases(prev => [...prev, newCase]);
     setActiveCaseId(newCase.caseId);
     setFeedback(`Constructed simulation case ${newCase.caseId} from intent.`);
     refresh();
@@ -71,7 +69,7 @@ export const AISimulationSetupWorkbenchPanel: React.FC = () => {
       // Submit job
       const job = scheduler.submitJob({
         projectId: activeCase.projectId,
-        workloadType: activeCase.simulationType === 'CFD' ? 'CFD_SOLVE' : 'FEM_SOLVE',
+        workloadType: activeCase.simulationType === 'CFD_FLUID' ? 'CFD_SOLVE' : 'FEM_SOLVE',
         resourceRequest: {
           cpus: 4,
           memoryGb: 16,
@@ -87,15 +85,16 @@ export const AISimulationSetupWorkbenchPanel: React.FC = () => {
       
       // Execute job
       const result = await scheduler.executeScheduledJob(job.jobId);
-      setFeedback(`Solver executed successfully: ${result.status}. Validation: ${result.validationStatus}.`);
+      setFeedback(`Solver executed successfully: ${result.status}. Validation: ${result.validationStatus ?? 'PENDING'}.`);
       refresh();
-    } catch (err: any) {
-      setFeedback(`Solver execution failed: ${err.message}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      setFeedback(`Solver execution failed: ${message}`);
     }
   };
 
   const handleRunGate310 = async () => {
-    const report = await HardAcceptanceGate310.runGate();
+    const report = new HardAcceptanceGate310().runAcceptanceSuite();
     setGateReport(report);
     setActiveTab('GATE310');
   };
@@ -192,13 +191,13 @@ export const AISimulationSetupWorkbenchPanel: React.FC = () => {
                 <label className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold mb-1">Physics Domain</label>
                 <select
                   value={physicsDomain}
-                  onChange={e => setPhysicsDomain(e.target.value as any)}
+                  onChange={e => setPhysicsDomain(e.target.value as SimulationType)}
                   className="w-full bg-slate-900 border border-slate-800 rounded px-3 py-2 text-slate-200 focus:border-blue-500 focus:outline-none"
                 >
-                  <option value="STRUCTURAL">Structural FEA (Stress, Strain, Deformation)</option>
-                  <option value="CFD">CFD Navier-Stokes (Velocity, Pressure, Shear)</option>
-                  <option value="THERMAL">Thermal Transient & Conduction</option>
-                  <option value="MODAL">Modal Dynamics & Natural Frequencies</option>
+                  <option value="STRUCTURAL_FEM">Structural FEA (Stress, Strain, Deformation)</option>
+                  <option value="CFD_FLUID">CFD Navier-Stokes (Velocity, Pressure, Shear)</option>
+                  <option value="THERMAL_HEAT">Thermal Transient & Conduction</option>
+                  <option value="MULTIPHYSICS">Multiphysics Coupled Simulation</option>
                 </select>
               </div>
 
@@ -230,13 +229,13 @@ export const AISimulationSetupWorkbenchPanel: React.FC = () => {
                 <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                   <span className="font-bold text-slate-200">{activeCase.caseId}</span>
                   <span className="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800 text-[10px]">
-                    {activeCase.domain}
+                    {activeCase.simulationType}
                   </span>
                 </div>
 
                 <div className="space-y-1 text-slate-300">
-                  <div>Target Part: <strong className="text-blue-400">{activeCase.cadPartId}</strong></div>
-                  <div>Material: <strong className="text-slate-200">{activeCase.material.name} (E = {activeCase.material.youngsModulusGpa} GPa)</strong></div>
+                  <div>Target Part: <strong className="text-blue-400">{activeCase.cadRevisionId}</strong></div>
+                  <div>Material: <strong className="text-slate-200">{activeCase.materialName} ({activeCase.materialVersion})</strong></div>
                 </div>
 
                 <div className="space-y-2">
@@ -246,9 +245,11 @@ export const AISimulationSetupWorkbenchPanel: React.FC = () => {
                       <div key={idx} className="p-2 bg-slate-900 rounded border border-slate-800 flex items-center justify-between text-[11px]">
                         <div>
                           <span className="text-blue-400 font-bold">{bc.type}</span>
-                          <span className="text-slate-400 ml-2">on {bc.targetFaceId}</span>
+                          <span className="text-slate-400 ml-2">on {bc.targetEntity.entityName}</span>
                         </div>
-                        <span className="text-slate-300">{bc.value} {bc.unit || ''}</span>
+                        <span className="text-slate-300">
+                          {Object.entries(bc.parameters).map(([k, v]) => `${k}: ${v}`).join(', ') || bc.name}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -291,9 +292,9 @@ export const AISimulationSetupWorkbenchPanel: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-slate-200">{c.caseId}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800">{c.domain}</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800">{c.simulationType}</span>
                   </div>
-                  <p className="text-slate-400 font-sans mt-1">{c.intentDescription}</p>
+                  <p className="text-slate-400 font-sans mt-1">{c.description}</p>
                 </div>
                 <button
                   onClick={() => {

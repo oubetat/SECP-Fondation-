@@ -116,7 +116,9 @@ export function runNoImplicitBenchmarkBattery() {
     parameters: [],
     sketches: [],
     features: [],
-    materials: []
+    materials: [],
+    derived: {},
+    evidence: []
   };
 
   // STATE B: Active CAD Solid Document (100x100x100mm Steel Box)
@@ -137,7 +139,9 @@ export function runNoImplicitBenchmarkBattery() {
     ],
     materials: [
       { id: 'mat-01', name: 'Structural Steel AISI 4340', density: 7.85 }
-    ]
+    ],
+    derived: {},
+    evidence: []
   };
 
   const results: ToolBenchmarkCheckResult[] = [];

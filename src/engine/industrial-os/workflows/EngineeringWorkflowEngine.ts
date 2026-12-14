@@ -14,6 +14,7 @@ import { WorkflowValidator } from './WorkflowValidator';
 import { WorkflowRepository } from './WorkflowRepository';
 import { WorkflowDependencyGraph } from './WorkflowDependencyGraph';
 import { EngineeringEventStore } from '../event-model/EngineeringEventStore';
+import { EngineeringEventType } from '../event-model/types';
 import { EvidenceBus } from '../evidence-bus/EvidenceBus';
 import * as crypto from 'crypto';
 
@@ -27,8 +28,8 @@ export class EngineeringWorkflowEngine {
   private activeExecutions: Map<string, WorkflowExecutionContext> = new Map();
   private activeWorkflows: Map<string, EngineeringWorkflow> = new Map();
   private taskStatuses: Map<string, Map<string, WorkflowTaskStatus>> = new Map(); // executionId -> (taskId -> status)
-  private taskInputs: Map<string, Map<string, any>> = new Map(); // executionId -> (taskId -> input)
-  private taskOutputs: Map<string, Map<string, any>> = new Map(); // executionId -> (taskId -> output)
+  private taskInputs: Map<string, Map<string, unknown>> = new Map(); // executionId -> (taskId -> input)
+  private taskOutputs: Map<string, Map<string, unknown>> = new Map(); // executionId -> (taskId -> output)
   private taskAttempts: Map<string, Map<string, number>> = new Map(); // executionId -> (taskId -> attempts)
   private taskEvidence: Map<string, Map<string, string[]>> = new Map(); // executionId -> (taskId -> evidenceIds)
   private activeLocks: Map<string, string[]> = new Map(); // executionId -> list of active objectIds locked
@@ -142,8 +143,8 @@ export class EngineeringWorkflowEngine {
 
     // Initialise task tracking states
     const statusMap = new Map<string, WorkflowTaskStatus>();
-    const inputsMap = new Map<string, any>();
-    const outputsMap = new Map<string, any>();
+    const inputsMap = new Map<string, unknown>();
+    const outputsMap = new Map<string, unknown>();
     const attemptsMap = new Map<string, number>();
     const evidenceMap = new Map<string, string[]>();
 
@@ -339,7 +340,7 @@ export class EngineeringWorkflowEngine {
   // AD-HOC FULL FLOW RUNNER
   // ============================================================================
 
-  public async executeWorkflow(definition: WorkflowDefinition, objectIds: string[], inputs?: any): Promise<WorkflowExecutionContext> {
+  public async executeWorkflow(definition: WorkflowDefinition, objectIds: string[], inputs?: Record<string, unknown>): Promise<WorkflowExecutionContext> {
     const validation = WorkflowValidator.validate(definition, this.resolver);
     if (!validation.isValid) {
       throw new Error(`Workflow validation failed: ${validation.errors.join(', ')}`);
@@ -550,10 +551,10 @@ export class EngineeringWorkflowEngine {
       }
 
       // 3. Aggregate inherited inputs
-      const inheritedInputs: any = {};
+      const inheritedInputs: Record<string, unknown> = {};
       for (const depId of task.dependsOn) {
         const depOutput = outputsMap.get(depId);
-        if (depOutput) {
+        if (depOutput && typeof depOutput === 'object') {
           Object.assign(inheritedInputs, depOutput);
         }
       }
@@ -570,35 +571,31 @@ export class EngineeringWorkflowEngine {
       const output = await provider.execute(task.capabilityId, inputPayload);
       outputsMap.set(task.id, output);
 
-      // Publish task evidence via EvidenceBus
-      try {
-        const evidenceBus = EvidenceBus.getInstance();
-        const pubResult = evidenceBus.publishSync({
-          evidenceType: 'WORKFLOW_EVIDENCE',
-          sourceCapability: task.capabilityId,
-          sourceOperation: `executeTask:${task.id}`,
-          workflowId: context.workflowId,
-          runId: executionId,
+      // Publish task evidence via EvidenceBus (fail closed so evidence contract violations surface via task failure handling)
+      const evidenceBus = EvidenceBus.getInstance();
+      const pubResult = evidenceBus.publishSync({
+        evidenceType: 'WORKFLOW_EVIDENCE',
+        sourceCapability: task.capabilityId,
+        sourceOperation: `executeTask:${task.id}`,
+        workflowId: context.workflowId,
+        runId: executionId,
+        taskId: task.id,
+        engineeringObjectId: task.objectIds[0],
+        correlationId: `CORR-${executionId}`,
+        payload: {
           taskId: task.id,
-          engineeringObjectId: task.objectIds[0],
-          correlationId: `CORR-${executionId}`,
-          payload: {
-            taskId: task.id,
-            attempt: currentAttempt,
-            output,
-            objectIds: task.objectIds
-          }
-        });
-        if (pubResult.success && pubResult.evidenceId) {
-          const evidenceList = evidenceMap.get(task.id) || [];
-          evidenceList.push(pubResult.evidenceId);
-          evidenceMap.set(task.id, evidenceList);
-          if (!context.evidenceIds.includes(pubResult.evidenceId)) {
-            context.evidenceIds.push(pubResult.evidenceId);
-          }
+          attempt: currentAttempt,
+          output,
+          objectIds: task.objectIds
         }
-      } catch {
-        // Continue with inherited evidence fallback
+      }, this.resolver.getRegistry());
+      if (pubResult?.evidenceId) {
+        const evidenceList = evidenceMap.get(task.id) || [];
+        evidenceList.push(pubResult.evidenceId);
+        evidenceMap.set(task.id, evidenceList);
+        if (!context.evidenceIds.includes(pubResult.evidenceId)) {
+          context.evidenceIds.push(pubResult.evidenceId);
+        }
       }
 
       // Link static capability evidence IDs
@@ -623,14 +620,15 @@ export class EngineeringWorkflowEngine {
         output
       });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
       const maxAttempts = task.retryPolicy?.maxAttempts || 1;
       if (currentAttempt < maxAttempts) {
         this.emitEvent('TASK_FAILED', context.workflowId, executionId, {
           executionId,
           taskId: task.id,
           attempt: currentAttempt,
-          error: error.message,
+          error: errorMessage,
           willRetry: true
         });
 
@@ -644,7 +642,7 @@ export class EngineeringWorkflowEngine {
           executionId,
           taskId: task.id,
           attempt: currentAttempt,
-          error: error.message,
+          error: errorMessage,
           willRetry: false
         });
 
@@ -660,9 +658,10 @@ export class EngineeringWorkflowEngine {
 
   private propagateFailure(executionId: string, failedTaskId: string): void {
     const statusMap = this.taskStatuses.get(executionId);
-    if (!statusMap) return;
+    const activeExecution = this.activeExecutions.get(executionId);
+    if (!statusMap || !activeExecution) return;
 
-    const workflow = this.repository.getWorkflow(this.activeExecutions.get(executionId)!.workflowId);
+    const workflow = this.repository.getWorkflow(activeExecution.workflowId);
     if (!workflow) return;
 
     const tasks = this.getWorkflowTasks(workflow.id);
@@ -683,11 +682,13 @@ export class EngineeringWorkflowEngine {
   }
 
   private finalizeWorkflowStatus(executionId: string): void {
-    const context = this.activeExecutions.get(executionId)!;
+    const context = this.activeExecutions.get(executionId);
+    if (!context) return;
     const workflow = this.repository.getWorkflow(context.workflowId);
     if (!workflow || workflow.status !== 'RUNNING') return;
 
-    const statusMap = this.taskStatuses.get(executionId)!;
+    const statusMap = this.taskStatuses.get(executionId);
+    if (!statusMap) return;
     const taskList = Array.from(statusMap.entries());
 
     const hasFailures = taskList.some(([_, status]) => status === 'FAILED');
@@ -717,23 +718,19 @@ export class EngineeringWorkflowEngine {
   }
 
   private emitEvent(
-    eventType: any,
+    eventType: EngineeringEventType,
     workflowId: string,
     executionId: string,
     payload: Record<string, unknown>
   ): void {
-    try {
-      const event = this.eventStore.append({
-        eventType,
-        actor: { type: 'SYSTEM', id: 'workflow-engine' },
-        source: { service: 'workflow-engine', component: 'orchestrator', version: '1.0' },
-        objectRefs: [workflowId],
-        payload: { ...payload, workflowId, executionId, timestamp: new Date().toISOString() },
-        correlationId: executionId
-      });
-      this.repository.appendExecutionEvent(executionId, event);
-    } catch (e) {
-      // suppress
-    }
+    const event = this.eventStore.append({
+      eventType,
+      actor: { type: 'SYSTEM', id: 'workflow-engine' },
+      source: { service: 'workflow-engine', component: 'orchestrator', version: '1.0' },
+      objectRefs: [workflowId],
+      payload: { ...payload, workflowId, executionId, timestamp: new Date().toISOString() },
+      correlationId: executionId
+    });
+    this.repository.appendExecutionEvent(executionId, event);
   }
 }

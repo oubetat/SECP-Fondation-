@@ -53,7 +53,8 @@ export function runPostUX0061VerificationBattery(): PostUX0061VerificationResult
     constraints: [],
     features: [],
     topologyMap: { version: 1 },
-    derived: {}
+    derived: {},
+    evidence: []
   };
 
   // Mutated Canonical Document Definition
@@ -72,7 +73,8 @@ export function runPostUX0061VerificationBattery(): PostUX0061VerificationResult
       { id: 'feat-base-extrude', name: 'Chassis Base Extrude', type: 'EXTRUDE', parameters: { depth: 40 } }
     ],
     topologyMap: { version: 1 },
-    derived: {}
+    derived: {},
+    evidence: []
   };
 
   // ==================================================================================================
@@ -317,7 +319,8 @@ export function runPostUX0061VerificationBattery(): PostUX0061VerificationResult
       constraints: [],
       features: [],
       topologyMap: { version: 1 },
-      derived: {}
+      derived: {},
+      evidence: []
     };
 
     const ctx2 = telemetry.getToolContext(project2Doc, null);

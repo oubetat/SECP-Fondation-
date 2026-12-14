@@ -182,7 +182,7 @@ describe('SECP-PROOF-TIERS-6 — 6-Tier Engineering Proof Hierarchy', () => {
     engineeringVerdict: 'PASS',
     reportStatus: 'APPROVED',
     reportHash: 'a89c897365efc19280183746a839736184a71928374a89c1928374659281a8c3'
-  };
+  } as unknown as DroneProofReport;
 
   it('Tier 1-6 Definitions correctly map fundamental questions and physical requirements', () => {
     expect(PROOF_TIER_DEFINITIONS[ProofTierLevel.TIER_1_CRYPTOGRAPHIC_PROVENANCE].fundamentalQuestion)

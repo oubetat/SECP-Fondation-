@@ -12,6 +12,7 @@ export type SimulationCertificationStatus =
   | 'CERTIFIED'
   | 'UNPROVEN'
   | 'INVALID'
+  | 'REVOKED'
   | 'REJECTED'
   | 'SUPERSEDED'
   | 'OUTDATED';
@@ -204,6 +205,7 @@ export interface SimulationCertificate {
   readonly issuer: string;
   readonly signature: string;
   readonly signingKeyId: string;
+  readonly signatureAlgorithm?: string;
   
   // Revocation fields
   readonly revocationReason?: string;

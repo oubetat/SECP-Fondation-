@@ -204,7 +204,7 @@ describe('PATCH-322: NURBS Surface Reconstruction', () => {
 
       const events = bus.queryEvidence({ kind: 'NURBS_RECONSTRUCTION_COMPLETED' });
       expect(events.length).toBe(1);
-      expect(events[0].payload.surfaceType).toBe('PLANE');
+      expect((events[0].payload as Record<string, unknown>).surfaceType).toBe('PLANE');
     });
   });
 });

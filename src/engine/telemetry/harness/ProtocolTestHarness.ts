@@ -63,7 +63,7 @@ export class ProtocolTestHarness {
 
       const packetId = TelemetryHasher.generateEventId(connectorId, deviceId, seq, timeMs);
 
-      let rawPayload: Record<string, any>;
+      let rawPayload: RawTelemetryPacket['rawPayload'];
 
       switch (protocol) {
         case 'MQTT':

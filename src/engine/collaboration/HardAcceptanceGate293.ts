@@ -2,7 +2,7 @@ export interface Gate293Report {
   passed: boolean;
   gateId: string;
   timestamp: string;
-  results: any[];
+  results: Array<{ testId: string; status: string }>;
 }
 
 export class HardAcceptanceGate293 {

@@ -180,8 +180,8 @@ export class SimulationCertificateEngine {
    * Compares two simulation runs according to bitwise or numerical tolerance reproducibility policies.
    */
   public compareRuns(
-    runA: { input: SimulationInputManifest; execution: any; result: any },
-    runB: { input: SimulationInputManifest; execution: any; result: any },
+    runA: { input: SimulationInputManifest; execution?: Partial<SimulationExecutionManifest>; result: Partial<SimulationResultManifest> & { readonly resultHash: string } },
+    runB: { input: SimulationInputManifest; execution?: Partial<SimulationExecutionManifest>; result: Partial<SimulationResultManifest> & { readonly resultHash: string } },
     policy: 'BITWISE_IDENTICAL' | 'NUMERICALLY_EQUIVALENT_WITHIN_TOLERANCE',
     tolerance: number = 1e-5
   ): { isReproducible: boolean; reason: string } {
@@ -244,8 +244,17 @@ export class SimulationCertificateEngine {
       }
     }
 
-    // 2. Convergence policy
+    // 2. Convergence policy (explicit separation of force stability vs solver termination/residual convergence)
     let convStatus: SimulationConvergenceStatus = 'CONVERGED';
+    if (
+      (execution.terminationReason && execution.terminationReason !== 'CONVERGED') ||
+      result.solverTerminationState === 'MAX_ITERATIONS_REACHED'
+    ) {
+      convStatus = 'NOT_CONVERGED';
+      if (policy.requireConvergence) {
+        errors.push(`Simulation terminated without residual convergence (${execution.terminationReason || result.solverTerminationState}).`);
+      }
+    }
     if (result.convergenceMetrics) {
       if (!result.convergenceMetrics.isConverged) {
         convStatus = 'NOT_CONVERGED';
@@ -309,16 +318,13 @@ export class SimulationCertificateEngine {
           errors.push(`RESULT_INTEGRITY_VIOLATION: Candidate manifest content does not match authoritative execution record. Potential result substitution detected.`);
           success = false;
         }
-      } catch (err: any) {
-        errors.push(`RESULT_INTEGRITY_VIOLATION: Candidate manifest cannot be canonicalized (${err?.message || err}).`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        errors.push(`RESULT_INTEGRITY_VIOLATION: Candidate manifest cannot be canonicalized (${msg}).`);
         success = false;
       }
     }
 
-    const certStatus: SimulationCertificationStatus = success ? 'CERTIFIED' : 'REJECTED';
-    const certLevel: SimulationCertificationLevel = success ? 5 : 0;
-
-    const issuedAt = '2026-08-22T00:16:00.000Z';
     const certFingerprintPayload = {
       simulationId: input.simulationId,
       inputHash: input.inputHash,
@@ -333,11 +339,44 @@ export class SimulationCertificateEngine {
 
     let signature = `SIG-${fingerprint.substring(0, 32)}`;
     let signingKeyId = 'KEY-INTERNAL';
+    let signatureAlgorithm: string | undefined;
     if (params.keyPair) {
       signingKeyId = params.keyPair.keyId;
       const sigRes = AttestationSigner.sign(fingerprint, params.keyPair);
       signature = sigRes.signature;
+      signatureAlgorithm = sigRes.algorithm;
+      if (sigRes.status !== 'AVAILABLE' || !sigRes.signature) {
+        errors.push(`CRYPTOGRAPHIC_SIGNING_FAILED: Signing failed with status '${sigRes.status}' for key '${params.keyPair.keyId}'.`);
+        success = false;
+      }
     }
+
+    const hasResidualNaN = errors.some(e => e.includes('contains NaN'));
+    const failedStabilityClaim = matrix.claims.some(c => c.claimType === 'STABILITY' && !c.passed);
+    const passedStabilityClaim = matrix.claims.some(c => c.claimType === 'STABILITY' && c.passed);
+    const stabilityStatus: SimulationStabilityStatus =
+      hasResidualNaN || failedStabilityClaim
+        ? 'UNSTABLE'
+        : passedStabilityClaim
+          ? 'STABLE'
+          : 'UNPROVEN';
+
+    const verificationStatus: SimulationVerificationStatus =
+      matrix.claims.length === 0
+        ? 'UNPROVEN'
+        : matrix.claims.every(c => c.passed)
+          ? 'VERIFIED'
+          : 'UNVERIFIED';
+
+    const validationStatus: SimulationValidationStatus =
+      success && convStatus === 'CONVERGED' && consStatus !== 'NOT_CONSERVED'
+        ? 'VALIDATED'
+        : 'VALIDATION_UNPROVEN';
+
+    const certStatus: SimulationCertificationStatus = success ? 'CERTIFIED' : 'REJECTED';
+    const certLevel: SimulationCertificationLevel = success ? 5 : 0;
+
+    const issuedAt = '2026-08-22T00:16:00.000Z';
 
     const certificate: SimulationCertificate = {
       certificateId,
@@ -358,9 +397,9 @@ export class SimulationCertificateEngine {
       solverVersion: execution.solverVersion,
       executionId: execution.executionId,
       runtimeEnvironment: {
-        platform: execution.platform,
-        runtime: execution.runtime,
-        configuration: execution.configuration,
+        platform: execution.platform ?? '',
+        runtime: execution.runtime ?? '',
+        configuration: execution.configuration ?? {},
       },
       resultId: result.resultId,
       resultHash: result.resultHash,
@@ -370,9 +409,9 @@ export class SimulationCertificateEngine {
       policyId: policy.policyId,
       convergenceStatus: convStatus,
       conservationStatus: consStatus,
-      stabilityStatus: 'STABLE',
-      verificationStatus: 'VERIFIED',
-      validationStatus: 'VALIDATED',
+      stabilityStatus,
+      verificationStatus,
+      validationStatus,
       certificationStatus: certStatus,
       certificationLevel: certLevel,
       issuedAt,
@@ -380,6 +419,7 @@ export class SimulationCertificateEngine {
       issuer,
       signature,
       signingKeyId,
+      signatureAlgorithm,
     };
 
     this.certificates.set(certificateId, certificate);
@@ -404,6 +444,7 @@ export class SimulationCertificateEngine {
       currentMatrix?: SimulationVerificationMatrix;
       currentAttestation?: CryptographicAttestation;
       currentPolicy?: SimulationCertificationPolicy;
+      trustedPublicKeys?: Record<string, string>;
     }
   ): SimulationCertificateVerificationResult {
     const details: string[] = [];
@@ -490,11 +531,51 @@ export class SimulationCertificateEngine {
         context.currentPolicy.policyId !== cert.policyId ||
         (storedPolicyHash !== undefined && storedPolicyHash !== currentPolicyHash) ||
         (context.currentPolicy.requireStability && cert.stabilityStatus !== 'STABLE') ||
-        cert.certificationLevel < context.currentPolicy.minCertificationLevel
+        (context.currentPolicy.minCertificationLevel !== undefined &&
+          cert.certificationLevel < context.currentPolicy.minCertificationLevel)
       ) {
         policyVerified = false;
         details.push('Certification policy requirements not met or modified post-issuance');
       }
+    }
+
+    const expectedFingerprint = AttestationCanonicalizer.hashObject({
+      simulationId: cert.simulationId,
+      inputHash: cert.inputHash,
+      executionId: cert.executionId,
+      resultHash: cert.resultHash,
+      verificationId: cert.verificationId,
+      attestationId: cert.attestationId,
+      policyId: cert.policyId,
+    });
+
+    let signatureVerified: boolean | 'UNPROVEN' = 'UNPROVEN';
+    if (!cert.signature || cert.signature.trim() === '') {
+      signatureVerified = false;
+      details.push('Missing certificate signature.');
+    } else if (cert.signingKeyId === 'KEY-INTERNAL') {
+      if (cert.signature !== `SIG-${expectedFingerprint.substring(0, 32)}`) {
+        signatureVerified = false;
+        details.push('Internal certificate fingerprint mismatch.');
+      } else {
+        signatureVerified = 'UNPROVEN';
+      }
+    } else if (context.trustedPublicKeys && Object.keys(context.trustedPublicKeys).length > 0) {
+      const sigResult = AttestationSigner.verifySignature(
+        expectedFingerprint,
+        cert.signature,
+        cert.signingKeyId,
+        cert.signatureAlgorithm || 'HMAC-SHA256',
+        context.trustedPublicKeys
+      );
+      if (sigResult === true) {
+        signatureVerified = true;
+      } else {
+        signatureVerified = false;
+        details.push(`Certificate cryptographic signature verification failed (${String(sigResult)}).`);
+      }
+    } else {
+      signatureVerified = 'UNPROVEN';
     }
 
     const allVerified =
@@ -503,7 +584,8 @@ export class SimulationCertificateEngine {
       resultVerified &&
       evidenceVerified &&
       attestationVerified &&
-      policyVerified;
+      policyVerified &&
+      signatureVerified !== false;
 
     const verdict: SimulationCertificationStatus = allVerified ? 'CERTIFIED' : 'INVALID';
     const certificationLevel: SimulationCertificationLevel = allVerified ? cert.certificationLevel : 0;
@@ -520,7 +602,7 @@ export class SimulationCertificateEngine {
       evidenceVerified,
       attestationVerified,
       policyVerified,
-      signatureVerified: true,
+      signatureVerified,
       details,
       verifiedAt: new Date().toISOString(),
     };

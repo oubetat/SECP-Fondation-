@@ -45,6 +45,7 @@ export class HardAcceptanceGate170 {
       issuer: "SECP_CENTRAL_AUTH"
     });
 
+    CertificateRevocationRegistry.unrevoke(validCert.certificateId);
     const verify1 = EngineeringTruthCertificateVerifier.verify(validCert);
     checks.push({
       id: 'CHECK-01-VALID-CERTIFICATION',

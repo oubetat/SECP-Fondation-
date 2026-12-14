@@ -17,6 +17,8 @@
 import { NodalCircuitSolver, NodalSolveResult } from '../NodalCircuitSolver';
 import { CircuitModel, computeCircuitCanonicalHash } from '../ReferenceCircuitModel';
 import { ElectricalCoreEngine } from '../electrical';
+import { initializeAuthorityHandshake } from '../../simulation/SimulationAuthorityInternal';
+import { DomainBindingTestUtility } from '../../crossdomain/DomainBindingTestUtility';
 import { describe, it, expect } from 'vitest';
 
 export interface AssertionRecord {
@@ -58,6 +60,7 @@ function assertTest(
 }
 
 export function runNonlinearElectricalVerification(): { passed: boolean; total: number; passedCount: number } {
+  initializeAuthorityHandshake();
   console.log('=== SECP-ENGINE-STRENGTHENING-001A: NONLINEAR ELECTRICAL SOLVER BATTERY ===\n');
 
   // =========================================================================
@@ -76,7 +79,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
     ]
   };
 
-  const linearRes = NodalCircuitSolver.solveDetailed(linearBridge);
+  const linearRes = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(linearBridge));
   const expVx = 225.0 / 31.0;
   const expVy = 220.0 / 31.0;
   const expIR5 = 1.0 / 3100.0;
@@ -149,7 +152,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
     ]
   };
 
-  const diodeRes = NodalCircuitSolver.solveDetailed(diodeSeriesModel);
+  const diodeRes = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(diodeSeriesModel));
   const solverVd = diodeRes.nodeVoltages['N_diode'] ?? 0;
   const d1Branch = diodeRes.branchCurrents.find(b => b.componentId === 'D1');
   const solverId = d1Branch ? d1Branch.currentAmps : 0;
@@ -199,7 +202,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
     ]
   };
 
-  const reverseRes = NodalCircuitSolver.solveDetailed(reverseDiodeModel);
+  const reverseRes = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(reverseDiodeModel));
   const reverseVd = reverseRes.nodeVoltages['N_diode'] ?? 0;
   const dRevBranch = reverseRes.branchCurrents.find(b => b.componentId === 'D1');
   const reverseId = dRevBranch ? dRevBranch.currentAmps : 0;
@@ -251,7 +254,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
     ]
   };
 
-  const nlBridgeRes = NodalCircuitSolver.solveDetailed(nonlinearBridge);
+  const nlBridgeRes = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(nonlinearBridge));
   const bridgeD = nlBridgeRes.branchCurrents.find(b => b.componentId === 'D_bridge');
   const bridgeId = bridgeD ? bridgeD.currentAmps : 0;
   const bridgeVd = (nlBridgeRes.nodeVoltages['Nx'] ?? 0) - (nlBridgeRes.nodeVoltages['Ny'] ?? 0);
@@ -336,7 +339,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
       { id: 'D_float', type: 'DIODE', value: 0.7, nodes: ['N_iso1', 'N_iso2'] }
     ]
   };
-  const floatRes = NodalCircuitSolver.solveDetailed(floatingDiodeModel);
+  const floatRes = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(floatingDiodeModel));
 
   assertTest(
     'NET-006A',
@@ -357,7 +360,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
       { id: 'D1', type: 'DIODE', value: 0.7, nodes: ['N1', 'N2'] }
     ]
   };
-  const noGndRes = NodalCircuitSolver.solveDetailed(noGndModel);
+  const noGndRes = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(noGndModel));
 
   assertTest(
     'NET-006B',
@@ -378,7 +381,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
       { id: 'D1', type: 'DIODE', value: 0.7, nodes: ['N1', 'GND'], saturationCurrent: -1e-14 }
     ]
   };
-  const invalidDiodeRes = NodalCircuitSolver.solveDetailed(invalidDiodeModel);
+  const invalidDiodeRes = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(invalidDiodeModel));
 
   assertTest(
     'NET-006C',
@@ -399,7 +402,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
       { id: 'D_short', type: 'DIODE', value: 0.7, nodes: ['N1', 'N1'] }
     ]
   };
-  const shortedDiodeRes = NodalCircuitSolver.solveDetailed(shortedDiodeModel);
+  const shortedDiodeRes = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(shortedDiodeModel));
 
   assertTest(
     'NET-006D',
@@ -425,7 +428,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
     ]
   };
 
-  const highVoltRes = NodalCircuitSolver.solveDetailed(highVoltModel);
+  const highVoltRes = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(highVoltModel));
   const highVoltVd = highVoltRes.nodeVoltages['N_d'] ?? 0;
   const highVoltD1 = highVoltRes.branchCurrents.find(b => b.componentId === 'D1');
   const highVoltId = highVoltD1 ? highVoltD1.currentAmps : 0;
@@ -452,7 +455,7 @@ export function runNonlinearElectricalVerification(): { passed: boolean; total: 
     )
   };
   const mutatedHash = computeCircuitCanonicalHash(mutatedDiodeModel);
-  const mutatedSolve = NodalCircuitSolver.solveDetailed(mutatedDiodeModel);
+  const mutatedSolve = NodalCircuitSolver.solveDetailed(DomainBindingTestUtility.createSealedElectricalBinding(mutatedDiodeModel));
   const mutatedVd = mutatedSolve.nodeVoltages['N_diode'] ?? 0;
   const vdShift = Math.abs(mutatedVd - solverVd);
 

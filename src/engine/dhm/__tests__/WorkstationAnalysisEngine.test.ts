@@ -8,7 +8,7 @@ import { WorkstationAnalysisEngine } from '../interaction/WorkstationAnalysisEng
 import { WorkstationAnalysisInput } from '../interaction/WorkstationTypes';
 import { CanonicalWorkstationBridge } from '../canonical/CanonicalWorkstationBridge';
 import { AnatomicalRegion } from '../types/SkeletalTopologyTypes';
-import { EngineeringDocument } from '../../cad-kernel/document/CADDocument';
+import { EngineeringDocument, DEFAULT_UNIT_SYSTEM_MM } from '../../cad-kernel/document/CADDocument';
 import { Vector3D } from '../../assembly/graph/types';
 
 describe('SECP-HFEE-001 TASK 007-002 — Workstation Analysis & Ergonomic Heatmap Engine Test Battery', () => {
@@ -149,8 +149,9 @@ describe('SECP-HFEE-001 TASK 007-002 — Workstation Analysis & Ergonomic Heatma
     const doc: EngineeringDocument = {
       documentId,
       revision,
-      units: 'MILLIMETERS',
+      units: { ...DEFAULT_UNIT_SYSTEM_MM },
       primitives: [],
+      derived: {},
       metadata: {},
       evidence: []
     };

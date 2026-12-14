@@ -89,10 +89,27 @@ export class ProvenanceGraphIntegrityGate {
    * High-level helper: deserialize graph with deterministic identity re-validation
    */
   public static deserializeGraph(serializedJson: string): ProvenanceGraph {
-    const raw = JSON.parse(serializedJson);
+    const parsed: unknown = JSON.parse(serializedJson);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Invalid serialized graph payload: expected object');
+    }
+    const raw = parsed as {
+      graphHash?: unknown;
+      nodes?: unknown;
+      edges?: unknown;
+    };
     if (!raw.nodes || !Array.isArray(raw.nodes) || !raw.edges || !Array.isArray(raw.edges)) {
       throw new Error('Invalid serialized graph payload: missing nodes or edges array');
     }
-    return new ProvenanceGraph(raw.nodes, raw.edges);
+    const graph = new ProvenanceGraph(
+      raw.nodes as ProvenanceNode[],
+      raw.edges as ProvenanceEdge[]
+    );
+    if (typeof raw.graphHash === 'string' && raw.graphHash !== graph.getGraphHash()) {
+      throw new Error(
+        `Serialized graph integrity mismatch: expected '${raw.graphHash}', got '${graph.getGraphHash()}'`
+      );
+    }
+    return graph;
   }
 }

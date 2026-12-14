@@ -18,18 +18,22 @@ export interface SPCObservation {
   coolantTemperatureC: number;
 }
 
+export interface ControlLimits {
+  lcl: number;
+  ucl: number;
+  cl: number;
+  sigma?: number;
+}
+
 export interface ProcessBaseline {
   baselineId: string;
+  featureId?: string;
   mean: number;
   median: number;
   standardDeviation: number;
   movingRange: number;
   movingAverage: number;
-  controlLimits: {
-    lcl: number;
-    ucl: number;
-    cl: number;
-  };
+  controlLimits: ControlLimits;
   baselineWindowStart: string;
   baselineWindowEnd: string;
   sampleCount: number;
@@ -42,19 +46,57 @@ export interface ProcessCapability {
   ppk: number;
   overallVariation: number;
   withinVariation: number;
-  status: 'CAPABLE' | 'INCAPABLE';
+  status: 'CAPABLE' | 'MARGINAL' | 'INCAPABLE';
   interpretation: string;
 }
 
+export type OutOfControlRuleId = 'RULE_1' | 'RULE_2' | 'RULE_3' | 'RULE_4' | 'RULE_5';
+
 export interface OutOfControlSignal {
-  ruleId: 'RULE_1' | 'RULE_2' | 'RULE_3' | 'RULE_4' | 'RULE_5';
+  ruleId: OutOfControlRuleId;
+  name?: string;
   severity: 'CRITICAL' | 'WARNING';
   pointIndices: number[];
+  description?: string;
 }
 
-export interface DriftState {
+export type DriftState = 'STABLE' | 'DRIFTING' | 'DEGRADING' | 'OUT_OF_CONTROL' | 'RECOVERING';
+
+export interface ProcessDriftAssessment {
   slopeMmPerSample: number;
   confidenceScore: number;
   estimatedSamplesToBoundary: number;
-  state: 'STABLE' | 'DEGRADING';
+  state: DriftState;
+  description: string;
+}
+
+export interface ProcessFeedbackProposal {
+  proposalId: string;
+  timestamp: string;
+  machineId: string;
+  toolId: string;
+  parameterName: string;
+  suggestedOffsetMm: number;
+  impactAnalysis: string;
+  approvalStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+}
+
+export interface ProcessHealthCertificate {
+  certificateId: string;
+  timestamp: string;
+  jobId: string;
+  machineId: string;
+  operationId: string;
+  processWindow: string;
+  sampleCount: number;
+  cp: number;
+  cpk: number;
+  pp: number;
+  ppk: number;
+  controlLimits: ControlLimits;
+  detectedSignals: OutOfControlSignal[];
+  driftStatus: DriftState;
+  anomalyStatus: 'CONTROLLED' | 'UNCONTROLLED' | 'CRITICAL';
+  sourceMeasurementHashes: string[];
+  provenanceHash: string;
 }

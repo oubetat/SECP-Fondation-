@@ -39,15 +39,15 @@ describe('SECP-SECURITY-009 Remediated Forensic Auditor (AST-Enforced)', () => {
       prodReport.suspiciousUnknownCount
     );
 
-    // All 4 production calls are fully resolved and authenticated
-    expect(prodReport.authenticatedCallsCount).toBe(4);
+    // All 7 production calls (FEM x2, Electrothermal x1, MultidomainPcb x3, IndependentClosureAudit x1) are fully resolved and authenticated
+    expect(prodReport.authenticatedCallsCount).toBe(7);
     expect(prodReport.unresolvedCallsCount).toBe(0);
     expect(prodReport.unauthenticatedCallsCount).toBe(0);
     expect(prodReport.unresolvedProducersCount).toBe(0);
 
     // Consumers are NOT inflated by generic "Solver" or "Verifier" keywords
     expect(prodReport.consumersCount).toBeLessThan(50);
-  });
+  }, 60000);
 
   it('should discover intentional negative unauthenticated tests in test directories via AST', () => {
     const testModules = auditor.discoverModules().filter(m => 

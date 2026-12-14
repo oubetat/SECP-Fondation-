@@ -39,9 +39,11 @@ export class CollaborationConflictEngine {
     const payload = event.payload;
 
     if (payload?.geometry) return 'GEOMETRY_CONFLICT';
-    if (payload?.parameters) return 'PARAMETER_CONFLICT';
     if (payload?.featureTree) return 'FEATURE_TREE_CONFLICT';
     if (event.operation === 'REVISE') return 'REVISION_CONFLICT';
+    if (payload?.parameters || (event.operation === 'UPDATE' && Object.keys(payload).length > 0)) {
+      return 'PARAMETER_CONFLICT';
+    }
     
     return 'OBJECT_CONFLICT';
   }

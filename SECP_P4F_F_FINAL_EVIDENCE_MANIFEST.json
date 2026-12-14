@@ -1,0 +1,184 @@
+{
+  "mandateId": "P4F-F-FINAL-CLOSURE-001",
+  "phase": "SECP-P4F-F",
+  "remediationId": "P4F-F-REMEDIATION-001",
+  "generatedAt": "2026-12-05T08:15:30Z",
+  "workspace": {
+    "pwd": "/app/applet",
+    "realpath": "/app/applet",
+    "gitPresent": false,
+    "gitBaselineNote": "No .git repository exists in /app/applet or ancestor directories; git initialization avoided per policy. Git diff against prior commits cannot be verified; integrity relies on live SHA-256 file inventory and /app/backups/ archival checksums. Note: ephemeral /app/backups/ archive from 2026-12-04T08:41:13Z outside /app/applet did not persist across container restart; fresh remediation archive created and verified via sha256sum -c."
+  },
+  "backupVerification": {
+    "priorPreRemediationArchive": {
+      "path": "/app/backups/secp_p4f_f_final_closure_20261204T084113Z.tar.gz",
+      "presentOnCurrentContainer": false,
+      "note": "Resided outside persistent /app/applet workspace; lost on container reset prior to remediation."
+    },
+    "remediatedArchive": {
+      "path": "/app/backups/secp_p4f_f_remediated_20261205T081455Z.tar.gz",
+      "sha256": "9124f554db3a4c03efb1c3c362822cc9ff623c13059e6313fa7e9971d1b133d3",
+      "verifiedBy": "sha256sum -c secp_p4f_f_remediated_20261205T081455Z.tar.gz.sha256 -> OK",
+      "excludedDirs": ["node_modules", "dist"]
+    }
+  },
+  "discrepancyReconciliation": {
+    "preRemediationReportedPassed": 270,
+    "preRemediationReportedFailed": 2,
+    "preRemediationReportedTotal": 272,
+    "userArithmeticSumObserved": {
+      "passed": 272,
+      "failed": 2,
+      "total": 274
+    },
+    "reconciliationExplanation": "Batch 3 contains 10 suites totaling 47 individual tests (1+1+1+1+1+20+2+7+11+2 = 47). Prior to remediation, Batch 3 had 45 passed and 2 failed (HardAcceptanceGate055 and HardAcceptanceGate056, 1 test each) = 47 total. Counting Batch 3 as 47 passed + 2 failed (= 49) inflated the sum from 270 passed / 272 total to 272 passed / 274 total. Post-remediation, all 33 suites pass with exact sum 138 + 76 + 47 + 11 = 272 / 272 passed, 0 failed.",
+    "batchTotals": {
+      "batch1_coreClosureAndIntegration": { "suites": 10, "passed": 138, "failed": 0, "total": 138 },
+      "batch2_geometryStepPmiGraph": { "suites": 10, "passed": 76, "failed": 0, "total": 76 },
+      "batch3_gatesAndBooleans": { "suites": 10, "passed": 47, "failed": 0, "total": 47, "preRemediationPassed": 45, "preRemediationFailed": 2 },
+      "extraGeometrySuites": { "suites": 3, "passed": 11, "failed": 0, "total": 11 },
+      "grandTotal": { "suites": 33, "passed": 272, "failed": 0, "total": 272 }
+    }
+  },
+  "toolchainGates": {
+    "tscNoEmit": {
+      "command": "npx tsc --noEmit",
+      "exitCode": 1,
+      "workspaceClean": false,
+      "totalDiagnostics": 1511,
+      "baselines": {
+        "originalPreRepair": 7087,
+        "p3Baseline": 6647,
+        "recoveryPostRun": 5648,
+        "preP4fF": 1519,
+        "preRemediation": 1517,
+        "postRemediation": 1511
+      },
+      "byDirectory": {
+        "src/components": 990,
+        "src/engine": 492,
+        "src/verification": 29
+      },
+      "topErrorCodes": [
+        { "code": "TS2339", "count": 569 },
+        { "code": "TS2322", "count": 226 },
+        { "code": "TS18047", "count": 91 },
+        { "code": "TS2345", "count": 90 },
+        { "code": "TS18048", "count": 90 },
+        { "code": "TS7006", "count": 88 },
+        { "code": "TS2353", "count": 65 },
+        { "code": "TS2305", "count": 49 },
+        { "code": "TS2304", "count": 30 },
+        { "code": "TS2739", "count": 30 },
+        { "code": "TS2367", "count": 29 },
+        { "code": "TS2551", "count": 28 },
+        { "code": "TS2741", "count": 26 },
+        { "code": "TS2300", "count": 18 },
+        { "code": "TS18046", "count": 17 },
+        { "code": "TS2740", "count": 15 }
+      ],
+      "topFiles": [
+        { "file": "src/components/GPUFEMWorkbenchPanel.tsx", "count": 46 },
+        { "file": "src/components/AssemblyWorkspace.tsx", "count": 44 },
+        { "file": "src/components/SpringEngineeringWorkspace.tsx", "count": 44 },
+        { "file": "src/components/CadKernelInspector.tsx", "count": 40 },
+        { "file": "src/components/AssemblyEnginePanel.tsx", "count": 38 },
+        { "file": "src/engine/benchmark/__tests__/GlobalBenchmarkReportEngine.test.ts", "count": 35 },
+        { "file": "src/components/BearingEngineeringWorkspace.tsx", "count": 33 },
+        { "file": "src/components/GPUCFDWorkbenchPanel.tsx", "count": 33 },
+        { "file": "src/components/cfd/HeatTransferWorkspace.tsx", "count": 26 },
+        { "file": "src/components/certification/IndependentAuditPackagePanel.tsx", "count": 25 }
+      ],
+      "closureOriginal17Diagnostics": 0,
+      "remediationAddedDiagnostics": 0,
+      "remediationFilesPreExistingDiagnostics": {
+        "src/engine/round-trip/RoundTripCoordinator.ts": 0,
+        "src/engine/round-trip/RoundTripPositiveProofs.ts": 0,
+        "src/engine/cad-kernel/__tests__/WP04FeatureQualification.test.ts": 0,
+        "src/engine/cad-kernel/history/FeatureExecution.ts": 1,
+        "src/engine/round-trip/RoundTripNegativeProofs.ts": 3,
+        "src/engine/tool-qualification/ToolNegativeProofs.ts": 3,
+        "src/engine/sync/StateSyncEngine.ts": 11
+      }
+    },
+    "viteBuild": {
+      "command": "npm run build",
+      "status": "PASS"
+    }
+  },
+  "serialVitestExecution": {
+    "mode": "--no-file-parallelism --maxWorkers=1 (1 suite per process)",
+    "totalSuitesExecuted": 33,
+    "passedSuites": 33,
+    "failedSuites": 0,
+    "totalTestsPassed": 272,
+    "totalTestsFailed": 0,
+    "totalTests": 272,
+    "additionalRegressionVerified": {
+      "src/engine/cad-kernel/__tests__/WP04FeatureQualification.test.ts": "8/8 PASS"
+    },
+    "suites": [
+      { "file": "src/engine/validation/__tests__/RegenerationRuntimeIntegrity.test.ts", "passed": 32, "failed": 0, "total": 32, "wallMs": 5430, "status": "PASS" },
+      { "file": "src/engine/validation/__tests__/FinalClosureAdversarial.test.ts", "passed": 12, "failed": 0, "total": 12, "wallMs": 2793, "status": "PASS" },
+      { "file": "src/verification/patch048/__tests__/PATCH-048-SpringIntegration.test.ts", "passed": 8, "failed": 0, "total": 8, "wallMs": 4013, "status": "PASS" },
+      { "file": "src/verification/patch335/__tests__/PATCH-065-CanonicalPLMProjection.test.ts", "passed": 11, "failed": 0, "total": 11, "wallMs": 2391, "status": "PASS" },
+      { "file": "src/verification/patch336/__tests__/PATCH-065-FinalEngineeringClosure.test.ts", "passed": 30, "failed": 0, "total": 30, "wallMs": 1957, "status": "PASS" },
+      { "file": "src/verification/patch038/__tests__/PATCH-038E-MultiDocumentPersistence.test.ts", "passed": 17, "failed": 0, "total": 17, "wallMs": 2603, "status": "PASS" },
+      { "file": "src/engine/workbench/__tests__/WorkbenchProductionGovernanceForensics.test.ts", "passed": 12, "failed": 0, "total": 12, "wallMs": 2839, "status": "PASS" },
+      { "file": "src/engine/validation/__tests__/HardAcceptanceGate057.test.ts", "passed": 5, "failed": 0, "total": 5, "wallMs": 2155, "status": "PASS" },
+      { "file": "src/engine/validation/__tests__/HardAcceptanceGate058.test.ts", "passed": 4, "failed": 0, "total": 4, "wallMs": 18180, "status": "PASS" },
+      { "file": "src/engine/sync/__tests__/StateSyncEngine.test.ts", "passed": 7, "failed": 0, "total": 7, "wallMs": 1711, "status": "PASS" },
+      { "file": "src/engine/cad-kernel/__tests__/BRepValidator.test.ts", "passed": 12, "failed": 0, "total": 12, "wallMs": 1886, "status": "PASS" },
+      { "file": "src/engine/benchmark/cad/__tests__/BRepBenchmark.test.ts", "passed": 1, "failed": 0, "total": 1, "wallMs": 2293, "status": "PASS" },
+      { "file": "src/engine/interop/step-ap242/__tests__/StepAp242Pipeline.test.ts", "passed": 3, "failed": 0, "total": 3, "wallMs": 1812, "status": "PASS" },
+      { "file": "src/engine/engineering/__tests__/AP242Phase2RedTeam.test.ts", "passed": 18, "failed": 0, "total": 18, "wallMs": 1830, "status": "PASS" },
+      { "file": "src/verification/p5/P5-005-CrossDomainDependencyGraph.test.ts", "passed": 9, "failed": 0, "total": 9, "wallMs": 2336, "status": "PASS" },
+      { "file": "src/verification/p6/P6-011-RevisionInvalidation.test.ts", "passed": 1, "failed": 0, "total": 1, "wallMs": 2197, "status": "PASS" },
+      { "file": "src/verification/patch040/__tests__/PATCH-329C-PMIAssociationProof.test.ts", "passed": 5, "failed": 0, "total": 5, "wallMs": 1838, "status": "PASS" },
+      { "file": "src/verification/patch040/__tests__/PATCH-329D-PMIRoundTripProof.test.ts", "passed": 1, "failed": 0, "total": 1, "wallMs": 1706, "status": "PASS" },
+      { "file": "src/verification/patch040/__tests__/PATCH-329E-PMIMutationTruthProof.test.ts", "passed": 9, "failed": 0, "total": 9, "wallMs": 1816, "status": "PASS" },
+      { "file": "src/verification/patch040/__tests__/PATCH-329F-PMIEvidenceProvenanceClosure.test.ts", "passed": 17, "failed": 0, "total": 17, "wallMs": 1892, "status": "PASS" },
+      { "file": "src/engine/validation/__tests__/HardAcceptanceGate052.test.ts", "passed": 1, "failed": 0, "total": 1, "wallMs": 1818, "status": "PASS" },
+      { "file": "src/engine/validation/__tests__/HardAcceptanceGate053.test.ts", "passed": 1, "failed": 0, "total": 1, "wallMs": 1781, "status": "PASS" },
+      { "file": "src/engine/validation/__tests__/HardAcceptanceGate054.test.ts", "passed": 1, "failed": 0, "total": 1, "wallMs": 1584, "status": "PASS" },
+      { "file": "src/engine/validation/__tests__/HardAcceptanceGate055.test.ts", "passed": 1, "failed": 0, "total": 1, "wallMs": 2377, "status": "PASS", "note": "All Gates A..Q (6 negative proofs incl. RT-NEG-024 + 3 positive SHA-256 B-Rep proofs RT-POS-001/005/004) PASS." },
+      { "file": "src/engine/validation/__tests__/HardAcceptanceGate056.test.ts", "passed": 1, "failed": 0, "total": 1, "wallMs": 2631, "status": "PASS", "note": "24/24 negative proofs (incl. redesigned TP-NEG-011 Part A1/A2/B) + 8/8 positive proofs + tool matrix PASS." },
+      { "file": "src/engine/cad-kernel/__tests__/BooleanEngine.test.ts", "passed": 20, "failed": 0, "total": 20, "wallMs": 2163, "status": "PASS" },
+      { "file": "src/engine/cad-kernel/__tests__/BooleanRegression.test.ts", "passed": 2, "failed": 0, "total": 2, "wallMs": 1860, "status": "PASS" },
+      { "file": "src/engine/cad-kernel/__tests__/BooleanAdversarial.test.ts", "passed": 7, "failed": 0, "total": 7, "wallMs": 1974, "status": "PASS" },
+      { "file": "src/engine/cad-kernel/__tests__/BRepValidator2.test.ts", "passed": 11, "failed": 0, "total": 11, "wallMs": 1686, "status": "PASS" },
+      { "file": "src/engine/cad-kernel/__tests__/BRepValidator3.test.ts", "passed": 2, "failed": 0, "total": 2, "wallMs": 1617, "status": "PASS" },
+      { "file": "src/engine/cad-kernel/history/__tests__/RealExtrude.test.ts", "passed": 2, "failed": 0, "total": 2, "wallMs": 1950, "status": "PASS" },
+      { "file": "src/engine/cad/surface/__tests__/BoundaryLoftSweep204.test.ts", "passed": 1, "failed": 0, "total": 1, "wallMs": 1856, "status": "PASS" },
+      { "file": "src/engine/sketch034/__tests__/ParametricExtrude034.test.ts", "passed": 8, "failed": 0, "total": 8, "wallMs": 1958, "status": "PASS" }
+    ]
+  },
+  "closureFileInventory": [
+    { "file": "src/engine/cad-kernel/document/ImportProvenanceAuthority.ts", "bytes": 16673, "mtime": "2026-12-05T08:03:30.308Z", "sha256": "feb6650bbb0c2e2912144ffa9308efc1d5e3e8c1f659449f1d72401a611fef4a" },
+    { "file": "src/engine/interop/step-ap242/StepAp242Pipeline.ts", "bytes": 4183, "mtime": "2026-12-05T08:03:39.358Z", "sha256": "059cf1dc9567a1fcb6304eb96aef1dc05f94366499f43dfe5bab29ffdbeb24a3" },
+    { "file": "src/engine/interop/step-ap242/StepAp242Exporter.ts", "bytes": 8563, "mtime": "2026-12-05T08:03:29.362Z", "sha256": "c331d7b366fb864bddea6d3fde60f511d55fababf98d7ab7fafdc626720ce4e9" },
+    { "file": "src/engine/parametric-cad/CADInteroperabilityLayer.ts", "bytes": 9346, "mtime": "2026-12-05T08:03:39.836Z", "sha256": "0c14790cdb09dee0e77c75effeacc6a8901799c018aeb9481beaa67b31110242" },
+    { "file": "src/engine/cad-kernel/document/DocumentEvaluator.ts", "bytes": 66289, "mtime": "2026-12-05T08:05:53.491Z", "sha256": "993aeec2a4654282c120516e43b2587bafa68ec3bd55a700264d8b15000f3b16" },
+    { "file": "src/engine/cad-kernel/brep/BRepKernel.ts", "bytes": 58380, "mtime": "2026-12-05T08:03:30.854Z", "sha256": "88c413eeaa6df7b3e5402ead80c8164457bbcadd91867e39b5d148e72842a079" },
+    { "file": "src/engine/cad-kernel/brep/BRepValidator.ts", "bytes": 17228, "mtime": "2026-12-05T08:03:36.108Z", "sha256": "7fb18944695a01ad3cbc59a1e2468ead69e3585b6b26b49fc8d8fc44fc823634" },
+    { "file": "src/engine/features/SpringEvaluator.ts", "bytes": 9332, "mtime": "2026-12-05T08:03:28.926Z", "sha256": "5dfab732ef92e10880c9aabeb4d32515dc6715575d59c8d7ea1c40ecf237a823" },
+    { "file": "src/engine/plm/PLMTypes.ts", "bytes": 3031, "mtime": "2026-12-05T08:03:33.124Z", "sha256": "e4ccbec0bd6b7464294621e6c1453d562ac91db967d3bd1661e6f785ff548d1c" },
+    { "file": "src/engine/plm/EngineeringPLMEngine.ts", "bytes": 19241, "mtime": "2026-12-05T08:03:39.389Z", "sha256": "0bab604cdd65d3e3d922764ebe734d780c4a0a07f782a50abd76b5e33c07260b" },
+    { "file": "src/engine/plm/CanonicalPLMProjectionAdapter.ts", "bytes": 27827, "mtime": "2026-12-05T08:03:39.119Z", "sha256": "e33b7bc4d22434c3c7f44931cf96590fc10e8a752e78f34468909fdf5a05c768" },
+    { "file": "src/engine/cad-kernel/document/MultiDocumentPersistence.ts", "bytes": 29792, "mtime": "2026-12-05T08:03:28.696Z", "sha256": "82b13295d324afa7a9ba7016960d6fb915a72e015e924844fe8d358c37856fdd" },
+    { "file": "src/engine/cad-kernel/ui/CanonicalDocumentUIAdapter.ts", "bytes": 33924, "mtime": "2026-12-05T08:03:30.235Z", "sha256": "572cbee6b5a243e0deb8596646d28bfdab3a5766df80a14e75c8331d8cccbff4" },
+    { "file": "src/engine/sync/CanonicalProjections.ts", "bytes": 13439, "mtime": "2026-12-05T08:03:30.698Z", "sha256": "b1c5c36ff93e67b0aac3257842f043090b8a9e6bf242d5ac70719368d5b5e65f" },
+    { "file": "src/engine/validation/__tests__/RegenerationRuntimeIntegrity.test.ts", "bytes": 67124, "mtime": "2026-12-05T08:03:37.188Z", "sha256": "d90b590616d8c9f825687e23a585e4c5916159f653f2c848bbce1748bf8de259" },
+    { "file": "src/verification/patch048/__tests__/PATCH-048-SpringIntegration.test.ts", "bytes": 13384, "mtime": "2026-12-05T08:03:33.106Z", "sha256": "7a9a0ea0312bd0bb3f9002ecab7760c05b5f40bc787d909e5ede957f3df93bb6" },
+    { "file": "src/engine/validation/__tests__/FinalClosureAdversarial.test.ts", "bytes": 29775, "mtime": "2026-12-05T08:03:41.065Z", "sha256": "697a31a51777d2bcc1989974808ce152eec7b58381bf17c4dd7f664c9d7b6fa4" }
+  ],
+  "remediationFileInventory": [
+    { "file": "src/engine/round-trip/RoundTripCoordinator.ts", "bytes": 7598, "mtime": "2026-12-05T08:12:23.580Z", "sha256": "470ca497b219296c359279def925cfd6d5c9097d3ed7f80d2f02b0ae4daabb46" },
+    { "file": "src/engine/sync/StateSyncEngine.ts", "bytes": 10284, "mtime": "2026-12-05T08:03:37.550Z", "sha256": "2e0ee0fb83ee3250a436533db848accc0935fce60dfc96d5a6937cdf6a1cbc61" },
+    { "file": "src/engine/round-trip/RoundTripPositiveProofs.ts", "bytes": 9136, "mtime": "2026-12-05T08:12:24.410Z", "sha256": "d78da4ea9ae48a8292bdbfa25d6fa7e2a03913c9c59447e5f4c32e5b7602c74b" },
+    { "file": "src/engine/round-trip/RoundTripNegativeProofs.ts", "bytes": 9451, "mtime": "2026-12-05T08:12:28.941Z", "sha256": "e2c42fa52521c870b19a4dd0d7b22a03a878d2b35967650d5a3e99a8e6153471" },
+    { "file": "src/engine/tool-qualification/ToolNegativeProofs.ts", "bytes": 26493, "mtime": "2026-12-05T08:06:38.762Z", "sha256": "df3e559277206df5330f7c812a6ff32b220ab8a1b0726b80133e0750b0a09074" },
+    { "file": "src/engine/cad-kernel/history/FeatureExecution.ts", "bytes": 74600, "mtime": "2026-12-05T08:07:50.917Z", "sha256": "7351050d3c724f5626be6d5528d4c0ab6d80a41c9ab4240ee9f7a9154330c239" },
+    { "file": "src/engine/cad-kernel/__tests__/WP04FeatureQualification.test.ts", "bytes": 7932, "mtime": "2026-12-05T08:10:21.906Z", "sha256": "9a7836e8bf1191d8732f0b5a65a92e8bff190fe626fce41c6d818ba050d7c8a3" }
+  ]
+}

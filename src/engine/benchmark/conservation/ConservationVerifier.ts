@@ -250,7 +250,7 @@ export class ConservationVerifier {
           let pOpposing = pC;
           for (const fId of ownerCell.faceIds) {
             const fOther = mesh.faces[fId];
-            if (fOther.id === face.id) continue;
+            if (fOther.faceId === face.faceId) continue;
             const otherNbrId = fOther.ownerCellId === ownerId ? fOther.neighborCellId : fOther.ownerCellId;
             if (otherNbrId !== -1 && otherNbrId !== ownerId) {
               const otherCell = mesh.cells[otherNbrId];

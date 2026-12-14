@@ -41,11 +41,11 @@ describe('InteractiveEngineeringWorkbench Data Consumption', () => {
     
     // Check initial state
     const voltageDisplay = screen.getByText(/24.0 V/);
-    expect(voltageDisplay).toBeInTheDocument();
+    expect(voltageDisplay).toBeTruthy();
     
     // Find voltage slider (range input)
     const sliders = screen.getAllByRole('slider');
-    const voltageSlider = sliders.find(s => (s as HTMLInputElement).value === '24');
+    const voltageSlider = sliders.find((s: HTMLElement) => (s as HTMLInputElement).value === '24');
     
     if (!voltageSlider) throw new Error('Voltage slider not found');
     
@@ -53,7 +53,7 @@ describe('InteractiveEngineeringWorkbench Data Consumption', () => {
     fireEvent.change(voltageSlider, { target: { value: '48' } });
     
     // Check if UI updated
-    expect(screen.getByText(/48.0 V/)).toBeInTheDocument();
+    expect(screen.getByText(/48.0 V/)).toBeTruthy();
     
     // The component uses useMemo to recalculate electrothermalResult
     const convergedCard = screen.getByText('Converged Junction T_j').closest('div');
@@ -76,7 +76,7 @@ describe('InteractiveEngineeringWorkbench Data Consumption', () => {
     fireEvent.click(mutateButton);
     
     // Check if the mutation log contains the rejected entry
-    expect(await screen.findByText(/STALE_REJECTED/)).toBeInTheDocument();
-    expect(await screen.findByText(/EvidenceIntegrityChecker verdict=INVALID/i)).toBeInTheDocument();
+    expect(await screen.findByText(/STALE_REJECTED/)).toBeTruthy();
+    expect(await screen.findByText(/EvidenceIntegrityChecker verdict=INVALID/i)).toBeTruthy();
   });
 });

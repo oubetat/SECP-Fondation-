@@ -55,41 +55,38 @@ export function CloudSimulationPanel() {
     }).canonicalHash;
 
     const manifest: CloudSimulationManifest = {
+      manifestId: `MANIFEST-${jobId}`,
       manifestHash: `man-${manifestHashVal.substring(0, 16)}`,
-      solver,
-      solverHash: 'solv-99-gpu-optimized',
       workloadHash: 'workload-aerodynamic-wing-v2',
+      solverHash: 'solv-99-gpu-optimized',
       meshHash: 'mesh-hpc-10m-elements',
-      physics: 'FLUID_DYNAMICS',
-      materials: 'TITANIUM_GRADE_5',
-      boundaryConditions: 'INLET_VELOCITY_50MS',
-      numericalConfiguration: { solverType: 'PISO', precision: 'double' },
+      solverName: solver,
+      parameters: {
+        physics: 'FLUID_DYNAMICS',
+        materials: 'TITANIUM_GRADE_5',
+        boundaryConditions: 'INLET_VELOCITY_50MS',
+        numericalConfiguration: { solverType: 'PISO', precision: 'double' },
+        checkpointPolicy: 'EVERY_100_ITERATIONS',
+        evidencePolicy: 'FULL_PROVENANCE',
+        securityPolicy: 'SECURE_BOOT_SANDBOXED'
+      },
       resourceRequirements: {
         cpuCores: 64,
         memory: 128,
         gpuCount: backend === ExecutionBackendType.CLOUD_GPU ? 2 : 0,
         mpiRanks: 8,
-        nodeCount: 4,
-        networkRequirements: 'ROCE_V2_100G',
-        storageRequirements: 'LUSTRE_SSD_10T',
-        runtimeEstimate: 3600,
-        interconnectRequirements: 'INFINIBAND_HDR',
-        maxBudget: maxBudget
-      },
-      checkpointPolicy: 'EVERY_100_ITERATIONS',
-      evidencePolicy: 'FULL_PROVENANCE',
-      securityPolicy: 'SECURE_BOOT_SANDBOXED'
+        maxBudget: maxBudget,
+        requiredStorageGb: 500,
+        timeoutMinutes: 60
+      }
     };
 
     const identity: SimulationJobIdentity = {
-      simulationJobId: jobId,
-      simulationJobHash: `job-crypt-${jobId}`,
-      workloadHash: manifest.workloadHash,
-      solverBuildHash: 'build-hash-889af8283f',
-      meshHash: manifest.meshHash,
-      materialStateHash: 'mat-state-99',
-      configurationHash: 'config-piso-33',
-      resourcePolicyHash: 'policy-hpc-v3'
+      jobId,
+      projectId: 'PROJ-CLOUD-150',
+      tenantId: 'TENANT-SECP',
+      userId: 'ENG-USER-01',
+      submittedAt: new Date().toISOString()
     };
 
     const environment = {
@@ -217,12 +214,13 @@ export function CloudSimulationPanel() {
       const result = await orchestrator.orchestrate(manifest, identity, backend, environment);
       setQualification(result);
 
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errMessage = err instanceof Error ? err.message : String(err);
       setCurrentState(SimulationJobState.FAILED);
       setConsoleLogs(prev => [...prev, {
         clock: prev.length + 1,
         state: SimulationJobState.FAILED,
-        message: `Orchestration Failure: ${err.message}`,
+        message: `Orchestration Failure: ${errMessage}`,
         hash: `hash-${prev.length}-failed`
       }]);
       
@@ -299,8 +297,8 @@ export function CloudSimulationPanel() {
                     className="w-full bg-slate-900 border border-slate-750 px-2.5 py-1.5 rounded text-xs text-slate-200 focus:outline-none"
                   >
                     <option value={ExecutionBackendType.CLOUD_GPU}>Cloud GPU (Preemptible)</option>
-                    <option value={ExecutionBackendType.NATIVE_HPC}>Native On-Demand HPC</option>
-                    <option value={ExecutionBackendType.MPI_CLUSTER}>MPI cluster (Multi-node)</option>
+                    <option value={ExecutionBackendType.LOCAL_CPU}>Local / On-Demand CPU</option>
+                    <option value={ExecutionBackendType.HYBRID_CLUSTER}>Hybrid MPI Cluster (Multi-node)</option>
                   </select>
                 </div>
                 <div>

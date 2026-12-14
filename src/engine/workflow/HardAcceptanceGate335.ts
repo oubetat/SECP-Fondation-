@@ -55,15 +55,15 @@ export class HardAcceptanceGate335 {
       assert(!!simArt, 'Simulation Analysis artifact must exist');
       assert(simArt?.status === 'COMPLETED', 'Simulation Analysis status mismatch');
       const simEvidence = this.evidenceBus.getEvidenceById(simArt?.evidenceId || '');
-      assert(simEvidence?.metrics.status === 'PROVEN', 'Simulation must be PROVEN');
-      assert((simEvidence?.metrics.safetyFactor as number) > 0.5, 'Safety factor must be positive');
+      assert(simEvidence?.metrics?.status === 'PROVEN', 'Simulation must be PROVEN');
+      assert((simEvidence?.metrics?.safetyFactor as number) > 0.5, 'Safety factor must be positive');
 
       // Stage: DESIGN_OPTIMIZATION
       const optArt = context.artifacts.get('DESIGN_OPTIMIZATION');
       assert(!!optArt, 'Design Optimization artifact must exist');
       assert(optArt?.status === 'COMPLETED', 'Design Optimization status mismatch');
       const optEvidence = this.evidenceBus.getEvidenceById(optArt?.evidenceId || '');
-      assert((optEvidence?.metrics.massReduction as number) >= 0, 'Mass reduction must be non-negative');
+      assert((optEvidence?.metrics?.massReduction as number) >= 0, 'Mass reduction must be non-negative');
 
       // Stage: DRAWING_PRODUCTION
       const dwgArt = context.artifacts.get('DRAWING_PRODUCTION');
@@ -84,7 +84,7 @@ export class HardAcceptanceGate335 {
       // Stage: EVIDENCE_COMPILATION
       const pkgArt = context.artifacts.get('EVIDENCE_COMPILATION');
       assert(!!pkgArt, 'Evidence Compilation artifact must exist');
-      assert((this.evidenceBus.getEvidenceById(pkgArt?.evidenceId || '')?.metrics.packageSize as number) >= 7, 'Package must contain at least 7 evidence records');
+      assert((this.evidenceBus.getEvidenceById(pkgArt?.evidenceId || '')?.metrics?.packageSize as number) >= 7, 'Package must contain at least 7 evidence records');
 
       // Stage: ENGINEERING_DECISION
       const decArt = context.artifacts.get('ENGINEERING_DECISION');
@@ -105,7 +105,7 @@ export class HardAcceptanceGate335 {
       assert(allEvidence.length >= 9, 'Total evidence records should exceed threshold for full battery');
 
       // Verification of specific metric ranges (Physics-based)
-      const finalDwgEvidence = this.evidenceBus.queryEvidence({ source: 'DESIGN_REVIEW' }).find(e => e.metrics.stage === 'DRAWING_PRODUCTION');
+      const finalDwgEvidence = this.evidenceBus.queryEvidence({ source: 'DESIGN_REVIEW' }).find(e => e.metrics?.stage === 'DRAWING_PRODUCTION');
       assert(!!finalDwgEvidence, 'Drawing production evidence found');
       
       // 6. REPRODUCIBILITY TEST

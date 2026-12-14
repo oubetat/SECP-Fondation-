@@ -82,11 +82,11 @@ export class EvidenceRouter {
           await result;
         }
         successfulDeliveries++;
-      } catch (err: any) {
+      } catch (err: unknown) {
         failedDeliveries++;
         errors.push({
           subscriptionId: sub.subscriptionId,
-          error: err?.message || String(err)
+          error: err instanceof Error ? err.message : String(err)
         });
       }
     }
@@ -119,11 +119,11 @@ export class EvidenceRouter {
       try {
         sub.handler(evidence);
         successfulDeliveries++;
-      } catch (err: any) {
+      } catch (err: unknown) {
         failedDeliveries++;
         errors.push({
           subscriptionId: sub.subscriptionId,
-          error: err?.message || String(err)
+          error: err instanceof Error ? err.message : String(err)
         });
       }
     }

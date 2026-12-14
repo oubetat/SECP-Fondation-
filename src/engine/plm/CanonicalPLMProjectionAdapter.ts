@@ -21,9 +21,15 @@ import {
 import { DocumentEvaluationResult } from '../cad-kernel/document/DocumentEvaluator';
 import { RevisionUtils } from '../cad-kernel/core/RevisionUtils';
 import { EngineeringArtifact, ArtifactStatus, ArtifactType } from './PLMTypes';
-import { EngineeringPLMEngine } from './EngineeringPLMEngine';
+import { EngineeringPLMEngine, ArtifactSelectionResolution } from './EngineeringPLMEngine';
 import { EngineeringEventStore } from '../industrial-os/event-model/EngineeringEventStore';
 import { EngineeringEvent } from '../industrial-os/event-model/types';
+
+export type PLMInvalidationPolicy = 'PRESERVE_HISTORICAL_VALIDITY' | 'CASCADE_INVALIDATE_PRIOR';
+
+export interface ProjectFromDocumentOptions {
+  invalidationPolicy?: PLMInvalidationPolicy;
+}
 
 export interface PLMProjectionContract {
   readonly artifactId: string;
@@ -112,24 +118,36 @@ export class CanonicalPLMProjectionAdapter {
    */
   public static projectFromDocument(
     doc: EngineeringDocument,
-    evalResult?: DocumentEvaluationResult
+    evalResult?: DocumentEvaluationResult,
+    options?: ProjectFromDocumentOptions
   ): EngineeringArtifact {
+    const invalidationPolicy: PLMInvalidationPolicy =
+      options?.invalidationPolicy ?? 'PRESERVE_HISTORICAL_VALIDITY';
     const artifactId = this.deriveArtifactId(doc.documentId);
     const revision = this.deriveRevisionCode(doc.revision);
     const parentRevision = this.deriveParentRevision(doc.revision);
     const type: ArtifactType = doc.type === 'ASSEMBLY' ? 'ASSEMBLY' : 'CAD_GEOMETRY';
 
     // 1. Canonical Hashes extracted from evidence and evaluated B-Rep
-    const latestEvidence = doc.evidence && doc.evidence.length > 0 
-      ? doc.evidence[doc.evidence.length - 1] 
+    const latestEvidence = doc.evidence && doc.evidence.length > 0
+      ? doc.evidence[doc.evidence.length - 1]
       : undefined;
 
-    const geometryHash = evalResult?.derivedArtifacts?.bRepHash 
-      || doc.derived?.bRepHash 
-      || latestEvidence?.geometryHash 
-      || '';
+    const evalFailed = evalResult !== undefined && !evalResult.success;
+    const isPendingDoc = !evalFailed && evalResult === undefined && doc.derived?.outputStatus === 'PENDING';
+    const isInvalidatedDoc =
+      !evalFailed &&
+      (doc.derived?.outputStatus === 'INVALIDATED' ||
+        doc.derived?.outputStatus === 'STALE' ||
+        latestEvidence?.verdict === 'INVALID');
 
-    const topologyHash = latestEvidence?.topologyHash || undefined;
+    const hasFailureOrInvalidation = evalFailed || isInvalidatedDoc || isPendingDoc;
+
+    const geometryHash = hasFailureOrInvalidation
+      ? ''
+      : (evalResult?.derivedArtifacts?.bRepHash || doc.derived?.bRepHash || latestEvidence?.geometryHash || '');
+
+    const topologyHash = hasFailureOrInvalidation ? undefined : (latestEvidence?.topologyHash || undefined);
     const provenanceReference = latestEvidence?.evidenceId || undefined;
 
     // 2. Discover child dependencies from Assembly evaluation result (PATCH-040)
@@ -151,11 +169,17 @@ export class CanonicalPLMProjectionAdapter {
     const dependencyHash = this.computeDependencyHash(childDepKeys);
 
     let status: ArtifactStatus = 'VALID';
-    if (type === 'CAD_GEOMETRY' && !geometryHash) {
-      status = 'REQUIRES_RECALCULATION';
-    } else if (evalResult && !evalResult.success) {
+    if (evalFailed) {
+      status = 'FAILED';
+    } else if (isPendingDoc) {
+      status = 'PENDING_VERIFICATION';
+    } else if (isInvalidatedDoc) {
       status = 'INVALIDATED';
+    } else if (type === 'CAD_GEOMETRY' && !geometryHash) {
+      status = 'REQUIRES_RECALCULATION';
     }
+
+    const priorValidated = EngineeringPLMEngine.getLatestValidatedRevision(artifactId);
 
     // 3. Construct authoritative EngineeringArtifact projection
     const artifact: EngineeringArtifact = {
@@ -179,12 +203,37 @@ export class CanonicalPLMProjectionAdapter {
         topologyHash,
         canonicalHash: latestEvidence?.canonicalHash,
         dependencies: childDepKeys,
-        evaluatedFaces: evalResult?.evaluatedSolid?.outerShell?.orientedFaces?.length ?? 0
+        evaluatedFaces: evalResult?.evaluatedSolid?.outerShell?.orientedFaces?.length ?? 0,
+        latestAttemptedRevision: revision,
+        latestValidatedRevision: status === 'VALID' ? revision : priorValidated?.revision,
+        currentSelectionRevision: status === 'VALID' ? revision : undefined,
+        invalidationPolicy
       }
     };
 
-    // 4. Register in EngineeringPLMEngine
+    // 4. Register in EngineeringPLMEngine (preserves prior historically VALID revisions by default)
     EngineeringPLMEngine.registerArtifact(artifact);
+
+    if (
+      invalidationPolicy === 'CASCADE_INVALIDATE_PRIOR' &&
+      (evalFailed || isInvalidatedDoc)
+    ) {
+      const priorRevisions = EngineeringPLMEngine.getAllArtifacts().filter(
+        (a) =>
+          a.artifactId === artifactId &&
+          a.revision !== revision &&
+          a.status !== 'WITHDRAWN' &&
+          a.status !== 'SUPERSEDED'
+      );
+      for (const priorArt of priorRevisions) {
+        priorArt.status = 'INVALIDATED';
+        priorArt.metadata = {
+          ...(priorArt.metadata || {}),
+          invalidationReason: 'SUPERSEDED_BY_FAILED_REVISION',
+          supersededByRevision: revision
+        };
+      }
+    }
 
     // 5. Register assembly dependencies in the PLM graph
     for (const depKey of childDepKeys) {
@@ -242,6 +291,16 @@ export class CanonicalPLMProjectionAdapter {
   }
 
   /**
+   * Resolves current selection for an artifact, failing closed when the current/requested revision is non-valid.
+   */
+  public static resolveArtifactSelection(
+    artifactId: string,
+    requestedRevision?: string
+  ): ArtifactSelectionResolution {
+    return EngineeringPLMEngine.resolveCurrentSelection(artifactId, requestedRevision);
+  }
+
+  /**
    * Verifies that a PLM artifact projection faithfully reflects the canonical engineering document.
    */
   public static verifyArtifactIntegrity(
@@ -255,22 +314,69 @@ export class CanonicalPLMProjectionAdapter {
     }
 
     if (artifact.sourceDocumentId && artifact.sourceDocumentId !== canonicalDoc.documentId) {
-      return { valid: false, reason: `Source document mismatch: expected ${canonicalDoc.documentId}, found ${artifact.sourceDocumentId}` };
+      return {
+        valid: false,
+        reason: `Source document mismatch: expected ${canonicalDoc.documentId}, found ${artifact.sourceDocumentId}`
+      };
     }
 
     const latestEvidence = canonicalDoc.evidence?.[canonicalDoc.evidence.length - 1];
-    const canonicalGeometryHash = canonicalDoc.derived?.bRepHash 
-      || latestEvidence?.geometryHash;
+    if (
+      canonicalDoc.derived?.outputStatus === 'INVALIDATED' ||
+      canonicalDoc.derived?.outputStatus === 'STALE' ||
+      canonicalDoc.derived?.outputStatus === 'PENDING' ||
+      latestEvidence?.verdict === 'INVALID'
+    ) {
+      return {
+        valid: false,
+        reason: `Canonical document '${canonicalDoc.documentId}' output is stale, pending, or invalidated (${canonicalDoc.derived?.outputStatus || latestEvidence?.verdict})`
+      };
+    }
+
+    const canonicalGeometryHash = canonicalDoc.derived?.bRepHash || latestEvidence?.geometryHash;
 
     if (canonicalGeometryHash && artifact.geometryHash !== canonicalGeometryHash) {
-      return { 
-        valid: false, 
-        reason: `Cryptographic Geometry Hash Mismatch: Stored ${artifact.geometryHash} != Canonical ${canonicalGeometryHash}` 
+      return {
+        valid: false,
+        reason: `Cryptographic Geometry Hash Mismatch: Stored ${artifact.geometryHash} != Canonical ${canonicalGeometryHash}`
       };
+    }
+
+    if (!artifact.geometryHash && artifact.type === 'CAD_GEOMETRY') {
+      return { valid: false, reason: `Artifact ${artifactId}@${revision} has empty geometryHash` };
     }
 
     if (artifact.geometryHash.includes('TAMPERED')) {
       return { valid: false, reason: 'Tampered hash detected' };
+    }
+
+    if (latestEvidence?.topologyHash && artifact.topologyHash && artifact.topologyHash !== latestEvidence.topologyHash) {
+      return {
+        valid: false,
+        reason: `Topology Hash Mismatch: Stored ${artifact.topologyHash} != Canonical ${latestEvidence.topologyHash}`
+      };
+    }
+
+    if (
+      latestEvidence?.evidenceId &&
+      artifact.provenanceReference &&
+      artifact.provenanceReference !== latestEvidence.evidenceId
+    ) {
+      return {
+        valid: false,
+        reason: `Provenance Reference Mismatch: Stored ${artifact.provenanceReference} != Canonical ${latestEvidence.evidenceId}`
+      };
+    }
+
+    if (
+      artifact.status !== 'VALID' &&
+      artifact.status !== 'APPROVED' &&
+      artifact.status !== 'RELEASED'
+    ) {
+      return {
+        valid: false,
+        reason: `Artifact ${artifactId}@${revision} has non-active lifecycle status '${artifact.status}'`
+      };
     }
 
     return { valid: true, artifact };
@@ -391,7 +497,12 @@ export class CanonicalPLMProjectionAdapter {
     const geometryHash = cfdModel.geometryHash || '';
     const topologyHash = cfdModel.topologyHash || undefined;
     const provenanceReference = evidence?.evidenceId || cfdModel.hash || undefined;
-    const status: ArtifactStatus = (geometryHash && provenanceReference) ? 'VALID' : 'REQUIRES_RECALCULATION';
+    const canonicalDocGeoHash = doc.derived?.bRepHash || doc.derived?.geometryHash;
+    const geoMatches = !canonicalDocGeoHash || geometryHash === canonicalDocGeoHash;
+    const revMatches = cfdModel.revision === undefined || String(cfdModel.revision) === String(doc.revision);
+    const status: ArtifactStatus = (geometryHash && provenanceReference && geoMatches && revMatches)
+      ? 'VALID'
+      : (!geoMatches || !revMatches ? 'INVALIDATED' : 'REQUIRES_RECALCULATION');
 
     const artifact: EngineeringArtifact = {
       artifactId,
@@ -627,7 +738,11 @@ export class CanonicalPLMProjectionAdapter {
       const upArtifact = EngineeringPLMEngine.getArtifact(upId, upRev);
       if (!upArtifact) {
         missing.push(upstreamKey);
-      } else if (upArtifact.status === 'OUTDATED' || upArtifact.status === 'SUPERSEDED' || upArtifact.status === 'INVALIDATED') {
+      } else if (
+        upArtifact.status !== 'VALID' &&
+        upArtifact.status !== 'APPROVED' &&
+        upArtifact.status !== 'RELEASED'
+      ) {
         stale.push(`${upstreamKey} (${upArtifact.status})`);
       }
     }

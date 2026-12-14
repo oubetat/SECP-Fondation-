@@ -148,6 +148,8 @@ describe('SECP Authoritative Sketch Capabilities Forensic Suite', () => {
       const sketch: IndustrialSketchDefinition = {
         id: 'sk_auto_001',
         name: 'Auto Constrain Test',
+        plane: 'XY',
+        revision: 1,
         entities: {
           p1: { id: 'p1', type: 'POINT', x: 0, y: 0.05 },
           p2: { id: 'p2', type: 'POINT', x: 100, y: -0.05 },
@@ -173,6 +175,8 @@ describe('SECP Authoritative Sketch Capabilities Forensic Suite', () => {
       const sketch: IndustrialSketchDefinition = {
         id: 'sk_auto_002',
         name: 'Conflict Test',
+        plane: 'XY',
+        revision: 1,
         entities: {
           p1: { id: 'p1', type: 'POINT', x: 0, y: 0, isFixed: true },
           p2: { id: 'p2', type: 'POINT', x: 100, y: 0, isFixed: true },

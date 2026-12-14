@@ -57,7 +57,7 @@ describe('SECP-CAD-TRUTH-PATCH-003B — Cryptographic Trust Boundary & Process-L
       revId,
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-P003B',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -111,22 +111,27 @@ describe('SECP-CAD-TRUTH-PATCH-003B — Cryptographic Trust Boundary & Process-L
         cadRevisionHash: revId,
         canonicalGeometryHash: brepHash,
         inputHash: IndependentPersistentEvidenceVerifier.sha256(JSON.stringify(solverConfig)),
-        resultHash: solution.solutionHash || 'SOL_HASH_3B',
+        resultHash: solution.solutionStateHash || 'SOL_HASH_3B',
         timestamp: new Date().toISOString(),
         solverConfiguration: solverConfig
       },
       cfdResult: {
         executionId: `EXEC-${brepHash.substring(0, 8)}`,
-        status: solution.status || 'STABLE',
+        status: solution.numericalStatus || 'STABLE',
         converged: solution.converged || false,
         terminationReason: solution.numericalQualification?.terminationReason || 'MAX_ITERATIONS_REACHED',
         iterations: solution.numericalQualification?.iterations || 5,
         forceStabilityPassed: solution.numericalQualification?.forceStabilityPassed ?? false,
-        provenanceIntegrity: solution.provenanceIntegrity,
+        provenanceIntegrity: solution.provenanceIntegrity
+          ? {
+              ...solution.provenanceIntegrity,
+              cadRevisionHash: String(solution.provenanceIntegrity.cadRevisionHash),
+            }
+          : undefined,
         numericalQualification: solution.numericalQualification
       },
       derivedEvidence: {
-        artifactDigest: solution.derivedArtifactBinding?.artifactDigest || IndependentPersistentEvidenceVerifier.sha256(`DERIVED_${revId}_${brepHash}`),
+        artifactDigest: IndependentPersistentEvidenceVerifier.sha256(`DERIVED_${revId}_${brepHash}`),
         artifactKind: 'CFD_RESULT_003B',
         cadRevisionHash: revId,
         canonicalGeometryHash: brepHash

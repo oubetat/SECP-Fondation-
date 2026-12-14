@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Cpu, CheckCircle2, AlertTriangle, Layers, Zap, Play, Box } from 'lucide-react';
+import { Cpu, CheckCircle2, AlertTriangle, Layers, Zap, Play, Box, ShieldCheck } from 'lucide-react';
 import { EngineeringDocument } from '../../engine/cad-kernel/document/CADDocument';
 import { DroneCAMAdapter, DroneCAMWorkflowResult } from '../../engine/cam/DroneCAMAdapter';
 
@@ -23,8 +23,9 @@ export const DroneCAMWorkbench: React.FC<Props> = ({ canonicalDocument, targetIn
         const res = await DroneCAMAdapter.processChassisCAM(canonicalDocument, targetInstanceId);
         setResult(res);
         if (onCamResult) onCamResult(res);
-      } catch (err: any) {
-        setError(err.message || 'Failed to generate CAM');
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to generate CAM';
+        setError(message);
         if (onCamResult) onCamResult(null);
       } finally {
         setLoading(false);

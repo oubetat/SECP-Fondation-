@@ -5,8 +5,23 @@
  */
 
 import { SimulationResult } from '../simulation/SimulationEngine';
-import { CanonicalSimulationExecution } from '../simulation/SimulationExecutionRegistry';
 import { SimulationResultManifest } from './simulationTypes';
+
+export interface CanonicalSimulationExecution {
+  readonly canonicalExecutionIdentity: string;
+  readonly result: SimulationResult;
+}
+
+function isCanonicalExecution(
+  source: SimulationResult | CanonicalSimulationExecution
+): source is CanonicalSimulationExecution {
+  return (
+    'canonicalExecutionIdentity' in source &&
+    'result' in source &&
+    typeof source.result === 'object' &&
+    source.result !== null
+  );
+}
 
 export class SimulationResultManifestAdapter {
   /**
@@ -16,14 +31,16 @@ export class SimulationResultManifestAdapter {
   public static toResultManifest(
     source: SimulationResult | CanonicalSimulationExecution
   ): SimulationResultManifest {
-    const isExecutionRecord = 'canonicalExecutionIdentity' in source && 'result' in source && typeof (source as any).result === 'object';
-    const result: SimulationResult = isExecutionRecord ? (source as CanonicalSimulationExecution).result : (source as SimulationResult);
+    const isExecutionRecord = isCanonicalExecution(source);
+    const result: SimulationResult = isExecutionRecord ? source.result : source;
     const canonicalIdentity = isExecutionRecord
-      ? (source as CanonicalSimulationExecution).canonicalExecutionIdentity
-      : (result.canonicalExecutionIdentity || result.provenanceHash || 'UNKNOWN_IDENTITY');
+      ? source.canonicalExecutionIdentity
+      : (result.provenanceHash || result.canonicalContentDigest || result.resultHash || 'UNKNOWN_IDENTITY');
+    const executionId = result.executionId || `EXEC-${canonicalIdentity.substring(0, 12)}`;
 
     return Object.freeze({
       resultId: result.executionId || `RES-${canonicalIdentity.substring(0, 12)}`,
+      executionId,
       resultHash: canonicalIdentity, // Reconciled 1:1 with canonicalExecutionIdentity
       fieldHashes: {
         stress: `HASH-STRESS-${result.maxStressMpa}`,

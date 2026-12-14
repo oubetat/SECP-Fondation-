@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Server, Database, Cpu, Layers, Box, Plus, Save, FolderOpen, Download, Upload, Play, CheckCircle2, Activity, HardDrive, Globe, Radio, Sliders, FileCode2, Terminal, Clock, Sparkles, GitBranch, Wrench, Check, InfrastructureHealth, SecpProject, SecpPart, ComputeJob } from 'lucide-react';
+import { Server, Database, Cpu, Layers, Box, Plus, Save, FolderOpen, Download, Upload, Play, CheckCircle2, Activity, HardDrive, Globe, Radio, Sliders, FileCode2, Terminal, Clock, Sparkles, GitBranch, Wrench, Check } from 'lucide-react';
 import {
   MvpArchitectureEngine,
   SecpProject,
@@ -7,8 +7,7 @@ import {
   ComputeJob,
   InfrastructureHealth,
 } from '../engine/mvpArchitectureEngine';
-import { CadGeometryKernel, CadSolidEntity } from '../engine/cadKernel';
-import { AssemblyEngine, AssemblyComponentItem } from '../engine/assembly';
+import { CadGeometryKernel } from '../engine/cadKernel';
 
 export const MvpArchitecturePanel: React.FC = () => {
   const [infraStatus, setInfraStatus] = useState<InfrastructureHealth>(() =>
@@ -277,7 +276,7 @@ export const MvpArchitecturePanel: React.FC = () => {
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={newPartType}
-                  onChange={e => setNewPartType(e.target.value as any)}
+                  onChange={e => setNewPartType(e.target.value as 'BOX' | 'CYLINDER' | 'FLANGE')}
                   className="bg-slate-900 border border-slate-800 rounded px-2 py-1.5 text-slate-300"
                 >
                   <option value="FLANGE">Hydraulic Flange</option>

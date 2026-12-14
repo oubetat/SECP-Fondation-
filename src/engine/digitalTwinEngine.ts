@@ -1,4 +1,5 @@
 export interface TelemetryReading {
+  timestamp?: string;
   temperatureC: number;
   pressureKPa: number;
   rpm: number;

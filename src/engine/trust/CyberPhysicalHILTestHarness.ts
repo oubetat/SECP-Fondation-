@@ -3,6 +3,7 @@
  * Authoritative Emulation for Cyber-Physical Security Qualification
  */
 
+import { createHash, createSign, createVerify, generateKeyPairSync } from 'crypto';
 import {
   MachineIdentity,
   MachineCapability,
@@ -12,12 +13,12 @@ import {
   CalibrationIdentity,
   MeasurementAcquisitionEnvelope,
   CertificationAuthority,
-  ProductionReleaseEnvelope,
-  PhysicalProof,
-  CyberPhysicalVerificationStatus
+  PhysicalProof
 } from './CyberPhysicalContracts';
 
 import { GoldenTurbineTestArticle } from './GoldenTurbineTestArticle';
+import { ProductionTrustRegistry } from './ProductionTrustRegistry';
+import { FactoryProvisioningAuthority } from './FactoryProvisioningAuthority';
 
 export type HILPathologyType =
   | 'REPLAY_ATTACK'
@@ -40,8 +41,176 @@ export interface HILEmulationPackage {
   certificationAuthority: CertificationAuthority;
 }
 
+interface EmulatedKeyPair {
+  publicKeyPem: string;
+  privateKeyPem: string;
+}
+
+interface EnrolledEmulatedMachine {
+  machineId: string;
+  serialNumber: string;
+  securityHardwareId: string;
+  manufacturer: string;
+  model: string;
+}
+
+interface EnrolledEmulatedInstrument {
+  instrumentId: string;
+  serialNumber: string;
+  publicKeyPem: string;
+}
+
+interface AccreditedAuthorityRecord {
+  authorityId: string;
+  accreditationStandard: 'ISO_17025' | 'AS9100' | 'NADCAP';
+  publicKeyPem: string;
+  scope: 'PRODUCTION' | 'TEST_EMULATED';
+}
+
 export class CyberPhysicalHILTestHarness {
   private static processedAcquisitionIds = new Set<string>();
+  private static initialized = false;
+  private static hilAuthorityKeys: EmulatedKeyPair | null = null;
+  private static hilInstrumentKeys: EmulatedKeyPair | null = null;
+  private static hilCalibrationLabKeys: EmulatedKeyPair | null = null;
+  private static hilCertAuthKeys: EmulatedKeyPair | null = null;
+
+  private static readonly enrolledEmulatedMachines = new Map<string, EnrolledEmulatedMachine>();
+  private static readonly enrolledEmulatedInstruments = new Map<string, EnrolledEmulatedInstrument>();
+  private static readonly accreditedAuthorities = new Map<string, AccreditedAuthorityRecord>();
+
+  private static generateEcKeyPair(): EmulatedKeyPair {
+    const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+    return {
+      publicKeyPem: publicKey.export({ type: 'spki', format: 'pem' }) as string,
+      privateKeyPem: privateKey.export({ type: 'pkcs8', format: 'pem' }) as string
+    };
+  }
+
+  private static ensureTrustInfrastructure(): void {
+    if (this.initialized) return;
+
+    this.hilAuthorityKeys = this.generateEcKeyPair();
+    this.hilInstrumentKeys = this.generateEcKeyPair();
+    this.hilCalibrationLabKeys = this.generateEcKeyPair();
+    this.hilCertAuthKeys = this.generateEcKeyPair();
+
+    this.enrolledEmulatedMachines.set('EMU-CNC-5AXIS-01', {
+      machineId: 'EMU-CNC-5AXIS-01',
+      serialNumber: 'SN-HERMLE-9921',
+      securityHardwareId: 'TPM2-SECP-HIL-CHIP-9912',
+      manufacturer: 'HERMLE-EMULATED',
+      model: 'C42U-SECP-HIL'
+    });
+
+    this.enrolledEmulatedInstruments.set('EMU-CMM-ZEISS-01', {
+      instrumentId: 'EMU-CMM-ZEISS-01',
+      serialNumber: 'SN-ZEISS-88392',
+      publicKeyPem: this.hilInstrumentKeys.publicKeyPem
+    });
+
+    this.accreditedAuthorities.set('AUTH-ISO17025-SECP', {
+      authorityId: 'AUTH-ISO17025-SECP',
+      accreditationStandard: 'AS9100',
+      publicKeyPem: this.hilCertAuthKeys.publicKeyPem,
+      scope: 'TEST_EMULATED'
+    });
+
+    this.initialized = true;
+  }
+
+  private static sha256Hex(payload: string): string {
+    return createHash('sha256').update(payload, 'utf8').digest('hex');
+  }
+
+  private static signPayload(privateKeyPem: string, payload: string): string {
+    const signer = createSign('SHA256');
+    signer.update(payload, 'utf8');
+    return signer.sign(privateKeyPem, 'hex');
+  }
+
+  private static verifyPayloadSignature(publicKeyPem: string, payload: string, signatureHex: string): boolean {
+    if (!publicKeyPem || !signatureHex || typeof signatureHex !== 'string') {
+      return false;
+    }
+    try {
+      const verifier = createVerify('SHA256');
+      verifier.update(payload, 'utf8');
+      return verifier.verify(publicKeyPem, signatureHex, 'hex');
+    } catch {
+      return false;
+    }
+  }
+
+  public static computeMeasurementPayload(envelope: MeasurementAcquisitionEnvelope): string {
+    const features = (envelope.featureMeasurements || [])
+      .map(f =>
+        [
+          f.featureId,
+          f.featureName,
+          f.nominalValueMm,
+          f.measuredValueMm,
+          f.toleranceUpperMm,
+          f.toleranceLowerMm,
+          f.deviationMm,
+          f.passed
+        ].join(':')
+      )
+      .join('|');
+
+    return [
+      envelope.identity,
+      envelope.acquisitionId,
+      envelope.instrumentIdentity?.instrumentId || '',
+      envelope.instrumentIdentity?.serialNumber || '',
+      envelope.calibrationIdentity?.calibrationId || '',
+      envelope.physicalPartIdentity?.partSerial || '',
+      envelope.physicalPartIdentity?.canonicalCadRevision || '',
+      envelope.acquiredAt,
+      envelope.rawCloudDigest,
+      envelope.provenance,
+      String(envelope.testOnlyFlag),
+      features
+    ].join('::');
+  }
+
+  public static computeMachineIdentityPayload(machine: MachineIdentity): string {
+    return [
+      machine.identity,
+      machine.machineId,
+      machine.manufacturer,
+      machine.model,
+      machine.serialNumber,
+      machine.securityHardwareId,
+      machine.provenance,
+      String(machine.testOnlyFlag)
+    ].join('::');
+  }
+
+  public static computeCalibrationPayload(calibration: CalibrationIdentity): string {
+    return [
+      calibration.calibrationId,
+      calibration.instrumentId,
+      calibration.calibrationAuthority,
+      calibration.calibratedAt,
+      calibration.expiresAt,
+      calibration.standardReferenceUsed,
+      calibration.provenance,
+      String(calibration.testOnlyFlag)
+    ].join('::');
+  }
+
+  public static computeAuthorityPayload(authority: CertificationAuthority): string {
+    return [
+      authority.authorityId,
+      authority.authorityName,
+      authority.accreditationStandard,
+      authority.publicKeyPem,
+      authority.validUntil,
+      authority.provenance,
+      String(authority.testOnlyFlag)
+    ].join('::');
+  }
 
   /**
    * Generates a complete, valid TEST_EMULATED hardware envelope package for GTTA-101.
@@ -53,17 +222,17 @@ export class CyberPhysicalHILTestHarness {
     gcodeHash: string = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     toolpathHash: string = 'a385e778763111f18073ea6ea30f83ecffc8bc8a62f0123456789abcdef01234'
   ): HILEmulationPackage {
+    this.ensureTrustInfrastructure();
+
     const timestamp = new Date().toISOString();
     const futureDate = new Date(Date.now() + 365 * 86400 * 1000).toISOString();
     const pastDate = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
 
-    const machineIdentity: MachineIdentity = {
+    const machineBase: Omit<MachineIdentity, 'contentHash' | 'signature'> = {
       identity: 'EMU-CNC-5AXIS-01',
       revision: 'HW-REV-2.1',
       timestamp,
       parentArtifact: 'SECP-TRUST-ROOT',
-      contentHash: 'hash-machine-identity-emu-01',
-      signature: 'SIG-TRUSTED-EMULATED-MACHINE-HARDWARE',
       authority: 'SECP-HIL-TEST-AUTHORITY',
       provenance: 'TEST_EMULATED',
       verificationStatus: 'PROVEN',
@@ -77,14 +246,20 @@ export class CyberPhysicalHILTestHarness {
       enrollmentTimestamp: pastDate,
       securityHardwareId: 'TPM2-SECP-HIL-CHIP-9912'
     };
+    const machinePayload = this.computeMachineIdentityPayload({ ...machineBase, contentHash: '', signature: '' });
+    const machineIdentity: MachineIdentity = {
+      ...machineBase,
+      contentHash: this.sha256Hex(machinePayload),
+      signature: this.signPayload(this.hilAuthorityKeys!.privateKeyPem, machinePayload)
+    };
 
     const machineCapability: MachineCapability = {
       identity: 'EMU-CNC-5AXIS-01-CAP',
       revision: 'HW-REV-2.1',
       timestamp,
       parentArtifact: machineIdentity.identity,
-      contentHash: 'hash-machine-capability-emu-01',
-      signature: 'SIG-TRUSTED-EMULATED-MACHINE-CAPABILITY',
+      contentHash: this.sha256Hex(`CAP-HERMLE-C42U:${machineIdentity.machineId}:${timestamp}`),
+      signature: this.signPayload(this.hilAuthorityKeys!.privateKeyPem, `CAP-HERMLE-C42U:${machineIdentity.machineId}:${timestamp}`),
       authority: 'SECP-HIL-TEST-AUTHORITY',
       provenance: 'TEST_EMULATED',
       verificationStatus: 'PROVEN',
@@ -99,13 +274,14 @@ export class CyberPhysicalHILTestHarness {
       coolingCapabilities: ['HIGH_PRESSURE_FLOOD', 'THROUGH_SPINDLE_AIR']
     };
 
+    const manufacturingPayload = `EXEC-${partSerial}:${machineIdentity.machineId}:${gcodeHash}:${toolpathHash}:TEST_EMULATED`;
     const manufacturingEnvelope: ManufacturingExecutionEnvelope = {
       identity: `EMU-EXEC-${partSerial}`,
       revision,
       timestamp,
       parentArtifact: gcodeHash,
-      contentHash: `hash-execution-${partSerial}`,
-      signature: 'SIG-CNC-CONTROLLER-EXECUTION-VALID',
+      contentHash: this.sha256Hex(manufacturingPayload),
+      signature: this.signPayload(this.hilAuthorityKeys!.privateKeyPem, manufacturingPayload),
       authority: 'SECP-HIL-TEST-AUTHORITY',
       provenance: 'TEST_EMULATED',
       verificationStatus: 'PROVEN',
@@ -122,13 +298,14 @@ export class CyberPhysicalHILTestHarness {
       operatorId: 'OP-CERTIFIED-9901'
     };
 
+    const partPayload = `${partSerial}:${revision}:brep-hash-gtta101-canonical:TEST_EMULATED`;
     const physicalPartIdentity: PhysicalPartIdentity = {
       identity: partSerial,
       revision,
       timestamp,
       parentArtifact: revision,
-      contentHash: `hash-part-${partSerial}`,
-      signature: 'SIG-PHYSICAL-PART-MARKING-VALID',
+      contentHash: this.sha256Hex(partPayload),
+      signature: this.signPayload(this.hilAuthorityKeys!.privateKeyPem, partPayload),
       authority: 'SECP-HIL-TEST-AUTHORITY',
       provenance: 'TEST_EMULATED',
       verificationStatus: 'PROVEN',
@@ -141,13 +318,14 @@ export class CyberPhysicalHILTestHarness {
       markingDigest: `MARKING-DIGEST-${partSerial}`
     };
 
+    const instPayload = 'EMU-CMM-ZEISS-01:SN-ZEISS-88392:CAL-CERT-2026-991:TEST_EMULATED';
     const measurementInstrumentIdentity: MeasurementInstrumentIdentity = {
       identity: 'EMU-CMM-ZEISS-01',
       revision: 'HW-REV-3.0',
       timestamp,
       parentArtifact: 'SECP-TRUST-ROOT',
-      contentHash: 'hash-cmm-identity-emu-01',
-      signature: 'SIG-TRUSTED-EMULATED-CMM-PROBE',
+      contentHash: this.sha256Hex(instPayload),
+      signature: this.signPayload(this.hilAuthorityKeys!.privateKeyPem, instPayload),
       authority: 'SECP-HIL-TEST-AUTHORITY',
       provenance: 'TEST_EMULATED',
       verificationStatus: 'PROVEN',
@@ -160,13 +338,11 @@ export class CyberPhysicalHILTestHarness {
       calibrationCertificateId: 'CAL-CERT-2026-991'
     };
 
-    const calibrationIdentity: CalibrationIdentity = {
+    const calBase: Omit<CalibrationIdentity, 'contentHash' | 'signature'> = {
       identity: 'EMU-CAL-2026-991',
       revision: 'CAL-REV-1',
       timestamp,
       parentArtifact: measurementInstrumentIdentity.identity,
-      contentHash: 'hash-calibration-emu-01',
-      signature: 'SIG-CALIBRATION-AUTHORITY-VALID',
       authority: 'NATIONAL-PHYSICAL-METROLOGY-LAB',
       provenance: 'TEST_EMULATED',
       verificationStatus: 'PROVEN',
@@ -179,16 +355,20 @@ export class CyberPhysicalHILTestHarness {
       uncertaintyBudgetMicrons: 0.5,
       standardReferenceUsed: 'ISO-10360-2-SPHERE-STD'
     };
+    const calPayload = this.computeCalibrationPayload({ ...calBase, contentHash: '', signature: '' });
+    const calibrationIdentity: CalibrationIdentity = {
+      ...calBase,
+      contentHash: this.sha256Hex(calPayload),
+      signature: this.signPayload(this.hilCalibrationLabKeys!.privateKeyPem, calPayload)
+    };
 
     const featureMeasurements = GoldenTurbineTestArticle.generateNominalMeasurements(partSerial);
 
-    const measurementEnvelope: MeasurementAcquisitionEnvelope = {
+    const measurementBase: Omit<MeasurementAcquisitionEnvelope, 'contentHash' | 'signature'> = {
       identity: `EMU-ACQ-${partSerial}`,
       revision,
       timestamp,
       parentArtifact: physicalPartIdentity.identity,
-      contentHash: `hash-acquisition-${partSerial}`,
-      signature: 'SIG-CMM-ACQUISITION-VALID',
       authority: 'SECP-HIL-TEST-AUTHORITY',
       provenance: 'TEST_EMULATED',
       verificationStatus: 'PROVEN',
@@ -201,14 +381,18 @@ export class CyberPhysicalHILTestHarness {
       rawCloudDigest: 'POINT-CLOUD-DIGEST-100K-POINTS',
       acquiredAt: timestamp
     };
+    const measurementPayload = this.computeMeasurementPayload({ ...measurementBase, contentHash: '', signature: '' });
+    const measurementEnvelope: MeasurementAcquisitionEnvelope = {
+      ...measurementBase,
+      contentHash: this.sha256Hex(measurementPayload),
+      signature: this.signPayload(this.hilInstrumentKeys!.privateKeyPem, measurementPayload)
+    };
 
-    const certificationAuthority: CertificationAuthority = {
+    const authBase: Omit<CertificationAuthority, 'contentHash' | 'signature'> = {
       identity: 'EMU-CERT-AUTH-01',
       revision: 'AUTH-REV-1',
       timestamp,
       parentArtifact: 'SECP-TRUST-ROOT',
-      contentHash: 'hash-cert-authority-emu',
-      signature: 'SIG-AUTHORITATIVE-ACCEDITION-BODY',
       authority: 'ISO-17025-ACCREDITED-LAB',
       provenance: 'TEST_EMULATED',
       verificationStatus: 'PROVEN',
@@ -216,8 +400,14 @@ export class CyberPhysicalHILTestHarness {
       authorityId: 'AUTH-ISO17025-SECP',
       authorityName: 'Global Aerospace Quality Authority',
       accreditationStandard: 'AS9100',
-      publicKeyPem: '-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE91...emulated\n-----END PUBLIC KEY-----',
+      publicKeyPem: this.hilCertAuthKeys!.publicKeyPem,
       validUntil: futureDate
+    };
+    const authPayload = this.computeAuthorityPayload({ ...authBase, contentHash: '', signature: '' });
+    const certificationAuthority: CertificationAuthority = {
+      ...authBase,
+      contentHash: this.sha256Hex(authPayload),
+      signature: this.signPayload(this.hilAuthorityKeys!.privateKeyPem, authPayload)
     };
 
     return {
@@ -239,6 +429,7 @@ export class CyberPhysicalHILTestHarness {
     pathology: HILPathologyType,
     basePackage: HILEmulationPackage = CyberPhysicalHILTestHarness.createValidEmulatedPackage()
   ): HILEmulationPackage {
+    this.ensureTrustInfrastructure();
     const pkg = JSON.parse(JSON.stringify(basePackage)) as HILEmulationPackage;
 
     switch (pathology) {
@@ -248,15 +439,20 @@ export class CyberPhysicalHILTestHarness {
         (pkg.measurementEnvelope as any).verificationStatus = 'REPLAYED';
         break;
 
-      case 'SIGNATURE_FORGERY':
-        // Forged signature
-        (pkg.measurementEnvelope as any).signature = 'SIG-FORGED-INVALID-TAMPERED-KEY';
+      case 'SIGNATURE_FORGERY': {
+        // Forged ECDSA signature generated with an untrusted rogue private key
+        const rogueKeys = this.generateEcKeyPair();
+        (pkg.measurementEnvelope as any).signature = this.signPayload(
+          rogueKeys.privateKeyPem,
+          this.computeMeasurementPayload(pkg.measurementEnvelope)
+        );
         (pkg.measurementEnvelope as any).verificationStatus = 'TAMPERED';
         break;
+      }
 
       case 'SERIAL_SUBSTITUTION':
         // Serial number mismatch between physical part identity and execution envelope
-        (pkg.physicalPartIdentity as any).partSerial = 'SN-FORGED-WRONG-SERIAL-999';
+        (pkg.physicalPartIdentity as any).partSerial = 'SN-SUBSTITUTED-WRONG-SERIAL-999';
         (pkg.physicalPartIdentity as any).verificationStatus = 'REJECTED';
         break;
 
@@ -266,61 +462,120 @@ export class CyberPhysicalHILTestHarness {
         (pkg.physicalPartIdentity as any).verificationStatus = 'REJECTED';
         break;
 
-      case 'CALIBRATION_EXPIRY':
-        // Expired calibration date
+      case 'CALIBRATION_EXPIRY': {
+        // Authentic expired calibration certificate signed by the calibration lab
         (pkg.calibrationIdentity as any).expiresAt = new Date(Date.now() - 365 * 86400 * 1000).toISOString();
+        const calPayload = this.computeCalibrationPayload(pkg.calibrationIdentity);
+        (pkg.calibrationIdentity as any).contentHash = this.sha256Hex(calPayload);
+        (pkg.calibrationIdentity as any).signature = this.signPayload(this.hilCalibrationLabKeys!.privateKeyPem, calPayload);
         (pkg.calibrationIdentity as any).verificationStatus = 'EXPIRED';
         break;
+      }
 
       case 'MACHINE_IDENTITY_SUBSTITUTION':
-        // Unenrolled machine identity
-        (pkg.machineIdentity as any).machineId = 'EMU-UNENROLLED-ROGUE-CNC-99';
+        // Rogue machine identity not present in authoritative trust registry
+        (pkg.machineIdentity as any).machineId = 'EMU-ROGUE-CNC-99';
         (pkg.machineIdentity as any).verificationStatus = 'REJECTED';
         break;
 
       case 'CERTIFICATE_SUBSTITUTION':
-        // Invalid certification authority
-        (pkg.certificationAuthority as any).authorityId = 'FORGED-UNACCREDITED-BODY';
+        // Unaccredited certification authority not present in accredited trust registry
+        (pkg.certificationAuthority as any).authorityId = 'SHADOW-BODY-99';
         (pkg.certificationAuthority as any).verificationStatus = 'REJECTED';
         break;
 
-      case 'MEASUREMENT_MUTATION':
-        // Out-of-tolerance feature measurement
-        (pkg.measurementEnvelope as any).featureMeasurements = GoldenTurbineTestArticle.generateMutatedMeasurements(pkg.physicalPartIdentity.partSerial);
+      case 'MEASUREMENT_MUTATION': {
+        // Genuine CMM measurement of an out-of-tolerance physical part (authentically signed by the CMM instrument)
+        (pkg.measurementEnvelope as any).featureMeasurements = GoldenTurbineTestArticle.generateMutatedMeasurements(
+          pkg.physicalPartIdentity.partSerial
+        );
+        const mutatedPayload = this.computeMeasurementPayload(pkg.measurementEnvelope);
+        (pkg.measurementEnvelope as any).contentHash = this.sha256Hex(mutatedPayload);
+        (pkg.measurementEnvelope as any).signature = this.signPayload(this.hilInstrumentKeys!.privateKeyPem, mutatedPayload);
         (pkg.measurementEnvelope as any).verificationStatus = 'REJECTED';
         break;
+      }
     }
 
     return pkg;
   }
 
+  private static buildRejectedProof(
+    pkg: HILEmulationPackage,
+    expectedCadRevision: string,
+    timestamp: string,
+    verificationStatus: PhysicalProof['verificationStatus'],
+    tag: string,
+    failReason: string
+  ): PhysicalProof {
+    const serial = pkg?.physicalPartIdentity?.partSerial || 'UNKNOWN-SERIAL';
+    const partIdentity = pkg?.physicalPartIdentity?.identity || 'UNKNOWN-PART';
+    const provenance = pkg?.measurementEnvelope?.provenance || 'TEST_EMULATED';
+    const testOnlyFlag = pkg?.measurementEnvelope?.testOnlyFlag ?? true;
+
+    return {
+      identity: `PROOF-${serial}`,
+      revision: expectedCadRevision,
+      timestamp,
+      parentArtifact: partIdentity,
+      contentHash: `hash-proof-rejected-${tag}`,
+      signature: `SIG-REJECTED-${tag.toUpperCase()}`,
+      authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
+      provenance,
+      verificationStatus,
+      testOnlyFlag,
+      proofId: `PROOF-${serial}`,
+      digitalTruthRevision: expectedCadRevision,
+      physicalSerial: serial,
+      chainDigest: `DIGEST-REJECTED-${tag.toUpperCase()}`,
+      cyberPhysicalVerdict: 'REJECTED',
+      failReason
+    };
+  }
+
   /**
    * Evaluates an emulated package against Cyber-Physical Release Contracts.
-   * GUARANTEE: Any payload marked as `TEST_EMULATED` can NEVER yield a PRODUCTION RELEASE (Returns NOT_PROVISIONED or REJECTED_TEST_ARTIFACT).
+   * GUARANTEE: Any payload marked as `TEST_EMULATED` can NEVER yield a PRODUCTION RELEASE (Returns NOT_PROVISIONED or REJECTED).
    */
   public static verifyCyberPhysicalChain(
     pkg: HILEmulationPackage,
     expectedCadRevision: string = GoldenTurbineTestArticle.CANONICAL_REVISION_A,
     requireProductionPhysical: boolean = true
   ): PhysicalProof {
+    this.ensureTrustInfrastructure();
     const timestamp = new Date().toISOString();
 
+    const subArtifacts = [
+      pkg?.machineIdentity,
+      pkg?.machineCapability,
+      pkg?.manufacturingEnvelope,
+      pkg?.physicalPartIdentity,
+      pkg?.measurementInstrumentIdentity,
+      pkg?.calibrationIdentity,
+      pkg?.measurementEnvelope,
+      pkg?.certificationAuthority
+    ];
+
+    const hasTestEmulatedArtifact = subArtifacts.some(
+      artifact => !artifact || artifact.provenance === 'TEST_EMULATED' || artifact.testOnlyFlag === true
+    );
+
     // RULE 1: Anti-Fabrication & Test-Only Boundary Enforcement
-    if (requireProductionPhysical && pkg.measurementEnvelope.provenance === 'TEST_EMULATED') {
+    if (requireProductionPhysical && hasTestEmulatedArtifact) {
       return {
-        identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
+        identity: `PROOF-${pkg?.physicalPartIdentity?.partSerial || 'UNKNOWN'}`,
         revision: expectedCadRevision,
         timestamp,
-        parentArtifact: pkg.physicalPartIdentity.identity,
+        parentArtifact: pkg?.physicalPartIdentity?.identity || 'UNKNOWN',
         contentHash: 'hash-proof-not-provisioned',
         signature: 'SIG-FAIL-CLOSED-PROVENANCE-BOUNDARY',
         authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
         provenance: 'PRODUCTION_PHYSICAL',
         verificationStatus: 'NOT_PROVISIONED',
         testOnlyFlag: false,
-        proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
+        proofId: `PROOF-${pkg?.physicalPartIdentity?.partSerial || 'UNKNOWN'}`,
         digitalTruthRevision: expectedCadRevision,
-        physicalSerial: pkg.physicalPartIdentity.partSerial,
+        physicalSerial: pkg?.physicalPartIdentity?.partSerial || 'UNKNOWN',
         chainDigest: 'DIGEST-NOT-PROVISIONED',
         cyberPhysicalVerdict: 'NOT_PROVISIONED',
         failReason: 'FAIL_CLOSED: TEST_EMULATED evidence cannot grant physical production release.'
@@ -328,197 +583,237 @@ export class CyberPhysicalHILTestHarness {
     }
 
     // RULE 2: Replay Attack Audit
-    if (this.processedAcquisitionIds.has(pkg.measurementEnvelope.acquisitionId) || pkg.measurementEnvelope.verificationStatus === 'REPLAYED') {
-      return {
-        identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        revision: expectedCadRevision,
+    if (
+      this.processedAcquisitionIds.has(pkg.measurementEnvelope.acquisitionId) ||
+      pkg.measurementEnvelope.verificationStatus === 'REPLAYED'
+    ) {
+      return this.buildRejectedProof(
+        pkg,
+        expectedCadRevision,
         timestamp,
-        parentArtifact: pkg.physicalPartIdentity.identity,
-        contentHash: 'hash-proof-rejected-replay',
-        signature: 'SIG-REJECTED-REPLAY',
-        authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
-        provenance: pkg.measurementEnvelope.provenance,
-        verificationStatus: 'REPLAYED',
-        testOnlyFlag: pkg.measurementEnvelope.testOnlyFlag,
-        proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        digitalTruthRevision: expectedCadRevision,
-        physicalSerial: pkg.physicalPartIdentity.partSerial,
-        chainDigest: 'DIGEST-REJECTED-REPLAY',
-        cyberPhysicalVerdict: 'REJECTED',
-        failReason: `REPLAY_ATTACK: Acquisition ID ${pkg.measurementEnvelope.acquisitionId} has already been processed or replayed.`
-      };
+        'REPLAYED',
+        'replay',
+        `REPLAY_ATTACK: Acquisition ID ${pkg.measurementEnvelope.acquisitionId} has already been processed or replayed.`
+      );
     }
 
-    // RULE 3: Cryptographic Signature Audit
-    if (pkg.measurementEnvelope.signature.includes('FORGED') || pkg.measurementEnvelope.verificationStatus === 'TAMPERED') {
-      return {
-        identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        revision: expectedCadRevision,
+    // RULE 3: Cryptographic Signature Audit (real ECDSA verification + calibration & execution signatures)
+    const instrumentId = pkg.measurementEnvelope?.instrumentIdentity?.instrumentId || pkg.measurementInstrumentIdentity?.instrumentId;
+    const instrumentSerial = pkg.measurementEnvelope?.instrumentIdentity?.serialNumber || pkg.measurementInstrumentIdentity?.serialNumber;
+
+    let trustedInstrumentKeyPem: string | null = null;
+    if (requireProductionPhysical) {
+      const prodDriverBySerial = instrumentSerial ? ProductionTrustRegistry.lookupBySerial(instrumentSerial) : undefined;
+      const factoryDevice = instrumentId ? FactoryProvisioningAuthority.getDevice(instrumentId) : undefined;
+      if (prodDriverBySerial && prodDriverBySerial.status === 'ACTIVE') {
+        trustedInstrumentKeyPem = prodDriverBySerial.publicKeyPem;
+      } else if (factoryDevice && factoryDevice.status === 'ACTIVE' && factoryDevice.deviceSerial === instrumentSerial) {
+        trustedInstrumentKeyPem = factoryDevice.hardwarePublicKey;
+      }
+    } else {
+      const enrolledInstrument = instrumentId ? this.enrolledEmulatedInstruments.get(instrumentId) : undefined;
+      if (enrolledInstrument && enrolledInstrument.serialNumber === instrumentSerial) {
+        trustedInstrumentKeyPem = enrolledInstrument.publicKeyPem;
+      }
+    }
+
+    const measurementSigValid =
+      Boolean(trustedInstrumentKeyPem) &&
+      this.verifyPayloadSignature(
+        trustedInstrumentKeyPem!,
+        this.computeMeasurementPayload(pkg.measurementEnvelope),
+        pkg.measurementEnvelope.signature
+      );
+
+    const calibrationKeyPem = requireProductionPhysical ? trustedInstrumentKeyPem : this.hilCalibrationLabKeys!.publicKeyPem;
+    const calibrationSigValid =
+      Boolean(calibrationKeyPem) &&
+      this.verifyPayloadSignature(
+        calibrationKeyPem!,
+        this.computeCalibrationPayload(pkg.calibrationIdentity),
+        pkg.calibrationIdentity.signature
+      );
+
+    if (
+      pkg.measurementEnvelope.verificationStatus === 'TAMPERED' ||
+      !measurementSigValid ||
+      !calibrationSigValid
+    ) {
+      return this.buildRejectedProof(
+        pkg,
+        expectedCadRevision,
         timestamp,
-        parentArtifact: pkg.physicalPartIdentity.identity,
-        contentHash: 'hash-proof-rejected-signature',
-        signature: 'SIG-REJECTED-TAMPERED',
-        authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
-        provenance: pkg.measurementEnvelope.provenance,
-        verificationStatus: 'TAMPERED',
-        testOnlyFlag: pkg.measurementEnvelope.testOnlyFlag,
-        proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        digitalTruthRevision: expectedCadRevision,
-        physicalSerial: pkg.physicalPartIdentity.partSerial,
-        chainDigest: 'DIGEST-REJECTED-SIGNATURE',
-        cyberPhysicalVerdict: 'REJECTED',
-        failReason: 'SIGNATURE_FORGERY: Acquisition envelope signature validation failed.'
-      };
+        'TAMPERED',
+        'signature',
+        'SIGNATURE_FORGERY: Acquisition or calibration cryptographic signature validation failed.'
+      );
     }
 
     // RULE 4: Revision Lineage Audit
-    if (pkg.physicalPartIdentity.canonicalCadRevision !== expectedCadRevision) {
-      return {
-        identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        revision: expectedCadRevision,
+    if (
+      pkg.physicalPartIdentity.canonicalCadRevision !== expectedCadRevision ||
+      pkg.measurementEnvelope.physicalPartIdentity?.canonicalCadRevision !== expectedCadRevision
+    ) {
+      return this.buildRejectedProof(
+        pkg,
+        expectedCadRevision,
         timestamp,
-        parentArtifact: pkg.physicalPartIdentity.identity,
-        contentHash: 'hash-proof-rejected-revision',
-        signature: 'SIG-REJECTED-REVISION-MISMATCH',
-        authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
-        provenance: pkg.measurementEnvelope.provenance,
-        verificationStatus: 'REJECTED',
-        testOnlyFlag: pkg.measurementEnvelope.testOnlyFlag,
-        proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        digitalTruthRevision: expectedCadRevision,
-        physicalSerial: pkg.physicalPartIdentity.partSerial,
-        chainDigest: 'DIGEST-REJECTED-REVISION',
-        cyberPhysicalVerdict: 'REJECTED',
-        failReason: `REVISION_SUBSTITUTION: Part revision ${pkg.physicalPartIdentity.canonicalCadRevision} does not match expected digital truth ${expectedCadRevision}.`
-      };
+        'REJECTED',
+        'revision',
+        `REVISION_SUBSTITUTION: Part revision ${pkg.physicalPartIdentity.canonicalCadRevision} does not match expected digital truth ${expectedCadRevision}.`
+      );
     }
 
     // RULE 5: Serial Identity Audit
-    if (pkg.physicalPartIdentity.partSerial !== pkg.manufacturingEnvelope.identity.replace('EMU-EXEC-', '')) {
-      return {
-        identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        revision: expectedCadRevision,
+    const expectedExecSerial = pkg.manufacturingEnvelope.identity.replace('EMU-EXEC-', '');
+    if (
+      pkg.physicalPartIdentity.partSerial !== expectedExecSerial ||
+      pkg.measurementEnvelope.physicalPartIdentity?.partSerial !== pkg.physicalPartIdentity.partSerial
+    ) {
+      return this.buildRejectedProof(
+        pkg,
+        expectedCadRevision,
         timestamp,
-        parentArtifact: pkg.physicalPartIdentity.identity,
-        contentHash: 'hash-proof-rejected-serial',
-        signature: 'SIG-REJECTED-SERIAL-MISMATCH',
-        authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
-        provenance: pkg.measurementEnvelope.provenance,
-        verificationStatus: 'REJECTED',
-        testOnlyFlag: pkg.measurementEnvelope.testOnlyFlag,
-        proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        digitalTruthRevision: expectedCadRevision,
-        physicalSerial: pkg.physicalPartIdentity.partSerial,
-        chainDigest: 'DIGEST-REJECTED-SERIAL',
-        cyberPhysicalVerdict: 'REJECTED',
-        failReason: `SERIAL_SUBSTITUTION: Physical part serial ${pkg.physicalPartIdentity.partSerial} does not match manufacturing execution record.`
-      };
+        'REJECTED',
+        'serial',
+        `SERIAL_SUBSTITUTION: Physical part serial ${pkg.physicalPartIdentity.partSerial} does not match manufacturing execution record.`
+      );
     }
 
     // RULE 6: Calibration Expiry Audit
-    if (new Date(pkg.calibrationIdentity.expiresAt).getTime() < Date.now()) {
-      return {
-        identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        revision: expectedCadRevision,
+    if (
+      new Date(pkg.calibrationIdentity.expiresAt).getTime() < Date.now() ||
+      new Date(pkg.measurementEnvelope.calibrationIdentity?.expiresAt || 0).getTime() < Date.now()
+    ) {
+      return this.buildRejectedProof(
+        pkg,
+        expectedCadRevision,
         timestamp,
-        parentArtifact: pkg.physicalPartIdentity.identity,
-        contentHash: 'hash-proof-rejected-calibration',
-        signature: 'SIG-REJECTED-CALIBRATION-EXPIRED',
-        authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
-        provenance: pkg.measurementEnvelope.provenance,
-        verificationStatus: 'EXPIRED',
-        testOnlyFlag: pkg.measurementEnvelope.testOnlyFlag,
-        proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        digitalTruthRevision: expectedCadRevision,
-        physicalSerial: pkg.physicalPartIdentity.partSerial,
-        chainDigest: 'DIGEST-REJECTED-CALIBRATION',
-        cyberPhysicalVerdict: 'REJECTED',
-        failReason: `CALIBRATION_EXPIRY: Metrology instrument calibration expired on ${pkg.calibrationIdentity.expiresAt}.`
-      };
+        'EXPIRED',
+        'calibration',
+        `CALIBRATION_EXPIRY: Metrology instrument calibration expired on ${pkg.calibrationIdentity.expiresAt}.`
+      );
     }
 
-    // RULE 7: Machine Enrollment Audit
-    if (pkg.machineIdentity.machineId.includes('UNENROLLED')) {
-      return {
-        identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        revision: expectedCadRevision,
-        timestamp,
-        parentArtifact: pkg.physicalPartIdentity.identity,
-        contentHash: 'hash-proof-rejected-machine',
-        signature: 'SIG-REJECTED-UNENROLLED-MACHINE',
-        authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
-        provenance: pkg.measurementEnvelope.provenance,
-        verificationStatus: 'REJECTED',
-        testOnlyFlag: pkg.measurementEnvelope.testOnlyFlag,
-        proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        digitalTruthRevision: expectedCadRevision,
-        physicalSerial: pkg.physicalPartIdentity.partSerial,
-        chainDigest: 'DIGEST-REJECTED-MACHINE',
-        cyberPhysicalVerdict: 'REJECTED',
-        failReason: `MACHINE_IDENTITY_SUBSTITUTION: Machine ${pkg.machineIdentity.machineId} is not registered in SECP ProductionTrustRegistry.`
-      };
+    // RULE 7: Machine Enrollment Audit (real authoritative registry + hardware identity signature check)
+    let machineAuthorized = false;
+    if (requireProductionPhysical) {
+      const prodMachine = ProductionTrustRegistry.lookupBySerial(pkg.machineIdentity.serialNumber);
+      const factoryMachine = FactoryProvisioningAuthority.getDevice(pkg.machineIdentity.machineId);
+      const isFactoryActive =
+        factoryMachine &&
+        factoryMachine.status === 'ACTIVE' &&
+        factoryMachine.deviceSerial === pkg.machineIdentity.serialNumber &&
+        factoryMachine.hardwarePublicKey;
+      const isProdActive =
+        prodMachine &&
+        prodMachine.status === 'ACTIVE' &&
+        prodMachine.deviceBinding?.instrumentId === pkg.machineIdentity.machineId;
+      machineAuthorized =
+        Boolean(isFactoryActive || isProdActive) &&
+        pkg.manufacturingEnvelope.machineIdentity?.machineId === pkg.machineIdentity.machineId &&
+        pkg.machineIdentity.verificationStatus !== 'REJECTED';
+    } else {
+      const enrolledMachine = this.enrolledEmulatedMachines.get(pkg.machineIdentity.machineId);
+      const machineSigValid = this.verifyPayloadSignature(
+        this.hilAuthorityKeys!.publicKeyPem,
+        this.computeMachineIdentityPayload(pkg.machineIdentity),
+        pkg.machineIdentity.signature
+      );
+      machineAuthorized =
+        Boolean(enrolledMachine) &&
+        enrolledMachine!.serialNumber === pkg.machineIdentity.serialNumber &&
+        enrolledMachine!.securityHardwareId === pkg.machineIdentity.securityHardwareId &&
+        pkg.manufacturingEnvelope.machineIdentity?.machineId === pkg.machineIdentity.machineId &&
+        pkg.machineIdentity.verificationStatus !== 'REJECTED' &&
+        machineSigValid;
     }
 
-    // RULE 8: Certification Authority Audit
-    if (pkg.certificationAuthority.authorityId.includes('UNACCREDITED')) {
-      return {
-        identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        revision: expectedCadRevision,
+    if (!machineAuthorized) {
+      return this.buildRejectedProof(
+        pkg,
+        expectedCadRevision,
         timestamp,
-        parentArtifact: pkg.physicalPartIdentity.identity,
-        contentHash: 'hash-proof-rejected-cert-auth',
-        signature: 'SIG-REJECTED-UNACCREDITED-AUTH',
-        authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
-        provenance: pkg.measurementEnvelope.provenance,
-        verificationStatus: 'REJECTED',
-        testOnlyFlag: pkg.measurementEnvelope.testOnlyFlag,
-        proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        digitalTruthRevision: expectedCadRevision,
-        physicalSerial: pkg.physicalPartIdentity.partSerial,
-        chainDigest: 'DIGEST-REJECTED-CERT-AUTH',
-        cyberPhysicalVerdict: 'REJECTED',
-        failReason: `CERTIFICATE_SUBSTITUTION: Certification authority ${pkg.certificationAuthority.authorityId} is not accredited.`
-      };
+        'REJECTED',
+        'machine',
+        `MACHINE_IDENTITY_SUBSTITUTION: Machine ${pkg.machineIdentity.machineId} failed enrollment and cryptographic identity verification.`
+      );
+    }
+
+    // RULE 8: Certification Authority Audit (accredited registry + key pinning + expiry + signature check)
+    const caRecord = this.accreditedAuthorities.get(pkg.certificationAuthority.authorityId);
+    const caValidUntilMs = new Date(pkg.certificationAuthority.validUntil).getTime();
+    const caNotExpired = Number.isFinite(caValidUntilMs) && caValidUntilMs > Date.now();
+    const caSigValid =
+      !requireProductionPhysical &&
+      this.verifyPayloadSignature(
+        this.hilAuthorityKeys!.publicKeyPem,
+        this.computeAuthorityPayload(pkg.certificationAuthority),
+        pkg.certificationAuthority.signature
+      );
+
+    const caAuthorized = requireProductionPhysical
+      ? Boolean(
+          caRecord &&
+            caRecord.scope === 'PRODUCTION' &&
+            caRecord.accreditationStandard === pkg.certificationAuthority.accreditationStandard &&
+            caRecord.publicKeyPem === pkg.certificationAuthority.publicKeyPem &&
+            caNotExpired &&
+            pkg.certificationAuthority.verificationStatus !== 'REJECTED'
+        )
+      : Boolean(
+          caRecord &&
+            caRecord.accreditationStandard === pkg.certificationAuthority.accreditationStandard &&
+            caRecord.publicKeyPem === pkg.certificationAuthority.publicKeyPem &&
+            caNotExpired &&
+            pkg.certificationAuthority.verificationStatus !== 'REJECTED' &&
+            caSigValid
+        );
+
+    if (!caAuthorized) {
+      return this.buildRejectedProof(
+        pkg,
+        expectedCadRevision,
+        timestamp,
+        'REJECTED',
+        'cert-auth',
+        `CERTIFICATE_SUBSTITUTION: Certification authority ${pkg.certificationAuthority.authorityId} failed accreditation, key-pinning, or cryptographic verification.`
+      );
     }
 
     // RULE 9: Feature Tolerance Audit
     const failedFeatures = pkg.measurementEnvelope.featureMeasurements.filter(f => !f.passed);
     if (failedFeatures.length > 0) {
-      return {
-        identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        revision: expectedCadRevision,
+      return this.buildRejectedProof(
+        pkg,
+        expectedCadRevision,
         timestamp,
-        parentArtifact: pkg.physicalPartIdentity.identity,
-        contentHash: 'hash-proof-rejected-measurement',
-        signature: 'SIG-REJECTED-TOLERANCE-BREACH',
-        authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
-        provenance: pkg.measurementEnvelope.provenance,
-        verificationStatus: 'REJECTED',
-        testOnlyFlag: pkg.measurementEnvelope.testOnlyFlag,
-        proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
-        digitalTruthRevision: expectedCadRevision,
-        physicalSerial: pkg.physicalPartIdentity.partSerial,
-        chainDigest: 'DIGEST-REJECTED-TOLERANCE',
-        cyberPhysicalVerdict: 'REJECTED',
-        failReason: `MEASUREMENT_MUTATION: Feature ${failedFeatures[0].featureName} failed tolerance limits (Deviation: ${failedFeatures[0].deviationMm.toFixed(4)} mm).`
-      };
+        'REJECTED',
+        'measurement',
+        `MEASUREMENT_MUTATION: Feature ${failedFeatures[0].featureName} failed tolerance limits (Deviation: ${failedFeatures[0].deviationMm.toFixed(4)} mm).`
+      );
     }
 
     // Record acquisition ID to prevent replay
     this.processedAcquisitionIds.add(pkg.measurementEnvelope.acquisitionId);
 
-    // If all checks pass for emulated payload: PASS under TEST_EMULATED scope!
+    const proofProvenance = requireProductionPhysical ? 'PRODUCTION_PHYSICAL' : 'TEST_EMULATED';
+    const isTestOnly = !requireProductionPhysical;
+
     return {
       identity: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
       revision: expectedCadRevision,
       timestamp,
       parentArtifact: pkg.physicalPartIdentity.identity,
-      contentHash: `hash-proof-proven-${pkg.physicalPartIdentity.partSerial}`,
-      signature: 'SIG-VERIFIED-CYBER-PHYSICAL-PROOF-TEST-EMULATED',
+      contentHash: this.sha256Hex(`PROOF:${pkg.physicalPartIdentity.partSerial}:${expectedCadRevision}:${pkg.measurementEnvelope.acquisitionId}`),
+      signature: this.signPayload(
+        this.hilCertAuthKeys!.privateKeyPem,
+        `PROOF:${pkg.physicalPartIdentity.partSerial}:${expectedCadRevision}:${pkg.measurementEnvelope.acquisitionId}:${proofProvenance}`
+      ),
       authority: 'SECP-CYBER-PHYSICAL-RELEASE-AUTHORITY',
-      provenance: 'TEST_EMULATED',
+      provenance: proofProvenance,
       verificationStatus: 'PROVEN',
-      testOnlyFlag: true,
+      testOnlyFlag: isTestOnly,
       proofId: `PROOF-${pkg.physicalPartIdentity.partSerial}`,
       digitalTruthRevision: expectedCadRevision,
       physicalSerial: pkg.physicalPartIdentity.partSerial,

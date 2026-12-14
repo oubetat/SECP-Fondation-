@@ -24,8 +24,21 @@ export const DirectModelingInspector: React.FC = () => {
   const [distance, setDistance] = useState<number>(15.0);
   const [selectedFace, setSelectedFace] = useState<string>('Face_Top_Boss_01');
   const [feedback, setFeedback] = useState<string>('');
-  const [history, setHistory] = useState<any[]>([]);
-  const [gateResults, setGateResults] = useState<any[] | null>(null);
+  const [history, setHistory] = useState<Array<{
+    id: string;
+    type: DirectModelingOperationType;
+    target: string;
+    offset: number;
+    timestamp: string;
+    status: string;
+  }>>([]);
+  const [gateResults, setGateResults] = useState<Array<{
+    name: string;
+    status?: string;
+    passed?: boolean;
+    reason?: string;
+    details?: string;
+  }> | null>(null);
 
   const handleExecuteOperation = () => {
     const newRecord = {
@@ -43,7 +56,7 @@ export const DirectModelingInspector: React.FC = () => {
   const handleLoadDemoHistory = () => {
     const demoHistory = [
       { id: 'DM-OP-1', type: DirectModelingOperationType.PUSH_PULL, target: 'Face_Top_Boss_01', offset: 15.0, timestamp: '10:14:22', status: 'COMMITTED_TOPOLOGY' },
-      { id: 'DM-OP-2', type: DirectModelingOperationType.OFFSET_FACES, target: 'Bore_Inner_Wall_02', offset: -2.5, timestamp: '10:15:05', status: 'COMMITTED_TOPOLOGY' }
+      { id: 'DM-OP-2', type: DirectModelingOperationType.OFFSET_FACE, target: 'Bore_Inner_Wall_02', offset: -2.5, timestamp: '10:15:05', status: 'COMMITTED_TOPOLOGY' }
     ];
     setHistory(demoHistory);
     setFeedback('Loaded demo Direct Modeling operations history.');
@@ -168,9 +181,9 @@ export const DirectModelingInspector: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setOpType(DirectModelingOperationType.OFFSET_FACES)}
+                  onClick={() => setOpType(DirectModelingOperationType.OFFSET_FACE)}
                   className={`py-1.5 px-2 rounded border text-center text-[11px] font-semibold transition ${
-                    opType === DirectModelingOperationType.OFFSET_FACES
+                    opType === DirectModelingOperationType.OFFSET_FACE
                       ? 'bg-amber-600/30 border-amber-500 text-amber-300'
                       : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
                   }`}

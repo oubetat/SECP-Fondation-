@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cpu, CheckCircle2, ShieldCheck, Terminal, Layers, Database, Activity, HeaderProps } from 'lucide-react';
+import { Cpu, CheckCircle2, ShieldCheck, Terminal, Layers, Database, Activity } from 'lucide-react';
 
 interface HeaderProps {
   activeTab: string;

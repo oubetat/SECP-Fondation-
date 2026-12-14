@@ -27,7 +27,7 @@ export interface Gate064Report {
   overallStatus: 'PASS' | 'FAIL';
   verifications: Record<string, 'PASS' | 'FAIL'>;
   stagesLog: string[];
-  sampleReleaseReport?: any;
+  sampleReleaseReport?: unknown;
 }
 
 export class HardAcceptanceGate064 {
@@ -47,7 +47,7 @@ export class HardAcceptanceGate064 {
       partRevision: 'REV-064-E',
       cadRevisionHash: 'REV-064-E',
       jobId: 'JOB_064',
-      overallStatus: 'COMPLIANT',
+      overallStatus: 'PASS',
       disposition: 'ACCEPTED',
       evaluationTimestamp: new Date().toISOString(),
       rawMeasurementHash: 'raw',
@@ -545,8 +545,9 @@ export class HardAcceptanceGate064 {
       verifications.jRegGate060ThreadIntact = (gate063Res.verifications && gate063Res.verifications.jRegGate060ThreadIntact === 'PASS') ? 'PASS' : 'FAIL';
       if (verifications.jRegGate060ThreadIntact === 'PASS') passedCount++;
 
-    } catch (err: any) {
-      stagesLog.push(`[FATAL-ERROR] Release & Certification Gate halted: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      stagesLog.push(`[FATAL-ERROR] Release & Certification Gate halted: ${msg}`);
     }
 
     const overallStatus = (passedCount === 64) ? 'PASS' : 'FAIL';

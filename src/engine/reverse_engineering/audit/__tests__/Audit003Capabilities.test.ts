@@ -21,7 +21,7 @@ describe('Audit-003 Capabilities Runtime Execution Test Suite', () => {
       // Verify canonical document commitment
       expect(result.committedDocument).toBeDefined();
       expect(result.committedDocument.documentId).toContain('DOC-RE-');
-      expect(result.committedDocument.features.length).toBeGreaterThan(0);
+      expect(result.committedDocument.features?.length ?? 0).toBeGreaterThan(0);
       expect(result.documentRevision).toBe(1);
       expect(result.brepHash).not.toBe('');
       expect(result.meshHash).not.toBe('');
@@ -37,7 +37,7 @@ describe('Audit-003 Capabilities Runtime Execution Test Suite', () => {
       const scanFitResult = auditEngine.runParametricScanFittingPipeline(sampleMesh);
 
       expect(scanFitResult.recognizedFeaturesCount).toBeGreaterThan(0);
-      expect(scanFitResult.committedDocument.features.some(f => f.type === 'EXTRUDE' || f.type === 'HOLE' || f.type === 'PLANE' || f.type === 'HOLE_THROUGH')).toBe(true);
+      expect(scanFitResult.committedDocument.features?.some(f => f.type === 'EXTRUDE' || f.type === 'HOLE' || f.type === 'PLANE' || f.type === 'HOLE_THROUGH') ?? false).toBe(true);
       expect(scanFitResult.committedDocument.evidence[0].status).toBe('VERIFIED');
     });
   });
@@ -75,7 +75,7 @@ describe('Audit-003 Capabilities Runtime Execution Test Suite', () => {
       // Canonical SOT document check
       expect(result.committedDocument.documentId).toContain('DOC-NLCAD-');
       expect(result.committedDocument.revision).toBe(1);
-      expect(result.committedDocument.features.length).toBeGreaterThan(0);
+      expect(result.committedDocument.features?.length ?? 0).toBeGreaterThan(0);
 
       // Viewport CanonicalRenderData evaluation check
       expect(result.renderDataVerticesCount).toBeGreaterThan(0);

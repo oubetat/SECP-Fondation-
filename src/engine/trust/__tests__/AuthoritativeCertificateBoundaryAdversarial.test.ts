@@ -55,7 +55,7 @@ describe('P0 Trust Remediation: Authoritative Certificate Choke-Point Adversaria
       rawMeasurementHash: 'MOCK_RAW_HASH',
       evaluationHash: 'MOCK_EVAL_HASH',
       provenanceHash: 'SECP-TEST-MOCK00000000000000000000000000000000000000000000000000000000',
-      evidenceGrade: 'LEVEL_1_SYNTHETIC_SIMULATION'
+      evidenceGrade: 'LEVEL_1_SYNTHETIC'
     };
 
     MetrologyEngine.registerMockCertificate(mockCert);
@@ -77,7 +77,7 @@ describe('P0 Trust Remediation: Authoritative Certificate Choke-Point Adversaria
       rawMeasurementHash: 'RAW_HASH_003',
       evaluationHash: 'EVAL_HASH_003',
       provenanceHash: 'SECP-PROD-ATTACKER_INJECTED_HASH_0000000000000000000000000000000000',
-      evidenceGrade: 'LEVEL_1_SYNTHETIC_SIMULATION'
+      evidenceGrade: 'LEVEL_1_SYNTHETIC'
     };
 
     expect(() => {
@@ -121,7 +121,7 @@ describe('P0 Trust Remediation: Authoritative Certificate Choke-Point Adversaria
       rawMeasurementHash: 'RAW_005',
       evaluationHash: 'EVAL_005',
       provenanceHash: 'SECP-TEST-005',
-      evidenceGrade: 'LEVEL_1_SYNTHETIC_SIMULATION'
+      evidenceGrade: 'LEVEL_1_SYNTHETIC'
     };
 
     MetrologyEngine.registerMockCertificate(rejectedCert);
@@ -166,7 +166,7 @@ describe('P0 Trust Remediation: Authoritative Certificate Choke-Point Adversaria
       rawMeasurementHash: 'RAW_007',
       evaluationHash: 'EVAL_007',
       provenanceHash: 'SECP-TEST-007_GENUINE_TEST_PROVENANCE_00000000000000000000000000',
-      evidenceGrade: 'LEVEL_1_SYNTHETIC_SIMULATION'
+      evidenceGrade: 'LEVEL_1_SYNTHETIC'
     };
 
     MetrologyEngine.registerMockCertificate(validMock);
@@ -189,7 +189,7 @@ describe('P0 Trust Remediation: Authoritative Certificate Choke-Point Adversaria
       rawMeasurementHash: 'RAW_008',
       evaluationHash: 'EVAL_008',
       provenanceHash: 'SECP-TEST-ESCALATION_ATTEMPT_0000000000000000000000000000000000',
-      evidenceGrade: 'LEVEL_1_SYNTHETIC_SIMULATION'
+      evidenceGrade: 'LEVEL_1_SYNTHETIC'
     };
 
     MetrologyEngine.registerMockCertificate(testCert);
@@ -215,7 +215,7 @@ describe('P0 Trust Remediation: Authoritative Certificate Choke-Point Adversaria
       rawMeasurementHash: 'RAW_009',
       evaluationHash: 'EVAL_009',
       provenanceHash: 'SECP-TEST-SIMULATION_0000000000000000000000000000000000000000000000',
-      evidenceGrade: 'LEVEL_2_SIMULATED_PHYSICAL'
+      evidenceGrade: 'LEVEL_2_ENGINEERING_ARTIFACT'
     };
 
     MetrologyEngine.registerMockCertificate(simCert);

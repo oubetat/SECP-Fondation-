@@ -9,4 +9,5 @@ export * from './EvidenceRouter';
 export * from './EvidenceCorrelationEngine';
 export * from './EvidenceStorageAdapter';
 export * from './EvidenceBus';
+export * from './TrustedSourcePolicy';
 export * from './HardAcceptanceGate157';

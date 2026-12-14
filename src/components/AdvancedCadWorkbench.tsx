@@ -24,6 +24,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { DirectModelingEngine } from '../engine/cad-kernel/modeling/DirectModelingEngine';
+import { DirectEdit, DirectOperationType } from '../engine/cad-kernel/modeling/DirectEdit';
 import { ModelEditTransaction } from '../engine/cad-kernel/modeling/ModelEditTransaction';
 import { BRepValidator } from '../engine/cad-kernel/brep/BRepValidator';
 import { BoxFactory } from '../engine/cad-kernel/boolean/BoxFactory';
@@ -64,20 +65,20 @@ export const AdvancedCadWorkbench: React.FC = () => {
   // Load Canonical Project on Mount
   useEffect(() => {
     try {
-      const activeProj = ProjectStorageEngine.getActiveProject();
+      const activeId = ProjectStorageEngine.getActiveProductId();
+      const activeProj = activeId
+        ? ProjectStorageEngine.getProducts().find(p => p.id === activeId)
+        : ProjectStorageEngine.getProducts()[0];
       if (activeProj && activeProj.projectData) {
         setProjectData(activeProj.projectData);
         addLog(`Loaded canonical project: ${activeProj.name} (${activeProj.id})`);
-        if (activeProj.projectData.activeSolid) {
-          // Note: if legacy activeSolid exists, use it
-          // setCurrentSolid(activeProj.projectData.activeSolid as any);
-        }
       } else {
         addLog(`Notice: No canonical project loaded in storage. Initialized default parameterized B-Rep solid box.`);
       }
       updateMetrics(currentSolid);
-    } catch (err: any) {
-      addLog(`Warning loading project storage: ${err?.message || String(err)}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      addLog(`Warning loading project storage: ${message}`);
     }
   }, []);
 
@@ -117,10 +118,17 @@ export const AdvancedCadWorkbench: React.FC = () => {
       addLog(`[TRANSACTION START] Initiating ModelEditTransaction for operation: ${operation}`);
       
       const targetFaceId = selectedEntityId || currentSolid.outerShell.orientedFaces[0]?.face.id || 'face_0';
-      const edit = {
+      const edit: DirectEdit = {
+        id: `EDIT_${Date.now()}`,
         targetEntityIds: [targetFaceId],
-        operation: operation as any,
-        parameters: { dx: 2.0, dy: 1.5, dz: 0.0, distance: 1.0, angle: 10 }
+        operation: operation as DirectOperationType,
+        parameters: { dx: 2.0, dy: 1.5, dz: 0.0, distance: 1.0, angle: 10 },
+        beforeGeometryHash: metrics.geometryHash,
+        afterGeometryHash: metrics.geometryHash,
+        affectedTopologyIds: [targetFaceId],
+        tolerance: 1e-6,
+        timestamp: new Date().toISOString(),
+        parentRevision: metrics.revisionId
       };
 
       // Push to undo stack before mutation

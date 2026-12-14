@@ -111,10 +111,7 @@ export const ProcessTwinPanel: React.FC = () => {
         // Apply anomaly drifts
         let vibeNoise = 0.10 + Math.abs(Math.sin(t * 0.4)) * 0.05;
         let tempLoad = 30.0 + Math.abs(Math.cos(t * 0.2)) * 5.0;
-        let coolantPressure = 0;
-        if (isSystemActive) {
-           coolantPressure = 18.0 + Math.sin(t * 0.1) * 0.8;
-        }
+        let coolantPressure = 18.0 + Math.sin(t * 0.1) * 0.8;
         let toolWearDelta = 0.0001;
         let defect = false;
         let quality: 'PASS' | 'FAIL' | 'WARNING' | 'REWORK' | 'SCRAP' = 'PASS';
@@ -271,9 +268,9 @@ export const ProcessTwinPanel: React.FC = () => {
 
   // Filtered assertion list
   const filteredAssertions = (gateReport?.details || []).filter(item => {
-    const itemStr = typeof item === 'string' ? item : (item?.name || item?.id || JSON.stringify(item) || '');
+    const itemStr = `${item.id} ${item.name} ${item.description} ${item.category}`;
     const textMatches = itemStr.toLowerCase().includes(searchQuery.toLowerCase());
-    const isPass = typeof item === 'string' ? item.startsWith('[PASS]') : (item?.passed ?? item?.status === 'PASS');
+    const isPass = item.status === 'PASS';
     if (filterPassed === 'pass' && !isPass) return false;
     if (filterPassed === 'fail' && isPass) return false;
     return textMatches;
@@ -653,9 +650,9 @@ export const ProcessTwinPanel: React.FC = () => {
                 <h4 className="text-sm font-bold text-slate-200 mt-1">Vibration Level</h4>
               </div>
               <span className={`px-2 py-0.5 rounded text-[10px] font-mono ${
-                processStats.vibrationG > 1.5 ? 'bg-red-950 text-red-400 border border-red-800' : 'bg-emerald-950 text-emerald-400'
+                processStats.vibrationG !== null && processStats.vibrationG > 1.5 ? 'bg-red-950 text-red-400 border border-red-800' : 'bg-emerald-950 text-emerald-400'
               }`}>
-                {processStats.vibrationG > 1.5 ? 'CHATTERING' : 'STABLE'}
+                {processStats.vibrationG === null ? 'UNASSIGNED' : processStats.vibrationG > 1.5 ? 'CHATTERING' : 'STABLE'}
               </span>
             </div>
 
@@ -717,9 +714,9 @@ export const ProcessTwinPanel: React.FC = () => {
                 <h4 className="text-sm font-bold text-slate-200 mt-1">Feed Valve Pressure</h4>
               </div>
               <span className={`px-2 py-0.5 rounded text-[10px] font-mono ${
-                processStats.coolantPressureBar < 5.0 ? 'bg-red-950 text-red-400 border border-red-800' : 'bg-emerald-950 text-emerald-400'
+                processStats.coolantPressureBar !== null && processStats.coolantPressureBar < 5.0 ? 'bg-red-950 text-red-400 border border-red-800' : 'bg-emerald-950 text-emerald-400'
               }`}>
-                {processStats.coolantPressureBar < 5.0 ? 'LOW PRESSURE' : 'NOMINAL'}
+                {processStats.coolantPressureBar === null ? 'UNASSIGNED' : processStats.coolantPressureBar < 5.0 ? 'LOW PRESSURE' : 'NOMINAL'}
               </span>
             </div>
 
@@ -750,9 +747,9 @@ export const ProcessTwinPanel: React.FC = () => {
                 <h4 className="text-sm font-bold text-slate-200 mt-1">Carbide Flutes Wear</h4>
               </div>
               <span className={`px-2 py-0.5 rounded text-[10px] font-mono ${
-                processStats.estimatedToolWear > 0.05 ? 'bg-amber-950 text-amber-400' : 'bg-emerald-950 text-emerald-400'
+                processStats.estimatedToolWear !== null && processStats.estimatedToolWear > 0.05 ? 'bg-amber-950 text-amber-400' : 'bg-emerald-950 text-emerald-400'
               }`}>
-                {processStats.estimatedToolWear > 0.05 ? 'REPLACE TOOL' : 'READY'}
+                {processStats.estimatedToolWear === null ? 'UNASSIGNED' : processStats.estimatedToolWear > 0.05 ? 'REPLACE TOOL' : 'READY'}
               </span>
             </div>
 
@@ -858,15 +855,17 @@ export const ProcessTwinPanel: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex justify-between font-mono text-xs">
                   <span className="text-slate-400">Target Spindle Speed:</span>
-                  <span className="text-indigo-400 font-bold">{spindleSpeedOverride.toLocaleString()} RPM</span>
+                  <span className="text-indigo-400 font-bold">
+                    {spindleSpeedOverride !== null ? `${spindleSpeedOverride.toLocaleString()} RPM` : 'UNASSIGNED'}
+                  </span>
                 </div>
                 <input
                   type="range"
                   min="5000"
                   max="20000"
                   step="500"
-                  value={spindleSpeedOverride}
-                  onChange={e => handleParameterChange(Number(e.target.value), feedRateOverride)}
+                  value={spindleSpeedOverride ?? 5000}
+                  onChange={e => handleParameterChange(Number(e.target.value), feedRateOverride ?? 3200)}
                   className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                 />
               </div>
@@ -875,15 +874,17 @@ export const ProcessTwinPanel: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex justify-between font-mono text-xs">
                   <span className="text-slate-400">Target Feed Rate:</span>
-                  <span className="text-indigo-400 font-bold">{feedRateOverride.toLocaleString()} mm/min</span>
+                  <span className="text-indigo-400 font-bold">
+                    {feedRateOverride !== null ? `${feedRateOverride.toLocaleString()} mm/min` : 'UNASSIGNED'}
+                  </span>
                 </div>
                 <input
                   type="range"
                   min="1000"
                   max="10000"
                   step="100"
-                  value={feedRateOverride}
-                  onChange={e => handleParameterChange(spindleSpeedOverride, Number(e.target.value))}
+                  value={feedRateOverride ?? 1000}
+                  onChange={e => handleParameterChange(spindleSpeedOverride ?? 12000, Number(e.target.value))}
                   className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                 />
               </div>
@@ -935,7 +936,11 @@ export const ProcessTwinPanel: React.FC = () => {
               <CheckSquare className="w-3.5 h-3.5 text-indigo-400" /> ProcessFeasibilityChecker Mathematical Decision Engine
             </h3>
 
-            {(() => {
+            {spindleSpeedOverride === null || feedRateOverride === null ? (
+              <div className="bg-slate-900 border border-slate-800 rounded-lg p-6 text-center text-xs font-mono text-slate-400">
+                UNASSIGNED BOUNDARY CONDITIONS — Adjust Spindle Speed and Feed Rate sliders to run ProcessFeasibilityChecker.
+              </div>
+            ) : (() => {
               // Dynamically call checker
               const res = ProcessFeasibilityChecker.verifyFeasibility(
                 {
@@ -1109,7 +1114,7 @@ export const ProcessTwinPanel: React.FC = () => {
                 />
                 <select
                   value={filterPassed}
-                  onChange={e => setFilterPassed(e.target.value as any)}
+                  onChange={e => setFilterPassed(e.target.value as 'all' | 'pass' | 'fail')}
                   className="bg-slate-900 border border-slate-750 text-xs px-2 py-1 rounded text-slate-300 focus:outline-none focus:border-indigo-500 font-mono"
                 >
                   <option value="all">All Results</option>
@@ -1121,13 +1126,9 @@ export const ProcessTwinPanel: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[350px] overflow-y-auto pr-1 custom-scrollbar">
               {filteredAssertions.map((assertion, index) => {
-                const isPass = assertion.startsWith('[PASS]');
-                const label = assertion.replace('[PASS] ', '').replace('[FAIL] ', '');
-                const [assertionId, ...descParts] = label.split(' - ');
-                const description = descParts.join(' - ');
-
+                const isPass = assertion.status === 'PASS';
                 return (
-                  <div key={index} className="p-3 bg-slate-900/60 border border-slate-850 rounded-lg flex items-start gap-2.5">
+                  <div key={assertion.id || index} className="p-3 bg-slate-900/60 border border-slate-850 rounded-lg flex items-start gap-2.5">
                     <div className="mt-0.5 shrink-0">
                       {isPass ? (
                         <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -1136,8 +1137,8 @@ export const ProcessTwinPanel: React.FC = () => {
                       )}
                     </div>
                     <div className="flex flex-col gap-0.5 text-xs">
-                      <span className="font-mono font-bold text-slate-200">{assertionId}</span>
-                      <p className="text-slate-400 text-[10px] leading-relaxed">{description}</p>
+                      <span className="font-mono font-bold text-slate-200">{assertion.id} — {assertion.name}</span>
+                      <p className="text-slate-400 text-[10px] leading-relaxed">{assertion.description}</p>
                     </div>
                   </div>
                 );

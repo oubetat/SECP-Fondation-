@@ -150,7 +150,7 @@ export class PMITruthAcceptanceGate {
     const canonicalPayload = {
       documentId: doc.documentId,
       revision: doc.revision,
-      units: { length: doc.units.length, angle: doc.units.angle },
+      units: { length: doc.units?.length ?? 'mm', angle: doc.units?.angle ?? 'deg' },
       pmis: pmiData,
       datums: sortedDatums,
       drfs: sortedDrfs,

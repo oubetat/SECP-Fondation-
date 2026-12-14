@@ -58,7 +58,7 @@ describe('PROMPT-054 — Backend-to-UI State Synchronization', () => {
         ...mockDoc,
         revision: 2,
         features: [
-          ...mockDoc.features,
+          ...(mockDoc.features ?? []),
           { id: 'F-2', featureId: 'F-2', name: 'Chamfer1', type: 'CHAMFER' }
         ],
         parameters: [

@@ -13,6 +13,10 @@ export class CapabilityResolver {
     this.qualificationService = qualificationService;
   }
 
+  public getRegistry(): CapabilityRegistry {
+    return this.registry;
+  }
+
   public registerProvider(provider: CapabilityProvider): void {
     this.providers.set(provider.id, provider);
   }
@@ -120,7 +124,10 @@ export class CapabilityResolver {
   /**
    * Evaluates if a capability can operate on a specific Engineering Object model.
    */
-  public canOperateOn(capability: EngineeringCapability, object: any): { allowed: boolean; reason?: string } {
+  public canOperateOn(
+    capability: EngineeringCapability,
+    object: { id: string; objectType: string; status: string }
+  ): { allowed: boolean; reason?: string } {
     if (!capability.supportedObjectTypes.includes(object.objectType)) {
       return {
         allowed: false,

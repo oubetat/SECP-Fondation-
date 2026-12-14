@@ -40,7 +40,7 @@ export class EngineeringIdentityService {
   /**
    * Creates and registers a new identity.
    */
-  public createIdentity(params: CreateIdentityParams, content: any): EngineeringIdentity {
+  public createIdentity(params: CreateIdentityParams, content: unknown): EngineeringIdentity {
     const identity = EngineeringIdentityFactory.createIdentity(params, content);
     this.registerIdentity(identity);
     return identity;
@@ -56,7 +56,7 @@ export class EngineeringIdentityService {
   /**
    * Creates a new revision of an existing identity.
    */
-  public revisionIdentity(identityId: string, newContent: any, newRevisionId: string, author?: string): EngineeringIdentity {
+  public revisionIdentity(identityId: string, newContent: unknown, newRevisionId: string, author?: string): EngineeringIdentity {
     const current = this.identities.get(identityId);
     if (!current) {
       throw new Error(`[EngineeringIdentityService] Cannot revision non-existent identity: ${identityId}`);
@@ -98,6 +98,31 @@ export class EngineeringIdentityService {
     }
     
     return history;
+  }
+
+  public captureSnapshot(): {
+    identities: Map<string, EngineeringIdentity>;
+    history: Map<string, EngineeringIdentity[]>;
+  } {
+    const historyCopy = new Map<string, EngineeringIdentity[]>();
+    for (const [k, v] of this.history.entries()) {
+      historyCopy.set(k, [...v]);
+    }
+    return {
+      identities: new Map(this.identities),
+      history: historyCopy
+    };
+  }
+
+  public restoreSnapshot(snapshot: {
+    identities: Map<string, EngineeringIdentity>;
+    history: Map<string, EngineeringIdentity[]>;
+  }): void {
+    this.identities = new Map(snapshot.identities);
+    this.history = new Map();
+    for (const [k, v] of snapshot.history.entries()) {
+      this.history.set(k, [...v]);
+    }
   }
 
   /**

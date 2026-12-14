@@ -29,6 +29,7 @@ export class HardAcceptanceGate216 {
       const baseTransform = {
         position: { x: 0, y: 0, z: 0 },
         rotation: { x: 0, y: 0, z: 0 },
+        scale: { x: 1, y: 1, z: 1 },
         matrix: [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]
       };
 
@@ -46,13 +47,15 @@ export class HardAcceptanceGate216 {
       });
 
       const rep1 = AssemblyDOFAnalyzer.analyze([compFree], []);
-      const checkFree = checks.find(c => c.id === 'FREE_COMP')!;
-      if (rep1.freeDOF === 6 && rep1.componentDOFStates[0].status === 'FREE') {
-        checkFree.status = 'PASS';
-        testDetails.push('Test 1 PASS: Free component initialized with 6 DOF.');
-      } else {
-        checkFree.status = 'FAIL';
-        testDetails.push(`Test 1 FAIL: Expected 6 DOF, got ${rep1.freeDOF}`);
+      const checkFree = checks.find(c => c.id === 'FREE_COMP');
+      if (checkFree) {
+        if (rep1.freeDOF === 6 && rep1.componentDOFStates[0].status === 'FREE') {
+          checkFree.status = 'PASS';
+          testDetails.push('Test 1 PASS: Free component initialized with 6 DOF.');
+        } else {
+          checkFree.status = 'FAIL';
+          testDetails.push(`Test 1 FAIL: Expected 6 DOF, got ${rep1.freeDOF}`);
+        }
       }
 
       // ==========================================
@@ -69,13 +72,15 @@ export class HardAcceptanceGate216 {
       });
 
       const rep2 = AssemblyDOFAnalyzer.analyze([compGrounded], []);
-      const checkGround = checks.find(c => c.id === 'GROUNDED_COMP')!;
-      if (rep2.freeDOF === 0 && rep2.componentDOFStates[0].status === 'FULLY_CONSTRAINED') {
-        checkGround.status = 'PASS';
-        testDetails.push('Test 2 PASS: Grounded component has 0 DOF and FULLY_CONSTRAINED status.');
-      } else {
-        checkGround.status = 'FAIL';
-        testDetails.push(`Test 2 FAIL: Expected 0 DOF, got ${rep2.freeDOF}`);
+      const checkGround = checks.find(c => c.id === 'GROUNDED_COMP');
+      if (checkGround) {
+        if (rep2.freeDOF === 0 && rep2.componentDOFStates[0].status === 'FULLY_CONSTRAINED') {
+          checkGround.status = 'PASS';
+          testDetails.push('Test 2 PASS: Grounded component has 0 DOF and FULLY_CONSTRAINED status.');
+        } else {
+          checkGround.status = 'FAIL';
+          testDetails.push(`Test 2 FAIL: Expected 0 DOF, got ${rep2.freeDOF}`);
+        }
       }
 
       // ==========================================
@@ -114,15 +119,17 @@ export class HardAcceptanceGate216 {
       };
 
       const rep3 = AssemblyDOFAnalyzer.analyze([housing, shaft], [concentric]);
-      const checkShaft = checks.find(c => c.id === 'SHAFT_HOUSING')!;
-      const shaftState = rep3.componentDOFStates.find(s => s.occurrenceId === 'shaft')!;
+      const checkShaft = checks.find(c => c.id === 'SHAFT_HOUSING');
+      const shaftState = rep3.componentDOFStates.find(s => s.occurrenceId === 'shaft');
       // Concentric removes 4 DOFs, so 6 - 4 = 2 remaining DOFs (axial rotation & translation)
-      if (rep3.freeDOF === 2 && shaftState.remainingDOF === 2) {
-        checkShaft.status = 'PASS';
-        testDetails.push('Test 3 PASS: Shaft in housing has 2 remaining DOFs.');
-      } else {
-        checkShaft.status = 'FAIL';
-        testDetails.push(`Test 3 FAIL: Expected 2 relative DOFs, got ${shaftState.remainingDOF}`);
+      if (checkShaft && shaftState) {
+        if (rep3.freeDOF === 2 && shaftState.remainingDOF === 2) {
+          checkShaft.status = 'PASS';
+          testDetails.push('Test 3 PASS: Shaft in housing has 2 remaining DOFs.');
+        } else {
+          checkShaft.status = 'FAIL';
+          testDetails.push(`Test 3 FAIL: Expected 2 relative DOFs, got ${shaftState.remainingDOF}`);
+        }
       }
 
       // ==========================================
@@ -156,13 +163,15 @@ export class HardAcceptanceGate216 {
       };
 
       const rep4 = AssemblyDOFAnalyzer.analyze([housing, shaft], [lock1, lock2]);
-      const checkRedundant = checks.find(c => c.id === 'REDUNDANT')!;
-      if (rep4.redundantConstraints.includes('const-lock-2')) {
-        checkRedundant.status = 'PASS';
-        testDetails.push('Test 4 PASS: Secondary redundant lock constraint correctly identified.');
-      } else {
-        checkRedundant.status = 'FAIL';
-        testDetails.push(`Test 4 FAIL: Redundant lock not flagged.`);
+      const checkRedundant = checks.find(c => c.id === 'REDUNDANT');
+      if (checkRedundant) {
+        if (rep4.redundantConstraints.includes('const-lock-2')) {
+          checkRedundant.status = 'PASS';
+          testDetails.push('Test 4 PASS: Secondary redundant lock constraint correctly identified.');
+        } else {
+          checkRedundant.status = 'FAIL';
+          testDetails.push(`Test 4 FAIL: Redundant lock not flagged.`);
+        }
       }
 
       // ==========================================
@@ -183,13 +192,15 @@ export class HardAcceptanceGate216 {
       };
 
       const rep5 = AssemblyDOFAnalyzer.analyze([housing, shaft], [lock1, conflictLock]);
-      const checkConflict = checks.find(c => c.id === 'CONFLICT')!;
-      if (rep5.evidence.conflictingConstraints.includes('const-conflict')) {
-        checkConflict.status = 'PASS';
-        testDetails.push('Test 5 PASS: Conflict detected on constraints with high solver residual.');
-      } else {
-        checkConflict.status = 'FAIL';
-        testDetails.push(`Test 5 FAIL: Conflict was not recorded.`);
+      const checkConflict = checks.find(c => c.id === 'CONFLICT');
+      if (checkConflict) {
+        if ((rep5.evidence.conflictingConstraints ?? []).includes('const-conflict')) {
+          checkConflict.status = 'PASS';
+          testDetails.push('Test 5 PASS: Conflict detected on constraints with high solver residual.');
+        } else {
+          checkConflict.status = 'FAIL';
+          testDetails.push(`Test 5 FAIL: Conflict was not recorded.`);
+        }
       }
 
       // ==========================================
@@ -203,6 +214,7 @@ export class HardAcceptanceGate216 {
         placementTransform: {
           position: { x: 1e-6, y: 1e-6, z: 0 },
           rotation: { x: 0.001, y: 0.001, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]
         },
         worldTransform: { ...baseTransform },
@@ -210,13 +222,15 @@ export class HardAcceptanceGate216 {
         fixed: false
       });
       const rep6 = AssemblyDOFAnalyzer.analyze([housing, collinearShaft], [concentric]);
-      const checkSingular = checks.find(c => c.id === 'SINGULAR')!;
-      if (rep6.evidence.singularityStatus !== undefined) {
-        checkSingular.status = 'PASS';
-        testDetails.push(`Test 6 PASS: Singularity status computed. Conditioning: ${rep6.evidence.conditioningStatus}`);
-      } else {
-        checkSingular.status = 'FAIL';
-        testDetails.push('Test 6 FAIL: Singularity evaluation omitted.');
+      const checkSingular = checks.find(c => c.id === 'SINGULAR');
+      if (checkSingular) {
+        if (rep6.evidence.singularityStatus !== undefined) {
+          checkSingular.status = 'PASS';
+          testDetails.push(`Test 6 PASS: Singularity status computed. Conditioning: ${rep6.evidence.conditioningStatus}`);
+        } else {
+          checkSingular.status = 'FAIL';
+          testDetails.push('Test 6 FAIL: Singularity evaluation omitted.');
+        }
       }
 
       // ==========================================
@@ -224,20 +238,22 @@ export class HardAcceptanceGate216 {
       // ==========================================
       const replay1 = AssemblyDOFAnalyzer.analyze([housing, shaft], [concentric]);
       const replay2 = AssemblyDOFAnalyzer.analyze([housing, shaft], [concentric]);
-      const checkReplay = checks.find(c => c.id === 'DETERMINISTIC')!;
-      if (
-        replay1.freeDOF === replay2.freeDOF &&
-        replay1.evidence.evidenceHash === replay2.evidence.evidenceHash
-      ) {
-        checkReplay.status = 'PASS';
-        testDetails.push('Test 7 PASS: Replay verification succeeded with identical evidence hashes.');
-      } else {
-        checkReplay.status = 'FAIL';
-        testDetails.push('Test 7 FAIL: Nondeterministic hash divergence on replay.');
+      const checkReplay = checks.find(c => c.id === 'DETERMINISTIC');
+      if (checkReplay) {
+        if (
+          replay1.freeDOF === replay2.freeDOF &&
+          replay1.evidence.evidenceHash === replay2.evidence.evidenceHash
+        ) {
+          checkReplay.status = 'PASS';
+          testDetails.push('Test 7 PASS: Replay verification succeeded with identical evidence hashes.');
+        } else {
+          checkReplay.status = 'FAIL';
+          testDetails.push('Test 7 FAIL: Nondeterministic hash divergence on replay.');
+        }
       }
 
-    } catch (e: any) {
-      testDetails.push(`Error executing tests: ${e.message}`);
+    } catch (e: unknown) {
+      testDetails.push(`Error executing tests: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     const verdict = checks.every(c => c.status === 'PASS') ? 'PROVEN' : 'FAIL';

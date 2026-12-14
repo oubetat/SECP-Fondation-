@@ -98,6 +98,8 @@ export class PersistentTopologyNaming {
 
     // Separate Bottom (CapStart), Top (CapEnd), and Lateral Side Faces
     let sideFaceCounter = 0;
+    const assignedEdges = new Set<Edge>();
+    const assignedVertices = new Set<Vertex>();
 
     faces.forEach((face, idx) => {
       // Check face normal orientation
@@ -151,33 +153,37 @@ export class PersistentTopologyNaming {
         face.outerLoop.orientedEdges.forEach((oe, edgeIdx) => {
           const edge = oe.edge;
           const edgeSemantic = `${semanticTag}_Edge[${edgeIdx}]`;
-          const edgePersistentId = `${createdByFeatureId}:EDGE:${edgeSemantic}`;
-          const edgeSig = this.computeGeometricSignature(edge);
+          if (!assignedEdges.has(edge)) {
+            assignedEdges.add(edge);
+            const edgePersistentId = `${createdByFeatureId}:EDGE:${edgeSemantic}`;
+            const edgeSig = this.computeGeometricSignature(edge);
 
-          const edgeLineage: TopologyLineage = {
-            createdByFeature: createdByFeatureId,
-            sourceEntities: [...sourceEntities, `Edge[${edgeIdx}]`],
-            geometricSignature: edgeSig
-          };
+            const edgeLineage: TopologyLineage = {
+              createdByFeature: createdByFeatureId,
+              sourceEntities: [...sourceEntities, `Edge[${edgeIdx}]`],
+              geometricSignature: edgeSig
+            };
 
-          const edgeRef: TopologyReference = {
-            entityType: 'EDGE',
-            persistentId: edgePersistentId,
-            lineage: edgeLineage,
-            type: 'EDGE',
-            targetFeatureId: createdByFeatureId,
-            entityId: edge.id,
-            persistentTag: edgePersistentId,
-            signature: edgeSig
-          };
+            const edgeRef: TopologyReference = {
+              entityType: 'EDGE',
+              persistentId: edgePersistentId,
+              lineage: edgeLineage,
+              type: 'EDGE',
+              targetFeatureId: createdByFeatureId,
+              entityId: edge.id,
+              persistentTag: edgePersistentId,
+              signature: edgeSig
+            };
 
-          edge.persistentId = edge.persistentId || edgePersistentId;
-          edge.lineage = edge.lineage || edgeLineage;
-          edge.topologyReference = edge.topologyReference || edgeRef;
+            edge.persistentId = edgePersistentId;
+            edge.lineage = edgeLineage;
+            edge.topologyReference = edgeRef;
+          }
 
           // Vertices
           [edge.startVertex, edge.endVertex].forEach((v, vIdx) => {
-            if (v) {
+            if (v && !assignedVertices.has(v)) {
+              assignedVertices.add(v);
               const vSemantic = `${edgeSemantic}_V[${vIdx}]`;
               const vPersistentId = `${createdByFeatureId}:VERTEX:${vSemantic}`;
               const vSig = this.computeGeometricSignature(v);
@@ -199,9 +205,9 @@ export class PersistentTopologyNaming {
                 signature: vSig
               };
 
-              v.persistentId = v.persistentId || vPersistentId;
-              v.lineage = v.lineage || vLineage;
-              v.topologyReference = v.topologyReference || vRef;
+              v.persistentId = vPersistentId;
+              v.lineage = vLineage;
+              v.topologyReference = vRef;
             }
           });
         });

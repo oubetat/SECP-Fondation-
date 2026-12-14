@@ -16,6 +16,7 @@ import {
   NonlinearStructuralSolver,
   StructuralProblemDefinition
 } from '../../engine/fem/nonlinear/solver/NonlinearStructuralSolver';
+import { FixedBoundaryCondition } from '../../engine/fem/nonlinear/solver/NewtonRaphsonSolver';
 import {
   HardGate238Result,
   NonlinearAnalysisResult,
@@ -97,11 +98,11 @@ export const NonlinearSolverWorkspace: React.FC = () => {
       }
     }
 
-    const fixedBCs: { dofIndex: number; prescribedValue: number }[] = [];
+    const fixedBCs: FixedBoundaryCondition[] = [];
     nodes.forEach((n, idx) => {
       if (Math.abs(n.x) < 1e-6) {
-        fixedBCs.push({ dofIndex: idx * 2 + 0, prescribedValue: 0.0 });
-        fixedBCs.push({ dofIndex: idx * 2 + 1, prescribedValue: 0.0 });
+        fixedBCs.push({ nodeIndex: idx, dofIndex: idx * 2 + 0, value: 0.0 });
+        fixedBCs.push({ nodeIndex: idx, dofIndex: idx * 2 + 1, value: 0.0 });
       }
     });
 
@@ -305,7 +306,7 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <label className="text-xs text-slate-400 block mb-1">Nonlinear Solver</label>
                   <select
                     value={solverType}
-                    onChange={e => setSolverType(e.target.value as any)}
+                    onChange={e => setSolverType(e.target.value as NonlinearSolverType)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:border-amber-500 outline-none"
                   >
                     <option value="FULL_NEWTON">Full Newton-Raphson</option>
@@ -316,7 +317,7 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <label className="text-xs text-slate-400 block mb-1">Kinematics Mode</label>
                   <select
                     value={kinematicsMode}
-                    onChange={e => setKinematicsMode(e.target.value as any)}
+                    onChange={e => setKinematicsMode(e.target.value as NonlinearKinematicsMode)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:border-amber-500 outline-none"
                   >
                     <option value="SMALL_DISPLACEMENT">Small Displacement</option>
@@ -331,7 +332,7 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <label className="text-xs text-slate-400 block mb-1">Yield Criterion</label>
                   <select
                     value={yieldCriterion}
-                    onChange={e => setYieldCriterion(e.target.value as any)}
+                    onChange={e => setYieldCriterion(e.target.value as YieldCriterionType)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:border-amber-500 outline-none"
                   >
                     <option value="VON_MISES">Von Mises J2</option>
@@ -343,7 +344,7 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <label className="text-xs text-slate-400 block mb-1">Hardening Model</label>
                   <select
                     value={hardeningModel}
-                    onChange={e => setHardeningModel(e.target.value as any)}
+                    onChange={e => setHardeningModel(e.target.value as HardeningModelType)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:border-amber-500 outline-none"
                   >
                     <option value="ISOTROPIC_LINEAR">Isotropic Linear Hardening</option>
@@ -358,8 +359,9 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <label className="text-[11px] text-slate-400">Young's Modulus E (GPa)</label>
                   <input
                     type="number"
-                    value={youngsModulusGPa}
-                    onChange={e => setYoungsModulusGPa(parseFloat(e.target.value))}
+                    value={youngsModulusGPa ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={e => setYoungsModulusGPa(e.target.value === '' ? null : parseFloat(e.target.value))}
                     className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-amber-300 font-mono mt-1"
                   />
                 </div>
@@ -368,8 +370,9 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <input
                     type="number"
                     step="0.01"
-                    value={poissonsRatio}
-                    onChange={e => setPoissonsRatio(parseFloat(e.target.value))}
+                    value={poissonsRatio ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={e => setPoissonsRatio(e.target.value === '' ? null : parseFloat(e.target.value))}
                     className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-amber-300 font-mono mt-1"
                   />
                 </div>
@@ -377,8 +380,9 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <label className="text-[11px] text-slate-400">Yield Stress σ_y0 (MPa)</label>
                   <input
                     type="number"
-                    value={yieldStressMPa}
-                    onChange={e => setYieldStressMPa(parseFloat(e.target.value))}
+                    value={yieldStressMPa ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={e => setYieldStressMPa(e.target.value === '' ? null : parseFloat(e.target.value))}
                     className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-amber-300 font-mono mt-1"
                   />
                 </div>
@@ -386,8 +390,9 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <label className="text-[11px] text-slate-400">Hardening Modulus H (GPa)</label>
                   <input
                     type="number"
-                    value={hardeningModulusGPa}
-                    onChange={e => setHardeningModulusGPa(parseFloat(e.target.value))}
+                    value={hardeningModulusGPa ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={e => setHardeningModulusGPa(e.target.value === '' ? null : parseFloat(e.target.value))}
                     className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-amber-300 font-mono mt-1"
                   />
                 </div>
@@ -400,7 +405,7 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <input
                     type="number"
                     value={numLoadSteps}
-                    onChange={e => setNumLoadSteps(parseInt(e.target.value))}
+                    onChange={e => setNumLoadSteps(parseInt(e.target.value, 10) || 1)}
                     className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-white font-mono"
                   />
                 </div>
@@ -408,8 +413,9 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <label className="text-[11px] text-slate-400 block mb-1">Load F (kN)</label>
                   <input
                     type="number"
-                    value={appliedForcekN}
-                    onChange={e => setAppliedForcekN(parseFloat(e.target.value))}
+                    value={appliedForcekN ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={e => setAppliedForcekN(e.target.value === '' ? null : parseFloat(e.target.value))}
                     className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-amber-300 font-mono"
                   />
                 </div>
@@ -417,7 +423,7 @@ export const NonlinearSolverWorkspace: React.FC = () => {
                   <label className="text-[11px] text-slate-400 block mb-1">PATCH-237 Linear</label>
                   <select
                     value={preferredLinearSolver}
-                    onChange={e => setPreferredLinearSolver(e.target.value as any)}
+                    onChange={e => setPreferredLinearSolver(e.target.value as 'CHOLESKY' | 'PCG' | 'CG' | 'GMRES')}
                     className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-white"
                   >
                     <option value="CHOLESKY">Sparse Cholesky</option>

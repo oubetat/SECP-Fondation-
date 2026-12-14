@@ -23,7 +23,7 @@ export function PatternEngineInspector() {
   const [circCount, setCircCount] = useState<number | null>(null);
   const [circAngle, setCircAngle] = useState<number | null>(null);
 
-  const [gateResults, setGateResults] = useState<{ verdict: string; checks: any[] } | null>(null);
+  const [gateResults, setGateResults] = useState<{ verdict: 'PROVEN' | 'SIMULATED' | 'FAIL'; checks: { name: string; status: string; reason?: string }[] } | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
 
   const addLog = (msg: string) => setLogs(prev => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
@@ -139,15 +139,15 @@ export function PatternEngineInspector() {
               <div>
                 <label className="text-[10px] text-slate-400">Dir1 Count / Spacing</label>
                 <div className="flex gap-1">
-                  <input type="number" value={count1} onChange={e=>setCount1(Number(e.target.value))} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-1 text-xs"/>
-                  <input type="number" value={spacing1} onChange={e=>setSpacing1(Number(e.target.value))} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-1 text-xs"/>
+                  <input type="number" value={count1 ?? ''} onChange={e=>setCount1(e.target.value === '' ? null : Number(e.target.value))} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-1 text-xs"/>
+                  <input type="number" value={spacing1 ?? ''} onChange={e=>setSpacing1(e.target.value === '' ? null : Number(e.target.value))} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-1 text-xs"/>
                 </div>
               </div>
               <div>
                 <label className="text-[10px] text-slate-400">Dir2 Count / Spacing</label>
                 <div className="flex gap-1">
-                  <input type="number" value={count2} onChange={e=>setCount2(Number(e.target.value))} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-1 text-xs"/>
-                  <input type="number" value={spacing2} onChange={e=>setSpacing2(Number(e.target.value))} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-1 text-xs"/>
+                  <input type="number" value={count2 ?? ''} onChange={e=>setCount2(e.target.value === '' ? null : Number(e.target.value))} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-1 text-xs"/>
+                  <input type="number" value={spacing2 ?? ''} onChange={e=>setSpacing2(e.target.value === '' ? null : Number(e.target.value))} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-1 text-xs"/>
                 </div>
               </div>
             </div>
@@ -155,11 +155,11 @@ export function PatternEngineInspector() {
             <div className="grid grid-cols-2 gap-2 text-xs mb-2">
               <div>
                 <label className="text-[10px] text-slate-400">Instances</label>
-                <input type="number" value={circCount} onChange={e=>setCircCount(Number(e.target.value))} className="w-full bg-slate-950 border border-slate-700 rounded px-1 py-1 text-xs"/>
+                <input type="number" value={circCount ?? ''} onChange={e=>setCircCount(e.target.value === '' ? null : Number(e.target.value))} className="w-full bg-slate-950 border border-slate-700 rounded px-1 py-1 text-xs"/>
               </div>
               <div>
                 <label className="text-[10px] text-slate-400">Total Angle (°)</label>
-                <input type="number" value={circAngle} onChange={e=>setCircAngle(Number(e.target.value))} className="w-full bg-slate-950 border border-slate-700 rounded px-1 py-1 text-xs"/>
+                <input type="number" value={circAngle ?? ''} onChange={e=>setCircAngle(e.target.value === '' ? null : Number(e.target.value))} className="w-full bg-slate-950 border border-slate-700 rounded px-1 py-1 text-xs"/>
               </div>
             </div>
           )}

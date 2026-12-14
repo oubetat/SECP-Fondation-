@@ -59,7 +59,7 @@ export class CFDPerformanceBenchmarker {
       }
       const solveTimeMs = performance.now() - t0;
 
-      const iters = sol ? sol.iterations : s.iters;
+      const iters = (sol ? sol.iterations : s.iters) ?? 0;
       const timePerIterationMs = iters > 0 ? solveTimeMs / iters : 0;
       const lastLog = sol?.iterationHistory?.[sol.iterationHistory.length - 1];
       const continuityResidual = lastLog ? lastLog.continuityResidual : (failures > 0 ? 999 : 1e-4);

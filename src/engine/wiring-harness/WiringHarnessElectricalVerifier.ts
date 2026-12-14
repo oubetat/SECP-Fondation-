@@ -36,7 +36,7 @@ export class WiringHarnessElectricalVerifier {
       throw new Error(`[AUTHORITY_GATE_REJECTION] Wiring Harness Electrical Verifier execution denied: ${validation.errors.join(', ')}`);
     }
 
-    const model = binding.payload;
+    const model: WiringHarnessCanonicalModel = binding.payload;
     const violations: ElectricalViolation[] = [];
     let openCircuits = 0;
     let miswirings = 0;

@@ -19,6 +19,8 @@ import { ElectrothermalCouplingContract, DEFAULT_ELECTROTHERMAL_OPTIONS } from '
 import { StructuralPlateSolver } from '../StructuralPlateSolver';
 import { PcbStructuralDeflectionEngine } from '../../pcb/PcbStructuralDeflectionEngine';
 import { PcbHardAcceptanceGate } from '../../pcb/PcbHardAcceptanceGate';
+import { initializeAuthorityHandshake } from '../../simulation/SimulationAuthorityInternal';
+import { DomainBindingTestUtility } from '../../crossdomain/DomainBindingTestUtility';
 
 function logSection(title: string) {
   console.log('\n' + '='.repeat(78));
@@ -41,6 +43,7 @@ function assertCheck(gateId: string, name: string, condition: boolean, note: str
 
 describe('SECP-ENGINE-STRENGTHENING-001E — Multidomain Physical Coupling & System-Level Verification', () => {
   it('executes comprehensive system-level validation across Gates M1 - M10', () => {
+    initializeAuthorityHandshake();
     logSection('SECP INDUSTRIAL OS — MULTIDOMAIN SYSTEM-LEVEL VERIFICATION (P5)');
 
     // =========================================================================
@@ -115,7 +118,8 @@ describe('SECP-ENGINE-STRENGTHENING-001E — Multidomain Physical Coupling & Sys
         options: DEFAULT_ELECTROTHERMAL_OPTIONS
       };
 
-      const etResult = ElectrothermalSolver.solve(circuit, thermalBoard, contract);
+      const circuitBinding = DomainBindingTestUtility.createSealedElectricalBinding(circuit);
+      const etResult = ElectrothermalSolver.solve(circuitBinding, thermalBoard, contract);
 
       assertCheck(
         'M2-COUPLING',

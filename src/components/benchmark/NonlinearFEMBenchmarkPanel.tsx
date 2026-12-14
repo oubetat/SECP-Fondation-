@@ -14,7 +14,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ShieldCheck, Activity, Play, RefreshCw, Sliders, CheckCircle2, AlertTriangle, Layers, Cpu, FileCheck, TrendingDown, Box, Eye, Info } from 'lucide-react';
 import { HardAcceptanceGate177, HardAcceptanceGate177Verdict } from '../../engine/benchmark/fem/HardAcceptanceGate177';
 import { BenchmarkCaseResult177 } from '../../engine/benchmark/fem/NonlinearFEMBenchmarkBattery177';
-import { MaterialModelIdentity, NonlinearKinematicsType } from '../../engine/fem/nonlinear/types/NonlinearFEMTypes';
+import { AnyMaterialParameters, MaterialModelIdentity, NonlinearKinematicsType } from '../../engine/fem/nonlinear/types/NonlinearFEMTypes';
 import { MaterialModelRegistry } from '../../engine/fem/nonlinear/materials/MaterialModelRegistry';
 import { NonlinearFEMEngine, NonlinearProblemDefinition, NonlinearSimulationResult } from '../../engine/fem/nonlinear/NonlinearFEMEngine';
 
@@ -63,7 +63,7 @@ export const NonlinearFEMBenchmarkPanel: React.FC = () => {
   };
 
   const runInteractiveSimulation = () => {
-    let matParams: any;
+    let matParams: AnyMaterialParameters;
     if (selectedMaterial === 'LINEAR_ELASTIC') {
       matParams = { modelIdentity: 'LINEAR_ELASTIC', density: 7850, E: 2.1e11, nu: 0.3 };
     } else if (selectedMaterial === 'J2_PLASTICITY') {
@@ -139,9 +139,9 @@ export const NonlinearFEMBenchmarkPanel: React.FC = () => {
             penetrationTolerance: 1e-4
           },
           slaveNodes: [
-            { id: 'N0', nodeIndex: 2, currentCoord: [0.2, 0.0], previousCoord: [0.2, 0.0] },
-            { id: 'N1', nodeIndex: 3, currentCoord: [0.6, 0.0], previousCoord: [0.6, 0.0] },
-            { id: 'N2', nodeIndex: 4, currentCoord: [1.0, 0.0], previousCoord: [1.0, 0.0] }
+            { nodeIndex: 2, currentCoord: [0.2, 0.0] },
+            { nodeIndex: 3, currentCoord: [0.6, 0.0] },
+            { nodeIndex: 4, currentCoord: [1.0, 0.0] }
           ],
           masterFacets: [
             { facetId: 'F0', surfaceId: 'FoundationPlane', nodeIds: ['M0', 'M1'], normal: [0, 1], length: 1.2 }
@@ -159,7 +159,7 @@ export const NonlinearFEMBenchmarkPanel: React.FC = () => {
     try {
       const res = NonlinearFEMEngine.solve(prob);
       setLiveSimResult(res);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Interactive simulation solve error:', e);
     }
   };
@@ -391,7 +391,7 @@ export const NonlinearFEMBenchmarkPanel: React.FC = () => {
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
-          <ShieldCheck className="w-4 h-4" /> Hard Acceptance Gate 177 ({gateVerdict?.passedCriteriaCount || 16}/16)
+          <ShieldCheck className="w-4 h-4" /> Hard Acceptance Gate 177 ({gateVerdict ? `${gateVerdict.batteryReport.cases.filter(c => c.passed).length}/${gateVerdict.batteryReport.cases.length}` : 'Ready'})
         </button>
 
         <button
@@ -418,7 +418,17 @@ export const NonlinearFEMBenchmarkPanel: React.FC = () => {
       </div>
 
       {/* Tab 1: Hard Acceptance Gate 177 Audit View */}
-      {activeTab === 'GATE_AUDIT' && gateVerdict && (
+      {activeTab === 'GATE_AUDIT' && gateVerdict && (() => {
+        const cases = gateVerdict.batteryReport.cases;
+        const passedCount = cases.filter(c => c.passed).length;
+        const overallScore = cases.length > 0
+          ? cases.reduce((sum, c) => sum + c.score, 0) / cases.length
+          : (gateVerdict.verdict === 'PASS' ? 100 : 0);
+        const avgError = cases.length > 0
+          ? cases.reduce((sum, c) => sum + c.relativeErrorPercent, 0) / cases.length
+          : 0;
+        const evidenceSig = cases[0]?.simulationResult?.cryptographicSignature ?? 'GATE-SECP-177';
+        return (
         <div className="flex flex-col gap-6">
           {/* Summary Scorecard */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -426,44 +436,44 @@ export const NonlinearFEMBenchmarkPanel: React.FC = () => {
               <span className="text-[11px] font-mono text-slate-400 uppercase">Audit Gate Status</span>
               <span className="text-2xl font-black text-emerald-400 font-mono flex items-center gap-2">
                 <CheckCircle2 className="w-6 h-6 text-emerald-400" />
-                {gateVerdict.status}
+                {gateVerdict.verdict}
               </span>
-              <span className="text-[10px] text-slate-500 font-mono">16 of 16 Criteria Verified</span>
+              <span className="text-[10px] text-slate-500 font-mono">{passedCount} of {cases.length} Cases Verified</span>
             </div>
 
             <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex flex-col gap-1">
               <span className="text-[11px] font-mono text-slate-400 uppercase">Overall Gate Score</span>
               <span className="text-2xl font-black text-indigo-400 font-mono">
-                {gateVerdict.overallScore.toFixed(1)}%
+                {overallScore.toFixed(1)}%
               </span>
               <span className="text-[10px] text-slate-500 font-mono">Weighted Strict Industrial Gate</span>
             </div>
 
             <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex flex-col gap-1">
-              <span className="text-[11px] font-mono text-slate-400 uppercase">Newton Quadratic Rate</span>
+              <span className="text-[11px] font-mono text-slate-400 uppercase">Mean Relative Error</span>
               <span className="text-2xl font-black text-amber-400 font-mono">
-                q = {gateVerdict.batteryReport.summaryMetrics.avgQuadraticConvergenceRate.toFixed(2)}
+                {avgError.toFixed(2)}%
               </span>
-              <span className="text-[10px] text-slate-500 font-mono">Asymptotic Quadratic Descent</span>
+              <span className="text-[10px] text-slate-500 font-mono">Asymptotic Nonlinear Convergence</span>
             </div>
 
             <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex flex-col gap-1">
               <span className="text-[11px] font-mono text-slate-400 uppercase">Evidence Hash</span>
               <span className="text-xs font-mono font-bold text-violet-300 truncate mt-1">
-                {gateVerdict.cryptographicEvidenceHash}
+                {evidenceSig}
               </span>
               <span className="text-[10px] text-slate-500 font-mono">SHA-256 Attestation</span>
             </div>
           </div>
 
-          {/* 16 Criteria Audit Matrix Table */}
+          {/* Compliance Matrix Table */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-lg">
             <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
               <h2 className="text-xs font-bold font-mono text-slate-300 uppercase tracking-wider flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                Hard Acceptance Gate 177 — 16 Compliance Criteria
+                Hard Acceptance Gate 177 — Compliance Matrix
               </h2>
-              <span className="text-[11px] font-mono text-emerald-400 font-bold">100% UNCONDITIONAL PASS</span>
+              <span className="text-[11px] font-mono text-emerald-400 font-bold">{gateVerdict.verdict}</span>
             </div>
 
             <div className="overflow-x-auto">
@@ -479,24 +489,28 @@ export const NonlinearFEMBenchmarkPanel: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
-                  {gateVerdict.criteriaResults.map((c) => (
-                    <tr key={c.id} className="hover:bg-slate-800/30 transition">
-                      <td className="py-2.5 px-3 font-bold text-violet-400">{c.id}</td>
-                      <td className="py-2.5 px-3 font-semibold text-slate-200">{c.name}</td>
+                  {cases.map((c: BenchmarkCaseResult177) => (
+                    <tr key={c.caseId} className="hover:bg-slate-800/30 transition">
+                      <td className="py-2.5 px-3 font-bold text-violet-400">{c.caseId}</td>
+                      <td className="py-2.5 px-3 font-semibold text-slate-200">{c.caseName}</td>
                       <td className="py-2.5 px-3 text-slate-400">
                         <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300 font-bold">
                           {c.category}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-300 text-[11px] max-w-xs truncate" title={c.measuredMetric}>
-                        {c.measuredMetric}
+                      <td className="py-2.5 px-3 text-slate-300 text-[11px] max-w-xs truncate" title={c.measuredValue}>
+                        {c.measuredValue}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-400 text-[11px] max-w-xs truncate" title={c.targetRequirement}>
-                        {c.targetRequirement}
+                      <td className="py-2.5 px-3 text-slate-400 text-[11px] max-w-xs truncate" title={c.analyticalTarget}>
+                        {c.analyticalTarget}
                       </td>
                       <td className="py-2.5 px-3 text-center">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                          PASS
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                          c.passed
+                            ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                            : 'bg-rose-500/20 text-rose-400 border-rose-500/40'
+                        }`}>
+                          {c.status}
                         </span>
                       </td>
                     </tr>
@@ -506,7 +520,8 @@ export const NonlinearFEMBenchmarkPanel: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Tab 2: 15 Qualification Benchmark Cases */}
       {activeTab === 'BENCHMARK_CASES' && gateVerdict && (

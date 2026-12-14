@@ -15,6 +15,8 @@ import {
   EvidenceEnvelopeVerification,
   EvidencePublishRequest
 } from './types';
+import { CapabilityRegistry } from '../capabilities/CapabilityRegistry';
+import { TrustedSourcePolicy } from './TrustedSourcePolicy';
 
 export class EvidenceEnvelopeFactory {
   private static readonly SCHEMA_VERSION = '1.0.0';
@@ -28,7 +30,7 @@ export class EvidenceEnvelopeFactory {
         Object.freeze(obj);
       }
       Object.keys(obj).forEach(key => {
-        const val = (obj as any)[key];
+        const val = (obj as Record<string, unknown>)[key];
         if (val && typeof val === 'object') {
           EvidenceEnvelopeFactory.deepFreeze(val);
         }
@@ -56,7 +58,8 @@ export class EvidenceEnvelopeFactory {
       return '[' + obj.map(item => EvidenceEnvelopeFactory.canonicalJsonStringify(item)).join(',') + ']';
     }
     const sortedKeys = Object.keys(obj).sort();
-    const keyValues = sortedKeys.map(k => `"${k}":${EvidenceEnvelopeFactory.canonicalJsonStringify((obj as any)[k])}`);
+    const record = obj as Record<string, unknown>;
+    const keyValues = sortedKeys.map(k => `"${k}":${EvidenceEnvelopeFactory.canonicalJsonStringify(record[k])}`);
     return '{' + keyValues.join(',') + '}';
   }
 
@@ -68,7 +71,8 @@ export class EvidenceEnvelopeFactory {
     sequence: number,
     runSequence: number | undefined,
     previousEvidenceHash?: string,
-    chainHeight: number = sequence
+    chainHeight: number = sequence,
+    capabilityRegistry?: CapabilityRegistry
   ): EvidenceEnvelope {
     const evidenceId = request.evidenceId || `EVID-${crypto.randomBytes(16).toString("hex")}`;
     const timestamp = new Date().toISOString();
@@ -77,8 +81,9 @@ export class EvidenceEnvelopeFactory {
       throw new Error(`[EvidenceEnvelopeFactory] Illegal evidence type: ${request.evidenceType}`);
     }
 
-    if (!request.sourceCapability || request.sourceCapability.trim() === '') {
-      throw new Error(`[EvidenceEnvelopeFactory] Missing sourceCapability in evidence request`);
+    const sourceValidation = TrustedSourcePolicy.validate(request.sourceCapability, capabilityRegistry);
+    if (!sourceValidation.valid) {
+      throw new Error(`[EvidenceEnvelopeFactory] ${sourceValidation.reason}`);
     }
 
     if (!request.sourceOperation || request.sourceOperation.trim() === '') {
@@ -95,7 +100,7 @@ export class EvidenceEnvelopeFactory {
       runSequence,
       timestamp,
       schemaVersion: EvidenceEnvelopeFactory.SCHEMA_VERSION,
-      targetObjectId: request.engineeringObjectId
+      targetObjectId: request.engineeringObjectId ?? request.targetObjectId
     };
 
     // 3. Provenance block
@@ -109,6 +114,16 @@ export class EvidenceEnvelopeFactory {
       environment: request.environment || 'production'
     };
 
+    const legacyCorrelationTags =
+      'correlation' in request &&
+      request.correlation &&
+      typeof request.correlation === 'object' &&
+      'tags' in request.correlation &&
+      Array.isArray(request.correlation.tags)
+        ? request.correlation.tags.filter((t): t is string => typeof t === 'string')
+        : undefined;
+    const resolvedTags = request.tags || legacyCorrelationTags;
+
     // 4. Correlation block
     const correlation: EvidenceEnvelopeCorrelation = {
       correlationId: request.correlationId || `CORR-${crypto.randomBytes(16).toString("hex")}`,
@@ -119,10 +134,10 @@ export class EvidenceEnvelopeFactory {
       workflowId: request.workflowId,
       runId: request.runId,
       taskId: request.taskId,
-      engineeringObjectId: request.engineeringObjectId,
+      engineeringObjectId: request.engineeringObjectId ?? request.targetObjectId,
       parentEvidenceId: request.parentEvidenceId,
       causationId: request.causationId,
-      tags: (request.tags || (request as any).correlation?.tags) ? Object.freeze([...(request.tags || (request as any).correlation?.tags)]) : undefined
+      tags: resolvedTags ? Object.freeze([...resolvedTags]) : undefined
     };
 
     // 5. Initial verification block

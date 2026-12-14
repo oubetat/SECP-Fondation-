@@ -112,7 +112,7 @@ export class DigitalTwinTelemetryBridge {
 
     // Construct full TelemetryReading snapshot
     const currentSnapshot: TelemetryReading = {
-      timestamp: event.timestamp,
+      timestamp: event.timestamp ?? event.timestampIso ?? new Date().toISOString(),
       temperatureC: this.liveReadingBuffer.temperatureC ?? this.activeState.currentTelemetry.temperatureC,
       pressureKPa: this.liveReadingBuffer.pressureKPa ?? this.activeState.currentTelemetry.pressureKPa,
       rpm: this.liveReadingBuffer.rpm ?? this.activeState.currentTelemetry.rpm,
@@ -144,7 +144,7 @@ export class DigitalTwinTelemetryBridge {
     const updateRecord: TwinStateUpdateRecord = {
       updateId: `TWIN-UPD-${now}-${this.updateHistory.length + 1}`,
       timestamp: new Date(now).toISOString(),
-      source: event.source,
+      source: event.source ?? this.currentSourceMode,
       appliedEventsCount: 1,
       healthScore: this.activeState.healthScore,
       status: this.activeState.status,

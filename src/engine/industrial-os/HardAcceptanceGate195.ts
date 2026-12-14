@@ -38,7 +38,15 @@ export interface Gate195CheckResult {
   passed: boolean;
   score: number; // 0 or 1
   details: string;
-  metrics?: Record<string, any>;
+  metrics?: Record<string, unknown>;
+}
+
+function getNumericParam195(params: unknown, key: string): number | undefined {
+  if (params && typeof params === 'object' && key in params) {
+    const val = (params as Record<string, unknown>)[key];
+    return typeof val === 'number' ? val : undefined;
+  }
+  return undefined;
 }
 
 export interface Gate195Result {
@@ -353,7 +361,7 @@ export class HardAcceptanceGate195 {
     const holCRecomputed = engineCascade.getTree().getFeature(holC.id);
     const c14_passed = rebuildReport.success &&
       rebuildReport.recomputedFeatureIds.length === 3 &&
-      (extCRecomputed?.parameters as any).depth === 60 &&
+      getNumericParam195(extCRecomputed?.parameters, 'depth') === 60 &&
       extCRecomputed?.status === 'ACTIVE' &&
       holCRecomputed?.status === 'ACTIVE' &&
       extCRecomputed?.resultBody?.volumeM3 !== undefined &&
@@ -586,7 +594,7 @@ export class HardAcceptanceGate195 {
     // ----------------------------------------------------
     // CHECK 26: Design Intent Preservation
     // ----------------------------------------------------
-    const c26_passed = (holCRecomputed?.parameters as any).diameter === 10 &&
+    const c26_passed = getNumericParam195(holCRecomputed?.parameters, 'diameter') === 10 &&
       holCRecomputed?.inputReferences.includes(extC.id);
     checks.push({
       id: 'check_26_design_intent',
@@ -651,9 +659,10 @@ export class HardAcceptanceGate195 {
     // ----------------------------------------------------
     // CHECK 30: Hard Gate Final Compliance & Evidence Seal
     // ----------------------------------------------------
-    let evidenceId = 'EVID-195-SEALED';
+    let evidenceId = '';
+    let c30_error: string | undefined;
     try {
-      const envelope = EvidenceEnvelopeFactory.createEnvelope({
+      const envelope = EvidenceBus.getInstance().publishSync({
         evidenceType: 'VERIFICATION_EVIDENCE',
         engineeringObjectId: 'PART-GATE-195-FINAL',
         runId: 'RUN-195-GATE',
@@ -662,21 +671,22 @@ export class HardAcceptanceGate195 {
         sourceOperation: 'Gate195',
         payload: { verdict: 'PASS', score: 30 },
         tags: ['PATCH-195', 'FEATURE_TREE']
-      }, 1, 1);
-      EvidenceBus.getInstance().publish(envelope);
+      });
       evidenceId = envelope.evidenceId;
-    } catch {
-      // Evidence fallback
+    } catch (err: unknown) {
+      c30_error = err instanceof Error ? err.message : String(err);
     }
 
-    const c30_passed = Boolean(evidenceId);
+    const c30_passed = Boolean(evidenceId) && !c30_error;
     checks.push({
       id: 'check_30_evidence_seal',
       name: 'Hard Acceptance Gate 195 Cryptographic Seal',
       category: 'GOVERNANCE',
       passed: c30_passed,
       score: c30_passed ? 1 : 0,
-      details: `Cryptographic attestation published to Evidence Bus with ID: ${evidenceId}`
+      details: c30_passed
+        ? `Cryptographic attestation published to Evidence Bus with ID: ${evidenceId}`
+        : `Evidence seal publication failed: ${c30_error || 'missing evidenceId'}`
     });
 
     const totalScore = checks.reduce((acc, c) => acc + c.score, 0);

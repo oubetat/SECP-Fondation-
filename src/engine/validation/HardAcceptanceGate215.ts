@@ -36,8 +36,8 @@ export class HardAcceptanceGate215 {
         shaft.fixed = false;
 
         // Reset positions
-        if (!housing.placementTransform) housing.placementTransform = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] };
-        if (!shaft.placementTransform) shaft.placementTransform = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] };
+        if (!housing.placementTransform) housing.placementTransform = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 }, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] };
+        if (!shaft.placementTransform) shaft.placementTransform = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 }, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] };
         housing.placementTransform.position = { x: 0, y: 0, z: 0 };
         housing.placementTransform.rotation = { x: 0, y: 0, z: 0 };
         shaft.placementTransform.position = { x: 10, y: 15, z: 20 };

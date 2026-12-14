@@ -104,7 +104,7 @@ export class TurbulenceBattery {
           densityKgM3: c.fluid.densityKgM3,
           viscosityPaS: c.fluid.viscosityPaS
         },
-        boundaryConditions: c.boundaryConditions,
+        boundaryConditions: { ...c.boundaryConditions },
         solverConfig: {
           maxIterations: c.solverConfig.maxIterations,
           continuityTol: c.solverConfig.continuityTol,

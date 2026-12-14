@@ -23,11 +23,11 @@ import {
   ContactSolverEvidence,
   ContactDetector,
   ContactConstraint,
-  CoulombFrictionModel,
   ContactSurface,
   ContactPair,
   ContactPairData
 } from '../../engine/fem/contact';
+import { CoulombFrictionModel } from '../../engine/fem/contact/FrictionModel';
 
 export const ContactSolverWorkspace: React.FC = () => {
   // Solver controls

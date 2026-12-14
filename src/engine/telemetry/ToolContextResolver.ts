@@ -121,7 +121,7 @@ export class ToolContextResolver {
 
   public static resolveContext(
     doc: EngineeringDocument,
-    activeSolid?: any,
+    activeSolid?: unknown,
     solvedStates?: {
       solvedFemRevision?: number;
       solvedCfdRevision?: number;
@@ -136,6 +136,9 @@ export class ToolContextResolver {
 
     const startTime = performance.now();
     const documentHash = doc.documentHash || TelemetryHasher.hashObject(doc);
+    const numericRevision = typeof doc.revision === 'number'
+      ? doc.revision
+      : (parseInt(String(doc.revision), 10) || 1);
 
     const geometry = CanonicalMetricsRegistry.computeGeometryMetrics(doc, activeSolid);
     const sketch = CanonicalMetricsRegistry.computeSketchMetrics(doc);
@@ -146,17 +149,17 @@ export class ToolContextResolver {
     const drawing = CanonicalMetricsRegistry.computeDrawingMetrics(doc, solvedStates?.drawingRevision);
     const bom = CanonicalMetricsRegistry.computeBomMetrics(doc, solvedStates?.bomRevision);
 
-    const dependencies = EngineeringDependencyGraph.buildGraph(doc, doc.revision);
-    const artifacts = DerivedArtifactRegistry.getArtifactsForDocument(documentHash, doc.revision);
+    const dependencies = EngineeringDependencyGraph.buildGraph(doc, numericRevision);
+    const artifacts = DerivedArtifactRegistry.getArtifactsForDocument(documentHash, numericRevision);
     const evidence = EngineeringEvidenceResolver.resolveEvidence(doc);
-    const invalidations = EngineeringDependencyGraph.computeInvalidations(doc, doc.revision - 1, doc.revision);
+    const invalidations = EngineeringDependencyGraph.computeInvalidations(doc, numericRevision - 1, numericRevision);
 
     const evalTimeMs = performance.now() - startTime;
 
     return {
       projectId: doc.projectId || 'PRJ_DEFAULT',
       documentId: doc.documentId || 'DOC_DEFAULT',
-      revision: doc.revision || 1,
+      revision: numericRevision,
       documentHash,
       canonicalDocument: doc,
       geometry,
@@ -179,7 +182,7 @@ export class ToolContextResolver {
       },
       authority: {
         source: 'CANONICAL',
-        revision: doc.revision || 1,
+        revision: numericRevision,
         evalTimeMs,
         isClean: true
       }

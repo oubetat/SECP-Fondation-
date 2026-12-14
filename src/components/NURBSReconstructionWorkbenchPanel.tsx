@@ -68,7 +68,7 @@ export const NURBSReconstructionWorkbenchPanel: React.FC = () => {
           protectPhysicalHoles: true, allowNormalReorientation: true,
           cleanupDegenerateTriangles: true, maxAllowedHealingDeviationMm: 0.05
         },
-        executedOperations: ['DUP_MERGE', 'HOLE_FILL'], timestamp: new Date().toISOString(),
+        executedOperations: ['MERGE_DUPLICATE_VERTICES', 'FILL_SMALL_HOLE'], timestamp: new Date().toISOString(),
         executionTimeMs: 150, healedMeshHash: 'H1', topologyHash: 'T1'
       },
       createdAt: new Date().toISOString()
@@ -141,7 +141,7 @@ export const NURBSReconstructionWorkbenchPanel: React.FC = () => {
           <div className="p-4 border-b border-slate-800/30">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                <maximize-2 className="w-3.5 h-3.5" />
+                <Maximize2 className="w-3.5 h-3.5" />
                 NURBS Surface Model
               </h2>
               <span className="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 rounded text-[10px] font-bold border border-indigo-500/20 uppercase italic">
@@ -284,7 +284,7 @@ export const NURBSReconstructionWorkbenchPanel: React.FC = () => {
 
                 <div className="p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-900/50 border border-slate-800/50 space-y-6">
                   <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                    <link-2 className="w-3.5 h-3.5 text-indigo-500" />
+                    <Link2 className="w-3.5 h-3.5 text-indigo-500" />
                     Knot Vectors
                   </h3>
                   

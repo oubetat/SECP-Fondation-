@@ -29,15 +29,87 @@ export class BRepValidator {
   // Incidence Tracking
   private edgeToFaces = new Map<string, Set<string>>(); // edgeId -> faceIds
 
-  public static validateManifoldness(shape?: any): { isManifold: boolean; status: string } {
+  public static validateManifoldness(shape?: unknown): { isManifold: boolean; status: string } {
+    if (!shape || typeof shape !== 'object' || !('shapeType' in shape)) {
+      return {
+        isManifold: false,
+        status: 'INVALID'
+      };
+    }
+    const validator = new BRepValidator();
+    const res = validator.validate(shape as TopoShape);
     return {
-      isManifold: false,
-      status: 'INVALID'
+      isManifold: res.status === 'VALID' && res.manifoldStatus === 'MANIFOLD',
+      status: res.status
     };
   }
 
-  public static checkSelfIntersection(shape?: any): boolean {
+  public static checkSelfIntersection(shape?: unknown): boolean {
+    if (!shape || typeof shape !== 'object') {
+      return true;
+    }
+    const rec = shape as {
+      shapeType?: TopoShapeEnum;
+      edges?: Edge[];
+      points?: Array<{ x: number; y: number }>;
+    };
+    if (rec.shapeType === TopoShapeEnum.WIRE && Array.isArray(rec.edges) && rec.edges.length >= 2) {
+      const segs = rec.edges.map((e) => ({
+        ax: e.startVertex.geometry.x,
+        ay: e.startVertex.geometry.y,
+        bx: e.endVertex.geometry.x,
+        by: e.endVertex.geometry.y
+      }));
+      const orient = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number =>
+        (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+      const intersects = (i: number, j: number): boolean => {
+        const s1 = segs[i];
+        const s2 = segs[j];
+        const o1 = orient(s1.ax, s1.ay, s1.bx, s1.by, s2.ax, s2.ay);
+        const o2 = orient(s1.ax, s1.ay, s1.bx, s1.by, s2.bx, s2.by);
+        const o3 = orient(s2.ax, s2.ay, s2.bx, s2.by, s1.ax, s1.ay);
+        const o4 = orient(s2.ax, s2.ay, s2.bx, s2.by, s1.bx, s1.by);
+        return o1 * o2 < -1e-12 && o3 * o4 < -1e-12;
+      };
+      for (let i = 0; i < segs.length; i++) {
+        for (let j = i + 2; j < segs.length; j++) {
+          if (i === 0 && j === segs.length - 1) continue;
+          if (intersects(i, j)) return true;
+        }
+      }
+      return false;
+    }
+    if (Array.isArray(rec.points) && rec.points.length >= 3) {
+      const pts = rec.points;
+      const orient = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number =>
+        (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        for (let j = i + 2; j < pts.length; j++) {
+          if (i === 0 && j === pts.length - 1) continue;
+          const c = pts[j];
+          const d = pts[(j + 1) % pts.length];
+          const o1 = orient(a.x, a.y, b.x, b.y, c.x, c.y);
+          const o2 = orient(a.x, a.y, b.x, b.y, d.x, d.y);
+          const o3 = orient(c.x, c.y, d.x, d.y, a.x, a.y);
+          const o4 = orient(c.x, c.y, d.x, d.y, b.x, b.y);
+          if (o1 * o2 < -1e-12 && o3 * o4 < -1e-12) return true;
+        }
+      }
+      return false;
+    }
+    // Missing/degenerate wire data fails closed as self-intersecting/unproven
     return true;
+  }
+
+  public getValidatedCounts(): { verticesCount: number; edgesCount: number; facesCount: number; manifoldStatus: string } {
+    return {
+      verticesCount: this.vCount,
+      edgesCount: this.eCount,
+      facesCount: this.fCount,
+      manifoldStatus: this.manifoldStatus
+    };
   }
 
   public validate(shape: TopoShape): BRepValidationResult {
@@ -138,8 +210,8 @@ export class BRepValidator {
   }
 
   private validateVertex(vertex: Vertex) {
-    if (this.vertexMap.has(vertex.id)) {
-      const existing = this.vertexMap.get(vertex.id)!;
+    const existing = this.vertexMap.get(vertex.id);
+    if (existing) {
       // We check if they point to different geometric coordinates, if so, they conflict.
       if (existing.geometry && vertex.geometry) {
         if (existing.geometry.x !== vertex.geometry.x || existing.geometry.y !== vertex.geometry.y || existing.geometry.z !== vertex.geometry.z) {
@@ -269,10 +341,12 @@ export class BRepValidator {
     if (!loop.orientedEdges) return;
     for (const oe of loop.orientedEdges) {
       if (oe.edge) {
-        if (!this.edgeToFaces.has(oe.edge.id)) {
-          this.edgeToFaces.set(oe.edge.id, new Set());
+        let faceSet = this.edgeToFaces.get(oe.edge.id);
+        if (!faceSet) {
+          faceSet = new Set();
+          this.edgeToFaces.set(oe.edge.id, faceSet);
         }
-        this.edgeToFaces.get(oe.edge.id)!.add(face.id);
+        faceSet.add(face.id);
       }
     }
   }

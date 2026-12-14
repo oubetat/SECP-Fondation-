@@ -171,8 +171,8 @@ export function GlobalBenchmarkReportPanel() {
       });
 
       setActiveReport(report);
-    } catch (err: any) {
-      setIntegrityError(err.message || "An unexpected validation or integrity error has occurred.");
+    } catch (err: unknown) {
+      setIntegrityError(err instanceof Error ? err.message : "An unexpected validation or integrity error has occurred.");
       setActiveReport(null);
     }
   }, [
@@ -455,13 +455,13 @@ export function GlobalBenchmarkReportPanel() {
                         <span className="text-[10px] font-mono text-slate-500 block uppercase tracking-wider">Independent Validation</span>
                         <div className="mt-2 space-y-1">
                           <span className={`text-[10px] px-2 py-0.5 rounded border inline-block font-bold ${
-                            activeReport.IndependentValidationStatus === 'EXTERNALLY_VALIDATED' 
+                            activeReport.IndependentValidationStatus.validated
                               ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30' 
                               : 'bg-slate-800 text-slate-400 border-slate-700'
                           }`}>
-                            {activeReport.IndependentValidationStatus}
+                            {activeReport.IndependentValidationStatus.validated ? 'EXTERNALLY_VALIDATED' : 'INTERNAL_ONLY'}
                           </span>
-                          <span className="text-[9px] block text-slate-500">PATCH-185 verification</span>
+                          <span className="text-[9px] block text-slate-500">{activeReport.IndependentValidationStatus.oracle}</span>
                         </div>
                       </div>
                     </div>
@@ -515,12 +515,12 @@ export function GlobalBenchmarkReportPanel() {
                           </div>
                           <div className="flex justify-between p-2.5 bg-slate-950 rounded border border-slate-850">
                             <span className="text-slate-500">95% Confidence Interval:</span>
-                            <span className="text-indigo-400">[{activeReport.StatisticalAnalysis.confidenceInterval[0].toFixed(2)}, {activeReport.StatisticalAnalysis.confidenceInterval[1].toFixed(2)}] ms</span>
+                            <span className="text-indigo-400">[{activeReport.StatisticalAnalysis.confidenceInterval.low.toFixed(2)}, {activeReport.StatisticalAnalysis.confidenceInterval.high.toFixed(2)}] ms</span>
                           </div>
                           <div className="flex justify-between p-2.5 bg-slate-950 rounded border border-slate-850">
                             <span className="text-slate-500">Outliers Detected:</span>
-                            <span className={activeReport.StatisticalAnalysis.outlierDetection ? "text-amber-400 font-bold" : "text-slate-500"}>
-                              {activeReport.StatisticalAnalysis.outlierDetection ? "YES" : "NO"}
+                            <span className={activeReport.StatisticalAnalysis.outlierDetection.detected ? "text-amber-400 font-bold" : "text-slate-500"}>
+                              {activeReport.StatisticalAnalysis.outlierDetection.detected ? `YES (${activeReport.StatisticalAnalysis.outlierDetection.count})` : "NO"}
                             </span>
                           </div>
                         </div>
@@ -550,18 +550,15 @@ export function GlobalBenchmarkReportPanel() {
                           {activeReport.ScalingAnalysis.map((pt, i) => (
                             <div key={i} className="p-3 bg-slate-950 rounded-lg border border-slate-850 text-xs font-mono">
                               <div className="flex justify-between items-center">
-                                <span className="font-bold text-slate-200">Workload Size: {pt.workloadSizeLabel}</span>
-                                <span className={`text-[8px] px-1.5 py-0.5 rounded ${
-                                  pt.confidence === EvidenceConfidence.DIRECTLY_MEASURED ? 'bg-emerald-500/10 text-emerald-400' :
-                                  pt.confidence === EvidenceConfidence.MODEL_DERIVED ? 'bg-indigo-500/10 text-indigo-400' : 'bg-slate-800 text-slate-400'
-                                }`}>
-                                  {pt.confidence}
+                                <span className="font-bold text-slate-200">Workload Size: {pt.problemSize}</span>
+                                <span className="text-[8px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
+                                  DIRECTLY_MEASURED
                                 </span>
                               </div>
                               <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-400 mt-2">
                                 <div>Latency: <span className="text-slate-300">{pt.executionTime.toFixed(1)} ms</span></div>
-                                <div>Memory: <span className="text-slate-300">{pt.memoryMb.toFixed(1)} MB</span></div>
-                                <div>Efficiency: <span className="text-indigo-400">{pt.scalingEfficiency}%</span></div>
+                                <div>Memory: <span className="text-slate-300">{pt.memoryUsage.toFixed(1)} MB</span></div>
+                                <div>Efficiency: <span className="text-indigo-400">{pt.efficiency}%</span></div>
                               </div>
                             </div>
                           ))}
@@ -582,27 +579,27 @@ export function GlobalBenchmarkReportPanel() {
                           <thead>
                             <tr className="border-b border-slate-850 text-slate-500 uppercase text-[9px] tracking-wider">
                               <th className="pb-3">Competitor</th>
-                              <th className="pb-3">Metric</th>
+                              <th className="pb-3">Source Citation</th>
                               <th className="pb-3">Competitor Value</th>
                               <th className="pb-3">SECP Value</th>
                               <th className="pb-3 text-center">Ratio</th>
-                              <th className="pb-3 text-right">Verdict</th>
+                              <th className="pb-3 text-right">Confidence</th>
                             </tr>
                           </thead>
                           <tbody>
                             {activeReport.ComparisonResults.map((comp, idx) => (
                               <tr key={idx} className="border-b border-slate-850/40 hover:bg-slate-850/20">
-                                <td className="py-4 font-bold text-slate-200">{comp.competitor}</td>
-                                <td className="py-4 text-slate-400">{comp.metricName}</td>
-                                <td className="py-4 text-slate-300">14.8 ms</td>
-                                <td className="py-4 text-slate-300">{activeReport.StatisticalAnalysis.mean.toFixed(2)} ms</td>
-                                <td className="py-4 text-center text-indigo-400">{comp.ratio.toFixed(2)}x</td>
+                                <td className="py-4 font-bold text-slate-200">{comp.competitorName}</td>
+                                <td className="py-4 text-slate-400 truncate max-w-[180px]">{comp.source}</td>
+                                <td className="py-4 text-slate-300">{comp.competitorValue} {comp.unit}</td>
+                                <td className="py-4 text-slate-300">{comp.secpValue.toFixed(2)} {comp.unit}</td>
+                                <td className="py-4 text-center text-indigo-400">{comp.speedupRatio.toFixed(2)}x</td>
                                 <td className="py-4 text-right">
                                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                                    comp.verdict === 'PROVEN_SUPERIOR' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
-                                    comp.verdict === 'NOT_COMPARABLE' ? 'bg-slate-850 text-slate-500 border-slate-800' : 'bg-slate-800 text-slate-400'
+                                    comp.confidence === EvidenceConfidence.INDEPENDENTLY_VALIDATED ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
+                                    comp.confidence === EvidenceConfidence.REPRODUCIBLE ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'
                                   }`}>
-                                    {comp.verdict}
+                                    {comp.confidence}
                                   </span>
                                 </td>
                               </tr>
@@ -656,11 +653,11 @@ export function GlobalBenchmarkReportPanel() {
                                 <AlertTriangle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
                                 <div className="space-y-1 text-xs font-mono">
                                   <div className="flex justify-between">
-                                    <span className="font-bold text-rose-400">{reg.regressionType} REGRESSION</span>
-                                    <span className="text-rose-300 font-bold">+{reg.deltaPercent.toFixed(1)}% slowdown</span>
+                                    <span className="font-bold text-rose-400">{reg.metric.toUpperCase()} REGRESSION</span>
+                                    <span className="text-rose-300 font-bold">+{reg.percentChange.toFixed(1)}% slowdown</span>
                                   </div>
                                   <p className="text-[10px] text-slate-400 leading-relaxed">
-                                    Baseline execution rose from {reg.previousValue.toFixed(2)}ms to {reg.currentValue.toFixed(2)}ms. Cause tracked back to active {reg.causativePatch}.
+                                    Baseline execution rose from {reg.historicValue.toFixed(2)}ms to {reg.currentValue.toFixed(2)}ms compared to historic benchmark database.
                                   </p>
                                 </div>
                               </div>

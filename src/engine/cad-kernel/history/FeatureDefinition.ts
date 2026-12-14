@@ -219,6 +219,8 @@ export interface ThreadParameters {
   targetFaceId?: string;
   targetFaceRef?: GeometryReference;
   threadSpec: ThreadSpecification;
+  center?: { x: number; y: number; z?: number };
+  position?: { x: number; y: number; z?: number };
   depth?: number;
   isInternal?: boolean; // true = internal hole thread, false = external bolt thread
   operation?: 'CUT' | 'NEW' | 'JOIN';

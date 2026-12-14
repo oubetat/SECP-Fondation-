@@ -277,7 +277,7 @@ export const FvmDiscretizationWorkspace: React.FC = () => {
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                   <div>
-                    <h3 className="text-base font-bold text-white">7-Point Sparse Algebraic Stencil ($a_P \phi_P = \sum a_{nb} \phi_{nb}$)</h3>
+                    <h3 className="text-base font-bold text-white">7-Point Sparse Algebraic Stencil (a_P ϕ_P = ∑ a_nb ϕ_nb)</h3>
                     <p className="text-xs text-slate-400">Diagonal dominance check & boundedness theorem</p>
                   </div>
                   <span className={`px-3 py-1 text-xs font-bold rounded-xl border ${

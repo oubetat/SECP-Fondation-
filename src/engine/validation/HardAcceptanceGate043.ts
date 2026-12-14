@@ -17,13 +17,14 @@
  */
 
 import { GeometryKernelManager } from '../geometry/GeometryKernelManager';
-import { AssemblyCore } from '../assembly/AssemblyCore';
+import { AssemblyCore, Transform3D } from '../assembly/AssemblyCore';
 import { AssemblyConstraintSolver } from '../assembly/AssemblyConstraintSolver';
 import { AssemblyInterferenceEngine } from '../assembly/AssemblyInterferenceEngine';
 import {
   AssemblyComponent,
   PartDefinition,
   AssemblyConstraint,
+  AssemblyInterferenceReport,
   computeTransformMatrix
 } from '../assembly/AssemblyConstraintTypes';
 
@@ -59,12 +60,27 @@ export interface AcceptanceGate043Report {
   stagesLog: string[];
 }
 
+function flattenMatrix(matrix: number[] | number[][] | undefined): number[] {
+  if (!Array.isArray(matrix)) return [];
+  const flat: number[] = [];
+  for (const item of matrix) {
+    if (Array.isArray(item)) {
+      for (const val of item) {
+        if (typeof val === 'number') flat.push(val);
+      }
+    } else if (typeof item === 'number') {
+      flat.push(item);
+    }
+  }
+  return flat;
+}
+
 export class HardAcceptanceGate043 {
   public static async runGateVerification(): Promise<AcceptanceGate043Report> {
     const stagesLog: string[] = [];
     stagesLog.push('[Gate-043] Initiating Hard Acceptance Gate for PATCH-SECP-043: Assembly Constraints & Kinematics Core.');
 
-    const kernel = await GeometryKernelManager.getKernel() as any;
+    const kernel = await GeometryKernelManager.getKernel();
     const manifest = kernel.getManifest();
 
     const report: AcceptanceGate043Report = {
@@ -120,7 +136,8 @@ export class HardAcceptanceGate043 {
 
       // 2. Component Instancing Test (Multiple instances referencing single PartDefinition)
       stagesLog.push('[Gate-043] Stage 2: Verifying Component Instancing System.');
-      const gearPart: any = {
+      const gearPart = new PartDefinition({
+        id: 'part-gate-gear',
         partId: 'part-gate-gear',
         name: 'Spur Gear Definition',
         parameters: [{ id: 'p1', name: 'Teeth', value: 20, unit: 'count' }],
@@ -128,39 +145,75 @@ export class HardAcceptanceGate043 {
         volumeM3: 0.0001,
         massKg: 0.785,
         revision: 1
-      };
+      });
       assembly.registerPart(gearPart);
 
+      const defaultScale = { x: 1, y: 1, z: 1 };
+      const zeroRot = { x: 0, y: 0, z: 0 };
+
       // Create 3 instances of the SAME part definition
-      const gear01: any = {
+      const gear01 = new AssemblyComponent({
+        id: 'gear-inst-001',
         instanceId: 'gear-inst-001',
         partId: 'part-gate-gear',
         name: 'Gear Instance 1',
-        placementTransform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
-        worldTransform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
+        placementTransform: new Transform3D({
+          position: { x: 0, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 0, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
+        worldTransform: new Transform3D({
+          position: { x: 0, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 0, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
         suppressed: false,
         fixed: true
-      };
+      });
 
-      const gear02: any = {
+      const gear02 = new AssemblyComponent({
+        id: 'gear-inst-002',
         instanceId: 'gear-inst-002',
         partId: 'part-gate-gear',
         name: 'Gear Instance 2',
-        placementTransform: { position: { x: 50, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 50, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
-        worldTransform: { position: { x: 50, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 50, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
+        placementTransform: new Transform3D({
+          position: { x: 50, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 50, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
+        worldTransform: new Transform3D({
+          position: { x: 50, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 50, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
         suppressed: false,
         fixed: false
-      };
+      });
 
-      const gear03: any = {
+      const gear03 = new AssemblyComponent({
+        id: 'gear-inst-003',
         instanceId: 'gear-inst-003',
         partId: 'part-gate-gear',
         name: 'Gear Instance 3',
-        placementTransform: { position: { x: 100, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 100, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
-        worldTransform: { position: { x: 100, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 100, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
+        placementTransform: new Transform3D({
+          position: { x: 100, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 100, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
+        worldTransform: new Transform3D({
+          position: { x: 100, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 100, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
         suppressed: false,
         fixed: false
-      };
+      });
 
       assembly.addInstance(gear01);
       assembly.addInstance(gear02);
@@ -175,9 +228,8 @@ export class HardAcceptanceGate043 {
 
       // 3. Constraints & Solver Tests (Mate, Concentric, Distance)
       stagesLog.push('[Gate-043] Stage 3: Verifying Constraints & Solver (Mate, Concentric, Distance).');
-      
-      // Add Mate (Coincident)
-      const mateConstraint: any = {
+
+      const mateConstraint = new AssemblyConstraint({
         constraintId: 'gate-constr-mate',
         assemblyId: 'asm-root-001',
         componentA: 'gear-inst-001',
@@ -190,10 +242,9 @@ export class HardAcceptanceGate043 {
         solverError: 0,
         revision: 1,
         suppressionState: 'ACTIVE'
-      };
+      });
 
-      // Add Concentric
-      const concentricConstraint: any = {
+      const concentricConstraint = new AssemblyConstraint({
         constraintId: 'gate-constr-concentric',
         assemblyId: 'asm-root-001',
         componentA: 'gear-inst-001',
@@ -206,10 +257,9 @@ export class HardAcceptanceGate043 {
         solverError: 0,
         revision: 1,
         suppressionState: 'ACTIVE'
-      };
+      });
 
-      // Add Distance
-      const distanceConstraint: any = {
+      const distanceConstraint = new AssemblyConstraint({
         constraintId: 'gate-constr-distance',
         assemblyId: 'asm-root-001',
         componentA: 'gear-inst-002',
@@ -222,7 +272,7 @@ export class HardAcceptanceGate043 {
         solverError: 0,
         revision: 1,
         suppressionState: 'ACTIVE'
-      };
+      });
 
       assembly.addConstraint(mateConstraint);
       assembly.addConstraint(concentricConstraint);
@@ -231,15 +281,14 @@ export class HardAcceptanceGate043 {
       // 4. Degrees of Freedom Analysis
       stagesLog.push('[Gate-043] Stage 4: Degrees of Freedom (DOF) Calculation.');
       const dofResult = assembly.calculateDegreesOfFreedom();
-      
+
       const fixedDof = dofResult.componentDofs['gear-inst-001'];
       const gear2Dof = dofResult.componentDofs['gear-inst-002'];
-      
+
       if (fixedDof && fixedDof.remainingDofCount === 0 && fixedDof.isFixed) {
         stagesLog.push('[Gate-043] Grounded Instance correctly has 0 DOF.');
       }
-      
-      // Concentric (-4 DOF) + Mate (-3 DOF) = fully locked position (0 DOF remaining or 1 rotation)
+
       if (gear2Dof && gear2Dof.remainingDofCount <= 1) {
         stagesLog.push(`[Gate-043] Gear 2 DOF reduced properly to ${gear2Dof.remainingDofCount} remaining.`);
       }
@@ -251,40 +300,55 @@ export class HardAcceptanceGate043 {
 
       // 5. Solve Constraints
       stagesLog.push('[Gate-043] Stage 5: Solving Constraints via AssemblyConstraintSolver.');
-      const solveReport = assembly.solveConstraints();
-      
-      if (solveReport.satisfiedConstraintsCount === 3 && solveReport.convergenceResidual < 1e-3) {
+      const solveReport = AssemblyConstraintSolver.solve(
+        [gear01, gear02, gear03],
+        [mateConstraint, concentricConstraint, distanceConstraint]
+      );
+
+      const satisfiedCount = solveReport.satisfiedConstraintsCount ?? 0;
+      const convergenceResidual = solveReport.convergenceResidual ?? 0;
+
+      if (satisfiedCount === 3 && convergenceResidual < 1e-3) {
         report.verifications.mateConstraint = 'PASS';
         report.verifications.concentricConstraint = 'PASS';
         report.verifications.distanceConstraint = 'PASS';
         report.verifications.constraintSolving = 'PASS';
         report.assembly.constraints = true;
         report.assembly.solver = true;
-        stagesLog.push(`[Gate-043] Solver: PASS (${solveReport.satisfiedConstraintsCount} constraints satisfied, residual=${solveReport.convergenceResidual.toExponential(4)}).`);
+        stagesLog.push(`[Gate-043] Solver: PASS (${satisfiedCount} constraints satisfied, residual=${convergenceResidual.toExponential(4)}).`);
       }
 
       // 6. Under-constrained and Over-constrained Detection
       stagesLog.push('[Gate-043] Stage 6: Verifying Under-Constrained & Over-Constrained Detection.');
-      
-      // Under-constrained test: An ungrounded component with no constraints
-      const freeComp: any = {
+
+      const freeComp = new AssemblyComponent({
+        id: 'comp-free-floating',
         instanceId: 'comp-free-floating',
         partId: 'part-gate-gear',
         name: 'Free Floating Component',
-        placementTransform: { position: { x: 200, y: 200, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 200, y: 200, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
-        worldTransform: { position: { x: 200, y: 200, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 200, y: 200, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
+        placementTransform: new Transform3D({
+          position: { x: 200, y: 200, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 200, y: 200, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
+        worldTransform: new Transform3D({
+          position: { x: 200, y: 200, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 200, y: 200, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
         suppressed: false,
         fixed: false
-      };
-      
+      });
+
       const underConstrainedReport = AssemblyConstraintSolver.solve([gear01, freeComp], []);
       if (underConstrainedReport.status === 'UNDER_CONSTRAINED' && underConstrainedReport.totalAssemblyDof === 6) {
         report.verifications.underConstrainedDetection = 'PASS';
         stagesLog.push('[Gate-043] Under-constrained detection: PASS (6 DOF reported for free component).');
       }
 
-      // Over-constrained test: Redundant consistent constraints
-      const redundantMate: any = {
+      const redundantMate = new AssemblyConstraint({
         constraintId: 'gate-redundant-mate',
         assemblyId: 'asm-root-001',
         componentA: 'gear-inst-001',
@@ -297,7 +361,7 @@ export class HardAcceptanceGate043 {
         solverError: 0,
         revision: 1,
         suppressionState: 'ACTIVE'
-      };
+      });
       const overConstrainedReport = AssemblyConstraintSolver.solve([gear01, gear02], [mateConstraint, concentricConstraint, redundantMate]);
       if (overConstrainedReport.status === 'OVER_CONSTRAINED') {
         report.verifications.overConstrainedDetection = 'PASS';
@@ -309,13 +373,13 @@ export class HardAcceptanceGate043 {
       const rebuildResult = await assembly.rebuildAssemblyOnPartUpdate('part-gate-gear', 'hash-brep-gear-v2', kernel);
       if (rebuildResult.rebuiltInstances.length === 3 && rebuildResult.geometricSignaturesValid) {
         report.verifications.assemblyRebuild = 'PASS';
-        stagesLog.push(`[Gate-043] Assembly Rebuild: PASS (3 dependent instances rebuilt, signatures verified).`);
+        stagesLog.push('[Gate-043] Assembly Rebuild: PASS (3 dependent instances rebuilt, signatures verified).');
       }
 
       // 8. Interference Detection with Real OCCT
       stagesLog.push('[Gate-043] Stage 8: Real OCCT Interference & Collision Detection.');
-      // Create two clashing parts placed at overlapping positions
-      const boxPartA: any = {
+      const boxPartA = new PartDefinition({
+        id: 'part-clash-boxA',
         partId: 'part-clash-boxA',
         name: 'Clash Box A',
         shapeHandle: await kernel.createBox(30, 30, 30),
@@ -324,8 +388,9 @@ export class HardAcceptanceGate043 {
         volumeM3: 0.000027,
         massKg: 0.21,
         revision: 1
-      };
-      const boxPartB: any = {
+      });
+      const boxPartB = new PartDefinition({
+        id: 'part-clash-boxB',
         partId: 'part-clash-boxB',
         name: 'Clash Box B',
         shapeHandle: await kernel.createBox(30, 30, 30),
@@ -334,63 +399,84 @@ export class HardAcceptanceGate043 {
         volumeM3: 0.000027,
         massKg: 0.21,
         revision: 1
-      };
+      });
 
-      const clashCompA: any = {
+      const clashCompA = new AssemblyComponent({
+        id: 'comp-box-a',
         instanceId: 'comp-box-a',
         partId: 'part-clash-boxA',
         name: 'Box A Instance',
-        placementTransform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
-        worldTransform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
+        placementTransform: new Transform3D({
+          position: { x: 0, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 0, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
+        worldTransform: new Transform3D({
+          position: { x: 0, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 0, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
         suppressed: false,
         fixed: true
-      };
+      });
 
-      const clashCompB: any = {
+      const clashCompB = new AssemblyComponent({
+        id: 'comp-box-b',
         instanceId: 'comp-box-b',
         partId: 'part-clash-boxB',
         name: 'Box B Instance',
-        placementTransform: { position: { x: 15, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 15, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
-        worldTransform: { position: { x: 15, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, matrix: computeTransformMatrix({ position: { x: 15, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }) as any },
+        placementTransform: new Transform3D({
+          position: { x: 15, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 15, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
+        worldTransform: new Transform3D({
+          position: { x: 15, y: 0, z: 0 },
+          rotation: zeroRot,
+          scale: defaultScale,
+          matrix: computeTransformMatrix({ position: { x: 15, y: 0, z: 0 }, rotation: zeroRot, scale: defaultScale })
+        }),
         suppressed: false,
         fixed: false
-      };
+      });
 
       const clashPartMap = new Map<string, PartDefinition>();
       clashPartMap.set('part-clash-boxA', boxPartA);
       clashPartMap.set('part-clash-boxB', boxPartB);
 
-      const interferenceReport = await AssemblyInterferenceEngine.analyzeInterference(
+      const interferenceReport: AssemblyInterferenceReport = await AssemblyInterferenceEngine.analyzeInterference(
         [clashCompA, clashCompB],
         clashPartMap,
         kernel
-      ) as any;
+      );
 
-      stagesLog.push(`[Gate-043] OCCT Interference Result: status=${interferenceReport.status}, clashes=${interferenceReport.clashes.length}, volume=${interferenceReport.totalClashVolumeMm3} mm3.`);
+      const totalClashVol = interferenceReport.totalClashVolumeMm3 ?? 0;
+      stagesLog.push(`[Gate-043] OCCT Interference Result: status=${interferenceReport.status}, clashes=${interferenceReport.clashes.length}, volume=${totalClashVol} mm3.`);
 
-      if (interferenceReport.status === 'INTERFERENCE' && interferenceReport.totalClashVolumeMm3 > 0 && interferenceReport.clashes.length === 1) {
+      if (interferenceReport.status === 'INTERFERENCE' && totalClashVol > 0 && interferenceReport.clashes.length === 1) {
         report.verifications.interferenceDetection = 'PASS';
         report.assembly.interferenceDetection = true;
-        stagesLog.push(`[Gate-043] Real OCCT Boolean Clash Detection: PASS (Volume: ${interferenceReport.totalClashVolumeMm3} mm³, Centroid: (${interferenceReport.clashes[0].intersectionLocation?.x ?? 0}, ${interferenceReport.clashes[0].intersectionLocation?.y ?? 0}, ${interferenceReport.clashes[0].intersectionLocation?.z ?? 0})).`);
+        const loc = interferenceReport.clashes[0].intersectionLocation;
+        stagesLog.push(`[Gate-043] Real OCCT Boolean Clash Detection: PASS (Volume: ${totalClashVol} mm³, Centroid: (${loc?.x ?? 0}, ${loc?.y ?? 0}, ${loc?.z ?? 0})).`);
       }
 
       // 9. Deterministic Solve Verification
       stagesLog.push('[Gate-043] Stage 9: Verifying Deterministic Solves.');
-      const solveRun1 = AssemblyConstraintSolver.solve([gear01, gear02, gear03], [mateConstraint, concentricConstraint, distanceConstraint]);
-      const mat1 = [...((gear02 as any).worldTransform?.matrix || [])];
+      AssemblyConstraintSolver.solve([gear01, gear02, gear03], [mateConstraint, concentricConstraint, distanceConstraint]);
+      const mat1 = flattenMatrix(gear02.worldTransform.matrix);
 
       // Re-run
-      if ((gear02 as any).worldTransform) {
-        (gear02 as any).worldTransform.position = { x: 99, y: 99, z: 99 };
-      }
-      const solveRun2 = AssemblyConstraintSolver.solve([gear01, gear02, gear03], [mateConstraint, concentricConstraint, distanceConstraint]);
-      const mat2 = [...((gear02 as any).worldTransform?.matrix || [])];
+      gear02.worldTransform.position = { x: 99, y: 99, z: 99 };
+      AssemblyConstraintSolver.solve([gear01, gear02, gear03], [mateConstraint, concentricConstraint, distanceConstraint]);
+      const mat2 = flattenMatrix(gear02.worldTransform.matrix);
 
-      let isDeterministic = true;
-      for (let i = 0; i < 16; i++) {
+      let isDeterministic = mat1.length === 16 && mat2.length === 16;
+      for (let i = 0; i < 16 && isDeterministic; i++) {
         if (Math.abs(mat1[i] - mat2[i]) > 1e-4) {
           isDeterministic = false;
-          break;
         }
       }
 
@@ -411,8 +497,9 @@ export class HardAcceptanceGate043 {
         stagesLog.push('[Gate-043] *** HARD ACCEPTANCE GATE 043 REJECTED ***');
       }
 
-    } catch (e: any) {
-      stagesLog.push(`[Gate-043] CRITICAL_EXCEPTION: ${e.message || e}`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      stagesLog.push(`[Gate-043] CRITICAL_EXCEPTION: ${msg}`);
       report.status = 'FAIL';
     }
 

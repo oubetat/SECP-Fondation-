@@ -20,7 +20,7 @@ import { RevisionLifecycleState } from '../../revision/types';
 import { SimulationIdentityService } from '../SimulationIdentityService';
 
 // Gate 2: Simulation Execution Authority
-import { SimulationEngine, SimulationScenario } from '../SimulationEngine';
+import { SimulationEngine } from '../SimulationEngine';
 import { SimulationExecutionRegistry } from '../SimulationExecutionRegistry';
 import { initializeAuthorityHandshake } from '../SimulationAuthorityInternal';
 
@@ -96,8 +96,8 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
   beforeEach(() => {
     SimulationExecutionRegistry.clear();
     try {
-      const engineKey = initializeAuthorityHandshake();
-      SimulationEngine.bootAuthority(engineKey);
+      initializeAuthorityHandshake();
+      SimulationEngine.bootAuthority();
     } catch (e) {
       // Authority already booted in runtime
     }

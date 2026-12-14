@@ -15,7 +15,8 @@
  *  - Strict Fail-Closed classification of all unresolvable or suspicious paths as UNKNOWN
  */
 
-import * as ts from 'typescript';
+import { API, type Project } from 'typescript/unstable/sync';
+import * as ts from 'typescript/unstable/ast';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -82,7 +83,7 @@ function unwrapExpression(node: ts.Node): ts.Node {
   while (true) {
     if (ts.isParenthesizedExpression(curr)) {
       curr = curr.expression;
-    } else if (ts.isAsExpression(curr) || ts.isTypeAssertionExpression(curr)) {
+    } else if (ts.isAsExpression(curr) || ts.isTypeAssertion(curr)) {
       curr = curr.expression;
     } else if (ts.isNonNullExpression(curr)) {
       curr = curr.expression;
@@ -94,10 +95,49 @@ function unwrapExpression(node: ts.Node): ts.Node {
 }
 
 export class LiveForensicAuditor {
+  private static sharedApi: API | null = null;
+  private static sharedProject: Project | null = null;
   private targetDir: string;
 
   constructor(targetDir: string) {
     this.targetDir = path.resolve(targetDir);
+  }
+
+  public static disposeSharedApi(): void {
+    if (LiveForensicAuditor.sharedApi) {
+      LiveForensicAuditor.sharedApi.close();
+      LiveForensicAuditor.sharedApi = null;
+      LiveForensicAuditor.sharedProject = null;
+    }
+  }
+
+  private static parseSourceFile(filePath: string): ts.SourceFile {
+    const resolved = path.resolve(filePath);
+    if (!LiveForensicAuditor.sharedApi) {
+      LiveForensicAuditor.sharedApi = new API();
+      const tsconfigPath = path.resolve(process.cwd(), 'tsconfig.json');
+      if (fs.existsSync(tsconfigPath)) {
+        const snap = LiveForensicAuditor.sharedApi.updateSnapshot({
+          openProjects: [tsconfigPath],
+        });
+        LiveForensicAuditor.sharedProject = snap.getProjects()[0] ?? null;
+      }
+    }
+    if (LiveForensicAuditor.sharedProject) {
+      const existing = LiveForensicAuditor.sharedProject.program.getSourceFile(resolved);
+      if (existing) {
+        return existing;
+      }
+    }
+    const snap = LiveForensicAuditor.sharedApi.updateSnapshot({
+      openFiles: [resolved],
+    });
+    const proj = snap.getDefaultProjectForFile(resolved);
+    const sf = proj?.program.getSourceFile(resolved);
+    if (!sf) {
+      throw new Error(`Failed to parse TypeScript file via TypeScript 7 AST API: ${resolved}`);
+    }
+    return sf;
   }
 
   /**
@@ -126,13 +166,7 @@ export class LiveForensicAuditor {
    * Parses and audits a single TypeScript source file using AST.
    */
   public auditFile(filePath: string): ModuleClassification {
-    const fileContent = fs.readFileSync(filePath, 'utf-8');
-    const sourceFile = ts.createSourceFile(
-      filePath,
-      fileContent,
-      ts.ScriptTarget.Latest,
-      true
-    );
+    const sourceFile = LiveForensicAuditor.parseSourceFile(filePath);
 
     const importedAuthoritySymbols = new Map<string, string>(); // localName -> originalSymbol
     const exportedAuthoritySymbols: string[] = [];
@@ -161,7 +195,7 @@ export class LiveForensicAuditor {
     }
 
     // Pass 1: Collect Imports, Re-exports, Class Fields, and Variable Statements
-    ts.forEachChild(sourceFile, node => {
+    sourceFile.forEachChild((node: ts.Node) => {
       // 1. Imports
       if (ts.isImportDeclaration(node)) {
         const moduleSpecifier = node.moduleSpecifier.getText(sourceFile).replace(/['"]/g, '');
@@ -222,8 +256,8 @@ export class LiveForensicAuditor {
                 if (init.arguments[0] && ts.isStringLiteral(init.arguments[0])) ctx = init.arguments[0].text;
                 if (init.arguments[1] && ts.isArrayLiteralExpression(init.arguments[1])) {
                   domains = init.arguments[1].elements
-                    .filter(e => ts.isStringLiteral(e))
-                    .map(e => (e as ts.StringLiteral).text);
+                    .filter((e: ts.Expression): e is ts.StringLiteral => ts.isStringLiteral(e))
+                    .map((e: ts.StringLiteral) => e.text);
                 }
                 localCapabilityMap.set(propName, { context: ctx, domains, isClassProperty: true });
               }
@@ -248,8 +282,8 @@ export class LiveForensicAuditor {
                 if (init.arguments[0] && ts.isStringLiteral(init.arguments[0])) ctx = init.arguments[0].text;
                 if (init.arguments[1] && ts.isArrayLiteralExpression(init.arguments[1])) {
                   domains = init.arguments[1].elements
-                    .filter(e => ts.isStringLiteral(e))
-                    .map(e => (e as ts.StringLiteral).text);
+                    .filter((e: ts.Expression): e is ts.StringLiteral => ts.isStringLiteral(e))
+                    .map((e: ts.StringLiteral) => e.text);
                 }
                 localCapabilityMap.set(varName, { context: ctx, domains, isClassProperty: false });
               }
@@ -401,12 +435,12 @@ export class LiveForensicAuditor {
             const varName = capabilityArg.text;
             capSource = varName;
 
+            const info = localCapabilityMap.get(varName);
             if (localForgedMap.has(varName)) {
               capType = 'STRUCTURAL_OBJECT_LITERAL';
               status = 'FORGED_CAPABILITY_VIOLATION';
               rationale = `Presented capability '${varName}' was declared as a synthetic unauthenticated object literal.`;
-            } else if (localCapabilityMap.has(varName)) {
-              const info = localCapabilityMap.get(varName)!;
+            } else if (info) {
               if (fileHasRevokeAll) {
                 capType = 'REVOKED_REPLAY';
                 status = 'REVOKED_REPLAY_VIOLATION';
@@ -430,9 +464,9 @@ export class LiveForensicAuditor {
           else if (ts.isPropertyAccessExpression(capabilityArg)) {
             const propName = capabilityArg.name.text;
             capSource = capabilityArg.getText(sourceFile);
+            const info = localCapabilityMap.get(propName);
 
-            if (localCapabilityMap.has(propName)) {
-              const info = localCapabilityMap.get(propName)!;
+            if (info) {
               capType = 'VALID_ACQUIRED_CAPABILITY';
               status = 'AUTHENTICATED';
               rationale = `Presented class capability '${propName}' was verified as acquired via issueSealingCapability for [${info.domains.join(', ')}].`;
@@ -462,7 +496,7 @@ export class LiveForensicAuditor {
         }
       }
 
-      ts.forEachChild(node, visit);
+      node.forEachChild(visit);
     }
 
     visit(sourceFile);

@@ -103,11 +103,11 @@ export class NCExecutionBridge {
     const clNew = newPkg.verifiedCLData;
 
     // Direct comparison of digital thread hashes
-    const isTopologyChanged = clOld.traceabilityNodes[0]?.topologyId !== clNew.traceabilityNodes[0]?.topologyId;
-    const isFeatureChanged = clOld.traceabilityNodes[0]?.manufacturingFeatureId !== clNew.traceabilityNodes[0]?.manufacturingFeatureId;
+    const isTopologyChanged = clOld?.traceabilityNodes?.[0]?.topologyId !== clNew?.traceabilityNodes?.[0]?.topologyId;
+    const isFeatureChanged = clOld?.traceabilityNodes?.[0]?.manufacturingFeatureId !== clNew?.traceabilityNodes?.[0]?.manufacturingFeatureId;
     
     // Check if toolpath or CL lists have different trajectories or data hashes
-    const isToolpathChanged = clOld.clDataHash !== clNew.clDataHash;
+    const isToolpathChanged = clOld?.clDataHash !== clNew?.clDataHash;
     const isNCProgramChanged = oldPkg.ncProgramHash !== newPkg.ncProgramHash;
 
     let impactSeverity: 'NONE' | 'LOW_REPOST' | 'MEDIUM_RECALC' | 'HIGH_FULL_REGEN' = 'NONE';
@@ -128,7 +128,7 @@ export class NCExecutionBridge {
     }
 
     return {
-      upstreamRevision: { old: oldPkg.revisionId, new: newPkg.revisionId },
+      upstreamRevision: { old: oldPkg.revisionId ?? '', new: newPkg.revisionId ?? '' },
       isTopologyChanged,
       isFeatureChanged,
       isToolpathChanged,
@@ -158,23 +158,25 @@ export class NCExecutionBridge {
     const gateStateReport: Record<string, 'PASS' | 'FAIL'> = {};
 
     // 1. DESIGN_VALID
-    gateStateReport.designValid = clPkg.partId.length > 0 ? 'PASS' : 'FAIL';
+    gateStateReport.designValid = (clPkg?.partId?.length ?? 0) > 0 ? 'PASS' : 'FAIL';
 
     // 2. MANUFACTURABLE (Checks DFM status and feature assignments)
-    gateStateReport.manufacturable = clPkg.traceabilityNodes.length > 0 ? 'PASS' : 'FAIL';
+    gateStateReport.manufacturable = (clPkg?.traceabilityNodes?.length ?? 0) > 0 ? 'PASS' : 'FAIL';
 
     // 3. TOOLPATH_VERIFIED (Check SECP-057 CAM verification)
-    const allPathsOk = clPkg.trajectories.every(t => t.verificationReport.isValid);
+    const allPathsOk = clPkg ? (clPkg.trajectories ?? []).every(t => Boolean(t.verificationReport?.isValid)) : false;
     gateStateReport.toolpathVerified = allPathsOk ? 'PASS' : 'FAIL';
 
     // 4. NC_GENERATED
-    gateStateReport.ncGenerated = (pkg.ncProgram.length > 50 && pkg.ncBlocks.length > 5) ? 'PASS' : 'FAIL';
+    gateStateReport.ncGenerated = (pkg.ncProgram.length > 50 && (pkg.ncBlocks?.length ?? 0) > 5) ? 'PASS' : 'FAIL';
 
     // 5. NC_VERIFIED (SECP-058 post verification)
-    gateStateReport.ncVerified = verReport.isValid ? 'PASS' : 'FAIL';
+    gateStateReport.ncVerified = verReport?.isValid ? 'PASS' : 'FAIL';
 
     // 6. MACHINE_COMPATIBLE (Ensures envelope bounds and controller dialect matching)
-    const isEnvelopeOk = !verReport.issues.some(i => i.issueType === 'AXIS_LIMIT_VIOLATION' && i.severity === 'CRITICAL');
+    const isEnvelopeOk = verReport
+      ? !(verReport.issues ?? []).some(i => i.issueType === 'AXIS_LIMIT_VIOLATION' && i.severity === 'CRITICAL')
+      : false;
     gateStateReport.machineCompatible = isEnvelopeOk ? 'PASS' : 'FAIL';
 
     // Combined ready state (058-I: boundary is checked, package is frozen for Mes dispatch)

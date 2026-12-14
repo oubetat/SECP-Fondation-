@@ -220,7 +220,8 @@ describe('PATCH-317V — ICP Registration Forensic Verification & Restored Contr
 
     expect(regEv).toBeDefined();
     expect(regEv!.status).toBe('VALIDATED');
-    expect(regEv!.metrics.algorithm).toBe('ICP_POINT_TO_POINT');
+    expect(regEv!.metrics).toBeDefined();
+    expect(regEv!.metrics!.algorithm).toBe('ICP_POINT_TO_POINT');
     expect(regEv!.digitalSignature).toContain('SIG-RSA4096-');
   });
 

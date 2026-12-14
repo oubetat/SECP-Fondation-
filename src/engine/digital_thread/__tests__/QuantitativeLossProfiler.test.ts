@@ -18,7 +18,7 @@ describe('PHASE3-LOSS-ACCOUNTING-001 — QUANTITATIVE LOSS PROPAGATION & BOTTLEN
         stageName: 'CAD Nominal Generation',
         lossMagnitudeMm: 0.000,
         lossCategory: 'SOLVER_PRECISION',
-        physicalRootCause: 'Lossless exact B-Rep geometry'
+        claimedPhysicalCause: 'Lossless exact B-Rep geometry'
       },
       {
         fromStage: LifecycleStage.STAGE_02_CANONICAL_CAD,
@@ -26,7 +26,7 @@ describe('PHASE3-LOSS-ACCOUNTING-001 — QUANTITATIVE LOSS PROPAGATION & BOTTLEN
         stageName: 'FEA Mesh Discretization',
         lossMagnitudeMm: 0.000,
         lossCategory: 'SOLVER_PRECISION',
-        physicalRootCause: 'Adaptive quadratic tetrahedral elements preserve surface'
+        claimedPhysicalCause: 'Adaptive quadratic tetrahedral elements preserve surface'
       },
       {
         fromStage: LifecycleStage.STAGE_04_PHYSICS_SIMULATION,
@@ -34,7 +34,7 @@ describe('PHASE3-LOSS-ACCOUNTING-001 — QUANTITATIVE LOSS PROPAGATION & BOTTLEN
         stageName: 'CAM Toolpath Discretization',
         lossMagnitudeMm: 0.020, // 20 um chordal deviation
         lossCategory: 'DISCRETIZATION',
-        physicalRootCause: 'Linear G01 point interpolation along curved blade airfoil'
+        claimedPhysicalCause: 'Linear G01 point interpolation along curved blade airfoil'
       },
       {
         fromStage: LifecycleStage.STAGE_06_CAM_TOOLPATH,
@@ -58,7 +58,7 @@ describe('PHASE3-LOSS-ACCOUNTING-001 — QUANTITATIVE LOSS PROPAGATION & BOTTLEN
         stageName: 'CMM Touch Probing Acquisition',
         lossMagnitudeMm: 0.010, // 10 um measurement uncertainty
         lossCategory: 'SENSOR_REPEATABILITY',
-        physicalRootCause: 'Probe tip lobing error and ambient temperature gradient'
+        claimedPhysicalCause: 'Probe tip lobing error and ambient temperature gradient'
       },
       {
         fromStage: LifecycleStage.STAGE_09_PHYSICAL_MEASUREMENT,
@@ -66,7 +66,7 @@ describe('PHASE3-LOSS-ACCOUNTING-001 — QUANTITATIVE LOSS PROPAGATION & BOTTLEN
         stageName: 'QIF Digital Interchange',
         lossMagnitudeMm: 0.000,
         lossCategory: 'SOLVER_PRECISION',
-        physicalRootCause: 'Lossless IEEE floating-point XML serialization'
+        claimedPhysicalCause: 'Lossless IEEE floating-point XML serialization'
       }
     ];
 

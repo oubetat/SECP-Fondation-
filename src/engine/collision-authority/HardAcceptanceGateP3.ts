@@ -235,7 +235,7 @@ export class HardAcceptanceGateP3 {
     });
 
     // G14: Geometry provenance
-    const g14Check = baseGeometry.provenance.startsWith('ADAPTER::');
+    const g14Check = Boolean(baseGeometry.provenance?.startsWith('ADAPTER::'));
     gates.push({
       gateId: 'G14',
       requirement: 'Geometry provenance signature generated and immutable',

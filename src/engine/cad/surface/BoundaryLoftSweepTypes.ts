@@ -157,6 +157,7 @@ export interface SurfaceQualityReport {
 }
 
 export interface SewResult {
+  type?: 'SHELL' | 'SOLID';
   shellId: string;
   surfacesCount: number;
   isClosedShell: boolean;

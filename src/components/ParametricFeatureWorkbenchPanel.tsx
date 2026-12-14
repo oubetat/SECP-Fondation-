@@ -30,7 +30,7 @@ import {
   Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { EngineeringDocument } from '../engine/cad-kernel/document/CADDocument';
+import { CADFeature, EngineeringDocument } from '../engine/cad-kernel/document/CADDocument';
 import { 
   ParametricFeature, 
   ParametricFeatureTree,
@@ -49,6 +49,29 @@ import { ParametricReconstructionTruthGate } from '../engine/cad/reverse_enginee
 import { CanonicalDocumentUIAdapter } from '../engine/cad-kernel/ui/CanonicalDocumentUIAdapter';
 import { PropertiesPanel } from './PropertiesPanel';
 
+interface Gate325EvidencePackage {
+  executionId: string;
+  manifest: {
+    pipelineVersion: string;
+    datasetId: string;
+    kernelVersion: string;
+    inputHash: string;
+    timestamp: string;
+  };
+  executionLogs: string[];
+  stages: Record<string, unknown>;
+}
+
+interface Gate325Report {
+  passed: boolean;
+  verdict: string;
+  score: number;
+  totalAssertions: number;
+  passedAssertions: number;
+  details: string[];
+  evidencePackage?: Gate325EvidencePackage;
+}
+
 interface ParametricFeatureWorkbenchPanelProps {
   canonicalDocument?: EngineeringDocument;
   onCanonicalUpdate?: (doc: EngineeringDocument) => void;
@@ -64,23 +87,37 @@ export const ParametricFeatureWorkbenchPanel: React.FC<ParametricFeatureWorkbenc
       return {
         id: canonicalDocument.documentId,
         rootId: 'ROOT',
-        features: canonicalDocument.features.map((f: any) => ({
-          id: f.featureId || f.id,
-          name: f.name,
-          type: f.type as FeatureType,
-          status: f.status || (f.state === 'VALID' ? ClassificationStatus.PROVEN : ClassificationStatus.RECONSTRUCTED),
-          confidence: f.confidence || ConfidenceLevel.HIGH,
-          confidenceScore: f.confidenceScore || 0.95,
-          parameters: Object.entries(f.parameters || {}).map(([id, value]) => ({
-            id,
-            name: id,
-            value: value as any,
-            type: ParameterType.LENGTH // Default for dimensions
-          })),
-          references: f.references || [],
-          isSuppressed: f.suppressed || false,
-          dependencies: f.dependencyIds || []
-        })),
+        features: canonicalDocument.features.map((f: CADFeature) => {
+          const rawStatus = typeof f.status === 'string' ? f.status : undefined;
+          const status =
+            rawStatus && Object.values(ClassificationStatus).includes(rawStatus as ClassificationStatus)
+              ? (rawStatus as ClassificationStatus)
+              : f.state === 'VALID'
+              ? ClassificationStatus.PROVEN
+              : ClassificationStatus.RECONSTRUCTED;
+          const rawConf = typeof f.confidence === 'string' ? f.confidence : undefined;
+          const confidence =
+            rawConf && Object.values(ConfidenceLevel).includes(rawConf as ConfidenceLevel)
+              ? (rawConf as ConfidenceLevel)
+              : ConfidenceLevel.HIGH;
+          return {
+            id: f.featureId || f.id,
+            name: f.name || f.id,
+            type: f.type as FeatureType,
+            status,
+            confidence,
+            confidenceScore: typeof f.confidenceScore === 'number' ? f.confidenceScore : 0.95,
+            parameters: Object.entries(f.parameters || {}).map(([id, value]) => ({
+              id,
+              name: id,
+              value: value as string | number | boolean,
+              type: ParameterType.LENGTH // Default for dimensions
+            })),
+            references: Array.isArray(f.references) ? (f.references as string[]) : [],
+            isSuppressed: Boolean(f.suppressed),
+            dependencies: Array.isArray(f.dependencyIds) ? (f.dependencyIds as string[]) : []
+          };
+        }),
         version: Number(canonicalDocument.revision),
         metadata: {
           createdAt: new Date().toISOString(),
@@ -101,7 +138,7 @@ export const ParametricFeatureWorkbenchPanel: React.FC<ParametricFeatureWorkbenc
 
   // PATCH-325 Scan-to-CAD
   const [activeGateTab, setActiveGateTab] = useState<'324' | '325' | '047'>('047');
-  const [gate325Result, setGate325Result] = useState<any>(null);
+  const [gate325Result, setGate325Result] = useState<Gate325Report | null>(null);
   const [showEvidenceModal, setShowEvidenceModal] = useState(false);
   
   // PATCH-047 Gate results
@@ -109,7 +146,7 @@ export const ParametricFeatureWorkbenchPanel: React.FC<ParametricFeatureWorkbenc
 
   useEffect(() => {
     // Run initial 325 scan-to-cad gate execution
-    setGate325Result(HardAcceptanceGate325.runGate());
+    void HardAcceptanceGate325.runGate().then(setGate325Result);
   }, []);
 
   // Initial analysis
@@ -125,7 +162,7 @@ export const ParametricFeatureWorkbenchPanel: React.FC<ParametricFeatureWorkbenc
     const result = FeatureRegenerationEngine324.rebuild(newTree);
     setRebuildResult(result);
     setGateResult(HardAcceptanceGate324.validate(newTree, result));
-    setGate325Result(HardAcceptanceGate325.runGate());
+    void HardAcceptanceGate325.runGate().then(setGate325Result);
     
     setIsAnalyzing(false);
   };
@@ -138,7 +175,7 @@ export const ParametricFeatureWorkbenchPanel: React.FC<ParametricFeatureWorkbenc
     const result = FeatureRegenerationEngine324.rebuild(tree);
     setRebuildResult(result);
     setGateResult(HardAcceptanceGate324.validate(tree, result));
-    setGate325Result(HardAcceptanceGate325.runGate());
+    void HardAcceptanceGate325.runGate().then(setGate325Result);
     
     setIsRebuilding(false);
   };
@@ -147,31 +184,32 @@ export const ParametricFeatureWorkbenchPanel: React.FC<ParametricFeatureWorkbenc
     if (!canonicalDocument || !onCanonicalUpdate) return;
     
     // PROMPT-047 Canonicalization
-    const newDoc = { ...canonicalDocument };
+    const newDoc: EngineeringDocument = { ...canonicalDocument };
+    const numericRevision = typeof newDoc.revision === 'number' ? newDoc.revision : Number(newDoc.revision) || 0;
     const { featureNode, verdicts } = ParametricReconstructionTruthGate.canonicalizeFeature(
       candidate,
       newDoc,
-      newDoc.revision,
+      numericRevision,
       0.05 // Deviation MM assumed in UI
     );
     
     setGate047Verdicts(verdicts);
     
     if (featureNode) {
-      newDoc.revision += 1;
+      newDoc.revision = numericRevision + 1;
       onCanonicalUpdate(newDoc);
     }
   };
 
-  const handleParameterChange = (featureId: string, paramId: string, newValue: any) => {
+  const handleParameterChange = (featureId: string, paramId: string, newValue: string | number | boolean) => {
     if (!tree) return;
     
     // Push to Canonical SOT if onCanonicalUpdate is provided
     if (onCanonicalUpdate && canonicalDocument) {
-      const updatedDoc = {
+      const updatedDoc: EngineeringDocument = {
         ...canonicalDocument,
         revision: Number(canonicalDocument.revision) + 1,
-        features: canonicalDocument.features.map((f: any) => {
+        features: (canonicalDocument.features ?? []).map((f: CADFeature) => {
           const id = f.featureId || f.id;
           if (id === featureId) {
             return {
@@ -186,7 +224,7 @@ export const ParametricFeatureWorkbenchPanel: React.FC<ParametricFeatureWorkbenc
         })
       };
       
-      const evalResult = DocumentEvaluator.evaluate(updatedDoc as any);
+      const evalResult = DocumentEvaluator.evaluate(updatedDoc);
       onCanonicalUpdate(evalResult.document);
     } else {
       // Fallback for local tree if no canonical doc is active yet (initial RE phase)
@@ -325,12 +363,7 @@ export const ParametricFeatureWorkbenchPanel: React.FC<ParametricFeatureWorkbenc
 
         {/* Center: Details & Parameters */}
         <main className="flex-1 flex flex-col overflow-hidden bg-slate-950">
-          <PropertiesPanel 
-            canonicalDocument={canonicalDocument || undefined}
-            selectedFeatureId={selectedFeatureId}
-            onCanonicalUpdate={onCanonicalUpdate}
-            className="border-l-0"
-          />
+          <PropertiesPanel />
         </main>
 
         {/* Right: Validation & Digital Thread */}

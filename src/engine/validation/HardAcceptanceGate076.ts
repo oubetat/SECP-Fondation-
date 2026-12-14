@@ -240,73 +240,73 @@ export class HardAcceptanceGate076 {
     });
 
     // Test 5: False Convergence Rejection (M1)
-    const m1 = perturbation.mutations.find(m => m.mutationId === 'M1')!;
+    const m1 = perturbation.mutations.find(m => m.mutationId === 'M1');
     mandatoryTests.push({
       id: 5,
       name: 'M1: False Convergence Flag Rejection',
       category: 'MUTATION',
-      passed: m1?.verdictConsistent ?? false,
+      passed: (m1?.detected ?? false) && (m1?.verdictConsistent ?? false),
       metric: m1?.residualMetric,
       tolerance: crossKernel.tolerances.residualTol,
-      details: m1?.details ?? 'M1 executed'
+      details: m1?.details ?? 'M1 missing'
     });
 
     // Test 6: Residual Forgery Rejection (M2)
-    const m2 = perturbation.mutations.find(m => m.mutationId === 'M2')!;
+    const m2 = perturbation.mutations.find(m => m.mutationId === 'M2');
     mandatoryTests.push({
       id: 6,
       name: 'M2: Residual Forgery Rejection',
       category: 'MUTATION',
-      passed: m2?.verdictConsistent ?? false,
+      passed: (m2?.detected ?? false) && (m2?.verdictConsistent ?? false),
       metric: m2?.residualMetric,
       tolerance: crossKernel.tolerances.residualTol,
-      details: m2?.details ?? 'M2 executed'
+      details: m2?.details ?? 'M2 missing'
     });
 
     // Test 7: Solution Corruption Rejection (M3)
-    const m3 = perturbation.mutations.find(m => m.mutationId === 'M3')!;
+    const m3 = perturbation.mutations.find(m => m.mutationId === 'M3');
     mandatoryTests.push({
       id: 7,
       name: 'M3: Solution Component Corruption Rejection',
       category: 'MUTATION',
-      passed: m3?.verdictConsistent ?? false,
+      passed: (m3?.detected ?? false) && (m3?.verdictConsistent ?? false),
       metric: m3?.discrepancyMetric,
       tolerance: crossKernel.tolerances.discrepancyTol,
-      details: m3?.details ?? 'M3 executed'
+      details: m3?.details ?? 'M3 missing'
     });
 
     // Test 8: Load Corruption Rejection (M4)
-    const m4 = perturbation.mutations.find(m => m.mutationId === 'M4')!;
+    const m4 = perturbation.mutations.find(m => m.mutationId === 'M4');
     mandatoryTests.push({
       id: 8,
       name: 'M4: Load Vector Corruption Rejection',
       category: 'MUTATION',
-      passed: m4?.verdictConsistent ?? false,
+      passed: (m4?.detected ?? false) && (m4?.verdictConsistent ?? false),
       metric: m4?.residualMetric,
       tolerance: crossKernel.tolerances.residualTol,
-      details: m4?.details ?? 'M4 executed'
+      details: m4?.details ?? 'M4 missing'
     });
 
     // Test 9: Premature Termination Rejection (M5)
-    const m5 = perturbation.mutations.find(m => m.mutationId === 'M5')!;
+    const m5 = perturbation.mutations.find(m => m.mutationId === 'M5');
     mandatoryTests.push({
       id: 9,
       name: 'M5: Premature Termination Rejection',
       category: 'MUTATION',
-      passed: m5?.verdictConsistent ?? false,
+      passed: (m5?.detected ?? false) && (m5?.verdictConsistent ?? false),
       metric: m5?.residualMetric,
       tolerance: crossKernel.tolerances.residualTol,
-      details: m5?.details ?? 'M5 executed'
+      details: m5?.details ?? 'M5 missing'
     });
 
     // Test 10: NaN/Inf Rejection (M6)
-    const m6 = perturbation.mutations.find(m => m.mutationId === 'M6')!;
+    const m6 = perturbation.mutations.find(m => m.mutationId === 'M6');
     mandatoryTests.push({
       id: 10,
       name: 'M6: NaN/Inf Injection Rejection',
       category: 'MUTATION',
-      passed: m6?.verdictConsistent ?? false,
-      details: m6?.details ?? 'M6 executed'
+      passed: (m6?.detected ?? false) && (m6?.verdictConsistent ?? false),
+      details: m6?.details ?? 'M6 missing'
     });
 
     // Test 11: Scaling Invariance
@@ -331,13 +331,14 @@ export class HardAcceptanceGate076 {
       details: perturbation.loadPerturbation.details
     });
 
-    // Test 13: Boundary Perturbation & Singularity Rejection
+    // Test 13: Boundary Perturbation & Singularity Rejection (M7)
+    const m7 = perturbation.mutations.find(m => m.mutationId === 'M7');
     mandatoryTests.push({
       id: 13,
-      name: 'Boundary Perturbation & Unconstrained Singularity Rejection',
+      name: 'Boundary Perturbation & Unconstrained Singularity Rejection (M7)',
       category: 'PERTURBATION',
-      passed: perturbation.boundaryPerturbation.passed,
-      details: perturbation.boundaryPerturbation.details
+      passed: perturbation.boundaryPerturbation.passed && (m7?.detected ?? false) && (m7?.verdictConsistent ?? false),
+      details: m7?.details ?? perturbation.boundaryPerturbation.details
     });
 
     // Test 14: Repeated-Run Reproducibility
@@ -366,6 +367,12 @@ export class HardAcceptanceGate076 {
       details: `Condition number κ(K) = ${crossKernel.spectral.conditionNumber.toFixed(2)}, Class = ${crossKernel.stabilityClass}`
     });
 
+    const preChainPassed =
+      Boolean(parent075?.passed) &&
+      mandatoryTests.every(t => t.passed) &&
+      perturbation.mutations.length === 7 &&
+      perturbation.mutations.every(m => m.detected && m.verdictConsistent);
+
     // 7. Construct 12-Stage Cryptographic Hash Chain
     logs.push('7. Constructing 12-Stage Cryptographic Merkle Hash Chain...');
     const hashChain = this.buildAndVerifyHashChain(
@@ -379,7 +386,8 @@ export class HardAcceptanceGate076 {
       f,
       crossKernel,
       perturbation,
-      reproducibility
+      reproducibility,
+      preChainPassed
     );
 
     // Test 16: Cryptographic Hash Chain Tamper Detection
@@ -390,12 +398,15 @@ export class HardAcceptanceGate076 {
       passed: hashChain.isValidChain,
       metric: hashChain.links.length,
       tolerance: 12,
-      details: `Chain sealed with 12 immutable links. Final Digest: ${hashChain.finalVerdictHash}`
+      details: `Chain sealed with ${hashChain.links.length} immutable links. Final Digest: ${hashChain.finalVerdictHash}`
     });
 
     // 8. Formulate Forensic Evidence Record
     const allMandatoryPassed = mandatoryTests.every(t => t.passed);
-    const passed = parent075.passed && allMandatoryPassed && hashChain.isValidChain;
+    const allMutationsRejected =
+      perturbation.mutations.length === 7 &&
+      perturbation.mutations.every(m => m.detected && m.verdictConsistent);
+    const passed = Boolean(parent075?.passed) && allMandatoryPassed && allMutationsRejected && hashChain.isValidChain;
 
     const evidenceRecord: ForensicEvidenceRecord076 = {
       gateId: 'SECP-076',
@@ -414,7 +425,7 @@ export class HardAcceptanceGate076 {
       reproducibilityHash: hashChain.reproducibilityHash,
       finalVerdictHash: hashChain.finalVerdictHash,
       stabilityClass: crossKernel.stabilityClass as any,
-      mutationsRejectedCount: perturbation.mutations.filter((m: any) => m.detected).length,
+      mutationsRejectedCount: perturbation.mutations.filter(m => m.detected).length,
       totalMutationsCount: perturbation.mutations.length,
       finalVerdict: passed ? 'PASS' : 'FAIL'
     };
@@ -459,7 +470,8 @@ export class HardAcceptanceGate076 {
     f: number[],
     crossKernel: CrossKernelSolveResult,
     perturbation: PerturbationSuiteResult,
-    reproducibility: ReproducibilityResult
+    reproducibility: ReproducibilityResult,
+    preChainPassed: boolean = true
   ): SECP076AuditHashChain {
     const timestamp = new Date().toISOString();
     const links: SECP076HashChainLink[] = [];
@@ -500,7 +512,7 @@ export class HardAcceptanceGate076 {
     });
 
     // Link 4: Load Hash
-    const loadPayload = JSON.stringify(loads);
+    const loadPayload = JSON.stringify({ loads, f: f.map(v => Number(v.toExponential(10))) });
     const loadHash = SECP075CryptographicChain.hashString(`LOAD:${loadPayload}`);
     cumulative = SECP075CryptographicChain.hashString(`${cumulative}->LOAD:${loadHash}`);
     links.push({
@@ -566,7 +578,7 @@ export class HardAcceptanceGate076 {
     });
 
     // Link 10: Mutation Hash
-    const mutationPayload = perturbation.mutations.map((m: any) => `${m.mutationId}:${m.detected}`).join('|');
+    const mutationPayload = perturbation.mutations.map(m => `${m.mutationId}:${m.detected}`).join('|');
     const mutationHash = SECP075CryptographicChain.hashString(`MUTATION:${mutationPayload}`);
     cumulative = SECP075CryptographicChain.hashString(`${cumulative}->MUTATION:${mutationHash}`);
     links.push({
@@ -588,29 +600,17 @@ export class HardAcceptanceGate076 {
     });
 
     // Link 12: Final Verdict Hash
-    const verdictPayload = `SECP-076:PASS:${links.length}:STABLE:${this.VERIFIER_VERSION}`;
+    const verdictToken = preChainPassed ? 'PASS' : 'FAIL';
+    const verdictPayload = `SECP-076:${verdictToken}:${links.length}:${crossKernel.stabilityClass}:${this.VERIFIER_VERSION}`;
     const finalVerdictHash = SECP075CryptographicChain.hashString(`${cumulative}->FINAL_VERDICT:${verdictPayload}`);
     links.push({
       step: 'FINAL_VERDICT',
-      payloadDescription: 'Cryptographically sealed SECP-076 FINAL-CLOSED gate verdict',
+      payloadDescription: `Cryptographically sealed SECP-076 ${verdictToken} gate verdict`,
       stepHash: finalVerdictHash,
       cumulativeChainHash: finalVerdictHash
     });
 
-    // Verify chain integrity
-    let isValidChain = true;
-    let runningHash = SECP075CryptographicChain.hashString(`PARENT_075:${parentGateHash}`);
-    if (links[0].cumulativeChainHash !== runningHash) isValidChain = false;
-
-    for (let i = 1; i < links.length - 1; i++) {
-      runningHash = SECP075CryptographicChain.hashString(`${runningHash}->${links[i].step}:${links[i].stepHash}`);
-      if (links[i].cumulativeChainHash !== runningHash) {
-        isValidChain = false;
-        break;
-      }
-    }
-
-    return {
+    const chain: SECP076AuditHashChain = {
       parentGateHash,
       inputHash,
       matrixHash,
@@ -626,15 +626,55 @@ export class HardAcceptanceGate076 {
       links,
       timestamp,
       verifierVersion: this.VERIFIER_VERSION,
-      isValidChain
+      isValidChain: false
     };
+    chain.isValidChain = this.verifyChainIntegrity(chain);
+    return chain;
   }
 
   /**
    * Verifies if any intermediate link in the hash chain was tampered with.
    */
   public static verifyChainIntegrity(chain: SECP076AuditHashChain): boolean {
-    if (!chain.links || chain.links.length !== 12) return false;
+    if (!chain || !chain.links || chain.links.length !== 12) return false;
+
+    const expectedSteps = [
+      'PARENT_GATE_075',
+      '076_INPUT',
+      'MATRIX',
+      'LOAD',
+      'BC',
+      'PROD_SOL',
+      'REF_SOL',
+      'RESIDUAL',
+      'ENERGY',
+      'MUTATION',
+      'REPRODUCIBILITY',
+      'FINAL_VERDICT'
+    ];
+    for (let i = 0; i < expectedSteps.length; i++) {
+      if (chain.links[i]?.step !== expectedSteps[i]) return false;
+    }
+
+    const expectedFieldHashes = [
+      chain.parentGateHash,
+      chain.inputHash,
+      chain.matrixHash,
+      chain.loadHash,
+      chain.bcHash,
+      chain.prodSolHash,
+      chain.refSolHash,
+      chain.residualHash,
+      chain.energyHash,
+      chain.mutationHash,
+      chain.reproducibilityHash,
+      chain.finalVerdictHash
+    ];
+    for (let i = 0; i < expectedFieldHashes.length; i++) {
+      if (!chain.links[i].stepHash || chain.links[i].stepHash !== expectedFieldHashes[i]) {
+        return false;
+      }
+    }
 
     let runningHash = SECP075CryptographicChain.hashString(`PARENT_075:${chain.parentGateHash}`);
     if (chain.links[0].cumulativeChainHash !== runningHash) return false;
@@ -648,7 +688,13 @@ export class HardAcceptanceGate076 {
     }
 
     const last = chain.links[chain.links.length - 1];
-    const expectedFinal = SECP075CryptographicChain.hashString(`${runningHash}->FINAL_VERDICT:SECP-076:PASS:${chain.links.length - 1}:STABLE:${this.VERIFIER_VERSION}`);
-    return last.cumulativeChainHash === expectedFinal && chain.finalVerdictHash === expectedFinal;
+    const validStabilityClasses: NumericalStabilityClass[] = ['STABLE', 'SENSITIVE'];
+    const matchesValidPassVerdict = validStabilityClasses.some(cls => {
+      const expectedFinal = SECP075CryptographicChain.hashString(
+        `${runningHash}->FINAL_VERDICT:SECP-076:PASS:${chain.links.length - 1}:${cls}:${this.VERIFIER_VERSION}`
+      );
+      return last.cumulativeChainHash === expectedFinal && chain.finalVerdictHash === expectedFinal;
+    });
+    return matchesValidPassVerdict;
   }
 }

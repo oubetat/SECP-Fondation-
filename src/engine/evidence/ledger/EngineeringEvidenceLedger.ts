@@ -7,6 +7,7 @@ import {
   EngineeringEvidenceRecord,
   EvidenceLedgerEntry,
   EvidenceRegistrationParams,
+  EvidenceProducerType,
   EvidenceState,
   CustodyTransitionRecord,
   LedgerVerificationReport,
@@ -36,6 +37,8 @@ export class EngineeringEvidenceLedger {
   private policyEngine?: EngineeringPolicyEngine;
   private governanceEngine?: EnterpriseGovernanceEngine;
   private identityService: EngineeringIdentityService;
+  private busSubscriptions = new Map<EvidenceBus, { subscriptionId: string; unsubscribe: () => boolean }>();
+  private lastIngestionError?: string;
 
   public static getInstance(): EngineeringEvidenceLedger {
     if (!EngineeringEvidenceLedger.instance) {
@@ -95,25 +98,25 @@ export class EngineeringEvidenceLedger {
       const policyContext = {
         subject: {
           identityId: params.engineeringObjectId,
-          objectType: params.evidenceType as any,
+          objectType: String(params.evidenceType),
           projectId: params.projectId,
           revisionId: params.objectRevision,
           objectVersion: 1,
           createdBy: params.producerIdentity,
           contentHash: EvidenceHasher.hashObject(params.payload),
           timestamp: new Date().toISOString(),
-          classification: 'INTERNAL' as any,
+          classification: 'INTERNAL',
           tags: []
         },
         operation: 'REGISTER_EVIDENCE',
         actor: {
           id: params.producerIdentity,
-          type: params.producerType as any,
+          type: params.producerType,
           capabilities: []
         },
         environment: {
           timestamp: new Date().toISOString(),
-          stage: 'PRODUCTION' as any
+          stage: 'PRODUCTION'
         }
       };
       const evalResult = this.policyEngine.evaluate(policyContext);
@@ -300,32 +303,90 @@ export class EngineeringEvidenceLedger {
   }
 
   /**
-   * Links and automatically subscribes to an EvidenceBus instance.
+   * Returns the most recent ingestion error captured while consuming EvidenceBus envelopes.
    */
-  public subscribeToEvidenceBus(bus: EvidenceBus): void {
-    bus.subscribe(
-      {},
-      async (envelope: EvidenceEnvelope) => {
-        try {
-          this.registerEvidence({
-            evidenceType: envelope.evidenceType,
-            engineeringObjectId: envelope.correlation?.engineeringObjectId || 'GLOBAL_OBJECT',
-            objectRevision: envelope.provenance?.environment || 'REV_01',
-            projectId: envelope.correlation?.workflowId || 'DEFAULT_PROJECT',
-            organizationId: 'SECP_ORG',
-            producerIdentity: envelope.provenance?.producerId || 'ANONYMOUS_PRODUCER',
-            producerType: (envelope.provenance?.producerType as any) || 'SERVICE',
-            sourceSystem: envelope.provenance?.sourceCapability || 'EVIDENCE_BUS',
-            sourceVersion: envelope.identity?.schemaVersion || '1.0.0',
-            payload: envelope.payload || {},
-            eventId: envelope.correlation?.eventId,
-            correlationId: envelope.correlation?.correlationId
-          });
-        } catch (e: any) {
-          console.warn(`[EngineeringEvidenceLedger] Error consuming envelope from EvidenceBus:`, e.message);
-        }
+  public getLastIngestionError(): string | undefined {
+    return this.lastIngestionError;
+  }
+
+  /**
+   * Links and synchronously subscribes to an EvidenceBus instance (idempotent per active subscription).
+   */
+  public subscribeToEvidenceBus(bus: EvidenceBus): () => void {
+    const existing = this.busSubscriptions.get(bus);
+    if (existing && bus.isSubscriptionActive(existing.subscriptionId)) {
+      return () => this.unsubscribeFromEvidenceBus(bus);
+    }
+
+    const sub = bus.subscribeWithReceipt({}, (envelope: EvidenceEnvelope) => {
+      try {
+        this.registerEvidence({
+          evidenceType: envelope.evidenceType,
+          engineeringObjectId: envelope.correlation?.engineeringObjectId || 'GLOBAL_OBJECT',
+          objectRevision: envelope.provenance?.environment || 'REV_01',
+          projectId: envelope.correlation?.workflowId || 'DEFAULT_PROJECT',
+          organizationId: 'SECP_ORG',
+          producerIdentity: envelope.provenance?.producerId || 'ANONYMOUS_PRODUCER',
+          producerType: EngineeringEvidenceLedger.mapEnvelopeProducerType(envelope.provenance?.producerType),
+          sourceSystem: envelope.provenance?.sourceCapability || 'EVIDENCE_BUS',
+          sourceVersion: envelope.identity?.schemaVersion || '1.0.0',
+          payload: envelope.payload || {},
+          eventId: envelope.correlation?.eventId,
+          correlationId: envelope.correlation?.correlationId
+        });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        this.lastIngestionError = message;
+        throw err;
       }
-    );
+    });
+
+    this.busSubscriptions.set(bus, {
+      subscriptionId: sub.subscriptionId,
+      unsubscribe: sub.unsubscribe
+    });
+
+    return () => this.unsubscribeFromEvidenceBus(bus);
+  }
+
+  private static mapEnvelopeProducerType(
+    producerType?: 'ENGINE' | 'SOLVER' | 'WORKFLOW' | 'VERIFIER' | 'OPERATOR' | 'SYSTEM' | 'AI'
+  ): EvidenceProducerType {
+    switch (producerType) {
+      case 'OPERATOR':
+        return 'HUMAN';
+      case 'SOLVER':
+        return 'SOLVER';
+      case 'SYSTEM':
+        return 'SYSTEM';
+      case 'AI':
+        return 'AI_AGENT';
+      case 'VERIFIER':
+        return 'VERIFICATION_ENGINE';
+      case 'ENGINE':
+      case 'WORKFLOW':
+      default:
+        return 'SERVICE';
+    }
+  }
+
+  /**
+   * Unsubscribes this ledger from a specific EvidenceBus or all tracked buses.
+   */
+  public unsubscribeFromEvidenceBus(bus?: EvidenceBus): void {
+    if (bus) {
+      const existing = this.busSubscriptions.get(bus);
+      if (existing) {
+        existing.unsubscribe();
+        this.busSubscriptions.delete(bus);
+      }
+      return;
+    }
+
+    for (const [, sub] of this.busSubscriptions.entries()) {
+      sub.unsubscribe();
+    }
+    this.busSubscriptions.clear();
   }
 
   /**
@@ -351,9 +412,11 @@ export class EngineeringEvidenceLedger {
    * Resets ledger (primarily for test harness isolation).
    */
   public reset(): void {
+    this.unsubscribeFromEvidenceBus();
     this.entries = [];
     this.recordsMap.clear();
     this.entriesMap.clear();
     this.custodyHistory.clear();
+    this.lastIngestionError = undefined;
   }
 }

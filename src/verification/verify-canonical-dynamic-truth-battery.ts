@@ -65,7 +65,9 @@ export async function runCanonicalDynamicTruthBattery(): Promise<boolean> {
       lastCamToolpathRevision: 10,
       lastDrawingRevision: 10,
       lastBomRevision: 10
-    }
+    },
+    derived: {},
+    evidence: []
   };
 
   (baselineDoc as any).documentHash = TelemetryHasher.hashObject(baselineDoc);

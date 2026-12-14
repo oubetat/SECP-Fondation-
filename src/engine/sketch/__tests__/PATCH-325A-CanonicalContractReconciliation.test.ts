@@ -206,8 +206,8 @@ describe('PATCH-325A: Canonical Sketch Contract & Forensic Schema Reconciliation
     });
 
     expect(result.success).toBe(true);
-    expect(result.document.features.length).toBe(2); // SKETCH + EXTRUDE
-    expect(result.document.sketches.length).toBe(1);
+    expect(result.document.features?.length).toBe(2); // SKETCH + EXTRUDE
+    expect(result.document.sketches?.length).toBe(1);
 
     // Verify Evaluated B-Rep Solid output
     const evalSolid = result.evaluatedShape;

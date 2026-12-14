@@ -359,7 +359,9 @@ export class Fvm3DMeshGenerator {
       boundingBox: {
         min: { ...mesh.boundingBox.min },
         max: { ...mesh.boundingBox.max }
-      }
+      },
+      ...(mesh.provenance ? { provenance: { ...mesh.provenance } } : {}),
+      ...(mesh.meshProvenance ? { meshProvenance: { ...mesh.meshProvenance } } : {})
     };
   }
 

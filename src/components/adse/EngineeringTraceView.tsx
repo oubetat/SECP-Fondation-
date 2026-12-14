@@ -11,6 +11,11 @@ import {
   Share2
 } from 'lucide-react';
 import { ADSEWorkbenchBridge } from '../../engine/adse/workbench/ADSEWorkbenchBridge';
+import {
+  DigitalThreadNode,
+  DigitalThreadEdge,
+  EngineeringLineage
+} from '../../engine/adse/p4/types';
 
 interface Props {
   initialNodeId?: string;
@@ -19,10 +24,10 @@ interface Props {
 
 export const EngineeringTraceView: React.FC<Props> = ({ initialNodeId, onSelectEntity }) => {
   const bridge = ADSEWorkbenchBridge.getInstance();
-  const [nodes, setNodes] = useState<any[]>([]);
-  const [edges, setEdges] = useState<any[]>([]);
+  const [nodes, setNodes] = useState<DigitalThreadNode[]>([]);
+  const [edges, setEdges] = useState<DigitalThreadEdge[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string>(initialNodeId || '');
-  const [traceResult, setTraceResult] = useState<any>(null);
+  const [traceResult, setTraceResult] = useState<EngineeringLineage | null>(null);
 
   const loadThread = () => {
     const allNodes = bridge.p4.registry.getAllNodes();
@@ -40,8 +45,12 @@ export const EngineeringTraceView: React.FC<Props> = ({ initialNodeId, onSelectE
 
   useEffect(() => {
     if (selectedNodeId) {
-      const traces = bridge.p4.traceability.getTracesForNode(selectedNodeId);
-      setTraceResult(traces);
+      try {
+        const traces = bridge.p4.traceability.getEngineeringLineage(selectedNodeId);
+        setTraceResult(traces);
+      } catch {
+        setTraceResult(null);
+      }
     } else {
       setTraceResult(null);
     }

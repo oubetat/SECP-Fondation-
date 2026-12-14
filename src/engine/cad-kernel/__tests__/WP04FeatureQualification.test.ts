@@ -67,7 +67,21 @@ describe('SECP-CAD-KERNEL-PHASE-2-001 — WP-04 Advanced Feature-Based Modeling 
   it('QUAL-02: Feature Suppression & Unsuppression with Downstream Dependency Invalidation', () => {
     const history = new FeatureHistory('DOC_FEAT_02');
 
-    const f1 = history.addFeature('SKETCH', 'S1', { type: 'SKETCH', name: 'S1', parameters: {}, inputReferences: [] });
+    const f1 = history.addFeature('SKETCH', 'S1', {
+      type: 'SKETCH',
+      name: 'S1',
+      parameters: {
+        plane: 'XY',
+        closedProfile: true,
+        entities: [
+          { type: 'LINE', id: 'E0', data: { x1: 0, y1: 0, x2: 50, y2: 0 } },
+          { type: 'LINE', id: 'E1', data: { x1: 50, y1: 0, x2: 50, y2: 50 } },
+          { type: 'LINE', id: 'E2', data: { x1: 50, y1: 50, x2: 0, y2: 50 } },
+          { type: 'LINE', id: 'E3', data: { x1: 0, y1: 50, x2: 0, y2: 0 } }
+        ]
+      },
+      inputReferences: []
+    });
     const f2 = history.addFeature('EXTRUDE', 'E1', { type: 'EXTRUDE', name: 'E1', parameters: { depth: 10 }, inputReferences: [{ targetFeatureId: f1.id }] }, [f1.id]);
     const f3 = history.addFeature('HOLE', 'H1', { type: 'HOLE', name: 'H1', parameters: { diameter: 5 }, inputReferences: [{ targetFeatureId: f2.id }] }, [f2.id]);
 

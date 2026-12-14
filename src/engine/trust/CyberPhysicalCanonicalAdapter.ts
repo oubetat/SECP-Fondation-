@@ -296,6 +296,7 @@ export class CyberPhysicalCanonicalAdapter {
       calibrationId: cpisEnvelope.calibrationIdentity?.calibrationId || 'UNKNOWN_CALIBRATION',
       acquisitionId: cpisEnvelope.acquisitionId,
       acquiredAt: cpisEnvelope.acquiredAt,
+      nonce: (cpisEnvelope as { nonce?: number }).nonce ?? 0,
       points,
       rawMeasurementHash,
       signature: cpisEnvelope.signature,

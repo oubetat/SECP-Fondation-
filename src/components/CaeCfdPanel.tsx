@@ -22,6 +22,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { CaeCfdService } from '../engine/engineering_cfd/CaeCfdService';
+import { CfdEngine, CfdFlowResult } from '../engine/cfdEngine';
 import { HardAcceptanceGate377, Gate377Report } from '../engine/engineering_cfd/HardAcceptanceGate377';
 import { EngineeringDocument, CFDModel } from '../engine/cad-kernel/document/CADDocument';
 import { CadSolidEntity } from '../engine/cadKernel';
@@ -108,25 +109,38 @@ export function CaeCfdPanel({
   const [vtkOutput, setVtkOutput] = useState<string | null>(null);
   const [copiedVtk, setCopiedVtk] = useState<boolean>(false);
 
+  const isParamsReady =
+    inletVelocity !== null &&
+    fluidViscosity !== null &&
+    density !== null &&
+    maxSteps !== null;
+
   // Truth Status Descriptor (Always Truthfully Classified as ANALYTICAL 1D/Quasi-3D or BENCHMARK)
   const truthDescriptor = useMemo(() => {
+    const revNum =
+      typeof canonicalDocument?.revision === 'string'
+        ? parseInt(canonicalDocument.revision, 10) || undefined
+        : canonicalDocument?.revision;
+    const solutionInputHash = solution?.meshHash ?? solution?.cadGeometryHash;
     return deriveTruthProvenance({
       hasActiveGeometry,
       algorithmType: 'ANALYTICAL_1D_CFD',
       documentId: canonicalDocument?.documentId,
-      revision: canonicalDocument?.revision,
-      inputHash: solution?.solutionHash,
+      revision: revNum,
+      inputHash: solutionInputHash,
       isExecuting: isSolving,
       hasResult: Boolean(solution),
-      verificationPassed: Boolean(solution && solution.residuals < 1e-3),
-      evidenceId: solution ? `EV_CFD_${solution.solutionHash.slice(0, 8)}` : undefined,
+      verificationPassed: Boolean(solution && (solution.continuityResidual ?? 1) < 1e-3),
+      evidenceId: solution
+        ? `EV_CFD_${(solutionInputHash ?? solution.flowRegime).slice(0, 8)}`
+        : undefined,
       isBenchmarkMode: modelMode === 'BENCHMARK'
     });
   }, [modelMode, hasActiveGeometry, canonicalDocument?.documentId, canonicalDocument?.revision, solution, isSolving]);
 
   // Aerodynamic Forces computation based on solution
   const aeroForces = useMemo(() => {
-    if (!solution) return null;
+    if (!solution || density === null || inletVelocity === null) return null;
     const dynamicPressure = 0.5 * density * inletVelocity * inletVelocity;
     // Estimated drag coefficient based on Reynolds number and flow regime
     const cd = solution.flowRegime === 'TURBULENT' ? 0.42 : solution.flowRegime === 'TRANSITIONAL' ? 0.35 : 0.28;
@@ -143,15 +157,23 @@ export function CaeCfdPanel({
   const [gateReport, setGateReport] = useState<Gate377Report | null>(null);
 
   const handleRunSimulation = async () => {
+    if (
+      inletVelocity === null ||
+      fluidViscosity === null ||
+      density === null ||
+      maxSteps === null
+    ) {
+      return;
+    }
     setIsSolving(true);
     setGateReport(null);
     try {
       const service = CaeCfdService.getInstance();
       const res = await service.runSimulation({
-        inletVelocity: Number(inletVelocity),
-        fluidViscosity: Number(fluidViscosity),
-        maxSteps: Number(maxSteps),
-        density: Number(density)
+        inletVelocity,
+        fluidViscosity,
+        maxSteps,
+        density
       }, activeSolid?.geometryHash || canonicalDocument?.derived?.geometryHash);
       setSolution(res);
       setVtkOutput(null);
@@ -163,17 +185,17 @@ export function CaeCfdPanel({
       // Commit to canonical document via Service
       if (report.passed && canonicalDocument && onUpdateCanonicalDocument) {
         const updatedDoc = await service.commitToCanonicalDocument(canonicalDocument, {
-          inletVelocity: Number(inletVelocity),
-          fluidViscosity: Number(fluidViscosity),
-          maxSteps: Number(maxSteps),
-          density: Number(density)
+          inletVelocity,
+          fluidViscosity,
+          maxSteps,
+          density
         }, res);
         
         if (updatedDoc) {
           onUpdateCanonicalDocument(updatedDoc);
         }
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('CFD Simulation error:', e);
     } finally {
       setIsSolving(false);
@@ -185,7 +207,7 @@ export function CaeCfdPanel({
     try {
       const vtk = CfdEngine.exportVTKMesh(solution, 'VTK_ASCII');
       setVtkOutput(vtk);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('VTK Export error:', e);
     }
   };
@@ -252,9 +274,9 @@ export function CaeCfdPanel({
 
           <button
             onClick={handleRunSimulation}
-            disabled={isSolving}
+            disabled={isSolving || !isParamsReady}
             className={`flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-black shadow-lg transition cursor-pointer ${
-              isSolving
+              isSolving || !isParamsReady
                 ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
                 : 'bg-amber-600 hover:bg-amber-500 text-white shadow-amber-500/20'
             }`}
@@ -281,7 +303,7 @@ export function CaeCfdPanel({
         <div className="text-right font-mono text-[11px] text-slate-400">
           <span>Target: {geometryStats.name}</span>
           <span className="mx-2 text-slate-700">|</span>
-          <span>Inlet: {inletVelocity} m/s</span>
+          <span>Inlet: {inletVelocity !== null ? `${inletVelocity} m/s` : 'UNASSIGNED'}</span>
         </div>
       </div>
 
@@ -299,14 +321,18 @@ export function CaeCfdPanel({
               <div>
                 <div className="flex justify-between mb-1">
                   <span className="text-slate-400">Inlet Airspeed (V∞):</span>
-                  <span className="font-bold text-amber-400 font-mono">{inletVelocity} m/s ({(inletVelocity * 3.6).toFixed(0)} km/h)</span>
+                  <span className="font-bold text-amber-400 font-mono">
+                    {inletVelocity !== null
+                      ? `${inletVelocity} m/s (${(inletVelocity * 3.6).toFixed(0)} km/h)`
+                      : 'UNASSIGNED'}
+                  </span>
                 </div>
                 <input
                   type="range"
                   min="2"
                   max="60"
                   step="1"
-                  value={inletVelocity}
+                  value={inletVelocity ?? 2}
                   onChange={(e) => setInletVelocity(parseFloat(e.target.value))}
                   className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
                 />
@@ -317,8 +343,9 @@ export function CaeCfdPanel({
                 <input
                   type="number"
                   step="1e-6"
-                  value={fluidViscosity}
-                  onChange={(e) => setFluidViscosity(parseFloat(e.target.value) || 1.5e-5)}
+                  value={fluidViscosity ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setFluidViscosity(e.target.value === '' ? null : parseFloat(e.target.value))}
                   className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                 />
                 <span className="text-[10px] text-slate-500">Air standard at 20°C: 1.5e-5 m²/s</span>
@@ -329,8 +356,9 @@ export function CaeCfdPanel({
                 <input
                   type="number"
                   step="0.01"
-                  value={density}
-                  onChange={(e) => setDensity(parseFloat(e.target.value) || 0)}
+                  value={density ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setDensity(e.target.value === '' ? null : parseFloat(e.target.value))}
                   className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                 />
                 <span className="text-[10px] text-slate-500">Standard Sea Level: 1.225 kg/m³</span>
@@ -340,8 +368,9 @@ export function CaeCfdPanel({
                 <label className="text-slate-400 block mb-1">Max RANS Iteration Steps:</label>
                 <input
                   type="number"
-                  value={maxSteps}
-                  onChange={(e) => setMaxSteps(parseInt(e.target.value) || 100)}
+                  value={maxSteps ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setMaxSteps(e.target.value === '' ? null : parseInt(e.target.value, 10))}
                   className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                 />
               </div>
@@ -441,7 +470,8 @@ export function CaeCfdPanel({
               </div>
               <button
                 onClick={handleRunSimulation}
-                className="px-8 py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-black shadow-lg transition"
+                disabled={isSolving || !isParamsReady}
+                className="px-8 py-2.5 bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl text-xs font-black shadow-lg transition"
               >
                 Execute Solver Run
               </button>

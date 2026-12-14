@@ -196,7 +196,14 @@ describe('SECP-3D-TOPOLOGY-PICKING-CONTRACT-002: Canonical 3D Topology Picking &
       normals: [],
       indices: [],
       hasGeometry: false,
-      facesCount: 0
+      facesCount: 0,
+      topologyMap: {
+        faceTriangleMap: {},
+        edgeVertexMap: {},
+        vertexIndexMap: {},
+        sharedEdges: []
+      },
+      timestamp: 0
     };
 
     expect(resolveCanonicalFaceFromTriangle(0, emptyRenderData)).toBeNull();
@@ -267,7 +274,7 @@ describe('SECP-3D-TOPOLOGY-PICKING-CONTRACT-002: Canonical 3D Topology Picking &
         const pick = resolveCanonicalFaceFromTriangle(triangleIndex, renderData);
         expect(pick).not.toBeNull();
         expect(pick!.lineage).toBeDefined();
-        expect(pick!.lineage?.featureId).toBe(entry.lineage.featureId);
+        expect(pick!.lineage?.createdByFeature).toBe(entry.lineage.createdByFeature);
       }
     }
 
@@ -430,7 +437,7 @@ describe('SECP-3D-TOPOLOGY-PICKING-CONTRACT-002: Canonical 3D Topology Picking &
     // Corrupt renderData without topology map
     const corruptRenderData: CanonicalRenderData = {
       ...renderData,
-      topologyMap: undefined
+      topologyMap: undefined as unknown as CanonicalRenderData['topologyMap']
     };
 
     expect(resolveCanonicalEdgeFromTriangle(0, corruptRenderData)).toBeNull();

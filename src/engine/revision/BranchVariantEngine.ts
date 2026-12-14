@@ -793,7 +793,7 @@ export class BranchVariantEngine {
     const featSource = sourceRev.content?.features || [];
     const featTarget = targetRev.content?.features || [];
     if (JSON.stringify(featSource) !== JSON.stringify(featBase) && JSON.stringify(featTarget) !== JSON.stringify(featBase)) {
-      if (featSource.length !== featTarget.length || featSource.some((f, i) => f !== featTarget[i])) {
+      if (featSource.length !== featTarget.length || featSource.some((f: any, i: number) => f !== featTarget[i])) {
         conflicts['features'] = {
           key: 'features',
           description: `Feature Tree topologies diverged on both paths. Manual structural sorting is required.`,

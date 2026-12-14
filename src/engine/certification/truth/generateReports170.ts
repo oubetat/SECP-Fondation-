@@ -3,18 +3,18 @@
  * PATCH-170: Engineering Truth Certificate Report Generator
  */
 
-import { HardAcceptanceGate170, Gate170Report } from './HardAcceptanceGate170';
-const fs = null;
-const path = null;
+import { HardAcceptanceGate170 } from './HardAcceptanceGate170';
 
 export async function generateReports170() {
   if (typeof window !== 'undefined') {
     console.log("[REPORT] Skipping file report generation in browser environment.");
     return null;
   }
+  const fs = await import('fs');
+  const path = await import('path');
   console.log("[PATCH-170] Executing Engineering Truth Certificate Gate...");
   const report = await HardAcceptanceGate170.evaluate();
-  
+
   const jsonPath = path.join(process.cwd(), 'PATCH170_ENGINEERING_TRUTH_CERTIFICATE_REPORT.json');
   const mdPath = path.join(process.cwd(), 'PATCH170_ENGINEERING_TRUTH_CERTIFICATE_REPORT.md');
 
@@ -23,8 +23,7 @@ export async function generateReports170() {
 
   // Generate Markdown
   let md = `# SECP Industrial OS v2 — Engineering Truth Certificate Report\n\n`;
-  md += `**Patch ID:** ${report.patchId
-}\n`;
+  md += `**Patch ID:** ${report.patchId}\n`;
   md += `**Timestamp:** ${report.timestamp}\n`;
   md += `**Final Verdict:** ${report.verdict === 'PASS' ? '✅ PASS' : '❌ FAIL'}\n\n`;
 
@@ -41,7 +40,7 @@ export async function generateReports170() {
   md += `## 🧪 Acceptance Gate Results\n\n`;
   md += `| ID | Description | Result | Verdict |\n`;
   md += `| :--- | :--- | :--- | :--- |\n`;
-  
+
   report.checks.forEach(check => {
     md += `| ${check.id} | ${check.description} | ${check.passed ? '✅ PASS' : '❌ FAIL'} | ${check.verdict} |\n`;
   });
@@ -55,10 +54,10 @@ export async function generateReports170() {
   md += `- **Lifecycle Management**: Supports drafting, issuance, verification, and revocation of certificates.\n`;
 
   fs.writeFileSync(mdPath, md);
-  
+
   console.log(`[PATCH-170] Reports generated:`);
   console.log(` - JSON: ${jsonPath}`);
   console.log(` - MD: ${mdPath}`);
-  
+
   return report;
 }

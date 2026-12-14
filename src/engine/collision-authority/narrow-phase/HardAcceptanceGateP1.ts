@@ -149,7 +149,7 @@ export class HardAcceptanceGateP1 {
     // P1-G07: Degenerate geometry fails safely
     const degenTri: Triangle3DExact = { v0: { x: 0, y: 0, z: 0 }, v1: { x: 0, y: 0, z: 0 }, v2: { x: 0, y: 0, z: 0 } };
     const degenRes = ExactNarrowPhaseMath.closestPointSegmentToTriangle({ x: 0, y: 0, z: 10 }, { x: 0, y: 0, z: 20 }, degenTri);
-    const g07Pass = degenRes.isDegenerate && degenRes.distance === 10 && !isNaN(degenRes.distance);
+    const g07Pass = Boolean(degenRes.isDegenerate) && degenRes.distance === 10 && !isNaN(degenRes.distance);
     scorecard['P1-G07_DegenerateGeometrySafelyHandled'] = {
       pass: g07Pass,
       description: 'Zero-area triangles and zero-length segments handled safely without throwing or returning NaN.'
@@ -157,7 +157,7 @@ export class HardAcceptanceGateP1 {
 
     // P1-G08: Near-contact numerical behavior deterministic & documented
     const nearTouch = ExactNarrowPhaseMath.capsuleToTriangleDistance({ x: 20, y: 20, z: 10.000000001 }, { x: 20, y: 20, z: 5.000000001 }, 5.0, standardTri);
-    const g08Pass = Math.abs(nearTouch.clearanceMm) < 1e-6 && nearTouch.isTouching;
+    const g08Pass = Math.abs(nearTouch.clearanceMm) < 1e-6 && Boolean(nearTouch.isTouching);
     scorecard['P1-G08_NearContactDeterminism'] = {
       pass: g08Pass,
       description: 'Epsilon-scale contact within 1e-9 tolerance correctly categorized as touching contact.'

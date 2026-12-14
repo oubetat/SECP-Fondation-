@@ -688,7 +688,7 @@ export class PhantomAdversarialQualificationEngine {
 
     const detected = hasMissingBackend || isUnprovenOrFake || hasDeadRoute || isSelfAttested || isVerifierFake || isEvidenceCorrupted || isShadowPipeline || isMismatch;
 
-    let detectedAs = rec.finalVerdict;
+    let detectedAs: AdversarialQualificationResult['detectedAs'] = rec.finalVerdict;
     if (detected) {
       detectedAs = 'CRITICAL FAILURE';
     }

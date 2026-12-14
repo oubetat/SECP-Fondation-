@@ -194,7 +194,7 @@ export class NURBSFeatureTree {
     const event: IndustrialOSEvent = {
       eventId: `EVT_${Math.random().toString(36).substring(2, 9)}`,
       type,
-      surfaceId: this.surfaceData.surfaceId,
+      surfaceId: this.surfaceData.surfaceId ?? this.surfaceData.id ?? 'NURBS_SURFACE',
       timestamp: new Date().toISOString(),
       payload,
       evidenceHash: NURBSEngine.computeGeometryHash(this.currentSurface)

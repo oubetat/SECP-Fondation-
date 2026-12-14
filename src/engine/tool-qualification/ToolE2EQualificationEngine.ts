@@ -155,8 +155,9 @@ export class ToolE2EQualificationEngine {
         return this.buildRecord(toolId, capability, workbench, true, stages, stageDetails, 'FAIL');
       }
 
-      docAfterCreate = createRes.document;
-      const syncRes1 = syncEngine.applyMutation(docAfterCreate, 'MUTATION');
+      const createdDoc = createRes.document;
+      docAfterCreate = createdDoc;
+      const syncRes1 = syncEngine.applyMutation(createdDoc, 'MUTATION');
       if (!syncRes1.success) {
         stages.CREATE = 'FAIL';
         stageDetails.CREATE = `State sync failed after create: ${syncRes1.error}`;
@@ -165,11 +166,11 @@ export class ToolE2EQualificationEngine {
 
       stages.CREATE = 'PASS';
       beforeHash = syncRes1.snapshot?.viewport.bRepHash || 'HASH_CREATE';
-      stageDetails.CREATE = `Create successful. Snapshot revision: ${syncRes1.snapshot?.revision}, Features: ${docAfterCreate.features.length}`;
+      stageDetails.CREATE = `Create successful. Snapshot revision: ${syncRes1.snapshot?.revision}, Features: ${(createdDoc.features ?? []).length}`;
 
       // 2. STAGE: MODIFY
-      const modifyIntent = this.buildModifyIntent(toolId, docId, docAfterCreate);
-      const modifyRes = await CanonicalIntentDispatcher277.dispatch(modifyIntent, docAfterCreate);
+      const modifyIntent = this.buildModifyIntent(toolId, docId, createdDoc);
+      const modifyRes = await CanonicalIntentDispatcher277.dispatch(modifyIntent, createdDoc);
 
       if (!modifyRes.success || !modifyRes.document) {
         stages.MODIFY = 'FAIL';
@@ -177,8 +178,9 @@ export class ToolE2EQualificationEngine {
         return this.buildRecord(toolId, capability, workbench, true, stages, stageDetails, 'FAIL');
       }
 
-      docAfterModify = modifyRes.document;
-      const syncRes2 = syncEngine.applyMutation(docAfterModify, 'MUTATION');
+      const modifiedDoc = modifyRes.document;
+      docAfterModify = modifiedDoc;
+      const syncRes2 = syncEngine.applyMutation(modifiedDoc, 'MUTATION');
       if (!syncRes2.success) {
         stages.MODIFY = 'FAIL';
         stageDetails.MODIFY = `State sync failed after modify: ${syncRes2.error}`;
@@ -190,7 +192,7 @@ export class ToolE2EQualificationEngine {
       stageDetails.MODIFY = `Modify successful. Snapshot revision: ${syncRes2.snapshot?.revision}`;
 
       // 3. STAGE: REGENERATE
-      const evalRes = DocumentEvaluator.evaluate(docAfterModify);
+      const evalRes = DocumentEvaluator.evaluate(modifiedDoc);
       if (!evalRes.success) {
         stages.REGENERATE = 'FAIL';
         stageDetails.REGENERATE = `DocumentEvaluator failed regeneration: ${evalRes.error}`;
@@ -201,10 +203,10 @@ export class ToolE2EQualificationEngine {
       stageDetails.REGENERATE = `Regenerate successful. Evaluation time: ${evalRes.evaluationTimeMs}ms, Hash: ${evalRes.derivedArtifacts?.bRepHash}`;
 
       // 4. STAGE: UNDO
-      const undoSnap = syncEngine.applyUndo(docAfterCreate);
-      if (!undoSnap || undoSnap.revision !== docAfterCreate.revision) {
+      const undoSnap = syncEngine.applyUndo(createdDoc);
+      if (!undoSnap || undoSnap.revision !== createdDoc.revision) {
         stages.UNDO = 'FAIL';
-        stageDetails.UNDO = `Undo snapshot revision mismatch. Expected ${docAfterCreate.revision}, got ${undoSnap?.revision}`;
+        stageDetails.UNDO = `Undo snapshot revision mismatch. Expected ${createdDoc.revision}, got ${undoSnap?.revision}`;
         return this.buildRecord(toolId, capability, workbench, true, stages, stageDetails, 'FAIL');
       }
 
@@ -212,10 +214,10 @@ export class ToolE2EQualificationEngine {
       stageDetails.UNDO = `Undo successful. Reverted to revision ${undoSnap.revision}`;
 
       // 5. STAGE: REDO
-      const redoSnap = syncEngine.applyRedo(docAfterModify);
-      if (!redoSnap || redoSnap.revision !== docAfterModify.revision) {
+      const redoSnap = syncEngine.applyRedo(modifiedDoc);
+      if (!redoSnap || redoSnap.revision !== modifiedDoc.revision) {
         stages.REDO = 'FAIL';
-        stageDetails.REDO = `Redo snapshot revision mismatch. Expected ${docAfterModify.revision}, got ${redoSnap?.revision}`;
+        stageDetails.REDO = `Redo snapshot revision mismatch. Expected ${modifiedDoc.revision}, got ${redoSnap?.revision}`;
         return this.buildRecord(toolId, capability, workbench, true, stages, stageDetails, 'FAIL');
       }
 
@@ -333,7 +335,8 @@ export class ToolE2EQualificationEngine {
    * Builds default Modify Intent for a tool.
    */
   private static buildModifyIntent(toolId: string, documentId: string, docAfterCreate: EngineeringDocument): any {
-    const targetFeature = docAfterCreate.features.find(f => f.type === 'EXTRUDE') || docAfterCreate.features[docAfterCreate.features.length - 1] || docAfterCreate.features[0];
+    const features = docAfterCreate.features ?? [];
+    const targetFeature = features.find(f => f.type === 'EXTRUDE') || features[features.length - 1] || features[0];
     const targetFeatureId = (targetFeature as any)?.featureId || targetFeature?.id || 'FEAT-1';
 
     switch (toolId) {

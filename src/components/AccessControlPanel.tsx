@@ -10,7 +10,8 @@ import {
   AccessDecision,
   SecurityEventClassification,
   AccessAuditEvent,
-  MembershipStatus
+  MembershipStatus,
+  ConfidentialityLevel
 } from '../engine/collaboration/AccessControlTypes';
 import { HardAcceptanceGate293, Gate293Report } from '../engine/collaboration/HardAcceptanceGate293';
 import { ShieldCheck, UserPlus, Lock, Unlock, AlertOctagon, UserCog, History, Search, ShieldAlert, CheckCircle2, XCircle, Users, Fingerprint, Server, Layers, ChevronRight, Filter, Eye, KeyRound, FileCheck, Ban, Clock, Building, Cpu, RefreshCw, Sliders, Check, Shield, Activity, Award } from 'lucide-react';
@@ -33,7 +34,7 @@ export function AccessControlPanel() {
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [lockedByUser, setLockedByUser] = useState<string>('OTHER_USER');
   const [resourceOwner, setResourceOwner] = useState<string>('OTHER_USER');
-  const [confidentiality, setConfidentiality] = useState<'INTERNAL' | 'RESTRICTED' | 'PUBLIC' | 'SUPPLIER_SHARED'>('INTERNAL');
+  const [confidentiality, setConfidentiality] = useState<ConfidentialityLevel>('INTERNAL');
   const [isAiAgent, setIsAiAgent] = useState<boolean>(false);
   const [currentTenant, setCurrentTenant] = useState<string>('TENANT-MAIN');
   const [resourceTenant, setResourceTenant] = useState<string>('TENANT-MAIN');
@@ -259,7 +260,9 @@ export function AccessControlPanel() {
           <div>
             <div className="text-[10px] font-mono text-slate-400 uppercase font-bold">Security Gate 293</div>
             <div className={`text-lg font-black ${testReport?.passed ? 'text-emerald-400' : 'text-rose-400'}`}>
-              {testReport?.passed ? 'PROVEN (24/24)' : 'FAILED'}
+              {testReport?.passed
+                ? `PROVEN (${testReport.results.filter(r => r.status === 'PASS').length}/${testReport.results.length})`
+                : 'FAILED'}
             </div>
           </div>
         </div>
@@ -267,19 +270,19 @@ export function AccessControlPanel() {
 
       {/* 3. Tab Selectors */}
       <div className="flex border-b border-slate-800 gap-2 overflow-x-auto pb-1">
-        {[
+        {([
           { id: 'SANDBOX', label: 'Interactive Evaluator', icon: Fingerprint },
           { id: 'MEMBERS', label: 'Project Membership', icon: Users },
           { id: 'MATRIX', label: 'RBAC Permission Matrix', icon: KeyRound },
           { id: 'AUDIT', label: 'Security Audit Stream', icon: History },
           { id: 'GATE', label: 'Hard Gate 293 Report', icon: ShieldAlert },
-        ].map(tab => {
+        ] as const).map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-extrabold transition-all font-mono ${
                 isActive 
                   ? 'bg-slate-900 text-teal-400 border-t border-x border-slate-800 shadow-lg' 
@@ -334,17 +337,17 @@ export function AccessControlPanel() {
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-200"
                   >
                     <option value="OWNER">OWNER</option>
+                    <option value="ADMIN">ADMIN</option>
                     <option value="PROJECT_ADMIN">PROJECT_ADMIN</option>
                     <option value="ENGINEER">ENGINEER</option>
-                    <option value="DESIGNER">DESIGNER</option>
                     <option value="CAE_ENGINEER">CAE_ENGINEER</option>
                     <option value="CAM_ENGINEER">CAM_ENGINEER</option>
                     <option value="REVIEWER">REVIEWER</option>
                     <option value="QUALITY">QUALITY</option>
-                    <option value="MANUFACTURING">MANUFACTURING</option>
                     <option value="SUPPLIER">SUPPLIER</option>
                     <option value="VIEWER">VIEWER</option>
                     <option value="AUDITOR">AUDITOR</option>
+                    <option value="GUEST">GUEST</option>
                   </select>
                 </div>
 
@@ -421,7 +424,7 @@ export function AccessControlPanel() {
                   <span className="text-slate-400">Confidentiality</span>
                   <select 
                     value={confidentiality}
-                    onChange={e => setConfidentiality(e.target.value as any)}
+                    onChange={e => setConfidentiality(e.target.value as ConfidentialityLevel)}
                     className="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[10px] font-mono text-slate-300"
                   >
                     <option value="INTERNAL">INTERNAL</option>
@@ -452,20 +455,21 @@ export function AccessControlPanel() {
                     onChange={e => setTargetResource(e.target.value as ResourceType)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-200"
                   >
-                    <option value="PROJECT">PROJECT (Workspace / Metadata)</option>
                     <option value="PART">PART (3D Solid / CAD Body)</option>
+                    <option value="CAD_MODEL">CAD_MODEL (Canonical B-Rep)</option>
                     <option value="SKETCH">SKETCH (2D Parametric Geometry)</option>
-                    <option value="FEATURE">FEATURE (Extrude / Revolve / Fillet)</option>
                     <option value="ASSEMBLY">ASSEMBLY (Tree & Constraints)</option>
-                    <option value="SIMULATION">SIMULATION (FEM Mesh & CFD Case)</option>
-                    <option value="CAM">CAM (Toolpath & G-Code)</option>
+                    <option value="BOM">BOM (Bill of Materials)</option>
+                    <option value="FEM_STUDY">FEM_STUDY (Structural FEM Mesh)</option>
+                    <option value="CFD_DOMAIN">CFD_DOMAIN (Fluid Simulation)</option>
+                    <option value="SIMULATION">SIMULATION (CAE Workspace)</option>
+                    <option value="CAM_TOOLPATH">CAM_TOOLPATH (Toolpath & G-Code)</option>
                     <option value="DRAWING">DRAWING (2D Blueprint / PMI / GD&T)</option>
                     <option value="REVISION">REVISION (PLM Lifecycle Item)</option>
                     <option value="ECO">ECO (Engineering Change Order)</option>
-                    <option value="DOCUMENT">DOCUMENT (Specifications)</option>
-                    <option value="EVIDENCE">EVIDENCE (Certification Ledger)</option>
+                    <option value="RELEASE_PACKAGE">RELEASE_PACKAGE (Production Release)</option>
+                    <option value="ENGINEERING_PACKAGE">ENGINEERING_PACKAGE (Audit Bundle)</option>
                     <option value="AUDIT_LOG">AUDIT_LOG (Security Trails)</option>
-                    <option value="USER_MANAGEMENT">USER_MANAGEMENT (Roles & Access)</option>
                   </select>
                 </div>
 
@@ -477,15 +481,18 @@ export function AccessControlPanel() {
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-200"
                   >
                     <option value="READ">READ (Inspect / View Data)</option>
+                    <option value="WRITE">WRITE (Author / Commit State)</option>
                     <option value="CREATE">CREATE (Instantiate New Entity)</option>
                     <option value="UPDATE">UPDATE (Mutate / Edit Geometry or State)</option>
                     <option value="DELETE">DELETE (Remove / Destroy Entity)</option>
-                    <option value="EXECUTE">EXECUTE (Run FEM/CFD Solver or Toolpath)</option>
+                    <option value="RUN_SIMULATION">RUN_SIMULATION (Execute FEM/CFD Solver)</option>
+                    <option value="POST_PROCESS_CAM">POST_PROCESS_CAM (Generate G-Code)</option>
                     <option value="REVIEW">REVIEW (Formal Engineering Peer Review)</option>
+                    <option value="SUBMIT_FOR_REVIEW">SUBMIT_FOR_REVIEW (Submit Gate)</option>
                     <option value="APPROVE">APPROVE (Quality / Lead Sign-Off)</option>
                     <option value="RELEASE">RELEASE (Publish Production Revision)</option>
                     <option value="EXPORT">EXPORT (STEP / IGES / G-Code / PDF)</option>
-                    <option value="ADMINISTER">ADMINISTER (Manage Access & Roles)</option>
+                    <option value="ADMIN_OVERRIDE">ADMIN_OVERRIDE (Manage Access & Overrides)</option>
                   </select>
                 </div>
               </div>
@@ -515,11 +522,11 @@ export function AccessControlPanel() {
                       )}
                       <div>
                         <span className="font-mono text-xs font-black uppercase tracking-wider">
-                          DECISION: {lastDecision.decision}
+                          DECISION: {lastDecision.allowed ? 'ALLOWED' : 'DENIED'}
                         </span>
                         <div className="text-[11px] font-bold text-white mt-0.5">
                           {lastDecision.allowed 
-                            ? `Operation authorized under policy ${lastDecision.policyVersion}.`
+                            ? `Operation authorized${lastDecision.ruleMatched ? ` under rule ${lastDecision.ruleMatched}` : ''}.`
                             : `Operation BLOCKED: ${lastDecision.reason}`
                           }
                         </div>
@@ -531,7 +538,7 @@ export function AccessControlPanel() {
                         ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
                         : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
                     }`}>
-                      {lastDecision.explicitPermission || `${lastDecision.resource}.${lastDecision.action}`}
+                      {lastDecision.ruleMatched || `${targetResource}.${targetAction}`}
                     </span>
                   </div>
 
@@ -542,9 +549,9 @@ export function AccessControlPanel() {
                   )}
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800/40">
-                    <div>User: <strong className="text-slate-200">{lastDecision.userId}</strong></div>
-                    <div>Resource: <strong className="text-slate-200">{lastDecision.resource}</strong></div>
-                    <div>Action: <strong className="text-slate-200">{lastDecision.action}</strong></div>
+                    <div>User: <strong className="text-slate-200">{currentUser}</strong></div>
+                    <div>Resource: <strong className="text-slate-200">{targetResource}</strong></div>
+                    <div>Action: <strong className="text-slate-200">{targetAction}</strong></div>
                     <div>Timestamp: <strong className="text-slate-200">{new Date(lastDecision.timestamp).toLocaleTimeString()}</strong></div>
                   </div>
                 </div>
@@ -685,7 +692,7 @@ export function AccessControlPanel() {
                           </button>
                         )}
                         <button
-                          onClick={() => handleUpdateStatus(m.userId, 'REMOVED')}
+                          onClick={() => handleUpdateStatus(m.userId, 'REVOKED')}
                           className="px-2 py-1 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-lg text-[10px] font-bold transition"
                         >
                           Revoke
@@ -783,13 +790,10 @@ export function AccessControlPanel() {
                   className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs font-mono text-slate-200"
                 >
                   <option value="ALL">ALL EVENTS</option>
-                  <option value="NORMAL_ALLOW">NORMAL_ALLOW</option>
-                  <option value="NORMAL_DENIAL">NORMAL_DENIAL</option>
-                  <option value="PRIVILEGE_ESCALATION_ATTEMPT">PRIVILEGE_ESCALATION_ATTEMPT</option>
-                  <option value="CROSS_PROJECT_ACCESS">CROSS_PROJECT_ACCESS</option>
-                  <option value="CROSS_TENANT_ACCESS">CROSS_TENANT_ACCESS</option>
-                  <option value="UNAUTHORIZED_MUTATION_ATTEMPT">UNAUTHORIZED_MUTATION_ATTEMPT</option>
-                  <option value="AI_UNAUTHORIZED_MUTATION">AI_UNAUTHORIZED_MUTATION</option>
+                  <option value="INFO">INFO</option>
+                  <option value="WARNING">WARNING</option>
+                  <option value="VIOLATION">VIOLATION</option>
+                  <option value="SECURITY_ALERT">SECURITY_ALERT</option>
                 </select>
               </div>
             </div>
@@ -798,21 +802,21 @@ export function AccessControlPanel() {
             <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
               {filteredLogs.map(log => (
                 <div 
-                  key={log.eventId}
+                  key={log.id}
                   className={`p-3 bg-slate-950 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs font-mono ${
-                    log.decision === 'ALLOW' ? 'border-slate-800/80 hover:border-emerald-500/30' : 'border-rose-900/40 hover:border-rose-500/50'
+                    log.decision === 'ALLOWED' ? 'border-slate-800/80 hover:border-emerald-500/30' : 'border-rose-900/40 hover:border-rose-500/50'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${
-                      log.decision === 'ALLOW' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                      log.decision === 'ALLOWED' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
                     }`}>
                       {log.decision}
                     </span>
                     <span className="text-slate-300 font-bold">{log.userId}</span>
                     <span className="text-slate-500">→</span>
                     <span className="text-teal-400 font-bold">{log.action}</span>
-                    <span className="text-slate-400 font-bold">[{log.resource}]</span>
+                    <span className="text-slate-400 font-bold">[{log.resourceType}]</span>
                   </div>
 
                   <div className="flex items-center gap-3 text-slate-500 text-[10px]">
@@ -846,32 +850,37 @@ export function AccessControlPanel() {
                   ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' 
                   : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
               }`}>
-                {testReport.passedChecks} / {testReport.totalChecks} PASSED
+                {testReport.results.filter(r => r.status === 'PASS').length} / {testReport.results.length} PASSED
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {testReport.checks.map(c => (
-                <div 
-                  key={c.id}
-                  className={`p-3.5 rounded-xl border flex items-start gap-3 text-xs ${
-                    c.passed ? 'bg-slate-950/80 border-slate-800/80 text-slate-300' : 'bg-rose-950/20 border-rose-800/50 text-rose-300'
-                  }`}
-                >
-                  {c.passed ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  ) : (
-                    <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                  )}
-                  <div className="space-y-1 flex-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-white font-mono">{c.name}</span>
-                      <span className="text-[9px] font-mono text-slate-500 uppercase px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">{c.category}</span>
+              {testReport.results.map(r => {
+                const isPassed = r.status === 'PASS';
+                return (
+                  <div 
+                    key={r.testId}
+                    className={`p-3.5 rounded-xl border flex items-start gap-3 text-xs ${
+                      isPassed ? 'bg-slate-950/80 border-slate-800/80 text-slate-300' : 'bg-rose-950/20 border-rose-800/50 text-rose-300'
+                    }`}
+                  >
+                    {isPassed ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                    )}
+                    <div className="space-y-1 flex-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-white font-mono">{r.testId}</span>
+                        <span className="text-[9px] font-mono text-slate-500 uppercase px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">{r.status}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-400 leading-relaxed font-sans">
+                        Gate {testReport.gateId} verified at {new Date(testReport.timestamp).toLocaleString()}
+                      </p>
                     </div>
-                    <p className="text-[11px] text-slate-400 leading-relaxed font-sans">{c.message}</p>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
           </div>

@@ -30,7 +30,7 @@ export const TruthThreadDashboard: React.FC<TruthThreadDashboardProps> = ({
     switch (state.digitalThreadStatus) {
       case 'CURRENT': return 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10';
       case 'STALE': return 'text-amber-400 border-amber-500/30 bg-amber-500/10';
-      case 'INVALID': return 'text-rose-400 border-rose-500/30 bg-rose-500/10';
+      case 'UNVERIFIED': return 'text-rose-400 border-rose-500/30 bg-rose-500/10';
       default: return 'text-slate-400 border-slate-700 bg-slate-800/50';
     }
   }, [state.digitalThreadStatus]);

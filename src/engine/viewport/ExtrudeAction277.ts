@@ -32,10 +32,25 @@ export class ExtrudeAction277 implements CanonicalAction<ExtrudeIntent> {
     const after = BRepMutationGate277.captureSnapshot(evalResult.document);
 
     // 4. Verify Mutation via Gate
+    const existingDependentExtrude = (document.features || []).some(
+      (f: any) =>
+        f.type === 'EXTRUDE' &&
+        (f.parentId === intent.parameters.sketchId ||
+          (Array.isArray(f.dependencyIds) && f.dependencyIds.includes(intent.parameters.sketchId)))
+    );
+    const gateOperationType =
+      intent.parameters.operation === 'CUT'
+        ? 'SUBTRACTIVE'
+        : existingDependentExtrude &&
+            (!intent.parameters.operation || intent.parameters.operation === 'NEW') &&
+            after.featureCount === before.featureCount
+          ? 'MODIFICATION'
+          : 'ADDITIVE';
+
     const mutationVerdict = BRepMutationGate277.verify(
-      before, 
-      after, 
-      intent.parameters.operation === 'CUT' ? 'SUBTRACTIVE' : 'ADDITIVE'
+      before,
+      after,
+      gateOperationType
     );
 
     if (evalResult.success && mutationVerdict.status === 'FAIL') {

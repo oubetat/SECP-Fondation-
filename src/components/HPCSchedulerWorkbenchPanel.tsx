@@ -49,6 +49,10 @@ export const HPCSchedulerWorkbenchPanel: React.FC = () => {
   };
 
   const handleJobSubmitAndRun = async () => {
+    if (requestedCpus === null || requestedMemory === null || requestedGpus === null) {
+      addLog('Error: CPU cores, RAM, and GPUs must be specified before submitting a job.');
+      return;
+    }
     setIsSubmitting(true);
     addLog(`Submitting ${selectedWorkload} job to ${selectedQueue} queue...`);
 
@@ -80,8 +84,9 @@ export const HPCSchedulerWorkbenchPanel: React.FC = () => {
       setLastSubmittedJob({ ...completedJob });
       refreshData();
       addLog(`Job ${completedJob.jobId} COMPLETED in ${completedJob.actualRuntimeSec}s. OutputHash: ${completedJob.outputHash}`);
-    } catch (err: any) {
-      addLog(`Error executing job: ${err?.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      addLog(`Error executing job: ${msg}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -337,8 +342,8 @@ export const HPCSchedulerWorkbenchPanel: React.FC = () => {
                 <label className="block text-xs font-medium text-slate-400 mb-1">CPU Cores Requested</label>
                 <input
                   type="number"
-                  value={requestedCpus}
-                  onChange={(e) => setRequestedCpus(Number(e.target.value))}
+                  value={requestedCpus ?? ''}
+                  onChange={(e) => setRequestedCpus(e.target.value === '' ? null : Number(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 font-mono"
                 />
               </div>
@@ -347,8 +352,8 @@ export const HPCSchedulerWorkbenchPanel: React.FC = () => {
                 <label className="block text-xs font-medium text-slate-400 mb-1">RAM Requested (GB)</label>
                 <input
                   type="number"
-                  value={requestedMemory}
-                  onChange={(e) => setRequestedMemory(Number(e.target.value))}
+                  value={requestedMemory ?? ''}
+                  onChange={(e) => setRequestedMemory(e.target.value === '' ? null : Number(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 font-mono"
                 />
               </div>
@@ -357,8 +362,8 @@ export const HPCSchedulerWorkbenchPanel: React.FC = () => {
                 <label className="block text-xs font-medium text-slate-400 mb-1">GPUs Requested</label>
                 <input
                   type="number"
-                  value={requestedGpus}
-                  onChange={(e) => setRequestedGpus(Number(e.target.value))}
+                  value={requestedGpus ?? ''}
+                  onChange={(e) => setRequestedGpus(e.target.value === '' ? null : Number(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 font-mono"
                 />
               </div>

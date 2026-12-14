@@ -107,7 +107,7 @@ describe('Sketch Editor Interaction State Machine & Canonical Integration Suite'
       // Verify document synchronization
       expect(updatedDoc).toBeDefined();
       expect(updatedSketch).toBeDefined();
-      expect(updatedDoc!.sketches[0].entities[line.id]).toBeDefined();
+      expect(updatedDoc?.sketches?.[0]?.entities?.[line.id]).toBeDefined();
     });
 
     it('A2. Drag start -> drag end (mouse down, move, release)', () => {

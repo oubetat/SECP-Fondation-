@@ -67,9 +67,15 @@ export class StepAp242Exporter {
     return id;
   }
 
-  private writeLoop(loop: any): number {
+  private writeLoop(loop: { orientedEdges?: Array<{ edge: Edge; orientation?: string }> } | undefined): number {
     if (!loop || !loop.orientedEdges) return this.nextId();
-    const edgeIds = loop.orientedEdges.map((oe: any) => this.writeEdge(oe.edge));
+    const edgeIds = loop.orientedEdges.map((oe) => {
+      const edgeCurveId = this.writeEdge(oe.edge);
+      const orientFlag = oe.orientation === 'REVERSED' ? '.F.' : '.T.';
+      const orientedEdgeId = this.nextId();
+      this.lines.push(`#${orientedEdgeId}=ORIENTED_EDGE('',*,*,#${edgeCurveId},${orientFlag});`);
+      return orientedEdgeId;
+    });
     const id = this.nextId();
     this.lines.push(`#${id}=EDGE_LOOP('',(#${edgeIds.join(',#')}));`);
     return id;

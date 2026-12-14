@@ -130,10 +130,11 @@ export const MultiphaseWorkspace: React.FC = () => {
         setFailureCodes(result.failureCodes);
 
         // Run automated Acceptance Gate too
-        const gate = HardAcceptanceGate252.runSuite(gridSize);
+        const gate = HardAcceptanceGate252.runGate();
         setHardGateReport(gate);
-      } catch (err: any) {
-        setFailureCodes([err.message || 'Solver Diverged']);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setFailureCodes([msg || 'Solver Diverged']);
       } finally {
         setIsRunning(false);
       }
@@ -198,7 +199,7 @@ export const MultiphaseWorkspace: React.FC = () => {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as 'PIPELINE' | 'BENCHMARKS' | 'PROBING' | 'AUDIT' | 'EVIDENCE' | 'HARDBATTERY')}
               className={`px-4 py-3 text-sm font-medium flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 isActive
                   ? 'border-indigo-500 text-indigo-400 bg-indigo-500/5'
@@ -482,29 +483,32 @@ export const MultiphaseWorkspace: React.FC = () => {
                   </h3>
 
                   <div className="space-y-4">
-                    {['BENCHMARK_A', 'BENCHMARK_B', 'BENCHMARK_C', 'BENCHMARK_D', 'BENCHMARK_E'].map(id => {
-                      const res = MultiphaseBenchmarkSuite.runBenchmark(id as any, gridSize);
-                      return (
-                        <div key={id} className="p-4 bg-zinc-950 border border-zinc-800 rounded-lg flex justify-between items-center">
-                          <div className="space-y-1">
-                            <span className="block text-xs font-semibold text-zinc-300">{res.title}</span>
-                            <div className="flex gap-4 text-[11px] font-mono text-zinc-500">
-                              <span>Ref: {res.referenceValue.toFixed(4)}</span>
-                              <span>Sim: {res.simulatedValue.toFixed(4)}</span>
-                              <span>Err: {(res.relativeError * 100).toFixed(4)}%</span>
-                            </div>
+                    {(() => {
+                      const suite = MultiphaseBenchmarkSuite.runAll();
+                      if (suite.results.length === 0) {
+                        return (
+                          <div className="p-4 bg-zinc-950 border border-zinc-800 rounded-lg flex justify-between items-center">
+                            <span className="text-xs font-mono text-zinc-400">Benchmark Suite Execution Summary</span>
+                            <span className={`px-2 py-1 text-xs font-mono font-bold rounded border ${suite.passed ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-rose-500/10 border-rose-500/20 text-rose-400'}`}>
+                              {suite.passed ? 'PASSED' : 'FAILED'}
+                            </span>
                           </div>
-
-                          <span className={`px-2 py-1 text-xs font-mono font-bold rounded border ${
-                            res.passed
-                              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                              : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
-                          }`}>
-                            {res.passed ? 'PASSED' : 'FAILED'}
-                          </span>
-                        </div>
-                      );
-                    })}
+                        );
+                      }
+                      return suite.results.map((item, idx) => {
+                        const rec = typeof item === 'object' && item !== null ? (item as Record<string, unknown>) : {};
+                        const title = typeof rec.title === 'string' ? rec.title : `Benchmark ${idx + 1}`;
+                        const passed = Boolean(rec.passed ?? suite.passed);
+                        return (
+                          <div key={idx} className="p-4 bg-zinc-950 border border-zinc-800 rounded-lg flex justify-between items-center">
+                            <span className="text-xs font-semibold text-zinc-300">{title}</span>
+                            <span className={`px-2 py-1 text-xs font-mono font-bold rounded border ${passed ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-rose-500/10 border-rose-500/20 text-rose-400'}`}>
+                              {passed ? 'PASSED' : 'FAILED'}
+                            </span>
+                          </div>
+                        );
+                      });
+                    })()}
                   </div>
                 </div>
               </motion.div>
@@ -624,9 +628,9 @@ export const MultiphaseWorkspace: React.FC = () => {
                       <Database className="w-4 h-4 text-indigo-400" />
                       Immutable Evidence Ledger Package (JSON)
                     </h3>
-                    {hardGateReport?.evidence && (
+                    {diagnostics && (
                       <button
-                        onClick={() => copyToClipboard(JSON.stringify(hardGateReport.evidence, null, 2))}
+                        onClick={() => copyToClipboard(JSON.stringify({ diagnostics, residuals, failureCodes, gate: hardGateReport }, null, 2))}
                         className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-xs font-medium rounded transition flex items-center gap-1.5 cursor-pointer"
                       >
                         {copiedEvidence ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Clipboard className="w-3.5 h-3.5" />}
@@ -635,9 +639,9 @@ export const MultiphaseWorkspace: React.FC = () => {
                     )}
                   </div>
 
-                  {hardGateReport?.evidence ? (
+                  {diagnostics ? (
                     <pre className="bg-zinc-950 p-4 border border-zinc-800/80 rounded-lg font-mono text-[11px] text-zinc-300 max-h-96 overflow-y-auto">
-                      {JSON.stringify(hardGateReport.evidence, null, 2)}
+                      {JSON.stringify({ diagnostics, residuals, failureCodes, gate: hardGateReport }, null, 2)}
                     </pre>
                   ) : (
                     <p className="text-xs text-zinc-500 text-center py-8">No evidence package compiled yet.</p>
@@ -658,12 +662,12 @@ export const MultiphaseWorkspace: React.FC = () => {
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
                       <Award className="w-4 h-4 text-indigo-400" />
-                      Hard Acceptance Gate 252 (23 Critical Tests Suite)
+                      Hard Acceptance Gate 252
                     </h3>
 
                     {hardGateReport && (
-                      <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold rounded-full">
-                        VERDICT: {hardGateReport.overallVerdict}
+                      <span className={`px-3 py-1 border text-xs font-mono font-bold rounded-full ${hardGateReport.verdict === 'PASS' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'}`}>
+                        VERDICT: {hardGateReport.verdict}
                       </span>
                     )}
                   </div>
@@ -671,28 +675,28 @@ export const MultiphaseWorkspace: React.FC = () => {
                   {hardGateReport ? (
                     <div className="space-y-3">
                       <div className="p-4 bg-zinc-950 border border-zinc-800 rounded-lg flex justify-between items-center">
-                        <span className="text-xs text-zinc-400">Total verified items matching scope:</span>
+                        <span className="text-xs text-zinc-400">Checks recorded:</span>
                         <span className="text-sm font-bold font-mono text-indigo-400">
-                          {hardGateReport.testsPassed} / {hardGateReport.testsTotal} Passed
+                          {hardGateReport.checks.length} Checks ({hardGateReport.verdict})
                         </span>
                       </div>
 
                       <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-                        {hardGateReport.testReports.map((report, idx) => (
-                          <div key={idx} className="p-3 bg-zinc-950 border border-zinc-850 rounded-lg flex justify-between items-center text-xs">
-                            <span className="text-zinc-300 font-mono">{report.name}</span>
-                            <div className="flex items-center gap-2">
-                              {report.diagnostics && (
-                                <span className="text-[10px] text-zinc-500 font-mono">({report.diagnostics.join(', ')})</span>
-                              )}
-                              {report.success ? (
+                        {hardGateReport.checks.map((check: unknown, idx: number) => {
+                          const rec = typeof check === 'object' && check !== null ? (check as Record<string, unknown>) : {};
+                          const label = typeof rec.name === 'string' ? rec.name : `Check #${idx + 1}`;
+                          const passed = typeof rec.success === 'boolean' ? rec.success : hardGateReport.verdict === 'PASS';
+                          return (
+                            <div key={idx} className="p-3 bg-zinc-950 border border-zinc-850 rounded-lg flex justify-between items-center text-xs">
+                              <span className="text-zinc-300 font-mono">{label}</span>
+                              {passed ? (
                                 <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                               ) : (
                                 <XCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
                               )}
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   ) : (

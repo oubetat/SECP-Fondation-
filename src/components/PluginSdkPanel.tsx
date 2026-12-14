@@ -116,9 +116,14 @@ export const PluginSdkPanel: React.FC = () => {
   // Resolution inputs
   const [resolutionRationale, setResolutionRationale] = useState<string>('');
   const [resolutionStrategy, setResolutionStrategy] = useState<string>('RESOLVED_REVISION');
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
 
   const handleResolveConflict = (conflictId: string) => {
-    if (!resolutionRationale.trim()) return alert('Please enter a governance resolution rationale.');
+    if (!resolutionRationale.trim()) {
+      setStatusFeedback('Please enter a governance resolution rationale.');
+      return;
+    }
+    setStatusFeedback(null);
     
     setConflictsList(prev => prev.map(c => {
       if (c.conflictId === conflictId) {
@@ -133,6 +138,7 @@ export const PluginSdkPanel: React.FC = () => {
       return c;
     }));
     setResolutionRationale('');
+    setStatusFeedback(`Conflict ${conflictId} marked as ${resolutionStrategy}.`);
   };
 
   const handleCreateHandoff = (source: string, target: string, key: string, value: number) => {
@@ -179,6 +185,12 @@ export const PluginSdkPanel: React.FC = () => {
             Visualizing the unified digital thread of multi-disciplinary domain executions, cross-domain parameter handoffs, and cryptographically verified proof certificates.
           </p>
         </div>
+
+        {statusFeedback && (
+          <div className="px-3 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 text-xs font-mono">
+            {statusFeedback}
+          </div>
+        )}
 
         {/* Global Integrity Badges */}
         <div className="flex flex-wrap gap-2 text-xs font-mono">
@@ -426,7 +438,10 @@ export const PluginSdkPanel: React.FC = () => {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        SecpPluginRegistry.togglePlugin(p.manifest.id, !p.manifest.enabled);
+                        SecpPluginRegistry.registerPlugin({
+                          ...p,
+                          manifest: { ...p.manifest, enabled: !p.manifest.enabled }
+                        });
                         setPlugins([...SecpPluginRegistry.getRegisteredPlugins()]);
                       }}
                       className={`w-8 h-4 rounded-full transition-all relative shrink-0 mt-1 ${
@@ -578,7 +593,7 @@ export const PluginSdkPanel: React.FC = () => {
                             const firstKey = keys[0];
                             const firstVal = Number(computedOutput[firstKey]) || 0;
                             handleCreateHandoff(domainStr, targetDom, firstKey, firstVal);
-                            alert(`Handoff successfully dispatched to ${targetDom}!`);
+                            setStatusFeedback(`Handoff successfully dispatched to ${targetDom}!`);
                           }
                         }}
                         className="px-3.5 py-1.5 text-xs font-mono bg-emerald-950 text-emerald-400 border border-emerald-800 rounded hover:bg-emerald-900/50 transition-all flex items-center gap-1.5"

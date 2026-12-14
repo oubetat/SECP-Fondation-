@@ -280,8 +280,8 @@ export class FatigueAnalysisService269 {
     try {
       const mat = MaterialLibrary266.getMaterial(materialId);
       if (mat) {
-        ultimatePa = mat.mechanical.ultimateStrengthPa;
-        yieldPa = mat.mechanical.yieldStrengthPa;
+        ultimatePa = mat.properties.ULTIMATE_TENSILE_STRENGTH?.canonicalValue ?? ultimatePa;
+        yieldPa = mat.properties.YIELD_STRENGTH?.canonicalValue ?? yieldPa;
       }
     } catch {
       // Fallback

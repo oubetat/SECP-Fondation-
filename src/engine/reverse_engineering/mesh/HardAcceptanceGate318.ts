@@ -229,11 +229,13 @@ end_header
     );
 
     // 17. Evidence Bus Event Emission (Rule 103 & 104: SCAN_TO_MESH_COMPLETED)
+    const getMetricField = (m: unknown, key: string): unknown =>
+      typeof m === 'object' && m !== null ? Object.getOwnPropertyDescriptor(m, key)?.value : undefined;
     const evidenceList = this.evidenceBus.queryEvidence({ revisionId: 'REV-318-COMMIT' });
-    const meshEv = evidenceList.find(e => e.metrics.outputMeshId === meshDataset.meshId);
+    const meshEv = evidenceList.find(e => getMetricField(e.metrics, 'outputMeshId') === meshDataset.meshId);
 
     test(17, 'Evidence Bus Event Emission (Rule 103 & 104)',
-      meshEv !== undefined && meshEv.metrics.algorithm === 'BALL_PIVOTING',
+      meshEv !== undefined && getMetricField(meshEv.metrics, 'algorithm') === 'BALL_PIVOTING',
       `Registered Evidence ID: ${meshEv?.evidenceId}`
     );
 

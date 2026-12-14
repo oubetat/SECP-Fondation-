@@ -52,5 +52,5 @@ export interface TransitionContext {
   readonly causationId?: string;
   readonly forceReactivate?: boolean;
   // Extra payload containing validation data / telemetry
-  readonly metadata?: Record<string, any>;
+  readonly metadata?: Record<string, unknown>;
 }

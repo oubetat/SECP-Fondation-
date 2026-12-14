@@ -4,25 +4,63 @@
  * Bypasses direct mutations using secure native kernel adapter bridges.
  */
 
+import * as crypto from 'crypto';
 import { CADPart } from './ParametricCADTypes';
 import { StepAp242Pipeline } from '../interop/step-ap242/StepAp242Pipeline';
 import { StepAp242Exporter } from '../interop/step-ap242/StepAp242Exporter';
 import { IGESTranslator } from '../interop/IGESTranslator';
 import { BRepSolid } from '../cad-kernel/topology/BRepTopology';
-import { Solid } from '../cad-kernel/topology/TopologyContracts';
+import { Solid, Vertex } from '../cad-kernel/topology/TopologyContracts';
 import { AP242SemanticModel } from '../interop/AP242Types';
+import { BRepValidator } from '../cad-kernel/brep/BRepValidator';
+import { BRepKernel } from '../cad-kernel/brep/BRepKernel';
+import {
+  DEFAULT_UNIT_SYSTEM_MM,
+  EngineeringDocument
+} from '../cad-kernel/document/CADDocument';
+import {
+  ImportProvenanceAuthority,
+  ImportProvenanceRecord
+} from '../cad-kernel/document/ImportProvenanceAuthority';
+
+export interface AttestedImportedEngineeringDocument extends EngineeringDocument {
+  importProvenance: ImportProvenanceRecord;
+}
 
 export class CADInteroperabilityLayer {
+  private static extractExportSolids(part: CADPart): Solid[] {
+    if (Array.isArray(part.brepSolids) && part.brepSolids.length > 0) {
+      return part.brepSolids as Solid[];
+    }
+    const collected: Solid[] = [];
+    for (const s of part.solids) {
+      const candidateRecord = s as unknown as { brep?: Solid };
+      if (candidateRecord && typeof candidateRecord === 'object' && candidateRecord.brep) {
+        collected.push(candidateRecord.brep);
+      }
+    }
+    return collected;
+  }
+
+  private static extractVertexCoords(v: Vertex): { x: number; y: number; z: number } {
+    const geom = (v as unknown as { geometry?: { x?: number; y?: number; z?: number }; point?: { x?: number; y?: number; z?: number } }).geometry
+      ?? (v as unknown as { point?: { x?: number; y?: number; z?: number } }).point;
+    return {
+      x: typeof geom?.x === 'number' && Number.isFinite(geom.x) ? geom.x : 0,
+      y: typeof geom?.y === 'number' && Number.isFinite(geom.y) ? geom.y : 0,
+      z: typeof geom?.z === 'number' && Number.isFinite(geom.z) ? geom.z : 0
+    };
+  }
+
   public static exportToSTEP(part: CADPart): string {
     const exporter = new StepAp242Exporter();
-    const solidsToExport = part.brepSolids || part.solids.filter(s => (s as any).brep).map(s => (s as any).brep) || [];
-    return exporter.export(solidsToExport as Solid[], part.name || 'ExportedPart');
+    const solidsToExport = this.extractExportSolids(part);
+    return exporter.export(solidsToExport, part.name || 'ExportedPart');
   }
 
   public static exportToIGES(part: CADPart): string {
-    const solidsToExport = part.brepSolids || part.solids.filter(s => (s as any).brep).map(s => (s as any).brep) || [];
-    
-    // Map to AP242SemanticModel for IGESTranslator
+    const solidsToExport = this.extractExportSolids(part);
+
     const model: AP242SemanticModel = {
       header: {
         fileDescription: 'SECP IGES Export',
@@ -30,7 +68,7 @@ export class CADInteroperabilityLayer {
         timestamp: new Date().toISOString(),
         author: 'SECP',
         organization: 'SECP',
-        schemaVersion: 'IGES' as any,
+        schemaVersion: 'AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF',
         originatingSystem: 'SECP'
       },
       unitSystem: {
@@ -40,8 +78,7 @@ export class CADInteroperabilityLayer {
         angleConversionToRad: 1.0
       },
       solids: solidsToExport.map(s => {
-        // Collect vertices from the BRepSolid
-        const verticesMap = new Map<string, any>();
+        const verticesMap = new Map<string, Vertex>();
         if (s.outerShell) {
           s.outerShell.orientedFaces.forEach(of => {
             of.face.outerLoop.orientedEdges.forEach(oe => {
@@ -50,7 +87,7 @@ export class CADInteroperabilityLayer {
             });
           });
         }
-        
+
         return {
           solidId: s.id,
           name: s.id,
@@ -60,11 +97,7 @@ export class CADInteroperabilityLayer {
           boundingBox: { min: { x: 0, y: 0, z: 0 }, max: { x: 0, y: 0, z: 0 } },
           vertices: Array.from(verticesMap.values()).map(v => ({
             id: v.id,
-            point: {
-              x: (v.geometry as any).x || 0,
-              y: (v.geometry as any).y || 0,
-              z: (v.geometry as any).z || 0
-            }
+            point: this.extractVertexCoords(v)
           })),
           edges: [],
           faces: []
@@ -81,14 +114,36 @@ export class CADInteroperabilityLayer {
 
   public static async importFromSTEP(stepContent: string): Promise<CADPart> {
     const result = await StepAp242Pipeline.execute(stepContent, 'imported_step_part');
-    
+
     if (result.validation?.status === 'INVALID') {
       throw new Error(`STEP_IMPORT_FAILED: ${result.validation.errors.join(', ')}`);
     }
 
-    const solids = result.nativeModel || [];
-    if (solids.length === 0) {
+    const rawSolids = Array.isArray(result.nativeModel) ? (result.nativeModel as Solid[]) : [];
+    if (rawSolids.length === 0) {
       throw new Error('STEP_IMPORT_FAILED: No valid solids reconstructed from STEP content');
+    }
+
+    const validator = new BRepValidator();
+    const mappedSolids: CADPart['solids'] = [];
+    for (const s of rawSolids) {
+      const validation = validator.validate(s);
+      if (validation.status !== 'VALID') {
+        throw new Error(
+          `STEP_IMPORT_FAILED: Imported solid '${s.id}' failed BRepValidator (${validation.manifoldStatus}): ${validation.diagnostics.map(d => d.message).join('; ')}`
+        );
+      }
+      const vol = this.computeVolume(s);
+      if (vol === undefined || !Number.isFinite(vol) || vol <= 0) {
+        throw new Error(
+          `STEP_IMPORT_FAILED: Imported solid '${s.id}' produced non-positive divergence volume (${String(vol)})`
+        );
+      }
+      mappedSolids.push({
+        id: s.id,
+        faceIds: s.outerShell ? s.outerShell.orientedFaces.map(of => of.face.id) : [],
+        volume: vol
+      });
     }
 
     return {
@@ -96,28 +151,84 @@ export class CADInteroperabilityLayer {
       name: 'Imported STEP Part',
       sketches: [],
       features: [],
-      solids: solids.map(s => ({
-        id: s.id,
-        faceIds: s.outerShell ? s.outerShell.orientedFaces.map(of => of.face.id) : [],
-        volume: this.computeVolume(s),
-        mass: 0
-      })),
+      solids: mappedSolids,
       fingerprint: result.validation?.sourceHash || 'unknown',
       version: 1,
-      brepSolids: solids as BRepSolid[]
+      brepSolids: rawSolids as BRepSolid[]
+    };
+  }
+
+  /**
+   * Imports STEP AP242 content directly into a cryptographically attested canonical EngineeringDocument
+   * bound to documentId, revision, validated B-Rep solid hashes, and SHA-256 source digest.
+   */
+  public static async importSTEPToCanonicalDocument(
+    stepContent: string,
+    documentId: string,
+    revision: number | string = 1,
+    options?: { name?: string }
+  ): Promise<AttestedImportedEngineeringDocument> {
+    const result = await StepAp242Pipeline.execute(stepContent, `${documentId}.stp`);
+    if (result.validation?.status === 'INVALID') {
+      throw new Error(`STEP_IMPORT_FAILED: ${result.validation.errors.join(', ')}`);
+    }
+    const rawSolids = Array.isArray(result.nativeModel) ? (result.nativeModel as Solid[]) : [];
+    if (rawSolids.length === 0) {
+      throw new Error('STEP_IMPORT_FAILED: No valid solids reconstructed from STEP content');
+    }
+    const primarySolid = rawSolids[0];
+    const volumeM3 = this.computeVolume(primarySolid);
+    const provenance = ImportProvenanceAuthority.attestImport({
+      format: 'STEP',
+      sourceContent: stepContent,
+      importerId: ImportProvenanceAuthority.DEFAULT_IMPORTER_ID,
+      importerVersion: ImportProvenanceAuthority.DEFAULT_IMPORTER_VERSION,
+      documentId,
+      revision,
+      solid: primarySolid,
+      validationSummary: {
+        schema: result.validation.schema || 'AP242',
+        entityCount: result.validation.entityCount,
+        fidelityVerdict: result.fidelity?.verdict || 'UNPROVEN',
+        volumeM3
+      }
+    });
+
+    return {
+      documentId,
+      revision,
+      type: 'PART',
+      geometryStatus: 'IMPORTED',
+      importProvenance: provenance,
+      units: { ...DEFAULT_UNIT_SYSTEM_MM },
+      sketches: [],
+      constraints: [],
+      features: [],
+      parameters: [],
+      topologyMap: result.topologyMap,
+      evaluatedShape: primarySolid,
+      evaluatedSolid: primarySolid,
+      derived: {},
+      metadata: {
+        source: 'STEP_IMPORT',
+        name: options?.name || `Imported STEP Part (${documentId})`
+      },
+      evidence: []
     };
   }
 
   private static computeVolume(solid: Solid): number | undefined {
-    // Volume computation from raw B-Rep geometry requires full topological analysis.
-    // Explicitly uncomputed rather than returning a fabricated or heuristic value.
-    return undefined;
+    const rawVol = BRepKernel.getCanonical().computeVolume(
+      solid as Parameters<BRepKernel['computeVolume']>[0],
+      { rawDivergence: true }
+    );
+    return Number.isFinite(rawVol) && rawVol > 0 ? rawVol : undefined;
   }
 
   public static importFromIGES(igesContent: string): CADPart {
     const model = IGESTranslator.importFromIges(igesContent);
     const contentHash = this.computeStringHash(igesContent);
-    
+
     return {
       id: `imported-iges-${contentHash}`,
       name: model.header.fileName,
@@ -135,12 +246,7 @@ export class CADInteroperabilityLayer {
   }
 
   private static computeStringHash(str: string): string {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      hash = (hash << 5) - hash + str.charCodeAt(i);
-      hash |= 0;
-    }
-    return Math.abs(hash).toString(16);
+    return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
   }
 
   public static exportToSTL(part: CADPart): string {

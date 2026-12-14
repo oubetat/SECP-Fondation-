@@ -19,6 +19,13 @@ export class CertificateRevocationRegistry {
   }
 
   /**
+   * Clears revocation state for a certificate ID
+   */
+  public static unrevoke(certificateId: string): void {
+    this.revokedCertificates.delete(certificateId);
+  }
+
+  /**
    * Checks if a certificate is revoked
    */
   public static isRevoked(certificateId: string): boolean {

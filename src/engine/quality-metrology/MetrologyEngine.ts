@@ -469,8 +469,31 @@ export class MetrologyEngine {
       throw new Error('PROVENANCE_ERROR: Evidence grade must be explicitly declared.');
     }
 
-    // EMPTY PHYSICAL SESSION INVARIANT
-    if (session.evidenceGrade === 'LEVEL_3_PHYSICAL_TELEMETRY') {
+    const isPhysicalRequest =
+      session.evidenceGrade === 'LEVEL_3_PHYSICAL_TELEMETRY' ||
+      (session.evidenceGrade as string) === 'PROD_PHYSICAL';
+
+    const inst = this.instruments.get(session.instrumentId);
+    const envelope = this.envelopes.get(session.sessionId);
+    let isProdPhysical = false;
+
+    if (isPhysicalRequest && !envelope) {
+      throw new Error('PROVENANCE_ERROR: No authenticated acquisition envelope submitted for this physical telemetry session.');
+    }
+
+    if (envelope) {
+      if (envelope.sessionId !== session.sessionId) {
+        throw new Error(`PROVENANCE_BREACH: Session ID mismatch. Expected ${session.sessionId}, got ${envelope.sessionId}`);
+      }
+
+      const resolvedDriverId = typeof driverId === 'string' ? driverId : undefined;
+      const verification = this.verifyEnvelopeIntegrity(envelope, inst, resolvedDriverId, isPhysicalRequest);
+      isProdPhysical = isPhysicalRequest && verification.isProdPhysical;
+      this.processedAcquisitions.set(envelope.acquisitionId, session.sessionId);
+    }
+
+    // EMPTY PHYSICAL SESSION INVARIANT (applies to both LEVEL_3_PHYSICAL_TELEMETRY and legacy PROD_PHYSICAL)
+    if (isPhysicalRequest) {
       if (!session.measuredFeatures || session.measuredFeatures.length === 0) {
         throw new Error('PROVENANCE_ERROR: Physical telemetry sessions must contain physical measurement points.');
       }
@@ -478,31 +501,9 @@ export class MetrologyEngine {
       if (totalPoints === 0) {
         throw new Error('PROVENANCE_ERROR: Physical telemetry sessions must contain physical measurement points.');
       }
-    }
-
-    // Block if instrument's calibration has expired (MET-02)
-    const inst = this.instruments.get(session.instrumentId);
-    if (session.evidenceGrade === 'LEVEL_3_PHYSICAL_TELEMETRY' && !inst && session.instrumentId) {
-      throw new Error(`PROVENANCE_ERROR: Physical instrument ${session.instrumentId} is not registered in the system.`);
-    }
-
-    // CALIBRATION / INSTRUMENT BINDING
-    const envelope = this.envelopes.get(session.sessionId);
-    let isProdPhysical = false;
-
-    if (envelope) {
-      if (envelope.sessionId !== session.sessionId) {
-        throw new Error(`PROVENANCE_BREACH: Session ID mismatch. Expected ${session.sessionId}, got ${envelope.sessionId}`);
+      if (!inst) {
+        throw new Error(`PROVENANCE_ERROR: Physical instrument ${session.instrumentId || 'UNSPECIFIED'} is not registered in the system.`);
       }
-
-      const isProductionRelease = session.evidenceGrade === 'LEVEL_3_PHYSICAL_TELEMETRY' || session.evidenceGrade === 'PROD_PHYSICAL';
-      const verification = this.verifyEnvelopeIntegrity(envelope, inst, driverId, isProductionRelease);
-      isProdPhysical = verification.isProdPhysical;
-      this.processedAcquisitions.set(envelope.acquisitionId, session.sessionId);
-    } else if (session.evidenceGrade === 'LEVEL_3_PHYSICAL_TELEMETRY') {
-      throw new Error('PROVENANCE_ERROR: No authenticated acquisition envelope submitted for this physical telemetry session.');
-    } else if (session.evidenceGrade === 'PROD_PHYSICAL') {
-      isProdPhysical = true;
     }
 
       // Coordinate mutation check: session points must match envelope points

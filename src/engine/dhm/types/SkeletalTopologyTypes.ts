@@ -57,7 +57,7 @@ export interface SkeletalTopology {
   skeletonId: string;
   name: string;
   rootSegmentId: AnatomicalRegion;
-  segments: Map<AnatomicalRegion, SkeletalSegment> | Record<AnatomicalRegion, SkeletalSegment>;
+  segments: Record<AnatomicalRegion, SkeletalSegment>;
   isValid: boolean;
   validationErrors: string[];
   serializationHash: string;

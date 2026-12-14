@@ -18,13 +18,14 @@ import {
   GearType,
   GearMaterialGrade,
   GEAR_MATERIALS,
-  GearPairDefinition
+  GearPairDefinition,
+  InvoluteToothProfile2D
 } from '../engine/assembly/gear/GearTypes';
 import { HardAcceptanceGate224, HardAcceptanceGate224Report } from '../engine/validation/HardAcceptanceGate224';
-import { AssemblyEngine } from '../engine/assembly/AssemblyCore';
+import { AssemblyCore, AssemblyComponent, PartDefinition } from '../engine/assembly/AssemblyCore';
 
 interface GearEngineeringWorkspaceProps {
-  engine?: AssemblyEngine;
+  engine?: AssemblyCore;
   onAddLog?: (msg: string) => void;
   onSelectComponent?: (instanceId: string) => void;
 }
@@ -244,8 +245,8 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
 
     // View scale calculation
     const maxDia = (activeTab === 'MESHING_PAIR' && activeGearPair && currentGear2)
-      ? activeGearPair.nominalCenterDistanceMm + currentGear2.tipDiameterMm / 2 + 10
-      : currentGear1.tipDiameterMm + 10;
+      ? (activeGearPair.nominalCenterDistanceMm ?? activeGearPair.centerDistanceMm ?? 0) + (currentGear2.tipDiameterMm ?? currentGear2.geometry.tipDiameter) / 2 + 10
+      : (currentGear1.tipDiameterMm ?? currentGear1.geometry.tipDiameter) + 10;
     const scale = (Math.min(width, height) / (maxDia * 2.2)) * zoomLevel;
 
     // Draw Function for a Gear Definition
@@ -261,10 +262,10 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
       ctx.translate(posX, posY);
       ctx.rotate((rotationDeg * Math.PI) / 180);
 
-      const rPitch = (gear.pitchDiameterMm / 2) * scale;
-      const rBase = (gear.baseDiameterMm / 2) * scale;
-      const rTip = (gear.tipDiameterMm / 2) * scale;
-      const rRoot = (gear.rootDiameterMm / 2) * scale;
+      const rPitch = ((gear.pitchDiameterMm ?? gear.geometry.pitchDiameter) / 2) * scale;
+      const rBase = ((gear.baseDiameterMm ?? gear.geometry.baseDiameter) / 2) * scale;
+      const rTip = ((gear.tipDiameterMm ?? gear.geometry.tipDiameter) / 2) * scale;
+      const rRoot = ((gear.rootDiameterMm ?? gear.geometry.rootDiameter) / 2) * scale;
       const rBore = (gear.bore.diameterMm / 2) * scale;
 
       // 1. Pitch Circle
@@ -313,14 +314,15 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
       ctx.lineWidth = 1.8;
       ctx.beginPath();
 
-      gear.involuteProfile.forEach((tooth, idx) => {
+      const teeth = (gear.involuteProfile as InvoluteToothProfile2D[] | undefined) ?? [];
+      teeth.forEach((tooth, idx) => {
         const allPoints = [
-          ...tooth.rootFilletLeftPoints,
-          ...tooth.leftFlankPoints,
-          ...tooth.tipLandPoints,
-          ...tooth.rightFlankPoints,
-          ...tooth.rootFilletRightPoints,
-          ...tooth.rootLandPoints
+          ...(tooth.rootFilletLeftPoints ?? []),
+          ...(tooth.leftFlankPoints ?? []),
+          ...(tooth.tipLandPoints ?? []),
+          ...(tooth.rightFlankPoints ?? []),
+          ...(tooth.rootFilletRightPoints ?? []),
+          ...(tooth.rootLandPoints ?? [])
         ];
 
         allPoints.forEach((pt, pIdx) => {
@@ -377,7 +379,7 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
 
     if (activeTab === 'MESHING_PAIR' && activeGearPair && currentGear2) {
       // Draw Gear 1 (Pinion) and Gear 2 (Wheel) in operating mesh
-      const centerDistPixels = activeGearPair.nominalCenterDistanceMm * scale;
+      const centerDistPixels = (activeGearPair.nominalCenterDistanceMm ?? activeGearPair.centerDistanceMm ?? 0) * scale;
       const pinionX = centerX - centerDistPixels / 2;
       const wheelX = centerX + centerDistPixels / 2;
 
@@ -397,7 +399,7 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
       ctx.setLineDash([]);
 
       // Pitch Point (Pitch contact marker)
-      const pitchPointX = pinionX + ((currentGear1?.pitchDiameterMm ?? 0) / 2) * scale;
+      const pitchPointX = pinionX + ((currentGear1?.pitchDiameterMm ?? currentGear1?.geometry.pitchDiameter ?? 0) / 2) * scale;
       ctx.fillStyle = '#22c55e';
       ctx.beginPath();
       ctx.arc(pitchPointX, centerY, 4, 0, Math.PI * 2);
@@ -432,8 +434,9 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
       const report = await gate.validate();
       setGateReport(report);
       onAddLog(`Gate 224 Finished: ${report.verdict} (${report.passedChecks}/${report.totalChecks} Checks Passed)`);
-    } catch (err: any) {
-      onAddLog(`Gate 224 Execution Failed: ${err.message || String(err)}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      onAddLog(`Gate 224 Execution Failed: ${message}`);
     } finally {
       setIsRunningGate(false);
     }
@@ -450,17 +453,19 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
       return;
     }
     try {
-      const partDef = GearGenerator.toAssemblyPartDefinition(currentGear1);
+      const rawPartDef = GearGenerator.toAssemblyPartDefinition(currentGear1);
+      const partDef = new PartDefinition(rawPartDef);
       engine.registerPart(partDef);
-      const instance = engine.insertOccurrence(partDef.partId, {
-        position: { x: 0, y: 0, z: 0 },
-        rotation: { x: 0, y: 0, z: 0, w: 1 },
-        scale: { x: 1, y: 1, z: 1 }
+      const instance = new AssemblyComponent({
+        partId: partDef.partId || partDef.id,
+        name: currentGear1.name
       });
+      engine.addInstance(instance);
       onAddLog?.(`SUCCESS: ${currentGear1.name} inserted into Assembly as ${instance.instanceId}`);
       if (onSelectComponent) onSelectComponent(instance.instanceId);
-    } catch (err: any) {
-      onAddLog?.(`Assembly Insertion Failed: ${err.message || String(err)}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      onAddLog?.(`Assembly Insertion Failed: ${message}`);
     }
   };
 
@@ -506,7 +511,7 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
 
       {/* Sub-Navigation Tabs */}
       <div className="flex border-b border-slate-800 bg-slate-900/40 px-3">
-        {[
+        {([
           { id: 'DESIGNER', label: '1. Parametric Gear Builder', icon: Sliders },
           { id: 'MESHING_PAIR', label: '2. Kinematic Mesh Pair', icon: RotateCw },
           { id: 'STRESS_ISO6336', label: '3. ISO 6336 / AGMA Stress', icon: Activity },
@@ -514,13 +519,13 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
           { id: 'CAM_PREP', label: '5. CAM Machining', icon: Cpu },
           { id: 'CAD_EXCHANGE', label: '6. STEP / IGES CAD', icon: FileCode },
           { id: 'GATE_224', label: '7. Gate 224 Audit', icon: ShieldCheck }
-        ].map(tab => {
+        ] as const).map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider border-b-2 transition-all ${
                 isActive
                   ? 'border-indigo-500 text-indigo-300 bg-indigo-950/20'
@@ -629,7 +634,7 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
                   </div>
                 </div>
 
-                {helixAngle > 0 && (
+                {helixAngle !== null && helixAngle > 0 && (
                   <div className="flex items-center justify-between text-[10px] pt-1">
                     <span className="text-slate-400">Helix Hand</span>
                     <div className="flex gap-1">
@@ -901,7 +906,7 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
             <section className="space-y-3">
               <label className="text-[10px] font-bold text-slate-400 uppercase">B-Rep Feature DAG</label>
               <div className="bg-slate-950 p-2 rounded-lg border border-slate-800 space-y-1.5">
-                {currentGear1?.featureTree?.map(node => (
+                {(currentGear1?.featureTree as Array<{ nodeId: string; name: string; status: string }> | undefined)?.map(node => (
                   <div
                     key={node.nodeId}
                     className="p-2 bg-slate-900/60 border border-slate-800 rounded flex items-center justify-between text-[10px]"
@@ -1110,7 +1115,7 @@ export const GearEngineeringWorkspace: React.FC<GearEngineeringWorkspaceProps> =
                 Base Ø: <strong className="text-rose-400">{currentGear1?.baseDiameterMm?.toFixed(2) ?? '--'} mm</strong>
               </span>
               <span className="text-slate-400">
-                Circular Pitch (p): <strong className="text-slate-200">{currentGear1?.circularPitchMm?.toFixed(2) ?? '--'} mm</strong>
+                Circular Pitch (p): <strong className="text-slate-200">{currentGear1?.geometry.circularPitch.toFixed(2) ?? '--'} mm</strong>
               </span>
             </div>
 

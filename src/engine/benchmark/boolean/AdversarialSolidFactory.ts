@@ -20,6 +20,30 @@ export class AdversarialSolidFactory {
     domain: () => ({ uMin: 0, uMax: 1, vMin: 0, vMax: 1 })
   };
 
+  private static createPlanarGeometryFromPts(pts: Point[]): any {
+    const p0 = pts[0];
+    let nx = 0;
+    let ny = 0;
+    let nz = 0;
+    // Newell's method for robust planar normal
+    for (let i = 0; i < pts.length; i++) {
+      const curr = pts[i];
+      const next = pts[(i + 1) % pts.length];
+      nx += (curr.y - next.y) * (curr.z + next.z);
+      ny += (curr.z - next.z) * (curr.x + next.x);
+      nz += (curr.x - next.x) * (curr.y + next.y);
+    }
+    const len = Math.hypot(nx, ny, nz);
+    const normal = len > 1e-12
+      ? { x: nx / len, y: ny / len, z: nz / len }
+      : { x: 0, y: 0, z: 1 };
+    return {
+      type: 'PLANE',
+      origin: { x: p0.x, y: p0.y, z: p0.z },
+      normal
+    };
+  }
+
   /**
    * Deterministic Linear Congruential Generator for reproducible pseudo-random testing
    */
@@ -168,7 +192,12 @@ export class AdversarialSolidFactory {
       const sideFace: Face = {
         id: `${id}_f_side_${i}`,
         shapeType: TopoShapeEnum.FACE,
-        geometry: this.dummySurface,
+        geometry: this.createPlanarGeometryFromPts([
+          bottomVerts[i].geometry,
+          bottomVerts[next].geometry,
+          topVerts[next].geometry,
+          topVerts[i].geometry
+        ]),
         outerLoop: {
           id: `${id}_loop_side_${i}`,
           shapeType: TopoShapeEnum.LOOP,
@@ -309,13 +338,17 @@ export class AdversarialSolidFactory {
 
     const orientedFaces: OrientedFace[] = [];
 
-    // 1. Top Cap Triangles (North Pole)
+    // 1. Top Cap Triangles (North Pole) - CCW viewed from outside (+R outward normal)
     for (let c = 0; c < lonSegments; c++) {
       const nextC = (c + 1) % lonSegments;
       const triFace: Face = {
         id: `${id}_f_top_${c}`,
         shapeType: TopoShapeEnum.FACE,
-        geometry: this.dummySurface,
+        geometry: this.createPlanarGeometryFromPts([
+          vNorth.geometry,
+          grid[0][c].geometry,
+          grid[0][nextC].geometry
+        ]),
         outerLoop: {
           id: `${id}_loop_top_${c}`,
           shapeType: TopoShapeEnum.LOOP,
@@ -327,52 +360,61 @@ export class AdversarialSolidFactory {
         },
         innerLoops: []
       };
-      orientedFaces.push({ face: triFace, orientation: Orientation.REVERSED });
+      orientedFaces.push({ face: triFace, orientation: Orientation.FORWARD });
     }
 
-    // 2. Intermediate Quads
+    // 2. Intermediate Quads - CCW viewed from outside (+R outward normal)
     for (let r = 0; r < numRings - 1; r++) {
       for (let c = 0; c < lonSegments; c++) {
         const nextC = (c + 1) % lonSegments;
         const quadFace: Face = {
           id: `${id}_f_mid_${r}_${c}`,
           shapeType: TopoShapeEnum.FACE,
-          geometry: this.dummySurface,
+          geometry: this.createPlanarGeometryFromPts([
+            grid[r][c].geometry,
+            grid[r + 1][c].geometry,
+            grid[r + 1][nextC].geometry,
+            grid[r][nextC].geometry
+          ]),
           outerLoop: {
             id: `${id}_loop_mid_${r}_${c}`,
             shapeType: TopoShapeEnum.LOOP,
             orientedEdges: [
-              { edge: hEdges[r][c], orientation: Orientation.FORWARD },
-              { edge: vMidEdges[r][nextC], orientation: Orientation.FORWARD },
-              { edge: hEdges[r + 1][c], orientation: Orientation.REVERSED },
-              { edge: vMidEdges[r][c], orientation: Orientation.REVERSED }
+              { edge: vMidEdges[r][c], orientation: Orientation.FORWARD },
+              { edge: hEdges[r + 1][c], orientation: Orientation.FORWARD },
+              { edge: vMidEdges[r][nextC], orientation: Orientation.REVERSED },
+              { edge: hEdges[r][c], orientation: Orientation.REVERSED }
             ]
           },
           innerLoops: []
         };
-        orientedFaces.push({ face: quadFace, orientation: Orientation.REVERSED });
+        orientedFaces.push({ face: quadFace, orientation: Orientation.FORWARD });
       }
     }
 
-    // 3. Bottom Cap Triangles (South Pole)
+    // 3. Bottom Cap Triangles (South Pole) - CCW viewed from outside (+R outward normal)
     for (let c = 0; c < lonSegments; c++) {
       const nextC = (c + 1) % lonSegments;
       const triFace: Face = {
         id: `${id}_f_bot_${c}`,
         shapeType: TopoShapeEnum.FACE,
-        geometry: this.dummySurface,
+        geometry: this.createPlanarGeometryFromPts([
+          grid[numRings - 1][c].geometry,
+          vSouth.geometry,
+          grid[numRings - 1][nextC].geometry
+        ]),
         outerLoop: {
           id: `${id}_loop_bot_${c}`,
           shapeType: TopoShapeEnum.LOOP,
           orientedEdges: [
-            { edge: hEdges[numRings - 1][c], orientation: Orientation.FORWARD },
-            { edge: vBotEdges[nextC], orientation: Orientation.FORWARD },
-            { edge: vBotEdges[c], orientation: Orientation.REVERSED }
+            { edge: vBotEdges[c], orientation: Orientation.FORWARD },
+            { edge: vBotEdges[nextC], orientation: Orientation.REVERSED },
+            { edge: hEdges[numRings - 1][c], orientation: Orientation.REVERSED }
           ]
         },
         innerLoops: []
       };
-      orientedFaces.push({ face: triFace, orientation: Orientation.REVERSED });
+      orientedFaces.push({ face: triFace, orientation: Orientation.FORWARD });
     }
 
     const outerShell: Shell = {

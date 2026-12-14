@@ -11,7 +11,7 @@ import { Play, Pause, RotateCcw, Maximize2, Scissors, Ruler, Eye, Box, Layers, L
 import { CadSolidEntity } from '../engine/cadKernel';
 import { AssemblyComponentItem, AssemblyEngine } from '../engine/assembly';
 import { UnitEngine } from '../engine/units';
-import { buildSolidWorksBallValve } from './CadIndustrialModels';
+import { buildSolidWorksBallValve, ValveConfig } from './CadIndustrialModels';
 import { CanonicalRenderData, createCanonicalRenderDataFromMesh } from '../engine/viewport/CanonicalRenderContract';
 import { DigitalThreadEngine, DigitalThreadState } from '../engine/thread/DigitalThreadEngine';
 import { TruthThreadDashboard } from './TruthThreadDashboard';
@@ -30,6 +30,7 @@ import {
   CanonicalTopologyType,
   createCanonicalSelection,
   createEmptyCanonicalSelection,
+  getCanonicalVertexCoordinates,
   resolveCanonicalFaceFromTriangle,
   resolveCanonicalEdgeFromTriangle,
   resolveCanonicalVertexFromTriangle,
@@ -72,6 +73,32 @@ export interface SimulationData {
   targetEntityId?: string;
 }
 
+export interface DroneCamTrajectoryPointOverlay {
+  position?: { x: number; y: number; z: number };
+  x?: number;
+  y?: number;
+  z?: number;
+}
+
+export interface DroneCamOperationOverlay {
+  strategy: string;
+  trajectory?: {
+    points?: DroneCamTrajectoryPointOverlay[];
+  };
+}
+
+export interface DroneCamResultOverlay {
+  operations?: DroneCamOperationOverlay[];
+  camSetup?: {
+    stock?: {
+      stockBoundingBox?: {
+        min: [number, number, number];
+        max: [number, number, number];
+      };
+    };
+  };
+}
+
 interface CadViewport3DProps {
   activeProjectType?: ActiveProjectType;
   activePatchTab?: string;
@@ -92,7 +119,7 @@ interface CadViewport3DProps {
   onStartSketch?: () => void;
   onCreatePrimitive?: (type: 'BOX' | 'CYLINDER' | 'SPHERE') => void;
   onLoadProject?: (type: ActiveProjectType) => void;
-  droneCamResult?: any;
+  droneCamResult?: DroneCamResultOverlay | null;
 }
 
 function project3D(x: number, y: number, z: number, rotX: number, rotY: number, width: number, height: number, scale = 1.8) {
@@ -164,7 +191,7 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
   // Valve / Faucet Interactive States
   const [internalValveAngle, setInternalValveAngle] = useState<number | null>(valveConfig?.openAngleDeg ?? null);
   const [internalValveExploded, setInternalValveExploded] = useState<number | null>(valveConfig?.explodedFactor ?? null);
-  const [internalValveMaterial, setInternalValveMaterial] = useState<'BRASS' | 'STAINLESS_STEEL' | 'CHROME' | 'BRONZE' | 'GOLD' | null>(
+  const [internalValveMaterial, setInternalValveMaterial] = useState<ValveConfig['material'] | null>(
     valveConfig?.material ?? null
   );
   const [internalHandleColor, setInternalHandleColor] = useState<string | null>(valveConfig?.handleColor ?? null);
@@ -196,11 +223,14 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
         canonicalHash: 'MESH-HASH-001'
       },
       cfdResult: {
-        success: true,
-        iterations: 100,
-        residual: 1e-6,
+        cadGeometryHash: box.geometryHash,
+        meshHash: 'MESH-HASH-001',
+        maxVelocityMS: 0,
+        reynoldsNumber: 0,
+        flowRegime: 'LAMINAR',
+        pressureDropKPa: 0,
         status: 'CURRENT'
-      } as any,
+      },
       digitalThreadStatus: 'CURRENT',
       evidenceChain: []
     };
@@ -234,8 +264,16 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
     const res = EngineeringReleaseEngine.publishRelease({
       releaseId: 'REL-DEMO-001',
       projectName: 'TRUTH_THREAD_DEMO',
-      cadEntity: threadState.cadEntity,
-      meshSet: threadState.meshSet,
+      cadEntity: {
+        id: threadState.cadEntity.id,
+        geometryHash: threadState.cadEntity.geometryHash ?? ''
+      },
+      meshSet: {
+        meshId: threadState.meshSet.meshId,
+        status: threadState.meshSet.status ?? 'INVALID',
+        modelRevisionHash: threadState.meshSet.modelRevisionHash,
+        canonicalHash: threadState.meshSet.canonicalHash
+      },
       cfdResult: threadState.cfdResult,
       digitalThreadStatus: threadState.digitalThreadStatus,
       evidenceChain: threadState.evidenceChain
@@ -359,7 +397,7 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
     }
 
     ctx.lineWidth = 2;
-    if (activeProjectType === 'INDUSTRIAL_DRONE' || activeProjectType === 'AEROSPACE_DRONE') {
+    if (activeProjectType === 'INDUSTRIAL_DRONE') {
       // 🚁 DRONE MODEL FALLBACK
       const center = project3D(0, 0, 0, fallbackRotationX, fallbackRotationY, width, height, 1.6);
       
@@ -587,16 +625,12 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
   // If activeProjectType is NO_PROJECT, BLANK, PART, ASSEMBLY, etc., we do NOT force an engine or faucet unless explicitly requested!
   const isNoProjectOrBlank = 
     activeProjectType !== 'INDUSTRIAL_DRONE' && 
-    activeProjectType !== 'AEROSPACE_DRONE' && 
     activeProjectType !== 'BALL_VALVE';
 
   const isValveOrFaucet = !isNoProjectOrBlank && (
     activeProjectType === 'BALL_VALVE' ||
     activeProjectType === 'INDUSTRIAL_DRONE' ||
-    activeProjectType === 'FLIGHT_BRACKET' ||
-    activeSolid?.type === 'FAUCET' ||
     activeSolid?.name === 'Water_Faucet' ||
-    activeSolid?.type === 'BALL_VALVE' ||
     (activeSolid?.name?.includes('Valve') ?? false) ||
     (activeSolid?.name?.includes('Faucet') ?? false)
   );
@@ -683,7 +717,7 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
       renderer.localClippingEnabled = showSectionPlane;
       rendererRef.current = renderer;
       mountRef.current.appendChild(renderer.domElement);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('WebGL initialization failed in CadViewport3D:', err);
       setDebugError('WebGL context is blocked or unavailable in this sandbox environment. Switched to Hardware-Agnostic Software 3D Rendering Fallback safely.');
       setIsWebGLFailed(true);
@@ -784,21 +818,16 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
 
     try {
       // Clear existing children from group safely and dispose of resources
-      const disposeObject = (obj: any) => {
-        if (!obj) return;
-        if (obj.geometry) {
+      const disposeObject = (obj: THREE.Object3D) => {
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points) {
           obj.geometry.dispose();
-        }
-        if (obj.material) {
           if (Array.isArray(obj.material)) {
-            obj.material.forEach((mat) => mat.dispose());
+            obj.material.forEach((mat: THREE.Material) => mat.dispose());
           } else {
             obj.material.dispose();
           }
         }
-        if (obj.children) {
-          obj.children.forEach(disposeObject);
-        }
+        obj.children.forEach(disposeObject);
       };
 
       while (meshesGroupRef.current.children.length > 0) {
@@ -820,13 +849,13 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
       const buildDemoModel = () => {
         const defaultValveType = activeProjectType === 'INDUSTRIAL_DRONE'
           ? 'INDUSTRIAL_DRONE'
-          : (activeSolid?.type === 'FAUCET' || activeSolid?.name === 'Water_Faucet' || activeSolid?.name?.includes('Faucet')) 
-            ? 'GOOSENECK_FAUCET' 
+          : (activeSolid?.name === 'Water_Faucet' || activeSolid?.name?.includes('Faucet'))
+            ? 'GOOSENECK_FAUCET'
             : 'BALL_VALVE';
 
         const valveModel = buildSolidWorksBallValve(
           {
-            valveType: (valveConfig?.valveType as any) || defaultValveType,
+            valveType: valveConfig?.valveType || defaultValveType,
             openAngleDeg: valveConfig?.openAngleDeg !== undefined ? valveConfig.openAngleDeg : (internalValveAngle ?? 75),
             explodedFactor: valveConfig?.explodedFactor !== undefined ? valveConfig.explodedFactor : (internalValveExploded ?? 0),
             material: valveConfig?.material || (internalValveMaterial ?? (activeProjectType === 'INDUSTRIAL_DRONE' ? 'CARBON_FIBER' : 'BRASS')),
@@ -887,7 +916,7 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
             : null
         );
 
-        if (effectiveRenderData && effectiveRenderData.hasGeometry && activeProjectType !== 'INDUSTRIAL_DRONE' && activeProjectType !== 'BALL_VALVE') {
+        if (effectiveRenderData && effectiveRenderData.hasGeometry) {
           // CANONICAL RENDERING CONTRACT (SECP-3D-CANONICAL-CONTRACT-001):
           // Render authoritative derived geometry directly from CanonicalRenderData SOT.
           const geom = convertRenderDataToThreeBufferGeometry(effectiveRenderData, { unitScaleMultiplier: 1000 });
@@ -1013,9 +1042,9 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
 
       setChildrenCount(meshesGroupRef.current.children.length);
       setDebugError(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setDebugError(err.message || 'Unknown geometry construction error');
+      setDebugError(err instanceof Error ? err.message : 'Unknown geometry construction error');
     }
   }, [activeProjectType, activePatchTab, activeSolid, canonicalRenderData, simulationResults, assemblyComponents, explodedFactor, wireframeMode, showSectionPlane, valveConfig, internalValveAngle, internalValveExploded, internalValveMaterial, internalHandleColor]);
 
@@ -1099,7 +1128,7 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
 
     const activePick = selectedCanonicalFace || canonicalSelection.selectedEntity;
     // SECP Revision Lifecycle: Strictly forbid showing highlight if selection is STALE, INVALID, or not matching revision
-    if (!shouldDisplayHighlight(activePick, canonicalRenderData)) {
+    if (!canonicalRenderData || !activePick || !shouldDisplayHighlight(activePick, canonicalRenderData)) {
       return;
     }
 
@@ -1168,21 +1197,28 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
 
   // --- DRONE CAM TOOLPATH RENDERING ---
   useEffect(() => {
-    if (!meshesGroupRef.current) return;
+    const group = meshesGroupRef.current;
+    if (!group) return;
     
     // Cleanup old toolpaths
-    const oldToolpaths = meshesGroupRef.current.children.filter(c => c.name === 'DRONE_TOOLPATH');
+    const oldToolpaths = group.children.filter(c => c.name === 'DRONE_TOOLPATH');
     oldToolpaths.forEach(tp => {
-      meshesGroupRef.current.remove(tp);
-      if ((tp as any).geometry) (tp as any).geometry.dispose();
-      if ((tp as any).material) (tp as any).material.dispose();
+      group.remove(tp);
+      if (tp instanceof THREE.Mesh || tp instanceof THREE.Line || tp instanceof THREE.Points) {
+        tp.geometry.dispose();
+        if (Array.isArray(tp.material)) {
+          tp.material.forEach((mat: THREE.Material) => mat.dispose());
+        } else {
+          tp.material.dispose();
+        }
+      }
     });
 
-    if (droneCamResult && activePatchTab === 'DRONE-CAM') {
-      droneCamResult.operations.forEach(op => {
+    if (droneCamResult && droneCamResult.operations && activePatchTab === 'DRONE-CAM') {
+      droneCamResult.operations.forEach((op) => {
         if (!op.trajectory || !op.trajectory.points) return;
         
-        const points = op.trajectory.points.map(pt => {
+        const points = op.trajectory.points.map((pt) => {
           return new THREE.Vector3(
             pt.position ? pt.position.x : pt.x || 0,
             pt.position ? pt.position.y : pt.y || 0,
@@ -1202,7 +1238,7 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
         const toolpathLine = new THREE.Line(pathGeom, pathMat);
         toolpathLine.name = 'DRONE_TOOLPATH';
         
-        meshesGroupRef.current.add(toolpathLine);
+        group.add(toolpathLine);
       });
       
       // Render Stock Box
@@ -1226,7 +1262,7 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
         const stockMesh = new THREE.Mesh(stockGeom, stockMat);
         stockMesh.position.set(cx, cy, cz);
         stockMesh.name = 'DRONE_TOOLPATH'; // same name so it gets cleaned up
-        meshesGroupRef.current.add(stockMesh);
+        group.add(stockMesh);
       }
     }
   }, [droneCamResult, activePatchTab]);
@@ -1580,11 +1616,11 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
               {activeProjectType === 'INDUSTRIAL_DRONE' ? 'Aerospace Structural Material:' : 'Material Finish & Texture:'}
             </span>
             <div className="grid grid-cols-2 gap-1 text-[10px]">
-              {(activeProjectType === 'INDUSTRIAL_DRONE'
+              {((activeProjectType === 'INDUSTRIAL_DRONE'
                 ? [
                     { id: 'CARBON_FIBER', label: '⬛ 3K Carbon Fiber' },
                     { id: 'ALUMINUM_7075', label: '⚙️ Al 7075-T6 Anodized' },
-                    { id: 'TITANIUM_TI6AL4V', label: '🔩 Ti-6Al-4V Grade 5' },
+                    { id: 'TITANIUM', label: '🔩 Ti-6Al-4V Grade 5' },
                     { id: 'POLYCARBONATE', label: '🛡️ Polycarbonate Dome' },
                   ]
                 : [
@@ -1593,10 +1629,10 @@ export const CadViewport3D: React.FC<CadViewport3DProps> = ({
                     { id: 'CHROME_PLATED', label: '✨ Polished Chrome' },
                     { id: 'CAST_BRONZE', label: '🟤 Cast Bronze' },
                   ]
-              ).map((mat) => (
+              ) as Array<{ id: ValveConfig['material']; label: string }>).map((mat) => (
                 <button
                   key={mat.id}
-                  onClick={() => setInternalValveMaterial(mat.id as any)}
+                  onClick={() => setInternalValveMaterial(mat.id)}
                   className={`px-1.5 py-1 rounded text-left transition ${
                     internalValveMaterial === mat.id
                       ? 'bg-sky-500 text-slate-950 font-bold'

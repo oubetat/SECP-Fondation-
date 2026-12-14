@@ -58,7 +58,7 @@ export class QifMbdMapper {
                   nominalValue: dim.nominalValue,
                   unit: dim.unit,
                   tolerance: {
-                    type: dim.tolerance?.toleranceType === 'BILATERAL' ? 'BILATERAL' : 'SYMMETRIC',
+                    type: (dim.tolerance?.toleranceType as string) === 'BILATERAL' || dim.tolerance?.toleranceType === 'PLUS_MINUS' ? 'BILATERAL' : 'SYMMETRIC',
                     upperLimitMm: dim.nominalValue + (dim.tolerance?.upperDeviationMm ?? 0.1),
                     lowerLimitMm: dim.nominalValue + (dim.tolerance?.lowerDeviationMm ?? -0.1),
                     upperDeviationMm: dim.tolerance?.upperDeviationMm ?? 0.1,
@@ -82,7 +82,7 @@ export class QifMbdMapper {
               if (!charList.some(c => c.id === charId)) {
                 const datums = gdt.datumReferences.map(d => ({
                   datumLabel: d.datumLabel,
-                  precedence: d.precedence,
+                  precedence: d.order,
                   materialCondition: d.materialCondition,
                   targetGeometryId: face.id
                 }));
@@ -112,7 +112,7 @@ export class QifMbdMapper {
           features.push({
             id: featId,
             name: `Face Feature ${face.id}`,
-            featureType: face.surfaceType === 'CYLINDRICAL' ? 'CYLINDER' : 'PLANE',
+            featureType: face.surfaceType === 'CYLINDER' || (face.surfaceType as string) === 'CYLINDRICAL' ? 'CYLINDER' : 'PLANE',
             persistentTopologyId: `TOPO-FACE-${face.id}`,
             associatedCharacteristicIds: assocChars
           });

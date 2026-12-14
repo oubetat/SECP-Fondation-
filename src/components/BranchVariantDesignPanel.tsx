@@ -8,7 +8,8 @@ import {
   VariantParameters,
   BranchComparisonResult,
   VariantComparisonResult,
-  DivergenceMetrics
+  DivergenceMetrics,
+  BranchPurpose
 } from '../engine/revision/BranchVariantEngine';
 import { HardAcceptanceGate288 } from '../engine/revision/HardAcceptanceGate288';
 import { GitBranch, GitMerge, Layers, Settings, CheckCircle2, XCircle, AlertTriangle, Play, Save, RefreshCw, ShieldCheck, FileText, FileCheck, Cpu, Layers3, Activity, User, Plus, ChevronRight, Binary, Award, Lock, Compass } from 'lucide-react';
@@ -22,7 +23,7 @@ export function BranchVariantDesignPanel() {
 
   // Sandbox inputs
   const [newBranchName, setNewBranchName] = useState<string>('');
-  const [newBranchPurpose, setNewBranchPurpose] = useState<string>('EXPERIMENTAL');
+  const [newBranchPurpose, setNewBranchPurpose] = useState<BranchPurpose>('EXPERIMENTAL');
   const [newBranchDesc, setNewBranchDesc] = useState<string>('');
   const [newBranchBaseRev, setNewBranchBaseRev] = useState<string>('PART-001:REV-A');
 
@@ -55,10 +56,13 @@ export function BranchVariantDesignPanel() {
   const [selectedMotorType, setSelectedMotorType] = useState<string>('MOTOR-BRUSHLESS-X4');
 
   // Integrity Check display
-  const [integrityReport, setIntegrityReport] = useState<{ branch: any; variant: any } | null>(null);
+  const [integrityReport, setIntegrityReport] = useState<{
+    branch: ReturnType<BranchVariantEngine['checkBranchIntegrity']> | null;
+    variant: ReturnType<BranchVariantEngine['checkVariantIntegrity']> | null;
+  } | null>(null);
 
   // Test Battery State
-  const [testResults, setTestResults] = useState<any[]>([]);
+  const [testResults, setTestResults] = useState<Array<{ name: string; passed: boolean }>>([]);
   const [testSuitePassed, setTestSuitePassed] = useState<boolean | null>(null);
 
   // Load and refresh initial state
@@ -126,15 +130,16 @@ export function BranchVariantDesignPanel() {
         newBranchName,
         newBranchBaseRev,
         'CHIEF_DESIGNER',
-        newBranchPurpose as any,
+        newBranchPurpose,
         newBranchDesc
       );
       setNewBranchName('');
       setNewBranchDesc('');
       setMergeFeedback(`Successfully split design path for: ${newBranchName}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Branch Creation Failed: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Branch Creation Failed: ${msg}`);
     }
   };
 
@@ -155,8 +160,9 @@ export function BranchVariantDesignPanel() {
       );
       setMergeFeedback(`Committed new parameters to branch ${selectedBranchId}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Commit Rejected: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Commit Rejected: ${msg}`);
     }
   };
 
@@ -170,8 +176,9 @@ export function BranchVariantDesignPanel() {
         setMergeFeedback(`Sync Blocked: Conflicts detected: ${res.conflicts?.join(', ')}`);
       }
       refreshState();
-    } catch (err: any) {
-      alert(`Sync Failed: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Sync Failed: ${msg}`);
     }
   };
 
@@ -180,8 +187,9 @@ export function BranchVariantDesignPanel() {
     try {
       const diff = engine.compareBranches(compareBranchA, compareBranchB);
       setBranchCompareResult(diff);
-    } catch (err: any) {
-      alert(`Comparison Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Comparison Error: ${msg}`);
     }
   };
 
@@ -191,21 +199,23 @@ export function BranchVariantDesignPanel() {
       const candidate = engine.createMergeCandidate(mergeSource, mergeTarget, 'PART-001:REV-A', 'LEAD_INTEGRATOR');
       setActiveMergeCandidate(candidate);
       setMergeFeedback(`Merge Candidate ${candidate.mergeCandidateId} initialized. Conflict evaluation complete.`);
-    } catch (err: any) {
-      alert(`Merge Initiation Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Merge Initiation Error: ${msg}`);
     }
   };
 
   // Resolve conflict explicitly
-  const handleResolveConflict = (key: string, value: any) => {
+  const handleResolveConflict = (key: string, value: unknown) => {
     if (!activeMergeCandidate) return;
     try {
       engine.resolveBranchConflict(activeMergeCandidate.mergeCandidateId, key, value);
       // Trigger update
       setActiveMergeCandidate({ ...activeMergeCandidate });
-      setMergeFeedback(`Resolved conflict for '${key}' to '${value}'`);
-    } catch (err: any) {
-      alert(`Resolution Error: ${err.message}`);
+      setMergeFeedback(`Resolved conflict for '${key}' to '${String(value)}'`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Resolution Error: ${msg}`);
     }
   };
 
@@ -217,8 +227,9 @@ export function BranchVariantDesignPanel() {
       setActiveMergeCandidate(null);
       setMergeFeedback(`Merge successfully executed! New working revision generated: ${rev.revisionId}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Merge Execution Blocked: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Merge Execution Blocked: ${msg}`);
     }
   };
 
@@ -253,8 +264,9 @@ export function BranchVariantDesignPanel() {
       setSelectedVariantId(v.variantId);
       setMergeFeedback(`Successfully defined configuration variant: ${v.variantId}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Variant Design Rejected: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Variant Design Rejected: ${msg}`);
     }
   };
 
@@ -264,8 +276,9 @@ export function BranchVariantDesignPanel() {
       engine.runStructuralSimulation(vId);
       setMergeFeedback(`FEM structural load solver evaluated. Safety factors established and evidence sealed.`);
       refreshState();
-    } catch (err: any) {
-      alert(`Solver Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Solver Error: ${msg}`);
     }
   };
 
@@ -275,8 +288,9 @@ export function BranchVariantDesignPanel() {
       engine.runCAMProgramming(vId);
       setMergeFeedback(`CNC tooling path generated successfully.`);
       refreshState();
-    } catch (err: any) {
-      alert(`CAM Tooling Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`CAM Tooling Error: ${msg}`);
     }
   };
 
@@ -286,8 +300,9 @@ export function BranchVariantDesignPanel() {
       engine.qualifyVariant(vId);
       setMergeFeedback(`Variant configuration successfully promoted to QUALIFIED.`);
       refreshState();
-    } catch (err: any) {
-      alert(`Qualification Gating Failure: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Qualification Gating Failure: ${msg}`);
     }
   };
 
@@ -297,8 +312,9 @@ export function BranchVariantDesignPanel() {
       engine.releaseVariant(vId, 'CHIEF_ENGINEER');
       setMergeFeedback(`Variant successfully released to production! Immutable lock established.`);
       refreshState();
-    } catch (err: any) {
-      alert(`Gating Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Gating Error: ${msg}`);
     }
   };
 
@@ -306,10 +322,10 @@ export function BranchVariantDesignPanel() {
   const handleTamperTest = (vId: string) => {
     try {
       engine.updateVariant(vId, { thickness: 50 }, undefined, 'HACKER_1');
-      alert(`Error: Immutable Lock was breached! Released variant was mutated.`);
-    } catch (err: any) {
-      alert(`Tamper Attack Deflected: ${err.message}`);
-      setMergeFeedback(`Security verification successful! Immutable guard blocked unauthorized mutation on released state.`);
+      setMergeFeedback('Error: Immutable Lock was breached! Released variant was mutated.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Security verification successful! Immutable guard blocked unauthorized mutation on released state (${msg}).`);
     }
   };
 
@@ -319,8 +335,9 @@ export function BranchVariantDesignPanel() {
       engine.selectVariant('TURBINE-PRODUCT-X', vId, 'PROJECT_BOARD_CHAIR', 'Meets structural FoS requirement and weight limitations.');
       setMergeFeedback(`Variant ${vId} is now officially SELECTED for product baseline! Config baselines frozen.`);
       refreshState();
-    } catch (err: any) {
-      alert(`Selection Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Selection Error: ${msg}`);
     }
   };
 
@@ -329,16 +346,22 @@ export function BranchVariantDesignPanel() {
     try {
       const res = engine.compareVariants(compareVariantA, compareVariantB);
       setVariantCompareResult(res);
-    } catch (err: any) {
-      alert(`Variant Comparison Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMergeFeedback(`Variant Comparison Error: ${msg}`);
     }
   };
 
   // Run Test Battery
-  const handleRunTestBattery = () => {
-    const report = HardAcceptanceGate288.evaluate();
+  const handleRunTestBattery = async () => {
+    const report = await HardAcceptanceGate288.runGate();
     setTestSuitePassed(report.passed);
-    setTestResults(report.checks);
+    setTestResults(
+      report.results.map((r: { testId?: string; status?: string; name?: string; passed?: boolean }) => ({
+        name: r.name || r.testId || 'Gate 288 Assertion',
+        passed: typeof r.passed === 'boolean' ? r.passed : r.status === 'PASS'
+      }))
+    );
   };
 
   // Selected Branch Data
@@ -493,7 +516,7 @@ export function BranchVariantDesignPanel() {
                   <label className="block text-slate-400 font-medium mb-1">Purpose</label>
                   <select
                     value={newBranchPurpose}
-                    onChange={e => setNewBranchPurpose(e.target.value)}
+                    onChange={e => setNewBranchPurpose(e.target.value as BranchPurpose)}
                     className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-2 text-slate-300 focus:outline-none focus:border-rose-500/50"
                   >
                     <option value="PERFORMANCE">Performance</option>

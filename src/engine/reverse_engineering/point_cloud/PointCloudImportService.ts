@@ -34,7 +34,15 @@ export class PointCloudImportService {
     return Array.from(this.importedClouds.values());
   }
 
-  public getAllPointClouds(): any[] {
+  public getAllPointClouds(): Array<{
+    datasetId: string;
+    datasetName: string;
+    format: PointCloudFormat;
+    pointCount: number;
+    bounds: PointCloudBounds;
+    chunks: PointCloudChunk[];
+    points: Point3D[];
+  }> {
     return Array.from(this.importedClouds.values()).map(c => ({
       datasetId: c.pointCloudId,
       datasetName: c.scanId || 'Scan Dataset',
@@ -46,13 +54,30 @@ export class PointCloudImportService {
     }));
   }
 
+  private resolveFormat(sourceFormat: string): PointCloudFormat {
+    const upper = sourceFormat.toUpperCase();
+    const supported: readonly PointCloudFormat[] = ['PLY', 'PCD', 'XYZ', 'PTS', 'LAS', 'LAZ', 'PTX', 'E57', 'CSV'];
+    return supported.find(f => f === upper) ?? 'PCD';
+  }
+
   public importFromMemory(params: {
     datasetName: string;
     sourceFormat: string;
     points: Point3D[];
-  }): any {
+    unit?: string;
+    sensorModel?: string;
+  }): {
+    datasetId: string;
+    datasetName: string;
+    format: PointCloudFormat;
+    pointCount: number;
+    bounds: PointCloudBounds;
+    chunks: PointCloudChunk[];
+    points: Point3D[];
+  } {
     const points = params.points || [];
     const bounds = PointCloudParsers315.calculateBounds(points);
+    const resolvedFormat = this.resolveFormat(params.sourceFormat);
     const chunk: PointCloudChunk = {
       chunkId: 'CHUNK-1',
       startIndex: 0,
@@ -63,55 +88,66 @@ export class PointCloudImportService {
       status: 'LOADED'
     };
     const pointCloudId = `PTCLOUD-${Date.now()}`;
+    const nowIso = new Date().toISOString();
     const nativeCloud: NativePointCloud = {
       pointCloudId,
       projectId: 'PROJ-DEFAULT',
       revisionId: 'REV-A',
       scanId: params.datasetName,
-      format: (params.sourceFormat as any) || 'PCD',
+      format: resolvedFormat,
       pointCount: points.length,
       bounds,
       units: 'mm',
       coordinateSystem: {
         coordinateFrame: 'LOCAL_SCAN_FRAME',
         origin: [0, 0, 0],
-        axes: { x: [1,0,0], y: [0,1,0], z: [0,0,1] },
+        axes: { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] },
         units: 'mm',
-        transformMatrix: [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]
+        transformMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
       },
       chunks: [chunk],
-      fileMetadata: {
-        fileName: `${params.datasetName}.${params.sourceFormat}`,
-        fileSizeBytes: points.length * 32,
+      integrityReport: {
         fileHash: `HASH-${Date.now()}`,
-        format: (params.sourceFormat as any) || 'PCD',
-        mimeType: 'text/plain',
-        checksumVerified: true
+        totalDeclaredPoints: points.length,
+        importedCount: points.length,
+        rejectedCount: 0,
+        rejectedRecords: [],
+        hasCoordinateErrors: false,
+        precisionPreserved: true
       },
-      importAudit: {
+      importProvenance: {
         importId: `IMP-${Date.now()}`,
-        importedByUserId: 'USER-001',
-        importedAtTimestamp: Date.now(),
-        settingsUsed: {
-          chunkSizePoints: 100000,
-          parseNormals: false,
-          parseColors: false,
-          parseIntensity: true,
-          unitScaleFactor: 1.0,
-          validationLevel: 'STRICT'
+        sourceFileHash: `HASH-${Date.now()}`,
+        sourceFileName: `${params.datasetName}.${resolvedFormat}`,
+        importerVersion: '3.15',
+        timestamp: nowIso,
+        operatorId: 'USER-001',
+        importSettings: {
+          targetUnits: 'mm',
+          coordinateHandling: 'PRESERVE',
+          chunkSize: 100000,
+          validationMode: 'STRICT'
         },
-        parserVersion: '3.15',
-        totalPointsParsed: points.length,
-        rejectedPointsCount: 0,
-        qualityClassification: 'VALID',
-        evidenceSnapshotId: `EVID-${Date.now()}`
-      }
+        resultHash: `RES-${Date.now()}`
+      },
+      scanProvenance: {
+        scanId: params.datasetName,
+        scannerManufacturer: params.sensorModel ?? 'Industrial 3D Scanner',
+        acquisitionDate: nowIso
+      },
+      qualityClassification: 'VALID',
+      densityEstimatePtsPerMm3: points.length > 0 && bounds.diagonalMm > 0 ? points.length / (bounds.diagonalMm * 10) : 1,
+      hasNormals: false,
+      hasColors: false,
+      hasIntensities: true,
+      status: 'COMPLETED',
+      createdAt: nowIso
     };
     this.importedClouds.set(pointCloudId, nativeCloud);
     return {
       datasetId: pointCloudId,
       datasetName: params.datasetName,
-      format: params.sourceFormat,
+      format: resolvedFormat,
       pointCount: points.length,
       bounds,
       chunks: [chunk],

@@ -9,8 +9,9 @@ export class CapabilityRegistry {
     // 1. Validate capability Identity
     try {
       CapabilityIdentity.parse(capability.id, capability.version);
-    } catch (e: any) {
-      throw new Error(`Capability registration failed: ${e.message}`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      throw new Error(`Capability registration failed: ${msg}`);
     }
 
     // 2. Prevent duplicates

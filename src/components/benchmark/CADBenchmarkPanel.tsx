@@ -141,7 +141,7 @@ export function CADBenchmarkPanel() {
             <Activity className="w-3.5 h-3.5 text-sky-400" />
           </div>
           <div className="text-xl font-bold text-white mt-1">
-            {report?.passRatePercent || 100}%
+            {report ? Number(report.passRate.toFixed(1)) : 100}%
           </div>
           <div className="text-[10px] text-slate-500 mt-0.5">
             {report?.passedCount || 0} / {report?.totalCases || 0} Cases
@@ -189,7 +189,7 @@ export function CADBenchmarkPanel() {
             <Zap className="w-3.5 h-3.5 text-purple-400" />
           </div>
           <div className="text-xl font-bold text-purple-300 mt-1">
-            {report?.totalDurationMs || 0} ms
+            {report ? Math.round(report.totalTimeMs) : 0} ms
           </div>
           <div className="text-[10px] text-slate-500 mt-0.5">Direct Telemetry</div>
         </div>

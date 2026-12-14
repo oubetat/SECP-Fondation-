@@ -800,7 +800,7 @@ export const ToolLibraryWorkspace: React.FC = () => {
                         </div>
                         <div className="flex justify-between text-[11px] text-slate-400">
                           <span>Op: {snap.assignedOperationName}</span>
-                          <span>Hash: {snap.snapshotHash.substring(0, 12)}...</span>
+                          <span>Hash: {snap.snapshotHash ? `${snap.snapshotHash.substring(0, 12)}...` : 'N/A'}</span>
                         </div>
                       </div>
                     ))}

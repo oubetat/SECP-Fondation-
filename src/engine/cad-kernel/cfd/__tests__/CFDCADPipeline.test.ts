@@ -69,7 +69,7 @@ describe('PATCH-KERNEL-008 — CAD -> CFD Pipeline Verification', () => {
       'REV-PIPE-20MM',
       { mesh: meshA, fluid },
       hashA,
-      'TOPO-A',
+      hashA,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -86,7 +86,7 @@ describe('PATCH-KERNEL-008 — CAD -> CFD Pipeline Verification', () => {
       'REV-PIPE-40MM',
       { mesh: meshB, fluid },
       hashB,
-      'TOPO-B',
+      hashB,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'

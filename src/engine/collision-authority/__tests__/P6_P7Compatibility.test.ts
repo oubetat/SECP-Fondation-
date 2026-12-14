@@ -40,14 +40,16 @@ describe('Hard Acceptance Gate P6 — P7 Truth Thread Identity Compatibility', (
 
     resolver.register(docP7);
     const geo = CanonicalGeometryAdapter.adapt(docP7);
+    expect(geo.geometryId).toBeDefined();
+    expect(geo.snapshotId).toBeDefined();
 
     const cmd: ProductionCollisionCommand = {
       commandId: 'CMD_P7_COMPAT_001',
       executionId: 'EXEC_P7_COMPAT_001',
       documentId: 'DOC_P7_COMPAT_01',
       revisionId: '1',
-      geometryIds: [geo.geometryId],
-      snapshotIds: [geo.snapshotId],
+      geometryIds: [geo.geometryId!],
+      snapshotIds: [geo.snapshotId!],
       transformRevision: 'TR_REV_1',
       motionId: 'MOTION_P7_001',
       coordinateFrame: 'WCS',

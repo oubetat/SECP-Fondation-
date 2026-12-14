@@ -3,6 +3,7 @@
  * PATCH-034/PATCH-329B: STEP AP242 Native Pipeline
  */
 
+import * as crypto from 'crypto';
 import { StepAp242Parser } from './StepAp242Parser';
 import { StepAp242Validator } from './StepAp242Validator';
 import { StepAp242Mapper } from './StepAp242Mapper';
@@ -10,6 +11,7 @@ import { StepAp242Exporter } from './StepAp242Exporter';
 import { StepAp242RoundTripVerifier } from './StepAp242RoundTripVerifier';
 import { StepAp242PipelineResult } from './StepAp242Types';
 import { TopologyLineage } from '../../cad-kernel/document/CADDocument';
+import { Solid } from '../../cad-kernel/topology/TopologyContracts';
 
 // PMI Imports
 import { AP242PmiParser } from './pmi/AP242PmiParser';
@@ -37,11 +39,12 @@ export class StepAp242Pipeline {
     let parsed;
     try {
       parsed = StepAp242Parser.parse(content);
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
       return {
         validation: {
           status: 'INVALID',
-          errors: [`PARSE_ERROR: ${e?.message || e}`],
+          errors: [`PARSE_ERROR: ${msg}`],
           warnings: [],
           schema: 'UNKNOWN',
           entityCount: 0,
@@ -76,18 +79,19 @@ export class StepAp242Pipeline {
     }
 
     // 5. Re-import (Round-trip step)
-    let rtModel: any[] = [];
+    let rtModel: Solid[] = [];
     let rtPmiObjects: PmiObject[] = [];
     try {
       const rtParsed = StepAp242Parser.parse(exportedContent);
       const rtMapper = new StepAp242Mapper();
       const rtRes = rtMapper.map(rtParsed);
-      rtModel = rtRes.model;
+      rtModel = rtRes.model as Solid[];
       rtPmiObjects = AP242PmiParser.extractPmi(rtParsed, this.computeHash(exportedContent), `rt_${fileName}`);
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
       lossReports.push({
         status: 'LOST',
-        reason: `Re-import failed during round-trip: ${e?.message || e}`,
+        reason: `Re-import failed during round-trip: ${msg}`,
         severity: 'CRITICAL'
       });
     }
@@ -108,11 +112,6 @@ export class StepAp242Pipeline {
   }
 
   private static computeHash(content: string): string {
-    let hash = 0;
-    for (let i = 0; i < content.length; i++) {
-      hash = (hash << 5) - hash + content.charCodeAt(i);
-      hash |= 0;
-    }
-    return `sha256-${Math.abs(hash).toString(16)}`;
+    return crypto.createHash('sha256').update(content, 'utf8').digest('hex');
   }
 }

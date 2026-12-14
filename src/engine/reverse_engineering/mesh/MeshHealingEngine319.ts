@@ -33,6 +33,8 @@ import {
   DefectSeverity
 } from './MeshHealingTypes319';
 
+export type { HealedMeshDataset };
+
 export interface MeshHealingSession {
   sessionId: string;
   parentMesh: ScanMeshDataset;

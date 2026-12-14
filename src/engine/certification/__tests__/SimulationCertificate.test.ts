@@ -194,6 +194,7 @@ describe('PATCH-164: Simulation Certificate Engine & Hard Gate Suite', () => {
 
       const result = engine.buildSimulationResultManifest({
         resultId: 'RES-1',
+        executionId: 'EXEC-1',
         resultHash: 'RESULT-HASH',
         fieldHashes: {},
         scalarResults: {},

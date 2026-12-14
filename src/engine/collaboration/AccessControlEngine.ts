@@ -8,7 +8,8 @@ import {
   AccessAuditEvent,
   ResourceState,
   MembershipStatus,
-  SecurityEventClassification
+  SecurityEventClassification,
+  AuthorizeRequest
 } from './AccessControlTypes';
 
 export class AccessControlEngine {
@@ -126,7 +127,30 @@ export class AccessControlEngine {
     targetResource: ResourceType,
     targetAction: EngineeringAction,
     state?: ResourceState
+  ): AccessDecision;
+  public authorize(ctx: AuthContext, request: AuthorizeRequest): AccessDecision;
+  public authorize(
+    ctx: AuthContext,
+    projectIdOrRequest: string | AuthorizeRequest,
+    targetResourceArg?: ResourceType,
+    targetActionArg?: EngineeringAction,
+    stateArg?: ResourceState
   ): AccessDecision {
+    const projectId = typeof projectIdOrRequest === 'string' ? projectIdOrRequest : projectIdOrRequest.projectId;
+    const targetResource: ResourceType =
+      typeof projectIdOrRequest === 'string'
+        ? (targetResourceArg ?? 'PART')
+        : projectIdOrRequest.resource;
+    const rawAction: EngineeringAction =
+      typeof projectIdOrRequest === 'string'
+        ? (targetActionArg ?? 'READ')
+        : projectIdOrRequest.action;
+    const state: ResourceState | undefined =
+      typeof projectIdOrRequest === 'string' ? stateArg : projectIdOrRequest.state;
+
+    const targetAction: EngineeringAction =
+      rawAction === 'CREATE' ? 'WRITE' : rawAction === 'REVIEW' ? 'READ' : rawAction;
+
     const member = this.members.find(m => m.userId === ctx.userId && (!m.projectId || m.projectId === projectId));
     const role: EngineeringRole = member?.role || ctx.role || 'GUEST';
     const status: MembershipStatus = member?.status || 'ACTIVE';
@@ -135,12 +159,13 @@ export class AccessControlEngine {
       const decision: AccessDecision = {
         allowed: false,
         reason: `User ${ctx.userId} membership status is SUSPENDED. Access denied.`,
+        detailedMessage: `User ${ctx.userId} membership status is SUSPENDED. Access denied.`,
         timestamp: Date.now(),
         ruleMatched: 'SUSPENDED_MEMBER_BLOCK'
       };
       this.recordAuditLog({
         userId: ctx.userId,
-        action: targetAction,
+        action: rawAction,
         resourceType: targetResource,
         classification: 'VIOLATION',
         decision: 'DENIED',
@@ -152,16 +177,17 @@ export class AccessControlEngine {
 
     // Released & Locked Resource Rules
     if (state?.isReleased && (targetAction === 'WRITE' || targetAction === 'UPDATE' || targetAction === 'DELETE')) {
-      if (role !== 'OWNER' && targetAction !== 'ADMIN_OVERRIDE') {
+      if (role !== 'OWNER') {
         const decision: AccessDecision = {
           allowed: false,
           reason: 'Cannot modify released engineering baseline. ECO change order required.',
+          detailedMessage: 'Cannot modify released engineering baseline. ECO change order required.',
           timestamp: Date.now(),
           ruleMatched: 'IMMUTABLE_RELEASE_BOUNDARY'
         };
         this.recordAuditLog({
           userId: ctx.userId,
-          action: targetAction,
+          action: rawAction,
           resourceType: targetResource,
           classification: 'VIOLATION',
           decision: 'DENIED',
@@ -177,12 +203,13 @@ export class AccessControlEngine {
         const decision: AccessDecision = {
           allowed: false,
           reason: `Resource is locked by user ${state.lockedByUserId}. Concurrent edit conflict prevented.`,
+          detailedMessage: `Resource is locked by user ${state.lockedByUserId}. Concurrent edit conflict prevented.`,
           timestamp: Date.now(),
           ruleMatched: 'CONCURRENCY_LOCK_ENFORCEMENT'
         };
         this.recordAuditLog({
           userId: ctx.userId,
-          action: targetAction,
+          action: rawAction,
           resourceType: targetResource,
           classification: 'WARNING',
           decision: 'DENIED',
@@ -208,7 +235,7 @@ export class AccessControlEngine {
       case 'ENGINEER':
         if (targetAction === 'DELETE' || targetAction === 'RELEASE' || targetAction === 'ADMIN_OVERRIDE') {
           allowed = false;
-          reason = `Role ENGINEER is not authorized for action ${targetAction}.`;
+          reason = `Role ENGINEER is not authorized for action ${rawAction}.`;
         } else {
           allowed = true;
         }
@@ -239,7 +266,7 @@ export class AccessControlEngine {
       case 'REVIEWER':
       case 'QUALITY':
         allowed = targetAction === 'READ' || targetAction === 'APPROVE' || targetAction === 'SUBMIT_FOR_REVIEW';
-        reason = allowed ? `Approval / Reviewer privilege granted.` : `Action ${targetAction} requires authoring permissions.`;
+        reason = allowed ? `Approval / Reviewer privilege granted.` : `Action ${rawAction} requires authoring permissions.`;
         break;
 
       case 'VIEWER':
@@ -254,6 +281,9 @@ export class AccessControlEngine {
           reason = 'Supplier access strictly restricted on proprietary IP artifacts.';
         } else {
           allowed = targetAction === 'READ' || targetAction === 'EXPORT';
+          if (!allowed) {
+            reason = `Role SUPPLIER is not authorized for action ${rawAction} on ${targetResource}.`;
+          }
         }
         break;
 
@@ -265,13 +295,14 @@ export class AccessControlEngine {
     const decision: AccessDecision = {
       allowed,
       reason,
+      detailedMessage: reason,
       timestamp: Date.now(),
       ruleMatched: `RBAC_ROLE_${role}`
     };
 
     this.recordAuditLog({
       userId: ctx.userId,
-      action: targetAction,
+      action: rawAction,
       resourceType: targetResource,
       classification: allowed ? 'INFO' : 'WARNING',
       decision: allowed ? 'ALLOWED' : 'DENIED',

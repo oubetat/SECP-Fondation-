@@ -41,6 +41,8 @@ export class HardAcceptanceGateP7 {
       features: [],
       parameters: [],
       topologyMap: {} as any,
+      derived: {},
+      evidence: [],
       metadata: {
         author: 'P7_VERIFIER',
         organization: 'SECP',

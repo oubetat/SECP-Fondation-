@@ -40,8 +40,7 @@ export const DigitalTwinPanel: React.FC = () => {
 
     const timer = setInterval(() => {
       setTwinState(prev => {
-        const anomaly = selectedAnomaly !== 'NONE' ? selectedAnomaly : undefined;
-        const nextTelemetry = DigitalTwinEngine.generateTelemetryTick(prev.currentTelemetry, anomaly);
+        const nextTelemetry = DigitalTwinEngine.generateTelemetryTick(prev.currentTelemetry, selectedAnomaly);
         const { healthScore, status, newAlerts, cadColorHex } = DigitalTwinEngine.evaluateHealth(nextTelemetry);
 
         const updatedHistory = [...prev.telemetryHistory.slice(-25), nextTelemetry];
@@ -143,7 +142,7 @@ export const DigitalTwinPanel: React.FC = () => {
                   <span className="text-xs text-slate-400">Inject Synthetic Anomaly:</span>
                   <select
                     value={selectedAnomaly}
-                    onChange={e => setSelectedAnomaly(e.target.value as any)}
+                    onChange={e => setSelectedAnomaly(e.target.value as 'NONE' | 'OVERHEAT' | 'OVERPRESSURE' | 'BEARING_VIBRATION' | 'CAVITATION')}
                     className="bg-slate-950 border border-slate-700 rounded text-xs px-2 py-1 text-slate-200 focus:outline-none focus:border-cyan-500"
                   >
                     <option value="NONE">Nominal Stream</option>
@@ -318,7 +317,9 @@ export const DigitalTwinPanel: React.FC = () => {
                             <span>[{alt.timestamp}]</span>
                             <span>{alt.message}</span>
                           </div>
-                          <div className="text-[11px] opacity-80">Action: {alt.recommendedAction}</div>
+                          <div className="text-[11px] opacity-80">
+                            Action: {alt.severity === 'CRITICAL' ? 'Initiate immediate thermal/load derate & interlock inspection.' : 'Schedule preventive telemetry diagnostic check.'}
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -555,7 +556,7 @@ export const DigitalTwinPanel: React.FC = () => {
 
                   <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-2">Physical Boundary Sensors Mapping</h4>
                   <div className="flex flex-col gap-2">
-                    {gate326Result.evidencePackage?.sensorMapping.map((sensor: any) => (
+                    {gate326Result.evidencePackage?.sensorMapping.map(sensor => (
                       <div key={sensor.sensorId} className="bg-slate-950 p-2.5 rounded border border-slate-800/40 text-xs font-mono flex justify-between items-center">
                         <div>
                           <span className="text-indigo-400 font-bold">{sensor.sensorId}</span>

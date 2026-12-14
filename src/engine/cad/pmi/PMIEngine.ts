@@ -63,7 +63,7 @@ export class PMIEngine {
       featureReferences: featureIds.map(fid => ({ id: `REF-${fid}`, type: 'FACE', sourceId: fid })),
       tolerance: {
         value: toleranceValue,
-        unit: doc.units.length,
+        unit: doc.units?.length ?? 'mm',
         characteristic,
         modifier: 'RFS',
         datumReferenceFrameId: drfId
@@ -93,7 +93,7 @@ export class PMIEngine {
       dimension: {
         type,
         nominalValue,
-        unit: doc.units.length,
+        unit: doc.units?.length ?? 'mm',
         precision: 3
       },
       isSemantic: true,

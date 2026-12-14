@@ -156,8 +156,8 @@ export const MultidomainSynchronousWorkbench: React.FC = () => {
     // Canvas scaling coordinates
     const encW = activeAssembly.mechanicalEnclosure.outerWidthMm; // 120mm
     const encL = activeAssembly.mechanicalEnclosure.outerLengthMm; // 80mm
-    const pcbW = activeAssembly.pcb.outline.widthMm; // 100mm
-    const pcbL = activeAssembly.pcb.outline.lengthMm; // 60mm
+    const pcbW = activeAssembly.pcb.boardWidthMm; // 100mm
+    const pcbL = activeAssembly.pcb.boardHeightMm; // 60mm
 
     const scale = Math.min((w - 140) / encW, (h - 80) / encL);
     const encOriginX = 40;
@@ -186,14 +186,14 @@ export const MultidomainSynchronousWorkbench: React.FC = () => {
     // Enclosure Title label
     ctx.fillStyle = '#64748b';
     ctx.font = '10px monospace';
-    ctx.fillText(`MCAD ENCLOSURE: ${activeAssembly.mechanicalEnclosure.enclosureModel} (${encW}x${encL}mm)`, encOriginX + 6, encOriginY - 8);
+    ctx.fillText(`MCAD ENCLOSURE: ${activeAssembly.mechanicalEnclosure.name} (${encW}x${encL}mm)`, encOriginX + 6, encOriginY - 8);
 
     // B. Draw Standoff Mounts
     const standoffs = activeAssembly.mechanicalEnclosure.standoffs;
     standoffs.forEach((st, idx) => {
       const sx = cavX + st.xMm * scale;
       const sy = cavY + st.yMm * scale;
-      const sr = (st.holeDiameterMm / 2) * scale;
+      const sr = (st.diameterMm / 2) * scale;
 
       // Standoff boss
       ctx.beginPath();
@@ -270,11 +270,11 @@ export const MultidomainSynchronousWorkbench: React.FC = () => {
     });
 
     // E. Draw Components with Thermal Multi-Physics Heatmaps
-    activeAssembly.pcb.components.forEach(comp => {
-      const cx = pcbOriginX + comp.x * scale;
-      const cy = pcbOriginY + comp.y * scale;
+    activeAssembly.pcb.placements.forEach(comp => {
+      const cx = pcbOriginX + comp.xMm * scale;
+      const cy = pcbOriginY + comp.yMm * scale;
       const cw = comp.widthMm * scale;
-      const ch = comp.lengthMm * scale;
+      const ch = comp.heightMm * scale;
 
       // Calculate thermal color based on Tj
       const thermalResult = gateReport.domainResults.thermal.componentResults.find(c => c.refDes === comp.refDes);
@@ -905,7 +905,7 @@ export const MultidomainSynchronousWorkbench: React.FC = () => {
             <span className="text-slate-500 font-mono text-[10px]">Deterministic Engineering Truth OS</span>
           </div>
           <div className="divide-y divide-slate-800/60 font-mono text-xs">
-            {gateReport.details.map((d: any) => (
+            {gateReport.details.map((d: MultidomainPcbGateReport['details'][number]) => (
               <div key={d.assertionId} className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 hover:bg-slate-900/40 transition">
                 <div className="flex items-start gap-3">
                   <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase ${

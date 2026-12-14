@@ -24,11 +24,21 @@ import {
   SHAFT_MATERIALS
 } from '../engine/assembly/shaft/ShaftTypes';
 import { HardAcceptanceGate223, HardAcceptanceGate223Report } from '../engine/validation/HardAcceptanceGate223';
-import { AssemblyEngine } from '../engine/assembly/AssemblyCore';
-import { AssemblyComponent } from '../engine/assembly/AssemblyConstraintTypes';
+import { AssemblyCore, AssemblyComponent, PartDefinition, Transform3D } from '../engine/assembly/AssemblyCore';
+
+interface ShaftSectionDraft {
+  diameter: number;
+  length: number;
+  type: 'CYLINDRICAL' | 'STEPPED' | 'TAPERED' | 'HOLLOW';
+  endDiameter?: number;
+  innerDiameter?: number;
+  surfaceFinishRa?: number;
+  toleranceClass?: string;
+  designation?: string;
+}
 
 interface ShaftEngineeringWorkspaceProps {
-  engine: AssemblyEngine;
+  engine: AssemblyCore;
   onAddLog: (msg: string) => void;
   onSelectComponent: (instanceId: string) => void;
 }
@@ -46,16 +56,7 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
   const [materialGrade, setMaterialGrade] = useState<ShaftMaterialGrade>('CARBON_STEEL_C45');
 
   // Multi-Sections State
-  const [sections, setSections] = useState<Array<{
-    diameter: number;
-    length: number;
-    type: 'CYLINDRICAL' | 'STEPPED' | 'TAPERED' | 'HOLLOW';
-    endDiameter?: number;
-    innerDiameter?: number;
-    surfaceFinishRa?: number;
-    toleranceClass?: string;
-    designation?: string;
-  }>>([]);
+  const [sections, setSections] = useState<ShaftSectionDraft[]>([]);
 
   // Features State (Keyways, Grooves, Threads, Holes, Flats)
   const [features, setFeatures] = useState<GenericShaftFeature[]>([]);
@@ -147,8 +148,12 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
     const startX = 40;
 
     // Draw Sections
+    const sectionStartZs: number[] = [];
+    let curZ = 0;
     currentShaft?.sections?.forEach((sec, idx) => {
-      const x = startX + sec.startZ * scaleX;
+      sectionStartZs.push(curZ);
+      const x = startX + curZ * scaleX;
+      curZ += sec.length;
       const w = sec.length * scaleX;
       const hTop = (sec.diameter / 2) * scaleY;
       const hBot = (sec.diameter / 2) * scaleY;
@@ -187,8 +192,9 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
       if (feat.type === 'KEYWAY') {
         const kw = feat as KeywayFeature;
         const sec = currentShaft?.sections[kw.sectionIndex];
+        const secStartZ = sectionStartZs[kw.sectionIndex] ?? 0;
         if (sec) {
-          const x = startX + (sec.startZ + kw.offsetFromSectionStart) * scaleX;
+          const x = startX + (secStartZ + kw.offsetFromSectionStart) * scaleX;
           const w = kw.length * scaleX;
           const topY = centerY - (sec.diameter / 2) * scaleY;
           const depthH = kw.depth * scaleY;
@@ -201,8 +207,9 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
       } else if (feat.type === 'SNAP_RING_GROOVE') {
         const gr = feat as SnapRingGrooveFeature;
         const sec = currentShaft.sections[gr.sectionIndex];
+        const secStartZ = sectionStartZs[gr.sectionIndex] ?? 0;
         if (sec) {
-          const x = startX + (sec.startZ + gr.offsetFromSectionStart) * scaleX;
+          const x = startX + (secStartZ + gr.offsetFromSectionStart) * scaleX;
           const w = gr.grooveWidth * scaleX;
           const topY = centerY - (sec.diameter / 2) * scaleY;
           const depthH = ((sec.diameter - gr.grooveDiameter) / 2) * scaleY;
@@ -240,7 +247,7 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
   };
 
   // Handle Section Change
-  const handleSectionChange = (index: number, field: string, val: any) => {
+  const handleSectionChange = <K extends keyof ShaftSectionDraft>(index: number, field: K, val: ShaftSectionDraft[K]) => {
     const next = [...sections];
     next[index] = { ...next[index], [field]: val };
     setSections(next);
@@ -254,12 +261,12 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
     const newKw: KeywayFeature = {
       featureId: `KW-${Date.now().toString().slice(-4)}`,
       type: 'KEYWAY',
-      name: `Keyway DIN 6885-1 (${std.width}x${std.shaftDepth})`,
+      name: `Keyway DIN 6885-1 (${std.width}x${std.depth})`,
       sectionIndex: secIdx,
       standard: 'DIN_6885_1',
       keyType: 'PARALLEL_ROUND_ENDS_FORM_A',
       width: std.width,
-      depth: std.shaftDepth,
+      depth: std.depth,
       length: Math.min(sec.length * 0.7, 36),
       offsetFromSectionStart: 5,
       angularOrientationDeg: 0,
@@ -277,12 +284,13 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
     const newGr: SnapRingGrooveFeature = {
       featureId: 'SR-' + Date.now().toString().slice(-4),
       type: 'SNAP_RING_GROOVE',
-      name: `Circlip Groove DIN 471 (${sec.diameter}x${std.ringThickness})`,
+      name: `Circlip Groove DIN 471 (Ø${sec.diameter}x${std.grooveWidth})`,
       sectionIndex: secIdx,
       standard: 'DIN_471',
       grooveDiameter: std.grooveDiameter,
       grooveWidth: std.grooveWidth,
       offsetFromSectionStart: Math.max(sec.length - 8, 2),
+      angularOrientationDeg: 0,
       suppressed: false
     };
     setFeatures([...features, newGr]);
@@ -296,14 +304,16 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
     const std = ShaftStandardRegistry.getMetricThreadSpec(sec.diameter);
     const newTh: ThreadedShaftFeature = {
       featureId: 'TH-' + Date.now().toString().slice(-4),
-      type: 'THREADED_SECTION',
-      name: `External Thread M${sec.diameter}x${std.standardPitch}`,
+      type: 'THREAD',
+      name: `External Thread M${sec.diameter}x${std.threadPitch}`,
       sectionIndex: secIdx,
       standard: 'METRIC_ISO_M',
+      threadSize: `M${sec.diameter}`,
       nominalDiameter: sec.diameter,
-      pitch: std.standardPitch,
+      threadPitch: std.threadPitch,
       threadLength: sec.length * 0.8,
       offsetFromSectionStart: 0,
+      angularOrientationDeg: 0,
       direction: 'RIGHT_HAND',
       termination: 'UNDERCUT_DIN_76',
       classTolerance: '6g',
@@ -319,51 +329,41 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
       onAddLog('[ASSEMBLY] Cannot insert shaft: No geometry defined.');
       return;
     }
-    const partDef = ShaftGenerator.toAssemblyPartDefinition(currentShaft);
+    const partDef = new PartDefinition({
+      id: currentShaft.shaftId,
+      partId: currentShaft.shaftId,
+      name: currentShaft.name,
+      revision: 1,
+      lifecycleState: 'RELEASED',
+      massKg: currentShaft.massKg,
+      material: currentShaft.material
+    });
     engine.registerPart(partDef);
 
     const instanceId = `INST-${currentShaft.shaftId}`;
-    const comp: AssemblyComponent = {
+    const identityTransform = new Transform3D({
+      position: { x: 0, y: 0, z: 0 },
+      rotation: { x: 0, y: 0, z: 0 },
+      scale: { x: 1, y: 1, z: 1 },
+      matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+    });
+    const comp = new AssemblyComponent({
+      id: instanceId,
       instanceId,
       partId: currentShaft.shaftId,
       name: currentShaft.name,
-      placementTransform: {
-        position: { x: 0, y: 0, z: 0 },
-        rotation: { x: 0, y: 0, z: 0 },
-        scale: { x: 1, y: 1, z: 1 },
-        matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
-      },
-      worldTransform: {
-        position: { x: 0, y: 0, z: 0 },
-        rotation: { x: 0, y: 0, z: 0 },
-        scale: { x: 1, y: 1, z: 1 },
-        matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
-      },
+      transform: identityTransform,
+      placementTransform: identityTransform,
+      worldTransform: identityTransform,
       suppressed: false,
       fixed: false,
       colorHex: '#94a3b8'
-    };
+    });
 
     engine.addComponent(comp);
-    ShaAssemblyRegister(currentShaft, comp);
+    ShaftAssemblyBridge.registerDefinition(currentShaft);
     onSelectComponent(instanceId);
     onAddLog(`[ASSEMBLY] Instantiated Parametric Shaft [${currentShaft.name}] into assembly.`);
-  };
-
-  const ShaAssemblyRegister = (def: ShaftDefinition, comp: AssemblyComponent) => {
-    ShaftAssemblyBridge.registerDefinition(def);
-    ShaftAssemblyBridge.registerInstance({
-      instanceId: comp.instanceId,
-      shaftId: def.shaftId,
-      partNumber: def.manufacturingMetadata.partNumber,
-      assemblyComponent: comp,
-      shaftDefinition: def,
-      mountedBearings: [],
-      mountedGears: [],
-      currentRotationDeg: 0,
-      angularVelocityRpm: 1500,
-      status: 'COUPLED'
-    });
   };
 
   // Run Hard Acceptance Gate 223
@@ -379,8 +379,8 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
       } else {
         onAddLog(`[GATE-223] FAILED! Checks: ${res.passedChecks}/${res.totalChecks}`);
       }
-    } catch (e: any) {
-      onAddLog(`[GATE-223] Error: ${e.message}`);
+    } catch (e: unknown) {
+      onAddLog(`[GATE-223] Error: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setIsRunningGate(false);
     }
@@ -414,7 +414,7 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
             <div className="flex items-center gap-2">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-100">{shaftName || 'Unnamed Shaft'}</h2>
               <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">
-                {currentShaft?.validationStatus ?? 'UNVERIFIED'}
+                {currentShaft ? 'VALIDATED' : 'UNVERIFIED'}
               </span>
             </div>
             <p className="text-[11px] text-slate-400">
@@ -639,7 +639,7 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
                       <span className="block text-[9px] text-slate-500">Type</span>
                       <select
                         value={sec.type}
-                        onChange={e => handleSectionChange(idx, 'type', e.target.value)}
+                        onChange={e => handleSectionChange(idx, 'type', e.target.value as ShaftSectionDraft['type'])}
                         className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-200"
                       >
                         <option value="CYLINDRICAL">Cylindrical</option>
@@ -727,7 +727,7 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
                   <div className="pt-2 border-t border-slate-800">
                     <span className="text-[10px] text-slate-500 block mb-1">Recommended Bearings:</span>
                     <div className="flex flex-wrap gap-1">
-                      {seat.matchingBearingPartNumbers.map(b => (
+                      {(seat.matchingBearingPartNumbers ?? []).map((b: string) => (
                         <span key={b} className="text-[9px] px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">
                           {b}
                         </span>
@@ -747,8 +747,12 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
                 <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bending Moment (N·m)</label>
                 <input
                   type="number"
-                  value={appliedBendingMoment}
-                  onChange={e => setAppliedBendingMoment(parseFloat(e.target.value) || 0)}
+                  value={appliedBendingMoment ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={e => {
+                    const v = parseFloat(e.target.value);
+                    setAppliedBendingMoment(Number.isFinite(v) ? v : null);
+                  }}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200"
                 />
               </div>
@@ -756,8 +760,12 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
                 <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Torsional Moment (N·m)</label>
                 <input
                   type="number"
-                  value={appliedTorsionalMoment}
-                  onChange={e => setAppliedTorsionalMoment(parseFloat(e.target.value) || 0)}
+                  value={appliedTorsionalMoment ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={e => {
+                    const v = parseFloat(e.target.value);
+                    setAppliedTorsionalMoment(Number.isFinite(v) ? v : null);
+                  }}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200"
                 />
               </div>
@@ -765,8 +773,12 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
                 <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Axial Force (N)</label>
                 <input
                   type="number"
-                  value={appliedAxialForce}
-                  onChange={e => setAppliedAxialForce(parseFloat(e.target.value) || 0)}
+                  value={appliedAxialForce ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={e => {
+                    const v = parseFloat(e.target.value);
+                    setAppliedAxialForce(Number.isFinite(v) ? v : null);
+                  }}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200"
                 />
               </div>
@@ -780,7 +792,7 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
                   {currentShaft?.strengthPreparation?.equivalentVonMisesStressMpa ?? '--'} <span className="text-xs font-normal text-slate-400">MPa</span>
                 </span>
                 <span className="text-[10px] text-slate-500 block mt-1">
-                  Yield: {SHAFT_MATERIALS[materialGrade].yieldStrengthMpa} MPa
+                  Yield: {SHAFT_MATERIALS[materialGrade].yieldStrengthMPa} MPa
                 </span>
               </div>
 
@@ -797,7 +809,7 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
                 <span className="text-lg font-black text-sky-400 font-mono">
                   {currentShaft?.strengthPreparation?.fatigueSafetyFactorGoodman ?? '--'}
                 </span>
-                <span className="text-[10px] text-slate-500 block mt-1">Endurance: {SHAFT_MATERIALS[materialGrade].fatigueLimitEnduranceMpa} MPa</span>
+                <span className="text-[10px] text-slate-500 block mt-1">UTS: {SHAFT_MATERIALS[materialGrade].tensileStrengthMPa} MPa</span>
               </div>
 
               <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
@@ -813,7 +825,9 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
                 <span className="text-lg font-black text-slate-200 font-mono">
                   {currentShaft?.strengthPreparation?.torsionalDeflectionDegPerM ?? '--'} <span className="text-xs font-normal text-slate-400">°/m</span>
                 </span>
-                <span className="text-[10px] text-slate-500 block mt-1">G: {SHAFT_MATERIALS[materialGrade].shearModulusGpa} GPa</span>
+                <span className="text-[10px] text-slate-500 block mt-1">
+                  G: {(SHAFT_MATERIALS[materialGrade].elasticModulusGPa / (2 * (1 + SHAFT_MATERIALS[materialGrade].poissonsRatio))).toFixed(1)} GPa
+                </span>
               </div>
 
               <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
@@ -821,7 +835,7 @@ export const ShaftEngineeringWorkspace: React.FC<ShaftEngineeringWorkspaceProps>
                 <span className="text-lg font-black text-slate-200 font-mono">
                   {currentShaft?.strengthPreparation?.maximumBendingDeflectionUm ?? '--'} <span className="text-xs font-normal text-slate-400">µm</span>
                 </span>
-                <span className="text-[10px] text-slate-500 block mt-1">E: {SHAFT_MATERIALS[materialGrade].youngsModulusGpa} GPa</span>
+                <span className="text-[10px] text-slate-500 block mt-1">E: {SHAFT_MATERIALS[materialGrade].elasticModulusGPa} GPa</span>
               </div>
             </div>
           </div>

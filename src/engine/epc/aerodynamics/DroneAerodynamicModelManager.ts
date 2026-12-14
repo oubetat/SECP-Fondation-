@@ -32,10 +32,10 @@ import {
 } from './AerodynamicModelTypes';
 
 import { Fvm3DNavierStokesSolver } from '../../cfd3d/Fvm3DNavierStokesSolver';
-import { FvmMesh3D, BoundaryConditionSpec3D, SolverConfig3D } from '../../cfd3d/Fvm3DTypes';
+import { FvmMesh3D, BoundaryConditionSpec3D, SolverConfig3D, CfdSolution3D } from '../../cfd3d/Fvm3DTypes';
 import { DomainBindingTestUtility } from '../../crossdomain/DomainBindingTestUtility';
-import { CFDMeshBuilder } from '../../cfd3d/mesh/CFDMeshBuilder';
-import { CfdEngine } from '../../cfdEngine';
+import { Fvm3DMeshGenerator } from '../../cfd3d/Fvm3DMeshGenerator';
+import { CfdEngine, CfdFlowResult } from '../../cfdEngine';
 import { ParametricAirframeManager } from '../airframe/ParametricAirframeManager';
 import { DronePropulsionManager } from '../propulsion/DronePropulsionManager';
 import { DroneMassPropertiesManager } from '../mass/DroneMassPropertiesManager';
@@ -312,109 +312,43 @@ export class DroneAerodynamicModelManager {
     solverSettings: CFDSolverSettings;
     meshMetadata: CFDMeshMetadata;
     boundaryConditions: CFDBoundaryConditions;
-    solution: any;
-    cfdResult: any;
+    solution: CfdSolution3D;
+    cfdResult: CfdFlowResult;
   } {
     const V = Math.sqrt(
       Math.pow(velocityVectorMS.x, 2) + Math.pow(velocityVectorMS.y, 2) + Math.pow(velocityVectorMS.z, 2)
     );
+    const inletVel: Vector3D = V > 0.1 ? velocityVectorMS : { x: 1.0, y: 0, z: 0 };
 
-    // 1. Build CFD Domain Mesh using SECP CFDMeshBuilder
-    const meshBuild = CFDMeshBuilder.buildBoxMesh([8, 8, 8], [2.0, 2.0, 2.0]);
+    // 1. Build CFD Domain Mesh using SECP Fvm3DMeshGenerator with valid face centroids and normals
     const airframeModel = this.airframeManager.getModel();
     const sourceGeomHash = airframeModel?.geometryHash || 'GEO-AIRFRAME-DRONE-001';
     const sourceRevHash = airframeModel?.revision || '1.0';
     const sourceBRepHash = airframeModel?.topologyHash || sourceGeomHash;
-    
-    // Convert to FvmMesh3D structure for Fvm3DNavierStokesSolver
-    const fvmMesh: FvmMesh3D = {
-      meshId: 'MESH-DRONE-CFD-FVM-001',
-      provenance: {
-        sourceGeometryHash: sourceGeomHash,
-        sourceRevisionHash: sourceRevHash,
-        bRepHash: sourceBRepHash,
-        meshHash: `MESH-${sourceGeomHash}`
-      },
-      cells: meshBuild.mesh.cells.map(c => ({
-        cellId: c.id,
-        volume: c.volume,
-        centroid: { x: c.center?.[0] ?? 0, y: c.center?.[1] ?? 0, z: c.center?.[2] ?? 0 },
-        faceIds: [],
-        neighborCellIds: [],
-        boundaryFaceIds: [],
-        skewness: 0.1,
-        aspectRatio: 1.0,
-        nonOrthogonalityDeg: 2.5
-      })),
-      faces: meshBuild.mesh.faces.map((f, idx) => {
-        let bType: 'INLET' | 'OUTLET' | 'WALL' | 'INTERNAL' = 'INTERNAL';
-        if (f.isBoundary) {
-          if (f.normal[0] < -0.9) bType = 'INLET';
-          else if (f.normal[0] > 0.9) bType = 'OUTLET';
-          else bType = 'WALL';
-        }
-        return {
-          faceId: f.id,
-          area: f.area,
-          normal: { x: f.normal[0], y: f.normal[1], z: f.normal[2] },
-          centroid: { x: 0, y: 0, z: 0 },
-          ownerCellId: f.ownerCellId,
-          neighborCellId: f.neighborCellId ?? -1,
-          boundaryType: bType as any
-        };
-      }),
-      quality: {
-        totalCells: meshBuild.mesh.cells.length,
-        totalFaces: meshBuild.mesh.faces.length,
-        totalBoundaryFaces: 12,
-        minCellVolume: 0.001,
-        maxCellVolume: 0.015,
-        maxSkewness: 0.2,
-        maxAspectRatio: 1.2,
-        maxNonOrthogonalityDeg: 5.0,
-        hasPositiveVolumes: true,
-        hasNonzeroAreas: true,
-        isClosedTopology: true,
-        isNeighborConsistent: true,
-        hasDegenerateCells: false,
-        meshQualityStatus: 'EXCELLENT',
-        passed: true
-      },
-      boundingBox: {
-        min: { x: -1.0, y: -1.0, z: -1.0 },
-        max: { x: 1.0, y: 1.0, z: 1.0 }
-      }
-    };
 
-    // Wire up faces to cells (populate faceIds, neighborCellIds, and boundaryFaceIds)
-    for (const face of fvmMesh.faces) {
-      const owner = fvmMesh.cells[face.ownerCellId];
-      if (owner) {
-        owner.faceIds.push(face.faceId);
-        if (face.neighborCellId !== -1) {
-          owner.neighborCellIds.push(face.neighborCellId);
-        } else {
-          owner.boundaryFaceIds.push(face.faceId);
-        }
-      }
-      if (face.neighborCellId !== -1) {
-        const neighbor = fvmMesh.cells[face.neighborCellId];
-        if (neighbor) {
-          neighbor.faceIds.push(face.faceId);
-          neighbor.neighborCellIds.push(face.ownerCellId);
-        }
-      }
-    }
+    const fvmMesh: FvmMesh3D = Fvm3DMeshGenerator.generate3DBlockMesh(
+      'MESH-DRONE-CFD-FVM-001',
+      2.0, 2.0, 2.0,
+      4, 4, 4,
+      'INLET', 'OUTLET', 'WALL', 'SYMMETRY',
+      inletVel
+    );
+    fvmMesh.provenance = {
+      sourceGeometryHash: sourceGeomHash,
+      sourceRevisionHash: sourceRevHash,
+      bRepHash: sourceBRepHash,
+      meshHash: `MESH-${sourceGeomHash}`
+    };
 
     // 2. Set Boundary Conditions
     const bcSpec: BoundaryConditionSpec3D = {
-      inletVelocityMS: velocityVectorMS,
+      inletVelocityMS: inletVel,
       outletPressurePa: 0.0,
       wallTurbulenceIntensity: 5.0
     };
 
     const solverConfig: SolverConfig3D = {
-      maxIterations: 50,
+      maxIterations: 120,
       continuityTol: 1e-4,
       momentumTol: 1e-4,
       underRelaxationVelocity: 0.7,
@@ -456,7 +390,7 @@ export class DroneAerodynamicModelManager {
       underRelaxationVelocity: 0.7,
       underRelaxationPressure: 0.3,
       convergenceTolerance: 1e-4,
-      maxIterations: 50,
+      maxIterations: 120,
       turbulenceModel: 'Standard k-epsilon (RANS)'
     };
 

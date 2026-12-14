@@ -59,7 +59,7 @@ export class EngineeringCertificationEngine {
       scope: params.scope,
       claims: params.claims,
       evidenceSummary: {
-        count: (params.evidence.evidenceLog || params.evidence.evidenceItems || []).length,
+        count: (params.evidence.evidenceItems || params.evidence.executionLogs || []).length,
         rootHash: params.evidence.evidenceHash,
         hashes: {} // Detailed mapping if needed
       },

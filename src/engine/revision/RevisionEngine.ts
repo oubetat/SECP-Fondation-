@@ -273,8 +273,9 @@ export class RevisionEngine {
     if (!rev) throw new Error('NOT_FOUND');
 
     rev.validationState = state;
-    if (evidenceId && !rev.evidenceReferences.includes(evidenceId)) {
-      rev.evidenceReferences.push(evidenceId);
+    const refs = (rev.evidenceReferences ??= []);
+    if (evidenceId && !refs.includes(evidenceId)) {
+      refs.push(evidenceId);
     }
     
     rev.revisionHash = RevisionCanonicalizer.computeRevisionHash(rev);
@@ -311,8 +312,9 @@ export class RevisionEngine {
     const rev = this.revisions.get(revisionId);
     if (!rev) throw new Error('NOT_FOUND');
 
+    const comments = (rev.comments ??= []);
     const commentHash = createHash('sha256')
-      .update(`${revisionId}:${author}:${text}:${rev.comments.length}`)
+      .update(`${revisionId}:${author}:${text}:${comments.length}`)
       .digest('hex')
       .slice(0, 8)
       .toUpperCase();
@@ -322,7 +324,7 @@ export class RevisionEngine {
       text,
       timestamp: new Date().toISOString()
     };
-    rev.comments.push(comment);
+    comments.push(comment);
     rev.revisionHash = RevisionCanonicalizer.computeRevisionHash(rev);
   }
 

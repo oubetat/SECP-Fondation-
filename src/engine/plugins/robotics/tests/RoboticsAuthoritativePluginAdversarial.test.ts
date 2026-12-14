@@ -288,7 +288,7 @@ describe('Robotics Authoritative Reference Plugin Adversarial Suite (R01-R22)', 
       targetEntityId: objectId,
       targetRevision: 'REV-ROBOT-100',
       declaredPayload: {},
-      declaredStatus: 'APPROVED'
+      declaredStatus: 'APPROVED' as const
     };
 
     const evalRes = PluginAuthorityBoundary.evaluatePluginClaim(claim);
@@ -303,7 +303,7 @@ describe('Robotics Authoritative Reference Plugin Adversarial Suite (R01-R22)', 
       targetEntityId: objectId,
       targetRevision: 'REV-ROBOT-100',
       declaredPayload: {},
-      declaredStatus: 'SUCCESS'
+      declaredStatus: 'SUCCESS' as const
     };
 
     const evalRes = PluginAuthorityBoundary.evaluatePluginClaim(claim);
@@ -318,7 +318,7 @@ describe('Robotics Authoritative Reference Plugin Adversarial Suite (R01-R22)', 
       targetEntityId: objectId,
       targetRevision: 'REV-ROBOT-100',
       declaredPayload: {},
-      declaredStatus: 'RELEASED'
+      declaredStatus: 'RELEASED' as const
     };
 
     const evalRes = PluginAuthorityBoundary.evaluatePluginClaim(claim);

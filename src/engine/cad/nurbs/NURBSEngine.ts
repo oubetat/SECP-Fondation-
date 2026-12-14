@@ -147,11 +147,100 @@ export class NURBSEngine {
     return { x: nx / len, y: ny / len, z: nz / len };
   }
 
+  private static hasValidWeights(surface: { weights?: number[][] }): surface is { weights: number[][] } {
+    return (
+      Array.isArray(surface.weights) &&
+      surface.weights.length > 0 &&
+      Array.isArray(surface.weights[0]) &&
+      surface.weights[0].length > 0
+    );
+  }
+
   /**
-   * Helper to convert BRepNURBSSurface to full NURBSSurfaceData
+   * Helper to convert BRepNURBSSurface (or planar/evaluable Surface) to full NURBSSurfaceData
    */
   public static toNURBSSurfaceData(surface: BRepNURBSSurface | NURBSSurfaceData, id?: string): NURBSSurfaceData {
-    if ('surfaceId' in surface) return surface as NURBSSurfaceData;
+    if ('surfaceId' in surface && Array.isArray(surface.controlPoints)) return surface as NURBSSurfaceData;
+
+    if (!('controlPoints' in surface) || !Array.isArray(surface.controlPoints) || surface.controlPoints.length === 0) {
+      const planeLike = surface as unknown as {
+        origin?: Point;
+        normal?: Point;
+        evaluate?: (u: number, v: number) => Point;
+      };
+      let cpts: Point[][];
+      if (typeof planeLike.evaluate === 'function') {
+        cpts = [
+          [planeLike.evaluate(0, 0), planeLike.evaluate(0, 1)],
+          [planeLike.evaluate(1, 0), planeLike.evaluate(1, 1)],
+        ];
+      } else {
+        const origin = planeLike.origin ?? { x: 0, y: 0, z: 0 };
+        const nVec = planeLike.normal ?? { x: 0, y: 0, z: 1 };
+        const nLen = Math.hypot(nVec.x, nVec.y, nVec.z) || 1;
+        const nz = { x: nVec.x / nLen, y: nVec.y / nLen, z: nVec.z / nLen };
+        const ref = Math.abs(nz.x) < 0.9 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 };
+        const uxRaw = {
+          x: nz.y * ref.z - nz.z * ref.y,
+          y: nz.z * ref.x - nz.x * ref.z,
+          z: nz.x * ref.y - nz.y * ref.x,
+        };
+        const uLen = Math.hypot(uxRaw.x, uxRaw.y, uxRaw.z) || 1;
+        const uDir = { x: uxRaw.x / uLen, y: uxRaw.y / uLen, z: uxRaw.z / uLen };
+        const vDir = {
+          x: nz.y * uDir.z - nz.z * uDir.y,
+          y: nz.z * uDir.x - nz.x * uDir.z,
+          z: nz.x * uDir.y - nz.y * uDir.x,
+        };
+        cpts = [
+          [
+            { x: origin.x, y: origin.y, z: origin.z },
+            { x: origin.x + vDir.x * 10, y: origin.y + vDir.y * 10, z: origin.z + vDir.z * 10 },
+          ],
+          [
+            { x: origin.x + uDir.x * 10, y: origin.y + uDir.y * 10, z: origin.z + uDir.z * 10 },
+            {
+              x: origin.x + uDir.x * 10 + vDir.x * 10,
+              y: origin.y + uDir.y * 10 + vDir.y * 10,
+              z: origin.z + uDir.z * 10 + vDir.z * 10,
+            },
+          ],
+        ];
+      }
+      const knots = [0, 0, 1, 1];
+      const planeData: NURBSSurfaceData = {
+        surfaceId: id || `NURBS_${Math.random().toString(36).substring(2, 9)}`,
+        degreeU: 1,
+        degreeV: 1,
+        controlPoints: cpts,
+        weights: [[1, 1], [1, 1]],
+        knotsU: [...knots],
+        knotsV: [...knots],
+        domainU: [0, 1],
+        domainV: [0, 1],
+        trimLoops: [],
+        continuity: 'G2',
+        tolerance: 1e-4,
+        coordinateSystem: {
+          origin: { x: 0, y: 0, z: 0 },
+          xAxis: { x: 1, y: 0, z: 0 },
+          yAxis: { x: 0, y: 1, z: 0 },
+          zAxis: { x: 0, y: 0, z: 1 },
+        },
+        dependencies: [],
+        revision: 1,
+        evidence: {
+          createdTimestamp: new Date().toISOString(),
+          lastModifiedTimestamp: new Date().toISOString(),
+          geometryHash: '',
+          topologyHash: '',
+          status: 'VALID',
+        },
+      };
+      planeData.evidence.geometryHash = this.computeGeometryHash(planeData);
+      planeData.evidence.topologyHash = this.computeTopologyHash(planeData);
+      return planeData;
+    }
 
     const n = surface.controlPoints.length;
     const m = surface.controlPoints[0].length;
@@ -160,14 +249,16 @@ export class NURBSEngine {
 
     const knotsU = (surface.knotsU && surface.knotsU.length > 0) ? surface.knotsU : this.generateUniformKnots(n, p);
     const knotsV = (surface.knotsV && surface.knotsV.length > 0) ? surface.knotsV : this.generateUniformKnots(m, q);
-    const weights = surface.weights || surface.controlPoints.map(row => row.map(() => 1.0));
+    const weights = this.hasValidWeights(surface)
+      ? surface.weights
+      : surface.controlPoints.map((row: Point[]) => row.map(() => 1.0));
 
     const surfData: NURBSSurfaceData = {
       surfaceId: id || `NURBS_${Math.random().toString(36).substring(2, 9)}`,
       degreeU: p,
       degreeV: q,
-      controlPoints: surface.controlPoints.map(row => row.map(pt => ({ ...pt }))),
-      weights: weights.map(row => [...row]),
+      controlPoints: surface.controlPoints.map((row: Point[]) => row.map((pt: Point) => ({ ...pt }))),
+      weights: weights.map((row: number[]) => [...row]),
       knotsU: [...knotsU],
       knotsV: [...knotsV],
       domainU: [knotsU[0], knotsU[knotsU.length - 1]],
@@ -203,10 +294,11 @@ export class NURBSEngine {
   public static computeGeometryHash(surface: NURBSSurfaceData | BRepNURBSSurface): string {
     const cpts = surface.controlPoints;
     let sum = 0;
+    const hasWeights = this.hasValidWeights(surface);
     for (let i = 0; i < cpts.length; i++) {
       for (let j = 0; j < cpts[i].length; j++) {
         const pt = cpts[i][j];
-        const w = surface.weights ? surface.weights[i][j] : 1.0;
+        const w = hasWeights ? surface.weights[i][j] : 1.0;
         sum += (pt.x * 10007 + pt.y * 20011 + pt.z * 30013) * w * (i * 31 + j + 1);
       }
     }
@@ -310,7 +402,7 @@ export class NURBSEngine {
     surface: BRepNURBSSurface,
     edits: { i: number; j: number; dx: number; dy: number; dz: number }[]
   ): BRepNURBSSurface {
-    const newCpts = surface.controlPoints.map(row => row.map(pt => ({ ...pt })));
+    const newCpts = surface.controlPoints.map((row: Point[]) => row.map((pt: Point) => ({ ...pt })));
     for (const edit of edits) {
       if (newCpts[edit.i] && newCpts[edit.i][edit.j]) {
         newCpts[edit.i][edit.j].x += edit.dx;
@@ -349,7 +441,7 @@ export class NURBSEngine {
       return { x: x / scale, y: y / scale, z: z / scale };
     };
 
-    const newCpts = surface.controlPoints.map(row => row.map(pt => ({ ...pt })));
+    const newCpts = surface.controlPoints.map((row: Point[]) => row.map((pt: Point) => ({ ...pt })));
 
     if (indices && indices.length > 0) {
       for (const idx of indices) {
@@ -375,9 +467,9 @@ export class NURBSEngine {
     if (weight <= 0 || !Number.isFinite(weight)) {
       throw new Error('Weight must be strictly positive for valid NURBS');
     }
-    const newWeights = surface.weights
-      ? surface.weights.map(row => [...row])
-      : surface.controlPoints.map(row => row.map(() => 1.0));
+    const newWeights = this.hasValidWeights(surface)
+      ? surface.weights.map((row: number[]) => [...row])
+      : surface.controlPoints.map((row: Point[]) => row.map(() => 1.0));
 
     if (newWeights[i] && newWeights[i][j] !== undefined) {
       newWeights[i][j] = weight;
@@ -412,7 +504,7 @@ export class NURBSEngine {
     const p = surface.degreeU;
     const q = surface.degreeV;
     const cpts = surface.controlPoints;
-    const weights = surface.weights;
+    const weights = this.hasValidWeights(surface) ? surface.weights : undefined;
     const n = cpts.length;
     const m = cpts[0].length;
     const knotsU = (surface.knotsU && surface.knotsU.length > 0) ? surface.knotsU : this.generateUniformKnots(n, p);
@@ -485,12 +577,13 @@ export class NURBSEngine {
     const newCpts: Point[][] = [];
     const newWeights: number[][] = [];
 
+    const hasWeights = this.hasValidWeights(surface);
     for (let i = 0; i < targetN; i++) {
       newCpts.push([]);
       newWeights.push([]);
       for (let j = 0; j < m; j++) {
         const pt = cpts[i][j];
-        const w = surface.weights ? surface.weights[i][j] : 1.0;
+        const w = hasWeights ? surface.weights[i][j] : 1.0;
         newCpts[i][j] = { ...pt };
         newWeights[i][j] = w;
       }
@@ -519,7 +612,7 @@ export class NURBSEngine {
 
     const p = surface.degreeU;
     const cpts = surface.controlPoints;
-    const weights = surface.weights;
+    const weights = this.hasValidWeights(surface) ? surface.weights : undefined;
     const n = cpts.length;
     const m = cpts[0].length;
     const knotsU = (surface.knotsU && surface.knotsU.length > 0) ? surface.knotsU : this.generateUniformKnots(n, p);
@@ -601,12 +694,13 @@ export class NURBSEngine {
     const newCpts: Point[][] = [];
     const newWeights: number[][] = [];
 
+    const hasWeights = this.hasValidWeights(surface);
     for (let i = 0; i < newN; i++) {
       newCpts.push([]);
       newWeights.push([]);
       for (let j = 0; j < cpts[0].length; j++) {
         newCpts[i][j] = { ...cpts[i >= uIndex - p ? i + 1 : i][j] };
-        newWeights[i][j] = surface.weights ? surface.weights[i >= uIndex - p ? i + 1 : i][j] : 1.0;
+        newWeights[i][j] = hasWeights ? surface.weights[i >= uIndex - p ? i + 1 : i][j] : 1.0;
       }
     }
 
@@ -633,19 +727,20 @@ export class NURBSEngine {
     const w: number[][] = [];
     const n = surface.controlPoints.length;
     const m = surface.controlPoints[0].length;
+    const hasWeights = this.hasValidWeights(surface);
     for (let i = 0; i < m; i++) {
       cpts.push([]);
       w.push([]);
       for (let j = 0; j < n; j++) {
         cpts[i][j] = { ...surface.controlPoints[j][i] };
-        w[i][j] = surface.weights ? surface.weights[j][i] : 1;
+        w[i][j] = hasWeights ? surface.weights[j][i] : 1;
       }
     }
     return new BRepNURBSSurface(
       surface.degreeV,
       surface.degreeU,
       cpts,
-      surface.weights ? w : undefined,
+      hasWeights ? w : undefined,
       surface.knotsV,
       surface.knotsU
     );
@@ -655,9 +750,9 @@ export class NURBSEngine {
    * Surface Fairing (Laplacian smoothing on control net with tolerance guard)
    */
   public static fairSurface(surface: BRepNURBSSurface, iterations: number = 1, lambda: number = 0.5): BRepNURBSSurface {
-    let cpts = surface.controlPoints.map(row => row.map(pt => ({ ...pt })));
+    let cpts = surface.controlPoints.map((row: Point[]) => row.map((pt: Point) => ({ ...pt })));
     for (let it = 0; it < iterations; it++) {
-      const next = cpts.map(row => row.map(pt => ({ ...pt })));
+      const next = cpts.map((row: Point[]) => row.map((pt: Point) => ({ ...pt })));
       for (let i = 1; i < cpts.length - 1; i++) {
         for (let j = 1; j < cpts[i].length - 1; j++) {
           const avgX = (cpts[i - 1][j].x + cpts[i + 1][j].x + cpts[i][j - 1].x + cpts[i][j + 1].x) / 4;
@@ -683,7 +778,7 @@ export class NURBSEngine {
     customPlaneNormal?: Point,
     customPlanePoint?: Point
   ): BRepNURBSSurface {
-    const cpts = surface.controlPoints.map(row => row.map(pt => ({ ...pt })));
+    const cpts = surface.controlPoints.map((row: Point[]) => row.map((pt: Point) => ({ ...pt })));
     const midI = Math.floor(cpts.length / 2);
 
     for (let i = 0; i < midI; i++) {

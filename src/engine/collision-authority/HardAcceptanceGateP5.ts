@@ -306,9 +306,8 @@ export class HardAcceptanceGateP5 {
       gateId: 'G20',
       requirement: 'Workpiece penetration classified as critical collision / gouge',
       evidence: `Status=${g20Res.status}, Severity=${g20Res.severity}`,
-      passed: gougeRes => gougeRes.status === CollisionStatus.PENETRATION,
-      passedBoolean: g20Res.status === CollisionStatus.PENETRATION
-    } as any);
+      passed: g20Res.status === CollisionStatus.PENETRATION
+    });
 
     // G21 CAM Runtime Path
     gates.push({

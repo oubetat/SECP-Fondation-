@@ -7,7 +7,7 @@
  * - Backpressure signaling and burst traffic absorption
  */
 
-import { IndustrialTelemetryEvent, DroppedTelemetryRecord, DropReason, RawTelemetryPacket } from '../IndustrialTelemetryTypes';
+import { IndustrialProtocol, IndustrialTelemetryEvent, DroppedTelemetryRecord, DropReason, RawTelemetryPacket } from '../IndustrialTelemetryTypes';
 
 export type OverflowPolicy = 'DROP_OLDEST' | 'DROP_NEWEST' | 'REJECT_BACKPRESSURE';
 
@@ -58,16 +58,18 @@ export class EdgeBufferManager {
       }
 
       if (this.config.overflowPolicy === 'DROP_OLDEST') {
-        const evicted = this.buffer.shift()!;
-        this.recordDrop(
-          evicted.connectorId,
-          evicted.protocol,
-          'BUFFER_OVERFLOW',
-          `Evicted oldest packet due to buffer capacity ${this.config.maxCapacity}`,
-          JSON.stringify(evicted).substring(0, 120),
-          evicted.deviceId,
-          evicted.sequenceNumber
-        );
+        const evicted = this.buffer.shift();
+        if (evicted) {
+          this.recordDrop(
+            evicted.connectorId,
+            evicted.protocol,
+            'BUFFER_OVERFLOW',
+            `Evicted oldest packet due to buffer capacity ${this.config.maxCapacity}`,
+            JSON.stringify(evicted).substring(0, 120),
+            evicted.deviceId,
+            evicted.sequenceNumber
+          );
+        }
       }
     }
 
@@ -94,7 +96,7 @@ export class EdgeBufferManager {
    */
   public recordDrop(
     connectorId: string,
-    protocol: any,
+    protocol: IndustrialProtocol | undefined,
     reason: DropReason,
     details: string,
     rawPayloadSnippet: string,
@@ -127,15 +129,15 @@ export class EdgeBufferManager {
   }
 
   public recordRawDrop(packet: RawTelemetryPacket, reason: DropReason, details: string): DroppedTelemetryRecord {
-    const payload = typeof packet.rawPayload === 'object' ? packet.rawPayload : {};
+    const payload = typeof packet.rawPayload === 'object' && packet.rawPayload !== null ? packet.rawPayload : undefined;
     return this.recordDrop(
       packet.connectorId,
       packet.protocol,
       reason,
       details,
       JSON.stringify(packet.rawPayload).substring(0, 120),
-      (payload as any).deviceId,
-      (payload as any).sequenceNumber
+      payload?.deviceId,
+      payload?.sequenceNumber
     );
   }
 

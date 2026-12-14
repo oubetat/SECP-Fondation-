@@ -1,12 +1,11 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   AssemblyCore, 
   AssemblyComponent, 
   AssemblyConstraint, 
   PartDefinition,
-  AssemblySolverReport,
-  AssemblyInterferenceReport
+  Transform3D
 } from '../engine/assembly/AssemblyCore';
 import { ComponentInsertionService, AssemblyOccurrence, EngineeringEvent } from '../engine/assembly/ComponentInsertionService';
 import { ManipulationController, ManipulationAxis, ManipulationMode } from '../engine/assembly/ManipulationController';
@@ -15,7 +14,12 @@ import { ConstraintCreationService, ConstraintCreationRequest } from '../engine/
 import { ManipulationGizmo } from './ManipulationGizmo';
 import { ComponentBrowser } from './ComponentBrowser';
 import { Vector3D } from '../engine/cadKernel';
-import { GeometryReference, AssemblyConstraintType } from '../engine/assembly/AssemblyConstraintTypes';
+import { 
+  GeometryReference, 
+  AssemblyConstraintType,
+  AssemblySolverReport,
+  AssemblyInterferenceReport
+} from '../engine/assembly/AssemblyConstraintTypes';
 import { Box, Layers, Link2, Move, Copy, RotateCcw, Anchor, TreePine, Info, Zap, Eye, EyeOff, ShieldCheck, Play, Save, Plus, Trash2, Target, Maximize2, Activity, ChevronRight, ChevronDown, Settings, Database, History, Tag, ClipboardList, AlertTriangle, Grid, Compass, Cylinder, Undo, Redo } from 'lucide-react';
 import { HardAcceptanceGate216 } from '../engine/validation/HardAcceptanceGate216';
 import { HardAcceptanceGate218 } from '../engine/validation/HardAcceptanceGate218';
@@ -52,6 +56,52 @@ import { EngineeringDocument, AssemblyInstance, AssemblyMate } from '../engine/c
 import { AssemblyIntentMutator } from '../engine/cad-kernel/document/AssemblyIntentMutator';
 import { JointConstraintSolver } from '../engine/assembly/joints/JointConstraintSolver';
 
+interface Interference217Clash {
+  id: string;
+  componentAId: string;
+  componentAName: string;
+  componentBId: string;
+  componentBName: string;
+  volumeMm3: number;
+  centroid: { x: number; y: number; z: number };
+  severity: 'HIGH' | 'MEDIUM' | 'LOW';
+  penetrationDepth: number;
+  affectedFaces: string[];
+}
+
+interface Interference217ClearanceItem {
+  componentAId: string;
+  componentBId: string;
+  status: string;
+}
+
+interface Interference217Diagnostic {
+  pairId: string;
+  stage: string;
+  reason: string;
+  recoverability: string;
+}
+
+interface InterferenceReport217 {
+  analysisId: string;
+  status: 'CLEAR' | 'TOUCHING' | 'INTERFERENCE' | 'PENETRATION' | 'ANALYSIS_FAILED' | string;
+  clashes: Interference217Clash[];
+  totalClashVolumeMm3: number;
+  evaluatedPairsCount: number;
+  timestamp: string;
+  kernelUsed: string;
+  resultHash: string;
+  evidenceSignature: string;
+  clearanceReport?: Interference217ClearanceItem[];
+  failedDiagnostics?: Interference217Diagnostic[];
+}
+
+type ScanStrategyScope = 'FULL' | 'SELECTED' | 'CHANGED';
+type DisplayUnitSetting = 'mm' | 'cm' | 'm' | 'inch';
+type HardwareStandard = 'ISO' | 'DIN' | 'ANSI' | 'ASME' | 'JIS';
+type HardwareCategory = 'FASTENERS' | 'PINS' | 'BEARINGS' | 'MECHANICAL_ELEMENTS';
+type HardwareMaterialKey = keyof typeof HARDWARE_MATERIALS;
+
 export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: { 
   canonicalDocument?: EngineeringDocument;
   onCanonicalUpdate?: (doc: EngineeringDocument) => void;
@@ -64,10 +114,39 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
   
   // DERIVED FROM CANONICAL DOCUMENT (Single Source of Truth)
   const instances = useMemo(() => canonicalDocument?.assembly?.instances || [], [canonicalDocument]);
+  const assemblyComponents = useMemo(
+    () =>
+      instances.map(
+        (inst) =>
+          new AssemblyComponent({
+            id: inst.instanceId,
+            instanceId: inst.instanceId,
+            partId: inst.partId || inst.documentId || inst.instanceId,
+            name: inst.name || inst.instanceId,
+            fixed: Boolean(inst.isGrounded || inst.grounded || inst.isFixed),
+            suppressed: Boolean(inst.isSuppressed || inst.suppressed),
+            visible: inst.visible !== false,
+            colorHex: inst.colorHex || inst.color || '#64748b',
+            placementTransform: new Transform3D({
+              position: inst.position || inst.transform?.position,
+              rotation: inst.rotation || inst.transform?.rotation
+            }),
+            worldTransform: new Transform3D({
+              position: inst.position || inst.transform?.position,
+              rotation: inst.rotation || inst.transform?.rotation
+            })
+          })
+      ),
+    [instances]
+  );
   const constraints = useMemo(() => canonicalDocument?.assembly?.mates || canonicalDocument?.assembly?.constraints || [], [canonicalDocument]);
   
   const [occurrences, setOccurrences] = useState<AssemblyOccurrence[]>([]);
   const [selectedInstanceId, setSelectedInstanceId] = useState<string | null>(null);
+  const dragSessionRef = useRef<{
+    axis: ManipulationAxis;
+    currentTransform: Transform3D;
+  } | null>(null);
   
   const gate216Result = useMemo(() => {
     return new HardAcceptanceGate216().evaluate();
@@ -77,7 +156,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
   
   const [isConstraintMode, setIsConstraintMode] = useState(false);
   const [selectionStack, setSelectionStack] = useState<GeometryReference[]>([]);
-  const [pendingConstraintType, setPendingConstraintType] = useState<AssemblyConstraintType>('MATE');
+  const [pendingConstraintType, setPendingConstraintType] = useState<AssemblyConstraintType>(AssemblyConstraintType.MATE);
   
   const [solverReport, setSolverReport] = useState<AssemblySolverReport | null>(null);
   const [interferenceReport, setInterferenceReport] = useState<AssemblyInterferenceReport | null>(null);
@@ -123,16 +202,16 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
       });
       setHdwPreInsertDef(def);
       setHdwValidationError(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setHdwPreInsertDef(null);
-      setHdwValidationError(err.message || String(err));
+      setHdwValidationError(err instanceof Error ? err.message : String(err));
     }
   }, [hdwItemName, hdwCategory, hdwSubCategory, hdwStandard, hdwDiameter, hdwLength, hdwThreadRep, hdwMaterial, hdwRevision]);
-  const [interferenceReport217, setInterferenceReport217] = useState<any>(null);
+  const [interferenceReport217, setInterferenceReport217] = useState<InterferenceReport217 | null>(null);
   const [visualMode, setVisualMode] = useState<boolean>(false);
   const [highlightInterferingOnly, setHighlightInterferingOnly] = useState<boolean>(false);
   const [selectedClashId, setSelectedClashId] = useState<string | null>(null);
-  const [selectedScanType, setSelectedScanType] = useState<'FULL' | 'SELECTED' | 'CHANGED'>('FULL');
+  const [selectedScanType, setSelectedScanType] = useState<ScanStrategyScope>('FULL');
   const [isAnalyzingInterference, setIsAnalyzingInterference] = useState<boolean>(false);
   const [absoluteToleranceValue, setAbsoluteToleranceValue] = useState<number>(0.1);
   const [clearanceToleranceValue, setClearanceToleranceValue] = useState<number>(2.0);
@@ -236,17 +315,17 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
   const explodedDisplayComponents = useMemo(() => {
     if (!isExplodedMode) {
       return {
-        explodedComponents: instances,
+        explodedComponents: assemblyComponents,
         trails: [] as ExplodeTrail[],
         collisionWarnings: [] as ExplodeCollisionWarning[]
       };
     }
     return ExplodedViewEngine.applyExplodeDisplacements(
-      instances,
+      assemblyComponents,
       explodeSteps,
       playbackProgress
     );
-  }, [instances, explodeSteps, isExplodedMode, playbackProgress]);
+  }, [assemblyComponents, explodeSteps, isExplodedMode, playbackProgress]);
 
   // Handle Undo/Redo history tracking
   const pushToHistory = (currentSteps: ExplodeStep[]) => {
@@ -274,7 +353,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
 
   // Playback timer ticker logic
   useEffect(() => {
-    let timer: any;
+    let timer: ReturnType<typeof setInterval> | undefined;
     if (isPlayingAnimation) {
       timer = setInterval(() => {
         setPlaybackProgress(prev => {
@@ -301,7 +380,9 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
         });
       }, 50);
     }
-    return () => clearInterval(timer);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
   }, [isPlayingAnimation, animationSpeed, isAssemblingPlayback]);
 
   // Calculate Hard Acceptance Gate 219 verdict
@@ -427,9 +508,11 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
       setSolverReport({
         status: solveResult.converged ? 'SOLVED' : 'CONFLICTING',
         iterations: solveResult.iterations,
+        iterationsTaken: solveResult.iterations,
         convergenceResidual: solveResult.maxResidual,
-        componentDofs: {} // Legacy field placeholder
-      } as any);
+        solvedTimestamp: new Date().toISOString(),
+        componentDofs: {}
+      });
       
       const statusColor = solveResult.converged ? 'CONVERGED' : 'CONFLICT';
       addLog(`Solver Complete: ${statusColor} (Residual: ${solveResult.maxResidual.toExponential(2)})`);
@@ -498,12 +581,12 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
         entityA: {
           occurrencePath: refA.componentId,
           entityType: refA.topologyType === 'PLANAR_FACE' ? 'FACE' : 'AXIS',
-          entityId: refA.geometryId
+          entityId: refA.geometricSignature
         },
         entityB: {
           occurrencePath: refB.componentId,
           entityType: refB.topologyType === 'PLANAR_FACE' ? 'FACE' : 'AXIS',
-          entityId: refB.geometryId
+          entityId: refB.geometricSignature
         }
       };
       
@@ -525,20 +608,55 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
     setVisualMode(true);
     addLog("Analyzing Real B-Rep Exact Interference & Clearance Suite...");
     try {
-      const partsMap = new Map<string, PartDefinition>(engine.getAllParts().map(p => [p.partId, p]));
+      const partsMap = new Map<string, PartDefinition>(engine.getAllParts().map(p => [p.partId || p.id, p]));
       const selectedIds = selectedScanType === 'SELECTED' && selectedInstanceId ? [selectedInstanceId] : undefined;
-      const res217 = await InterferenceDetectionEngine.analyze(instances, partsMap, {
+      interface RawInterference217Clash extends Partial<Omit<Interference217Clash, 'affectedFaces'>> {
+        type?: string;
+        affectedFaces?: Array<string | number>;
+      }
+      const rawReport = (await InterferenceDetectionEngine.analyze(assemblyComponents, partsMap, {
         selectedIds,
         absoluteTolerance: absoluteToleranceValue,
         clearanceTolerance: clearanceToleranceValue,
         forceFullAssemblyScan: selectedScanType === 'FULL'
-      });
+      })) as Omit<Partial<InterferenceReport217>, 'clashes'> & {
+        evidence?: { evidenceSignature?: string };
+        clashes?: RawInterference217Clash[];
+      };
+
+      const rawClashes: RawInterference217Clash[] = rawReport.clashes ?? [];
+      const normalizedClashes: Interference217Clash[] = rawClashes.map((c, idx) => ({
+        id: c.id ?? `clash-${idx + 1}`,
+        componentAId: c.componentAId ?? '',
+        componentAName: c.componentAName ?? 'Component A',
+        componentBId: c.componentBId ?? '',
+        componentBName: c.componentBName ?? 'Component B',
+        volumeMm3: c.volumeMm3 ?? 0,
+        centroid: c.centroid ?? { x: 0, y: 0, z: 0 },
+        severity: c.severity ?? (c.type === 'PENETRATION' ? 'HIGH' : 'MEDIUM'),
+        penetrationDepth: c.penetrationDepth ?? 0,
+        affectedFaces: (c.affectedFaces ?? []).map(f => String(f))
+      }));
+
+      const res217: InterferenceReport217 = {
+        analysisId: rawReport.analysisId ?? `int-217-${Date.now()}`,
+        status: rawReport.status ?? 'CLEAR',
+        clashes: normalizedClashes,
+        totalClashVolumeMm3: rawReport.totalClashVolumeMm3 ?? normalizedClashes.reduce((sum, c) => sum + c.volumeMm3, 0),
+        evaluatedPairsCount: rawReport.evaluatedPairsCount ?? Math.max(0, (assemblyComponents.length * (assemblyComponents.length - 1)) / 2),
+        timestamp: rawReport.timestamp ?? new Date().toISOString(),
+        kernelUsed: rawReport.kernelUsed ?? 'B-Rep Exact CollisionAuthority',
+        resultHash: rawReport.resultHash ?? '',
+        evidenceSignature: rawReport.evidenceSignature ?? rawReport.evidence?.evidenceSignature ?? '',
+        clearanceReport: rawReport.clearanceReport,
+        failedDiagnostics: rawReport.failedDiagnostics
+      };
       setInterferenceReport217(res217);
       
       // Keep legacy report updated for backwards compatibility
       setInterferenceReport({
         status: res217.status === 'CLEAR' ? 'NO_INTERFERENCE' : res217.status,
-        clashes: res217.clashes.map((c: any) => ({
+        clashes: res217.clashes.map((c) => ({
           id: c.id,
           componentAId: c.componentAId,
           componentAName: c.componentAName,
@@ -557,7 +675,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
 
       // PATCH-218 Clearance Integration
       const clrReport = await ClearanceAnalysisEngine.analyzeAssembly(
-        instances,
+        assemblyComponents,
         partsMap,
         clearanceRequirements,
         {
@@ -575,8 +693,8 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
       setClearanceReport218(clrReport);
 
       addLog(`B-Rep Analysis SUCCESS: ${res217.clashes.length} clashes, ${clrReport.records.length} clearance records (Overall status: ${clrReport.status}).`);
-    } catch (e: any) {
-      addLog(`B-Rep Analysis FAILED: ${e.message}`);
+    } catch (e: unknown) {
+      addLog(`B-Rep Analysis FAILED: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setIsAnalyzingInterference(false);
     }
@@ -590,62 +708,77 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
       return;
     }
 
-    setIsDragging(true);
-    manipulationController.startManipulation(
-      manipulationMode,
+    manipulationController.setMode(manipulationMode);
+    manipulationController.setAxis(axis);
+    dragSessionRef.current = {
       axis,
-      'GLOBAL',
-      inst.placementTransform,
-      { x: 0, y: 0, z: 0 } // Start relative to zero for simplified sim
-    );
+      currentTransform: new Transform3D({
+        position: { ...inst.placementTransform.position },
+        rotation: { ...inst.placementTransform.rotation },
+        scale: { ...inst.placementTransform.scale }
+      })
+    };
+    setIsDragging(true);
     addLog(`MANIPULATION STARTED: ${manipulationMode} [${axis}]`);
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !selectedInstanceId) return;
+    if (!isDragging || !selectedInstanceId || !dragSessionRef.current) return;
 
-    // Simulate 3D raycasting by mapping screen delta to assembly space
-    const deltaX = e.movementX * 4; // Scale factor for our sim
+    const deltaX = e.movementX * 4;
     const deltaY = e.movementY * 4;
-    
-    // In our simplified sim, Z axis is mapped to a diagonal movement
-    const currentPoint: Vector3D = { x: deltaX, y: deltaY, z: (deltaX + deltaY) / 2 };
-    
-    const newTransform = manipulationController.updateManipulation(currentPoint);
-    
-    // Apply Preview (direct engine update for real-time)
+    const axis = manipulationController.getAxis();
+    const activeMode = manipulationController.getMode();
+    const prev = dragSessionRef.current.currentTransform;
+
+    const nextPos = { ...prev.position };
+    const nextRot = { ...prev.rotation };
+    if (activeMode === 'ROTATE') {
+      nextRot.z += deltaX * 0.25;
+    } else {
+      if (axis === 'X' || axis === 'ALL') nextPos.x += deltaX;
+      if (axis === 'Y' || axis === 'ALL') nextPos.y += deltaY;
+      if (axis === 'Z') nextPos.z += (deltaX + deltaY) / 2;
+    }
+
+    const newTransform = new Transform3D({
+      position: nextPos,
+      rotation: nextRot,
+      scale: { ...prev.scale }
+    });
+    dragSessionRef.current.currentTransform = newTransform;
+
     engine.updateInstanceTransform(selectedInstanceId, newTransform);
     refreshState();
   };
 
   const handleMouseUp = () => {
-    if (!isDragging || !selectedInstanceId) return;
-    
-    const finalTransform = manipulationController.endManipulation();
+    if (!isDragging || !selectedInstanceId || !dragSessionRef.current) return;
+
+    const finalTransform = dragSessionRef.current.currentTransform;
+    dragSessionRef.current = null;
     setIsDragging(false);
-    
+
     addLog(`MANIPULATION COMMITTED: New Pos {${finalTransform.position.x.toFixed(1)}, ${finalTransform.position.y.toFixed(1)}}`);
-    
-    // 1. Commit Manipulation to Canonical Document (SOT)
+
     if (onCanonicalUpdate && canonicalDocument) {
       const updatedDoc = AssemblyIntentMutator.apply(canonicalDocument, {
         type: 'UPDATE_TRANSFORM',
         instanceId: selectedInstanceId,
         position: { x: finalTransform.position.x, y: finalTransform.position.y, z: finalTransform.position.z },
-        rotation: { x: 0, y: 0, z: finalTransform.rotation.z } // Simplified 2D rotation for this sim
+        rotation: { x: 0, y: 0, z: finalTransform.rotation.z }
       });
       onCanonicalUpdate(updatedDoc);
     }
-    
-    // 2. Auto-solve after manipulation to satisfy constraints
-    // This will use the newly committed position as the starting point
-    setTimeout(() => handleSolve(), 50); // Slight delay to let React state catch up
+
+    setTimeout(() => handleSolve(), 50);
     refreshState();
   };
 
   const selectedInstance = instances.find(i => i.instanceId === selectedInstanceId);
   const selectedOccurrence = occurrences.find(o => o.occurrenceId === selectedInstanceId);
-  const selectedPart = selectedInstance ? engine.getPart(selectedInstance.partId) : null;
+  const selectedPartId = selectedInstance ? (selectedInstance.partId || selectedInstance.documentId || '') : '';
+  const selectedPart = selectedPartId ? engine.getPart(selectedPartId) : null;
 
   return (
     <div className="flex flex-col h-full bg-slate-950 text-slate-300 font-mono text-xs overflow-hidden">
@@ -704,7 +837,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                 <div className="pl-4 space-y-0.5">
                   {instances.map(inst => {
                     const occ = occurrences.find(o => o.occurrenceId === inst.instanceId);
-                    const dof = solverReport?.componentDofs[inst.instanceId];
+                    const dof = solverReport?.componentDofs?.[inst.instanceId];
                     return (
                       <div 
                         key={inst.instanceId}
@@ -834,7 +967,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                   <div className="text-[8px] text-slate-600 mb-1 uppercase tracking-widest">Constraint Type</div>
                   <select 
                     value={pendingConstraintType}
-                    onChange={(e) => setPendingConstraintType(e.target.value as any)}
+                    onChange={(e) => setPendingConstraintType(e.target.value as AssemblyConstraintType)}
                     className="w-full bg-slate-900 border border-slate-800 text-slate-300 text-[10px] p-2 rounded focus:ring-1 focus:ring-purple-500 outline-none"
                   >
                     <option value="MATE">MATE (Planar Contact)</option>
@@ -861,18 +994,20 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
           )}
 
           {/* Gizmo Layer */}
-          {selectedInstance && !selectedInstance.fixed && (
+          {selectedInstance && !(selectedInstance.isGrounded || selectedInstance.grounded || selectedInstance.isFixed) && (
             <ManipulationGizmo 
-              position={selectedInstance.worldTransform.position}
               mode={manipulationMode}
-              onDragStart={handleDragStart}
+              onModeChange={(nextMode) => {
+                setManipulationMode(nextMode);
+                manipulationController.setMode(nextMode);
+              }}
             />
           )}
 
           {/* Simulated Component Visuals */}
           <div className="absolute inset-0 pointer-events-none">
             {explodedDisplayComponents.explodedComponents.map(inst => {
-              const isClashing = interferenceReport217?.clashes?.some((c: any) => c.componentAId === inst.instanceId || c.componentBId === inst.instanceId);
+              const isClashing = interferenceReport217?.clashes?.some((c) => c.componentAId === inst.instanceId || c.componentBId === inst.instanceId);
               const anyClashesExist = (interferenceReport217?.clashes?.length || 0) > 0;
               
               // Apply isolation/dimming if active
@@ -897,6 +1032,13 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                         ? 'ring-2 ring-rose-500 shadow-xl shadow-rose-950/50' 
                         : ''
                   }`}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    setSelectedInstanceId(inst.instanceId);
+                    if (!inst.fixed) {
+                      handleDragStart(manipulationController.getAxis());
+                    }
+                  }}
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelectedInstanceId(inst.instanceId);
@@ -965,7 +1107,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
             })}
 
             {/* Interactive Centroid Overlays for Interference Region */}
-            {visualMode && interferenceReport217?.clashes?.map((c: any) => {
+            {visualMode && interferenceReport217?.clashes?.map((c) => {
               const isSelected = selectedClashId === c.id;
               return (
                 <div 
@@ -1083,12 +1225,12 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <div className="text-[9px] text-slate-500 uppercase tracking-widest">Translation (MM)</div>
-                  {['x', 'y', 'z'].map(axis => (
+                  {(['x', 'y', 'z'] as const).map(axis => (
                     <div key={axis} className="flex items-center gap-2">
                       <span className="w-3 text-slate-600 font-bold uppercase">{axis}</span>
                       <input 
                         type="number" 
-                        value={(selectedInstance.placementTransform.position as any)[axis].toFixed(1)} 
+                        value={selectedInstance.placementTransform.position[axis].toFixed(1)} 
                         readOnly
                         className="w-16 bg-slate-900 border border-slate-800 text-[10px] p-1 rounded text-slate-300"
                       />
@@ -1097,12 +1239,12 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                 </div>
                 <div className="space-y-2">
                   <div className="text-[9px] text-slate-500 uppercase tracking-widest">Rotation (DEG)</div>
-                  {['x', 'y', 'z'].map(axis => (
+                  {(['x', 'y', 'z'] as const).map(axis => (
                     <div key={axis} className="flex items-center gap-2">
                       <span className="w-3 text-slate-600 font-bold uppercase">{axis}</span>
                       <input 
                         type="number" 
-                        value={(selectedInstance.placementTransform.rotation as any)[axis].toFixed(1)} 
+                        value={selectedInstance.placementTransform.rotation[axis].toFixed(1)} 
                         readOnly
                         className="w-16 bg-slate-900 border border-slate-800 text-[10px] p-1 rounded text-slate-300"
                       />
@@ -1323,17 +1465,29 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                       <Activity className="w-3 h-3 text-cyan-400" />
                       DOF Analysis
                     </h3>
-                    {solverReport?.componentDofs[selectedInstanceId!] ? (
+                    {selectedInstanceId && solverReport?.componentDofs?.[selectedInstanceId] ? (
                       <div className="space-y-3 mt-3">
                         <div className="flex items-center justify-between">
                           <span className="text-[9px] text-slate-600">REMAINING DOF</span>
-                          <span className={`text-[11px] font-black ${solverReport.componentDofs[selectedInstanceId!].remainingDofCount === 0 ? 'text-emerald-500' : 'text-amber-500'}`}>
-                            {solverReport.componentDofs[selectedInstanceId!].remainingDofCount}
+                          <span className={`text-[11px] font-black ${(solverReport.componentDofs[selectedInstanceId].remainingDofCount ?? 0) === 0 ? 'text-emerald-500' : 'text-amber-500'}`}>
+                            {solverReport.componentDofs[selectedInstanceId].remainingDofCount ?? '--'}
                           </span>
                         </div>
                         <div className="grid grid-cols-3 gap-1">
-                          {['tx', 'ty', 'tz', 'rx', 'ry', 'rz'].map(d => {
-                            const isFree = (solverReport.componentDofs[selectedInstanceId!] as any)[d.startsWith('t') ? 'translation' : 'rotation'][d];
+                          {(['tx', 'ty', 'tz', 'rx', 'ry', 'rz'] as const).map(d => {
+                            const dofEntry = solverReport.componentDofs?.[selectedInstanceId];
+                            const isFree =
+                              d === 'tx'
+                                ? dofEntry?.translation?.tx
+                                : d === 'ty'
+                                ? dofEntry?.translation?.ty
+                                : d === 'tz'
+                                ? dofEntry?.translation?.tz
+                                : d === 'rx'
+                                ? dofEntry?.rotation?.rx
+                                : d === 'ry'
+                                ? dofEntry?.rotation?.ry
+                                : dofEntry?.rotation?.rz;
                             return (
                               <div key={d} className={`text-center p-1 rounded border text-[8px] font-bold uppercase ${isFree ? 'border-slate-800 text-slate-700' : 'bg-emerald-900/20 border-emerald-900/50 text-emerald-500'}`}>
                                 {d}
@@ -1360,15 +1514,15 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-slate-600 uppercase text-[9px]">Residual:</span>
-                          <span className="text-slate-300">{solverReport.convergenceResidual.toExponential(2)}</span>
+                          <span className="text-slate-300">{(solverReport.convergenceResidual ?? 0).toExponential(2)}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-slate-600 uppercase text-[9px]">Iterations:</span>
-                          <span className="text-slate-300">{solverReport.iterationsTaken}</span>
+                          <span className="text-slate-300">{solverReport.iterationsTaken ?? solverReport.iterations ?? 0}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-slate-600 uppercase text-[9px]">Assembly DOF:</span>
-                          <span className="text-amber-500 font-bold">{solverReport.totalAssemblyDof}</span>
+                          <span className="text-amber-500 font-bold">{solverReport.totalAssemblyDof ?? '--'}</span>
                         </div>
                       </div>
                     )}
@@ -1415,15 +1569,15 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                       <div className="space-y-1">
                         <div className="flex justify-between">
                           <span className="text-slate-600">MASS:</span>
-                          <span className="text-slate-300 font-bold">{selectedPart.massKg.toFixed(3)} KG</span>
+                          <span className="text-slate-300 font-bold">{(selectedPart.massKg ?? 0).toFixed(3)} KG</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-slate-600">VOLUME:</span>
-                          <span className="text-slate-300 font-bold">{(selectedPart.volumeM3 * 1e6).toFixed(1)} CM³</span>
+                          <span className="text-slate-300 font-bold">{((selectedPart.volumeM3 ?? 0) * 1e6).toFixed(1)} CM³</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-slate-600">DENSITY:</span>
-                          <span className="text-slate-300 font-bold">{selectedPart.densityKgM3} KG/M³</span>
+                          <span className="text-slate-300 font-bold">{selectedPart.densityKgM3 ?? '--'} KG/M³</span>
                         </div>
                       </div>
                     </section>
@@ -1486,7 +1640,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                       <label className="text-[8px] text-slate-500 font-black uppercase block mb-1">Scan Strategy Scope</label>
                       <select
                         value={selectedScanType}
-                        onChange={(e) => setSelectedScanType(e.target.value as any)}
+                        onChange={(e) => setSelectedScanType(e.target.value as ScanStrategyScope)}
                         className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-[10px] text-slate-200 outline-none"
                       >
                         <option value="FULL">Full Assembly Scan (N x N)</option>
@@ -1606,11 +1760,11 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                           <tbody>
                             {instances.flatMap((c1, i) => 
                               instances.slice(i + 1).map(c2 => {
-                                const clash = interferenceReport217?.clashes?.find((cl: any) => 
+                                const clash = interferenceReport217?.clashes?.find((cl) => 
                                   (cl.componentAId === c1.instanceId && cl.componentBId === c2.instanceId) ||
                                   (cl.componentAId === c2.instanceId && cl.componentBId === c1.instanceId)
                                 );
-                                const clearance = interferenceReport217?.clearanceReport?.find((clr: any) => 
+                                const clearance = interferenceReport217?.clearanceReport?.find((clr) => 
                                   (clr.componentAId === c1.instanceId && clr.componentBId === c2.instanceId) ||
                                   (clr.componentAId === c2.instanceId && clr.componentBId === c1.instanceId)
                                 );
@@ -1664,7 +1818,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                       </div>
                       
                       <div className="space-y-1.5">
-                        {interferenceReport217?.clashes?.map((c: any) => {
+                        {interferenceReport217?.clashes?.map((c) => {
                           const isSelected = selectedClashId === c.id;
                           return (
                             <div 
@@ -1768,7 +1922,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                                   ...canonicalDocument,
                                   assembly: {
                                     ...canonicalDocument.assembly,
-                                    instances: updated as any
+                                    instances: updated
                                   }
                                 });
                               }
@@ -1814,7 +1968,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                                 <label className="text-[7.5px] text-slate-500 font-bold block mb-0.5 uppercase">Target Unit</label>
                                 <select
                                   value={unitSetting}
-                                  onChange={(e) => setUnitSetting(e.target.value as any)}
+                                  onChange={(e) => setUnitSetting(e.target.value as DisplayUnitSetting)}
                                   className="w-full bg-slate-900 border border-slate-800 rounded p-1 text-[9px] text-slate-200 outline-none"
                                 >
                                   <option value="mm">mm</option>
@@ -1952,7 +2106,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                           Boolean Solver Diagnostics
                         </div>
                         <div className="space-y-1.5">
-                          {interferenceReport217?.failedDiagnostics?.map((fd: any, idx: number) => (
+                          {interferenceReport217?.failedDiagnostics?.map((fd, idx) => (
                             <div key={idx} className="bg-rose-950/20 border border-rose-900/40 p-2 rounded-lg text-[8px] font-mono text-rose-200 space-y-1 leading-normal">
                               <div className="font-bold flex justify-between">
                                 <span>Pair ID: {fd.pairId}</span>
@@ -2244,10 +2398,10 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                           The current translation step causes structural penetration between components. Required design clearance violated!
                         </p>
                         <div className="space-y-1 mt-1 font-mono text-[7.5px] border-t border-rose-900/40 pt-1.5">
-                          {explodedDisplayComponents.collisionWarnings.map(c => (
-                            <div key={c.id} className="flex justify-between border-b border-rose-950/30 pb-0.5 last:border-0 last:pb-0">
-                              <span>• {c.componentAId} x {c.componentBId}</span>
-                              <span className="text-rose-400 font-black">-{c.penetrationDepth.toFixed(2)}mm overlap</span>
+                          {explodedDisplayComponents.collisionWarnings.map((c, idx) => (
+                            <div key={`${c.componentId}-${c.collisionDetectedWith}-${idx}`} className="flex justify-between border-b border-rose-950/30 pb-0.5 last:border-0 last:pb-0">
+                              <span>• {c.componentId} x {c.collisionDetectedWith}</span>
+                              <span className="text-rose-400 font-black">-{c.penetrationDistanceMm.toFixed(2)}mm overlap</span>
                             </div>
                           ))}
                         </div>
@@ -2357,7 +2511,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                                   value={step.direction}
                                   onChange={(e) => {
                                     pushToHistory(explodeSteps);
-                                    const val = e.target.value as any;
+                                    const val = e.target.value as ExplodeStep['direction'];
                                     const updated = explodeSteps.map(s => s.id === step.id ? { ...s, direction: val } : s);
                                     setExplodeSteps(updated);
                                   }}
@@ -2475,7 +2629,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                       <label className="text-[8px] text-slate-500 font-black uppercase block mb-1">Direction Axis</label>
                       <select
                         value={newStepDirection}
-                        onChange={(e) => setNewStepDirection(e.target.value as any)}
+                        onChange={(e) => setNewStepDirection(e.target.value as ExplodeStep['direction'])}
                         className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-[9px] text-slate-200 outline-none focus:border-indigo-500"
                       >
                         {['X', 'Y', 'Z', '-X', '-Y', '-Z'].map(axis => (
@@ -2583,9 +2737,9 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                             setGate220Result(result);
                             setIsRunningGate220(false);
                             addLog(`Production Gate verified successfully! Verdict: ${result.verdict}. Hash: ${result.evidenceHash.substring(0, 16)}...`);
-                          } catch (err: any) {
+                          } catch (err: unknown) {
                             setIsRunningGate220(false);
-                            addLog(`Production Gate validation failed: ${err.message || err}`);
+                            addLog(`Production Gate validation failed: ${err instanceof Error ? err.message : String(err)}`);
                           }
                         }, 800);
                       }}
@@ -2797,7 +2951,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                       <label className="text-[8px] text-slate-500 font-black uppercase block">Active Standard</label>
                       <select
                         value={hdwStandard}
-                        onChange={(e) => setHdwStandard(e.target.value as any)}
+                        onChange={(e) => setHdwStandard(e.target.value as HardwareStandard)}
                         className="w-full bg-slate-950 border border-slate-800 text-[9px] text-slate-300 rounded p-1.5 focus:border-cyan-500 outline-none"
                       >
                         <option value="ISO">ISO (International)</option>
@@ -2813,7 +2967,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                       <select
                         value={hdwCategory}
                         onChange={(e) => {
-                          const cat = e.target.value as any;
+                          const cat = e.target.value as HardwareCategory;
                           setHdwCategory(cat);
                           if (cat === 'FASTENERS') {
                             setHdwSubCategory('Bolts');
@@ -3075,7 +3229,7 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                       <label className="text-[8px] text-slate-500 font-black uppercase block">Material Group</label>
                       <select
                         value={hdwMaterial}
-                        onChange={(e) => setHdwMaterial(e.target.value as any)}
+                        onChange={(e) => setHdwMaterial(e.target.value as HardwareMaterialKey)}
                         className="w-full bg-slate-950 border border-slate-800 text-[9px] text-slate-300 rounded p-1.5 focus:border-cyan-500 outline-none"
                       >
                         <option value="STEEL">Carbon Steel</option>
@@ -3125,18 +3279,18 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                         <div className="text-[9px] font-black text-slate-200 mt-0.5">{hdwPreInsertDef.partNumber}</div>
                       </div>
                       <div className="bg-slate-950 p-2 rounded border border-slate-900">
-                        <div className="text-slate-500">DETERMINISTIC HASH:</div>
-                        <div className="text-[9px] font-black text-indigo-400 mt-0.5 truncate" title={hdwPreInsertDef.deterministicHash}>
-                          {hdwPreInsertDef.deterministicHash.substring(0, 16)}...
+                        <div className="text-slate-500">GEOMETRY HASH:</div>
+                        <div className="text-[9px] font-black text-indigo-400 mt-0.5 truncate" title={hdwPreInsertDef.geometryHash}>
+                          {hdwPreInsertDef.geometryHash.substring(0, 16)}...
                         </div>
                       </div>
                       <div className="bg-slate-950 p-2 rounded border border-slate-900">
                         <div className="text-slate-500">SOLID MATERIAL WEIGHT:</div>
-                        <div className="text-[9px] font-black text-emerald-400 mt-0.5">{(hdwPreInsertDef.massKg * 1000).toFixed(2)} g</div>
+                        <div className="text-[9px] font-black text-emerald-400 mt-0.5">{((Number(hdwPreInsertDef.parameters.massKg) || 0) * 1000).toFixed(2)} g</div>
                       </div>
                       <div className="bg-slate-950 p-2 rounded border border-slate-900">
                         <div className="text-slate-500">SOLID B-REP VOLUME:</div>
-                        <div className="text-[9px] font-black text-slate-200 mt-0.5">{(hdwPreInsertDef.volumeM3 * 1e6).toFixed(3)} cm³</div>
+                        <div className="text-[9px] font-black text-slate-200 mt-0.5">{((Number(hdwPreInsertDef.parameters.volumeM3) || 0) * 1e6).toFixed(3)} cm³</div>
                       </div>
                     </div>
 
@@ -3172,59 +3326,49 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
 
                     {/* Insertion Button */}
                     <button
-                      onClick={() => {
-                        // Create actual CAD Part definition and AssemblyComponent
-                        const partDef: PartDefinition = {
+                      onClick={async () => {
+                        const partDef = new PartDefinition({
+                          id: hdwPreInsertDef.partNumber,
                           partId: hdwPreInsertDef.partNumber,
-                          name: hdwPreInsertDef.itemName,
-                          revision: hdwPreInsertDef.revision,
+                          name: hdwPreInsertDef.name,
+                          revision: hdwPreInsertDef.revision === 'REV-A' ? 1 : hdwPreInsertDef.revision === 'REV-B' ? 2 : 3,
                           lifecycleState: 'RELEASED',
-                          massKg: hdwPreInsertDef.massKg,
-                          volumeM3: hdwPreInsertDef.volumeM3,
+                          massKg: Number(hdwPreInsertDef.parameters.massKg) || 0,
+                          volumeM3: Number(hdwPreInsertDef.parameters.volumeM3) || 0,
                           material: hdwPreInsertDef.material,
-                          geometryHash: hdwPreInsertDef.deterministicHash,
-                          metadata: {
+                          geometryHash: hdwPreInsertDef.geometryHash,
+                          manufacturingMetadata: {
                             standard: hdwPreInsertDef.standard,
                             standardNumber: hdwPreInsertDef.standardNumber,
-                            diameter: hdwPreInsertDef.diameter,
-                            length: hdwPreInsertDef.length,
+                            diameter: hdwPreInsertDef.parameters.diameter,
+                            length: hdwPreInsertDef.parameters.length,
                             threadRep: hdwPreInsertDef.threadRep,
                             partNumber: hdwPreInsertDef.partNumber
                           }
-                        };
+                        });
 
-                        const instId = `inst-${hdwCategory.toLowerCase()}-${Date.now().toString().substring(8)}`;
                         const hdwOffset = (engine.getAllInstances().length * 15) % 60;
                         const position: Vector3D = { x: 50 + hdwOffset, y: 50 + hdwOffset, z: 10 };
                         const rotation: Vector3D = { x: 0, y: 0, z: 0 };
 
-                        const newInstance: AssemblyComponent = {
-                          instanceId: instId,
-                          partId: partDef.partId,
-                          name: `${hdwPreInsertDef.itemName} (${hdwDiameter}x${hdwLength})`,
-                          revision: hdwPreInsertDef.revision,
-                          lifecycleState: 'RELEASED',
+                        engine.registerPart(partDef);
+                        const result = await insertionService.insertComponent(partDef.id, {
                           position,
                           rotation,
-                          fixed: false
-                        };
-
-                        // Register part and insert instance
-                        engine.registerPart(partDef);
-                        engine.insertInstance(newInstance);
-
-                        // Trigger component insertion event in stream
-                        insertionService.recordEvent({
-                          eventId: `evt-${Date.now()}`,
-                          type: 'COMPONENT_INSERT',
-                          objectId: instId,
                           actor: 'Human Engineer',
-                          timestamp: Date.now(),
-                          deterministicHash: hdwPreInsertDef.deterministicHash,
-                          signature: `hdw-sig-${hdwPreInsertDef.partNumber}`
+                          canonicalDocument
                         });
 
-                        setSelectedInstanceId(instId);
+                        const newInstance = StandardHardwareGenerator.createInstance(hdwPreInsertDef, position);
+                        engine.insertInstance(newInstance);
+
+                        if (onCanonicalUpdate && result.updatedDocument) {
+                          onCanonicalUpdate(result.updatedDocument);
+                        } else {
+                          refreshState();
+                        }
+
+                        setSelectedInstanceId(result.occurrence.occurrenceId);
                         addLog(`Successfully verified parametric solid parameters and inserted ${hdwPreInsertDef.partNumber} standard hardware into 3D assembly space.`);
                       }}
                       className="w-full bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-black p-2.5 rounded text-[10px] uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-lg active:scale-[0.98]"
@@ -3263,9 +3407,9 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                           setGate221Result(result);
                           setIsRunningGate221(false);
                           addLog(`Hard Acceptance Gate 221 passed successfully! Verdict: ${result.verdict}. Integrity Hash: ${result.evidenceHash.substring(0, 16)}...`);
-                        } catch (err: any) {
+                        } catch (err: unknown) {
                           setIsRunningGate221(false);
-                          addLog(`Hard Acceptance Gate 221 failed: ${err.message || err}`);
+                          addLog(`Hard Acceptance Gate 221 failed: ${err instanceof Error ? err.message : String(err)}`);
                         }
                       }, 800);
                     }}
@@ -3384,22 +3528,21 @@ export function AssemblyWorkspace({ canonicalDocument, onCanonicalUpdate }: {
                 onInsertToAssembly={(spring) => {
                   const partDef = SpringGenerator.toAssemblyPartDefinition(spring);
                   engine.registerPart(partDef);
-                  const newInstance: AssemblyComponent = {
+                  const newInstance = new AssemblyComponent({
+                    id: `inst-${spring.springId}`,
                     instanceId: `inst-${spring.springId}`,
                     partId: spring.springId,
                     name: spring.name,
                     revision: 'REV-A',
-                    transform: {
+                    transform: new Transform3D({
                       position: { x: 0, y: 0, z: 0 },
                       rotation: { x: 0, y: 0, z: 0 },
                       scale: { x: 1, y: 1, z: 1 }
-                    },
+                    }),
                     fixed: false,
                     visible: true,
-                    color: '#f59e0b',
-                    material: spring.material.name,
-                    cadSource: 'PARAMETRIC_INTERNAL'
-                  };
+                    colorHex: '#f59e0b'
+                  });
                   engine.addComponent(newInstance);
                   addLog(`SUCCESS: Spring "${spring.name}" [k=${spring?.mechanicalAnalysis?.springRate_K_N_mm ?? '--'} N/mm] inserted into Assembly.`);
                   refreshState();

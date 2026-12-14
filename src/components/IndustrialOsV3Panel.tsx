@@ -7,6 +7,7 @@ import { EngineeringStateMachine } from '../engine/industrial-os/state-machine/E
 import { EngineeringEventStore } from '../engine/industrial-os/event-model/EngineeringEventStore';
 import { EvidenceBus } from '../engine/industrial-os/evidence-bus/EvidenceBus';
 import { EngineeringObjectType } from '../engine/identity/CanonicalEngineeringIdentity';
+import { EngineeringObject } from '../engine/industrial-os/types';
 import { AdvancedCadWorkbench } from './AdvancedCadWorkbench';
 
 export function IndustrialOsV3Panel() {
@@ -24,7 +25,7 @@ export function IndustrialOsV3Panel() {
   const [selectedParentId, setSelectedParentId] = useState<string>('');
   const [creator, setCreator] = useState('lead-designer');
   const [partNumber, setPartNumber] = useState('SECP-190-PN');
-  const [registeredObjects, setRegisteredObjects] = useState<any[]>([]);
+  const [registeredObjects, setRegisteredObjects] = useState<EngineeringObject[]>([]);
   const [selectedObjectId, setSelectedObjectId] = useState<string>('');
   
   // Action state
@@ -49,7 +50,7 @@ export function IndustrialOsV3Panel() {
 
   useEffect(() => {
     // Populate registered objects list
-    const objects = osInstance.listAll ? osInstance.listAll() : [];
+    const objects = osInstance.listAllObjects();
     setRegisteredObjects(objects);
   }, [refreshKey, osInstance]);
 
@@ -87,8 +88,8 @@ export function IndustrialOsV3Panel() {
       setSelectedObjectId(newObj.id);
       // Reset input fields sequentially
       setObjectId(`OBJ-${(registeredObjects.length + 2).toString().padStart(4, '0')}`);
-    } catch (err: any) {
-      addSandboxLog(`ERROR registering object: ${err.message}`);
+    } catch (err: unknown) {
+      addSandboxLog(`ERROR registering object: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 
@@ -115,7 +116,7 @@ export function IndustrialOsV3Panel() {
             });
             // Update canonical state with verified cryptographic EvidenceEnvelope
             osInstance.attachEvidence(targetObj.id, envelope, creator);
-            addSandboxLog(`Cryptographic Evidence [${envelope.id}] published and attached for: ${targetObj.id}`);
+            addSandboxLog(`Cryptographic Evidence [${envelope.evidenceId}] published and attached for: ${targetObj.id}`);
           }
         }
       }
@@ -127,8 +128,8 @@ export function IndustrialOsV3Panel() {
 
       addSandboxLog(`SUCCESS: Transitioned object "${selectedObjectId}" state to ${transitionTarget}`);
       setRefreshKey(prev => prev + 1);
-    } catch (err: any) {
-      addSandboxLog(`TRANSITION REJECTED: ${err.message}`);
+    } catch (err: unknown) {
+      addSandboxLog(`TRANSITION REJECTED: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 
@@ -143,8 +144,8 @@ export function IndustrialOsV3Panel() {
 
       addSandboxLog(`SUCCESS: Revision created. Cascading Invalidation signal emitted over Event Bus.`);
       setRefreshKey(prev => prev + 1);
-    } catch (err: any) {
-      addSandboxLog(`REVISION FAILED: ${err.message}`);
+    } catch (err: unknown) {
+      addSandboxLog(`REVISION FAILED: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 
@@ -289,7 +290,7 @@ export function IndustrialOsV3Panel() {
                         <label className="block text-[10px] font-mono text-slate-400 mb-1">TYPE</label>
                         <select
                           value={objectType}
-                          onChange={(e) => setObjectType(e.target.value as any)}
+                          onChange={(e) => setObjectType(e.target.value as EngineeringObjectType)}
                           className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-2 text-white font-mono focus:border-emerald-500 focus:outline-none"
                         >
                           <option value={EngineeringObjectType.ASSEMBLY}>ASSEMBLY</option>
@@ -357,7 +358,7 @@ export function IndustrialOsV3Panel() {
                       <label className="block text-[10px] font-mono text-slate-400 mb-1">TARGET STATE</label>
                       <select
                         value={transitionTarget}
-                        onChange={(e) => setTransitionTarget(e.target.value as any)}
+                        onChange={(e) => setTransitionTarget(e.target.value as typeof transitionTarget)}
                         className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-2 text-white font-mono focus:border-blue-500 focus:outline-none"
                       >
                         <option value="ACTIVE">ACTIVE (Requires DRAFT)</option>

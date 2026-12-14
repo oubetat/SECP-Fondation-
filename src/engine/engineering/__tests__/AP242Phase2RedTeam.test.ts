@@ -186,7 +186,7 @@ END-ISO-10303-21;
 
   it('A4: Intercepts unit mismatch or unresolvable unit declaration', () => {
     const invalidUnitModel = AP242TestFixtures.getFixtureA();
-    invalidUnitModel.unitSystem.lengthUnit = 'UNKNOWN_UNIT_CURRENCY';
+    invalidUnitModel.unitSystem.lengthUnit = 'UNKNOWN_UNIT_CURRENCY' as any;
     invalidUnitModel.unitSystem.lengthConversionToMm = -1.0;
 
     const unitAudit = SECP080AP242VerificationEngine.verifyUnitIntegrity(invalidUnitModel);

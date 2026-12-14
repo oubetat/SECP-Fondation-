@@ -23,7 +23,8 @@ import {
   RefreshCw, 
   Scale,
   Boxes,
-  Sliders
+  Sliders,
+  AlertTriangle
 } from 'lucide-react';
 import { MeshConvergenceEngine, MeshConvergenceStudyConfig, QuantityOfInterestType, MeshLevel, MeshConvergenceEvidence } from '../../engine/cfd3d/solvers/MeshConvergenceEngine';
 import { HardAcceptanceGate247, GateResult247 } from '../../engine/cfd3d/solvers/HardAcceptanceGate247';
@@ -98,7 +99,7 @@ export const MeshConvergenceWorkspace: React.FC = () => {
             Mesh Independence & Richardson Extrapolation (GCI)
           </h1>
           <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-            Roache Grid Convergence Index ($GCI_{fine}$), apparent order of spatial accuracy ($p$), asymptotic range of convergence check, and Richardson extrapolated continuum continuum limits.
+            Roache Grid Convergence Index (GCI_fine), apparent order of spatial accuracy (p), asymptotic range of convergence check, and Richardson extrapolated continuum limits.
           </p>
         </div>
 
@@ -188,19 +189,19 @@ export const MeshConvergenceWorkspace: React.FC = () => {
                   <label className="text-xs text-slate-400">Target Quantity of Interest (QoI)</label>
                   <select
                     value={targetQoI}
-                    onChange={(e) => setTargetQoI(e.target.value as any)}
+                    onChange={(e) => setTargetQoI(e.target.value as QuantityOfInterestType)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 mt-1 focus:border-amber-500 outline-none"
                   >
-                    <option value={QuantityOfInterestType.MAX_VELOCITY}>Maximum Centerline Velocity ($u_{max}$)</option>
-                    <option value={QuantityOfInterestType.PRESSURE_DROP}>Total Static Pressure Drop ($\Delta p$)</option>
-                    <option value={QuantityOfInterestType.TOTAL_WALL_SHEAR}>Integrated Wall Skin Friction ($\tau_w$)</option>
-                    <option value={QuantityOfInterestType.MASS_FLOW_RATE}>Outlet Mass Flow Rate ($\dot{m}$)</option>
+                    <option value={QuantityOfInterestType.MAX_VELOCITY}>Maximum Centerline Velocity (u_max)</option>
+                    <option value={QuantityOfInterestType.PRESSURE_DROP}>Total Static Pressure Drop (Δp)</option>
+                    <option value={QuantityOfInterestType.WALL_SHEAR_STRESS}>Integrated Wall Skin Friction (τ_w)</option>
+                    <option value={QuantityOfInterestType.MASS_FLOW_RATE}>Outlet Mass Flow Rate (ṁ)</option>
                   </select>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs text-slate-400">
-                    <span>Grid Refinement Ratio ($r = h_{coarse} / h_{fine}$)</span>
+                    <span>Grid Refinement Ratio (r = h_coarse / h_fine)</span>
                     <span className="font-mono text-amber-400">{refinementRatio.toFixed(2)}</span>
                   </div>
                   <input
@@ -258,11 +259,11 @@ export const MeshConvergenceWorkspace: React.FC = () => {
                     <p className="text-xs text-slate-400">Coarse, Medium, and Fine discrete evaluations</p>
                   </div>
                   <span className={`px-3 py-1 text-xs font-bold rounded-xl border ${
-                    studyResult.isAsymptoticRangeSatisfied
+                    studyResult.finalConvergenceVerdict === 'PROVEN'
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                       : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                   }`}>
-                    {studyResult.isAsymptoticRangeSatisfied ? 'ASYMPTOTIC REGIME MET' : 'PRE-ASYMPTOTIC'}
+                    {studyResult.finalConvergenceVerdict}
                   </span>
                 </div>
 
@@ -270,49 +271,49 @@ export const MeshConvergenceWorkspace: React.FC = () => {
                   <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold">Mesh 1 (Coarse)</span>
                     <div className="text-base font-mono font-bold text-slate-300 mt-0.5">
-                      {studyResult.coarseLevel.cellCount} cells
+                      {studyResult.meshStatistics[MeshLevel.COARSE]?.cellCount ?? 0} cells
                     </div>
                     <span className="text-[10px] font-mono text-cyan-400">
-                      QoI = {studyResult.coarseLevel.qoiValue.toFixed(4)}
+                      QoI = {(studyResult.qoiHistory[MeshLevel.COARSE]?.[targetQoI] ?? 0).toFixed(4)}
                     </span>
                   </div>
                   <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold">Mesh 2 (Medium)</span>
                     <div className="text-base font-mono font-bold text-slate-300 mt-0.5">
-                      {studyResult.mediumLevel.cellCount} cells
+                      {studyResult.meshStatistics[MeshLevel.MEDIUM]?.cellCount ?? 0} cells
                     </div>
                     <span className="text-[10px] font-mono text-cyan-400">
-                      QoI = {studyResult.mediumLevel.qoiValue.toFixed(4)}
+                      QoI = {(studyResult.qoiHistory[MeshLevel.MEDIUM]?.[targetQoI] ?? 0).toFixed(4)}
                     </span>
                   </div>
                   <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold">Mesh 3 (Fine)</span>
                     <div className="text-base font-mono font-bold text-slate-300 mt-0.5">
-                      {studyResult.fineLevel.cellCount} cells
+                      {studyResult.meshStatistics[MeshLevel.FINE]?.cellCount ?? 0} cells
                     </div>
                     <span className="text-[10px] font-mono text-emerald-400 font-bold">
-                      QoI = {studyResult.fineLevel.qoiValue.toFixed(4)}
+                      QoI = {(studyResult.qoiHistory[MeshLevel.FINE]?.[targetQoI] ?? 0).toFixed(4)}
                     </span>
                   </div>
                 </div>
 
                 <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-slate-400">Apparent Convergence Order ($p$):</span>
+                    <span className="text-xs text-slate-400">Apparent Convergence Order (p):</span>
                     <div className="text-lg font-mono font-bold text-amber-400">
-                      {studyResult.apparentOrder.toFixed(3)}
+                      {(studyResult.richardsonAnalysis[targetQoI]?.apparentOrder ?? 0).toFixed(3)}
                     </div>
                   </div>
                   <div>
-                    <span className="text-xs text-slate-400">Fine Grid GCI ($GCI_{fine}$):</span>
+                    <span className="text-xs text-slate-400">Fine Grid GCI (GCI_fine):</span>
                     <div className="text-lg font-mono font-bold text-emerald-400">
-                      {(studyResult.fineGCI * 100).toFixed(2)}%
+                      {((studyResult.richardsonAnalysis[targetQoI]?.gci ?? 0) * 100).toFixed(2)}%
                     </div>
                   </div>
                   <div>
-                    <span className="text-xs text-slate-400">Continuum Limit ($\phi_{extrap}$):</span>
+                    <span className="text-xs text-slate-400">Continuum Limit (ϕ_extrap):</span>
                     <div className="text-lg font-mono font-bold text-cyan-400">
-                      {studyResult.extrapolatedQoI.toFixed(4)}
+                      {(studyResult.richardsonAnalysis[targetQoI]?.extrapolatedValue ?? 0).toFixed(4)}
                     </div>
                   </div>
                 </div>
@@ -339,25 +340,25 @@ export const MeshConvergenceWorkspace: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold">Relative Error $e_{21}$ (Medium-Fine)</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-bold">Relative Error e_21 (Medium-Fine)</span>
                   <div className="text-xl font-mono font-bold text-cyan-400 mt-1">
-                    {(studyResult.relativeErrorMediumFine * 100).toFixed(3)}%
+                    {((studyResult.errorCalculations[targetQoI]?.relativeError ?? 0) * 100).toFixed(3)}%
                   </div>
                 </div>
 
                 <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold">Roache Fine GCI ($F_s = 1.25$)</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-bold">Roache Fine GCI (F_s = 1.25)</span>
                   <div className="text-xl font-mono font-bold text-emerald-400 mt-1">
-                    {(studyResult.fineGCI * 100).toFixed(3)}%
+                    {((studyResult.richardsonAnalysis[targetQoI]?.gci ?? 0) * 100).toFixed(3)}%
                   </div>
                 </div>
 
                 <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold">Asymptotic Ratio (GCI_23 / (r^p · GCI_12))</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-bold">Discretization Error & Verdict</span>
                   <div className="text-xl font-mono font-bold text-amber-400 mt-1">
-                    {studyResult.asymptoticRangeRatio.toFixed(3)}
+                    {((studyResult.richardsonAnalysis[targetQoI]?.discretizationError ?? 0) * 100).toFixed(3)}%
                   </div>
-                  <span className="text-[10px] text-slate-500">Should be approximately 1.0</span>
+                  <span className="text-[10px] text-slate-500">Status: {studyResult.finalConvergenceVerdict}</span>
                 </div>
               </div>
             </div>

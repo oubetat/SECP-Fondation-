@@ -74,7 +74,7 @@ export class CFDMeshRefinementAuditor {
         faceCount: mesh.faces.length,
         dofCount: mesh.cells.length * 4, // u, v, w, p
         solveTimeMs,
-        iterations: solution.iterations,
+        iterations: solution.iterations ?? 0,
         continuityResidual: lastLog ? lastLog.continuityResidual : 1e-4,
         massImbalancePercent: massErr,
         numericalPressureDropPa: numDeltaP,

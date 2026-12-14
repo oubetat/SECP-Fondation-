@@ -101,4 +101,7 @@ export interface EngineeringTruthCertificate {
   status: string;
   certificateHash: string;
   certificateSignature: string;
+  revocationReason?: string;
+  revokedAt?: string;
+  revokedBy?: string;
 }

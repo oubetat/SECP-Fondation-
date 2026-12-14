@@ -34,6 +34,7 @@ export class WeldmentsTruthAcceptanceGate {
         {
           featureId: 'WELD_FEAT_01',
           id: 'WELD_FEAT_01',
+          type: 'WELDMENT',
           memberCount: 2
         }
       ],

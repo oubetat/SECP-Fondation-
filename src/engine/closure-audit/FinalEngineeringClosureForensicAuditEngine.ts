@@ -60,6 +60,7 @@ export class FinalEngineeringClosureForensicAuditEngine {
     doc.revision = 1;
     doc.features = [
       {
+        id: 'FEAT_001',
         featureId: 'FEAT_001',
         name: 'Extrude Base Solid',
         type: 'EXTRUDE',
@@ -311,12 +312,13 @@ export class FinalEngineeringClosureForensicAuditEngine {
     // Stage 4: EVALUATION
     {
       const isBroken = simulateBreakageStage === 'STAGE_04_EVALUATION';
-      if (isBroken && doc.features[0]) {
-        doc.features[0].status = 'FAILED' as any;
-        doc.features[0].geometryHash = '';
+      const features = (doc.features ??= []);
+      if (isBroken && features[0]) {
+        features[0].status = 'FAILED' as any;
+        features[0].geometryHash = '';
       }
 
-      const feat = doc.features[0];
+      const feat = features[0];
 
       const a1 = !!feat;
       const a2 = feat?.type === 'EXTRUDE';
@@ -370,7 +372,7 @@ export class FinalEngineeringClosureForensicAuditEngine {
       const a2 = V === 8;
       const a3 = E === 12;
       const a4 = F === 6;
-      const a5 = doc.evaluatedShape?.type === 'Solid';
+      const a5 = (doc.evaluatedShape as { type?: string } | undefined)?.type === 'Solid';
 
       const passed = [a1, a2, a3, a4, a5].filter(Boolean).length;
       const verified = passed === 5;
@@ -521,7 +523,7 @@ export class FinalEngineeringClosureForensicAuditEngine {
     {
       const isBroken = simulateBreakageStage === 'STAGE_09_SELECTION_LIFECYCLE';
       const selectionDoc = isBroken
-        ? ({ ...doc, revision: doc.revision + 999 } as EngineeringDocument)
+        ? ({ ...doc, revision: (Number(doc.revision) || 0) + 999 } as EngineeringDocument)
         : doc;
 
       const renderData = createCanonicalRenderData(selectionDoc);
@@ -691,7 +693,7 @@ export class FinalEngineeringClosureForensicAuditEngine {
       const a1 = typeof docHash === 'string' && docHash.length === 64;
       const a2 = targetDocId === doc.documentId;
       const a3 = targetRev === doc.revision;
-      const a4 = doc.revision > 0;
+      const a4 = (Number(doc.revision) || 0) > 0;
       const a5 = doc.metadata?.createdAt !== undefined;
 
       const passed = [a1, a2, a3, a4, a5].filter(Boolean).length;

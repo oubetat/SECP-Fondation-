@@ -37,7 +37,7 @@ export function ChangeManagementPanel() {
 
   // Verification Matrix states
   const [benchmarkPassed, setBenchmarkPassed] = useState<boolean | null>(null);
-  const [benchmarkChecks, setBenchmarkChecks] = useState<any[]>([]);
+  const [benchmarkChecks, setBenchmarkChecks] = useState<Array<{ name: string; message: string; passed: boolean }>>([]);
 
   // Current active user simulation
   const [currentUser, setCurrentUser] = useState<string>('DESIGN_ENG_1');
@@ -88,8 +88,9 @@ export function ChangeManagementPanel() {
       setSelectedChangeId(cr.changeId);
       setFeedback(`Engineering Change Request ${cr.changeId} successfully proposed!`);
       refreshState();
-    } catch (err: any) {
-      alert(`Proposal Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Proposal Error: ${msg}`);
     }
   };
 
@@ -106,8 +107,9 @@ export function ChangeManagementPanel() {
       );
       setFeedback(`Successfully transitioned ${selectedChange.changeId} to status: ${nextStatus}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Transition Blocked: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Transition Blocked: ${msg}`);
     }
   };
 
@@ -118,8 +120,9 @@ export function ChangeManagementPanel() {
       engine.analyzeImpact(selectedChange.changeId, currentUser);
       setFeedback(`Cascaded dependency analysis complete for ${selectedChange.changeId}. Risk Score assessed.`);
       refreshState();
-    } catch (err: any) {
-      alert(`Impact Solver Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Impact Solver Error: ${msg}`);
     }
   };
 
@@ -139,8 +142,9 @@ export function ChangeManagementPanel() {
       setReviewComment('');
       setFeedback(`Review decision submitted: ${reviewDecision}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Review Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Review Error: ${msg}`);
     }
   };
 
@@ -165,8 +169,9 @@ export function ChangeManagementPanel() {
       );
       setFeedback(`Validation checkpoint completed on domain: ${domain}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Validation Gate Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Validation Gate Error: ${msg}`);
     }
   };
 
@@ -178,16 +183,24 @@ export function ChangeManagementPanel() {
       engine.completeChange(selectedChange.changeId, revId, currentUser);
       setFeedback(`Change signed off! Released target revision generated: ${revId}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Completion Gating Blocked: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Completion Gating Blocked: ${msg}`);
     }
   };
 
   // Execute regression test battery
-  const handleRunRegressionTest = () => {
-    const report = HardAcceptanceGate289.evaluate();
+  const handleRunRegressionTest = async () => {
+    const report = await HardAcceptanceGate289.executeGateTests();
     setBenchmarkPassed(report.passed);
-    setBenchmarkChecks(report.checks);
+    type Gate289ResultItem = { testId?: string; name?: string; status?: string; message?: string; passed?: boolean };
+    setBenchmarkChecks(
+      (report.results as Gate289ResultItem[]).map((r, idx) => ({
+        name: r.name ?? r.testId ?? `Check ${idx + 1}`,
+        message: r.message ?? `Status: ${r.status ?? (r.passed !== false ? 'PASS' : 'FAIL')}`,
+        passed: r.passed ?? r.status !== 'FAIL'
+      }))
+    );
   };
 
   // AI Assistant Proposal Generator
@@ -323,7 +336,7 @@ export function ChangeManagementPanel() {
                           {c.changeId}
                         </span>
                         <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
-                          c.priority === 'URGENT' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
+                          c.priority === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
                           c.priority === 'HIGH' ? 'bg-orange-500/10 text-orange-400 border border-orange-500/20' : 'bg-slate-800 text-slate-400'
                         }`}>
                           {c.priority}
@@ -821,7 +834,7 @@ export function ChangeManagementPanel() {
                       <label className="block text-slate-400 font-medium mb-1">Action Decision</label>
                       <select
                         value={reviewDecision}
-                        onChange={e => setReviewDecision(e.target.value as any)}
+                        onChange={e => setReviewDecision(e.target.value as 'APPROVE' | 'REJECT' | 'REQUEST_CHANGES')}
                         className="w-full bg-slate-950 border border-slate-850 rounded px-2 py-1.5 text-slate-300 text-xs"
                       >
                         <option value="APPROVE">Approve &amp; Authorize Changes</option>
@@ -918,16 +931,16 @@ export function ChangeManagementPanel() {
                 )}
 
                 <div className="space-y-3 max-h-48 overflow-y-auto pr-1">
-                  {auditEvents.slice().reverse().map(ev => (
-                    <div key={ev.eventId} className="bg-slate-950 p-2.5 rounded border border-slate-900 text-[10px] font-mono space-y-1">
+                  {auditEvents.slice().reverse().map((ev, idx) => (
+                    <div key={`${ev.timestamp}-${ev.action}-${idx}`} className="bg-slate-950 p-2.5 rounded border border-slate-900 text-[10px] font-mono space-y-1">
                       <div className="flex justify-between text-slate-500">
-                        <span>Event: {ev.eventType}</span>
-                        <span>{(ev?.timestamp || new Date().toISOString()).substring(11, 19)}</span>
+                        <span>Event: {ev.action}</span>
+                        <span>{(ev.timestamp || new Date().toISOString()).substring(11, 19)}</span>
                       </div>
-                      <p className="text-slate-300 font-sans leading-tight">{ev.details}</p>
+                      <p className="text-slate-300 font-sans leading-tight">{ev.comment || ev.action}</p>
                       <div className="flex justify-between text-[9px] text-slate-600 border-t border-slate-900 pt-1">
-                        <span>Actor: {ev.actor}</span>
-                        <span className="truncate max-w-[100px]" title={ev.currentHash}>Hash: {(ev?.currentHash || '0000000000').substring(0, 10)}</span>
+                        <span>Actor: {ev.user}</span>
+                        <span className="truncate max-w-[100px]" title={ev.timestamp}>At: {(ev.timestamp || '').substring(0, 10)}</span>
                       </div>
                     </div>
                   ))}

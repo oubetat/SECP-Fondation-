@@ -219,7 +219,7 @@ export class AutonomousVerificationEngine {
       score: matValid ? 100 : 0,
       measuredValue: mat ? `${mat.name} (Density: ${mat.densityGcm3} g/cm³, Yield: ${mat.yieldStrengthMPa} MPa)` : 'Unassigned / Material Data Missing',
       acceptableBounds: 'Valid assigned material with positive density & yield strength',
-      diagnostic: matValid
+      diagnostic: matValid && mat
         ? `Assigned material ${mat.name} validated against physics properties.`
         : (mat ? `Material ${mat.name} has invalid property bounds (Density: ${mat.densityGcm3}, Yield: ${mat.yieldStrengthMPa}).` : 'No valid material assigned to model.')
     });

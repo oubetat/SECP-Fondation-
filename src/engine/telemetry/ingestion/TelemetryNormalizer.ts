@@ -12,7 +12,8 @@ import {
   IndustrialTelemetryEvent,
   EngineeringUnit,
   SignalType,
-  TelemetryDataQuality
+  TelemetryDataQuality,
+  DropReason
 } from '../IndustrialTelemetryTypes';
 import { SchemaValidator } from './SchemaValidator';
 import { TimestampValidator } from './TimestampValidator';
@@ -35,25 +36,26 @@ export class TelemetryNormalizer {
     event?: IndustrialTelemetryEvent;
     rejected?: boolean;
     rejectReason?: string;
-    rejectCode?: any;
+    rejectCode?: DropReason;
   } {
     // 1. Schema Validation
     const schemaRes = SchemaValidator.validate(packet);
     if (!schemaRes.isValid) {
+      const code = (schemaRes.errorCode || 'INVALID_SCHEMA') as DropReason;
       return {
         rejected: true,
-        rejectCode: schemaRes.errorCode || 'INVALID_SCHEMA',
+        rejectCode: code,
         rejectReason: schemaRes.errorMessage || 'Schema validation failed'
       };
     }
 
-    const payload = typeof packet.rawPayload === 'object' ? packet.rawPayload : {};
-    const deviceId = (payload as any).deviceId;
-    const signalType = (payload as any).signalType as SignalType;
-    const rawUnit = (payload as any).unit as EngineeringUnit | string;
-    const rawVal = (payload as any).value;
-    const sourceTimestamp = (payload as any).timestamp;
-    const seq = (payload as any).sequenceNumber || 1;
+    const payload = packet.rawPayload;
+    const deviceId = payload.deviceId;
+    const signalType = payload.signalType as SignalType;
+    const rawUnit = payload.unit as EngineeringUnit | string;
+    const rawVal = payload.value;
+    const sourceTimestamp = payload.timestamp;
+    const seq = payload.sequenceNumber || 1;
 
     const streamKey = `${deviceId}:${signalType}`;
 
@@ -81,7 +83,7 @@ export class TelemetryNormalizer {
     const { canonicalValue, canonicalUnit } = this.canonicalizeUnit(signalType, rawUnit, rawVal);
 
     // 5. Determine Final Quality Status
-    let quality: TelemetryDataQuality = (payload as any).quality || 'GOOD';
+    let quality: TelemetryDataQuality = payload.quality || 'GOOD';
     if (tsRes.classification === 'LATE' || tsRes.classification === 'OUT_OF_ORDER') {
       if (quality === 'GOOD') quality = 'UNCERTAIN';
     }
@@ -119,10 +121,10 @@ export class TelemetryNormalizer {
       unit: canonicalUnit,
       quality,
       source: packet.source,
-      calibrationVersion: (payload as any).calibrationVersion || '1.0.0',
-      schemaVersion: (payload as any).schemaVersion || '1.0.0',
+      calibrationVersion: payload.calibrationVersion || '1.0.0',
+      schemaVersion: payload.schemaVersion || '1.0.0',
       provenanceId,
-      metadata: (payload as any).metadata
+      metadata: payload.metadata
     };
 
     return { event };
@@ -140,8 +142,8 @@ export class TelemetryNormalizer {
   private canonicalizeUnit(
     signalType: SignalType,
     unit: EngineeringUnit | string,
-    val: any
-  ): { canonicalValue: any; canonicalUnit: EngineeringUnit | string } {
+    val: unknown
+  ): { canonicalValue: unknown; canonicalUnit: EngineeringUnit | string } {
     if (typeof val !== 'number') {
       return { canonicalValue: val, canonicalUnit: unit };
     }

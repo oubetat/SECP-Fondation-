@@ -16,7 +16,7 @@ export interface EvidenceRecord {
   kind?: string;
   timestamp: string;
   payload: unknown;
-  metrics?: Record<string, number | string> | unknown;
+  metrics?: Record<string, unknown>;
   status: EvidenceRecordStatus;
   digitalSignature?: string;
 
@@ -116,7 +116,7 @@ export class EvidenceBus314 {
       kind,
       timestamp: new Date().toISOString(),
       payload: actualPayload,
-      metrics: actualPayload,
+      metrics: payloadRecord,
       status: actualStatus,
       digitalSignature: digitalSignature || `SIG-RSA4096-${Date.now()}`,
       evidenceId: recId,
@@ -166,6 +166,7 @@ export class EvidenceBus314 {
         source: 'SensorGatewayValidator',
         timestamp: new Date().toISOString(),
         payload: {},
+        metrics: {},
         status: 'VALID',
         evidenceHash: `HASH-SensorGatewayValidator-${id}`,
         validatorName: 'SensorGatewayValidator'

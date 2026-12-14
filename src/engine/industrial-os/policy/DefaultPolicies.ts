@@ -2,14 +2,26 @@ import { EngineeringPolicy } from './types';
 
 export const DEFAULT_POLICIES: EngineeringPolicy[] = [
   {
-    id: 'POLICY-001',
+    policyId: 'POLICY-001',
+    policyVersion: '1.0.0',
     name: 'Strict Versioning',
-    description: 'Enforces semantic versioning for all engineering objects.'
+    description: 'Enforces semantic versioning for all engineering objects.',
+    status: 'ACTIVE',
+    priority: 10,
+    effect: 'ALLOW',
+    conditions: [],
+    scope: 'GLOBAL'
   },
   {
-    id: 'POLICY-002',
+    policyId: 'POLICY-002',
+    policyVersion: '1.0.0',
     name: 'Integrity Verification',
-    description: 'Requires hash verification before object mutation.'
+    description: 'Requires hash verification before object mutation.',
+    status: 'ACTIVE',
+    priority: 10,
+    effect: 'ALLOW',
+    conditions: [],
+    scope: 'GLOBAL'
   }
 ];
 

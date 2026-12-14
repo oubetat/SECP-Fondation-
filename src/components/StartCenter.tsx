@@ -20,13 +20,19 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import {
-  OFFICIAL_DEMONSTRATIONS,
-  DemonstrationProjectSpec,
   NewProjectInput,
-  EngineeringProjectType,
   ProjectMetadata
 } from '../engine/session/ProjectSession';
 import { ProductRecord } from '../engine/projectStorage';
+
+type EngineeringProjectType =
+  | 'PART'
+  | 'ASSEMBLY'
+  | 'GENERAL_MECHANICAL'
+  | 'SHEET_METAL'
+  | 'FLUID_SYSTEM'
+  | 'MANUFACTURING'
+  | 'BLANK';
 
 interface StartCenterProps {
   onNewProject?: (input: NewProjectInput) => void;
@@ -71,7 +77,7 @@ export const StartCenter: React.FC<StartCenterProps> = ({
   // Deletion Confirmation state
   const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null);
 
-  const projectTypes: { type: EngineeringProjectType; label: string; desc: string; icon: React.FC<any> }[] = [
+  const projectTypes: { type: EngineeringProjectType; label: string; desc: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { type: 'PART', label: 'Single Solid Part', desc: 'Precision B-Rep feature modeling & 2D sketching', icon: Box },
     { type: 'ASSEMBLY', label: 'Mechanical Assembly', desc: 'Multi-body constraints, kinematic mates & BOM', icon: Layers },
     { type: 'GENERAL_MECHANICAL', label: 'General Mechanical', desc: 'Full engineering workbench with multi-discipline tools', icon: Cpu },
@@ -208,7 +214,7 @@ export const StartCenter: React.FC<StartCenterProps> = ({
             </div>
             <div className="flex items-center gap-2 self-end md:self-auto">
               <span className="text-xs text-slate-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 font-mono">
-                Unit: {activeProjectMetadata.unit}
+                Type: {activeProjectMetadata.type}
               </span>
             </div>
           </div>
@@ -312,7 +318,7 @@ export const StartCenter: React.FC<StartCenterProps> = ({
                   </div>
                   <h4 className="text-sm font-bold text-white truncate mb-1">{p.name}</h4>
                   <p className="text-[11px] text-slate-500 truncate mb-3">
-                    ID: {p.projectNumber || 'PRJ-UNK'} • {p.unit || 'mm'}
+                    ID: {p.id} • {p.unit || 'mm'}
                   </p>
                   <div className="mt-auto pt-3 border-t border-slate-800/50 flex items-center justify-between text-[10px] text-slate-600">
                     <span className="font-mono">{p.updatedAt ? new Date(p.updatedAt).toLocaleDateString() : 'Active'}</span>

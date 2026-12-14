@@ -210,23 +210,24 @@ export class STEPAP242Translator {
         header: {
           fileDescription: 'Imported ISO-10303-21 STEP File',
           fileName: parsedFile.header.fileName || 'imported.stp',
-          timestamp: parsedFile.header.timestamp || new Date().toISOString(),
-          author: parsedFile.header.author || 'SECP Engineer',
-          organization: parsedFile.header.organization || 'SECP',
+          timestamp: parsedFile.header.timeStamp || new Date().toISOString(),
+          author: parsedFile.header.author?.join(', ') || 'SECP Engineer',
+          organization: parsedFile.header.organization?.join(', ') || 'SECP',
           schemaVersion: this.SCHEMA_IDENTIFIER,
           originatingSystem: 'SECP-STEP-PARSER'
         },
         unitSystem: {
           lengthUnit: 'MILLIMETRE',
           angleUnit: 'RADIAN',
-          lengthConversionToMm: 1.0
+          lengthConversionToMm: 1.0,
+          angleConversionToRad: 1.0
         },
         solids: ap242Solids,
         dimensions: [],
         geometricTolerances: [],
         datums: [],
         surfaceFinishes: [],
-        metadata: { entityCount: String(parsedFile.data.entities.size || parsedFile.data.entities.length) }
+        metadata: { entityCount: String(parsedFile.data.entities.size) }
       };
     } catch (parseErr: any) {
       throw new Error(`STEP_PARSE_ERROR: ${parseErr?.message || parseErr}`);

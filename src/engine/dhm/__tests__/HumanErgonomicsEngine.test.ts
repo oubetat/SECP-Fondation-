@@ -393,7 +393,7 @@ describe('SECP-HFEE-001 TASK 006-B — Ergonomics Methodology & Canonical Integr
   // -------------------------------------------------------------------------
   describe('Canonical Ergonomics Integration', () => {
     it('CANON-01: Binds RULA evidence to document with correct metadata', () => {
-      const doc: EngineeringDocument = { documentId: 'DOC_CAD', revision: 'A' };
+      const doc: EngineeringDocument = { documentId: 'DOC_CAD', revision: 'A', derived: {}, evidence: [] };
       const input: RULAInput = {
         pose: HumanForwardKinematicsEngine.createDefaultNeutralPose(), muscleUse: false, loadKg: 0,
         armSupported: false, shoulderAbducted: false, shoulderRaised: false,
@@ -410,7 +410,7 @@ describe('SECP-HFEE-001 TASK 006-B — Ergonomics Methodology & Canonical Integr
     });
 
     it('CANON-02: Rejects binding on revision mismatch', () => {
-      const doc: EngineeringDocument = { documentId: 'DOC_CAD', revision: 'A' };
+      const doc: EngineeringDocument = { documentId: 'DOC_CAD', revision: 'A', derived: {}, evidence: [] };
       const input: RULAInput = {
         pose: HumanForwardKinematicsEngine.createDefaultNeutralPose(), muscleUse: false, loadKg: 0,
         armSupported: false, shoulderAbducted: false, shoulderRaised: false,

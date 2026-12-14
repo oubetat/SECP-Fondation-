@@ -222,8 +222,10 @@ export class HardAcceptanceGate266 {
       'GATE-266-17',
       'INTEGRATION_AND_TRACEABILITY',
       'Material assignment to CAD Part & Assembly Component creates audit trail',
-      testSummary.results.find((r) => r.id === 'TEST-266-23')?.passed &&
-        testSummary.results.find((r) => r.id === 'TEST-266-24')?.passed,
+      Boolean(
+        testSummary.results.find((r) => r.id === 'TEST-266-23')?.passed &&
+          testSummary.results.find((r) => r.id === 'TEST-266-24')?.passed
+      ),
       'CAD & Assembly material assignments logged in audit trail',
       'Assignment failed'
     );
@@ -232,8 +234,10 @@ export class HardAcceptanceGate266 {
       'GATE-266-18',
       'INTEGRATION_AND_TRACEABILITY',
       'FEM Solver export supports deterministic unit conversion (SI_PA, MM_MPA, INCH_PSI)',
-      testSummary.results.find((r) => r.id === 'TEST-266-25')?.passed &&
-        testSummary.results.find((r) => r.id === 'TEST-266-26')?.passed,
+      Boolean(
+        testSummary.results.find((r) => r.id === 'TEST-266-25')?.passed &&
+          testSummary.results.find((r) => r.id === 'TEST-266-26')?.passed
+      ),
       'FEM Solver unit conversions executed deterministically',
       'FEM unit export failed'
     );

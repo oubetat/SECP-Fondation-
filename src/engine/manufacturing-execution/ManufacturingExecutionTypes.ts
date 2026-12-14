@@ -96,6 +96,8 @@ export interface ManufacturingExecutionEvent {
   timestamp: string;
   previousState?: string;
   newState?: string;
+  errorCode?: string;
+  message?: string;
   source: 'CNC_CONTROLLER' | 'BARCODE_SCANNER' | 'OPERATOR_CONSOLE' | 'SAFETY_GATE_DAEMON';
   payloadHash: string;
   provenanceHash: string;

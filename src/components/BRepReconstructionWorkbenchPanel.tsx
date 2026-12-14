@@ -6,13 +6,18 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Square, Minus, CircleDot, Activity, CheckCircle2, AlertCircle, ShieldCheck, Zap, Maximize2, Link2, Database, Grid3X3 } from 'lucide-react';
 import { BRepReconstructionEngine323 } from '../engine/reverse_engineering/surfaces/BRepReconstructionEngine323';
-import { BRepReconstructionSession, BRepSolid } from '../engine/reverse_engineering/surfaces/BRepReconstructionTypes323';
-import { HardAcceptanceGate323, Gate323Report } from '../engine/reverse_engineering/surfaces/HardAcceptanceGate323';
-import { NURBSReconstructionSession } from '../engine/reverse_engineering/surfaces/NURBSReconstructionTypes322';
+import { BRepValidator323 } from '../engine/reverse_engineering/surfaces/BRepValidator323';
+import { BRepModel323, BRepSolid, BRepValidationReport } from '../engine/reverse_engineering/surfaces/BRepReconstructionTypes323';
+import { HardAcceptanceGate323 } from '../engine/reverse_engineering/surfaces/HardAcceptanceGate323';
+import { NURBSEngine322 } from '../engine/reverse_engineering/surfaces/NURBSEngine322';
+import { NURBSSurface322 } from '../engine/reverse_engineering/surfaces/NURBSTypes322';
+import { AnalyticalSurface321A } from '../engine/reverse_engineering/surfaces/AnalyticalSurfaceTypes321A';
 import { motion, AnimatePresence } from 'motion/react';
 
+type Gate323Report = { passed: boolean; report: BRepValidationReport | { error: string } };
+
 export const BRepReconstructionWorkbenchPanel: React.FC = () => {
-  const [session, setSession] = useState<BRepReconstructionSession | null>(null);
+  const [model, setModel] = useState<BRepModel323 | null>(null);
   const [selectedSolid, setSelectedSolid] = useState<BRepSolid | null>(null);
   const [gateReport, setGateReport] = useState<Gate323Report | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -23,44 +28,26 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
 
   const runInitialReconstruction = async () => {
     setIsProcessing(true);
-    
-    // Canonical baseline reconstruction session
-    const canonicalNurbsSession: NURBSReconstructionSession = {
-      sessionId: 'SESSION-BREP-RECON-CANONICAL-001',
-      sourceSurfaceModelId: 'SURF-MODEL-CYLINDER-001',
-      surfaces: [
-        {
-          surfaceId: 'NURBS-SURF-001',
-          degreeU: 2,
-          degreeV: 1,
-          controlPoints: [
-            [{ x: 0, y: 0, z: 0, w: 1 }, { x: 0, y: 0, z: 1, w: 1 }],
-            [{ x: 1, y: 0, z: 0, w: 1 }, { x: 1, y: 0, z: 1, w: 1 }],
-            [{ x: 1, y: 1, z: 0, w: 1 }, { x: 1, y: 1, z: 1, w: 1 }]
-          ],
-          knotsU: [0, 0, 0, 1, 1, 1],
-          knotsV: [0, 0, 1, 1],
-          domainU: [0, 1],
-          domainV: [0, 1],
-          isRational: false,
-          trimLoops: [],
-          metrics: { fitRmseMm: 0.001, maxDeviationMm: 0.005, parameterizationQuality: 0.999 },
-          provenance: { sourceSurfaceId: 'SURF-CANONICAL-001', algorithm: 'NURBS_FIT_LOFT', timestamp: new Date().toISOString(), isExact: true },
-          status: 'VALIDATED'
-        }
-      ],
-      status: 'VALIDATED',
-      createdAt: new Date().toISOString()
+
+    const sphereSurface: AnalyticalSurface321A = {
+      surfaceId: 'analytical_sphere_1',
+      surfaceType: 'SPHERE',
+      parameters: { center: [0, 0, 0], radius: 100 },
+      provenance: { parentMeshId: 'M-UI-01', parentRegionId: 'R-UI-01' }
     };
 
-    const engine = BRepReconstructionEngine323.getInstance();
-    const newSession = engine.prepare(canonicalNurbsSession);
-    
-    engine.buildTopology(newSession, canonicalNurbsSession);
-    engine.validate(newSession);
-    engine.commit(newSession);
+    const nurbs = NURBSEngine322.getInstance().reconstructNURBS(sphereSurface);
+    if (nurbs) {
+      const reconstructed = BRepReconstructionEngine323.reconstructPrimitive(nurbs);
+      const nurbsMap = new Map<string, NURBSSurface322>([[nurbs.surfaceId, nurbs]]);
+      const analyticalMap = new Map<string, AnalyticalSurface321A>([[nurbs.surfaceId, sphereSurface]]);
+      reconstructed.validationReport = BRepValidator323.validate(reconstructed, nurbsMap, analyticalMap);
+      setModel(reconstructed);
+      if (reconstructed.solids.length > 0) {
+        setSelectedSolid(reconstructed.solids[0]);
+      }
+    }
 
-    setSession(newSession);
     setIsProcessing(false);
   };
 
@@ -111,14 +98,14 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
                 Topology Model
               </h2>
               <span className="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 rounded text-[10px] font-bold border border-indigo-500/20 uppercase italic">
-                {session?.model.solids.length || 0} Solids
+                {model?.solids.length || 0} Solids
               </span>
             </div>
             
             <div className="grid grid-cols-2 gap-2 font-mono">
               <div className="p-3 rounded-xl bg-slate-900/50 border border-slate-800/50 text-center">
                 <p className="text-[10px] text-slate-500 uppercase font-black mb-1">Manifold Check</p>
-                {session?.model.validationReport?.isManifold ? (
+                {model?.validationReport?.topology.isManifold ? (
                   <p className="text-lg font-black text-emerald-400 tracking-tight italic">PASS</p>
                 ) : (
                   <p className="text-lg font-black text-rose-400 tracking-tight italic">FAIL</p>
@@ -126,7 +113,7 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
               </div>
               <div className="p-3 rounded-xl bg-slate-900/50 border border-slate-800/50 text-center">
                 <p className="text-[10px] text-slate-500 uppercase font-black mb-1 tracking-tighter">Watertight</p>
-                {session?.model.validationReport?.isWatertight ? (
+                {model?.validationReport?.topology.isClosed ? (
                   <p className="text-lg font-black text-emerald-400 tracking-tight italic">YES</p>
                 ) : (
                   <p className="text-lg font-black text-rose-400 tracking-tight italic">NO</p>
@@ -137,7 +124,7 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
 
           <div className="flex-1 overflow-y-auto p-4 space-y-2 font-mono">
             <AnimatePresence mode="popLayout">
-              {session?.model.solids.map((solid) => (
+              {model?.solids.map((solid) => (
                 <motion.div
                   key={solid.solidId}
                   initial={{ opacity: 0, x: -10 }}
@@ -162,7 +149,7 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-black text-indigo-400 tracking-tight italic uppercase">
-                        {(solid.volumeMm3 / 1000).toFixed(1)} cm³
+                        {((model?.validationReport?.geometry.volumeMm3 ?? 0) / 1000).toFixed(1)} cm³
                       </p>
                       <p className="text-[9px] text-slate-600 uppercase font-black tracking-tighter italic">Solid Volume</p>
                     </div>
@@ -172,7 +159,7 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
                     <div className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                       <span className="text-[10px] text-slate-400 font-bold tracking-tight italic uppercase">
-                        {solid.isWatertight ? 'Closed' : 'Open'}
+                        {model?.validationReport?.topology.isClosed ? 'Closed' : 'Open'}
                       </span>
                     </div>
                   </div>
@@ -208,7 +195,7 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
                 <div className="p-4 rounded-2xl bg-slate-900/50 border border-slate-800/50 backdrop-blur-sm text-right">
                   <p className="text-[10px] text-slate-500 uppercase font-black mb-1 tracking-widest">Euler Characteristic</p>
                   <p className="text-2xl font-black text-indigo-400 tracking-tighter italic uppercase">
-                    χ = {session?.model.validationReport?.eulerCharacteristic}
+                    χ = {model?.validationReport?.topology.eulerCharacteristic ?? 'N/A'}
                   </p>
                 </div>
               </div>
@@ -217,22 +204,22 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
               <div className="grid grid-cols-4 gap-4 font-mono">
                 <div className="p-4 rounded-2xl bg-slate-900/30 border border-slate-800/50 flex flex-col items-center justify-center text-center">
                   <Square className="w-5 h-5 text-indigo-400 mb-2" />
-                  <p className="text-2xl font-black text-white italic">{session?.model.faces.length}</p>
+                  <p className="text-2xl font-black text-white italic">{model?.faces.length ?? 0}</p>
                   <p className="text-[10px] text-slate-500 uppercase font-bold mt-1">Faces</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-900/30 border border-slate-800/50 flex flex-col items-center justify-center text-center">
                   <Link2 className="w-5 h-5 text-indigo-400 mb-2" />
-                  <p className="text-2xl font-black text-white italic">{session?.model.loops.length}</p>
+                  <p className="text-2xl font-black text-white italic">{model?.loops.length ?? 0}</p>
                   <p className="text-[10px] text-slate-500 uppercase font-bold mt-1">Loops</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-900/30 border border-slate-800/50 flex flex-col items-center justify-center text-center">
                   <Minus className="w-5 h-5 text-indigo-400 mb-2" />
-                  <p className="text-2xl font-black text-white italic">{session?.model.edges.length}</p>
+                  <p className="text-2xl font-black text-white italic">{model?.edges.length ?? 0}</p>
                   <p className="text-[10px] text-slate-500 uppercase font-bold mt-1">Edges</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-900/30 border border-slate-800/50 flex flex-col items-center justify-center text-center">
                   <CircleDot className="w-5 h-5 text-indigo-400 mb-2" />
-                  <p className="text-2xl font-black text-white italic">{session?.model.vertices.length}</p>
+                  <p className="text-2xl font-black text-white italic">{model?.vertices.length ?? 0}</p>
                   <p className="text-[10px] text-slate-500 uppercase font-bold mt-1">Vertices</p>
                 </div>
               </div>
@@ -248,19 +235,19 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between p-3 rounded bg-slate-950/50 border border-slate-800/50">
                       <span className="text-[10px] text-slate-500 font-bold uppercase italic">Open Edges (Boundaries)</span>
-                      <span className={`text-sm font-black italic ${session?.model.validationReport?.openEdgeCount === 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {session?.model.validationReport?.openEdgeCount}
+                      <span className={`text-sm font-black italic ${model?.validationReport?.topology.openEdgeCount === 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {model?.validationReport?.topology.openEdgeCount ?? 'N/A'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between p-3 rounded bg-slate-950/50 border border-slate-800/50">
                       <span className="text-[10px] text-slate-500 font-bold uppercase italic">Non-Manifold Edges</span>
-                      <span className={`text-sm font-black italic ${session?.model.validationReport?.nonManifoldEdgeCount === 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {session?.model.validationReport?.nonManifoldEdgeCount}
+                      <span className={`text-sm font-black italic ${model?.validationReport?.topology.nonManifoldEdgeCount === 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {model?.validationReport?.topology.nonManifoldEdgeCount ?? 'N/A'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between p-3 rounded bg-slate-950/50 border border-slate-800/50">
                       <span className="text-[10px] text-slate-500 font-bold uppercase italic">Maximum Gap</span>
-                      <span className="text-sm font-black text-indigo-400 italic">{session?.model.validationReport?.maxGapMm.toFixed(4)} mm</span>
+                      <span className="text-sm font-black text-indigo-400 italic">{(model?.validationReport?.geometry.maxGapMm ?? 0).toFixed(4)} mm</span>
                     </div>
                   </div>
                 </div>
@@ -274,15 +261,15 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
                   <div className="space-y-4">
                     <div className="p-3 rounded bg-slate-950/50 border border-slate-800/50">
                       <p className="text-[10px] text-slate-500 uppercase font-bold italic mb-1">Total Volume</p>
-                      <p className="text-xl font-black text-white italic">{(selectedSolid.volumeMm3 / 1000).toFixed(3)} cm³</p>
+                      <p className="text-xl font-black text-white italic">{((model?.validationReport?.geometry.volumeMm3 ?? 0) / 1000).toFixed(3)} cm³</p>
                     </div>
                     
                     <div className="p-3 rounded bg-slate-950/50 border border-slate-800/50">
                       <p className="text-[10px] text-slate-500 uppercase font-bold italic mb-2">Centroid (x, y, z)</p>
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-black text-indigo-400 italic">{selectedSolid.centroid.x.toFixed(2)}</span>
-                        <span className="text-sm font-black text-indigo-400 italic">{selectedSolid.centroid.y.toFixed(2)}</span>
-                        <span className="text-sm font-black text-indigo-400 italic">{selectedSolid.centroid.z.toFixed(2)}</span>
+                        <span className="text-sm font-black text-indigo-400 italic">{(model?.validationReport?.geometry.centroid.x ?? 0).toFixed(2)}</span>
+                        <span className="text-sm font-black text-indigo-400 italic">{(model?.validationReport?.geometry.centroid.y ?? 0).toFixed(2)}</span>
+                        <span className="text-sm font-black text-indigo-400 italic">{(model?.validationReport?.geometry.centroid.z ?? 0).toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
@@ -321,26 +308,58 @@ export const BRepReconstructionWorkbenchPanel: React.FC = () => {
 
           <div className="space-y-3">
             {gateReport ? (
-              gateReport.assertions.map((assertion) => (
-                <div 
-                  key={assertion.id} 
-                  className={`p-3 rounded-xl border transition-colors ${
-                    assertion.passed ? 'bg-emerald-500/5 border-emerald-500/20 shadow-sm' : 'bg-rose-500/5 border-rose-500/20'
-                  }`}
-                >
+              'error' in gateReport.report ? (
+                <div className="p-3 rounded-xl border bg-rose-500/5 border-rose-500/20">
                   <div className="flex items-start gap-3">
-                    {assertion.passed ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0" />
-                    )}
+                    <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0" />
                     <div>
-                      <p className="text-xs font-black text-white tracking-tighter italic uppercase">{assertion.name}</p>
-                      <p className="text-[10px] text-slate-500 font-bold mt-1 leading-relaxed italic">{assertion.message}</p>
+                      <p className="text-xs font-black text-white tracking-tighter italic uppercase">Reconstruction Error</p>
+                      <p className="text-[10px] text-slate-400 font-bold mt-1 leading-relaxed italic">{gateReport.report.error}</p>
                     </div>
                   </div>
                 </div>
-              ))
+              ) : (
+                <>
+                  <div className={`p-3 rounded-xl border ${gateReport.report.topology.isManifold ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-rose-500/5 border-rose-500/20'}`}>
+                    <div className="flex items-start gap-3">
+                      {gateReport.report.topology.isManifold ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0" />
+                      )}
+                      <div>
+                        <p className="text-xs font-black text-white tracking-tighter italic uppercase">Manifold & Closure</p>
+                        <p className="text-[10px] text-slate-400 font-bold mt-1 leading-relaxed italic">
+                          χ={gateReport.report.topology.eulerCharacteristic} • Open Edges: {gateReport.report.topology.openEdgeCount} • Non-Manifold: {gateReport.report.topology.nonManifoldEdgeCount}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className={`p-3 rounded-xl border ${gateReport.passed ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-rose-500/5 border-rose-500/20'}`}>
+                    <div className="flex items-start gap-3">
+                      {gateReport.passed ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0" />
+                      )}
+                      <div>
+                        <p className="text-xs font-black text-white tracking-tighter italic uppercase">Geometric Fidelity</p>
+                        <p className="text-[10px] text-slate-400 font-bold mt-1 leading-relaxed italic">
+                          RMS: {gateReport.report.geometry.rmsDeviationMm.toFixed(4)} mm • Max: {gateReport.report.geometry.maxDeviationMm.toFixed(4)} mm • Vol: {(gateReport.report.geometry.volumeMm3 / 1000).toFixed(2)} cm³
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  {gateReport.report.failures.map((failure, idx) => (
+                    <div key={idx} className="p-3 rounded-xl border bg-rose-500/5 border-rose-500/20">
+                      <div className="flex items-start gap-3">
+                        <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0" />
+                        <p className="text-[10px] text-rose-300 font-bold leading-relaxed italic">{failure}</p>
+                      </div>
+                    </div>
+                  ))}
+                </>
+              )
             ) : (
               <div className="p-8 text-center bg-slate-900/20 border border-dashed border-slate-800/50 rounded-2xl group hover:border-indigo-500/30 transition-colors">
                 <Zap className="w-8 h-8 text-slate-800 mx-auto mb-3 group-hover:text-indigo-500/50 transition-colors" />

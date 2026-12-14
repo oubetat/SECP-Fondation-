@@ -1127,7 +1127,7 @@ export const MotionLinksWorkspace: React.FC = () => {
               </div>
 
               <span className="text-slate-400 font-mono ml-3">
-                t = {simTime.toFixed(2)} s
+                t = {simTime !== null ? simTime.toFixed(2) : '—'} s
               </span>
             </div>
 

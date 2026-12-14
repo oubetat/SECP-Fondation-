@@ -34,7 +34,7 @@ export class MasterPLMManager {
     };
 
     // Rectangular sketch profile
-    cadDoc.sketches.push({
+    (cadDoc.sketches ??= []).push({
       id: 'SKETCH_BASE',
       plane: 'XY',
       entities: [
@@ -46,7 +46,7 @@ export class MasterPLMManager {
     });
 
     // Solid Extrude Feature
-    cadDoc.features.push({
+    (cadDoc.features ??= []).push({
       id: 'FEAT_EXTRUDE_BASE',
       name: 'Base Extrude 25mm',
       type: 'EXTRUDE',

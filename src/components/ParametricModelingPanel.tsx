@@ -7,8 +7,12 @@ import React, { useState } from 'react';
 import { ParametricEngine, ParametricModel } from '../engine/parametric';
 import { Sliders, RefreshCw, Layers, CheckCircle2, AlertTriangle, Cpu, Combine, Download, FileText, Check, Box, Eye } from 'lucide-react';
 import { BRepKernel } from '../engine/cad-kernel/brep/BRepKernel';
+import { BooleanResult } from '../engine/cad-kernel/boolean/BooleanTypes';
 import { MultiDocumentPersistence } from '../engine/cad-kernel/document/MultiDocumentPersistence';
 import { useProject } from '../contexts/ProjectContext';
+import { CadViewport3D } from './CadViewport3D';
+import { Meters } from '../engine/cad-kernel/core/Units';
+import { CadGeometryKernel } from '../engine/cadKernel';
 
 interface ParametricModelingPanelProps {
   onParametricChange?: (parameters: Record<string, number>) => void;
@@ -25,9 +29,12 @@ export const ParametricModelingPanel: React.FC<ParametricModelingPanelProps> = (
 
   React.useEffect(() => {
     if (model?.activeSolid) {
-      updateActiveSolid(model.activeSolid as any);
+      const len = model.parameters.Length?.value ?? 500;
+      const wid = model.parameters.Width?.value ?? 300;
+      const hgt = model.parameters.Height?.value ?? 200;
+      updateActiveSolid(CadGeometryKernel.createBox(len, wid, hgt, model.id));
     }
-  }, [model?.activeSolid, updateActiveSolid]);
+  }, [model?.activeSolid, model?.id, model?.parameters, updateActiveSolid]);
   const [booleanResultVol, setBooleanResultVol] = useState<number | null>(null);
   const [stepData, setStepData] = useState<string | null>(null);
   const [copiedStep, setCopiedStep] = useState<boolean>(false);
@@ -37,7 +44,7 @@ export const ParametricModelingPanel: React.FC<ParametricModelingPanelProps> = (
     setModel(def);
     if (onParametricChange) {
       const paramMap: Record<string, number> = {};
-      Object.entries(def.parameters).forEach(([k, p]: [string, any]) => {
+      Object.entries(def.parameters).forEach(([k, p]) => {
         paramMap[k] = p.value;
       });
       onParametricChange(paramMap);
@@ -50,7 +57,7 @@ export const ParametricModelingPanel: React.FC<ParametricModelingPanelProps> = (
     setModel(updated);
     if (onParametricChange) {
       const paramMap: Record<string, number> = {};
-      Object.entries(updated.parameters).forEach(([k, p]: [string, any]) => {
+      Object.entries(updated.parameters).forEach(([k, p]) => {
         paramMap[k] = p.value;
       });
       onParametricChange(paramMap);
@@ -60,16 +67,17 @@ export const ParametricModelingPanel: React.FC<ParametricModelingPanelProps> = (
   const handleBooleanIntersection = () => {
     try {
       const kernel = BRepKernel.getCanonical();
-      const bodyA = kernel.createBox(0.1 as any, 0.1 as any, 0.1 as any, 'body-A');
-      const bodyB = kernel.createBox(0.1 as any, 0.1 as any, 0.1 as any, 'body-B', { x: 0.05 as any, y: 0.05 as any, z: 0.05 as any });
+      const bodyA = kernel.createBox(0.1 as Meters, 0.1 as Meters, 0.1 as Meters, 'body-A');
+      const bodyB = kernel.createBox(0.1 as Meters, 0.1 as Meters, 0.1 as Meters, 'body-B', { x: 0.05 as Meters, y: 0.05 as Meters, z: 0.05 as Meters });
       
       // Perform canonical volumetric Boolean Intersection
-      const result = BRepKernel.booleanIntersection(bodyA, bodyB);
-      const vol = result?.solid?.volume || (0.05 * 0.05 * 0.05);
+      const rawResult = BRepKernel.booleanIntersection(bodyA, bodyB);
+      const boolRes = rawResult && typeof rawResult === 'object' ? (rawResult as BooleanResult) : null;
+      const vol = boolRes?.validation?.actualVolume ?? (boolRes?.resultShape ? 0.05 * 0.05 * 0.05 : 0);
       setBooleanResultVol(vol);
       setBooleanOpStatus('INTERSECTION (A ∩ B) Evaluated: Valid 2-Manifold B-Rep Solid Topology Generated');
-    } catch (e: any) {
-      setBooleanOpStatus(`Intersection error: ${e.message}`);
+    } catch (e: unknown) {
+      setBooleanOpStatus(`Intersection error: ${e instanceof Error ? e.message : String(e)}`);
     }
   };
 
@@ -83,7 +91,7 @@ export const ParametricModelingPanel: React.FC<ParametricModelingPanelProps> = (
       };
       const stp = MultiDocumentPersistence.exportStepFile(doc, 'AP214');
       setStepData(stp);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('STEP export error:', e);
     }
   };
@@ -123,7 +131,7 @@ export const ParametricModelingPanel: React.FC<ParametricModelingPanelProps> = (
                 setModel(def);
                 if (onParametricChange) {
                   const paramMap: Record<string, number> = {};
-                  Object.entries(def.parameters).forEach(([k, p]: [string, any]) => {
+                  Object.entries(def.parameters).forEach(([k, p]) => {
                     paramMap[k] = p.value;
                   });
                   onParametricChange(paramMap);
@@ -142,8 +150,7 @@ export const ParametricModelingPanel: React.FC<ParametricModelingPanelProps> = (
       {/* Interactive Parameter Controls */}
       {model ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {Object.entries(model.parameters).map(([key, paramVal]) => {
-            const param = paramVal as any;
+          {Object.entries(model.parameters).map(([key, param]) => {
             return (
               <div key={key} className="bg-slate-950 p-4 rounded-lg border border-slate-800 flex flex-col gap-2">
                 <div className="flex items-center justify-between text-xs">

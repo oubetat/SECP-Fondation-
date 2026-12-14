@@ -1,8 +1,10 @@
+import { EngineeringCapability } from './types';
+
 export class CapabilityGraph {
   private readonly adjList: Map<string, string[]> = new Map();
   private readonly revAdjList: Map<string, string[]> = new Map();
 
-  public static buildFromRegistry(registry: any): CapabilityGraph {
+  public static buildFromRegistry(registry: { list(): EngineeringCapability[] }): CapabilityGraph {
     const graph = new CapabilityGraph();
     for (const cap of registry.list()) {
       graph.addNode(cap.id);
@@ -31,11 +33,13 @@ export class CapabilityGraph {
       throw new Error(`Circular dependency detected: Self-loop on capability '${from}' is prohibited.`);
     }
 
-    if (!this.adjList.get(from)!.includes(to)) {
-      this.adjList.get(from)!.push(to);
+    const fromAdj = this.adjList.get(from);
+    if (fromAdj && !fromAdj.includes(to)) {
+      fromAdj.push(to);
     }
-    if (!this.revAdjList.get(to)!.includes(from)) {
-      this.revAdjList.get(to)!.push(from);
+    const toRevAdj = this.revAdjList.get(to);
+    if (toRevAdj && !toRevAdj.includes(from)) {
+      toRevAdj.push(from);
     }
   }
 
@@ -149,8 +153,8 @@ export class CapabilityGraph {
   /**
    * Return a queryable model of the DAG hierarchy for output reports.
    */
-  public toJSON(): Record<string, any> {
-    const nodes: Record<string, any> = {};
+  public toJSON(): Record<string, unknown> {
+    const nodes: Record<string, unknown> = {};
     for (const id of Array.from(this.adjList.keys())) {
       nodes[id] = {
         id,

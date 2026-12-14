@@ -1,23 +1,52 @@
-export type IndustrialProtocol = 'MQTT' | 'OPC_UA' | 'MODBUS_TCP' | 'MTCONNECT';
+export type IndustrialProtocol = 'MQTT' | 'OPC_UA' | 'MODBUS_TCP' | 'MODBUS_RTU' | 'MTCONNECT';
 export type TelemetryDataSource = 'LIVE' | 'TEST-HARNESS' | 'SIMULATED' | 'OFFLINE';
-export type TelemetryDataQuality = 'GOOD' | 'UNCERTAIN' | 'BAD';
+export type TelemetryDataQuality = 'GOOD' | 'UNCERTAIN' | 'BAD' | 'STALE' | 'INVALID';
 
-export type SignalType = 
-  | 'TEMPERATURE' 
-  | 'VIBRATION' 
-  | 'PRESSURE' 
-  | 'ROTARY_VELOCITY' 
-  | 'CURRENT' 
-  | 'VOLTAGE' 
-  | 'ACCELERATION';
+export type SignalType =
+  | 'TEMPERATURE'
+  | 'VIBRATION'
+  | 'PRESSURE'
+  | 'ROTARY_VELOCITY'
+  | 'RPM'
+  | 'CURRENT'
+  | 'VOLTAGE'
+  | 'ACCELERATION'
+  | 'FLOW'
+  | 'STATE'
+  | 'LOAD'
+  | 'POSITION'
+  | 'POWER'
+  | 'TORQUE'
+  | 'HUMIDITY'
+  | 'EXECUTION_STATE'
+  | 'ALARM'
+  | 'CUSTOM';
 
-export type EngineeringUnit = 
-  | 'CELSIUS' 
-  | 'MM_S' 
-  | 'KPA' 
-  | 'RPM' 
-  | 'AMPERES' 
-  | 'VOLTS' 
+export type EngineeringUnit =
+  | 'CELSIUS'
+  | 'FAHRENHEIT'
+  | 'KELVIN'
+  | 'MM_S'
+  | 'IN_S'
+  | 'KPA'
+  | 'BAR'
+  | 'PSI'
+  | 'RPM'
+  | 'RAD_S'
+  | 'AMPERE'
+  | 'AMPERES'
+  | 'MILLIAMPERE'
+  | 'VOLT'
+  | 'VOLTS'
+  | 'WATT'
+  | 'KILOWATT'
+  | 'NM'
+  | 'L_MIN'
+  | 'GPM'
+  | 'M3_H'
+  | 'PERCENT'
+  | 'STATUS_CODE'
+  | 'NONE'
   | 'G_ACCEL';
 
 export interface RawTelemetryPacket {
@@ -29,10 +58,15 @@ export interface RawTelemetryPacket {
     nodeId?: string;
     topic?: string;
     address?: number;
+    registerAddress?: number;
+    registerType?: string;
+    dataType?: string;
+    dataItemId?: string;
+    name?: string;
     displayName?: string;
     deviceId: string;
     signalType: string;
-    value: any;
+    value: unknown;
     unit: string;
     quality?: TelemetryDataQuality;
     statusCode?: number;
@@ -41,18 +75,20 @@ export interface RawTelemetryPacket {
     sequenceNumber: number;
     calibrationVersion?: string;
     schemaVersion?: string;
+    metadata?: Record<string, unknown>;
   };
   receivedAtMs: number;
-  transportMeta?: any;
+  transportMeta?: Record<string, unknown>;
 }
 
 export interface IndustrialTelemetryEvent {
   eventId: string;
   packetId?: string;
   connectorId: string;
+  protocol?: IndustrialProtocol;
   deviceId: string;
   signalType: SignalType;
-  value: number | any;
+  value: unknown;
   unit: EngineeringUnit | string;
   quality: TelemetryDataQuality | string;
   timestamp?: string;
@@ -67,15 +103,16 @@ export interface IndustrialTelemetryEvent {
   calibrationVersion?: string;
   schemaVersion?: string;
   provenanceId?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface OPCUAConnectorConfig {
   connectorId: string;
+  protocol?: IndustrialProtocol;
   endpointUrl: string;
   securityMode: 'None' | 'Sign' | 'SignAndEncrypt';
   securityPolicy: string;
-  authType: 'Anonymous' | 'UserPassword' | 'Certificate';
+  authType?: 'Anonymous' | 'UserPassword' | 'Certificate';
   nodeMappings: Array<{
     nodeId: string;
     displayName: string;
@@ -85,12 +122,13 @@ export interface OPCUAConnectorConfig {
     samplingIntervalMs: number;
     queueSize: number;
   }>;
-  timeoutMs: number;
-  autoReconnect: boolean;
+  timeoutMs?: number;
+  autoReconnect?: boolean;
 }
 
 export interface MQTTConnectorConfig {
   connectorId: string;
+  protocol?: IndustrialProtocol;
   brokerUrl: string;
   clientId: string;
   tlsEnabled: boolean;
@@ -102,14 +140,15 @@ export interface MQTTConnectorConfig {
     unit: string;
     deviceId: string;
   }>;
-  keepAliveSec: number;
-  reconnectBackoffMs: number;
-  maxReconnectAttempts: number;
-  deduplicationWindowMs: number;
+  keepAliveSec?: number;
+  reconnectBackoffMs?: number;
+  maxReconnectAttempts?: number;
+  deduplicationWindowMs?: number;
 }
 
 export interface ModbusConnectorConfig {
   connectorId: string;
+  protocol?: IndustrialProtocol;
   mode: 'TCP' | 'RTU';
   host: string;
   port: number;
@@ -125,13 +164,15 @@ export interface ModbusConnectorConfig {
     unit: string;
     description?: string;
   }>;
-  pollIntervalMs: number;
-  timeoutMs: number;
+  pollIntervalMs?: number;
+  pollingIntervalMs?: number;
+  timeoutMs?: number;
   crcValidation: boolean;
 }
 
 export interface MTConnectConnectorConfig {
   connectorId: string;
+  protocol?: IndustrialProtocol;
   agentUrl: string;
   deviceId: string;
   dataItems: Array<{
@@ -142,63 +183,109 @@ export interface MTConnectConnectorConfig {
     signalType: string;
     unit: string;
   }>;
-  pollingIntervalMs: number;
-  sampleBufferLength: number;
-  timeoutMs: number;
+  pollingIntervalMs?: number;
+  sampleBufferLength?: number;
+  timeoutMs?: number;
 }
+
+export type SequenceValidationStatus = 'IN_ORDER' | 'DUPLICATE' | 'GAP_DETECTED' | 'REORDERED';
 
 export interface SequenceValidationResult {
-  isValid: boolean;
+  status?: SequenceValidationStatus;
   expectedSequence: number;
-  actualSequence: number;
-  gapDetected: boolean;
-  gapSize: number;
-  isDuplicate: boolean;
-  isOutofOrder: boolean;
+  receivedSequence?: number;
+  actualSequence?: number;
+  isAcceptable?: boolean;
+  isValid?: boolean;
+  gapDetected?: boolean;
+  gapSize?: number;
+  isDuplicate?: boolean;
+  isOutofOrder?: boolean;
 }
 
-export type DropReason = 
-  | 'BUFFER_OVERFLOW' 
-  | 'SCHEMA_VIOLATION' 
-  | 'OUT_OF_BOUNDS' 
-  | 'INVALID_TIMESTAMP' 
-  | 'CLOCK_DRIFT_EXCEEDED' 
-  | 'BAD_QUALITY_GATE';
+export type DropReason =
+  | 'BUFFER_OVERFLOW'
+  | 'SCHEMA_VIOLATION'
+  | 'SCHEMA_MISMATCH'
+  | 'INVALID_SCHEMA'
+  | 'OUT_OF_BOUNDS'
+  | 'INVALID_TIMESTAMP'
+  | 'CLOCK_DRIFT_EXCEEDED'
+  | 'BAD_QUALITY_GATE'
+  | 'SECURITY_VIOLATION'
+  | 'AUTHENTICATION_FAILURE'
+  | 'DUPLICATE';
 
 export interface DroppedTelemetryRecord {
-  droppedAtMs: number;
-  packetId: string;
+  dropId?: string;
+  timestamp?: string;
+  timestampMs?: number;
+  droppedAtMs?: number;
+  packetId?: string;
   connectorId: string;
-  deviceId: string;
+  protocol?: IndustrialProtocol;
+  deviceId?: string;
+  sequenceNumber?: number;
   reason: DropReason;
-  rawPayload: any;
+  rawPayload?: unknown;
+  rawPayloadSnippet?: string;
   details: string;
 }
 
-export type TimestampClassification = 'VALID' | 'LATE' | 'OUT_OF_ORDER' | 'STALE' | 'CLOCK_DRIFT' | 'FUTURE';
+export type TimestampClassification = 'VALID' | 'LATE' | 'OUT_OF_ORDER' | 'STALE' | 'CLOCK_DRIFT' | 'FUTURE' | 'INVALID';
 
 export interface TimestampValidationResult {
   classification: TimestampClassification;
   driftMs: number;
-  driftThresholdMs: number;
-  isValid: boolean;
+  driftThresholdMs?: number;
+  isValid?: boolean;
+  isAcceptable?: boolean;
+  reason?: string;
 }
 
 export interface SchemaValidationResult {
   isValid: boolean;
-  errors: string[];
+  errorCode?: string;
+  errorMessage?: string;
+  errors?: string[];
+  validatedFields?: {
+    hasValidDevice: boolean;
+    hasValidTimestamp: boolean;
+    hasValidSignalType: boolean;
+    hasValidUnit: boolean;
+    hasValidProvenance: boolean;
+    withinPhysicalBounds: boolean;
+  };
+}
+
+export interface AnomalyInferenceProvenance {
+  inferenceId: string;
+  inputTelemetryHash: string;
+  modelVersion: string;
+  inferenceTimestamp: string;
+  anomalyScore: number;
+  threshold: number;
+  decision: 'NORMAL' | 'WARNING' | 'CRITICAL_ANOMALY';
+  affectedMetric: string;
+  provenanceHash: string;
 }
 
 export interface RulPredictionProvenance {
   predictionId: string;
   deviceId: string;
   estimatedRulHours: number;
-  lowerBoundHours: number;
-  upperBoundHours: number;
-  confidenceInterval: number;
-  computedAtMs: number;
-  inputTelemetryDigest: string;
-  modelHash: string;
+  lowerBoundHours?: number;
+  upperBoundHours?: number;
+  confidenceInterval?: number;
+  confidence?: number;
+  computedAtMs?: number;
+  predictionTimestamp?: string;
+  inputTelemetryDigest?: string;
+  inputWindowHash?: string;
+  windowSize?: number;
+  featureSet?: string[];
+  modelVersion?: string;
+  modelHash?: string;
   provenanceHash?: string;
 }
 

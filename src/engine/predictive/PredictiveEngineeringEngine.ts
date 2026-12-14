@@ -339,8 +339,9 @@ export class PredictiveEngineeringEngine {
     };
 
     const globalVerdict: PredictionVerdict = isOutofDomain ? 'OUT_OF_DOMAIN' : 'PASS';
+    const targetIdentifier = (target as { targetId?: string }).targetId ?? target.targetVariable;
     const evHash = createHash('sha256')
-      .update(`${fingerprint.predictionRunId}:${scenario.scenarioId}:${target.targetId}:${globalVerdict}`)
+      .update(`${fingerprint.predictionRunId}:${scenario.scenarioId}:${targetIdentifier}:${globalVerdict}`)
       .digest('hex')
       .slice(0, 12)
       .toUpperCase();

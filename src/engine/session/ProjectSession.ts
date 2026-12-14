@@ -4,7 +4,7 @@
  */
 
 import { SketchUIIntegration } from '../cad-kernel/ui-integration/SketchUIIntegration';
-import { EngineeringDocument, DEFAULT_UNIT_SYSTEM_MM } from '../cad-kernel/document/CADDocument';
+import { EngineeringDocument, DEFAULT_UNIT_SYSTEM_MM, LengthUnit } from '../cad-kernel/document/CADDocument';
 
 export interface ProjectMetadata {
   projectId: string;
@@ -138,13 +138,23 @@ export class ProjectSessionManager {
       lastModified: timestamp
     };
 
+    const lengthUnit: LengthUnit =
+      input.unit === 'mm' ||
+      input.unit === 'm' ||
+      input.unit === 'cm' ||
+      input.unit === 'inch' ||
+      input.unit === 'in' ||
+      input.unit === 'ft'
+        ? input.unit
+        : 'mm';
+
     const doc: EngineeringDocument = {
       documentId: docId,
       version: 1,
       revision: 'REV_v1',
       revisionId: 'REV_v1',
       units: {
-        length: input.unit || 'mm',
+        length: lengthUnit,
         angle: 'deg'
       },
       header: {
@@ -157,6 +167,8 @@ export class ProjectSessionManager {
       assemblies: [],
       sketches: [],
       features: [],
+      derived: {},
+      evidence: [],
       metadata: {
         projectId,
         projectNumber: input.projectNumber,

@@ -97,15 +97,15 @@ export class MaterialPropertyService267 {
         case 'THERMAL_CONDUCTIVITY':
           category = 'THERMAL'; dimension = 'THERMAL_CONDUCTIVITY'; break;
         case 'SPECIFIC_HEAT':
-          category = 'THERMAL'; dimension = 'SPECIFIC_HEAT_CAPACITY'; break;
+          category = 'THERMAL'; dimension = 'SPECIFIC_HEAT'; break;
         case 'THERMAL_EXPANSION':
-          category = 'THERMAL'; dimension = 'THERMAL_EXPANSION_COEFFICIENT'; break;
+          category = 'THERMAL'; dimension = 'THERMAL_EXPANSION'; break;
         case 'MELTING_POINT':
         case 'SOLIDUS_TEMPERATURE':
         case 'LIQUIDUS_TEMPERATURE':
           category = 'THERMAL'; dimension = 'TEMPERATURE'; break;
         default:
-          category = 'OTHER'; dimension = 'DIMENSIONLESS';
+          category = 'PHYSICAL'; dimension = 'DIMENSIONLESS';
       }
 
       this.setProperty({

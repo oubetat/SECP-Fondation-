@@ -19,7 +19,7 @@ export interface TestCase272Result {
 }
 
 export class OptimizationTestBattery272 {
-  public static runTestBattery(): TestCase272Result[] {
+  public static async runTestBattery(): Promise<TestCase272Result[]> {
     const results: TestCase272Result[] = [];
 
     // Helper to log test result
@@ -165,13 +165,13 @@ export class OptimizationTestBattery272 {
     );
 
     // Test 12: Pareto Dominance Evaluation
-    const candA = EngineeringOptimizationEngine272.evaluateCandidate(
+    const candA = await EngineeringOptimizationEngine272.evaluateCandidate(
       'CAND-A',
       1,
       { 'VAR-WALL-THICKNESS': 6.0, 'VAR-HOLE-DIAMETER': 10.0, 'VAR-FILLET-RADIUS': 3.0 },
       baselineResults
     );
-    const candB = EngineeringOptimizationEngine272.evaluateCandidate(
+    const candB = await EngineeringOptimizationEngine272.evaluateCandidate(
       'CAND-B',
       2,
       { 'VAR-WALL-THICKNESS': 8.0, 'VAR-HOLE-DIAMETER': 10.0, 'VAR-FILLET-RADIUS': 3.0 },
@@ -315,7 +315,7 @@ export class OptimizationTestBattery272 {
     );
 
     // Test 25: Optimization Study Convergence
-    const study = EngineeringOptimizationEngine272.runOptimizationStudy('STUDY-TC-CONV', 'MAT-AL6061-T6', 1.5);
+    const study = await EngineeringOptimizationEngine272.runOptimizationStudy('STUDY-TC-CONV', 'MAT-AL6061-T6', 1.5);
     addResult(
       'TC-272-25',
       'Optimization Study Execution & Convergence',
@@ -389,7 +389,7 @@ export class OptimizationTestBattery272 {
     );
 
     // Test 33: Result Reproducibility
-    const studyB = EngineeringOptimizationEngine272.runOptimizationStudy('STUDY-TC-REPRO', 'MAT-AL6061-T6', 1.5);
+    const studyB = await EngineeringOptimizationEngine272.runOptimizationStudy('STUDY-TC-REPRO', 'MAT-AL6061-T6', 1.5);
     addResult(
       'TC-272-33',
       'Trajectory Reproducibility',

@@ -16,7 +16,7 @@ import {
   FourAxisEvidencePackage
 } from '../../engine/cam/fouraxis/FourAxisTypes';
 import { FourAxisStockRemovalSimulator, FourAxisSimulationResult } from '../../engine/cam/fouraxis/FourAxisStockRemovalSimulator';
-import { HardAcceptanceGate257, Gate257Summary } from '../../engine/cam/fouraxis/HardAcceptanceGate257';
+import { HardAcceptanceGate257, Gate257Report } from '../../engine/cam/fouraxis/HardAcceptanceGate257';
 import { MotionType } from '../../engine/cam/toolpath/ToolpathTypes';
 import { RotateCcw, Play, Pause, SkipForward, RotateCw, ShieldCheck, Download, Cpu, CheckCircle2, AlertTriangle, XCircle, Wrench, Layers, Settings, Activity, Gauge, Compass, BarChart3, RefreshCw } from 'lucide-react';
 
@@ -41,7 +41,7 @@ export const FourAxisCamWorkspace: React.FC = () => {
 
   // Hard Acceptance Gate State
   const [gateModalOpen, setGateModalOpen] = useState<boolean>(false);
-  const [gateSummary, setGateSummary] = useState<Gate257Summary | null>(null);
+  const [gateSummary, setGateSummary] = useState<Gate257Report | null>(null);
   const [isRunningGate, setIsRunningGate] = useState<boolean>(false);
 
   // Active Tab View: 'VIEWPORT' | 'DEVIATION_HEATMAP' | 'OPERATIONS' | 'EVIDENCE'
@@ -83,7 +83,7 @@ export const FourAxisCamWorkspace: React.FC = () => {
   const handleRunGate = () => {
     setIsRunningGate(true);
     setTimeout(() => {
-      const summary = HardAcceptanceGate257.runAllTests();
+      const summary = HardAcceptanceGate257.runGateBattery();
       setGateSummary(summary);
       setIsRunningGate(false);
       setGateModalOpen(true);
@@ -451,7 +451,7 @@ export const FourAxisCamWorkspace: React.FC = () => {
               ].map(b => (
                 <button
                   key={b.id}
-                  onClick={() => setSelectedBenchmark(b.id as any)}
+                  onClick={() => setSelectedBenchmark(b.id as 'A' | 'B' | 'C' | 'D' | 'E')}
                   className={`flex-1 min-w-[130px] p-2 rounded-lg border text-left transition cursor-pointer ${
                     selectedBenchmark === b.id
                       ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
@@ -853,11 +853,11 @@ export const FourAxisCamWorkspace: React.FC = () => {
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
                     HARD ACCEPTANCE GATE 257 REPORT
                     <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                      {gateSummary.allPassed ? 'GATE PASSED (35/35)' : 'GATE FAILED'}
+                      {gateSummary.passed ? `GATE ${gateSummary.verdict} (${gateSummary.score}%)` : `GATE ${gateSummary.verdict}`}
                     </span>
                   </h3>
                   <p className="text-xs text-slate-400 font-mono">
-                    Deterministic 35-Test Validation • Proven Capability Certification
+                    Deterministic 4-Axis CAM Validation • Proven Capability Certification
                   </p>
                 </div>
               </div>
@@ -870,41 +870,38 @@ export const FourAxisCamWorkspace: React.FC = () => {
               </button>
             </div>
 
-            {/* Test Results List */}
-            <div className="p-5 overflow-y-auto space-y-2.5 flex-1">
-              {gateSummary.testResults.map(test => (
-                <div
-                  key={test.id}
-                  className={`p-3 rounded-lg border text-xs font-mono flex items-start justify-between gap-3 ${
-                    test.passed
-                      ? 'bg-slate-950/60 border-slate-800/80 text-slate-200'
-                      : 'bg-rose-950/30 border-rose-800 text-rose-200'
-                  }`}
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 font-bold">
-                      {test.passed ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                      ) : (
-                        <AlertTriangle className="w-4 h-4 text-rose-400 flex-shrink-0" />
-                      )}
-                      <span>{test.name}</span>
-                      <span className="text-[10px] text-slate-500 font-normal">[{test.category}]</span>
+            {/* Gate Verdict Details */}
+            <div className="p-5 overflow-y-auto space-y-3 flex-1">
+              <div
+                className={`p-4 rounded-xl border text-xs font-mono flex items-center justify-between gap-3 ${
+                  gateSummary.passed
+                    ? 'bg-slate-950/60 border-emerald-800/60 text-slate-200'
+                    : 'bg-rose-950/30 border-rose-800 text-rose-200'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  {gateSummary.passed ? (
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+                  ) : (
+                    <AlertTriangle className="w-5 h-5 text-rose-400 flex-shrink-0" />
+                  )}
+                  <div>
+                    <div className="font-bold text-sm">4-Axis CAM Kinematic & Collision Gate Battery</div>
+                    <div className="text-[11px] text-slate-400">
+                      Verdict: {gateSummary.verdict} • Composite Score: {gateSummary.score}/100
                     </div>
-                    <div className="text-[11px] text-slate-400 pl-6">{test.details}</div>
-                  </div>
-
-                  <div className="text-[10px] text-slate-500 whitespace-nowrap">
-                    {test.durationMs.toFixed(2)} ms
                   </div>
                 </div>
-              ))}
+                <span className="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 font-bold">
+                  {gateSummary.score}%
+                </span>
+              </div>
             </div>
 
             {/* Modal Footer */}
             <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs font-mono">
               <div className="text-slate-400">
-                Signature: <span className="text-rose-400 font-bold">{gateSummary.cryptographicSignature}</span>
+                Status: <span className="text-rose-400 font-bold">{gateSummary.verdict} ({gateSummary.score}%)</span>
               </div>
               <button
                 onClick={() => setGateModalOpen(false)}

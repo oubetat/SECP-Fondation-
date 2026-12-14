@@ -39,7 +39,7 @@ describe('SECP-CAD-TRUTH-PATCH-003 — Persistent Engineering Truth & Tamper Bat
       revId,
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-P003',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -98,22 +98,27 @@ describe('SECP-CAD-TRUTH-PATCH-003 — Persistent Engineering Truth & Tamper Bat
         cadRevisionHash: revId,
         canonicalGeometryHash: brepHash,
         inputHash: IndependentPersistentEvidenceVerifier.sha256(JSON.stringify(solverConfig)),
-        resultHash: solution.solutionHash || 'SOL_HASH_123',
+        resultHash: solution.solutionStateHash || 'SOL_HASH_123',
         timestamp: new Date().toISOString(),
         solverConfiguration: solverConfig
       },
       cfdResult: {
         executionId: `EXEC-${brepHash.substring(0, 8)}`,
-        status: solution.status || 'STABLE',
+        status: solution.numericalStatus || 'STABLE',
         converged: solution.converged || false,
         terminationReason: solution.numericalQualification?.terminationReason || 'MAX_ITERATIONS_REACHED',
         iterations: solution.numericalQualification?.iterations || 5,
         forceStabilityPassed: solution.numericalQualification?.forceStabilityPassed ?? false,
-        provenanceIntegrity: solution.provenanceIntegrity,
+        provenanceIntegrity: solution.provenanceIntegrity
+          ? {
+              ...solution.provenanceIntegrity,
+              cadRevisionHash: String(solution.provenanceIntegrity.cadRevisionHash),
+            }
+          : undefined,
         numericalQualification: solution.numericalQualification
       },
       derivedEvidence: {
-        artifactDigest: solution.derivedArtifactBinding?.artifactDigest || IndependentPersistentEvidenceVerifier.sha256(`DERIVED_${revId}_${brepHash}`),
+        artifactDigest: IndependentPersistentEvidenceVerifier.sha256(`DERIVED_${revId}_${brepHash}`),
         artifactKind: 'CFD_RESULT_003',
         cadRevisionHash: revId,
         canonicalGeometryHash: brepHash

@@ -77,7 +77,7 @@ function sanitizeProjectDataForLocalCache(data?: SecpCadProjectData): SecpCadPro
   if (sanitized.canonicalDocument && sanitized.canonicalDocument.derived) {
     sanitized.canonicalDocument = {
       ...sanitized.canonicalDocument,
-      derived: undefined
+      derived: {}
     };
   }
 

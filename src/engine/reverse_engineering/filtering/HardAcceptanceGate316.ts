@@ -186,8 +186,12 @@ end_header
     const evidenceList = this.evidenceBus.queryEvidence({ revisionId: 'REV-316-TEST' });
     const filterEv = evidenceList.find(e => e.runId.startsWith('RUN-FLT-'));
 
+    const filterAlg = filterEv && typeof filterEv.metrics === 'object' && filterEv.metrics !== null
+      ? Object.getOwnPropertyDescriptor(filterEv.metrics, 'algorithm')?.value
+      : undefined;
+
     test(10, 'Evidence Bus Event Emission (Rule 71 & 72: POINT_CLOUD_FILTERED)',
-      filterEv !== undefined && filterEv.metrics.algorithm === 'STATISTICAL_OUTLIER',
+      filterEv !== undefined && filterAlg === 'STATISTICAL_OUTLIER',
       `Registered Evidence ID: ${filterEv?.evidenceId}`
     );
 

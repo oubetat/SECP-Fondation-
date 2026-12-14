@@ -877,7 +877,9 @@ export function buildSolidWorksBallValve(config: ValveConfig, wireframe: boolean
         if (water) {
           water.visible = angle > 5;
           water.scale.x = water.scale.z = (angle / 90);
-          water.material.opacity = (angle / 90) * 0.6;
+          if (!Array.isArray(water.material)) {
+            water.material.opacity = (angle / 90) * 0.6;
+          }
         }
       },
       updateExplode: (f: number) => {

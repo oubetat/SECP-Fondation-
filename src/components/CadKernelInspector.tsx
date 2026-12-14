@@ -1,10 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Cpu, Terminal, Play, RotateCcw, Box, Layers, CheckCircle2, ShieldCheck, Activity, RefreshCw, KeyRound } from 'lucide-react';
 import { Point3D, BoundingBox } from '../types/secp';
-import { KernelFidelityTestSuite, FidelityReport } from '../engine/tests/KernelFidelityTestSuite';
+import { KernelFidelityTestSuite } from '../engine/tests/KernelFidelityTestSuite';
 import { HardAcceptanceGate040, AcceptanceGateReport } from '../engine/validation/HardAcceptanceGate040';
 import { HardAcceptanceGate041, AcceptanceGate041Report } from '../engine/validation/HardAcceptanceGate041';
 import { HardAcceptanceGate042, FinalAcceptanceGate042Report } from '../engine/validation/HardAcceptanceGate042';
+
+interface FidelityReport {
+  passed: boolean;
+  fidelityScore: number;
+  timestamp: string;
+}
 
 export const CadKernelInspector: React.FC = () => {
   const [fidelityReport, setFidelityReport] = useState<FidelityReport | null>(null);
@@ -37,18 +43,18 @@ export const CadKernelInspector: React.FC = () => {
     setLogs(prev => [...prev, `[Fidelity Monitor] Step 3/3: STEP AP214 Import/Export round-trip - Measuring geometric deviation (Expected volume loss < 1e-7 m³)...`]);
 
     try {
-      const report = await KernelFidelityTestSuite.runFidelityTests();
+      const report = await KernelFidelityTestSuite.runSuite();
       setFidelityReport(report);
-      setKernelStatus(report.overallStatus === 'A: PRODUCTION' ? 'READY' : 'ERROR');
+      setKernelStatus(report.passed ? 'READY' : 'ERROR');
       setLogs(prev => [
         ...prev,
-        `[Fidelity Monitor] SUCCESS: CAD Fidelity Verification completed. Status: ${report.overallStatus}.`,
-        `[Fidelity Monitor] STEP AP214: ${report.certifications.ap203_214} | STEP AP242: ${report.certifications.ap242} (Not Verified)`
+        `[Fidelity Monitor] SUCCESS: CAD Fidelity Verification completed. Status: ${report.passed ? 'PASS' : 'FAIL'} (Score: ${report.fidelityScore}).`,
       ]);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setKernelStatus('ERROR');
-      setLogs(prev => [...prev, `[Fidelity Monitor] ERROR: Validation halted: ${err.message || err}`]);
+      const msg = err instanceof Error ? err.message : String(err);
+      setLogs(prev => [...prev, `[Fidelity Monitor] ERROR: Validation halted: ${msg}`]);
     } finally {
       setIsRunningFidelity(false);
     }
@@ -61,18 +67,18 @@ export const CadKernelInspector: React.FC = () => {
       `[Gate-040] Triggering PATCH-SECP-040 Hard Acceptance Gate test run...`
     ]);
     try {
-      const report = await HardAcceptanceGate040.runGateVerification();
+      const report = await HardAcceptanceGate040.executeGateTests();
       setAcceptanceReport(report);
       setLogs(prev => [
         ...prev,
-        ...report.stagesLog,
-        `[Gate-040] STATUS: ${report.status}. Hard Acceptance Gate signed & sealed successfully.`
+        `[Gate-040] GATE: ${report.gateId} | STATUS: ${report.passed ? 'PASS' : 'FAIL'} (${report.results.length} test(s) executed).`
       ]);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
+      const msg = err instanceof Error ? err.message : String(err);
       setLogs(prev => [
         ...prev,
-        `[Gate-040] FAILED: Acceptance verification halted: ${err.message || err}`
+        `[Gate-040] FAILED: Acceptance verification halted: ${msg}`
       ]);
     } finally {
       setIsRunningGate(false);
@@ -93,11 +99,12 @@ export const CadKernelInspector: React.FC = () => {
         ...report.stagesLog,
         `[Gate-041] STATUS: ${report.status}. Advanced B-Rep Feature Kernel Gate verification completed.`
       ]);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
+      const msg = err instanceof Error ? err.message : String(err);
       setLogs(prev => [
         ...prev,
-        `[Gate-041] FAILED: Acceptance verification halted: ${err.message || err}`
+        `[Gate-041] FAILED: Acceptance verification halted: ${msg}`
       ]);
     } finally {
       setIsRunningGate041(false);
@@ -118,11 +125,12 @@ export const CadKernelInspector: React.FC = () => {
         ...report.stagesLog,
         `[Gate-042] STATUS: ${report.status}. SECP-042 Assembly Core Hard Acceptance signed successfully.`
       ]);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
+      const msg = err instanceof Error ? err.message : String(err);
       setLogs(prev => [
         ...prev,
-        `[Gate-042] FAILED: Assembly Workbench Core verification halted: ${err.message || err}`
+        `[Gate-042] FAILED: Assembly Workbench Core verification halted: ${msg}`
       ]);
     } finally {
       setIsRunningGate042(false);
@@ -385,45 +393,45 @@ export const CadKernelInspector: React.FC = () => {
                       <span className="font-semibold text-white">{acceptanceReport042.patch}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Stable Identities:</span>
-                      <span className="font-semibold text-emerald-400">{acceptanceReport042.verifications.stableIdentitiesVerified ? 'PASS' : 'FAIL'}</span>
+                      <span className="text-slate-500">Kernel:</span>
+                      <span className="font-semibold text-cyan-400">{acceptanceReport042.kernel}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Dual Transform Spaces:</span>
-                      <span className="font-semibold text-emerald-400">{acceptanceReport042.verifications.dualTransformSpacesValidated ? 'PASS' : 'FAIL'}</span>
+                      <span className="text-slate-500">B-Rep Validation:</span>
+                      <span className="font-semibold text-emerald-400">{acceptanceReport042.geometry.brepValid ? 'PASS' : 'FAIL'}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Suppression Exclusion:</span>
-                      <span className="font-semibold text-emerald-400">{acceptanceReport042.verifications.suppressionExclusionWorking ? 'PASS' : 'FAIL'}</span>
+                      <span className="text-slate-500">Deterministic Rebuild:</span>
+                      <span className="font-semibold text-emerald-400">{acceptanceReport042.determinism.rebuild}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Solver Convergence:</span>
-                      <span className="font-semibold text-emerald-400">{acceptanceReport042.verifications.iterativeSolverConverged ? 'PASS' : 'FAIL'}</span>
+                      <span className="text-slate-500">Shape Identity:</span>
+                      <span className="font-semibold text-emerald-400">{acceptanceReport042.determinism.shapeIdentity}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Interference Detection:</span>
-                      <span className="font-semibold text-emerald-400">{acceptanceReport042.verifications.interferenceClashesDetected ? 'PASS' : 'FAIL'}</span>
+                      <span className="text-slate-500">Provenance Chain:</span>
+                      <span className="font-semibold text-emerald-400">{acceptanceReport042.provenance}</span>
                     </div>
                   </div>
 
                   <div className="border-t border-slate-900 pt-2 space-y-1.5">
-                    <div className="text-[9px] font-bold text-slate-500 font-mono">ASSEMBLY METRICS:</div>
+                    <div className="text-[9px] font-bold text-slate-500 font-mono">FEATURE &amp; STEP MATRIX:</div>
                     <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Total Instances:</span>
-                        <span className="text-amber-400 font-bold">{acceptanceReport042.metrics.totalInstancesCount}</span>
+                        <span className="text-slate-500">Fillet / Chamfer:</span>
+                        <span className="text-amber-400 font-bold">{acceptanceReport042.features.fillet} / {acceptanceReport042.features.chamfer}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Active Mass:</span>
-                        <span className="text-amber-400 font-bold">{acceptanceReport042.metrics.activeMassKg.toFixed(1)} kg</span>
+                        <span className="text-slate-500">Revolve / Sweep:</span>
+                        <span className="text-amber-400 font-bold">{acceptanceReport042.features.revolve} / {acceptanceReport042.features.sweep}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Solver Iterations:</span>
-                        <span className="text-amber-400 font-bold">{acceptanceReport042.metrics.solverIterationsTaken}</span>
+                        <span className="text-slate-500">STEP AP203 / AP214:</span>
+                        <span className="text-amber-400 font-bold">{acceptanceReport042.step.ap203} / {acceptanceReport042.step.ap214}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Clash Count:</span>
-                        <span className="text-amber-400 font-bold">{acceptanceReport042.metrics.detectedClashesCount}</span>
+                        <span className="text-slate-500">Tessellation:</span>
+                        <span className="text-amber-400 font-bold">{acceptanceReport042.geometry.tessellation}</span>
                       </div>
                     </div>
                   </div>
@@ -434,9 +442,12 @@ export const CadKernelInspector: React.FC = () => {
                       {JSON.stringify({
                         patch: acceptanceReport042.patch,
                         status: acceptanceReport042.status,
-                        verifications: acceptanceReport042.verifications,
-                        metrics: acceptanceReport042.metrics,
-                        complianceSignature: acceptanceReport042.complianceSignature
+                        kernel: acceptanceReport042.kernel,
+                        features: acceptanceReport042.features,
+                        geometry: acceptanceReport042.geometry,
+                        determinism: acceptanceReport042.determinism,
+                        step: acceptanceReport042.step,
+                        provenance: acceptanceReport042.provenance
                       }, null, 2)}
                     </pre>
                   </div>
@@ -533,52 +544,22 @@ export const CadKernelInspector: React.FC = () => {
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                     <span className="text-[10px] font-bold text-purple-400 uppercase tracking-widest font-mono">SECP-040 GATE REPORT</span>
                     <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">
-                      STATUS: {acceptanceReport.status}
+                      STATUS: {acceptanceReport.passed ? 'PASS' : 'FAIL'}
                     </span>
                   </div>
                   
                   <div className="space-y-1 text-[10px] font-mono text-slate-300">
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Patch ID:</span>
-                      <span className="font-semibold text-white">{acceptanceReport.patch}</span>
+                      <span className="text-slate-500">Gate ID:</span>
+                      <span className="font-semibold text-white">{acceptanceReport.gateId}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Kernel:</span>
-                      <span className="font-semibold text-cyan-400">{acceptanceReport.kernel}</span>
+                      <span className="text-slate-500">Timestamp:</span>
+                      <span className="font-semibold text-cyan-400">{acceptanceReport.timestamp}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Mock Fallback:</span>
-                      <span className="font-semibold text-rose-400">{acceptanceReport.mockFallback ? 'TRUE' : 'FALSE'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Incremental Rebuild:</span>
-                      <span className="font-semibold text-emerald-400">{acceptanceReport.incrementalRebuild ? 'ACTIVE' : 'INACTIVE'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Deterministic Rebuild:</span>
-                      <span className="font-semibold text-emerald-400">{acceptanceReport.deterministic ? 'PASS' : 'FAIL'}</span>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-slate-900 pt-2 space-y-1.5">
-                    <div className="text-[9px] font-bold text-slate-500 font-mono">FIDELITY COMPARISON:</div>
-                    <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
-                      <div className="flex justify-between">
-                        <span className="text-slate-500">Volume:</span>
-                        <span className="text-emerald-400 font-bold">{acceptanceReport.fidelity.volume}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-500">Surface:</span>
-                        <span className="text-emerald-400 font-bold">{acceptanceReport.fidelity.surfaceArea}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-500">Centroid:</span>
-                        <span className="text-emerald-400 font-bold">{acceptanceReport.fidelity.centroid}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-500">Topology:</span>
-                        <span className="text-emerald-400 font-bold">{acceptanceReport.fidelity.topology}</span>
-                      </div>
+                      <span className="text-slate-500">Executed Checks:</span>
+                      <span className="font-semibold text-emerald-400">{acceptanceReport.results.length}</span>
                     </div>
                   </div>
 
@@ -586,19 +567,10 @@ export const CadKernelInspector: React.FC = () => {
                     <div className="text-[9px] font-bold text-slate-500 mb-1.5 font-mono">SIGNED COMPLIANCE ARTIFACT (JSON):</div>
                     <pre className="text-[9px] bg-slate-900 p-2 rounded border border-slate-800 text-purple-300 overflow-x-auto max-h-40 overflow-y-auto">
                       {JSON.stringify({
-                        patch: acceptanceReport.patch,
-                        status: acceptanceReport.status,
-                        kernel: acceptanceReport.kernel,
-                        mockFallback: acceptanceReport.mockFallback,
-                        incrementalRebuild: acceptanceReport.incrementalRebuild,
-                        deterministic: acceptanceReport.deterministic,
-                        step: acceptanceReport.step,
-                        fidelity: {
-                          volume: acceptanceReport.fidelity.volume,
-                          surfaceArea: acceptanceReport.fidelity.surfaceArea,
-                          centroid: acceptanceReport.fidelity.centroid,
-                          topology: acceptanceReport.fidelity.topology
-                        }
+                        gateId: acceptanceReport.gateId,
+                        passed: acceptanceReport.passed,
+                        timestamp: acceptanceReport.timestamp,
+                        results: acceptanceReport.results
                       }, null, 2)}
                     </pre>
                   </div>
@@ -609,57 +581,30 @@ export const CadKernelInspector: React.FC = () => {
                 <div className="mt-4 p-4 bg-slate-950 rounded-xl border border-indigo-500/30 space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Fidelity Report</span>
-                    <div className="flex gap-2">
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded ${
-                        fidelityReport.certifications.ap203_214 === 'VERIFIED' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-900 text-slate-500 border border-slate-800'
-                      }`}>
-                        STEP AP214: {fidelityReport.certifications.ap203_214}
-                      </span>
-                      <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-900 text-slate-500 border border-slate-800">
-                        STEP AP242: {fidelityReport.certifications.ap242}
-                      </span>
+                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded ${
+                      fidelityReport.passed ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-rose-950 text-rose-400 border border-rose-800'
+                    }`}>
+                      {fidelityReport.passed ? 'PASS' : 'FAIL'}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1 text-[10px] font-mono text-slate-300">
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Fidelity Score:</span>
+                      <span className="text-white font-semibold">{fidelityReport.fidelityScore}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Timestamp:</span>
+                      <span className="text-slate-400">{fidelityReport.timestamp}</span>
                     </div>
                   </div>
-                  
-                  <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
-                    {fidelityReport.operations.map((op, idx) => (
-                      <div key={idx} className="flex flex-col gap-1 border-b border-slate-900 pb-3 last:border-0">
-                        <div className="flex justify-between items-center">
-                          <span className="text-[11px] font-bold text-slate-200">{op.name}</span>
-                          <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${op.status === 'VERIFIED' ? 'bg-emerald-950/60 text-emerald-400' : 'bg-rose-950/60 text-rose-400'}`}>
-                            {op.status}
-                          </span>
-                        </div>
-                        
-                        {/* Display Detailed Metric Evaluations */}
-                        {op.metrics && op.metrics.length > 0 && (
-                          <div className="mt-1.5 bg-slate-900/60 p-2 rounded border border-slate-800/80 space-y-1">
-                            {op.metrics.map((m, mIdx) => (
-                              <div key={mIdx} className="flex justify-between items-start text-[9px] font-mono border-b border-slate-950/50 pb-1 last:border-0 last:pb-0">
-                                <span className="text-slate-400">{m.metricName}:</span>
-                                <div className="text-right">
-                                  <span className="text-white font-semibold">{m.actual}</span>
-                                  {m.deviation > 0 && (
-                                    <span className="text-amber-500 text-[8px] ml-1">
-                                      (Δ {m.deviation.toExponential(1)})
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
 
-                        <p className="text-[8px] text-slate-500 italic leading-tight mt-1">{op.details}</p>
-                      </div>
-                    ))}
-                  </div>
                   <div className="pt-2 border-t border-slate-900 flex justify-between items-center">
                     <span className="text-[10px] text-slate-500">OVERALL ASSESSMENT:</span>
                     <span className={`text-[10px] font-bold ${
-                      fidelityReport.overallStatus === 'A: PRODUCTION' ? 'text-emerald-400' : 'text-amber-400'
+                      fidelityReport.passed ? 'text-emerald-400' : 'text-rose-400'
                     }`}>
-                      {fidelityReport.overallStatus}
+                      {fidelityReport.passed ? 'VERIFIED' : 'FAILED'}
                     </span>
                   </div>
                 </div>

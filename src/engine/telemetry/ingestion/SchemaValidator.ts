@@ -27,17 +27,17 @@ export class SchemaValidator {
       return { isValid: false, errorCode: 'INVALID_PACKET_FORMAT', errorMessage: 'Packet is not a valid object' };
     }
 
-    const payload = typeof packet.rawPayload === 'object' ? packet.rawPayload : {};
-    const deviceId = (payload as any).deviceId || '';
-    const timestamp = (payload as any).timestamp || '';
-    const signalType = (payload as any).signalType as SignalType;
-    const unit = (payload as any).unit as string;
-    const value = (payload as any).value;
+    const payload = typeof packet.rawPayload === 'object' && packet.rawPayload !== null ? packet.rawPayload : undefined;
+    const deviceId = payload?.deviceId || '';
+    const timestamp = payload?.timestamp || '';
+    const signalType = (payload?.signalType || '') as SignalType;
+    const unit = payload?.unit || '';
+    const value = payload?.value;
 
     const hasValidDevice = typeof deviceId === 'string' && deviceId.trim().length >= 3;
     const hasValidTimestamp = typeof timestamp === 'string' && timestamp.length > 0 && !isNaN(Date.parse(timestamp));
     const hasValidSignalType = this.VALID_SIGNAL_TYPES.has(signalType);
-    const hasValidUnit = unit !== undefined && this.VALID_UNITS.has(unit);
+    const hasValidUnit = Boolean(payload?.unit) && this.VALID_UNITS.has(unit);
     const hasValidProvenance = typeof packet.packetId === 'string' && packet.packetId.length > 0;
 
     let withinPhysicalBounds = true;

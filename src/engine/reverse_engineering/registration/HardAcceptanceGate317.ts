@@ -158,7 +158,7 @@ export class HardAcceptanceGate317 {
     const degenerateRes = RigidTransformSolver317.solveProcrustesSVD(correspondences.slice(0, 2));
 
     test(6, 'Degenerate Geometry Detection (Rule 9 & 10: Insufficient correspondences)',
-      degenerateRes.degenerate && degenerateRes.reason?.includes('INSUFFICIENT_CORRESPONDENCES'),
+      Boolean(degenerateRes.degenerate && degenerateRes.reason?.includes('INSUFFICIENT_CORRESPONDENCES')),
       `Correctly rejected < 3 points with reason: ${degenerateRes.reason}`
     );
 
@@ -245,11 +245,14 @@ end_header
     );
 
     // 12. Evidence Bus Event Emission (Rule 93 & 94: REGISTRATION_COMPLETED)
+    const getMetricField = (m: unknown, key: string): unknown =>
+      typeof m === 'object' && m !== null ? Object.getOwnPropertyDescriptor(m, key)?.value : undefined;
+
     const evidenceList = this.evidenceBus.queryEvidence({ revisionId: 'REV-317-COMMIT' });
-    const regEv = evidenceList.find(e => e.runId.startsWith('REG-ICP-') || e.metrics.outputDatasetId === registeredCloud.registeredDatasetId);
+    const regEv = evidenceList.find(e => e.runId.startsWith('REG-ICP-') || getMetricField(e.metrics, 'outputDatasetId') === registeredCloud.registeredDatasetId);
 
     test(12, 'Evidence Bus Event Emission (Rule 93 & 94: REGISTRATION_COMPLETED)',
-      regEv !== undefined && regEv.metrics.algorithm === 'ICP_POINT_TO_POINT',
+      regEv !== undefined && getMetricField(regEv.metrics, 'algorithm') === 'ICP_POINT_TO_POINT',
       `Registered Evidence ID: ${regEv?.evidenceId}`
     );
 
@@ -258,8 +261,8 @@ end_header
     let caughtUnitErr = false;
     try {
       this.registrationEngine.prepare([rawMeter], rawB, { algorithm: 'ICP_POINT_TO_POINT', mode: 'PAIRWISE', units: 'm' });
-    } catch (err: any) {
-      caughtUnitErr = err.message.includes('PRECONDITION_FAILURE');
+    } catch (err: unknown) {
+      caughtUnitErr = err instanceof Error && err.message.includes('PRECONDITION_FAILURE');
     }
 
     test(13, 'Unit Mismatch Precondition Rejection (Rule 55)',

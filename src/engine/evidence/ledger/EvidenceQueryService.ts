@@ -8,9 +8,11 @@ import {
   EngineeringEvidenceRecord,
   LedgerVerificationReport,
   EvidenceLineageInfo,
-  CustodyTransitionRecord
+  CustodyTransitionRecord,
+  EvidenceLedgerVerdict
 } from './types';
 import { EngineeringEvidenceLedgerVerifier } from './EngineeringEvidenceLedgerVerifier';
+import { EvidenceIntegrityChecker } from './EvidenceIntegrityChecker';
 
 export class EvidenceQueryService {
   constructor(
@@ -24,6 +26,30 @@ export class EvidenceQueryService {
    */
   public verifyLedger(): LedgerVerificationReport {
     return EngineeringEvidenceLedgerVerifier.verifyLedger(this.getEntries());
+  }
+
+  /**
+   * Verifies an individual evidence record's lifecycle state and cryptographic integrity.
+   */
+  public verifyEvidence(evidenceId: string): { verdict: EvidenceLedgerVerdict; reason?: string } {
+    const record = this.getRecordsMap().get(evidenceId);
+    if (!record) {
+      return { verdict: 'MISSING_EVIDENCE', reason: `Evidence record '${evidenceId}' not found` };
+    }
+    if (record.verificationStatus === 'REVOKED' || record.verificationStatus === 'INVALID') {
+      return {
+        verdict: 'INVALID',
+        reason: record.revocationReason || `Evidence record '${evidenceId}' has status ${record.verificationStatus}`
+      };
+    }
+    const integrity = EvidenceIntegrityChecker.verifyRecord(record);
+    if (integrity.verdict !== 'VALID') {
+      return {
+        verdict: integrity.verdict,
+        reason: integrity.details.join('; ')
+      };
+    }
+    return { verdict: 'VALID' };
   }
 
   /**

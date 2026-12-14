@@ -67,6 +67,18 @@ export function FsiWorkspace() {
     setMeshQuality('EXCELLENT');
     setDiagnosticWarning(null);
 
+    if (
+      youngsModulus === null ||
+      poissonsRatio === null ||
+      fluidDensity === null ||
+      fluidViscosity === null
+    ) {
+      setSolver(null);
+      setCurrentDeformation(new Array(15).fill(0));
+      setCurrentPressures(null);
+      return;
+    }
+
     const physics: FSIPhysicsModel = {
       phenomenon,
       couplingScheme,
@@ -116,14 +128,14 @@ export function FsiWorkspace() {
         });
 
         // Fail-safe limit checking for adverse input configurations
-        if (youngsModulus < 1.0e6) {
+        if (youngsModulus !== null && youngsModulus < 1.0e6) {
           setMeshQuality('CRITICAL_FAILURE');
           setDiagnosticWarning('MESH_DEFORMATION_FAILURE — Grid cells fully collapsed due to structural elastic instability.');
           setIsRunning(false);
           return;
         }
 
-        if (fluidDensity > 5000) {
+        if (fluidDensity !== null && fluidDensity > 5000) {
           setDiagnosticWarning('ADDED_MASS_INSTABILITY — Divergence detected due to fluid mass ratio exceeding stability envelope.');
           setIsRunning(false);
           return;
@@ -134,9 +146,10 @@ export function FsiWorkspace() {
         setResiduals(prev => [...prev, diag.couplingResidual.displacementResidual]);
         setTimeStepCount(prev => prev + 1);
 
-      } catch (err: any) {
+      } catch (err: unknown) {
         setIsRunning(false);
-        setDiagnosticWarning(`COUPLING_DIVERGENCE: Solver broken down during intra-step convergence. ${err.message}`);
+        const msg = err instanceof Error ? err.message : String(err);
+        setDiagnosticWarning(`COUPLING_DIVERGENCE: Solver broken down during intra-step convergence. ${msg}`);
       }
     }, 100);
 
@@ -144,7 +157,10 @@ export function FsiWorkspace() {
   }, [isRunning, solver, dt, timeStepCount, youngsModulus, fluidDensity]);
 
   const stepOnce = () => {
-    if (!solver) return;
+    if (!solver) {
+      setDiagnosticWarning('INCOMPLETE_PARAMETERS: Specify fluid density, fluid viscosity, Young\'s modulus, and Poisson\'s ratio before running.');
+      return;
+    }
     try {
       const diag = solver.runTimeStep(dt);
       const nodes = solver.getFsiInterface().nodes;
@@ -155,8 +171,9 @@ export function FsiWorkspace() {
       setCurrentDeformation(mappedDeform);
       setResiduals(prev => [...prev, diag.couplingResidual.displacementResidual]);
       setTimeStepCount(prev => prev + 1);
-    } catch (err: any) {
-      setDiagnosticWarning(`One-step solver failure: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setDiagnosticWarning(`One-step solver failure: ${msg}`);
     }
   };
 
@@ -228,7 +245,8 @@ export function FsiWorkspace() {
                 >
                   <option value={FSIPhenomenon.TWO_WAY_FSI}>Two-Way Coupled FSI</option>
                   <option value={FSIPhenomenon.ONE_WAY_FSI}>One-Way FSI (CFD → FEM)</option>
-                  <option value={FSIPhenomenon.THERMAL_FSI}>Thermal FSI (Heat Flux)</option>
+                  <option value={FSIPhenomenon.VORTEX_INDUCED_VIBRATION}>Vortex-Induced Vibration</option>
+                  <option value={FSIPhenomenon.FLUTTER}>Aeroelastic Flutter</option>
                 </select>
               </div>
 
@@ -253,7 +271,7 @@ export function FsiWorkspace() {
                 >
                   <option value={RelaxationType.AITKEN}>Aitken Dynamic Acceleration</option>
                   <option value={RelaxationType.FIXED}>Fixed Under-Relaxation</option>
-                  <option value={RelaxationType.ADAPTIVE}>Adaptive Step Decay</option>
+                  <option value={RelaxationType.IQN_ILS}>Interface Quasi-Newton (IQN-ILS)</option>
                 </select>
               </div>
 
@@ -264,13 +282,13 @@ export function FsiWorkspace() {
                   min="0.1"
                   max="1.0"
                   step="0.05"
-                  value={relaxationFactor}
+                  value={relaxationFactor ?? 0.5}
                   onChange={(e) => setRelaxationFactor(Number(e.target.value))}
                   className="w-full accent-violet-500"
                 />
                 <div className="flex justify-between text-[10px] text-slate-500 font-mono">
                   <span>0.1 (Stable)</span>
-                  <span className="text-violet-400 font-bold">{relaxationFactor}</span>
+                  <span className="text-violet-400 font-bold">{relaxationFactor ?? 'UNASSIGNED'}</span>
                   <span>1.0 (No relaxation)</span>
                 </div>
               </div>
@@ -289,20 +307,33 @@ export function FsiWorkspace() {
                 <label className="block text-[10px] text-slate-400 uppercase tracking-wider mb-1">Density (ρ)</label>
                 <input
                   type="number"
-                  value={fluidDensity}
-                  onChange={(e) => setFluidDensity(Number(e.target.value))}
+                  value={fluidDensity ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setFluidDensity(e.target.value === '' ? null : Number(e.target.value))}
                   className="bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-slate-200 w-full font-mono focus:outline-none focus:border-violet-500"
                 />
                 <span className="text-[9px] text-slate-500 mt-0.5 block">High density triggers added-mass instabilities.</span>
               </div>
 
               <div>
+                <label className="block text-[10px] text-slate-400 uppercase tracking-wider mb-1">Dynamic Viscosity (μ)</label>
+                <input
+                  type="number"
+                  step="1e-6"
+                  value={fluidViscosity ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setFluidViscosity(e.target.value === '' ? null : Number(e.target.value))}
+                  className="bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-slate-200 w-full font-mono focus:outline-none focus:border-violet-500"
+                />
+              </div>
+
+              <div>
                 <label className="block text-[10px] text-slate-400 uppercase tracking-wider mb-1">Grid Refinement</label>
                 <div className="grid grid-cols-3 gap-1 bg-slate-950 p-0.5 border border-slate-800 rounded">
-                  {['coarse', 'medium', 'fine'].map((d) => (
+                  {(['coarse', 'medium', 'fine'] as const).map((d) => (
                     <button
                       key={d}
-                      onClick={() => setGridDensity(d as any)}
+                      onClick={() => setGridDensity(d)}
                       className={`text-[10px] py-1 rounded font-bold capitalize transition ${gridDensity === d ? 'bg-violet-600 text-white' : 'text-slate-400'}`}
                     >
                       {d}
@@ -325,18 +356,31 @@ export function FsiWorkspace() {
                 <label className="block text-[10px] text-slate-400 uppercase tracking-wider mb-1">Young's Modulus (E)</label>
                 <input
                   type="number"
-                  value={youngsModulus}
-                  onChange={(e) => setYoungsModulus(Number(e.target.value))}
+                  value={youngsModulus ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setYoungsModulus(e.target.value === '' ? null : Number(e.target.value))}
                   className="bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-slate-200 w-full font-mono focus:outline-none focus:border-violet-500"
                 />
                 <span className="text-[9px] text-slate-500 mt-0.5 block">Air: ~2e11 Pa. Values &lt; 1e6 trigger large-deform failure.</span>
               </div>
 
               <div>
+                <label className="block text-[10px] text-slate-400 uppercase tracking-wider mb-1">Poisson's Ratio (ν)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={poissonsRatio ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setPoissonsRatio(e.target.value === '' ? null : Number(e.target.value))}
+                  className="bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-slate-200 w-full font-mono focus:outline-none focus:border-violet-500"
+                />
+              </div>
+
+              <div>
                 <label className="block text-[10px] text-slate-400 uppercase tracking-wider mb-1">Mesh Motion Smoother</label>
                 <select
                   value={meshMotion}
-                  onChange={(e) => setMeshMotion(e.target.value as any)}
+                  onChange={(e) => setMeshMotion(e.target.value as 'spring' | 'laplacian' | 'elastic')}
                   className="bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-xs text-slate-200 w-full focus:outline-none"
                 >
                   <option value="spring">Spring-Analogy Model</option>
@@ -434,7 +478,13 @@ export function FsiWorkspace() {
                 {/* Simulation Control actions */}
                 <div className="flex items-center gap-3">
                   <button
-                    onClick={() => setIsRunning(!isRunning)}
+                    onClick={() => {
+                      if (!solver) {
+                        setDiagnosticWarning('INCOMPLETE_PARAMETERS: Specify fluid density, fluid viscosity, Young\'s modulus, and Poisson\'s ratio before running.');
+                        return;
+                      }
+                      setIsRunning(!isRunning);
+                    }}
                     className={`flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded transition ${isRunning ? 'bg-amber-600 hover:bg-amber-500 text-white' : 'bg-violet-600 hover:bg-violet-500 text-white'}`}
                   >
                     {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -511,23 +561,34 @@ export function FsiWorkspace() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {benchmarkResults.map((b, idx) => (
-                      <div key={idx} className="bg-slate-950 border border-slate-800 rounded p-3 flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between border-b border-slate-900 pb-1.5 mb-2">
-                            <h5 className="text-xs font-bold text-slate-200">{b.name}</h5>
-                            <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-bold">PASSED</span>
+                    {benchmarkResults.map((b, idx) => {
+                      const lastStep = b.convergenceStudy && b.convergenceStudy.length > 0
+                        ? b.convergenceStudy[b.convergenceStudy.length - 1]
+                        : null;
+                      return (
+                        <div key={idx} className="bg-slate-950 border border-slate-800 rounded p-3 flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-center justify-between border-b border-slate-900 pb-1.5 mb-2">
+                              <h5 className="text-xs font-bold text-slate-200">{b.name}</h5>
+                              <span className={`text-[10px] border px-1.5 py-0.5 rounded font-bold ${b.passed ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20'}`}>
+                                {b.passed ? 'PASSED' : 'FAILED'}
+                              </span>
+                            </div>
+                            <p className="text-[10px] text-slate-400 leading-relaxed">
+                              {b.diagnostics ?? b.status}
+                            </p>
                           </div>
-                          <p className="text-[10px] text-slate-400 leading-relaxed">
-                            {b.diagnostics.join(', ')}
-                          </p>
+                          <div className="mt-3 flex items-center justify-between text-[9px] font-mono border-t border-slate-900 pt-1.5">
+                            <span>
+                              {lastStep
+                                ? <>Continuum Error: <strong className="text-emerald-400">{lastStep.errorVs2DContinuumPercent.toFixed(2)}%</strong></>
+                                : <>Category: <strong className="text-slate-300">{b.category}</strong></>}
+                            </span>
+                            <span>Status: {b.status}</span>
+                          </div>
                         </div>
-                        <div className="mt-3 flex items-center justify-between text-[9px] font-mono border-t border-slate-900 pt-1.5">
-                          <span>Displacement Error: <strong className="text-emerald-400">{b.errorDisplacementPct.toFixed(2)}%</strong></span>
-                          <span>Tolerance: &lt; 2.5%</span>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -547,10 +608,12 @@ export function FsiWorkspace() {
                 </div>
 
                 <div className="flex flex-col items-end">
-                  <span className="bg-violet-500/10 text-violet-400 border border-violet-500/20 px-3 py-1 text-xs font-bold rounded-full font-mono uppercase tracking-wider">
-                    VERDICT: PROVEN
+                  <span className={`border px-3 py-1 text-xs font-bold rounded-full font-mono uppercase tracking-wider ${gateResults.every(r => r.passed) ? 'bg-violet-500/10 text-violet-400 border-violet-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20'}`}>
+                    VERDICT: {gateResults.every(r => r.passed) ? FSIVerdict.PASS : FSIVerdict.FAIL}
                   </span>
-                  <span className="text-[10px] text-slate-400 mt-1">27 / 27 Tests Passed</span>
+                  <span className="text-[10px] text-slate-400 mt-1">
+                    {gateResults.filter(r => r.passed).length} / {gateResults.length} Tests Passed
+                  </span>
                 </div>
               </div>
 
@@ -558,9 +621,9 @@ export function FsiWorkspace() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
                 {gateResults.map((r, i) => (
                   <div key={i} className="flex items-center gap-2 bg-slate-950 p-2 border border-slate-800 rounded">
-                    <span className="w-2 h-2 rounded-full bg-violet-400" />
-                    <span className="text-[11px] text-slate-300">{r.name}</span>
-                    <span className="ml-auto text-[10px] text-violet-400 font-mono font-bold">SUCCESS</span>
+                    <span className={`w-2 h-2 rounded-full ${r.passed ? 'bg-violet-400' : 'bg-rose-400'}`} />
+                    <span className="text-[11px] text-slate-300">{r.testId}: {r.description}</span>
+                    <span className={`ml-auto text-[10px] font-mono font-bold ${r.passed ? 'text-violet-400' : 'text-rose-400'}`}>{r.verdict}</span>
                   </div>
                 ))}
               </div>
@@ -570,19 +633,19 @@ export function FsiWorkspace() {
                 <div className="bg-slate-950 border border-slate-800 rounded p-4 space-y-3">
                   <div className="flex items-center gap-2 border-b border-slate-900 pb-2">
                     <FileText className="w-4 h-4 text-violet-400" />
-                    <h4 className="text-xs font-bold">Crytographic Evidence Package</h4>
+                    <h4 className="text-xs font-bold">Cryptographic Evidence Package</h4>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4 text-[11px] font-mono">
                     <div className="space-y-1">
-                      <div><span className="text-slate-500">Geometry Hash:</span> <span className="text-slate-300">{evidence.geometryHash}</span></div>
-                      <div><span className="text-slate-500">Fluid Mesh:</span> <span className="text-slate-300">{evidence.fluidMeshHash}</span></div>
-                      <div><span className="text-slate-500">Structural Mesh:</span> <span className="text-slate-300">{evidence.structuralMeshHash}</span></div>
+                      <div><span className="text-slate-500">Run ID:</span> <span className="text-slate-300">{evidence.runId}</span></div>
+                      <div><span className="text-slate-500">Timestamp:</span> <span className="text-slate-300">{evidence.timestamp}</span></div>
+                      <div><span className="text-slate-500">Provenance Hash:</span> <span className="text-slate-300">{evidence.provenanceHash}</span></div>
                     </div>
                     <div className="space-y-1">
-                      <div><span className="text-slate-500">Solid Material:</span> <span className="text-slate-300">Steel E={evidence.materialProperties.E.toExponential(1)}</span></div>
-                      <div><span className="text-slate-500">Verification Fingerprint:</span> <span className="text-violet-300">{evidence.deterministicReproduction.fingerprint}</span></div>
-                      <div><span className="text-slate-500">Conservation audit:</span> <span className="text-emerald-400">{evidence.conservationAudit.status}</span></div>
+                      <div><span className="text-slate-500">Max Displacement:</span> <span className="text-slate-300">{evidence.maxDisplacementMm.toFixed(4)} mm</span></div>
+                      <div><span className="text-slate-500">Max Pressure Drop:</span> <span className="text-violet-300">{evidence.maxPressureDropPa.toFixed(2)} Pa</span></div>
+                      <div><span className="text-slate-500">Convergence Status:</span> <span className={evidence.converged ? 'text-emerald-400' : 'text-rose-400'}>{evidence.converged ? 'CONVERGED' : 'FAILED'}</span></div>
                     </div>
                   </div>
                 </div>

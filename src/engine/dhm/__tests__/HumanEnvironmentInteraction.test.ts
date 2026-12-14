@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { HumanEnvironmentInteractionEngine } from '../interaction/HumanEnvironmentInteractionEngine';
 import { HumanTaskDefinition, InteractionObject, InteractionStatus } from '../interaction/types';
+import { AnatomicalRegion } from '../types/SkeletalTopologyTypes';
 import { Vector3D } from '../../assembly/graph/types';
 
 describe('HumanEnvironmentInteractionEngine Forensic Audit', () => {
@@ -39,7 +40,7 @@ describe('HumanEnvironmentInteractionEngine Forensic Audit', () => {
           description: 'Reach knob',
           targetObjectId: 'KNOB_001',
           targetPointKey: 'CENTER',
-          effectorRegion: 'RIGHT_HAND',
+          effectorRegion: AnatomicalRegion.RIGHT_HAND,
           requiresReachability: true,
           requiresVisibility: true
         }
@@ -67,7 +68,7 @@ describe('HumanEnvironmentInteractionEngine Forensic Audit', () => {
           stateId: 'STATE_1',
           description: 'Reach far away',
           targetPositionWCS: UNREACHABLE_TARGET,
-          effectorRegion: 'RIGHT_HAND',
+          effectorRegion: AnatomicalRegion.RIGHT_HAND,
           requiresReachability: true,
           requiresVisibility: false
         }
@@ -98,7 +99,7 @@ describe('HumanEnvironmentInteractionEngine Forensic Audit', () => {
           stateId: 'STATE_1',
           description: 'Look at target behind wall',
           targetPositionWCS: REACHABLE_TARGET,
-          effectorRegion: 'RIGHT_HAND',
+          effectorRegion: AnatomicalRegion.RIGHT_HAND,
           requiresReachability: false,
           requiresVisibility: true
         }
@@ -129,7 +130,7 @@ describe('HumanEnvironmentInteractionEngine Forensic Audit', () => {
           stateId: 'STATE_1',
           description: 'Reach into obstacle',
           targetPositionWCS: REACHABLE_TARGET,
-          effectorRegion: 'RIGHT_HAND',
+          effectorRegion: AnatomicalRegion.RIGHT_HAND,
           requiresReachability: true,
           requiresVisibility: false
         }
@@ -155,7 +156,7 @@ describe('HumanEnvironmentInteractionEngine Forensic Audit', () => {
         {
           stateId: 'STATE_1',
           description: 'Missing target',
-          effectorRegion: 'RIGHT_HAND',
+          effectorRegion: AnatomicalRegion.RIGHT_HAND,
           requiresReachability: true,
           requiresVisibility: true
         } as any

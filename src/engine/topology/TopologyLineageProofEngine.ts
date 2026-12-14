@@ -52,7 +52,6 @@ export interface CanonicalTopologyReference {
   topologyEntityType: 'FACE' | 'EDGE' | 'VERTEX' | 'SOLID';
   topologyEntityIdentifier: string; // The persistent naming tag or canonical ID
   persistentTag?: string;
-  geometricSignature?: string;
   sourceRevision: number;
   lineage: {
     createdByFeature: string;
@@ -126,6 +125,8 @@ export class TopologyLineageProofEngine {
     const revHash = cadRevisionHash || (doc.derived?.bRepHash || `REV_HASH_DOC_${doc.documentId}_R${doc.revision}`);
     const geomHash = canonicalGeometryHash || (doc.derived?.geometryHash || signature);
 
+    const revNum = typeof doc.revision === 'number' ? doc.revision : (Number(doc.revision) || 1);
+
     const derivedArtifactBinding = CanonicalDerivedArtifactBinding.createBinding({
       cadRevisionHash: revHash,
       canonicalGeometryHash: geomHash,
@@ -136,12 +137,12 @@ export class TopologyLineageProofEngine {
       topologyId: persistentId,
       bodyId,
       faceId: face.id
-    }, doc.revision);
+    }, revNum);
 
     return {
       referenceId: `REF_FACE_${face.id}_REV_${doc.revision}`,
       documentId: doc.documentId,
-      documentRevision: doc.revision,
+      documentRevision: revNum,
       cadRevisionHash: revHash,
       canonicalGeometryHash: geomHash,
       derivedArtifactBinding,
@@ -151,7 +152,7 @@ export class TopologyLineageProofEngine {
       topologyEntityIdentifier: persistentId,
       persistentTag: persistentId,
       geometricSignature: signature,
-      sourceRevision: doc.revision,
+      sourceRevision: revNum,
       lineage: {
         createdByFeature: featureId,
         sourceEntities: face.lineage?.sourceEntities || [semanticRole],
@@ -167,7 +168,6 @@ export class TopologyLineageProofEngine {
         bodyId
       },
       resolutionState: 'VALID',
-      geometricSignature: signature,
       reboundEntityId: face.id,
       descendantIds: [face.id],
       semanticDescriptor: {
@@ -206,15 +206,17 @@ export class TopologyLineageProofEngine {
     const dz = edge.endVertex ? edge.endVertex.geometry.z - edge.startVertex.geometry.z : 0;
     const len = Math.hypot(dx, dy, dz);
 
+    const revNum = typeof doc.revision === 'number' ? doc.revision : (Number(doc.revision) || 1);
+
     return {
       referenceId: `REF_EDGE_${edge.id}_REV_${doc.revision}`,
       documentId: doc.documentId,
-      documentRevision: doc.revision,
+      documentRevision: revNum,
       featureId,
       bodyId,
       topologyEntityType: 'EDGE',
       topologyEntityIdentifier: persistentId,
-      sourceRevision: doc.revision,
+      sourceRevision: revNum,
       lineage: {
         createdByFeature: featureId,
         sourceEntities: edge.lineage?.sourceEntities || [semanticRole],
@@ -261,15 +263,17 @@ export class TopologyLineageProofEngine {
     const semanticRole = `${parentEdgeRole}_V[${vIdx}]`;
     const persistentId = `${featureId}:VERTEX:${semanticRole}`;
 
+    const revNum = typeof doc.revision === 'number' ? doc.revision : (Number(doc.revision) || 1);
+
     return {
       referenceId: `REF_VERT_${vertex.id}_REV_${doc.revision}`,
       documentId: doc.documentId,
-      documentRevision: doc.revision,
+      documentRevision: revNum,
       featureId,
       bodyId,
       topologyEntityType: 'VERTEX',
       topologyEntityIdentifier: persistentId,
-      sourceRevision: doc.revision,
+      sourceRevision: revNum,
       lineage: {
         createdByFeature: featureId,
         sourceEntities: vertex.lineage?.sourceEntities || [semanticRole],

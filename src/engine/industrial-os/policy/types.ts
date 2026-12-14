@@ -11,7 +11,7 @@ export type PolicyEffect =
 export interface PolicyCondition {
   field: string;
   operator: 'EQUALS' | 'NOT_EQUALS' | 'IN' | 'NOT_IN' | 'MATCHES' | 'EXISTS' | 'GT' | 'LT' | 'CONTAINS' | 'NOT_CONTAINS';
-  value: any;
+  value: unknown;
   description?: string;
 }
 
@@ -27,19 +27,27 @@ export interface EngineeringPolicy {
   scope: 'GLOBAL' | 'PROJECT' | string;
 }
 
+export interface PolicySubject {
+  identityId: string;
+  objectType: string;
+  projectId?: string;
+  revisionId?: string;
+  objectVersion?: number;
+  createdBy?: string;
+  contentHash?: string;
+  timestamp?: string;
+  roles?: string[];
+}
+
 export interface PolicyContext {
-  subject: {
-    identityId: string;
-    objectType: string;
-    [key: string]: any;
-  };
+  subject: PolicySubject | (Record<string, unknown> & { identityId: string; objectType: string });
   operation: string;
   projectId?: string;
   environment?: {
     timestamp: string;
-    [key: string]: any;
+    [key: string]: unknown;
   };
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface PolicyDecision {

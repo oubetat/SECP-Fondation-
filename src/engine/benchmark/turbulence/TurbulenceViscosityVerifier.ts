@@ -14,7 +14,7 @@ export class TurbulenceViscosityVerifier {
     turbulentSolution: CfdSolution3D
   ): ViscosityVerificationResult {
     const turb = turbulentSolution.turbulence;
-    if (!turb || !turb.nut || turb.nut.length === 0) {
+    if (!turb || !turb.k || !turb.epsilon || !turb.nut || turb.nut.length === 0) {
       return {
         isNutCalculatedFromModel: false,
         isNutConstant: true,

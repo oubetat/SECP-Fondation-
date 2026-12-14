@@ -59,6 +59,7 @@ export class SurfaceDefectDetector {
     tolerance: number
   ) {
     const { degreeU, degreeV, knotsU, knotsV, controlPoints, weights, surfaceId } = data;
+    const resolvedSurfaceId = surfaceId ?? data.id ?? 'NURBS_SURFACE';
 
     // Check Degree
     if (degreeU < 1 || degreeV < 1 || degreeU > 7 || degreeV > 7) {
@@ -69,7 +70,7 @@ export class SurfaceDefectDetector {
         severity: 'CRITICAL',
         status: 'REPAIRABLE',
         location: controlPoints[0][0],
-        affectedGeometry: surfaceId,
+        affectedGeometry: resolvedSurfaceId,
         tolerance,
         measuredDeviation: Math.max(degreeU, degreeV),
         recommendedRepair: 'Elevate degree to standard cubic (3)',
@@ -79,8 +80,8 @@ export class SurfaceDefectDetector {
     }
 
     // Check Knot Vectors Order & Multiplicity
-    this.validateKnotVector(knotsU, degreeU, controlPoints.length, 'U', surfaceId, controlPoints[0][0], defects, tolerance);
-    this.validateKnotVector(knotsV, degreeV, controlPoints[0].length, 'V', surfaceId, controlPoints[0][0], defects, tolerance);
+    this.validateKnotVector(knotsU, degreeU, controlPoints.length, 'U', resolvedSurfaceId, controlPoints[0][0], defects, tolerance);
+    this.validateKnotVector(knotsV, degreeV, controlPoints[0].length, 'V', resolvedSurfaceId, controlPoints[0][0], defects, tolerance);
 
     // Check Weights
     if (weights) {

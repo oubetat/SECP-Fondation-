@@ -43,13 +43,15 @@ export const FluidPowerPanel: React.FC<FluidPowerPanelProps> = ({ canonicalDocum
   const solveResult: FluidSystemSolveResult = components.length > 0
     ? FluidPowerEngine.solveFluidNetwork(components, pumpRpm, loadForceN)
     : {
+        isSystemActive: false,
         pumpPressureBar: 0,
-        flowRateLmin: 0,
-        fluidVelocityMs: 0,
+        systemFlowLpm: 0,
+        pipeVelocityMS: 0,
         frictionLossBar: 0,
+        netCylinderPressureBar: 0,
         cylinderForceN: 0,
-        cylinderSpeedMms: 0,
-        reliefValveActive: false,
+        cylinderSpeedMmS: 0,
+        fluidTemperatureC: null,
         statusMessage: 'NO_CANONICAL_HYDRAULIC_SYSTEM: Empty Canvas'
       };
 
@@ -182,7 +184,7 @@ export const FluidPowerPanel: React.FC<FluidPowerPanelProps> = ({ canonicalDocum
         <div className="p-3 bg-slate-950 rounded-lg border border-slate-800">
           <div className="text-[10px] text-slate-500 uppercase">Line Flow Rate Q</div>
           <div className="text-base font-bold text-emerald-400 mt-1">
-            {components.length > 0 ? `${solveResult.flowRateLmin.toFixed(1)} L/min` : 'UNAVAILABLE'}
+            {components.length > 0 ? `${solveResult.systemFlowLpm.toFixed(1)} L/min` : 'UNAVAILABLE'}
           </div>
         </div>
         <div className="p-3 bg-slate-950 rounded-lg border border-slate-800">
@@ -194,7 +196,7 @@ export const FluidPowerPanel: React.FC<FluidPowerPanelProps> = ({ canonicalDocum
         <div className="p-3 bg-slate-950 rounded-lg border border-slate-800">
           <div className="text-[10px] text-slate-500 uppercase">Extension Speed</div>
           <div className="text-base font-bold text-indigo-400 mt-1">
-            {components.length > 0 ? `${solveResult.cylinderSpeedMms.toFixed(1)} mm/s` : 'UNAVAILABLE'}
+            {components.length > 0 ? `${solveResult.cylinderSpeedMmS.toFixed(1)} mm/s` : 'UNAVAILABLE'}
           </div>
         </div>
       </div>

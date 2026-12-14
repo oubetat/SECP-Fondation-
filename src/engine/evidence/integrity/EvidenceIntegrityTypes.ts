@@ -72,6 +72,8 @@ export interface ValidationRecord {
     readonly threshold: number | string;
   }[];
   readonly validatorVersion: string;
+  readonly validatorId?: string;
+  readonly validatorSignature?: string;
   readonly validatedAt: string;
 }
 
@@ -89,6 +91,8 @@ export interface ValidationParams {
     readonly threshold?: number | string;
   }[];
   readonly validatorVersion?: string;
+  readonly validatorId?: string;
+  readonly validatorSignature?: string;
   readonly validatedAt?: string;
 }
 
@@ -102,6 +106,8 @@ export interface IndependentVerificationRecord {
   readonly isSelfAttested: boolean; // Must be false!
   readonly verificationChecks: readonly string[];
   readonly details?: string;
+  readonly verifierId?: string;
+  readonly verifierSignature?: string;
   readonly verifiedAt: string;
 }
 
@@ -115,6 +121,8 @@ export interface IndependentVerificationParams {
   readonly isSelfAttested?: boolean;
   readonly verificationChecks?: readonly string[];
   readonly details?: string;
+  readonly verifierId?: string;
+  readonly verifierSignature?: string;
   readonly verifiedAt?: string;
 }
 

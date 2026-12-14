@@ -61,43 +61,56 @@ export const SurfaceReconstructionWorkbenchPanel: React.FC = () => {
             intensity: 0.95,
             confidence: 0.99
           })),
-          unit: 'MM',
+          unit: 'mm',
           sensorModel: 'GOM_ATOS_5'
         });
 
-        const regSession = regEngine.prepareSingleCloudSession(cloud, 'GLOBAL_CAD_FRAME');
-        const regResult = regEngine.runRegistration(regSession.sessionId);
+        const nativeCloud = importService.getPointCloudById(cloud.datasetId);
+        if (!nativeCloud) {
+          throw new Error(`Point cloud dataset ${cloud.datasetId} not found after import.`);
+        }
+
+        const regSession = regEngine.prepare([nativeCloud], nativeCloud, {
+          algorithm: 'ICP_POINT_TO_POINT',
+          mode: 'PAIRWISE',
+          units: 'mm'
+        });
+        regEngine.initialize(regSession);
+        regEngine.register(regSession, cloud.points, cloud.points);
+        regEngine.refine(regSession, cloud.points, cloud.points);
+        const regResult = regEngine.commit(regSession, cloud.points, nativeCloud.pointCloudId);
 
         const meshSession = meshEngine.prepare(regResult, {
-          mode: 'BALL_PIVOTING',
-          normalEstimation: { kNeighbors: 10, pcaAnisotropyThreshold: 0.1, orientNormalsToSensor: true },
-          ballPivotingRadius: 3.0,
-          alphaShapeRadius: 4.5,
-          maxInterpolationGap: 5.0,
-          units: 'MM',
+          algorithm: 'BALL_PIVOTING',
+          knnNeighbors: 10,
+          enableNormalReorientation: true,
+          ballRadiusMm: 3.0,
+          alphaRadiusMm: 4.5,
+          cleanupDegenerateTriangles: true,
+          engineeringToleranceMm: 0.05,
+          units: 'mm',
           executionBackend: 'CPU_MULTI_THREAD'
         });
-        meshEngine.estimateNormals(meshSession.sessionId);
-        meshEngine.reconstruct(meshSession.sessionId);
-        meshEngine.optimize(meshSession.sessionId);
-        meshEngine.validate(meshSession.sessionId);
-        const meshDataset = meshEngine.commit(meshSession.sessionId);
+        meshEngine.estimateNormals(meshSession);
+        meshEngine.reconstruct(meshSession);
+        meshEngine.optimize(meshSession);
+        meshEngine.validate(meshSession);
+        const meshDataset = meshEngine.commit(meshSession);
 
-        const healSession = healingEngine.prepare(meshDataset, {
-          allowSmallHoleFilling: true,
-          maxHoleEdgeCount: 12,
+        const healSession = healingEngine.inspect(meshDataset, {
+          mode: 'CONSERVATIVE',
+          mergeVerticesToleranceMm: 0.1,
+          maxAutoFillHoleAreaMm2: 25.0,
           protectPhysicalHoles: true,
-          stitchTolerance: 0.1,
-          reorientInvertedNormals: true,
-          removeDegenerateTriangles: true,
-          removeDuplicateVertices: true,
-          maxAllowedVertexDisplacement: 0.5
+          allowNormalReorientation: true,
+          cleanupDegenerateTriangles: true,
+          maxAllowedHealingDeviationMm: 0.5
         });
-        healingEngine.detectDefects(healSession.sessionId);
-        healingEngine.proposeRepairs(healSession.sessionId);
-        healingEngine.executeRepairs(healSession.sessionId);
-        healingEngine.validateRepairs(healSession.sessionId);
-        const healedMesh = healingEngine.commit(healSession.sessionId);
+        healingEngine.detect(healSession);
+        healingEngine.propose(healSession);
+        healingEngine.heal(healSession);
+        healingEngine.validate(healSession);
+        const healedMesh = healingEngine.commit(healSession);
 
         const surfSession = surfEngine.prepare(healedMesh);
         surfEngine.fit(surfSession, healedMesh, undefined, {
@@ -113,8 +126,9 @@ export const SurfaceReconstructionWorkbenchPanel: React.FC = () => {
 
         setSession(finalSession);
         setFeedback(`Surface Reconstruction complete! Fitted ${finalSession.surfaces.length} analytical patches covering ${finalSession.reconstructedAreaMm2.toFixed(1)} mm².`);
-      } catch (err: any) {
-        setFeedback(`Surface fitting error: ${err.message}`);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        setFeedback(`Surface fitting error: ${message}`);
       } finally {
         setIsRunning(false);
       }
@@ -317,14 +331,14 @@ export const SurfaceReconstructionWorkbenchPanel: React.FC = () => {
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                     <span className="text-xs font-bold text-indigo-400 font-mono">{s.surfaceId} ({s.type})</span>
                     <span className="text-[10px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded">
-                      Inliers: {(s.metrics.inlierRatio * 100).toFixed(1)}%
+                      Coverage: {(s.metrics.coverageRatio * 100).toFixed(1)}%
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
                     <div>RMSE: <span className="font-mono text-amber-400">{s.metrics.rmseMm.toFixed(4)} mm</span></div>
                     <div>Max Dev: <span className="font-mono text-amber-400">{s.metrics.maxResidualMm.toFixed(4)} mm</span></div>
-                    <div>Area: <span className="font-mono text-indigo-300">{s.sourceRegion.surfaceAreaMm2} mm²</span></div>
-                    <div>Confidence: <span className="font-mono text-emerald-300">{(s.metrics.confidenceScore * 100).toFixed(0)}%</span></div>
+                    <div>Area: <span className="font-mono text-indigo-300">{s.metrics.supportingAreaMm2} mm²</span></div>
+                    <div>Param Quality: <span className="font-mono text-emerald-300">{(s.quality.parameterizationQuality * 100).toFixed(0)}%</span></div>
                   </div>
                 </div>
               ))}

@@ -12,10 +12,11 @@ describe('PATCH-034-EXTRUDE-001 — Real Parametric Sketch Extrusion Pipeline', 
       {
         id: 'RECT-1',
         type: 'RECTANGLE',
-        points: [{ x: 0, y: 0 }, { x: 120, y: 80 }],
+        points: [{ x: 0, y: 0, z: 0 }, { x: 120, y: 80, z: 0 }],
         params: { width: 120, height: 80 },
         constraints: ['HORIZONTAL', 'VERTICAL'],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       }
     ];
 
@@ -32,34 +33,38 @@ describe('PATCH-034-EXTRUDE-001 — Real Parametric Sketch Extrusion Pipeline', 
       {
         id: 'L1',
         type: 'LINE',
-        points: [{ x: 0, y: 0 }, { x: 50, y: 0 }],
+        points: [{ x: 0, y: 0, z: 0 }, { x: 50, y: 0, z: 0 }],
         params: {},
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       },
       {
         id: 'L2',
         type: 'LINE',
-        points: [{ x: 50, y: 0 }, { x: 50, y: 40 }],
+        points: [{ x: 50, y: 0, z: 0 }, { x: 50, y: 40, z: 0 }],
         params: {},
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       },
       {
         id: 'L3',
         type: 'LINE',
-        points: [{ x: 50, y: 40 }, { x: 0, y: 40 }],
+        points: [{ x: 50, y: 40, z: 0 }, { x: 0, y: 40, z: 0 }],
         params: {},
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       },
       {
         id: 'L4',
         type: 'LINE',
-        points: [{ x: 0, y: 40 }, { x: 0, y: 0 }],
+        points: [{ x: 0, y: 40, z: 0 }, { x: 0, y: 0, z: 0 }],
         params: {},
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       }
     ];
 
@@ -74,10 +79,11 @@ describe('PATCH-034-EXTRUDE-001 — Real Parametric Sketch Extrusion Pipeline', 
       {
         id: 'L1',
         type: 'LINE',
-        points: [{ x: 0, y: 0 }, { x: 0, y: 0 }],
+        points: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }],
         params: {},
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       }
     ];
 
@@ -98,10 +104,11 @@ describe('PATCH-034-EXTRUDE-001 — Real Parametric Sketch Extrusion Pipeline', 
       {
         id: 'RECT-1',
         type: 'RECTANGLE',
-        points: [{ x: 0, y: 0 }, { x: 100, y: 60 }],
+        points: [{ x: 0, y: 0, z: 0 }, { x: 100, y: 60, z: 0 }],
         params: { width: 100, height: 60 },
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       }
     ];
 
@@ -142,10 +149,11 @@ describe('PATCH-034-EXTRUDE-001 — Real Parametric Sketch Extrusion Pipeline', 
       {
         id: 'RECT-1',
         type: 'RECTANGLE',
-        points: [{ x: 0, y: 0 }, { x: 100, y: 50 }],
+        points: [{ x: 0, y: 0, z: 0 }, { x: 100, y: 50, z: 0 }],
         params: { width: 100, height: 50 },
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       }
     ];
 
@@ -168,10 +176,11 @@ describe('PATCH-034-EXTRUDE-001 — Real Parametric Sketch Extrusion Pipeline', 
       {
         id: 'CIRC-1',
         type: 'CIRCLE',
-        points: [{ x: 0, y: 0 }],
+        points: [{ x: 0, y: 0, z: 0 }],
         params: { radius: 50 },
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       }
     ];
 
@@ -190,10 +199,11 @@ describe('PATCH-034-EXTRUDE-001 — Real Parametric Sketch Extrusion Pipeline', 
       {
         id: 'RECT-1',
         type: 'RECTANGLE',
-        points: [{ x: 0, y: 0 }, { x: 100, y: 100 }],
+        points: [{ x: 0, y: 0, z: 0 }, { x: 100, y: 100, z: 0 }],
         params: { width: 100, height: 100 },
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       }
     ];
 
@@ -216,10 +226,11 @@ describe('PATCH-034-EXTRUDE-001 — Real Parametric Sketch Extrusion Pipeline', 
       {
         id: 'RECT-1',
         type: 'RECTANGLE',
-        points: [{ x: 0, y: 0 }, { x: 50, y: 50 }],
+        points: [{ x: 0, y: 0, z: 0 }, { x: 50, y: 50, z: 0 }],
         params: { width: 50, height: 50 },
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       }
     ];
 
@@ -241,10 +252,11 @@ describe('PATCH-034-EXTRUDE-001 — Real Parametric Sketch Extrusion Pipeline', 
       {
         id: 'RECT-1',
         type: 'RECTANGLE',
-        points: [{ x: 0, y: 0 }, { x: 80, y: 80 }],
+        points: [{ x: 0, y: 0, z: 0 }, { x: 80, y: 80, z: 0 }],
         params: { width: 80, height: 80 },
         constraints: [],
-        isConstruction: false
+        isConstruction: false,
+        is3D: false
       }
     ];
 

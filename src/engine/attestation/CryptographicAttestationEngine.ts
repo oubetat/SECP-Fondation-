@@ -175,7 +175,7 @@ export class CryptographicAttestationEngine {
       canonicalPayloadHash
     );
 
-    // 7. Cryptographic digital signing (if keyPair provided)
+    // 7. Cryptographic digital signing (if keyPair provided — fail closed on signing failure)
     const signResult = params.keyPair
       ? AttestationSigner.sign(canonicalPayloadString, params.keyPair)
       : {
@@ -184,6 +184,13 @@ export class CryptographicAttestationEngine {
           algorithm: 'NONE',
           status: 'UNAVAILABLE' as const
         };
+
+    if (params.keyPair && (signResult.status !== 'AVAILABLE' || !signResult.signature)) {
+      return {
+        verdict: signResult.status === 'UNAVAILABLE' ? 'SIGNATURE_UNAVAILABLE' : 'UNPROVEN',
+        error: `Cryptographic signing failed (status=${signResult.status}, keyId=${params.keyPair.keyId}). Refusing to issue attestation.`
+      };
+    }
 
     const attestation: CryptographicAttestation = {
       attestationId,

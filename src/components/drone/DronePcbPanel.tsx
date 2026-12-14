@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Cpu, Layers, Box, CheckCircle2, AlertTriangle, RefreshCw, Zap, Sliders, ShieldCheck, Activity, Terminal } from 'lucide-react';
+import { Cpu, Layers, Box, CheckCircle2, AlertTriangle, RefreshCw, Zap, Sliders, ShieldCheck, Activity, Terminal, Award } from 'lucide-react';
 
 export const DronePcbPanel: React.FC = () => {
   const [activeLayer, setActiveLayer] = useState<'TOP_COPPER' | 'INNER_GND' | 'INNER_PWR' | 'BOTTOM_COPPER' | 'ALL'>('ALL');
@@ -195,7 +195,7 @@ export const DronePcbPanel: React.FC = () => {
               ].map(l => (
                 <button
                   key={l.id}
-                  onClick={() => setActiveLayer(l.id as any)}
+                  onClick={() => setActiveLayer(l.id as typeof activeLayer)}
                   className={`px-2.5 py-1 rounded transition font-bold ${
                     activeLayer === l.id
                       ? 'bg-blue-600 text-white'

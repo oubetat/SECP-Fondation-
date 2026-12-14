@@ -8,6 +8,7 @@ import { BomEngine, AssemblyBomRollup, BomItem } from '../engine/bomEngine';
 import { Layers, DollarSign, Scale, Clock, Package, Download, CheckCircle2, ShieldCheck, Box, Award } from 'lucide-react';
 import { EngineeringDocument } from '../engine/cad-kernel/document/CADDocument';
 import { AssemblyComponentItem } from '../engine/assembly';
+import { CadGeometryKernel } from '../engine/cadKernel';
 import { deriveTruthProvenance, TruthOrigin } from '../engine/context/EngineeringContext';
 import { useEngineeringToolContext } from '../engine/telemetry/useEngineeringToolContext';
 
@@ -30,17 +31,25 @@ export const BomPanel: React.FC<BomPanelProps> = ({
       return assemblyComponents;
     }
     if (docInstances.length > 0) {
-      return docInstances.map(inst => ({
-        id: inst.instanceId,
-        name: inst.name || inst.componentId,
-        partNumber: inst.componentId,
-        color: '#38bdf8',
-        position: [inst.transform?.position?.x || 0, inst.transform?.position?.y || 0, inst.transform?.position?.z || 0] as [number, number, number],
-        rotation: [0, 0, 0] as [number, number, number],
-        scale: [1, 1, 1] as [number, number, number],
-        visible: true,
-        mass: 0.1
-      }));
+      return docInstances.map(inst => {
+        const pos = inst.transform?.position ?? inst.position ?? { x: 0, y: 0, z: 0 };
+        const rot = inst.transform?.rotation ?? inst.rotation ?? { x: 0, y: 0, z: 0 };
+        const partId = inst.partId || inst.partDefinitionId || (typeof inst.componentId === 'string' ? inst.componentId : inst.instanceId);
+        const name = inst.name || partId;
+        return {
+          id: inst.instanceId,
+          name,
+          partId,
+          colorHex: inst.colorHex || '#38bdf8',
+          position: { x: pos.x ?? 0, y: pos.y ?? 0, z: pos.z ?? 0 },
+          rotation: { x: rot.x ?? 0, y: rot.y ?? 0, z: rot.z ?? 0 },
+          explodedOffset: { x: 0, y: 0, z: 0 },
+          solid: CadGeometryKernel.createBox(10, 10, 10, name),
+          densityKgM3: 2700,
+          visible: inst.visible ?? true,
+          suppressed: Boolean(inst.isSuppressed ?? inst.suppressed)
+        };
+      });
     }
     return [];
   }, [assemblyComponents, docInstances]);
@@ -55,16 +64,17 @@ export const BomPanel: React.FC<BomPanelProps> = ({
         return null; // Enforce NO_ASSEMBLY_COMPONENTS state
       }
 
-      // Aggregation by partNumber to compute actual quantities
+      // Aggregation by partId to compute actual quantities
       const aggregatedItems = new Map<string, {
         comp: AssemblyComponentItem;
         quantity: number;
       }>();
 
       for (const comp of effectiveComponents) {
-        const pn = comp.partNumber || `PRT-${comp.name.replace(/\s+/g, '_')}`;
-        if (aggregatedItems.has(pn)) {
-          aggregatedItems.get(pn)!.quantity += 1;
+        const pn = comp.partId || `PRT-${comp.name.replace(/\s+/g, '_')}`;
+        const existing = aggregatedItems.get(pn);
+        if (existing) {
+          existing.quantity += 1;
         } else {
           aggregatedItems.set(pn, { comp, quantity: 1 });
         }
@@ -79,19 +89,20 @@ export const BomPanel: React.FC<BomPanelProps> = ({
         const isFastener = comp.name.toLowerCase().includes('screw') || comp.name.toLowerCase().includes('bolt');
 
         const material = isArm ? 'Carbon Fiber 3K' : isMotor ? 'Alloy Steel / Neodymium' : isPcb ? 'FR-4 Glass-Epoxy' : isProp ? 'Polycarbonate' : isFastener ? 'Stainless Steel 304' : 'Aluminum 6061-T6';
-        const method = isFastener || isMotor || isPcb || isProp ? 'COMMERCIAL_OFF_THE_SHELF' : isArm ? 'CNC_MILLING' : 'CNC_MILLING';
+        const method: BomItem['manufacturingMethod'] = isFastener || isMotor || isPcb || isProp ? 'COMMERCIAL_OFF_THE_SHELF' : 'CNC_MILLING';
         const unitCost = isMotor ? 38.5 : isArm ? 24.0 : isPcb ? 75.0 : isProp ? 6.5 : isFastener ? 0.45 : 45.0;
-        const weight = comp.mass || (isMotor ? 0.085 : isArm ? 0.045 : isPcb ? 0.035 : isProp ? 0.015 : isFastener ? 0.002 : 0.120);
+        const computedMass = comp.solid?.volumeM3 ? comp.solid.volumeM3 * comp.densityKgM3 : 0;
+        const weight = computedMass > 0 ? computedMass : (isMotor ? 0.085 : isArm ? 0.045 : isPcb ? 0.035 : isProp ? 0.015 : isFastener ? 0.002 : 0.120);
 
         return {
           id: comp.id || `bom-comp-${idx + 1}`,
-          partNumber: comp.partNumber || `PRT-${(idx + 1).toString().padStart(3, '0')}`,
+          partNumber: comp.partId || `PRT-${(idx + 1).toString().padStart(3, '0')}`,
           description: comp.name,
           quantity,
           material,
           revision: `REV-${canonicalDocument?.revision || 'A'}`,
           supplier: method === 'COMMERCIAL_OFF_THE_SHELF' ? 'Aerospace COTS Direct' : 'SECP CNC Fabrication Center',
-          manufacturingMethod: method as any,
+          manufacturingMethod: method,
           unitCostUSD: unitCost,
           totalCostUSD: unitCost * quantity,
           unitWeightKg: weight,
@@ -124,7 +135,7 @@ export const BomPanel: React.FC<BomPanelProps> = ({
       hasActiveGeometry: hasAssembly,
       algorithmType: 'PARAMETRIC_CAM',
       documentId: canonicalDocument?.documentId,
-      revision: canonicalDocument?.revision,
+      revision: canonicalDocument?.revision !== undefined ? Number(canonicalDocument.revision) || 0 : undefined,
       isExecuting: false,
       hasResult: Boolean(bomData && bomData.items.length > 0),
       verificationPassed: Boolean(bomData && bomData.items.length > 0),

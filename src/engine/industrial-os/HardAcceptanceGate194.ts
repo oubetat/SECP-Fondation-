@@ -16,12 +16,25 @@ import {
 import { EngineeringObjectOS } from './EngineeringObjectOS';
 import { EngineeringEventStore } from './event-model/EngineeringEventStore';
 import { EvidenceBus } from './evidence-bus/EvidenceBus';
+import { ExtrudeParameters } from '../features/ParametricFeatureTypes';
 
 export interface Gate194Result {
   passed: boolean;
   score: number; // 0 to 30
   checks: Record<string, boolean>;
   logs: string[];
+}
+
+function getNumericParam(params: unknown, key: string): number | undefined {
+  if (params && typeof params === 'object' && key in params) {
+    const val = (params as Record<string, unknown>)[key];
+    return typeof val === 'number' ? val : undefined;
+  }
+  return undefined;
+}
+
+function formatErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
 }
 
 export class HardAcceptanceGate194 {
@@ -64,14 +77,14 @@ export class HardAcceptanceGate194 {
 
       // 1. Extrude from real sketch
       log('Check 1: Extrude from real sketch');
-      let extrude1: any;
+      let extrude1: ReturnType<ParametricFeatureEngine['createExtrude']> | undefined;
       let check1 = false;
       try {
         extrude1 = engine.createExtrude(baseSketch, { depth: 50 }, 'Extrude001');
         // Synchronous await handling
         check1 = !!extrude1 && extrude1 !== null;
-      } catch (e: any) {
-        log(`Check 1 Error: ${e.message}`);
+      } catch (e: unknown) {
+        log(`Check 1 Error: ${formatErrorMessage(e)}`);
       }
       checks['extrude_from_sketch'] = check1;
       if (check1) score++;
@@ -91,8 +104,8 @@ export class HardAcceptanceGate194 {
           const newVolume = extFeat.resultBody.volumeM3;
           check2 = newVolume > initialVolume * 1.8; // Volume doubled
         }
-      } catch (e: any) {
-        log(`Check 2 Error: ${e.message}`);
+      } catch (e: unknown) {
+        log(`Check 2 Error: ${formatErrorMessage(e)}`);
       }
       checks['edit_extrude_recompute'] = check2;
       if (check2) score++;
@@ -154,7 +167,7 @@ export class HardAcceptanceGate194 {
 
       // 6. Sweep with Path
       log('Check 6: Sweep with Real 3D Path');
-      const check6 = sweepSolid.dimensions.dy > 0.1 && sweepSolid.mesh.indices.length >= 24;
+      const check6 = (sweepSolid.dimensions.dy ?? 0) > 0.1 && sweepSolid.mesh.indices.length >= 24;
       checks['sweep_path'] = check6;
       if (check6) score++;
 
@@ -336,7 +349,7 @@ export class HardAcceptanceGate194 {
       // 17. Feature Editing
       log('Check 17: Feature Editing');
       const check17 = tree.updateParameters('feat-1', { depth: 80 }, 'Manual Resize');
-      checks['feature_editing'] = check17 && (tree.getFeature('feat-1')?.parameters as any).depth === 80;
+      checks['feature_editing'] = check17 && getNumericParam(tree.getFeature('feat-1')?.parameters, 'depth') === 80;
       if (checks['feature_editing']) score++;
 
       // 18. Feature Suppression
@@ -373,8 +386,8 @@ export class HardAcceptanceGate194 {
       let failedDiagDetected = false;
       try {
         SolidGeometryKernel.shellSolid(baseExtrude, { thickness: 150 });
-      } catch (err: any) {
-        failedDiagDetected = err.message.includes('Shell failure');
+      } catch (err: unknown) {
+        failedDiagDetected = formatErrorMessage(err).includes('Shell failure');
       }
       checks['failure_diagnostics'] = failedDiagDetected;
       if (failedDiagDetected) score++;
@@ -409,11 +422,12 @@ export class HardAcceptanceGate194 {
       // 26. Undo / Redo
       log('Check 26: Undo / Redo');
       const treeUndo = new FeatureTree();
+      const undoParams: ExtrudeParameters = { depth: 50 };
       treeUndo.addFeature({
         id: 'u-1',
         name: 'UndoTest',
         type: 'EXTRUDE',
-        parameters: { depth: 50 } as any,
+        parameters: undoParams,
         inputGeometry: {},
         dependencies: [],
         dependents: [],
@@ -436,11 +450,11 @@ export class HardAcceptanceGate194 {
         updatedAt: new Date().toISOString()
       });
       treeUndo.updateParameters('u-1', { depth: 99 });
-      const depthBeforeUndo = (treeUndo.getFeature('u-1')?.parameters as any).depth;
+      const depthBeforeUndo = getNumericParam(treeUndo.getFeature('u-1')?.parameters, 'depth');
       treeUndo.undo();
-      const depthAfterUndo = (treeUndo.getFeature('u-1')?.parameters as any).depth;
+      const depthAfterUndo = getNumericParam(treeUndo.getFeature('u-1')?.parameters, 'depth');
       treeUndo.redo();
-      const depthAfterRedo = (treeUndo.getFeature('u-1')?.parameters as any).depth;
+      const depthAfterRedo = getNumericParam(treeUndo.getFeature('u-1')?.parameters, 'depth');
       const check26 = depthBeforeUndo === 99 && depthAfterUndo === 50 && depthAfterRedo === 99;
       checks['undo_redo'] = check26;
       if (check26) score++;
@@ -455,7 +469,7 @@ export class HardAcceptanceGate194 {
       // 28. Evidence Generation
       log('Check 28: Evidence Generation');
       const evidenceBus = EvidenceBus.getInstance();
-      evidenceBus.publish({
+      evidenceBus.publishSync({
         evidenceType: 'GEOMETRY_EVIDENCE',
         sourceCapability: 'SOLVER_GCS_2D',
         sourceOperation: 'FEATURE_VALIDATION',
@@ -463,10 +477,7 @@ export class HardAcceptanceGate194 {
         producerId: 'HardAcceptanceGate194',
         payload: { verdict: 'PASS', score: 30 },
         tags: ['PATCH-194', 'FEATURE_ENGINE'],
-        correlation: {
-          correlationId: 'c-194',
-          tags: ['PATCH-194', 'FEATURE_ENGINE']
-        }
+        correlationId: 'c-194'
       });
       const check28 = evidenceBus.query({ tag: 'PATCH-194' }).length > 0;
       checks['evidence_generation'] = check28;
@@ -503,8 +514,8 @@ export class HardAcceptanceGate194 {
         checks,
         logs
       };
-    } catch (err: any) {
-      log(`Fatal gate failure: ${err.message}`);
+    } catch (err: unknown) {
+      log(`Fatal gate failure: ${formatErrorMessage(err)}`);
       return {
         passed: false,
         score,

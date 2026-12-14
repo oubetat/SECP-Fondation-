@@ -17,7 +17,7 @@ export interface UserPresence {
   status: UserStatus;
   lastSeenAt: number;
   activeObjectId?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export type OperationType = 
@@ -39,7 +39,7 @@ export interface CollaborationChangeEvent {
   baseVersion: number;
   newVersion: number;
   operation: OperationType;
-  payload: any;
+  payload: Record<string, unknown>;
   timestamp: number;
   isOptimistic?: boolean;
 }

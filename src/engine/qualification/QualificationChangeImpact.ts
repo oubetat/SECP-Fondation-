@@ -15,7 +15,10 @@ import {
   RequirementVerificationEvidence,
   RequirementLifecycleState
 } from './QualificationRequirement';
-import { computeMultidomainCanonicalHash } from '../crossdomain/MultidomainPcbIntegrationEngine';
+import {
+  computeMultidomainCanonicalHash,
+  MultidomainPcbIntegrationEngine
+} from '../crossdomain/MultidomainPcbIntegrationEngine';
 
 export interface SubsystemFingerprint {
   domain: string;
@@ -74,7 +77,15 @@ export class QualificationChangeImpact {
         height: assembly.pcb.boardHeightMm,
         layers: assembly.pcb.layerCount,
         components: assembly.pcb.components.map(c => ({ id: c.id, ref: c.refDes, fp: c.footprintId })).sort((a, b) => a.id.localeCompare(b.id)),
-        traces: assembly.pcb.traces?.map(t => ({ id: t.id, net: t.netName, w: t.widthMm, l: t.lengthMm })) || []
+        traces: assembly.pcb.traces?.map(t => {
+          let l = 0;
+          for (let i = 1; i < t.path.length; i++) {
+            const dx = t.path[i].x - t.path[i - 1].x;
+            const dy = t.path[i].y - t.path[i - 1].y;
+            l += Math.hypot(dx, dy);
+          }
+          return { id: t.id, net: t.netName, w: t.widthMm, l: Number(l.toFixed(4)) };
+        }) || []
       }))
       .digest('hex');
 
@@ -89,7 +100,7 @@ export class QualificationChangeImpact {
     const harnessHash = createHash('sha256')
       .update(JSON.stringify({
         connectors: assembly.harness.connectors.map(c => ({ id: c.id, pins: c.pinCount })).sort((a, b) => a.id.localeCompare(b.id)),
-        wires: assembly.harness.wires.map(w => ({ id: w.id, gauge: w.gaugeAwg, maxA: w.maxCurrentAmps })).sort((a, b) => a.id.localeCompare(b.id))
+        wires: assembly.harness.wires.map(w => ({ id: w.id, gauge: w.gaugeAwg, maxA: MultidomainPcbIntegrationEngine.getWireGaugeAmpacity(w.gaugeAwg) })).sort((a, b) => a.id.localeCompare(b.id))
       }))
       .digest('hex');
 

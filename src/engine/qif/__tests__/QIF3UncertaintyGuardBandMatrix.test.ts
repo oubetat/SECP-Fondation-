@@ -60,7 +60,7 @@ describe('Point D & E: Calibration Semantic Matrix & Uncertainty Decision Matrix
 
     it('2. EXPIRED calibration date => EXPIRED_CALIBRATION', () => {
       const doc = buildBaseDocument();
-      doc.results[0].context.instrument.calibration.expiresAt = '2025-01-01T00:00:00Z';
+      (doc.results[0].context.instrument.calibration as { expiresAt: string }).expiresAt = '2025-01-01T00:00:00Z';
       const xml = QifXmlEngine.exportToXml(doc);
       const audit = IndependentQifOracle.auditRawQifXml(xml);
       expect(audit.independentVerdicts[0].computedVerdict).toBe('EXPIRED_CALIBRATION');
@@ -68,7 +68,7 @@ describe('Point D & E: Calibration Semantic Matrix & Uncertainty Decision Matrix
 
     it('3. INVALID_FLAG calibration => INVALID_CALIBRATION', () => {
       const doc = buildBaseDocument();
-      doc.results[0].context.instrument.calibration.isValid = false;
+      (doc.results[0].context.instrument.calibration as { isValid: boolean }).isValid = false;
       const xml = QifXmlEngine.exportToXml(doc);
       const audit = IndependentQifOracle.auditRawQifXml(xml);
       expect(audit.independentVerdicts[0].computedVerdict).toBe('INVALID_CALIBRATION');
@@ -84,7 +84,7 @@ describe('Point D & E: Calibration Semantic Matrix & Uncertainty Decision Matrix
 
     it('5. UNKNOWN calibration ID => UNKNOWN_CALIBRATION', () => {
       const doc = buildBaseDocument();
-      doc.results[0].context.instrument.calibration.calibrationId = '';
+      (doc.results[0].context.instrument.calibration as { calibrationId: string }).calibrationId = '';
       const xml = QifXmlEngine.exportToXml(doc);
       const audit = IndependentQifOracle.auditRawQifXml(xml);
       expect(audit.independentVerdicts[0].computedVerdict).toBe('UNKNOWN_CALIBRATION');
@@ -92,7 +92,7 @@ describe('Point D & E: Calibration Semantic Matrix & Uncertainty Decision Matrix
 
     it('6. OUTSIDE_INTERVAL timestamp => OUTSIDE_CALIBRATION_INTERVAL', () => {
       const doc = buildBaseDocument();
-      doc.results[0].context.timestamp = '2028-01-01T00:00:00Z'; // Far past calibration expiration
+      (doc.results[0].context as { timestamp: string }).timestamp = '2028-01-01T00:00:00Z'; // Far past calibration expiration
       const xml = QifXmlEngine.exportToXml(doc);
       const audit = IndependentQifOracle.auditRawQifXml(xml);
       expect(audit.independentVerdicts[0].computedVerdict).toBe('OUTSIDE_CALIBRATION_INTERVAL');
@@ -145,7 +145,7 @@ describe('Point D & E: Calibration Semantic Matrix & Uncertainty Decision Matrix
 
     it('7. Invalid uncertainty (negative/NaN) => INVALID_UNCERTAINTY', () => {
       const doc = buildBaseDocument();
-      doc.results[0].uncertainty.expandedUncertaintyMm = -0.005;
+      (doc.results[0].uncertainty as { expandedUncertaintyMm: number }).expandedUncertaintyMm = -0.005;
       const xml = QifXmlEngine.exportToXml(doc);
       const audit = IndependentQifOracle.auditRawQifXml(xml);
       expect(audit.independentVerdicts[0].computedVerdict).toBe('INVALID_UNCERTAINTY');

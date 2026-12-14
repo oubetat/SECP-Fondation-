@@ -11,7 +11,18 @@ describe('P6-003 — Evidence / Engineering Result Causality', () => {
       revision: 1,
       type: 'PART',
       units: { system: 'SI_MM', length: 'mm', mass: 'kg', force: 'N', pressure: 'MPa', angle: 'deg' },
-      sketches: [{ id: 'SK1', name: 'S1', plane: 'XY', closedProfile: true, entities: [] }],
+      sketches: [{
+        id: 'SK1',
+        name: 'S1',
+        plane: 'XY',
+        closedProfile: true,
+        entities: [
+          { id: 'L1', type: 'LINE', points: [{ x: 0, y: 0 }, { x: 40, y: 0 }] },
+          { id: 'L2', type: 'LINE', points: [{ x: 40, y: 0 }, { x: 40, y: 40 }] },
+          { id: 'L3', type: 'LINE', points: [{ x: 40, y: 40 }, { x: 0, y: 40 }] },
+          { id: 'L4', type: 'LINE', points: [{ x: 0, y: 40 }, { x: 0, y: 0 }] }
+        ]
+      }],
       constraints: [],
       features: [{ id: 'EXT1', featureId: 'EXT1', type: 'EXTRUDE', name: 'E1', parameters: { depth: 10, profileId: 'SK1' }, dependencyIds: [] }],
       parameters: [],
@@ -23,8 +34,9 @@ describe('P6-003 — Evidence / Engineering Result Causality', () => {
     // 2. Evaluate document to get an actual result
     const evalResult = DocumentEvaluator.evaluate(doc);
     expect(evalResult.success).toBe(true);
+    expect(evalResult.derivedArtifacts?.bRepHash).toBeDefined();
 
-    const bRepHash = evalResult.derivedArtifacts?.bRepHash || 'MOCK-HASH';
+    const bRepHash = evalResult.derivedArtifacts!.bRepHash!;
 
     const result = {
       resultId: 'RES-001',

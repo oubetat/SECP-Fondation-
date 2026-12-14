@@ -68,7 +68,7 @@ export class BufferManager {
   /**
    * Writes uniform updates cleanly using GPUDevice.queue
    */
-  public writeBuffer(buffer: GPUBuffer, offset: number, data: BufferSource): void {
+  public writeBuffer(buffer: GPUBuffer, offset: number, data: GPUAllowSharedBufferSource): void {
     this.device.queue.writeBuffer(buffer, offset, data);
   }
 

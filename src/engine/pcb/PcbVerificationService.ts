@@ -181,9 +181,10 @@ export class PcbVerificationService {
         evidenceType: 'QUALITY_CONFORMANCE',
         engineeringObjectId: designId,
         objectRevision: revisionId,
+        projectId: (model as { projectId?: string }).projectId || 'SECP-INDUSTRIAL-OS',
         organizationId: 'SECP-FOUNDATION',
         producerIdentity: 'SECP-PCB-DESIGN-INTELLIGENCE-V2',
-        producerType: 'ALGORITHMIC',
+        producerType: 'VERIFICATION_ENGINE',
         sourceSystem: 'SECP-PCB-ENGINE-PHASE2',
         sourceVersion: this.VERIFIER_VERSION,
         payload: {

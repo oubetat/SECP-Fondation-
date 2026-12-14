@@ -135,6 +135,8 @@ export class MachineSimulationCollisionProvider implements CollisionProvider {
 }
 
 export class KinematicsCollisionProvider implements CollisionProvider {
+  public static readonly PROVIDER_ID = 'KINEMATICS_PROVIDER';
+
   public readonly capabilities: CollisionCapabilityDeclaration = {
     providerId: 'KINEMATICS_PROVIDER',
     providerName: 'SECP Kinematic Joint & Link Interference Provider',

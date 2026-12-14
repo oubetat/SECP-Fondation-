@@ -5,6 +5,7 @@
  */
 
 import { EngineeringDocument } from './cad-kernel/document/CADDocument';
+import type { AssemblyCore } from './assembly/AssemblyCore';
 
 export interface BomItem {
   id: string;
@@ -50,6 +51,13 @@ export class BomEngine {
       };
     }
 
+    const hasComponentCatalog = Array.isArray((doc as any).components);
+    const catalogIds = new Set<string>(
+      hasComponentCatalog
+        ? ((doc as any).components as any[]).flatMap((c: any) => [c?.id, c?.partId].filter((v: any) => typeof v === 'string' && v.trim().length > 0))
+        : []
+    );
+
     const aggregatedItems = new Map<string, {
       name: string;
       quantity: number;
@@ -57,13 +65,38 @@ export class BomEngine {
       mass: number;
     }>();
 
+    let activeCount = 0;
     for (const inst of doc.assembly.instances) {
-      const pn = inst.partNumber || `PRT-${inst.name.replace(/\s+/g, '_')}`;
+      if (inst.isSuppressed || inst.suppressed) continue;
+
+      const partRef =
+        (typeof inst.partId === 'string' && inst.partId.trim().length > 0 ? inst.partId : undefined) ||
+        (typeof inst.documentId === 'string' && inst.documentId.trim().length > 0 ? inst.documentId : undefined) ||
+        (typeof inst.partNumber === 'string' && inst.partNumber.trim().length > 0 ? inst.partNumber : undefined);
+
+      if (!partRef || partRef !== partRef.trim() || /[\x00-\x1f\x7f]/.test(partRef)) {
+        throw new Error(
+          `[SECP_INVALID_PART_REFERENCE] BOM derivation failed: assembly instance '${inst.instanceId || '<unknown>'}' lacks a valid part reference.`
+        );
+      }
+
+      if (hasComponentCatalog) {
+        const lookupId = inst.partId || inst.documentId;
+        if (!lookupId || !catalogIds.has(lookupId)) {
+          throw new Error(
+            `[SECP_MISSING_PART_REFERENCE] BOM derivation failed: assembly instance '${inst.instanceId || '<unknown>'}' references unregistered part '${lookupId || partRef}'.`
+          );
+        }
+      }
+
+      activeCount++;
+      const instName = inst.name || inst.partNumber || inst.instanceId || partRef;
+      const pn = inst.partNumber || `PRT-${instName.replace(/\s+/g, '_')}`;
       if (aggregatedItems.has(pn)) {
         aggregatedItems.get(pn)!.quantity += 1;
       } else {
         aggregatedItems.set(pn, {
-          name: inst.name,
+          name: instName,
           quantity: 1,
           partNumber: pn,
           mass: inst.mass || 0.1
@@ -94,7 +127,80 @@ export class BomEngine {
 
     return {
       assemblyName: doc.metadata?.name || doc.documentId,
-      totalItemCount: doc.assembly.instances.length,
+      totalItemCount: activeCount,
+      totalUniqueParts: items.length,
+      totalCostUSD: items.reduce((sum, i) => sum + i.totalCostUSD, 0),
+      totalWeightKg: items.reduce((sum, i) => sum + i.totalWeightKg, 0),
+      criticalPathLeadTimeDays: Math.max(...items.map(i => i.leadTimeDays), 0),
+      items
+    };
+  }
+
+  /**
+   * Derives a BOM from an AssemblyCore runtime while enforcing registered PartDefinition resolution.
+   */
+  public static deriveBomFromAssemblyCore(core: AssemblyCore, assemblyName: string = 'Assembly'): AssemblyBomRollup {
+    const instances = core.getAllInstances();
+    const aggregated = new Map<string, {
+      partId: string;
+      name: string;
+      revision: string | number;
+      quantity: number;
+      massKg: number;
+    }>();
+
+    let activeCount = 0;
+    for (const inst of instances) {
+      if (inst.suppressed) continue;
+      if (typeof inst.partId !== 'string' || inst.partId.trim().length === 0) {
+        throw new Error(
+          `[SECP_INVALID_PART_REFERENCE] BOM derivation failed: instance '${inst.instanceId}' has missing partId.`
+        );
+      }
+      const part = core.getPart(inst.partId);
+      if (!part) {
+        throw new Error(
+          `[SECP_MISSING_PART_REFERENCE] BOM derivation failed: instance '${inst.instanceId}' references unregistered part '${inst.partId}'.`
+        );
+      }
+      activeCount++;
+      const key = part.partId || part.id;
+      const existing = aggregated.get(key);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        aggregated.set(key, {
+          partId: key,
+          name: part.name || key,
+          revision: part.revision ?? 1,
+          quantity: 1,
+          massKg: typeof part.massKg === 'number' && Number.isFinite(part.massKg) ? part.massKg : 0
+        });
+      }
+    }
+
+    const items: BomItem[] = Array.from(aggregated.values()).map((val, idx) => {
+      const unitCost = 120.0;
+      return {
+        id: `bom-core-${idx}`,
+        partNumber: val.partId,
+        description: val.name,
+        quantity: val.quantity,
+        material: 'Specified in Design',
+        revision: `REV-${val.revision}`,
+        supplier: 'Internal Fabrication',
+        manufacturingMethod: 'CNC_MILLING',
+        unitCostUSD: unitCost,
+        totalCostUSD: unitCost * val.quantity,
+        unitWeightKg: val.massKg,
+        totalWeightKg: val.massKg * val.quantity,
+        leadTimeDays: 10
+      };
+    });
+
+    return {
+      assemblyName,
+      totalItemCount: activeCount,
       totalUniqueParts: items.length,
       totalCostUSD: items.reduce((sum, i) => sum + i.totalCostUSD, 0),
       totalWeightKg: items.reduce((sum, i) => sum + i.totalWeightKg, 0),

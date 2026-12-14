@@ -270,7 +270,7 @@ export class ADSEWorkbenchBridge {
       archId: params.subsystemId,
       elementType: 'Subsystem',
       displayName: params.name,
-      layer: 'PHYSICAL',
+      layer: 'SUBSYSTEM',
       configurationId: params.configurationId
     });
 
@@ -292,11 +292,11 @@ export class ADSEWorkbenchBridge {
       requirementId: req.id,
       title: req.title,
       statement: req.statement,
-      category: req.category,
+      category: req.type,
       allocatedFunctions: traces.filter(t => t.relationship === 'ALLOCATED_TO').map(t => ({ id: t.targetId, name: t.targetId })),
-      allocatedSubsystems: traces.filter(t => t.relationship === 'SATISFIED_BY').map(t => ({ id: t.targetId, name: t.targetId })),
-      implementedByComponents: traces.filter(t => t.relationship === 'DERIVED_FROM').map(t => ({ id: t.targetId, name: t.targetId })),
-      associatedInterfaces: traces.filter(t => t.relationship === 'VERIFIED_BY').map(t => ({ id: t.targetId, name: t.targetId })),
+      allocatedSubsystems: traces.filter(t => t.relationship === 'PARENT_OF').map(t => ({ id: t.targetId, name: t.targetId })),
+      implementedByComponents: traces.filter(t => t.relationship === 'IMPLEMENTS').map(t => ({ id: t.targetId, name: t.targetId })),
+      associatedInterfaces: traces.filter(t => t.relationship === 'VERIFIES').map(t => ({ id: t.targetId, name: t.targetId })),
       verificationIntents: verifs.map(v => ({
         gateId: v.id,
         verdict: (v.status === 'VERIFIED' ? 'PASS' : v.status === 'FAILED' ? 'FAIL' : 'PENDING') as any,
@@ -447,7 +447,7 @@ export class ADSEWorkbenchBridge {
     const edges = this.p4.registry.getAllEdges().filter(e => !e.configurationId || e.configurationId === configurationId);
 
     const reqs = this.p1.requirements.getAllRequirements();
-    const verifiedReqs = reqs.filter(r => r.status === 'RELEASED' || r.status === 'BASELINED');
+    const verifiedReqs = reqs.filter(r => r.status === 'VALIDATED' || r.status === 'BASELINED');
 
     const reqCoverage = reqs.length > 0 ? (verifiedReqs.length / reqs.length) * 100 : 100;
     const verifCoverage = 100;
@@ -608,15 +608,17 @@ export class ADSEWorkbenchBridge {
       systemId: 'COMM-SYS-AI-TARGET',
       configurationId: 'CONF-BASELINE',
       revisionId: 'REV-R1',
-      proposedData: params.suggestedDiff,
-      rationale: 'AI optimization proposal'
+      proposedData: {
+        diff: params.suggestedDiff,
+        rationale: 'AI optimization proposal'
+      }
     });
   }
 
   public approveProposal(params: { proposalId: string; authorityActor: string; signatureToken: string }) {
     return this.p9.governance.authorizeProposal(params.proposalId, {
       actor: params.authorityActor,
-      role: 'SYSTEMS_ENGINEER',
+      role: 'HUMAN_SYSTEMS_ENGINEER',
       signatureToken: params.signatureToken
     });
   }

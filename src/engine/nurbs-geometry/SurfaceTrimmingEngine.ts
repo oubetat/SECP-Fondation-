@@ -322,10 +322,13 @@ export class SurfaceTrimmingEngine {
       return [];
     }
 
-    return trim.controlPointsUV.map(cp => ({
-      u: cp.u,
-      v: cp.v
-    }));
+    return trim.controlPointsUV.map(cp => {
+      const uvCp = cp as { u?: number; v?: number; x: number; y: number };
+      return {
+        u: uvCp.u ?? cp.x,
+        v: uvCp.v ?? cp.y
+      };
+    });
   }
 
   private static getSurfaceUDomain(surface: NurbsSurface): { min: number; max: number } {

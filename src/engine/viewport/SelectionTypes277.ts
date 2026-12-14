@@ -182,7 +182,7 @@ export class SelectionContractEvaluator {
     }
 
     if (!found && sketch.points) {
-      found = sketch.points.some(p => p.id === ref.entityId);
+      found = sketch.points.some((p: { id?: string }) => p.id === ref.entityId);
     }
 
     if (!found) {

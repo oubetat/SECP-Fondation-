@@ -151,16 +151,18 @@ export const ManufacturingFeatureWorkspace: React.FC = () => {
 
         {/* Model Presets Selector */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mt-4">
-          {[
-            { id: 'BENCHMARK', label: 'Prismatic Fixture Block', desc: 'Pocket, 4x PCD Holes, Boss, Chamfer' },
-            { id: 'MOTOR_FLANGE', label: 'Motor End-Cap Flange', desc: 'Through Bore, Facing Top, Counterbores' },
-            { id: 'VALVE_BODY', label: 'Hydraulic Valve Body', desc: 'Deep Blind Pockets, Slots, Side Ports' },
-            { id: 'CUSTOM', label: 'Parametric CAD Model', desc: 'Live Dimensional Customization' },
-          ].map(p => (
+          {(
+            [
+              { id: 'BENCHMARK', label: 'Prismatic Fixture Block', desc: 'Pocket, 4x PCD Holes, Boss, Chamfer' },
+              { id: 'MOTOR_FLANGE', label: 'Motor End-Cap Flange', desc: 'Through Bore, Facing Top, Counterbores' },
+              { id: 'VALVE_BODY', label: 'Hydraulic Valve Body', desc: 'Deep Blind Pockets, Slots, Side Ports' },
+              { id: 'CUSTOM', label: 'Parametric CAD Model', desc: 'Live Dimensional Customization' }
+            ] as const
+          ).map(p => (
             <button
               key={p.id}
               onClick={() => {
-                setModelType(p.id as any);
+                setModelType(p.id);
               }}
               className={`p-3 rounded-lg border text-left transition cursor-pointer ${
                 modelType === p.id
@@ -208,20 +210,22 @@ export const ManufacturingFeatureWorkspace: React.FC = () => {
 
       {/* Main Tab Navigation */}
       <div className="flex border-b border-slate-800 gap-2">
-        {[
-          { id: 'FEATURES', label: 'Recognized Features', icon: Layers },
-          { id: 'SETUPS', label: 'Manufacturing Setups', icon: Compass },
-          { id: 'PATTERNS', label: 'Hole Patterns (PCD)', icon: Grid },
-          { id: 'GRAPH', label: 'Topology Dependency Graph', icon: Crosshair },
-          { id: 'EVIDENCE', label: 'Cryptographic Provenance', icon: FileCode },
-          { id: 'GATE255', label: 'Acceptance Gate 255', icon: ShieldCheck },
-        ].map(tab => {
+        {(
+          [
+            { id: 'FEATURES', label: 'Recognized Features', icon: Layers },
+            { id: 'SETUPS', label: 'Manufacturing Setups', icon: Compass },
+            { id: 'PATTERNS', label: 'Hole Patterns (PCD)', icon: Grid },
+            { id: 'GRAPH', label: 'Topology Dependency Graph', icon: Crosshair },
+            { id: 'EVIDENCE', label: 'Cryptographic Provenance', icon: FileCode },
+            { id: 'GATE255', label: 'Acceptance Gate 255', icon: ShieldCheck }
+          ] as const
+        ).map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2.5 text-xs font-bold rounded-t-lg flex items-center gap-2 border-t border-x transition cursor-pointer ${
                 isActive
                   ? 'bg-slate-900 border-slate-800 text-rose-400 border-b-2 border-b-rose-500'
@@ -318,7 +322,7 @@ export const ManufacturingFeatureWorkspace: React.FC = () => {
                     onClick={() => {
                       setOverrideModalFeature(selectedFeature);
                       setOverrideType(selectedFeature.type);
-                      setOverrideIntent(selectedFeature.intent);
+                      setOverrideIntent(selectedFeature.intent ?? ManufacturingIntent.DRILLING);
                     }}
                     className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded border border-slate-700 text-slate-200 transition cursor-pointer"
                   >
@@ -459,7 +463,12 @@ export const ManufacturingFeatureWorkspace: React.FC = () => {
                   </h4>
 
                   <ul className="space-y-2">
-                    {selectedFeature.explanation.map((exp, idx) => (
+                    {(Array.isArray(selectedFeature.explanation)
+                      ? selectedFeature.explanation
+                      : selectedFeature.explanation
+                      ? [selectedFeature.explanation]
+                      : []
+                    ).map((exp: string, idx: number) => (
                       <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-300">
                         <ChevronRight className="w-3.5 h-3.5 text-rose-400 mt-0.5 shrink-0" />
                         <span>{exp}</span>
@@ -474,7 +483,7 @@ export const ManufacturingFeatureWorkspace: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-slate-500">Connected Edges: </span>
-                      <span className="text-slate-200">{selectedFeature.edgeIds.length} Edges</span>
+                      <span className="text-slate-200">{selectedFeature.edgeIds?.length ?? 0} Edges</span>
                     </div>
                   </div>
                 </div>
@@ -508,7 +517,7 @@ export const ManufacturingFeatureWorkspace: React.FC = () => {
 
                   <div className="space-y-2">
                     <span className="text-[10px] font-mono text-slate-500 uppercase">Machining Operations</span>
-                    {setup.estimatedOperations.map((op, i) => (
+                    {(setup.estimatedOperations ?? []).map((op, i) => (
                       <div key={i} className="p-2 bg-slate-900/80 rounded border border-slate-800/80 text-[11px] font-mono space-y-1">
                         <div className="flex justify-between">
                           <span className="text-rose-300 font-bold">{op.operationType}</span>
@@ -555,7 +564,7 @@ export const ManufacturingFeatureWorkspace: React.FC = () => {
                     <div className="grid grid-cols-2 gap-3 text-xs">
                       <div className="bg-slate-900 p-2 rounded">
                         <span className="text-slate-500 block text-[10px]">Hole Diameter</span>
-                        <span className="text-white font-bold">Ø{pat.holeDiameterMm.toFixed(1)} mm</span>
+                        <span className="text-white font-bold">Ø{(pat.holeDiameterMm ?? 0).toFixed(1)} mm</span>
                       </div>
                       {pat.boltCircleDiameterMm && (
                         <div className="bg-slate-900 p-2 rounded">
@@ -754,7 +763,7 @@ export const ManufacturingFeatureWorkspace: React.FC = () => {
                 <label className="text-slate-400 block mb-1">Target Feature Type:</label>
                 <select
                   value={overrideType}
-                  onChange={e => setOverrideType(e.target.value as any)}
+                  onChange={e => setOverrideType(e.target.value as ManufacturingFeatureType)}
                   className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white"
                 >
                   {Object.values(ManufacturingFeatureType).map(t => (
@@ -767,7 +776,7 @@ export const ManufacturingFeatureWorkspace: React.FC = () => {
                 <label className="text-slate-400 block mb-1">Manufacturing Intent:</label>
                 <select
                   value={overrideIntent}
-                  onChange={e => setOverrideIntent(e.target.value as any)}
+                  onChange={e => setOverrideIntent(e.target.value as ManufacturingIntent)}
                   className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white"
                 >
                   {Object.values(ManufacturingIntent).map(i => (

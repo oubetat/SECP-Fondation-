@@ -147,9 +147,13 @@ export class HardAcceptanceGate191 {
         type: 'SPLINE',
         controlPointIds: [sPt1, sPt2, sPt3],
         degree: 3
-      } as any;
+      };
 
-      checks['spline_creation'] = sketch.entities[splineId] !== undefined && (sketch.entities[splineId] as any).controlPointIds.length === 3;
+      const splineEntity = sketch.entities[splineId];
+      checks['spline_creation'] =
+        splineEntity !== undefined &&
+        splineEntity.type === 'SPLINE' &&
+        splineEntity.controlPointIds.length === 3;
       if (checks['spline_creation']) score++;
 
       // 6. Snap endpoint
@@ -398,8 +402,8 @@ export class HardAcceptanceGate191 {
       checks['deterministic_replay'] = replaySketch.entities[l1Id] !== undefined && (replaySketch.entities[l1Id] as SketchLine2D).startPointId === p1Id;
       if (checks['deterministic_replay']) score++;
 
-    } catch (e: any) {
-      log(`FATAL ERROR DURING GATE 191 EXECUTION: ${e.message}`);
+    } catch (e: unknown) {
+      log(`FATAL ERROR DURING GATE 191 EXECUTION: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     const passed = score === 24;

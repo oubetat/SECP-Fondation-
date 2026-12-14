@@ -76,12 +76,7 @@ export const DroneProofGatePanel: React.FC<DroneProofGatePanelProps> = ({ onDeci
       },
       cae: {
         caeModelId: 'CAE-FEA-STRUCTURAL-04',
-        associatedCadId: 'CAD-DRONE-AIRFRAME-V4',
-        caeType: 'STRUCTURAL_FEM',
-        solverName: 'NASTRAN_SECP',
-        meshElementsCount: 220000,
-        meshNodesCount: 450000,
-        loadsDescription: 'Dynamic symmetrical hover press loads with 3.5x multiplier'
+        analysisCases: ['FEA-CASE-STRESS-04']
       },
       fea: {
         analysisId: 'FEA-CASE-STRESS-04',
@@ -113,14 +108,13 @@ export const DroneProofGatePanel: React.FC<DroneProofGatePanelProps> = ({ onDeci
       },
       manufacturing: {
         mfgDefinitionId: 'MFG-DEF-CNC-04',
-        partDefinition: { partId: 'PART-CF-ARM-LF', description: 'Carbon composite arm front-left mill' },
+        partDefinition: { partId: 'PART-CF-ARM-LF', name: 'Carbon composite arm front-left mill' },
         material: 'MAT-CF-EPOXY-3K',
         process: ['CNC_ROUTER_CUT', 'AUTOCLAVE_CURE', 'QUALITY_ULTRASONIC_SCAN'],
         bomId: 'BOM-DRONE-HEAVY-V4',
+        camOperation: 'CNC_ROUTER_CUT',
         mfgRevision: revision,
-        toolpathId: 'TP-CNC-ROUTER-9842',
-        gcodeHash: 'HASH-GCODE-CNC-39482',
-        status: 'VERIFIED'
+        toolpathId: 'TP-CNC-ROUTER-9842'
       },
       requirements: [
         {
@@ -144,7 +138,11 @@ export const DroneProofGatePanel: React.FC<DroneProofGatePanelProps> = ({ onDeci
           testId: 'TEST-PHYS-PRESS-04',
           testType: 'PHYSICAL',
           testCondition: 'Hydraulic mechanical load applied symmetric to carbon arm LF',
-          instrumentation: { deviceName: 'MTS Industrial Tensile Press SN-4928' },
+          input: { targetLoadN: 350, armId: 'PART-CF-ARM-LF' },
+          instrumentation: {
+            deviceName: 'MTS Industrial Tensile Press SN-4928',
+            lastCalibrated: '2026-01-15'
+          },
           calibration: 'CAL-MTS-2026-A2',
           timestamp: new Date(Date.now() - 1800000).toISOString(),
           expectedResult: { plasticDeformation: false },

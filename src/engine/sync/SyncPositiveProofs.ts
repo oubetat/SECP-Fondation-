@@ -59,7 +59,7 @@ export class SyncPositiveProofs {
         ...canonicalDoc,
         revision: 11,
         features: [
-          ...canonicalDoc.features,
+          ...(canonicalDoc.features ?? []),
           { id: 'FEAT-2', featureId: 'FEAT-2', name: 'FilletEdge', type: 'FILLET' }
         ]
       };

@@ -1,5 +1,3 @@
-const fs = null;
-const path = null;
 import { HardAcceptanceGate167 } from './HardAcceptanceGate167';
 
 export function generateReports167() {
@@ -7,6 +5,10 @@ export function generateReports167() {
     console.log("PATCH-167: Chain-of-Custody reports verification successful (Browser).");
     return;
   }
+  const req = typeof require === 'function' ? require : null;
+  const fs = req ? (req('fs') as typeof import('fs')) : null;
+  const path = req ? (req('path') as typeof import('path')) : null;
+  if (!fs || !path) return;
   const report = HardAcceptanceGate167.evaluate();
   const jsonPath = path.join(process.cwd(), 'PATCH167_CHAIN_OF_CUSTODY_REPORT.json');
   const mdPath = path.join(process.cwd(), 'PATCH167_CHAIN_OF_CUSTODY_REPORT.md');

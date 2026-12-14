@@ -176,6 +176,18 @@ export class ProvenanceGraphBuilder {
     return this;
   }
 
+  public captureSnapshot(): { nodes: ProvenanceNode[]; edges: ProvenanceEdge[] } {
+    return {
+      nodes: [...this.nodes],
+      edges: [...this.edges]
+    };
+  }
+
+  public restoreSnapshot(snapshot: { nodes: ProvenanceNode[]; edges: ProvenanceEdge[] }): void {
+    this.nodes = [...snapshot.nodes];
+    this.edges = [...snapshot.edges];
+  }
+
   /**
    * Build the validated ProvenanceGraph data structure
    */

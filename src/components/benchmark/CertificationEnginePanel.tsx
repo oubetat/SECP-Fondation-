@@ -13,7 +13,7 @@ import {
   Key
 } from 'lucide-react';
 import { HardAcceptanceGate186, Gate186Result } from '../../engine/certification/HardAcceptanceGate186';
-import { CertificationLevel } from '../../engine/certification/CertificationTypes';
+import { CertificationLevel, EngineeringCertificate } from '../../engine/certification/CertificationTypes';
 
 export const CertificationEnginePanel: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'CLAIMS' | 'GATE186'>('OVERVIEW');
@@ -28,21 +28,73 @@ export const CertificationEnginePanel: React.FC = () => {
     setTimeout(async () => {
       try {
         const gate = new HardAcceptanceGate186();
-        const dummyCert: any = {
+        const issuedAt = new Date().toISOString();
+        const certCandidate: EngineeringCertificate = {
           certificateId: 'CERT-2026-SECP-8841',
-          level: CertificationLevel.LEVEL_3_PRODUCTION,
+          version: '1.0.0',
+          artifactId: 'SECP-CANONICAL-ASSY-8841',
+          artifactHash: '0x3344a1b89c',
+          level: CertificationLevel.LEVEL_3_REPRODUCIBLE,
+          domain: 'ENGINEERING_FULL',
+          status: 'VERIFIED',
+          issuer: 'SECP Certification Engine v3',
+          issuedAt,
+          scope: {
+            modelId: 'SECP-CANONICAL-ASSY-8841',
+            revision: 'REV-1',
+            solverVersion: 'SECP-CORE-3.0',
+            meshId: 'MESH-01',
+            materialId: 'AL-7075-T6',
+            operatingConditions: 'Standard Nominal Envelope',
+            limitations: [],
+            assumptions: [],
+            validRange: { min: {}, max: {} }
+          },
           claims: [
-            { claimId: 'CLM-01', description: 'Zero B-Rep Topological Faults', evidenceIds: ['EVD-318-01', 'EVD-319-04'] },
-            { claimId: 'CLM-02', description: 'G-Code Collision Free Path', evidenceIds: ['EVD-259-09'] }
+            {
+              claimId: 'CLM-01',
+              domain: 'GEOMETRY',
+              description: 'Zero B-Rep Topological Faults',
+              requirementId: 'REQ-CAD-001',
+              status: 'PROVEN',
+              evidenceIds: ['EVD-318-01', 'EVD-319-04'],
+              testIds: ['TEST-CAD-001'],
+              validatorVersion: '1.0.0',
+              timestamp: issuedAt,
+              hash: 'SHA256-CLM-01'
+            },
+            {
+              claimId: 'CLM-02',
+              domain: 'MANUFACTURABILITY',
+              description: 'G-Code Collision Free Path',
+              requirementId: 'REQ-CAM-002',
+              status: 'PROVEN',
+              evidenceIds: ['EVD-259-09'],
+              testIds: ['TEST-CAM-002'],
+              validatorVersion: '1.0.0',
+              timestamp: issuedAt,
+              hash: 'SHA256-CLM-02'
+            }
           ],
+          evidenceSummary: {
+            count: 3,
+            rootHash: 'SHA256-CERT-992a118e4c77',
+            hashes: {
+              'EVD-318-01': 'SHA256-EVD-318-01',
+              'EVD-319-04': 'SHA256-EVD-319-04',
+              'EVD-259-09': 'SHA256-EVD-259-09'
+            }
+          },
+          confidenceScore: 1.0,
           rootHash: 'SHA256-CERT-992a118e4c77',
-          artifactHash: '0x3344a1b89c'
+          signature: 'SIG-SECP-GATE186-VERIFIED'
         };
-        const result = await gate.execute(dummyCert);
+        const result = await gate.execute(certCandidate);
         setGateResult(result);
         setFeedback(`Gate 186 evaluated: ${result.passed ? 'PASSED (100%)' : 'FAIL'} - Certification Score: ${result.score}/100.`);
-      } catch (err: any) {
-        setFeedback(`Error running Gate 186: ${err.message}`);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        setFeedback(`Error running Gate 186: ${message}`);
       } finally {
         setIsRunning(false);
       }

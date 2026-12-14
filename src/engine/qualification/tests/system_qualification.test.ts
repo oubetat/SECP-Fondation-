@@ -128,7 +128,7 @@ async function runSystemQualificationAcceptance() {
   assert(
     'REQ-EVID-001',
     'Cryptographic Evidence Digest & Merkle Tree Root',
-    report.evidenceMerkleRoot && report.evidenceMerkleRoot.length === 64 && report.qualificationSignature.length === 64,
+    Boolean(report.evidenceMerkleRoot) && report.evidenceMerkleRoot.length === 64 && report.qualificationSignature.length === 64,
     `Merkle root: ${report.evidenceMerkleRoot.substring(0, 16)}..., Signature: ${report.qualificationSignature.substring(0, 16)}...`
   );
 

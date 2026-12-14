@@ -101,7 +101,7 @@ export class HumanReachabilityEngine {
 
     // 5. Check Obstacle Collision via CollisionAuthority
     let isCollisionFree = true;
-    let collisionResultInfo: any = undefined;
+    let collisionResultInfo: ReachabilityEvaluationResult['collisionResult'] = undefined;
     let collisionEvalFailed = false;
 
     if (input.obstacleGeometry) {
@@ -114,11 +114,15 @@ export class HumanReachabilityEngine {
         toleranceProfile: {
           linearToleranceMm: 1.0,
           angularToleranceDeg: 1.0,
+          clearanceWarningMarginMm: 15.0,
           safeClearanceMarginMm: 5.0
         },
         motionSegment: {
           startTcp: pos,
-          endTcp: pos
+          startOrientation: { x: 0, y: 0, z: 1 },
+          endTcp: pos,
+          endOrientation: { x: 0, y: 0, z: 1 },
+          motionType: 'TRANSITION'
         },
         geometry: {
           documentId: obstacle.documentId || input.documentId,
@@ -151,14 +155,14 @@ export class HumanReachabilityEngine {
           hasPenetration,
           reason: colRes.failureState.failureReason || undefined
         };
-      } catch (err: any) {
+      } catch (err: unknown) {
         collisionEvalFailed = true;
         isCollisionFree = false;
         collisionResultInfo = {
           status: 'ANALYSIS_FAILED',
           minClearanceMm: 0,
           hasPenetration: true,
-          reason: err?.message || String(err)
+          reason: err instanceof Error ? err.message : String(err)
         };
       }
     }

@@ -26,7 +26,7 @@ describe('P7 Determinism & Concurrency Suite', () => {
     cadRevisionId: 'REV-DET-1',
     geometryId: 'GEO-DET-1',
     snapshotId: 'SNAP-DET-1',
-    canonicalGeometry: { revisionId: 'REV-DET-1', geometryHash: 'HASH_GEO_DETERMINISM_100', geometrySource: 'CAD_KERNEL' },
+    canonicalGeometry: { revisionId: 'REV-DET-1', geometryHash: 'HASH_GEO_DETERMINISM_100', geometrySource: 'CAD' },
     motionSegment: { startTcp: {x:0,y:0,z:0}, startOrientation: {x:0,y:0,z:1}, endTcp: {x:0,y:0,z:0}, endOrientation: {x:0,y:0,z:1}, motionType: 'FEED' }
   };
 

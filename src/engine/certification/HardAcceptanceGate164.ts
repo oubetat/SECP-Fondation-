@@ -11,10 +11,15 @@ import { CryptographicAttestationEngine } from '../attestation/CryptographicAtte
 import { CryptographicAttestation, SigningKeyPair } from '../attestation/types';
 import { AttestationSigner } from '../attestation/AttestationSigner';
 import { SimulationCertificateEngine } from './SimulationCertificateEngine';
-import { SimulationScenario } from '../simulation/SimulationScenarioTypes';
+import {
+  ParameterType,
+  ScenarioLifecycle,
+  SimulationScenario,
+} from '../simulation/SimulationScenarioTypes';
 import { SimulationIdentityService } from '../simulation/SimulationIdentityService';
 import { SimulationEngine } from '../simulation/SimulationEngine';
 import { RevisionEngine } from '../revision/RevisionEngine';
+import { RevisionEntityType, RevisionLifecycleState } from '../revision/types';
 import {
   SimulationCertificate,
   SimulationCertificationPolicy,
@@ -53,33 +58,76 @@ export class HardAcceptanceGate164 {
     // 1. Initialize Authoritative Identity for the Gate context
     const revisionEngine = new RevisionEngine();
     const testModelId = 'PART-998';
-    const testRevHash = 'HASH-CAD-NURBS-GEOM-998';
     const testGeomHash = 'HASH-CAD-NURBS-GEOM-998';
+    const setupTimestamp = new Date().toISOString();
 
-    revisionEngine.registerRevision({
-        modelId: testModelId,
-        revisionId: 'REV-07',
-        revisionHash: testRevHash,
-        snapshot: { geometryState: { geometryHash: testGeomHash } } as any,
-        author: 'GATE-164-SETUP',
-        timestamp: new Date().toISOString()
+    const registeredRevision = revisionEngine.createRevision({
+      revisionId: 'REV-07',
+      entityId: testModelId,
+      entityType: RevisionEntityType.CAD_MODEL,
+      revisionCode: '07',
+      revisionNumber: 7,
+      lifecycleState: RevisionLifecycleState.RELEASED,
+      createdBy: 'GATE-164-SETUP',
+      createdAt: setupTimestamp,
+      effectivity: [],
+      configurationScope: [],
+      dependencies: [],
+      approvals: [],
+      content: { modelId: testModelId, revision: 'REV-07' },
+      snapshot: {
+        geometryState: {
+          parameters: {},
+          features: [],
+          topologyHash: 'TOPO-CAD-998',
+          geometryHash: testGeomHash,
+        },
+      },
     });
+    const testRevHash = registeredRevision.revisionHash;
     SimulationIdentityService.initialize(revisionEngine);
 
     // 2. Run Canonical Simulation via SimulationEngine (The ONLY authorized production path)
     const scenario: SimulationScenario = {
       id: 'SCENARIO-CFD-998',
-      geometry: { modelId: testModelId, geometryHash: testGeomHash },
+      name: 'CFD 998 Baseline Scenario',
+      description: 'Canonical CFD scenario for Hard Acceptance Gate 164',
+      domain: 'CFD',
+      status: ScenarioLifecycle.FROZEN,
+      geometry: {
+        modelId: testModelId,
+        revision: 'REV-07',
+        hash: testRevHash,
+        geometryHash: testGeomHash,
+      },
       revision: 'REV-07',
-      material: { materialId: 'MAT-WATER' },
-      mesh: { hash: 'HASH-MESH-CFD-018' },
-      solver: { solverId: 'CFD-SOLVER-N-S-V4' },
+      material: {
+        materialId: 'MAT-WATER',
+        revision: 'REV-01',
+        propertiesHash: 'HASH-MAT-WATER',
+      },
+      mesh: {
+        meshId: 'MESH-CFD-018',
+        revision: 'REV-01',
+        elementType: 'TET4',
+        elementCount: 1000,
+        hash: 'HASH-MESH-CFD-018',
+      },
+      solver: {
+        solverId: 'CFD-SOLVER-N-S-V4',
+        version: '4.2.1',
+        configurationHash: 'HASH-SOLV-CONFIG-NS-V4',
+        settings: {},
+      },
       parameters: [
-        { id: 'diameter', name: 'Diameter', value: 100 },
-        { id: 'thickness', name: 'Thickness', value: 5 }
+        { id: 'diameter', name: 'Diameter', value: 100, type: ParameterType.NUMBER },
+        { id: 'thickness', name: 'Thickness', value: 5, type: ParameterType.NUMBER },
       ],
       boundaryConditions: [],
-      loads: []
+      loads: [],
+      createdAt: setupTimestamp,
+      updatedAt: setupTimestamp,
+      createdBy: 'GATE-164-SETUP',
     };
 
     const simResult = SimulationEngine.runScenario(scenario, testRevHash, testGeomHash);
@@ -156,6 +204,7 @@ export class HardAcceptanceGate164 {
 
     const resultManifest = engine.buildSimulationResultManifest({
       resultId: 'RES-918B-882E',
+      executionId: executionManifest.executionId,
       resultHash: testResultHash,
       fieldHashes: { pressure: 'HASH-FLD-P', velocity: 'HASH-FLD-U' },
       scalarResults: { dragCoefficient: 0.42, maxPressureDrop: 12500 },

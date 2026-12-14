@@ -5,6 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { IndustrialVariationalSolver } from '../../../sketch/IndustrialVariationalSolver';
+import { SketchPoint2D } from '../../../sketch/IndustrialConstraintTypes';
 import { GCSIndependentGeometricOracle } from '../GCSIndependentGeometricOracle';
 import { ConstraintResiduals } from '../../../sketch/gcs/ConstraintResidual';
 import { GCSBenchmarkBattery } from '../GCSBenchmarkBattery';
@@ -51,8 +52,12 @@ describe('PATCH-GCS-002: Forensic Numerical Proof Suite', () => {
     const solver = new IndustrialVariationalSolver();
     const solveResult = solver.solve(sketch as any);
 
-    const finalP1 = { x: solveResult.sketch.entities.p1.x, y: solveResult.sketch.entities.p1.y };
-    const finalP2 = { x: solveResult.sketch.entities.p2.x, y: solveResult.sketch.entities.p2.y };
+    const p1Solved = solveResult.sketch.entities.p1 as SketchPoint2D;
+    const p2Solved = solveResult.sketch.entities.p2 as SketchPoint2D;
+    expect(p1Solved.type).toBe('POINT');
+    expect(p2Solved.type).toBe('POINT');
+    const finalP1 = { x: p1Solved.x, y: p1Solved.y };
+    const finalP2 = { x: p2Solved.x, y: p2Solved.y };
     const finalDist = Math.hypot(finalP2.x - finalP1.x, finalP2.y - finalP1.y);
     const totalDeltaNorm = Math.hypot(finalP2.x - initialP2.x, finalP2.y - initialP2.y);
 

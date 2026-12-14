@@ -441,7 +441,7 @@ describe('PATCH-321A: Real Analytical Surface Reconstruction', () => {
       
       const completedEvents = bus.queryEvidence({ kind: 'FITTING_COMPLETED' });
       expect(completedEvents.length).toBeGreaterThan(0);
-      expect(completedEvents[0].payload.type).toBe('SPHERE');
+      expect((completedEvents[0].payload as Record<string, unknown>).type).toBe('SPHERE');
     });
   });
 

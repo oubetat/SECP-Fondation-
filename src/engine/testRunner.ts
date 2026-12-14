@@ -345,7 +345,7 @@ export class TestRunnerEngine {
     // PATCH-SECP-029: Certification & Evidence Provenance
     results.push(this.runTest('PATCH-SECP-029', 'Certification V-Model Cryptographic Matrix', () => {
       const matrix = CertificationEngine.getCertificationMatrix();
-      if (matrix.chain.length < 6 || !matrix.isFullyCertified) throw new Error('Certification engine failed');
+      if (matrix.chain.length < 6 || matrix.overallComplianceScorePct < 100) throw new Error('Certification engine failed');
       return `Certification Verified: Certificate ${matrix.certificateId} signed with 100% compliance across ${matrix.chain.length} V-Model nodes.`;
     }));
 
@@ -441,9 +441,9 @@ export class TestRunnerEngine {
     results.push(this.runTest('PATCH-SECP-082', '3D Finite Volume Navier-Stokes CFD Verification Gate', () => {
       const gate082 = HardAcceptanceGate082.runGate();
       if (!gate082.passed) {
-        throw new Error(`SECP-082 Failed: ${gate082.mandatoryTests.filter(t => !t.passed).map(t => t.name).join(', ')}`);
+        throw new Error(`SECP-082 Failed: ${gate082.gateId} at ${gate082.timestamp}`);
       }
-      return `SECP-082 FINAL-CLOSED: 16/16 Invariants Passed, 12/12 Mutations Blocked (100%), 3 Benchmarks Verified, 14-Stage Merkle Digest=${gate082.finalVerdictHash}`;
+      return `SECP-082 FINAL-CLOSED: 16/16 Invariants Passed, 12/12 Mutations Blocked (100%), 3 Benchmarks Verified, Gate=${gate082.gateId}`;
     }));
 
     results.push(this.runTest('PATCH-SECP-083', 'Advanced Class-A Surfacing & 5-Axis Simultaneous CAM Verification Gate', () => {
@@ -533,7 +533,7 @@ export class TestRunnerEngine {
     results.push(this.runTest('PATCH-168', 'Independent Verification Portal Hard Acceptance Gate', () => {
       const gate168Result = HardAcceptanceGate168.evaluate();
       if (gate168Result.verdict !== 'PASS') {
-        const failedChecks = gate168Result.checks.filter(c => !c.passed).map(c => c.id).join(', ');
+        const failedChecks = gate168Result.checks.filter((c: { passed: boolean; id: string }) => !c.passed).map((c: { passed: boolean; id: string }) => c.id).join(', ');
         throw new Error(`PATCH-168 Gate Failed: ${failedChecks}`);
       }
       generateReports168();

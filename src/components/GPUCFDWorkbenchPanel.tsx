@@ -87,12 +87,15 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
 
   // Run FVM Operator compute
   const handleRunOperator = async () => {
+    if (density === null || viscosity === null || density <= 0 || viscosity <= 0) {
+      return;
+    }
     setIsComputing(true);
     const fluid: CFDFluidProperties = {
       density,
       dynamicViscosity: viscosity,
       kinematicViscosity: viscosity / density,
-      thermalConductivity,
+      thermalConductivity: thermalConductivity ?? undefined,
     };
 
     const poiseuille = CFDMeshGenerator.setupPoiseuilleCase(activeMesh, fluid);
@@ -178,6 +181,9 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
 
   // Run SIMPLE Coupling step
   const handleRunSIMPLEStep = () => {
+    if (density === null || viscosity === null || density <= 0 || viscosity <= 0) {
+      return;
+    }
     setIsComputing(true);
     const fluid: CFDFluidProperties = {
       density,
@@ -368,7 +374,7 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
                   <label className="text-slate-400 block mb-1">Computational Mesh Preset</label>
                   <select
                     value={selectedMeshPreset}
-                    onChange={(e) => handleMeshChange(e.target.value as any)}
+                    onChange={(e) => handleMeshChange(e.target.value as 'COARSE' | 'MEDIUM' | 'FINE' | 'DISTORTED')}
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
                   >
                     <option value="COARSE">Coarse FVM (200 cells, 430 faces)</option>
@@ -382,7 +388,7 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
                   <label className="text-slate-400 block mb-1">FVM Kernel to Dispatch</label>
                   <select
                     value={selectedOperator}
-                    onChange={(e) => setSelectedOperator(e.target.value as any)}
+                    onChange={(e) => setSelectedOperator(e.target.value as CFDKernelId)}
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
                   >
                     <option value="CFD_GRADIENT_GAUSS">Green-Gauss Cell Gradient (∇φ)</option>
@@ -397,9 +403,13 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
                     <label className="text-slate-400 block mb-1">Fluid Density ρ (kg/m³)</label>
                     <input
                       type="number"
-                      value={density}
-                      onChange={(e) => setDensity(parseFloat(e.target.value) || 0)}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                      value={density ?? ''}
+                      placeholder="UNASSIGNED"
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        setDensity(Number.isFinite(val) ? val : null);
+                      }}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white placeholder:text-slate-600"
                     />
                   </div>
                   <div>
@@ -407,16 +417,20 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
                     <input
                       type="number"
                       step="0.00001"
-                      value={viscosity}
-                      onChange={(e) => setViscosity(parseFloat(e.target.value) || 1.789e-5)}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                      value={viscosity ?? ''}
+                      placeholder="UNASSIGNED"
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        setViscosity(Number.isFinite(val) ? val : null);
+                      }}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white placeholder:text-slate-600"
                     />
                   </div>
                 </div>
 
                 <button
                   onClick={handleRunOperator}
-                  disabled={isComputing}
+                  disabled={isComputing || density === null || viscosity === null || density <= 0 || viscosity <= 0}
                   className="w-full mt-2 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 font-semibold rounded-lg text-white shadow-lg shadow-cyan-900/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
                 >
                   {isComputing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
@@ -435,12 +449,12 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
                 {operatorResult && (
                   <span
                     className={`px-2.5 py-0.5 text-xs font-semibold rounded-full ${
-                      operatorResult.passed
+                      operatorResult.passedEquivalence
                         ? 'bg-emerald-950 border border-emerald-700 text-emerald-300'
                         : 'bg-rose-950 border border-rose-700 text-rose-300'
                     }`}
                   >
-                    {operatorResult.passed ? 'EQUIVALENCE VERIFIED' : 'DISCREPANCY'}
+                    {operatorResult.passedEquivalence ? 'EQUIVALENCE VERIFIED' : 'DISCREPANCY'}
                   </span>
                 )}
               </h3>
@@ -451,28 +465,28 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
                     <div className="p-3 bg-slate-950 rounded-lg border border-slate-800">
                       <span className="text-slate-400 block">Relative L2 Error</span>
                       <span className="text-sm font-bold text-emerald-400">
-                        {operatorResult.relativeL2Error.toExponential(3)}
+                        {(operatorResult.l2Error ?? operatorResult.rmsError ?? 0).toExponential(3)}
                       </span>
                     </div>
 
                     <div className="p-3 bg-slate-950 rounded-lg border border-slate-800">
                       <span className="text-slate-400 block">Max Abs Error</span>
                       <span className="text-sm font-bold text-cyan-400">
-                        {operatorResult.maxAbsoluteError.toExponential(3)}
+                        {(operatorResult.maxDifference ?? 0).toExponential(3)}
                       </span>
                     </div>
 
                     <div className="p-3 bg-slate-950 rounded-lg border border-slate-800">
                       <span className="text-slate-400 block">GPU Compute Time</span>
                       <span className="text-sm font-bold text-indigo-400">
-                        {operatorResult.gpuDurationMs.toFixed(2)} ms
+                        {(operatorResult.gpuTimeMs ?? 0).toFixed(2)} ms
                       </span>
                     </div>
 
                     <div className="p-3 bg-slate-950 rounded-lg border border-slate-800">
                       <span className="text-slate-400 block">CPU Reference Time</span>
                       <span className="text-sm font-bold text-amber-400">
-                        {operatorResult.cpuDurationMs.toFixed(2)} ms
+                        {(operatorResult.cpuTimeMs ?? 0).toFixed(2)} ms
                       </span>
                     </div>
                   </div>
@@ -481,7 +495,7 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
                     <div className="flex items-center justify-between text-slate-300">
                       <span>Mesh Metrics</span>
                       <span className="font-mono text-cyan-400">
-                        {activeMesh.numCells.toLocaleString()} Cells | {activeMesh.numFaces.toLocaleString()} Faces ({activeMesh.numInternalFaces} Internal, {activeMesh.numBoundaryFaces} Boundary)
+                        {activeMesh.numCells.toLocaleString()} Cells | {activeMesh.numFaces.toLocaleString()} Faces ({activeMesh.numNodes.toLocaleString()} Nodes)
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-slate-300">
@@ -552,8 +566,8 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
 
                 <button
                   onClick={handleRunSIMPLEStep}
-                  disabled={isComputing}
-                  className="w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 font-semibold rounded-lg text-white shadow-lg flex items-center justify-center gap-2"
+                  disabled={isComputing || density === null || viscosity === null || density <= 0 || viscosity <= 0}
+                  className="w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 font-semibold rounded-lg text-white shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Play className="w-4 h-4" />
                   Execute SIMPLE Coupling Step
@@ -631,7 +645,7 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
                 Solves energy equation ∇·(ρ Cp u T) = ∇·(k_th ∇T) + S_h with conductive heat flux vector q = -k_th ∇T.
               </p>
               <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 space-y-1 font-mono text-amber-400">
-                <div>Thermal Conductivity k_th: {thermalConductivity} W/(m·K)</div>
+                <div>Thermal Conductivity k_th: {thermalConductivity !== null ? `${thermalConductivity} W/(m·K)` : 'UNASSIGNED'}</div>
                 <div>Specific Heat Cp: 1005 J/(kg·K)</div>
                 <div>Status: GPU Kernel Ready</div>
               </div>
@@ -666,30 +680,30 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
               <table className="w-full text-xs text-left border border-slate-800 rounded-xl overflow-hidden">
                 <thead className="bg-slate-900 text-slate-400 border-b border-slate-800">
                   <tr>
-                    <th className="p-3">Mesh ID</th>
+                    <th className="p-3">Mesh</th>
                     <th className="p-3">Cells / Faces</th>
                     <th className="p-3">CPU Time</th>
-                    <th className="p-3">GPU Upload</th>
-                    <th className="p-3">GPU Kernel</th>
-                    <th className="p-3">GPU Readback</th>
-                    <th className="p-3">Total GPU</th>
+                    <th className="p-3">GPU Time</th>
+                    <th className="p-3">Speedup</th>
+                    <th className="p-3">Memory</th>
+                    <th className="p-3">Backend / Status</th>
                     <th className="p-3">Throughput</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800 bg-slate-950 font-mono">
-                  {benchmarks.map((b) => (
-                    <tr key={b.meshId} className="hover:bg-slate-900/50">
-                      <td className="p-3 text-cyan-400 font-semibold">{b.meshId}</td>
+                  {benchmarks.map((b, idx) => (
+                    <tr key={b.meshId || b.meshName || idx} className="hover:bg-slate-900/50">
+                      <td className="p-3 text-cyan-400 font-semibold">{b.meshName || b.meshId || `Mesh-${idx + 1}`}</td>
                       <td className="p-3 text-slate-300">
-                        {b.cellCount.toLocaleString()} / {b.faceCount.toLocaleString()}
+                        {b.cellCount.toLocaleString()} / {b.faceCount !== undefined ? b.faceCount.toLocaleString() : '--'}
                       </td>
-                      <td className="p-3 text-amber-400">{b.cpuReferenceTimeMs.toFixed(2)} ms</td>
-                      <td className="p-3 text-slate-400">{b.gpuUploadTimeMs.toFixed(2)} ms</td>
-                      <td className="p-3 text-indigo-400 font-semibold">{b.gpuKernelTimeMs.toFixed(2)} ms</td>
-                      <td className="p-3 text-slate-400">{b.gpuReadbackTimeMs.toFixed(2)} ms</td>
-                      <td className="p-3 text-emerald-400 font-bold">{b.totalGpuTimeMs.toFixed(2)} ms</td>
+                      <td className="p-3 text-amber-400">{b.cpuTimeMs.toFixed(2)} ms</td>
+                      <td className="p-3 text-indigo-400 font-semibold">{(b.gpuTimeMs ?? 0).toFixed(2)} ms</td>
+                      <td className="p-3 text-emerald-400 font-bold">{(b.speedup ?? 0).toFixed(2)}x</td>
+                      <td className="p-3 text-slate-400">{(b.memoryMB ?? 0).toFixed(2)} MB</td>
+                      <td className="p-3 text-slate-300">{b.backend || '--'} / {b.status || '--'}</td>
                       <td className="p-3 text-cyan-300 font-semibold">
-                        {b.throughputCellsPerSecond.toLocaleString()} cells/s
+                        {Math.round(b.throughputCellsPerSec ?? 0).toLocaleString()} cells/s
                       </td>
                     </tr>
                   ))}
@@ -734,19 +748,19 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
               {/* Verdict Banner */}
               <div
                 className={`p-4 rounded-xl border flex items-center justify-between text-xs font-semibold ${
-                  gateReport.verdict === 'PASS'
+                  gateReport.passed
                     ? 'bg-emerald-950/80 border-emerald-700 text-emerald-300'
                     : 'bg-rose-950/80 border-rose-700 text-rose-300'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  {gateReport.verdict === 'PASS' ? (
+                  {gateReport.passed ? (
                     <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                   ) : (
                     <XCircle className="w-5 h-5 text-rose-400" />
                   )}
                   <span>
-                    GATE 299 VERDICT: {gateReport.verdict} ({gateReport.passedAssertions} / {gateReport.totalAssertions} ASSERTIONS PASSED)
+                    GATE 299 VERDICT: {gateReport.passed ? 'PASS' : 'FAIL'} ({gateReport.passedTests} / {gateReport.totalTests} ASSERTIONS PASSED)
                   </span>
                 </div>
                 <span className="font-mono text-slate-400">{gateReport.timestamp}</span>
@@ -754,7 +768,7 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
 
               {/* Filter Tabs */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-                {['ALL', 'Operators', 'Fluxes', 'Coupling', 'Safety', 'Performance', 'Evidence'].map((cat) => (
+                {['ALL', ...Array.from(new Set(gateReport.results.map((r) => r.category)))].map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setGateFilter(cat)}
@@ -799,7 +813,6 @@ export const GPUCFDWorkbenchPanel: React.FC = () => {
                         >
                           {res.passed ? 'PASSED' : 'FAILED'}
                         </span>
-                        <span className="font-mono text-[10px] text-cyan-400">{res.metric}</span>
                       </div>
                     </div>
                   ))}

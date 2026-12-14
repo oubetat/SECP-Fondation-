@@ -20,7 +20,7 @@ for (const [cat, data] of Object.entries(gateReport.batteryReport.categoryBreakd
 }
 
 console.log('\n=== MUTATION REPORT DETAILS ===');
-for (const detail of gateReport.batteryReport.mutationReport.details) {
+for (const detail of gateReport.batteryReport.mutationReport.details ?? []) {
   console.log(`[${detail.detected ? 'DETECTED' : 'MISSED'}] ${detail.mutationType}: ${detail.mutationDescription}`);
   if (detail.detectedIssues.length > 0) {
     console.log(`  Issues: ${detail.detectedIssues.join('; ')}`);

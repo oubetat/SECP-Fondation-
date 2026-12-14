@@ -48,30 +48,69 @@ export const AIDesignReviewWorkbenchPanel: React.FC = () => {
       findings: [
         {
           findingId: 'FND-001',
-          ruleCategory: 'GEOMETRY_TOPOLOGY',
+          category: 'GEOMETRY_FAILURE',
           severity: 'HIGH',
+          verificationState: 'AI_SUSPECTED',
+          status: 'OPEN',
           title: 'Non-manifold Edge Topology Detected',
           description: 'Edge E-1042 shares 3 incident surfaces causing topological ambiguity for CAM 5-axis generation.',
-          location: { x: 12.4, y: 55.0, z: -10.2 },
-          recommendedAction: 'Apply 0.5mm split fillet or separate feature boolean.'
+          location: {
+            type: 'EDGE',
+            entityId: 'E-1042',
+            name: 'Non-manifold Edge E-1042',
+            coordinates: [12.4, 55.0, -10.2]
+          },
+          evidence: [],
+          recommendation: 'Apply 0.5mm split fillet or separate feature boolean.',
+          aiExplanation: {
+            whyFlagged: 'Edge E-1042 exhibits non-manifold surface adjacency.',
+            triggerEvidence: '3 incident surfaces on E-1042',
+            engineerActionRecommended: 'Inspect B-Rep adjacency and apply 0.5mm split fillet.'
+          }
         },
         {
           findingId: 'FND-002',
-          ruleCategory: 'DFM_MACHINING',
+          category: 'MANUFACTURABILITY_RISK',
           severity: 'MEDIUM',
+          verificationState: 'AI_SUSPECTED',
+          status: 'OPEN',
           title: 'Deep Cavity Aspect Ratio Exceeds 8:1',
           description: 'Internal bore depth is 65mm with 7mm diameter, causing excessive endmill deflection and chatter risk.',
-          location: { x: 0.0, y: 0.0, z: 22.5 },
-          recommendedAction: 'Add relief undercut or specify EDM wire process.'
+          location: {
+            type: 'FEATURE',
+            entityId: 'BORE-01',
+            name: 'Internal Bore Feature',
+            coordinates: [0.0, 0.0, 22.5]
+          },
+          evidence: [],
+          recommendation: 'Add relief undercut or specify EDM wire process.',
+          aiExplanation: {
+            whyFlagged: 'Cavity depth-to-diameter ratio exceeds standard 8:1 endmill threshold.',
+            triggerEvidence: '65mm bore depth / 7mm bore diameter',
+            engineerActionRecommended: 'Evaluate relief undercut or wire EDM routing.'
+          }
         },
         {
           findingId: 'FND-003',
-          ruleCategory: 'GDT_TOLERANCES',
+          category: 'TOLERANCE_GD_T',
           severity: 'LOW',
+          verificationState: 'AI_SUSPECTED',
+          status: 'OPEN',
           title: 'Missing Datum Reference Frame on Secondary Pattern',
           description: '4x M4 bolt circle lacks explicit position tolerance back to Datum [A|B|C].',
-          location: { x: 30.0, y: 30.0, z: 0.0 },
-          recommendedAction: 'Add true position callout ⌀0.15 [A|B|C].'
+          location: {
+            type: 'FEATURE',
+            entityId: 'BOLT-PATTERN-4X',
+            name: '4x M4 Bolt Circle Pattern',
+            coordinates: [30.0, 30.0, 0.0]
+          },
+          evidence: [],
+          recommendation: 'Add true position callout ⌀0.15 [A|B|C].',
+          aiExplanation: {
+            whyFlagged: 'Secondary bolt pattern omits primary datum reference frame callout.',
+            triggerEvidence: 'Missing GD&T position frame on 4x M4 pattern',
+            engineerActionRecommended: 'Assign true position ⌀0.15 [A|B|C] in drawing tolerances.'
+          }
         }
       ]
     });

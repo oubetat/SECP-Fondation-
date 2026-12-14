@@ -128,7 +128,7 @@ export const GPULinearAlgebraWorkbenchPanel: React.FC = () => {
 
       setLastResult(res);
       GPULinearAlgebraEvidenceGenerator.generateAndLinkEvidence(res);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
     } finally {
       setIsExecuting(false);
@@ -144,7 +144,7 @@ export const GPULinearAlgebraWorkbenchPanel: React.FC = () => {
       const res = await backend.spmv(activeCSR, x);
       setSparseResult(res);
       GPULinearAlgebraEvidenceGenerator.generateAndLinkEvidence(res);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
     } finally {
       setIsExecuting(false);
@@ -186,7 +186,7 @@ export const GPULinearAlgebraWorkbenchPanel: React.FC = () => {
 
       setReductionResult(res);
       GPULinearAlgebraEvidenceGenerator.generateAndLinkEvidence(res);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
     } finally {
       setIsExecuting(false);
@@ -198,7 +198,7 @@ export const GPULinearAlgebraWorkbenchPanel: React.FC = () => {
     try {
       const report = await GPULinearAlgebraBenchmark.runBenchmarkSuite();
       setBenchmarkReport(report);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
     } finally {
       setIsBenchmarking(false);
@@ -210,7 +210,7 @@ export const GPULinearAlgebraWorkbenchPanel: React.FC = () => {
     try {
       const rep = await HardAcceptanceGate297.executeGate();
       setGateReport(rep);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
     } finally {
       setIsGateRunning(false);
@@ -290,7 +290,7 @@ export const GPULinearAlgebraWorkbenchPanel: React.FC = () => {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`flex items-center space-x-2 py-3 border-b-2 font-medium transition-all ${
                 isActive
                   ? 'border-indigo-500 text-indigo-400'
@@ -651,7 +651,7 @@ export const GPULinearAlgebraWorkbenchPanel: React.FC = () => {
                     <label className="text-xs text-slate-400 block mb-1">Reduction / Norm Type</label>
                     <select
                       value={reductionOp}
-                      onChange={(e) => setReductionOp(e.target.value as any)}
+                      onChange={(e) => setReductionOp(e.target.value as typeof reductionOp)}
                       className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-slate-200"
                     >
                       <option value="L2_NORM">L2 Norm (||x||_2)</option>
@@ -791,7 +791,7 @@ export const GPULinearAlgebraWorkbenchPanel: React.FC = () => {
                   <div className="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
                     <span className="text-slate-400 text-[10px] uppercase font-mono block">VERIFICATION</span>
                     <span className="text-xl font-bold text-emerald-400 font-mono">
-                      {benchmarkReport.summary.verificationPassRate?.toFixed(1) ?? 100}% MATCH
+                      {(benchmarkReport.summary.allNumericallyEquivalent ? 100 : 0).toFixed(1)}% MATCH
                     </span>
                   </div>
                 </div>

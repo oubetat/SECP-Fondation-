@@ -39,7 +39,8 @@ import { ResultProvenanceTracker } from '../engine/fem/verification/ResultProven
 import { HardAcceptanceGate240, GateReport } from '../engine/fem/verification/HardAcceptanceGate240';
 import { AnalysisType } from '../engine/fem/verification/types';
 import { FEMMesh } from '../engine/fem/mesh/FEMMesh';
-import { deriveTruthProvenance, TruthOrigin, CanonicalPickResult } from '../engine/context/EngineeringContext';
+import { deriveTruthProvenance, TruthOrigin } from '../engine/context/EngineeringContext';
+import { CanonicalPickResult } from '../engine/viewport/CanonicalPickingContract';
 import { useEngineeringToolContext } from '../engine/telemetry/useEngineeringToolContext';
 
 interface MaterialDef {
@@ -169,7 +170,7 @@ export function SimulationCaePanel({
       hasActiveGeometry,
       algorithmType: 'PROCEDURAL_FEM_MESH',
       documentId: canonicalDocument?.documentId,
-      revision: canonicalDocument?.revision,
+      revision: typeof canonicalDocument?.revision === 'number' ? canonicalDocument.revision : undefined,
       inputHash: mesh?.meshHash,
       isExecuting: isSolving || isMeshing,
       hasResult: Boolean(solutionReport),
@@ -205,7 +206,7 @@ export function SimulationCaePanel({
   // Synchronize selection: If user clicks a face in CAD viewport, offer to bind it
   const handleBindSelectedFace = (target: 'FIXED' | 'LOAD') => {
     if (!selectedCanonicalFace) return;
-    const tag = selectedCanonicalFace.faceTag || selectedCanonicalFace.faceId;
+    const tag = selectedCanonicalFace.persistentId || selectedCanonicalFace.faceId;
     if (target === 'FIXED') {
       setFixedFaceTag(tag);
     } else {
@@ -314,8 +315,7 @@ export function SimulationCaePanel({
               .sort((a, b) => b.stressMPa - a.stressMPa)
               .slice(0, 5);
 
-            // Deterministic Provenance Hash
-            const docRev = canonicalDocument?.revision || 1;
+            const docRev = typeof canonicalDocument?.revision === 'number' ? canonicalDocument.revision : 1;
             const provenance = ResultProvenanceTracker.createProvenance(
               `FEM_${geometryStats.name.replace(/\s+/g, '_')}_REV${docRev}`,
               mesh,
@@ -515,7 +515,7 @@ export function SimulationCaePanel({
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveStep(tab.id as any)}
+                onClick={() => setActiveStep(tab.id as 'SETUP' | 'MESH' | 'SOLVE' | 'POST' | 'VERIFICATION')}
                 className={`py-2.5 px-3 rounded-xl border flex items-center justify-center gap-2 transition cursor-pointer ${
                   isCurrent
                     ? 'bg-blue-600/20 border-blue-500/50 text-blue-400 shadow-md shadow-blue-500/10'
@@ -576,7 +576,7 @@ export function SimulationCaePanel({
                   </span>
                   {selectedCanonicalFace ? (
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
-                      {selectedCanonicalFace.faceTag || selectedCanonicalFace.faceId}
+                      {selectedCanonicalFace.persistentId || selectedCanonicalFace.faceId}
                     </span>
                   ) : (
                     <span className="text-[10px] text-slate-500 italic">No face selected</span>
@@ -831,7 +831,7 @@ export function SimulationCaePanel({
                       <label className="text-slate-400 block mb-1">Load Type:</label>
                       <select
                         value={loadType}
-                        onChange={(e) => setLoadType(e.target.value as any)}
+                        onChange={(e) => setLoadType(e.target.value as 'FORCE' | 'PRESSURE')}
                         className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white text-xs font-bold"
                       >
                         <option value="FORCE">Concentrated Force (N)</option>
@@ -843,7 +843,7 @@ export function SimulationCaePanel({
                       <label className="text-slate-400 block mb-1">Direction Vector:</label>
                       <select
                         value={loadDirection}
-                        onChange={(e) => setLoadDirection(e.target.value as any)}
+                        onChange={(e) => setLoadDirection(e.target.value as 'X' | 'Y' | 'Z' | '-Y' | '-Z')}
                         className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white text-xs font-mono"
                       >
                         <option value="-Z">-Z (Transverse Gravity / Downforce)</option>
@@ -882,7 +882,7 @@ export function SimulationCaePanel({
                   <label className="text-slate-400 block mb-1">Stiffness Solver Method:</label>
                   <select
                     value={solverType}
-                    onChange={(e) => setSolverType(e.target.value as any)}
+                    onChange={(e) => setSolverType(e.target.value as 'SPARSE_CHOLESKY' | 'PCG_CONJUGATE' | 'GMRES')}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white text-xs font-bold"
                   >
                     <option value="SPARSE_CHOLESKY">Sparse Cholesky (LL^T) — Direct, High Precision</option>

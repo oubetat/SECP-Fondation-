@@ -259,7 +259,7 @@ export const ValidationGateWorkspace: React.FC = () => {
                 <label className="block text-slate-400 mb-1">Physics / Turbulence Model</label>
                 <select
                   value={physicsModel}
-                  onChange={(e) => setPhysicsModel(e.target.value as any)}
+                  onChange={(e) => setPhysicsModel(e.target.value as 'LAMINAR' | 'RANS_KE' | 'RANS_SST')}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white"
                 >
                   <option value="LAMINAR">Laminar Navier-Stokes</option>
@@ -272,10 +272,10 @@ export const ValidationGateWorkspace: React.FC = () => {
                 <label className="block text-slate-400 mb-1">Temporal Scheme</label>
                 <select
                   value={temporalScheme}
-                  onChange={(e) => setTemporalScheme(e.target.value as any)}
+                  onChange={(e) => setTemporalScheme(e.target.value as TemporalScheme)}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white"
                 >
-                  <option value={TemporalScheme.BACKWARD_EULER}>1st-Order Backward Euler</option>
+                  <option value={TemporalScheme.EULER_IMPLICIT}>1st-Order Backward Euler</option>
                   <option value={TemporalScheme.BDF2}>2nd-Order BDF2</option>
                   <option value={TemporalScheme.CRANK_NICOLSON}>Crank-Nicolson (Energy-Conserving)</option>
                 </select>

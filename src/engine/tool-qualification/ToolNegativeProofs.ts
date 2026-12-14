@@ -48,7 +48,7 @@ export class ToolNegativeProofs {
       const doc = createDefaultDocument('DOC-TP-NEG-002', 'Negative Doc');
       const invalidIntent: any = { toolId: 'FEATURE_EXTRUDE', documentId: 'WRONG-DOC-ID', parameters: { depth: 10 } };
       const res = await CanonicalIntentDispatcher277.dispatch(invalidIntent, doc);
-      const passed = !res.success && res.error?.includes('INVALID_DOCUMENT');
+      const passed = Boolean(!res.success && res.error?.includes('INVALID_DOCUMENT'));
       results.push({
         proofId: 'TP-NEG-002',
         title: 'Rejection of Mismatched Document Intent',
@@ -120,6 +120,7 @@ export class ToolNegativeProofs {
     try {
       const doc = createDefaultDocument('DOC-TP-NEG-005', 'Negative Doc');
       // Artificially mutate features array without running DocumentEvaluator
+      doc.features = doc.features ?? [];
       doc.features.push({ id: 'FAKE-1', type: 'EXTRUDE', name: 'Fake Extrude', parameters: { depth: 10 }, isSuppressed: false } as any);
       const syncEngine = StateSyncEngine.getInstance();
       syncEngine.registerDocument(doc);
@@ -230,7 +231,7 @@ export class ToolNegativeProofs {
       const staleDoc = JSON.parse(JSON.stringify(doc));
       staleDoc.revision = 3; // Stale revision
       const res = syncEngine.applyMutation(staleDoc, 'MUTATION');
-      const passed = !res.success && res.error?.includes('Out-of-Order event rejected');
+      const passed = Boolean(!res.success && res.error?.includes('Out-of-Order event rejected'));
       results.push({
         proofId: 'TP-NEG-009',
         title: 'Rejection of Stale Revision Overwrite',
@@ -278,18 +279,116 @@ export class ToolNegativeProofs {
       });
     }
 
-    // TP-NEG-011: Regenerate stage returning cached hash without kernel evaluation MUST be rejected
+    // TP-NEG-011: Regenerate stage MUST execute Kernel on valid docs & reject/clear unbacked cached hashes without fabricating synthetic geometry
     try {
-      const doc = createDefaultDocument('DOC-TP-NEG-011', 'Negative Doc');
-      const evalRes = DocumentEvaluator.evaluate(doc);
-      // Verify evaluation computes real B-Rep hashes on document.derived
-      const passed = evalRes.success && evalRes.document.derived?.bRepHash !== undefined && evalRes.document.derived?.bRepHash !== 'EMPTY';
+      const sha256Re = /^[a-f0-9]{64}$/i;
+
+      // Part A1: Default assembly doc with fake cached hash HASH_INIT_001 MUST strip the unbacked bRepHash and not fabricate evaluatedShape
+      const unbackedDoc = createDefaultDocument('DOC-TP-NEG-011', 'Negative Doc');
+      const unbackedEval = DocumentEvaluator.evaluate(unbackedDoc, { skipPLMProjection: true });
+      const defaultFakeHashCleared =
+        unbackedEval.evaluatedShape === undefined &&
+        unbackedEval.document.derived?.bRepHash === undefined;
+
+      // Part A2: Invalid empty-sketch extrude PART doc seeded with fake cached hash MUST fail & invalidate without fabricating synthetic solid
+      const invalidPartDoc: EngineeringDocument = {
+        documentId: 'DOC-TP-NEG-011-INVALID',
+        revision: 1,
+        type: 'PART',
+        units: { system: 'SI_MM', length: 'mm', mass: 'kg', force: 'N', pressure: 'MPa', angle: 'deg' },
+        sketches: [{ id: 'SK-EMPTY', name: 'Empty', plane: 'XY', entities: [] }],
+        constraints: [],
+        features: [{
+          id: 'F-BAD',
+          featureId: 'F-BAD',
+          name: 'InvalidExtrude',
+          type: 'EXTRUDE',
+          parentId: 'SK-EMPTY',
+          dependencyIds: ['SK-EMPTY'],
+          parameters: { sketchId: 'SK-EMPTY', depth: 20 }
+        }],
+        parameters: [],
+        topologyMap: { version: 1, faceMap: {}, hashes: { geometryHash: 'CACHED_FAKE_HASH_011' } },
+        derived: { bRepHash: 'CACHED_FAKE_HASH_011' },
+        evidence: []
+      };
+      const invalidEval = DocumentEvaluator.evaluate(invalidPartDoc, { skipPLMProjection: true });
+      const fakeHashRejected =
+        defaultFakeHashCleared &&
+        !invalidEval.success &&
+        invalidEval.evaluatedShape === undefined &&
+        invalidEval.document.derived?.bRepHash === undefined &&
+        invalidEval.document.derived?.outputStatus === 'INVALIDATED';
+
+      // Part B: Valid parametric document with fake cached hash MUST run kernel, replace fake hash with SHA-256, and recompute on parameter change
+      const validDoc: EngineeringDocument = {
+        documentId: 'DOC-TP-NEG-011-VALID',
+        revision: 1,
+        units: { system: 'SI_MM', length: 'mm', mass: 'kg', force: 'N', pressure: 'MPa', angle: 'deg' },
+        sketches: [{
+          id: 'SK-1',
+          name: 'ClosedProfile',
+          plane: 'XY',
+          closedProfile: true,
+          entities: [
+            { type: 'LINE', id: 'E0', data: { x1: 0, y1: 0, x2: 40, y2: 0 } },
+            { type: 'LINE', id: 'E1', data: { x1: 40, y1: 0, x2: 40, y2: 40 } },
+            { type: 'LINE', id: 'E2', data: { x1: 40, y1: 40, x2: 0, y2: 40 } },
+            { type: 'LINE', id: 'E3', data: { x1: 0, y1: 40, x2: 0, y2: 0 } }
+          ]
+        }],
+        constraints: [],
+        features: [{
+          id: 'F-1',
+          featureId: 'F-1',
+          name: 'BaseExtrude',
+          type: 'EXTRUDE',
+          parentId: 'SK-1',
+          dependencyIds: ['SK-1'],
+          parameters: { sketchId: 'SK-1', depth: 20 }
+        }],
+        parameters: [],
+        topologyMap: { version: 1, faceMap: {}, hashes: { geometryHash: 'CACHED_FAKE_HASH_011' } },
+        derived: { bRepHash: 'CACHED_FAKE_HASH_011' },
+        evidence: []
+      };
+
+      const eval1 = DocumentEvaluator.evaluate(validDoc, { generateMesh: true, skipPLMProjection: true });
+      const hash1 = eval1.document.derived?.bRepHash;
+      const validEval1 =
+        eval1.success &&
+        eval1.evaluatedShape?.shapeType === 'SOLID' &&
+        (eval1.evaluatedShape.outerShell?.orientedFaces?.length ?? 0) >= 6 &&
+        typeof hash1 === 'string' &&
+        hash1 !== 'CACHED_FAKE_HASH_011' &&
+        sha256Re.test(hash1);
+
+      // Mutate depth and re-evaluate -> kernel MUST produce a new distinct SHA-256 B-Rep hash
+      const mutatedDoc: EngineeringDocument = {
+        ...eval1.document,
+        revision: 2,
+        features: [{
+          ...eval1.document.features![0],
+          parameters: { sketchId: 'SK-1', depth: 45 }
+        }]
+      };
+      const eval2 = DocumentEvaluator.evaluate(mutatedDoc, { generateMesh: true, skipPLMProjection: true });
+      const hash2 = eval2.document.derived?.bRepHash;
+      const validEval2 =
+        eval2.success &&
+        typeof hash2 === 'string' &&
+        sha256Re.test(hash2) &&
+        hash2 !== hash1;
+
+      const passed = fakeHashRejected && validEval1 && validEval2;
       results.push({
         proofId: 'TP-NEG-011',
         title: 'Mandatory Kernel Evaluation on Regenerate',
         passed,
-        description: 'Verifies that DocumentEvaluator computes authentic B-Rep hash.',
-        details: passed ? `Real hash computed: ${evalRes.document.derived?.bRepHash}` : 'Hash missing.'
+        description: 'Verifies that DocumentEvaluator clears unbacked fake hashes without fabricating geometry, executes the B-Rep kernel on valid features, and recomputes distinct SHA-256 B-Rep hashes on mutation.',
+        details: passed
+          ? `Unbacked fake hash cleared; valid kernel hashes computed (${hash1?.slice(0, 12)} -> ${hash2?.slice(0, 12)}).`
+          : `Failed: fakeHashRejected=${fakeHashRejected}, validEval1=${validEval1}, validEval2=${validEval2}, hash1=${hash1}, hash2=${hash2}`
       });
     } catch (e: any) {
       results.push({

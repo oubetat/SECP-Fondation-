@@ -86,11 +86,13 @@ export class AssemblyEngine {
         localTransform: {
           position: { x: 0, y: 0, z: 0 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: computeTransformMatrix({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 })
         },
         worldTransform: {
           position: { x: 0, y: 0, z: 0 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: computeTransformMatrix({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 })
         }
       },
@@ -109,11 +111,13 @@ export class AssemblyEngine {
         localTransform: {
           position: { x: -10, y: -10, z: 180 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: computeTransformMatrix({ x: -10, y: -10, z: 180 }, { x: 0, y: 0, z: 0 })
         },
         worldTransform: {
           position: { x: -10, y: -10, z: 180 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: computeTransformMatrix({ x: -10, y: -10, z: 180 }, { x: 0, y: 0, z: 0 })
         }
       },
@@ -132,11 +136,13 @@ export class AssemblyEngine {
         localTransform: {
           position: { x: 100, y: 60, z: -20 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: computeTransformMatrix({ x: 100, y: 60, z: -20 }, { x: 0, y: 0, z: 0 })
         },
         worldTransform: {
           position: { x: 100, y: 60, z: -20 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: computeTransformMatrix({ x: 100, y: 60, z: -20 }, { x: 0, y: 0, z: 0 })
         }
       },
@@ -155,11 +161,13 @@ export class AssemblyEngine {
         localTransform: {
           position: { x: -120, y: 60, z: 40 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: computeTransformMatrix({ x: -120, y: 60, z: 40 }, { x: 0, y: 0, z: 0 })
         },
         worldTransform: {
           position: { x: -120, y: 60, z: 40 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: computeTransformMatrix({ x: -120, y: 60, z: 40 }, { x: 0, y: 0, z: 0 })
         }
       },

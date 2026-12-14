@@ -197,6 +197,40 @@ export class FEAModelGenerator {
       mappingStatus: 'VALID'
     });
 
+    // Triangulate 3D BAR_1D space truss so every free node has full 3-axis axial stiffness
+    const addTrussBrace = (n1: number, n2: number, materialId: string = carbonMat.id): void => {
+      elements.push({
+        id: currentElemId++,
+        type: 'BAR_1D',
+        nodeIds: [n1, n2],
+        materialId,
+        crossSectionArea: 0.005
+      });
+    };
+
+    const armMidNodes = [2, 5, 8, 11];
+    const armEndNodes = [3, 6, 9, 12];
+    const motorNodes = [4, 7, 10, 13];
+
+    for (let i = 0; i < 4; i++) {
+      const next = (i + 1) % 4;
+      const prev = (i + 3) % 4;
+      // Perimeter X/Y frame braces between adjacent mid-arms
+      addTrussBrace(armMidNodes[i], armMidNodes[next]);
+      // Diagonal Z struts from hub and payload to landing gear feet
+      addTrussBrace(1, landingGearNodes[i]);
+      addTrussBrace(18, landingGearNodes[i], 'mat-aluminum-7075');
+      // Out-of-plane & lateral braces from mid-arms to adjacent landing gear and end-arms
+      addTrussBrace(armMidNodes[i], landingGearNodes[next]);
+      addTrussBrace(armEndNodes[i], landingGearNodes[i]);
+      addTrussBrace(armEndNodes[i], armMidNodes[prev]);
+      addTrussBrace(armEndNodes[i], armMidNodes[next]);
+      // Lateral & Z braces from motor mounts to adjacent mid-arms
+      addTrussBrace(motorNodes[i], armMidNodes[i], 'mat-aluminum-7075');
+      addTrussBrace(motorNodes[i], armMidNodes[prev], 'mat-aluminum-7075');
+      addTrussBrace(motorNodes[i], armMidNodes[next], 'mat-aluminum-7075');
+    }
+
     // Additional materials
     materialAssignments.push({
       componentId: 'COMP-MOTOR-MOUNTS',
@@ -213,11 +247,16 @@ export class FEAModelGenerator {
 
     // 2. Build Boundary Conditions from Load Case
     const boundaryConditions: BoundaryCondition[] = [];
+    let lgAssignIdx = 0;
     if (loadCase.boundaryConditions) {
       loadCase.boundaryConditions.forEach((bcSpec, idx) => {
         let targetNodeId = 1; // Default to hub
         if (bcSpec.targetType === 'LANDING_GEAR' || bcSpec.constraintType === 'FIXED') {
-          targetNodeId = 14; // Landing gear foot
+          if (bcSpec.targetName.includes('FL') || bcSpec.name.includes('Foot 1')) targetNodeId = 14;
+          else if (bcSpec.targetName.includes('FR') || bcSpec.name.includes('Foot 2')) targetNodeId = 15;
+          else if (bcSpec.targetName.includes('RL') || bcSpec.name.includes('Foot 3')) targetNodeId = 16;
+          else if (bcSpec.targetName.includes('RR') || bcSpec.name.includes('Foot 4')) targetNodeId = 17;
+          else targetNodeId = landingGearNodes[lgAssignIdx++ % landingGearNodes.length];
         } else if (bcSpec.name.includes('Center Hub') || bcSpec.targetName.includes('Hub')) {
           targetNodeId = 1;
         }
@@ -231,22 +270,17 @@ export class FEAModelGenerator {
       });
     }
 
-    // Default ground support boundary conditions if none provided or for in-flight stability
-    // To prevent singularity in 3D truss models, we need at least 6 DOF constraints.
-    // Constraining all 4 landing gear feet (12 DOFs) is a safe way to ensure stability.
-    if (boundaryConditions.length <= 1) {
-      landingGearNodes.forEach((lgNodeId, idx) => {
-        // Only add if not already constrained
-        if (!boundaryConditions.some(bc => bc.nodeId === lgNodeId)) {
-          boundaryConditions.push({
-            id: `BC-STABILITY-LG-${idx + 1}`,
-            nodeId: lgNodeId,
-            type: 'FIXED',
-            constrainedDOFs: [true, true, true]
-          });
-        }
-      });
-    }
+    // Ensure all 4 landing gear feet (12 DOFs spanning X, Y, Z) are constrained to eliminate rigid-body modes
+    landingGearNodes.forEach((lgNodeId, idx) => {
+      if (!boundaryConditions.some(bc => bc.nodeId === lgNodeId)) {
+        boundaryConditions.push({
+          id: `BC-STABILITY-LG-${idx + 1}`,
+          nodeId: lgNodeId,
+          type: 'FIXED',
+          constrainedDOFs: [true, true, true]
+        });
+      }
+    });
 
     // 3. Build Load Definitions from Load Case
     const loads: LoadDefinition[] = [];

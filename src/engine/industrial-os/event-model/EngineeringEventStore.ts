@@ -8,9 +8,6 @@ import {
 } from './types';
 import { EngineeringClock, WallClock } from '../../core/clock';
 
-const fs = null;
-const path = null;
-
 export class EngineeringEventStore {
   private events: EngineeringEvent[] = [];
   private sequenceCounter: number = 0;
@@ -79,6 +76,7 @@ export class EngineeringEventStore {
       ? crypto.randomBytes(16).toString('hex') 
       : Math.random().toString(36).substring(2);
     const id = `EVENT-${rawUuid}`;
+    const prevSeq = this.sequenceCounter;
     const sequence = ++this.sequenceCounter;
 
     // Hash calculation for provenance
@@ -123,11 +121,18 @@ export class EngineeringEventStore {
 
     const validation = this.validate(event);
     if (!validation.isValid) {
+      this.sequenceCounter = prevSeq;
       throw new Error(`[EngineeringEventStore] Event validation failed: ${validation.errors.join(', ')}`);
     }
 
     this.events.push(event);
-    this.trySaveToPersistence();
+    try {
+      this.trySaveToPersistence();
+    } catch (err) {
+      this.events.pop();
+      this.sequenceCounter = prevSeq;
+      throw err;
+    }
     for (const listener of this.listeners) {
       try {
         listener(event);
@@ -260,61 +265,110 @@ export class EngineeringEventStore {
   // 5. PERSISTENCE
   // ============================================================================
 
-  private isPersistScheduled = false;
+  private getPersistenceFilePath(): string | null {
+    if (typeof process !== 'undefined' && typeof process.cwd === 'function') {
+      const pathNode = require('path');
+      return pathNode.join(process.cwd(), '.engineering_event_store.json');
+    }
+    return null;
+  }
+
+  public captureSnapshot(): { events: EngineeringEvent[]; sequenceCounter: number } {
+    return {
+      events: [...this.events],
+      sequenceCounter: this.sequenceCounter
+    };
+  }
+
+  public restoreSnapshot(snapshot: { events: EngineeringEvent[]; sequenceCounter: number }): void {
+    this.events = [...snapshot.events];
+    this.sequenceCounter = snapshot.sequenceCounter;
+    try {
+      this.trySaveToPersistence();
+    } catch {
+      // Do not re-introduce rolled-back events if storage itself is unavailable
+    }
+  }
 
   private trySaveToPersistence(): void {
     if (typeof localStorage !== 'undefined') {
       try {
         localStorage.setItem(EngineeringEventStore.STORAGE_KEY, JSON.stringify(this.events));
       } catch (e) {
-        console.warn('[EngineeringEventStore] Failed to save to localStorage:', e);
+        throw new Error(`[EngineeringEventStore] Failed to save to localStorage: ${e instanceof Error ? e.message : String(e)}`);
       }
     } else if (typeof process !== 'undefined' && typeof process.cwd === 'function') {
-      if (!this.isPersistScheduled) {
-        this.isPersistScheduled = true;
-        const scheduler = typeof setImmediate !== 'undefined' ? setImmediate : setTimeout;
-        scheduler(() => {
-          this.isPersistScheduled = false;
+      const fsNode = require('fs');
+      const filePath = this.getPersistenceFilePath();
+      if (filePath) {
+        const tmpPath = `${filePath}.tmp.${process.pid}.${Date.now()}`;
+        try {
+          fsNode.writeFileSync(tmpPath, JSON.stringify(this.events, null, 2));
+          fsNode.renameSync(tmpPath, filePath);
+        } catch (e) {
           try {
-            const fsNode = require('fs');
-            const pathNode = require('path');
-            fsNode.writeFileSync(
-              pathNode.join(process.cwd(), '.engineering_event_store.json'), 
-              JSON.stringify(this.events, null, 2)
-            );
-          } catch (e) {
-            // ignore
-          }
-        }, 0);
+            if (fsNode.existsSync(tmpPath)) fsNode.unlinkSync(tmpPath);
+          } catch {}
+          throw new Error(`[EngineeringEventStore] Failed to save to persistence file: ${e instanceof Error ? e.message : String(e)}`);
+        }
       }
     }
   }
 
+  public reloadFromPersistence(): void {
+    this.events = [];
+    this.sequenceCounter = 0;
+    this.tryLoadFromPersistence();
+  }
+
   private tryLoadFromPersistence(): void {
+    let raw: string | null = null;
+
     if (typeof localStorage !== 'undefined') {
-      try {
-        const raw = localStorage.getItem(EngineeringEventStore.STORAGE_KEY);
-        if (raw) {
-          this.events = JSON.parse(raw);
-          this.sequenceCounter = this.events.reduce((max, e) => Math.max(max, e.sequence), 0);
-        }
-      } catch (e) {
-        console.warn('[EngineeringEventStore] Failed to load from localStorage:', e);
-      }
+      raw = localStorage.getItem(EngineeringEventStore.STORAGE_KEY);
     } else if (typeof process !== 'undefined' && typeof process.cwd === 'function') {
-      try {
-        const fsNode = require('fs');
-        const pathNode = require('path');
-        const filePath = pathNode.join(process.cwd(), '.engineering_event_store.json');
-        if (fsNode.existsSync(filePath)) {
-          const raw = fsNode.readFileSync(filePath, 'utf8');
-          this.events = JSON.parse(raw);
-          this.sequenceCounter = this.events.reduce((max, e) => Math.max(max, e.sequence), 0);
-        }
-      } catch (e) {
-        // ignore
+      const fsNode = require('fs');
+      const filePath = this.getPersistenceFilePath();
+      if (filePath && fsNode.existsSync(filePath)) {
+        raw = fsNode.readFileSync(filePath, 'utf8');
       }
     }
+
+    if (!raw) {
+      return;
+    }
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      throw new Error('[EngineeringEventStore] Corrupt persistence payload: expected array of events');
+    }
+
+    const seenIds = new Set<string>();
+    const loadedEvents: EngineeringEvent[] = [];
+    for (const item of parsed) {
+      const ev = item as EngineeringEvent;
+      if (ev && ev.id) {
+        if (seenIds.has(ev.id)) {
+          throw new Error(`[EngineeringEventStore] Duplicate event ID in persisted store: ${ev.id}`);
+        }
+        seenIds.add(ev.id);
+      }
+      const validation = this.validate(ev);
+      if (!validation.isValid) {
+        throw new Error(`[EngineeringEventStore] Persisted event validation failed (${ev?.id ?? 'UNKNOWN'}): ${validation.errors.join(', ')}`);
+      }
+      loadedEvents.push(Object.freeze({
+        ...ev,
+        actor: Object.freeze({ ...ev.actor }),
+        source: Object.freeze({ ...ev.source }),
+        objectRefs: Object.freeze([...(ev.objectRefs || [])]),
+        payload: Object.freeze({ ...(ev.payload || {}) }),
+        provenance: Object.freeze({ ...ev.provenance })
+      }));
+    }
+
+    this.events = loadedEvents;
+    this.sequenceCounter = this.events.reduce((max, e) => Math.max(max, e.sequence), 0);
   }
 
   // ============================================================================
@@ -342,5 +396,22 @@ export class EngineeringEventStore {
   public clear(): void {
     this.events = [];
     this.sequenceCounter = 0;
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.removeItem(EngineeringEventStore.STORAGE_KEY);
+      } catch {
+        // Ignore storage errors on reset
+      }
+    } else if (typeof process !== 'undefined' && typeof process.cwd === 'function') {
+      try {
+        const fsNode = require('fs');
+        const filePath = this.getPersistenceFilePath();
+        if (filePath && fsNode.existsSync(filePath)) {
+          fsNode.unlinkSync(filePath);
+        }
+      } catch {
+        // Ignore cleanup errors on reset
+      }
+    }
   }
 }

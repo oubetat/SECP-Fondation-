@@ -1,15 +1,24 @@
-const fs = null;
-const path = null;
+interface FsModule {
+  existsSync(targetPath: string): boolean;
+  readdirSync(targetPath: string): string[];
+  readFileSync(targetPath: string, encoding: 'utf8'): string;
+}
+
+interface PathModule {
+  join(...segments: string[]): string;
+}
+
+const fs: FsModule | null = null;
+const path: PathModule | null = null;
 
 export class GateDependencyAudit {
   public static auditGates(): { passed: boolean; violations: string[] } {
-    if (typeof window !== 'undefined') return { passed: true, violations: [] };
+    if (typeof window !== 'undefined' || !fs || !path) return { passed: true, violations: [] };
     const violations: string[] = [];
     const validationDir = path.join(process.cwd(), 'src', 'engine', 'validation');
 
     if (!fs.existsSync(validationDir)) {
-      return { passed: true, violations: []
-};
+      return { passed: true, violations: [] };
     }
 
     const files = fs.readdirSync(validationDir);

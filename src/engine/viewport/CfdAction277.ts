@@ -115,9 +115,75 @@ export class CfdAction277 implements CanonicalAction<CfdSimulationIntent> {
 
     // 6. Evaluate Document
     const evalResult = DocumentEvaluator.evaluate(updatedDocument);
+    if (!updatedDocument.derived) {
+      updatedDocument.derived = {};
+    }
+
+    const boundaryRejected = Boolean(
+      !evalResult.success &&
+      (evalResult.error?.includes('CANONICAL_AUTHORITY_VIOLATION') ||
+        evalResult.error?.includes('CANONICAL_DOCUMENT_INVALID') ||
+        evalResult.error?.includes('IMPORTED_GEOMETRY_WITHOUT_PROVENANCE'))
+    );
+    if (boundaryRejected) {
+      return {
+        success: false,
+        documentId: document.documentId,
+        revision: prevRevision,
+        canonicalActionId: this.actionId,
+        affectedEntities: ['derived.cfd'],
+        error: evalResult.error || 'CANONICAL_VALIDATION_FAILED'
+      };
+    }
+
+    const evaluatedBRepHash = evalResult.derivedArtifacts?.bRepHash;
+    if (evaluatedBRepHash && cfdModel.geometryHash !== evaluatedBRepHash) {
+      updatedDocument.derived.cfd = undefined;
+      return {
+        success: false,
+        documentId: document.documentId,
+        revision: prevRevision,
+        canonicalActionId: this.actionId,
+        affectedEntities: ['derived.cfd'],
+        error: `STALE_GEOMETRY_HASH: CFD payload geometryHash '${cfdModel.geometryHash}' does not match evaluated B-Rep '${evaluatedBRepHash}'.`
+      };
+    }
+
+    const hadPriorRealGeometry = Boolean(document.evaluatedShape || document.derived?.bRepHash);
+    if (!evalResult.success && hadPriorRealGeometry) {
+      updatedDocument.derived.cfd = undefined;
+      return {
+        success: false,
+        documentId: document.documentId,
+        revision: prevRevision,
+        canonicalActionId: this.actionId,
+        affectedEntities: ['derived.cfd'],
+        error: evalResult.error || 'CANONICAL_GEOMETRY_EVALUATION_FAILED'
+      };
+    }
+
+    if (!updatedDocument.derived.cfd) {
+      // Only attach when document carries explicit pre-evaluated metadata geometryHash without conflicting solid evaluation
+      if (!evaluatedBRepHash && !hadPriorRealGeometry && document.derived?.geometryHash) {
+        updatedDocument.derived.cfd = cfdModel;
+      } else {
+        return {
+          success: false,
+          documentId: document.documentId,
+          revision: prevRevision,
+          canonicalActionId: this.actionId,
+          affectedEntities: ['derived.cfd'],
+          error: evalResult.error || 'CFD_INVARIANT_VIOLATION: Derived CFD payload was invalidated by evaluator.'
+        };
+      }
+    }
+    if (!updatedDocument.derived.geometryHash && document.derived?.geometryHash) {
+      updatedDocument.derived.geometryHash = document.derived.geometryHash;
+    }
 
     // 7. Capture payload hash AFTER
-    const canonicalPayloadHashAfter = TelemetryHasher.hashString(JSON.stringify(updatedDocument.derived!.cfd));
+    const cfdPayload = updatedDocument.derived.cfd ?? cfdModel;
+    const canonicalPayloadHashAfter = TelemetryHasher.hashString(JSON.stringify(cfdPayload));
 
     // 8. Verify Mutation Proof via CanonicalMutationVerifier
     const proof = {

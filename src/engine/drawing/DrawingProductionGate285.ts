@@ -182,21 +182,19 @@ export class DrawingValidator285 {
       }
       if (v.type === 'SECTION') {
         sectionViewCount++;
-        const sv = v as any;
-        if (!sv.parentViewId) {
+        if (!v.parentViewId) {
           errors.push(`CRITICAL: Section View ${v.name} is missing its parent view dependency.`);
         }
-        if (!sv.plane || !sv.plane.normal) {
+        if (!v.plane || !v.plane.normal) {
           errors.push(`CRITICAL: Section View ${v.name} is not linked to a physical Section Plane.`);
         }
       }
       if (v.type === 'DETAIL') {
         detailViewCount++;
-        const dv = v as any;
-        if (!dv.parentViewId) {
+        if (!v.parentViewId) {
           errors.push(`CRITICAL: Detail View ${v.name} lacks parent drawing view source reference.`);
         }
-        if (!dv.detailCircleCenter || dv.detailCircleRadiusMm <= 0) {
+        if (!v.detailCircleCenter || v.detailCircleRadiusMm <= 0) {
           errors.push(`CRITICAL: Detail View ${v.name} contains invalid source crop coordinates.`);
         }
       }

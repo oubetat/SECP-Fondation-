@@ -11,15 +11,30 @@ export class CapabilityPolicyEvaluator {
   public static evaluate(
     actor: string,
     capability: EngineeringCapability,
-    object: any,
+    object: unknown,
     additionalPolicies: string[] = []
   ): AuthorizationDecision {
+    const objRecord = object && typeof object === 'object' ? (object as Record<string, unknown>) : undefined;
+    const identityCandidate = objRecord?.identity;
+    const subject =
+      identityCandidate &&
+      typeof identityCandidate === 'object' &&
+      'identityId' in identityCandidate &&
+      typeof identityCandidate.identityId === 'string' &&
+      'objectType' in identityCandidate &&
+      typeof identityCandidate.objectType === 'string'
+        ? (identityCandidate as { identityId: string; objectType: string; [key: string]: unknown })
+        : {
+            identityId: typeof objRecord?.id === 'string' ? objRecord.id : 'ANONYMOUS',
+            objectType: typeof objRecord?.objectType === 'string' ? objRecord.objectType : 'OBJECT'
+          };
+
     const context = {
-      subject: object?.identity || { identityId: object?.id || 'ANONYMOUS', objectType: 'OBJECT' as any },
+      subject,
       operation: `EXECUTE_${capability.id}`,
       actor: { id: actor, type: 'USER', capabilities: [] },
       metadata: { capability },
-      environment: { timestamp: new Date().toISOString(), stage: 'PRODUCTION' as any }
+      environment: { timestamp: new Date().toISOString(), stage: 'PRODUCTION' }
     };
 
     const decision = this.policyEngine.evaluate(context);

@@ -35,3 +35,16 @@ export interface NurbsSurface {
   knotsV: number[];
   trimCurves?: TrimCurveUV[];
 }
+
+export interface BRepEdgeStitch {
+  edgeAId: string;
+  edgeBId: string;
+  maxDeviation: number;
+}
+
+export interface BRepShell {
+  surfaces: NurbsSurface[];
+  edgeStitches: BRepEdgeStitch[];
+  isWatertight: boolean;
+  isManifold: boolean;
+}

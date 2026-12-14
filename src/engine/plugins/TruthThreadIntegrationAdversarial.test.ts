@@ -207,7 +207,8 @@ describe('Plugin Truth Thread Integration Adversarial Battery (PT01–PT20)', ()
       engineeringIdentityId: objectId,
       canonicalHash: 'HASH-PROV-100',
       type: 'EXECUTION' as any,
-      version: 1,
+      version: '1',
+      evidenceRefs: [],
       createdAt: new Date().toISOString()
     });
 
@@ -218,7 +219,8 @@ describe('Plugin Truth Thread Integration Adversarial Battery (PT01–PT20)', ()
         engineeringIdentityId: objectId,
         canonicalHash: 'HASH-PROV-100', // Same hash
         type: 'EXECUTION' as any,
-        version: 1,
+        version: '1',
+        evidenceRefs: [],
         createdAt: new Date().toISOString()
       });
     }).toThrow(DuplicateNodeError);
@@ -275,7 +277,7 @@ describe('Plugin Truth Thread Integration Adversarial Battery (PT01–PT20)', ()
       artifactHash: releasedRevHash,
       evidenceRecords: incompleteEvidence,
       verificationSummaries: [],
-      scope: [CertificationScope.SIMULATION_ACCURACY],
+      scope: [CertificationScope.SIMULATION_RESULT],
       issuer: 'PLUGIN_ATTEMPTED_SELF_ISSUER'
     });
 
@@ -383,7 +385,7 @@ describe('Plugin Truth Thread Integration Adversarial Battery (PT01–PT20)', ()
       artifactHash: releasedRevHash,
       evidenceRecords: [], // Missing required evidence
       verificationSummaries: [],
-      scope: [CertificationScope.CAD_GEOMETRY_INTEGRITY],
+      scope: [CertificationScope.GEOMETRY_INTEGRITY],
       issuer: 'CORE_CERT_AUTHORITY'
     });
 
@@ -415,7 +417,7 @@ describe('Plugin Truth Thread Integration Adversarial Battery (PT01–PT20)', ()
       evidenceRecords: [envelope.evidenceLeaf],
       verificationSummaries: [],
       scope: [
-        CertificationScope.CAD_GEOMETRY_INTEGRITY,
+        CertificationScope.GEOMETRY_INTEGRITY,
         CertificationScope.SIMULATION_RESULT,
         CertificationScope.MANUFACTURING // Missing DFM/CAM evidence
       ],

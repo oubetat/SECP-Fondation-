@@ -341,7 +341,7 @@ export class ShopFloorExecutionEngine {
         Object.keys(session.toolConsumption),
         session.machineId,
         execPackage.clDataHash || '',
-        execPackage.ncProgramHash || execPackage.packageHash
+        execPackage.ncProgramHash || execPackage.packageHash || ''
       );
       producedParts.push(pInstance);
       session.partInstances.push(pInstance);

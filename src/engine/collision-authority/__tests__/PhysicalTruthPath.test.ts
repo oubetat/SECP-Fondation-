@@ -37,7 +37,8 @@ describe('Physical Truth Path Integration Proof', () => {
           ],
           indices: [0, 1, 2]
         }
-      }
+      },
+      evidence: []
     };
 
     // Register document in the authority's resolver
@@ -124,7 +125,8 @@ describe('Physical Truth Path Integration Proof', () => {
           vertices: [0, 0, 0, 10, 0, 0, 0, 10, 0],
           indices: [0, 1, 2]
         }
-      }
+      },
+      evidence: []
     };
 
     CollisionAuthority.getResolver().register(doc);

@@ -13,7 +13,7 @@ import { HumanForwardKinematicsEngine } from '../kinematics/HumanForwardKinemati
 import { SkeletalTopologyEngine } from '../topology/SkeletalTopologyEngine';
 import { AnthropometricDatasetRegistry } from '../anthropometry/AnthropometricDatasetRegistry';
 import { AnatomicalRegion } from '../types/SkeletalTopologyTypes';
-import { EngineeringDocument } from '../../cad-kernel/document/CADDocument';
+import { EngineeringDocument, DEFAULT_UNIT_SYSTEM_MM } from '../../cad-kernel/document/CADDocument';
 import { Vector3D } from '../../assembly/graph/types';
 
 describe('SECP-HFEE-001 TASK 007-002-C — Workstation Numerical & Canonical Integrity Audit', () => {
@@ -292,8 +292,9 @@ describe('SECP-HFEE-001 TASK 007-002-C — Workstation Numerical & Canonical Int
       const doc: EngineeringDocument = {
         documentId,
         revision,
-        units: 'MILLIMETERS',
+        units: { ...DEFAULT_UNIT_SYSTEM_MM },
         primitives: [],
+        derived: {},
         metadata: {},
         evidence: []
       };

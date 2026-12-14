@@ -376,7 +376,9 @@ export class HardAcceptanceGate192 {
       };
       const graphEngine = new ConstraintGraphEngine(sketchConflict);
       const confReport = graphEngine.computeDOFReport();
-      checks['conflict_detection'] = confReport.state === 'INCONSISTENT' || confReport.state === 'OVER_CONSTRAINED';
+      checks['conflict_detection'] =
+        (confReport.state === 'CONFLICTING' || confReport.state === 'INCONSISTENT' || confReport.state === 'OVER_CONSTRAINED') &&
+        confReport.conflictingConstraintIds.length > 0;
       if (checks['conflict_detection']) score++;
 
       // 17. Under-Constrained Detection
@@ -546,8 +548,8 @@ export class HardAcceptanceGate192 {
       checks['industrial_os_events'] = events.length === 1 && events[0].eventType === 'OBJECT_UPDATED';
       if (checks['industrial_os_events']) score++;
 
-    } catch (e: any) {
-      log(`FATAL ERROR DURING GATE 192 EXECUTION: ${e.message}`);
+    } catch (e: unknown) {
+      log(`FATAL ERROR DURING GATE 192 EXECUTION: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     const passed = score === 25;

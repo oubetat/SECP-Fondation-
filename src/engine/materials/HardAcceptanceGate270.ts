@@ -228,7 +228,7 @@ export class HardAcceptanceGate270 {
       appliedFarFieldStressPa: 100e6, planeCondition: 'PLANE_STRESS',
       materialKIC_PaSqrtM: 30e6, materialYieldStrengthPa: 300e6
     };
-    const missingCrackEval = FailureAnalysisEngine270.evaluateLEFMFractureModeI('RUN-GATE-NOCRACK', missingCrackCrackInputToFix(missingCrackInput));
+    const missingCrackEval = FailureAnalysisEngine270.evaluateLEFMFractureModeI('RUN-GATE-NOCRACK', HardAcceptanceGate270.missingCrackCrackInputToFix(missingCrackInput));
     rules.push({
       ruleId: 'GATE-270-R14',
       description: 'No Hidden Crack Size Rule Enforcement (Explicit crack geometry required)',

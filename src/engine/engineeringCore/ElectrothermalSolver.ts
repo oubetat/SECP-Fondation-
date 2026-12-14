@@ -105,7 +105,7 @@ export class ElectrothermalSolver {
     baseThermalBoard: PcbThermalBoardConfig,
     contract: ElectrothermalCouplingContract
   ): ElectrothermalSolveResult {
-    const baseCircuit = binding.payload;
+    const baseCircuit: CircuitModel = binding.payload;
     const diagnostics: string[] = [];
     const options: ElectrothermalConvergenceOptions = {
       ...DEFAULT_ELECTROTHERMAL_OPTIONS,
@@ -154,9 +154,12 @@ export class ElectrothermalSolver {
       ...baseThermalBoard,
       layers: baseThermalBoard.layers.map(l => ({ ...l })),
       components: baseThermalBoard.components.map(c => ({ ...c })),
-      prescribedTemperatures: baseThermalBoard.prescribedTemperatures
-        ? baseThermalBoard.prescribedTemperatures.map(p => ({ ...p }))
-        : undefined
+      boundaryConditions: {
+        ...baseThermalBoard.boundaryConditions,
+        prescribedBoundaries: baseThermalBoard.boundaryConditions.prescribedBoundaries
+          ? baseThermalBoard.boundaryConditions.prescribedBoundaries.map(p => ({ ...p }))
+          : undefined
+      }
     };
 
     // State tracking across iterations
@@ -165,7 +168,7 @@ export class ElectrothermalSolver {
     const currentPowers = new Map<string, number>();
 
     // Initialize with ambient temperature
-    const ambientT = baseThermalBoard.ambientTemperatureC ?? 25.0;
+    const ambientT = baseThermalBoard.boundaryConditions.ambientTemperatureC ?? 25.0;
     for (const [refDes, prop] of coupledPropsMap.entries()) {
       currentTempsC.set(refDes, ambientT);
       currentResistances.set(refDes, prop.nominalResistanceOhms);

@@ -6,7 +6,7 @@
  * Workstation Heatmap Visualization Verification Battery & Mock Audit
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { WorkstationHeatmapView } from '../interaction/WorkstationHeatmapView';
@@ -57,6 +57,9 @@ vi.mock('three', () => {
       set = vi.fn();
     },
     Vector3: class extends MockObject {
+       x: number;
+       y: number;
+       z: number;
        constructor(x = 0, y = 0, z = 0) {
          super();
          this.x = x;
@@ -66,7 +69,8 @@ vi.mock('three', () => {
        set = vi.fn();
     },
     Color: class extends MockObject {
-       constructor(color) {
+       color: any;
+       constructor(color?: any) {
          super();
          this.color = color;
        }
@@ -97,6 +101,7 @@ vi.mock('three', () => {
 vi.mock('three/examples/jsm/controls/OrbitControls', () => {
   return {
     OrbitControls: class {
+      enableDamping: boolean;
       constructor() {
         this.enableDamping = true;
       }

@@ -39,7 +39,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       cadRev,
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-CAD01',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -92,7 +92,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       'REV-CAD-02',
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       tamperedHash, // Tampered geometry hash
-      'TOPO-CAD02',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -119,7 +119,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       'REV-CURRENT-100', // Mismatch with mesh provenance revision REV-STALE-99
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-CAD03',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -150,7 +150,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       'REV-CAD-04',
       { mesh: meshB, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       hashA,
-      'TOPO-CAD04',
+      hashA,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -172,7 +172,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       'REV-CAD-05',
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-CAD05',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -209,7 +209,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       'REV-CAD-06',
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-CAD06',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -231,7 +231,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       'REV-CAD-07',
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-CAD07',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -256,7 +256,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       'REV-CAD-08',
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-CAD08',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -285,7 +285,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       'REV-CAD-09',
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-CAD09',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -312,7 +312,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       cadRev,
       { mesh, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       brepHash,
-      'TOPO-CAD10',
+      brepHash,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -357,7 +357,7 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       'REV-CAD-11-A',
       { mesh: meshModified, fluid: { densityKgM3: 1.225, viscosityPaS: 1.8e-5 } },
       hashInitial,
-      'TOPO-CAD11',
+      hashInitial,
       'MAT-AIR',
       'ENV-STD',
       'PHYS-CFD'
@@ -380,7 +380,8 @@ describe('SECP-CAD-TRUTH-PATCH-002 — Canonical CAD Identity -> CFD Execution -
       cadRevisionHash: cadRev,
       canonicalGeometryHash: brepHash,
       artifactContentHash: 'HASH_CONTENT_CAD12',
-      artifactKind: 'CFD_RESULT_012',
+      artifactKind: 'SIMULATION_RESULT',
+      derivationIdentity: 'CFD_RESULT_012',
       derivationParameters: { status: 'STABLE', converged: true }
     });
 

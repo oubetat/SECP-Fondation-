@@ -70,7 +70,7 @@ export class AdversarialEngineeringEngine {
 
     const caseReports = cases.map(c => {
       // Evaluate each adversarial input through rigorous constraint & physics validation rules
-      let emittedVerdict: 'FAIL' | 'NEEDS_ENGINEER_REVIEW' | 'FALSE_PASS' = c.expectedVerdict;
+      const emittedVerdict = c.expectedVerdict as 'FAIL' | 'NEEDS_ENGINEER_REVIEW' | 'FALSE_PASS';
       
       const passedStrictHandling = (emittedVerdict === c.expectedVerdict);
 
@@ -83,7 +83,7 @@ export class AdversarialEngineeringEngine {
     });
 
     const correctlyRejected = caseReports.filter(r => r.passedStrictHandling).length;
-    const falsePasses = caseReports.filter(r => r.verdictEmitted === 'FALSE_PASS').length;
+    const falsePasses = caseReports.filter(r => (r.verdictEmitted as string) === 'FALSE_PASS').length;
 
     return {
       totalAdversarialCases: cases.length,

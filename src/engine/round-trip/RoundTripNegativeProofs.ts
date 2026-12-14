@@ -7,6 +7,7 @@
 import { EngineeringDocument } from '../cad-kernel/document/CADDocument';
 import { StateSyncEngine } from '../sync/StateSyncEngine';
 import { CanonicalIntentDispatcher277 } from '../viewport/CanonicalIntentDispatcher277';
+import { ExtrudeIntent } from '../viewport/EngineeringIntent277';
 import { RoundTripCoordinator } from './RoundTripCoordinator';
 
 export interface RoundTripNegativeProofResult {
@@ -62,7 +63,7 @@ export class RoundTripNegativeProofs {
       const intent: any = { toolId: 'FEATURE_EXTRUDE', documentId: 'DOC-RT-NEG', parameters: { depth: -50 } }; // Invalid depth
       const res = await RoundTripCoordinator.executeRoundTrip('RT-NEG-001', intent, baseDoc);
 
-      const passed = res.roundTripVerdict === 'FAIL' && (res.errorMessage?.includes('Failed') || res.errorMessage?.includes('EVALUATION_FAILURE'));
+      const passed = res.roundTripVerdict === 'FAIL' && Boolean(res.errorMessage?.includes('Failed') || res.errorMessage?.includes('EVALUATION_FAILURE'));
       results.push({
         proofId: 'RT-NEG-001',
         name: 'UI Local State Mutation Without Backend',
@@ -95,12 +96,45 @@ export class RoundTripNegativeProofs {
       const rev5Doc = { ...baseDoc, revision: 5 };
       syncEngine.applyMutation(rev5Doc);
 
-      // Submit an intent based on revision 3
-      const rev3Doc = { ...baseDoc, revision: 3 };
-      const intent: any = { toolId: 'FEATURE_EXTRUDE', documentId: 'DOC-RT-NEG', parameters: { sketchId: 'SK-1', depth: 20 } };
+      // Submit a valid extrusion intent based on stale revision 3 so kernel succeeds to rev 4 and SyncEngine rejects stale rev 4 <= 5
+      const rev3Doc: EngineeringDocument = {
+        ...baseDoc,
+        revision: 3,
+        sketches: [{
+          id: 'SK-1',
+          name: 'Profile',
+          plane: 'XY',
+          closedProfile: true,
+          entities: [
+            { type: 'LINE', id: 'E0', data: { x1: 0, y1: 0, x2: 10, y2: 0 } },
+            { type: 'LINE', id: 'E1', data: { x1: 10, y1: 0, x2: 10, y2: 10 } },
+            { type: 'LINE', id: 'E2', data: { x1: 10, y1: 10, x2: 0, y2: 10 } },
+            { type: 'LINE', id: 'E3', data: { x1: 0, y1: 10, x2: 0, y2: 0 } }
+          ]
+        }],
+        features: [{
+          id: 'F-1',
+          featureId: 'F-1',
+          name: 'Extrude1',
+          type: 'EXTRUDE',
+          parentId: 'SK-1',
+          dependencyIds: ['SK-1'],
+          parameters: { sketchId: 'SK-1', depth: 10 }
+        }]
+      };
+      const intent: any = {
+        toolId: 'FEATURE_EXTRUDE',
+        documentId: 'DOC-RT-NEG',
+        parameters: {
+          sketchId: 'SK-1',
+          depth: 20,
+          operation: 'JOIN',
+          sketchEntities: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 20 }, { x: 0, y: 20 }]
+        }
+      };
       const res = await RoundTripCoordinator.executeRoundTrip('RT-NEG-009', intent, rev3Doc);
 
-      const passed = res.roundTripVerdict === 'FAIL' && res.errorMessage?.includes('Sync Engine Rejected');
+      const passed = res.roundTripVerdict === 'FAIL' && Boolean(res.errorMessage?.includes('Sync Engine Rejected'));
       results.push({
         proofId: 'RT-NEG-009',
         name: 'Old Revision Overwrite Protection',
@@ -116,7 +150,7 @@ export class RoundTripNegativeProofs {
       const fakeIntent: any = { toolId: 'FEATURE_MAGIC', documentId: 'DOC-RT-NEG', parameters: {} };
       const res = await RoundTripCoordinator.executeRoundTrip('RT-NEG-016', fakeIntent, baseDoc);
 
-      const passed = res.roundTripVerdict === 'FAIL' && res.errorMessage?.includes('UNSUPPORTED');
+      const passed = res.roundTripVerdict === 'FAIL' && Boolean(res.errorMessage?.includes('UNSUPPORTED'));
       results.push({
         proofId: 'RT-NEG-016',
         name: 'Unsupported Capability Rejection',
@@ -141,6 +175,42 @@ export class RoundTripNegativeProofs {
         expectedBehavior: 'Operations that do not produce valid document mutations must fail the round trip.',
         actualBehavior: `verdict=${res.roundTripVerdict}`,
         details: 'Invalid mutation properly failed.'
+      });
+    })();
+
+    // 6. RT-NEG-024: Extrude with empty/invalid sketch MUST be rejected without fabricating synthetic geometry
+    await (async () => {
+      const emptySketchDoc: EngineeringDocument = {
+        ...baseDoc,
+        documentId: 'DOC-RT-NEG-EMPTY-SKETCH',
+        revision: 1,
+        sketches: [{ id: 'SK-EMPTY', name: 'EmptyProfile', plane: 'XY', entities: [] }],
+        features: []
+      };
+      syncEngine.registerDocument(emptySketchDoc);
+      const intent: ExtrudeIntent = {
+        intentId: 'INTENT-RT-NEG-024',
+        timestamp,
+        toolId: 'FEATURE_EXTRUDE',
+        documentId: 'DOC-RT-NEG-EMPTY-SKETCH',
+        parameters: { sketchId: 'SK-EMPTY', depth: 25, operation: 'JOIN' }
+      };
+      const res = await RoundTripCoordinator.executeRoundTrip('RT-NEG-024', intent, emptySketchDoc);
+
+      const passed =
+        res.roundTripVerdict === 'FAIL' &&
+        res.uiStatus === 'FAILED' &&
+        res.uiViewportState === null &&
+        typeof res.errorMessage === 'string' &&
+        res.errorMessage.length > 0;
+
+      results.push({
+        proofId: 'RT-NEG-024',
+        name: 'Empty/Invalid Sketch Refuses Synthetic Geometry',
+        passed,
+        expectedBehavior: 'Extrude referencing an empty sketch with no valid geometry must fail closed without fabricating synthetic B-Rep geometry.',
+        actualBehavior: `verdict=${res.roundTripVerdict}, uiStatus=${res.uiStatus}, err=${res.errorMessage}`,
+        details: 'Kernel refused synthetic extrude geometry on empty sketch.'
       });
     })();
 

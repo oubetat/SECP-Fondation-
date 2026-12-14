@@ -75,6 +75,8 @@ export interface AdversarialSuiteResult {
   diagnostics: string[];
 }
 
+export type AdversarialProofExecutionResult = AdversarialSuiteResult;
+
 export class TopologyAdversarialRebindingSuite {
   /**
    * Constructs a canonical 7-feature EngineeringDocument containing:
@@ -203,7 +205,9 @@ export class TopologyAdversarialRebindingSuite {
       unitSystem: DEFAULT_UNIT_SYSTEM_MM,
       parameters,
       sketches,
-      features
+      features,
+      derived: {},
+      evidence: []
     };
   }
 
@@ -270,8 +274,8 @@ export class TopologyAdversarialRebindingSuite {
     // TLX-001: Canonical EngineeringDocument source
     criteriaResults['TLX-001'] =
       evalRes1.success &&
-      docRev1.features.length >= 4 &&
-      docRev1.sketches.length >= 3 &&
+      (docRev1.features ?? []).length >= 4 &&
+      (docRev1.sketches ?? []).length >= 3 &&
       initialFaces.length > 10 &&
       planarFacesCount > 0 &&
       cylindricalFacesCount > 0;
@@ -352,10 +356,10 @@ export class TopologyAdversarialRebindingSuite {
     const docRev2 = this.buildParametricTestDocument('DOC_SECP_059X', 130);
     docRev2.revision = 2;
     // Set parameter
-    const depthParam = docRev2.parameters.find(p => p.name === 'baseDepth');
+    const depthParam = docRev2.parameters?.find(p => p.name === 'baseDepth');
     if (depthParam) depthParam.value = 130;
-    const extrudeBaseFeat = docRev2.features.find(f => f.id === 'EXTRUDE_BASE');
-    if (extrudeBaseFeat) extrudeBaseFeat.parameters.depth = 130;
+    const extrudeBaseFeat = docRev2.features?.find(f => f.id === 'EXTRUDE_BASE');
+    if (extrudeBaseFeat?.parameters) extrudeBaseFeat.parameters.depth = 130;
 
     emitEvidence('MODIFY', docRev2.documentId, 2, 'EXTRUDE_BASE', undefined, undefined, undefined, 'MODIFIED', 'Upstream parameter baseDepth modified 100mm -> 130mm', { oldDepth: 100, newDepth: 130 });
 
@@ -478,8 +482,7 @@ export class TopologyAdversarialRebindingSuite {
                 createdByFeature: 'EXTRUDE_BASE',
                 sourceEntities: [rFacePrimary.topologyEntityIdentifier],
                 geometricSignature: 'FACE|NORM:0,0,-1'
-              },
-              tolerance: 1e-6
+              }
             },
             orientation: Orientation.FORWARD
           },
@@ -494,8 +497,7 @@ export class TopologyAdversarialRebindingSuite {
                 createdByFeature: 'EXTRUDE_BASE',
                 sourceEntities: [rFacePrimary.topologyEntityIdentifier],
                 geometricSignature: 'FACE|NORM:0,0,-1'
-              },
-              tolerance: 1e-6
+              }
             },
             orientation: Orientation.FORWARD
           }
@@ -689,10 +691,11 @@ export class TopologyAdversarialRebindingSuite {
     const solidReloaded = evalReloaded.document.evaluatedShape as Solid;
     PersistentTopologyNaming.assignPersistentTopology(solidReloaded, 'EXTRUDE_BASE');
 
+    const reloadedRevisionNum = typeof reloadedDoc.revision === 'number' ? reloadedDoc.revision : (Number(reloadedDoc.revision) || 2);
     const reloadedRebind = TopologyLineageProofEngine.rebindReference(
       reloadedRef,
       solidReloaded,
-      reloadedDoc.revision
+      reloadedRevisionNum
     );
 
     const isReloadValid =

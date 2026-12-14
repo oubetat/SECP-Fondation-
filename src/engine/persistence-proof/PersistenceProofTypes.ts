@@ -33,7 +33,7 @@ export interface GateVerificationDetail {
   name: string;
   passed: boolean;
   explanation: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface PersistenceEvidencePackage {
@@ -46,8 +46,8 @@ export interface PersistenceEvidencePackage {
   serializedByteLength: number;
   runtimeDestructionConfirmed: boolean;
   
-  featureHistoryBefore: { id: string; type: string; parameters: Record<string, any> }[];
-  featureHistoryAfter: { id: string; type: string; parameters: Record<string, any> }[];
+  featureHistoryBefore: { id: string; type: string; parameters: Record<string, unknown> }[];
+  featureHistoryAfter: { id: string; type: string; parameters: Record<string, unknown> }[];
   
   referenceMapBefore: Record<string, string>;
   referenceMapAfter: Record<string, string>;

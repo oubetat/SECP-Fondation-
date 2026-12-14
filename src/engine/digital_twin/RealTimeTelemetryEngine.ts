@@ -780,7 +780,7 @@ export class RealTimeTelemetryEngine {
     
     const validMessages = hist.filter(m => {
       const ageMs = now - new Date(m.ingestionTimestamp).getTime();
-      return ageMs <= windowMs && (m.quality === 'VALID' || m.quality === 'FILTERED' || m.quality === 'SUSPECT');
+      return ageMs <= windowMs && (m.quality === 'VALID' || (m.quality as string) === 'FILTERED' || m.quality === 'SUSPECT');
     });
 
     const values = validMessages.map(m => m.value);

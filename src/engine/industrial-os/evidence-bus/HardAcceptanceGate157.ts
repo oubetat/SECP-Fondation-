@@ -75,7 +75,7 @@ export class HardAcceptanceGate157 {
       
       let mutationBlocked = false;
       try {
-        (sampleEnvelope as any).evidenceType = 'MESH_EVIDENCE';
+        (sampleEnvelope as { evidenceType: string }).evidenceType = 'MESH_EVIDENCE';
       } catch {
         mutationBlocked = true;
       }
@@ -87,8 +87,8 @@ export class HardAcceptanceGate157 {
       if (immutableEnvelopeValid) {
         details.push('[GATE-157] Evidence Envelope deep immutability verified.');
       }
-    } catch (e: any) {
-      details.push(`[GATE-157] Immutability test failed: ${e.message}`);
+    } catch (e: unknown) {
+      details.push(`[GATE-157] Immutability test failed: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // 3. Controlled Evidence Types Check
@@ -135,28 +135,28 @@ export class HardAcceptanceGate157 {
       if (cryptographicIntegrityValid && hashChainingValid) {
         details.push('[GATE-157] Cryptographic SHA-256 integrity and sequential hash chaining verified.');
       }
-    } catch (e: any) {
-      details.push(`[GATE-157] Crypto/chaining verification failed: ${e.message}`);
+    } catch (e: unknown) {
+      details.push(`[GATE-157] Crypto/chaining verification failed: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // 5. Deterministic Ordering
     let deterministicOrderingValid = false;
     try {
       const testBus = new EvidenceBus();
-      const r1 = await testBus.publish({ evidenceType: 'INPUT_EVIDENCE', sourceCapability: 'cap:1', sourceOperation: 'op1', producerType: 'SYSTEM', producerId: 'sys', runId: 'run-alpha', payload: { a: 1 } });
-      const r2 = await testBus.publish({ evidenceType: 'INPUT_EVIDENCE', sourceCapability: 'cap:1', sourceOperation: 'op2', producerType: 'SYSTEM', producerId: 'sys', runId: 'run-alpha', payload: { a: 2 } });
-      const r3 = await testBus.publish({ evidenceType: 'INPUT_EVIDENCE', sourceCapability: 'cap:1', sourceOperation: 'op3', producerType: 'SYSTEM', producerId: 'sys', runId: 'run-alpha', payload: { b: 1 } });
+      const r1 = await testBus.publish({ evidenceType: 'INPUT_EVIDENCE', sourceCapability: 'capability:cad.geometry.engine', sourceOperation: 'op1', producerType: 'SYSTEM', producerId: 'sys', runId: 'run-alpha', payload: { a: 1 } });
+      const r2 = await testBus.publish({ evidenceType: 'INPUT_EVIDENCE', sourceCapability: 'capability:cad.geometry.engine', sourceOperation: 'op2', producerType: 'SYSTEM', producerId: 'sys', runId: 'run-alpha', payload: { a: 2 } });
+      const r3 = await testBus.publish({ evidenceType: 'INPUT_EVIDENCE', sourceCapability: 'capability:cad.geometry.engine', sourceOperation: 'op3', producerType: 'SYSTEM', producerId: 'sys', runId: 'run-alpha', payload: { b: 1 } });
 
       deterministicOrderingValid =
-        (r1 as any).sequence === 1 &&
-        (r2 as any).sequence === 2 &&
-        (r3 as any).sequence === 3;
+        r1.identity.sequence === 1 &&
+        r2.identity.sequence === 2 &&
+        r3.identity.sequence === 3;
 
       if (deterministicOrderingValid) {
         details.push('[GATE-157] Global monotonic and per-run sequence ordering verified.');
       }
-    } catch (e: any) {
-      details.push(`[GATE-157] Ordering verification failed: ${e.message}`);
+    } catch (e: unknown) {
+      details.push(`[GATE-157] Ordering verification failed: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // 6. Subscriber Isolation & Error Containment
@@ -184,8 +184,8 @@ export class HardAcceptanceGate157 {
       if (subscriberIsolationValid) {
         details.push('[GATE-157] Subscriber error isolation and continuous delivery verified.');
       }
-    } catch (e: any) {
-      details.push(`[GATE-157] Subscriber isolation failed: ${e.message}`);
+    } catch (e: unknown) {
+      details.push(`[GATE-157] Subscriber isolation failed: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // 7. Duplicate & Quarantine handling
@@ -207,16 +207,16 @@ export class HardAcceptanceGate157 {
       duplicateHandlingValid = pub1 !== undefined && testBus.getStorage().length === 1;
 
       // Malformed evidence type verification via verifier - constructed manually to verify rejection of BOGUS_NON_EXISTENT_TYPE
-      const badTypeEnv: any = {
+      const badTypeEnv = {
         evidenceId: 'EVID-BOGUS-TEST',
-        evidenceType: 'BOGUS_NON_EXISTENT_TYPE' as any,
+        evidenceType: 'BOGUS_NON_EXISTENT_TYPE' as ControlledEvidenceType,
         payload: {},
         identity: { sequence: 2, timestamp: new Date().toISOString(), schemaVersion: '1.0.0' },
-        provenance: { sourceCapability: 'cap:1', sourceOperation: 'op' },
+        provenance: { sourceCapability: 'capability:cad.geometry.engine', sourceOperation: 'op' },
         correlation: { correlationId: 'CORR-1' },
         integrity: { payloadHash: 'bogushash', envelopeHash: 'bogushash', chainHeight: 1 },
-        verification: { state: 'UNVERIFIED', checks: [] }
-      };
+        verification: { state: 'UNVERIFIED' as const, checks: [] }
+      } as unknown as EvidenceEnvelope;
 
       const badVerify = EvidenceVerifier.verify(badTypeEnv);
       quarantineHandlingValid = !badVerify.valid;
@@ -224,8 +224,8 @@ export class HardAcceptanceGate157 {
       if (duplicateHandlingValid && quarantineHandlingValid) {
         details.push('[GATE-157] Duplicate rejection and malformed quarantine handling verified.');
       }
-    } catch (e: any) {
-      details.push(`[GATE-157] Duplicate/quarantine check failed: ${e.message}`);
+    } catch (e: unknown) {
+      details.push(`[GATE-157] Duplicate/quarantine check failed: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // 8. Verdict Separation & State Machine Independence
@@ -263,7 +263,7 @@ export class HardAcceptanceGate157 {
         targetObjectId: 'OBJ-STATE-001',
         correlationId: 'CORR-TRACE-100',
         payload: { state: 'RELEASED', revision: 'A' }
-      } as any);
+      });
 
       eventModelIntegrationValid = pubEvt !== undefined && pubEvt.evidenceId === 'EVID-INTEG-EVT-1' && eventReceived;
 
@@ -276,7 +276,7 @@ export class HardAcceptanceGate157 {
 
       // State & Capability Integration Test
       const queriedCaps = integBus.query({ sourceCapability: 'capability:state.manager' });
-      stateIntegrationValid = queriedCaps.length === 1 && (queriedCaps[0].payload as any).state === 'RELEASED';
+      stateIntegrationValid = queriedCaps.length === 1 && queriedCaps[0].payload['state'] === 'RELEASED';
       capabilityIntegrationValid = queriedCaps.length === 1;
 
       // Workflow Integration Test
@@ -306,8 +306,8 @@ export class HardAcceptanceGate157 {
       const verifyTampered = EvidenceVerifier.verify(tamperedEnv);
       adversarialTamperResistant = !verifyTampered.valid && !verifyTampered.payloadHashMatch;
 
-    } catch (e: any) {
-      details.push(`[GATE-157] Integration/security verification failed: ${e.message}`);
+    } catch (e: unknown) {
+      details.push(`[GATE-157] Integration/security verification failed: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     const noHardcodedPass =

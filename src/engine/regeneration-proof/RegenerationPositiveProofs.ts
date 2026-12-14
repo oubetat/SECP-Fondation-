@@ -46,7 +46,7 @@ export class RegenerationPositiveProofs {
         type: 'EXTRUDE',
         name: 'EXT_01',
         parameters: { width: 50, height: 30, depth: 25 },
-        inputReferences: [{ targetFeatureId: featA.id, targetEntityId: 'PROFILE_01', referenceType: 'SKETCH' }],
+        inputReferences: [{ targetFeatureId: featA.id, entityId: 'PROFILE_01', type: 'SKETCH' }],
         dependencyIds: [featA.id]
       }, [featA.id]);
 
@@ -106,14 +106,14 @@ export class RegenerationPositiveProofs {
         type: 'EXTRUDE',
         name: 'EXT_02',
         parameters: { width: 60, height: 40, depth: 30 },
-        inputReferences: [{ targetFeatureId: featA.id, targetEntityId: 'PROFILE', referenceType: 'SKETCH' }],
+        inputReferences: [{ targetFeatureId: featA.id, entityId: 'PROFILE', type: 'SKETCH' }],
         dependencyIds: [featA.id]
       }, [featA.id]);
       const featC = history.addFeature('HOLE', 'HOLE_02', {
         type: 'HOLE',
         name: 'HOLE_02',
         parameters: { diameter: 12, depth: 20, center: { x: 30, y: 20 } },
-        inputReferences: [{ targetFeatureId: featB.id, targetEntityId: 'FACE_TOP', referenceType: 'FACE' }],
+        inputReferences: [{ targetFeatureId: featB.id, entityId: 'FACE_TOP', type: 'FACE' }],
         dependencyIds: [featB.id]
       }, [featB.id]);
 
@@ -172,21 +172,21 @@ export class RegenerationPositiveProofs {
         type: 'EXTRUDE',
         name: 'EXT_03',
         parameters: { width: 70, height: 50, depth: 35 },
-        inputReferences: [{ targetFeatureId: featA.id, targetEntityId: 'PROF', referenceType: 'SKETCH' }],
+        inputReferences: [{ targetFeatureId: featA.id, entityId: 'PROF', type: 'SKETCH' }],
         dependencyIds: [featA.id]
       }, [featA.id]);
       const featC = history.addFeature('FILLET', 'FILLET_03', {
         type: 'FILLET',
         name: 'FILLET_03',
         parameters: { radius: 5.0, edges: ['EDGE_01', 'EDGE_02'] },
-        inputReferences: [{ targetFeatureId: featB.id, targetEntityId: 'EDGES', referenceType: 'EDGE' }],
+        inputReferences: [{ targetFeatureId: featB.id, entityId: 'EDGES', type: 'EDGE' }],
         dependencyIds: [featB.id]
       }, [featB.id]);
       const featD = history.addFeature('HOLE', 'HOLE_03', {
         type: 'HOLE',
         name: 'HOLE_03',
         parameters: { diameter: 14, depth: 25 },
-        inputReferences: [{ targetFeatureId: featC.id, targetEntityId: 'FACE_TOP', referenceType: 'FACE' }],
+        inputReferences: [{ targetFeatureId: featC.id, entityId: 'FACE_TOP', type: 'FACE' }],
         dependencyIds: [featC.id]
       }, [featC.id]);
 
@@ -243,14 +243,14 @@ export class RegenerationPositiveProofs {
         type: 'EXTRUDE',
         name: 'EXT_04',
         parameters: { width: 50, height: 30, depth: 20 },
-        inputReferences: [{ targetFeatureId: featA.id, targetEntityId: 'PROF', referenceType: 'SKETCH' }],
+        inputReferences: [{ targetFeatureId: featA.id, entityId: 'PROF', type: 'SKETCH' }],
         dependencyIds: [featA.id]
       }, [featA.id]);
       const featC = history.addFeature('HOLE', 'HOLE_04', {
         type: 'HOLE',
         name: 'HOLE_04',
         parameters: { diameter: 10, depth: 15 },
-        inputReferences: [{ targetFeatureId: featB.id, targetEntityId: 'FACE_TOP', referenceType: 'FACE' }],
+        inputReferences: [{ targetFeatureId: featB.id, entityId: 'FACE_TOP', type: 'FACE' }],
         dependencyIds: [featB.id]
       }, [featB.id]);
 
@@ -263,7 +263,7 @@ export class RegenerationPositiveProofs {
         type: 'EXTRUDE',
         name: 'EXT_04',
         parameters: { width: 50, height: 30, depth: 50 },
-        inputReferences: [{ targetFeatureId: featA.id, targetEntityId: 'PROF', referenceType: 'SKETCH' }],
+        inputReferences: [{ targetFeatureId: featA.id, entityId: 'PROF', type: 'SKETCH' }],
         dependencyIds: [featA.id]
       });
 
@@ -309,14 +309,14 @@ export class RegenerationPositiveProofs {
         type: 'EXTRUDE',
         name: 'CHAIN1_EXT',
         parameters: { width: 40, height: 40, depth: 20 },
-        inputReferences: [{ targetFeatureId: featA.id, targetEntityId: 'P1', referenceType: 'SKETCH' }],
+        inputReferences: [{ targetFeatureId: featA.id, entityId: 'P1', type: 'SKETCH' }],
         dependencyIds: [featA.id]
       }, [featA.id]);
       const featC = history.addFeature('HOLE', 'CHAIN1_HOLE', {
         type: 'HOLE',
         name: 'CHAIN1_HOLE',
         parameters: { diameter: 8, depth: 10 },
-        inputReferences: [{ targetFeatureId: featB.id, targetEntityId: 'F1', referenceType: 'FACE' }],
+        inputReferences: [{ targetFeatureId: featB.id, entityId: 'F1', type: 'FACE' }],
         dependencyIds: [featB.id]
       }, [featB.id]);
 
@@ -332,7 +332,7 @@ export class RegenerationPositiveProofs {
         type: 'EXTRUDE',
         name: 'CHAIN2_EXT',
         parameters: { width: 100, height: 100, depth: 10 },
-        inputReferences: [{ targetFeatureId: featX.id, targetEntityId: 'P2', referenceType: 'SKETCH' }],
+        inputReferences: [{ targetFeatureId: featX.id, entityId: 'P2', type: 'SKETCH' }],
         dependencyIds: [featX.id]
       }, [featX.id]);
 
@@ -424,6 +424,8 @@ export class RegenerationPositiveProofs {
           }
         ],
         parameters: [],
+        derived: {},
+        evidence: [],
         metadata: { name: 'Persistence Regen Test', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
       };
 
@@ -438,10 +440,16 @@ export class RegenerationPositiveProofs {
       const eval1 = await DocumentEvaluator.evaluate(reloadedDoc);
 
       // 4. Mutate sketch in reloaded document
-      reloadedDoc.sketches[0].points[1].x = 100;
-      reloadedDoc.sketches[0].points[2].x = 100;
-      reloadedDoc.features[0].parameters.width = 100;
-      reloadedDoc.revision++;
+      const reloadedSketches = reloadedDoc.sketches ?? [];
+      if (reloadedSketches[0]?.points) {
+        reloadedSketches[0].points[1].x = 100;
+        reloadedSketches[0].points[2].x = 100;
+      }
+      const reloadedFeatures = reloadedDoc.features ?? [];
+      if (reloadedFeatures[0]?.parameters) {
+        reloadedFeatures[0].parameters.width = 100;
+      }
+      reloadedDoc.revision = Number(reloadedDoc.revision) + 1;
 
       // 5. Regenerate reloaded document
       const eval2 = await DocumentEvaluator.evaluate(reloadedDoc);
@@ -544,21 +552,21 @@ export class RegenerationPositiveProofs {
         type: 'EXTRUDE',
         name: 'MASTER_EXTRUDE',
         parameters: { width: 80, height: 60, depth: 40 },
-        inputReferences: [{ targetFeatureId: featA.id, targetEntityId: 'PROF', referenceType: 'SKETCH' }],
+        inputReferences: [{ targetFeatureId: featA.id, entityId: 'PROF', type: 'SKETCH' }],
         dependencyIds: [featA.id]
       }, [featA.id]);
       const featC = history.addFeature('FILLET', 'MASTER_FILLET', {
         type: 'FILLET',
         name: 'MASTER_FILLET',
         parameters: { radius: 6.0, edges: ['E1', 'E2'] },
-        inputReferences: [{ targetFeatureId: featB.id, targetEntityId: 'EDGES', referenceType: 'EDGE' }],
+        inputReferences: [{ targetFeatureId: featB.id, entityId: 'EDGES', type: 'EDGE' }],
         dependencyIds: [featB.id]
       }, [featB.id]);
       const featD = history.addFeature('HOLE', 'MASTER_HOLE', {
         type: 'HOLE',
         name: 'MASTER_HOLE',
         parameters: { diameter: 16, depth: 30, center: { x: 40, y: 30 } },
-        inputReferences: [{ targetFeatureId: featC.id, targetEntityId: 'FACE_TOP', referenceType: 'FACE' }],
+        inputReferences: [{ targetFeatureId: featC.id, entityId: 'FACE_TOP', type: 'FACE' }],
         dependencyIds: [featC.id]
       }, [featC.id]);
 

@@ -37,6 +37,7 @@ import {
   SimulationInputManifest
 } from '../../engine/certification/simulationTypes';
 import { CryptographicAttestationEngine } from '../../engine/attestation/CryptographicAttestationEngine';
+import { AttestationSigner } from '../../engine/attestation/AttestationSigner';
 import { SigningKeyPair } from '../../engine/attestation/types';
 import { CanonicalDerivedArtifactBinding } from '../../engine/topology/CanonicalDerivedArtifactBinding';
 import { sealEnvelope, initializeAuthorityHandshake } from '../../engine/simulation/SimulationAuthorityInternal';
@@ -640,12 +641,67 @@ describe('P6-001 — Engineering Evidence Authority & Causal Lineage Proof', () 
       ]
     });
 
-    const keyPair: SigningKeyPair = {
-      keyId: 'KEY-AUTHORITY-01',
+    const invalidKeyPair: SigningKeyPair = {
+      keyId: 'KEY-BROKEN-01',
       publicKey: 'PUBLIC_KEY_PEM_01',
       privateKey: 'PRIVATE_KEY_PEM_01',
       algorithm: 'ECDSA-P256-SHA256'
     };
+
+    const brokenAttestation = CryptographicAttestationEngine.createAttestation({
+      subject: {
+        subjectId: docCAD.documentId,
+        subjectType: 'CFD_RESULT',
+        revision: 'REV-01',
+        artifactHash: mutableResult.resultHash
+      },
+      evidence: {
+        evidenceId: matrix.verificationId,
+        evidenceType: 'SIMULATION_MATRIX',
+        payload: { claims: matrix.claims },
+        resultHash: mutableResult.resultHash
+      },
+      executionContext: {
+        executionId: executionManifest.executionId,
+        solverIdentity: executionManifest.solverIdentity,
+        solverVersion: executionManifest.solverVersion,
+        engineeringIdentity: 'SECP-SIMULATION-AUTHORITY',
+        inputs: inputManifest,
+        outputs: mutableResult,
+        inputHash: inputManifest.inputHash,
+        outputHash: mutableResult.resultHash
+      },
+      keyPair: invalidKeyPair
+    });
+    expect(brokenAttestation.verdict).not.toBe('VALID');
+    expect(brokenAttestation.attestation).toBeUndefined();
+
+    const policy: SimulationCertificationPolicy = {
+      policyId: 'POL-AERO-SAFETY',
+      policyVersion: '1.0.0',
+      requiredClaims: ['CONVERGENCE', 'CONSERVATION', 'STABILITY'],
+      minCertificationLevel: 3,
+      requiredSolverIdentity: 'CFD-SOLVER-N-S-V4',
+      requiredSolverVersion: '4.2.1',
+      requireConvergence: true,
+      requireConservation: true,
+      requireStability: true
+    };
+
+    const brokenCertResult = simEngine.createSimulationCertificate({
+      input: inputManifest,
+      execution: executionManifest,
+      result: mutableResult,
+      matrix,
+      policy,
+      issuer: 'SECP-AEROSPACE-AUTHORITY',
+      keyPair: invalidKeyPair
+    });
+    expect(brokenCertResult.success).toBe(false);
+    expect(brokenCertResult.certificate?.certificationStatus).toBe('REJECTED');
+    expect(brokenCertResult.certificate?.certificationLevel).toBe(0);
+
+    const keyPair = AttestationSigner.generateTestKeyPair('ECDSA-P256-SHA256', 'KEY-AUTHORITY-01');
 
     const attestationResult = CryptographicAttestationEngine.createAttestation({
       subject: {
@@ -672,18 +728,7 @@ describe('P6-001 — Engineering Evidence Authority & Causal Lineage Proof', () 
       },
       keyPair
     });
-
-    const policy: SimulationCertificationPolicy = {
-      policyId: 'POL-AERO-SAFETY',
-      policyVersion: '1.0.0',
-      requiredClaims: ['CONVERGENCE', 'CONSERVATION', 'STABILITY'],
-      minCertificationLevel: 3,
-      requiredSolverIdentity: 'CFD-SOLVER-N-S-V4',
-      requiredSolverVersion: '4.2.1',
-      requireConvergence: true,
-      requireConservation: true,
-      requireStability: true
-    };
+    expect(attestationResult.verdict).toBe('VALID');
 
     const certResult = simEngine.createSimulationCertificate({
       input: inputManifest,
@@ -702,8 +747,24 @@ describe('P6-001 — Engineering Evidence Authority & Causal Lineage Proof', () 
     expect(certResult.certificate?.certificationStatus).toBe('CERTIFIED');
     expect(certResult.certificate?.certificationLevel).toBe(5);
 
-    // Verify certificate against original context -> PASS
+    // Verify certificate against original context -> PASS (with real signature verification)
     const certVerify = simEngine.verifySimulationCertificate(certResult.certificate!, {
+      currentInput: inputManifest,
+      currentExecution: executionManifest,
+      currentResult: mutableResult,
+      currentMatrix: matrix,
+      currentAttestation: attestationResult.attestation,
+      currentPolicy: policy,
+      trustedPublicKeys: { [keyPair.keyId]: keyPair.publicKey }
+    });
+
+    expect(certVerify.verdict).toBe('CERTIFIED');
+    expect(certVerify.certificationLevel).toBe(5);
+    expect(certVerify.integrityVerified).toBe(true);
+    expect(certVerify.signatureVerified).toBe(true);
+
+    // Without trustedPublicKeys: integrity-only check must report signatureVerified === 'UNPROVEN' (never true)
+    const integrityOnlyVerify = simEngine.verifySimulationCertificate(certResult.certificate!, {
       currentInput: inputManifest,
       currentExecution: executionManifest,
       currentResult: mutableResult,
@@ -711,9 +772,36 @@ describe('P6-001 — Engineering Evidence Authority & Causal Lineage Proof', () 
       currentAttestation: attestationResult.attestation,
       currentPolicy: policy
     });
+    expect(integrityOnlyVerify.signatureVerified).toBe('UNPROVEN');
 
-    expect(certVerify.verdict).toBe('CERTIFIED');
-    expect(certVerify.certificationLevel).toBe(5);
-    expect(certVerify.integrityVerified).toBe(true);
+    // Wrong trusted public key must fail closed
+    const wrongKeyPair = AttestationSigner.generateTestKeyPair('ECDSA-P256-SHA256', 'KEY-AUTHORITY-01');
+    const wrongKeyVerify = simEngine.verifySimulationCertificate(certResult.certificate!, {
+      currentInput: inputManifest,
+      currentExecution: executionManifest,
+      currentResult: mutableResult,
+      currentMatrix: matrix,
+      currentAttestation: attestationResult.attestation,
+      currentPolicy: policy,
+      trustedPublicKeys: { [wrongKeyPair.keyId]: wrongKeyPair.publicKey }
+    });
+    expect(wrongKeyVerify.signatureVerified).toBe(false);
+    expect(wrongKeyVerify.verdict).toBe('INVALID');
+    expect(wrongKeyVerify.certificationLevel).toBe(0);
+
+    // MAX_ITERATIONS_REACHED must NOT be promoted to CONVERGED/CERTIFIED under requireConvergence policy
+    const nonConvergedCert = simEngine.createSimulationCertificate({
+      input: inputManifest,
+      execution: { ...executionManifest, terminationReason: 'MAX_ITERATIONS_REACHED' as unknown as 'CONVERGED' },
+      result: { ...mutableResult, solverTerminationState: 'MAX_ITERATIONS_REACHED' },
+      matrix,
+      attestation: attestationResult.attestation,
+      policy,
+      issuer: 'SECP-AEROSPACE-AUTHORITY',
+      keyPair
+    });
+    expect(nonConvergedCert.success).toBe(false);
+    expect(nonConvergedCert.certificate?.convergenceStatus).toBe('NOT_CONVERGED');
+    expect(nonConvergedCert.certificate?.certificationStatus).toBe('REJECTED');
   });
 });

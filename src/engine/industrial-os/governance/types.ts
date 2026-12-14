@@ -52,9 +52,10 @@ export interface GovernanceContext {
   };
   
   readonly requestedAction: string;
-  readonly metadata: Record<string, any>;
+  readonly metadata: Record<string, unknown>;
   readonly timestamp: string;
   readonly correlationId: string;
+  readonly deferAuditPublish?: boolean;
 }
 
 /**
@@ -68,6 +69,7 @@ export interface GovernanceDecision {
   readonly requiredEvidence: string[];
   readonly context: GovernanceContext;
   readonly evaluatedAt: string;
+  readonly flushAudit?: () => void;
 }
 
 /**

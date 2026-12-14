@@ -253,7 +253,7 @@ export class FailureAnalysisEngine270 {
         temperature: tempK,
         temperatureUnit: 'K'
       });
-      if (tempEval.validityStatus === 'VALID' || tempEval.validityStatus === 'EXACT') {
+      if (tempEval.validityStatus === 'VALID' || tempEval.evaluationStatus === 'EXACT') {
         yieldStrength = tempEval.canonicalValue;
       }
     }
@@ -265,7 +265,7 @@ export class FailureAnalysisEngine270 {
         temperature: tempK,
         temperatureUnit: 'K'
       });
-      if (tempEvalUTS.validityStatus === 'VALID' || tempEvalUTS.validityStatus === 'EXACT') {
+      if (tempEvalUTS.validityStatus === 'VALID' || tempEvalUTS.evaluationStatus === 'EXACT') {
         uts = tempEvalUTS.canonicalValue;
       }
     }

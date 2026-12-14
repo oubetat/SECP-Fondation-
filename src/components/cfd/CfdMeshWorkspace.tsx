@@ -491,7 +491,7 @@ export const CfdMeshWorkspace: React.FC = () => {
               <ShieldCheck className="w-4 h-4" /> B-Rep Geometric Derivation
             </h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Face areas, normal vectors, and centroid locations are computed strictly from boundary coordinates via Gauss divergence theorems, satisfying $\sum \vec{S}_f = \vec{0}$ across closed volumes.
+              Face areas, normal vectors, and centroid locations are computed strictly from boundary coordinates via Gauss divergence theorems, satisfying ∑ S⃗_f = 0⃗ across closed volumes.
             </p>
           </div>
         </div>

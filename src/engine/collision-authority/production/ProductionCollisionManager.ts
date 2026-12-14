@@ -231,9 +231,9 @@ export class ProductionCollisionManager {
 
       documentId: cmd.documentId,
       revisionId: cmd.revisionId,
-      geometryId: geo.geometryId,
-      geometryHash: geo.geometryHash,
-      snapshotId: cmd.snapshotIds[0] || geo.snapshotId,
+      geometryId: geo.geometryId || '',
+      geometryHash: geo.geometryHash || '',
+      snapshotId: cmd.snapshotIds[0] || geo.snapshotId || '',
       transformRevision: cmd.transformRevision,
       motionId: cmd.motionId,
 

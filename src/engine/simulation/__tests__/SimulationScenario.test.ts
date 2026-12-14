@@ -20,7 +20,7 @@ describe('EPC-008: Simulation Scenario Registry', () => {
     description: 'Structural analysis of the main wing spar',
     domain: 'DRONE',
     status: ScenarioLifecycle.DRAFT,
-    geometry: { modelId: 'CAD-WING-001', revision: 'R1', hash: 'abc123hash' },
+    geometry: { modelId: 'CAD-WING-001', revision: 'R1', hash: 'abc123hash', geometryHash: 'abc123hash' },
     material: { materialId: 'MAT-AL-6061', revision: 'V2', propertiesHash: 'mat-hash' },
     loads: [{ id: 'L1', type: 'PRESSURE', magnitude: 5000, unit: 'Pa', reference: 'Top_Surface' }],
     boundaryConditions: [{ id: 'BC1', type: 'FIXED', value: 0, unit: 'mm', location: 'Root', reference: 'Root_Face' }],

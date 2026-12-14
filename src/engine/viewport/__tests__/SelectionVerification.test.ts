@@ -92,7 +92,7 @@ describe('PROMPT-011 — Selection Verification Gateway & Adversarial Suite', ()
     const vertexPick = resolveCanonicalVertexFromTriangle(0, renderDataV1)!;
 
     // Mutate parameter in document features to trigger real re-evaluation
-    const extrudeFeat = doc.features.find(f => f.type === 'EXTRUDE');
+    const extrudeFeat = doc.features?.find(f => f.type === 'EXTRUDE');
     expect(extrudeFeat).toBeDefined();
     expect(extrudeFeat!.definition.parameters.depth).toBe(100);
 

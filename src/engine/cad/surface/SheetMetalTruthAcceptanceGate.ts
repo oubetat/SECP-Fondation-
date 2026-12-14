@@ -3,7 +3,7 @@
  * PROMPT-040 — PHASE 9 Closure
  */
 
-import { SheetMetalEngine, SheetMetalVerifier, BendModel, SheetMetalFeature } from './SheetMetalEngine';
+import { SheetMetalEngine, SheetMetalVerifier, BendModel, SheetMetalFeature, FlatPattern } from './SheetMetalEngine';
 import { EngineeringDocument, EvidenceRecord } from '../../cad-kernel/document/CADDocument';
 
 export interface SheetMetalVerdict {
@@ -27,6 +27,7 @@ export class SheetMetalTruthAcceptanceGate {
         {
           featureId: 'FEAT_SM_01',
           id: 'FEAT_SM_01',
+          type: 'SHEET_METAL',
           thickness: 2.0,
           bendRadius: 3.0,
           kFactor: 0.44

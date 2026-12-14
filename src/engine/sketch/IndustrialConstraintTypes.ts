@@ -21,6 +21,16 @@ export type IndustrialConstraintType =
   | 'DIAMETER'
   | 'MIDPOINT';
 
+/**
+ * Canonical Sketch Solver Solution States:
+ * - UNDER_CONSTRAINED: Consistent system with remaining geometric DOFs (> 0) and converged residual.
+ * - FULLY_CONSTRAINED: Consistent, uniquely determined system (0 remaining DOFs, 0 redundant constraints) within tolerance.
+ * - REDUNDANT: Consistent system with linearly dependent / duplicate non-conflicting constraints within tolerance.
+ * - OVER_CONSTRAINED: Structural DOF pressure exceeds available DOFs (pressure balance < 0) or full-rank unsatisfied constraints (rank === initialDOF, residual > tol).
+ * - CONFLICTING: Direct algebraic/logical contradiction between active constraints (e.g. HORIZONTAL+VERTICAL, contradictory DISTANCE values) regardless of remaining DOFs.
+ * - INCONSISTENT: General numerical/geometric unsolvability sibling when constraints cannot be simultaneously satisfied.
+ * - SOLVED: Generic converged marker.
+ */
 export type SolverSolutionState =
   | 'UNDER_CONSTRAINED'
   | 'FULLY_CONSTRAINED'
@@ -169,6 +179,29 @@ export interface SolverProvenanceRecord {
 
 import { SketchDimension } from './dimensions/SketchDimensionTypes';
 
+export interface SketchMirrorRef {
+  readonly id: string;
+  readonly seedEntityIds: string[];
+  readonly mirrorLineId: string;
+  readonly generatedEntityIds: string[];
+  readonly suppressionState?: 'ACTIVE' | 'SUPPRESSED';
+}
+
+export interface SketchPatternRef {
+  readonly id: string;
+  readonly type: 'LINEAR' | 'CIRCULAR';
+  readonly seedEntityIds: string[];
+  readonly count: number;
+  readonly parameters: {
+    distance?: number;
+    directionRad?: number;
+    centerPointId?: string;
+    totalAngleRad?: number;
+  };
+  readonly generatedEntityIds: string[];
+  readonly suppressionState?: 'ACTIVE' | 'SUPPRESSED';
+}
+
 export interface IndustrialSketchDefinition {
   id: string;
   name: string;
@@ -177,6 +210,6 @@ export interface IndustrialSketchDefinition {
   entities: Record<string, IndustrialSketchEntity>;
   constraints: Record<string, IndustrialSketchConstraint>;
   dimensions?: Record<string, SketchDimension>;
-  mirrors?: any[];
-  patterns?: any[];
+  mirrors?: SketchMirrorRef[];
+  patterns?: SketchPatternRef[];
 }

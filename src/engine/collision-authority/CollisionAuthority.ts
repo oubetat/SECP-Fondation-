@@ -137,7 +137,7 @@ export class CollisionAuthority {
 
     // Hydrate geometry from DocumentResolver if triangles are missing
     if (input.geometry && !input.geometry.tessellatedTriangles) {
-      const doc = this.documentResolver.resolve(input.geometry.documentId, input.geometry.revisionId);
+      const doc = this.documentResolver.resolve(input.geometry.documentId || '', input.geometry.revisionId || '');
       if (doc && doc.derived?.mesh?.vertices) {
         const mesh = doc.derived.mesh;
         const triangles: any[] = [];
@@ -249,7 +249,7 @@ export class CollisionAuthority {
 
     // Hydrate geometry from DocumentResolver if triangles are missing
     if (input.geometry && !input.geometry.tessellatedTriangles) {
-      const doc = this.documentResolver.resolve(input.geometry.documentId, input.geometry.revisionId);
+      const doc = this.documentResolver.resolve(input.geometry.documentId || '', input.geometry.revisionId || '');
       if (doc && doc.derived?.mesh?.vertices) {
         const mesh = doc.derived.mesh;
         const triangles: any[] = [];

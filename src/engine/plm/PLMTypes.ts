@@ -19,7 +19,9 @@ export type ArtifactType =
 
 export type ArtifactStatus = 
   | 'DRAFT'
+  | 'PENDING_VERIFICATION'
   | 'VALID'
+  | 'FAILED'
   | 'OUTDATED'
   | 'INVALIDATED'
   | 'REQUIRES_RECALCULATION'
@@ -46,7 +48,7 @@ export interface EngineeringArtifact {
   childDependencies?: string[];
   dependencyHash: string; // Hash of all dependency artifact IDs and their revisions
   provenanceReference?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface ECOChangeRequest {

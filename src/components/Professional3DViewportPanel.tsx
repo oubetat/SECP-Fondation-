@@ -77,6 +77,38 @@ import { CadSolidEntity } from '../engine/cadKernel';
 import { AssemblyComponentItem } from '../engine/assembly';
 import { ActiveProjectType } from './CadViewport3D';
 
+export interface DroneCamPointOverlay {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface DroneCamTrajectoryPointOverlay {
+  position?: DroneCamPointOverlay;
+  x?: number;
+  y?: number;
+  z?: number;
+}
+
+export interface DroneCamOperationOverlay {
+  strategy: string;
+  trajectory?: {
+    points?: DroneCamTrajectoryPointOverlay[];
+  };
+}
+
+export interface DroneCamResultOverlay {
+  operations?: DroneCamOperationOverlay[];
+  camSetup?: {
+    stock?: {
+      stockBoundingBox?: {
+        min: [number, number, number];
+        max: [number, number, number];
+      };
+    };
+  };
+}
+
 export interface Professional3DViewportPanelProps {
   canonicalDocument?: EngineeringDocument | null;
   canonicalRenderData?: CanonicalRenderData;
@@ -89,7 +121,7 @@ export interface Professional3DViewportPanelProps {
   explodedFactor?: number;
   activeUnit?: string;
   onSelectComponent?: (compName: string) => void;
-  droneCamResult?: any;
+  droneCamResult?: DroneCamResultOverlay | null;
 }
 
 export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelProps> = ({
@@ -201,13 +233,22 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
   const [showSelectionGateModal, setShowSelectionGateModal] = useState(false);
   const [lastSnapshot, setLastSnapshot] = useState<EvidenceSnapshot | null>(null);
 
+  const toFeatureEntityType = (
+    entityType: SelectionType
+  ): 'VERTEX' | 'EDGE' | 'FACE' | 'AXIS' | 'DATUM' | 'COMPONENT' => {
+    if (entityType === 'VERTEX' || entityType === 'EDGE' || entityType === 'FACE') {
+      return entityType;
+    }
+    return 'COMPONENT';
+  };
+
   const handleCreateDimension = (type: DimensionType283) => {
     if (selectedEntities.length === 0) return;
     
     try {
       const refs = selectedEntities.map(e => ({
         entityId: e.entityId,
-        entityType: e.entityType as any
+        entityType: toFeatureEntityType(e.entityType)
       }));
       
       const dim = dimensionSystemRef.current.createDimension(type, refs);
@@ -243,7 +284,11 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
     const target = selectedEntities[0];
     setGdtError(null);
     try {
-      gdtSystemRef.current.registerDatum(datumLabelInput, target.entityId, target.entityType as any);
+      gdtSystemRef.current.createDatum(
+        datumLabelInput,
+        target.entityId,
+        toFeatureEntityType(target.entityType)
+      );
       setDatums(gdtSystemRef.current.getDatums());
       if (datumLabelInput.length === 1) {
         const nextCharCode = datumLabelInput.charCodeAt(0) + 1;
@@ -251,8 +296,8 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
           setDatumLabelInput(String.fromCharCode(nextCharCode));
         }
       }
-    } catch (err: any) {
-      setGdtError(`Datum Registration Error: ${err.message || err}`);
+    } catch (err: unknown) {
+      setGdtError(`Datum Registration Error: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 
@@ -261,24 +306,24 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
     const target = selectedEntities[0];
     setGdtError(null);
     try {
-      gdtSystemRef.current.createFeatureControl({
-        characteristic: newFCFCharacteristic,
-        controlledEntityId: target.entityId,
-        controlledEntityType: target.entityType as any,
-        toleranceZoneValue: newFCFTolerance,
-        modifier: newFCFModifier,
-        datumReferenceFrame: [...newFCFDatums],
-      });
+      gdtSystemRef.current.createFeatureControl(
+        target.entityId,
+        toFeatureEntityType(target.entityType),
+        newFCFCharacteristic,
+        newFCFTolerance,
+        newFCFModifier,
+        [...newFCFDatums]
+      );
       setControls(gdtSystemRef.current.getControls());
       setNewFCFDatums([]);
-    } catch (err: any) {
-      setGdtError(`FCF Validation Failure: ${err.message || err}`);
+    } catch (err: unknown) {
+      setGdtError(`FCF Validation Failure: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 
-  const handleDeleteDatum = (label: string) => {
+  const handleDeleteDatum = (datumId: string) => {
     setGdtError(null);
-    gdtSystemRef.current.deleteDatum(label);
+    gdtSystemRef.current.deleteDatum(datumId);
     setDatums(gdtSystemRef.current.getDatums());
     setControls(gdtSystemRef.current.getControls());
   };
@@ -335,7 +380,19 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
     scene.add(axesHelper);
 
     // Camera
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 3000);
+    const aspect = width / height;
+    const frustumHalfHeight = 160;
+    const camera =
+      activeProjection === 'ORTHOGRAPHIC'
+        ? new THREE.OrthographicCamera(
+            -frustumHalfHeight * aspect,
+            frustumHalfHeight * aspect,
+            frustumHalfHeight,
+            -frustumHalfHeight,
+            0.1,
+            3000
+          )
+        : new THREE.PerspectiveCamera(45, aspect, 0.1, 3000);
     camera.position.set(220, 160, 260);
     camera.lookAt(0, 0, 0);
     cameraRef.current = camera;
@@ -367,6 +424,8 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
         metalness: 0.6,
         roughness: 0.3,
         wireframe: activeDisplayMode === 'WIREFRAME',
+        transparent: activeDisplayMode === 'X_RAY',
+        opacity: activeDisplayMode === 'X_RAY' ? 0.35 : 1,
         side: THREE.DoubleSide
       });
       canonicalMesh = new THREE.Mesh(bufferGeom, mainMat);
@@ -374,7 +433,7 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
       geometryGroup.add(canonicalMesh);
 
       // Edges
-      if (activeDisplayMode === 'SHADED_WITH_EDGES' || activeDisplayMode === 'HIDDEN_LINE') {
+      if (activeDisplayMode === 'SHADED_WITH_EDGES') {
         const edges = new THREE.LineSegments(
           new THREE.EdgesGeometry(bufferGeom),
           new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 1.5 })
@@ -411,12 +470,12 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
 
     // CAM Toolpath Waypoints Lines
     if (camOverlayEnabled && droneCamResult && droneCamResult.operations) {
-      droneCamResult.operations.forEach((op: any) => {
+      droneCamResult.operations.forEach((op) => {
         if (!op.trajectory || !op.trajectory.points) return;
         
-        const points = op.trajectory.points.map((pt: any) => {
-          const pos = pt.position || pt;
-          return new THREE.Vector3(pos.x, pos.y, pos.z);
+        const points = op.trajectory.points.map((pt) => {
+          const pos = pt.position ?? pt;
+          return new THREE.Vector3(pos.x ?? 0, pos.y ?? 0, pos.z ?? 0);
         });
 
         if (points.length === 0) return;
@@ -478,11 +537,13 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
       const intersects = raycaster.intersectObjects(sceneRef.current.children, true);
 
       const canonicalHit = intersects.find(i => i.object.userData?.isCanonicalMesh);
-      if (canonicalHit && canonicalHit.faceIndex !== undefined && canonicalRenderData) {
+      if (canonicalHit && typeof canonicalHit.faceIndex === 'number' && canonicalRenderData) {
+        const pickMode: CanonicalTopologyType =
+          topologyFilter === 'EDGE' || topologyFilter === 'VERTEX' ? topologyFilter : 'FACE';
         const pickResult = resolveCanonicalTopologyFromTriangle(
           canonicalHit.faceIndex,
+          pickMode,
           canonicalRenderData,
-          topologyFilter,
           { distance: canonicalHit.distance, hitPoint: [canonicalHit.point?.x ?? 0, canonicalHit.point?.y ?? 0, canonicalHit.point?.z ?? 0] }
         );
 
@@ -492,7 +553,7 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
           }
           setSelectedEntities([{
             entityId: pickResult.canonicalEntityId,
-            entityType: pickResult.entityType as any,
+            entityType: pickResult.entityType,
             parentBodyId: 'BODY-1',
             parentPartId: 'PART-1'
           }]);
@@ -544,6 +605,14 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
       if (cameraRef.current instanceof THREE.PerspectiveCamera) {
         cameraRef.current.aspect = nw / nh;
         cameraRef.current.updateProjectionMatrix();
+      } else if (cameraRef.current instanceof THREE.OrthographicCamera) {
+        const aspect = nw / nh;
+        const frustumHalfHeight = 160;
+        cameraRef.current.left = -frustumHalfHeight * aspect;
+        cameraRef.current.right = frustumHalfHeight * aspect;
+        cameraRef.current.top = frustumHalfHeight;
+        cameraRef.current.bottom = -frustumHalfHeight;
+        cameraRef.current.updateProjectionMatrix();
       }
       rendererRef.current.setSize(nw, nh);
     };
@@ -559,16 +628,36 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
         mountRef.current.removeChild(renderer.domElement);
       }
     };
-  }, [activeDisplayMode, activeCaeField, camOverlayEnabled, kinematicsActive, canonicalRenderData, selectedCanonicalFace, topologyFilter]);
+  }, [activeDisplayMode, activeProjection, activeCaeField, camOverlayEnabled, kinematicsActive, canonicalRenderData, selectedCanonicalFace, topologyFilter]);
 
   // Handle Preset View Switch
   const applyPresetView = (preset: CameraPreset) => {
     engine.getCamera().setPreset(preset);
-    const camState = engine.getCamera().getState();
+    const camState = engine.getCamera().getState() as {
+      preset?: string;
+      position?: [number, number, number];
+      target?: [number, number, number];
+    } | null;
+
+    const presetPositions: Record<CameraPreset, [number, number, number]> = {
+      ISO: [220, 160, 260],
+      FRONT: [0, 0, 320],
+      BACK: [0, 0, -320],
+      TOP: [0, 320, 0],
+      BOTTOM: [0, -320, 0],
+      RIGHT: [320, 0, 0],
+      LEFT: [-320, 0, 0],
+    };
 
     if (cameraRef.current && controlsRef.current) {
-      cameraRef.current.position.set(...camState.position);
-      controlsRef.current.target.set(...camState.target);
+      const pos = Array.isArray(camState?.position) && camState.position.length === 3
+        ? camState.position
+        : presetPositions[preset];
+      const target: [number, number, number] = Array.isArray(camState?.target) && camState.target.length === 3
+        ? camState.target
+        : [0, 0, 0];
+      cameraRef.current.position.set(pos[0], pos[1], pos[2]);
+      controlsRef.current.target.set(target[0], target[1], target[2]);
       controlsRef.current.update();
     }
   };
@@ -617,7 +706,7 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
 
   // Run Hard Acceptance Gate 282
   const handleRunGate282 = () => {
-    const report = HardAcceptanceGate282.runGate();
+    const report = new HardAcceptanceGate282().validate();
     setDrawingGateReport(report);
     setShowDrawingGateModal(true);
   };
@@ -1094,9 +1183,8 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
             {/* Projection Mode */}
             <button
               onClick={() => {
-                const p = activeProjection === 'PERSPECTIVE' ? 'ORTHOGRAPHIC' : 'PERSPECTIVE';
+                const p: ProjectionMode = activeProjection === 'PERSPECTIVE' ? 'ORTHOGRAPHIC' : 'PERSPECTIVE';
                 setActiveProjection(p);
-                engine.getCamera().setProjectionMode(p);
               }}
               className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 font-mono text-[11px] text-slate-200"
               title="Toggle Camera Projection Mode"
@@ -1117,9 +1205,8 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
               <option value="SHADED_WITH_EDGES">Shaded With Edges</option>
               <option value="SHADED">Shaded</option>
               <option value="WIREFRAME">Wireframe</option>
-              <option value="HIDDEN_LINE">Hidden Line</option>
-              <option value="XRAY">X-Ray</option>
-              <option value="SURFACE_NORMALS">Surface Normals</option>
+              <option value="X_RAY">X-Ray</option>
+              <option value="CAE_ANALYSIS">CAE Analysis</option>
             </select>
 
             {/* Section Plane Toggle */}
@@ -1159,7 +1246,7 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
 
           {/* Camera View Presets (Top Right) */}
           <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-slate-950/90 backdrop-blur-md p-1.5 rounded-lg border border-slate-800 text-[10px] font-mono">
-            {(['ISOMETRIC', 'FRONT', 'TOP', 'RIGHT'] as CameraPreset[]).map((preset) => (
+            {(['ISO', 'FRONT', 'TOP', 'RIGHT'] as CameraPreset[]).map((preset) => (
               <button
                 key={preset}
                 onClick={() => applyPresetView(preset)}
@@ -1575,14 +1662,14 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
                   datums.map((d) => (
                     <div key={d.label} className="flex items-center gap-1.5 px-2 py-0.5 bg-slate-900 border border-slate-800 rounded text-[10px] font-mono">
                       <span className="font-bold text-sky-400">[{d.label}]</span>
-                      <span className="text-[8px] text-slate-500 truncate max-w-[60px]">{d.controlledEntityId}</span>
+                      <span className="text-[8px] text-slate-500 truncate max-w-[60px]">{d.entityId}</span>
                       <span className={`text-[8px] px-1 rounded-sm ${
                         d.status === GDTStatus284.VALID ? 'bg-emerald-950 text-emerald-400' : 'bg-rose-950 text-rose-400'
                       }`}>
                         {d.status}
                       </span>
                       <button 
-                        onClick={() => handleDeleteDatum(d.label)}
+                        onClick={() => handleDeleteDatum(d.id)}
                         className="text-slate-500 hover:text-red-400 ml-1"
                       >
                         ✕
@@ -1610,9 +1697,13 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
                       <option value="STRAIGHTNESS">Straightness (⏤)</option>
                       <option value="CIRCULARITY">Circularity (◯)</option>
                       <option value="CYLINDRICITY">Cylindricity (⌱)</option>
+                      <option value="PARALLELISM">Parallelism (∥)</option>
                       <option value="PERPENDICULARITY">Perpendicularity (⟂)</option>
                       <option value="ANGULARITY">Angularity (∠)</option>
-                      <option value="PROFILE_SURFACE">Profile Surface (⌓)</option>
+                      <option value="LINE_PROFILE">Line Profile (⌒)</option>
+                      <option value="SURFACE_PROFILE">Profile Surface (⌓)</option>
+                      <option value="CIRCULAR_RUNOUT">Circular Runout (↗)</option>
+                      <option value="TOTAL_RUNOUT">Total Runout (⌰)</option>
                     </select>
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -1695,22 +1786,19 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
                       [GDCharacteristic284.STRAIGHTNESS]: '⏤',
                       [GDCharacteristic284.CIRCULARITY]: '◯',
                       [GDCharacteristic284.CYLINDRICITY]: '⌱',
+                      [GDCharacteristic284.PARALLELISM]: '∥',
                       [GDCharacteristic284.PERPENDICULARITY]: '⟂',
                       [GDCharacteristic284.ANGULARITY]: '∠',
-                      [GDCharacteristic284.PROFILE_SURFACE]: '⌓',
+                      [GDCharacteristic284.LINE_PROFILE]: '⌒',
+                      [GDCharacteristic284.SURFACE_PROFILE]: '⌓',
+                      [GDCharacteristic284.CIRCULAR_RUNOUT]: '↗',
+                      [GDCharacteristic284.TOTAL_RUNOUT]: '⌰',
                     };
                     const modSymbol = fc.modifier === GDModifier284.MMC ? 'Ⓜ' : fc.modifier === GDModifier284.LMC ? 'Ⓛ' : '';
-                    
-                    // Dynamic MMC Bonus calculation display
-                    let totalToleranceDisplay = `${fc.toleranceZoneValue.toFixed(2)}`;
-                    let bonusDisplay = null;
-                    if (fc.modifier === GDModifier284.MMC) {
-                      const bonus = gdtSystemRef.current.calculateMMCBonus(fc.id);
-                      if (bonus > 0) {
-                        totalToleranceDisplay = `${(fc.toleranceZoneValue + bonus).toFixed(2)}`;
-                        bonusDisplay = `Bonus: +${bonus.toFixed(2)} mm`;
-                      }
-                    }
+                    const totalToleranceDisplay = `${fc.toleranceValue.toFixed(2)}`;
+                    const bonusDisplay = fc.modifier === GDModifier284.MMC
+                      ? 'Pending measured feature size'
+                      : null;
 
                     return (
                       <div key={fc.id} className="bg-slate-900 border border-slate-800/80 rounded-lg p-2 flex flex-col gap-1 animate-in slide-in-from-top-1">
@@ -1733,10 +1821,10 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
                         <div className="flex items-center self-center my-1 bg-slate-950 border border-slate-700 divide-x divide-slate-700 text-xs font-mono font-bold select-none text-white overflow-hidden rounded">
                           <div className="px-2.5 py-1 text-sky-400 text-sm">{symbolMap[fc.characteristic]}</div>
                           <div className="px-2 py-1 flex items-center gap-1">
-                            <span>⌀{fc.toleranceZoneValue.toFixed(2)}</span>
+                            <span>⌀{fc.toleranceValue.toFixed(2)}</span>
                             {modSymbol && <span className="text-amber-400">{modSymbol}</span>}
                           </div>
-                          {fc.datumReferenceFrame.map((ref, idx) => (
+                          {fc.datums.map((ref: string, idx: number) => (
                             <div key={`${ref}-${idx}`} className="px-2.5 py-1 text-slate-300">
                               {ref}
                             </div>
@@ -1747,7 +1835,7 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
                         <div className="flex flex-col gap-0.5 text-[8px] font-mono text-slate-500 pt-1 border-t border-slate-900">
                           <div className="flex justify-between">
                             <span>Target Feature:</span>
-                            <span className="text-slate-400 truncate max-w-[120px]">{fc.controlledEntityId}</span>
+                            <span className="text-slate-400 truncate max-w-[120px]">{fc.featureRef.entityId}</span>
                           </div>
                           <div className="flex justify-between">
                             <span>Total Zone:</span>
@@ -1759,9 +1847,9 @@ export const Professional3DViewportPanel: React.FC<Professional3DViewportPanelPr
                               <span className="text-emerald-400 font-bold">{bonusDisplay}</span>
                             </div>
                           )}
-                          {fc.statusReason && (
+                          {fc.status !== GDTStatus284.VALID && (
                             <div className="text-rose-400 text-[8px] mt-0.5 text-right italic font-sans">
-                              * {fc.statusReason}
+                              * Status: {fc.status}
                             </div>
                           )}
                         </div>

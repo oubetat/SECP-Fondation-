@@ -65,7 +65,7 @@ describe('SECP-STAGE3-SECURITY-CLOSURE-003: Authority Key Isolation & Fail-Close
 
     const fakeSymbol = Symbol('FAKE_BOOT_KEY');
     expect(() => {
-      CanonicalDomainBindingEngine.sealBinding(binding, fakeSymbol);
+      CanonicalDomainBindingEngine.sealBinding(binding, fakeSymbol as any);
     }).toThrow(/SIMULATION_AUTHORITY_VIOLATION/);
 
     const fakeObject = { key: 'FABRICATED_TOKEN' };

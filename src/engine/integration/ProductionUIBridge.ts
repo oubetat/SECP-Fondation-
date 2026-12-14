@@ -5,6 +5,7 @@
  */
 
 import {
+  ProductionCommandConfig,
   ProductionEngineeringCommand,
   ProductionExecutionResult,
   ProductionOperationType,
@@ -78,7 +79,7 @@ export class ProductionUIBridge {
    */
   public async dispatchProductionOperation(
     operationType: ProductionOperationType,
-    config: any = {}
+    config: ProductionCommandConfig = {}
   ): Promise<ProductionExecutionResult> {
     this.isExecuting = true;
     this.notify();

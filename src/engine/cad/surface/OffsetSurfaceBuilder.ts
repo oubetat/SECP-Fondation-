@@ -27,7 +27,17 @@ export class OffsetSurfaceBuilder {
       };
     }
 
-    const controlNet = baseSurface.controlPoints;
+    const unwrapped =
+      !Array.isArray(baseSurface.controlPoints) &&
+      'baseSurface' in (baseSurface as unknown as Record<string, unknown>) &&
+      (baseSurface as unknown as { baseSurface?: BRepNURBSSurface }).baseSurface
+        ? (baseSurface as unknown as { baseSurface: BRepNURBSSurface }).baseSurface
+        : baseSurface;
+    const sourceNurbs = Array.isArray(unwrapped.controlPoints)
+      ? unwrapped
+      : NURBSEngine.toNURBSSurfaceData(unwrapped);
+
+    const controlNet = sourceNurbs.controlPoints as BRepPoint[][];
     const newControlNet: BRepPoint[][] = [];
 
     // Simple offset: Move control points along approximate normals
@@ -49,13 +59,21 @@ export class OffsetSurfaceBuilder {
       newControlNet.push(row);
     }
 
+    const validWeights =
+      Array.isArray(sourceNurbs.weights) &&
+      sourceNurbs.weights.length > 0 &&
+      Array.isArray(sourceNurbs.weights[0]) &&
+      sourceNurbs.weights[0].length > 0
+        ? [...sourceNurbs.weights.map((r: number[]) => [...r])]
+        : undefined;
+
     const surface = new BRepNURBSSurface(
-      baseSurface.degreeU,
-      baseSurface.degreeV,
-      [...baseSurface.knotsU],
-      [...baseSurface.knotsV],
+      sourceNurbs.degreeU,
+      sourceNurbs.degreeV,
+      [...(sourceNurbs.knotsU ?? [])],
+      [...(sourceNurbs.knotsV ?? [])],
       newControlNet,
-      baseSurface.weights ? [...baseSurface.weights.map(r => [...r])] : undefined
+      validWeights
     );
 
     const data = NURBSEngine.toNURBSSurfaceData(surface, `OFFSET_${distance.toFixed(2)}_${Math.random().toString(36).substring(2, 8)}`);

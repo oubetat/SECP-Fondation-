@@ -379,7 +379,7 @@ export function runAdversarialClosureSuite(): {
       projectId: 'SECP-INDUSTRIAL-OS',
       organizationId: 'SECP-FOUNDATION',
       producerIdentity: 'SECP-PCB-ENGINE-VERIFIER-V1',
-      producerType: 'ALGORITHMIC',
+      producerType: 'VERIFICATION_ENGINE',
       sourceSystem: 'SECP-PCB-ENGINE',
       sourceVersion: '1.0.0-PROD',
       payload: {

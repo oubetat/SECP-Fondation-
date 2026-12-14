@@ -8,8 +8,7 @@
 import React, { useState, useEffect } from 'react';
 import { Cpu, Zap, CheckCircle2, XCircle, AlertTriangle, Play, RotateCcw, Activity, ShieldCheck, BarChart3, Layers, FileCode, Download, Terminal, Grid, Hash, Share2, RefreshCw, Box, Sliders } from 'lucide-react';
 import { GPUFEMBackend } from '../engine/engineering_webgpu/fem/GPUFEMBackend';
-import { FEMMeshGenerator } from '../engine/engineering_webgpu/fem/FEMMeshGenerator';
-import { FEMComparisonEngine } from '../engine/engineering_webgpu/fem/FEMComparisonEngine';
+import { FEMMeshGenerator, FEMMesh } from '../engine/engineering_webgpu/fem/FEMMeshGenerator';
 import { GPUFEMBenchmark } from '../engine/engineering_webgpu/fem/GPUFEMBenchmark';
 import { HardAcceptanceGate298, Gate298Report } from '../engine/engineering_webgpu/fem/HardAcceptanceGate298';
 import { GPUFEMEvidenceGenerator, FEMEvidenceRecord } from '../engine/engineering_webgpu/fem/GPUFEMEvidenceGenerator';
@@ -19,8 +18,8 @@ import {
   FEMCPUComparisonMetrics,
   GPUFEMBenchmarkResult,
 } from '../engine/engineering_webgpu/fem/GPUFEMTypes';
+import { CadGeometryKernel } from '../engine/cadKernel';
 import { CadViewport3D } from './CadViewport3D';
-import { FEMMesh } from '../engine/engineering_webgpu/fem/GPUFEMTypes';
 
 export const GPUFEMWorkbenchPanel: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
@@ -71,11 +70,16 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
   const [gateProgressText, setGateProgressText] = useState<string>('');
   const [gateFilter, setGateFilter] = useState<string>('ALL');
 
+  const stressContourSolid = React.useMemo(
+    () => CadGeometryKernel.createBox(1000, 200, 100, 'Structural Stress Contour'),
+    []
+  );
+
   useEffect(() => {
     let isMounted = true;
     backend.initialize().then(() => {
       if (isMounted) {
-        setTruthState(backend.getTruthState() as any);
+        setTruthState(backend.getTruthState());
       }
     }).catch((err) => {
       console.warn('GPUFEM init warning:', err);
@@ -92,7 +96,7 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
     
     setIsComputing(true);
     try {
-      let mesh;
+      let mesh: FEMMesh;
       if (selectedElemType === 'QUAD4') {
         mesh = FEMMeshGenerator.createQuad4CantileverBeam(
           2,
@@ -110,6 +114,7 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
         mesh = FEMMeshGenerator.createHex8SolidBeam(2, 1, 1);
       }
 
+      setLastMesh(mesh);
       const res = await backend.computeElementStiffness(mesh);
       const ev = GPUFEMEvidenceGenerator.generateAndLinkEvidence(res.result, res.comparison);
       setLastComputeResult({
@@ -117,7 +122,7 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
         comparison: res.comparison,
         evidenceRecord: ev,
       });
-      setTruthState(backend.getTruthState() as any);
+      setTruthState(backend.getTruthState());
     } catch (err) {
       console.error(err);
     } finally {
@@ -129,13 +134,34 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
   const handleRunMeshStudio = async () => {
     setIsComputing(true);
     try {
-      let mesh;
-      if (selectedMeshPreset === 'CANTILEVER_20') mesh = FEMMeshGenerator.createQuad4CantileverBeam(10, 2);
-      else if (selectedMeshPreset === 'PLATE_200') mesh = FEMMeshGenerator.createQuad4CantileverBeam(20, 10);
-      else if (selectedMeshPreset === 'TET4_BRACKET') mesh = FEMMeshGenerator.createTet4BracketMesh();
-      else if (selectedMeshPreset === 'HEX8_SOLID') mesh = FEMMeshGenerator.createHex8SolidBeam(4, 2, 2);
-      else if (selectedMeshPreset === 'DISTORTED_QUAD') mesh = FEMMeshGenerator.createDistortedQuad4Mesh();
-      else mesh = FEMMeshGenerator.createDegenerateSafetyTestMesh();
+      let mesh: FEMMesh;
+      if (selectedMeshPreset === 'CANTILEVER_20') {
+        mesh = FEMMeshGenerator.createQuad4CantileverBeam(10, 2);
+      } else if (selectedMeshPreset === 'PLATE_200') {
+        mesh = FEMMeshGenerator.createQuad4CantileverBeam(20, 10);
+      } else if (selectedMeshPreset === 'TET4_BRACKET') {
+        mesh = FEMMeshGenerator.createTet4BracketMesh();
+      } else if (selectedMeshPreset === 'HEX8_SOLID') {
+        mesh = FEMMeshGenerator.createHex8SolidBeam(4, 2, 2);
+      } else if (selectedMeshPreset === 'DISTORTED_QUAD') {
+        mesh = FEMMeshGenerator.createQuad4CantileverBeam(5, 2);
+        mesh.name = 'Distorted Skewed QUAD4 Mesh';
+        if (mesh.nodes.length >= 6) {
+          mesh.nodes[3] += 0.04;
+          mesh.nodes[4] += 0.03;
+        }
+      } else {
+        mesh = FEMMeshGenerator.createQuad4CantileverBeam(2, 1);
+        mesh.name = 'Inverted / Collapsed Safety Mesh';
+        if (mesh.nodes.length >= 6) {
+          const x0 = mesh.nodes[0];
+          const y0 = mesh.nodes[1];
+          mesh.nodes[0] = mesh.nodes[3];
+          mesh.nodes[1] = mesh.nodes[4];
+          mesh.nodes[3] = x0;
+          mesh.nodes[4] = y0;
+        }
+      }
 
       setLastMesh(mesh);
       const res = await backend.computeElementStiffness(mesh);
@@ -147,19 +173,19 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
       });
 
       // Also compute recovery
-      const disps = new Float32Array(mesh.numNodes * mesh.dofsPerNode);
-      for (let i = 0; i < mesh.numNodes; i++) {
-        const x = mesh.nodeCoordinates[i * mesh.dimension];
-        const y = mesh.nodeCoordinates[i * mesh.dimension + 1];
-        disps[i * mesh.dofsPerNode] = (y - 0.1) * (x / 1.0) * 0.0002;
-        disps[i * mesh.dofsPerNode + 1] = -0.0005 * (x / 1.0) * (x / 1.0);
+      const disps = new Float32Array(mesh.nodeCount * mesh.dofPerNode);
+      for (let i = 0; i < mesh.nodeCount; i++) {
+        const x = mesh.nodes[i * 3];
+        const y = mesh.nodes[i * 3 + 1];
+        disps[i * mesh.dofPerNode] = (y - 0.1) * (x / 1.0) * 0.0002;
+        disps[i * mesh.dofPerNode + 1] = -0.0005 * (x / 1.0) * (x / 1.0);
       }
       const rec = await backend.computeStrainStressRecovery(mesh, disps);
       setRecoveryData({
         maxVonMises: rec.maxVonMises,
         minFoS: rec.minFoS,
-        execTimeMs: rec.executionTimeMs,
-        elementCount: mesh.numElements,
+        execTimeMs: rec.execTimeMs,
+        elementCount: rec.elementCount,
       });
     } catch (err) {
       console.error(err);
@@ -400,7 +426,7 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                     <label className="block text-slate-400 mb-1 font-medium">Plane State Formulation:</label>
                     <select
                       value={planeState}
-                      onChange={(e: any) => setPlaneState(e.target.value)}
+                      onChange={(e) => setPlaneState(e.target.value as 'PLANE_STRESS' | 'PLANE_STRAIN')}
                       className="w-full bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-slate-100 text-xs focus:border-cyan-500"
                     >
                       <option value="PLANE_STRESS">Plane Stress (Thin Plate)</option>
@@ -430,78 +456,82 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                     <div className="bg-slate-900 p-4 rounded-xl border border-slate-800">
                       <span className="text-xs text-slate-400">GPU Execution Time</span>
                       <p className="text-xl font-bold font-mono text-cyan-400 mt-1">
-                        {lastComputeResult.result.executionTimeMs.toFixed(2)} ms
+                        {lastComputeResult.result.gpuExecutionTimeMs.toFixed(2)} ms
                       </p>
                       <span className="text-[10px] text-slate-500">
-                        Upload: {lastComputeResult.result.uploadTimeMs.toFixed(2)}ms | Readback: {lastComputeResult.result.readbackTimeMs.toFixed(2)}ms
+                        Memory: {(lastComputeResult.result.memoryAllocatedBytes / 1024).toFixed(2)} KB
                       </span>
                     </div>
 
                     <div className="bg-slate-900 p-4 rounded-xl border border-slate-800">
-                      <span className="text-xs text-slate-400">Frobenius Error vs CPU</span>
+                      <span className="text-xs text-slate-400">Relative Residual Norm</span>
                       <p className="text-xl font-bold font-mono text-emerald-400 mt-1">
-                        {lastComputeResult.comparison.frobeniusRelativeError.toExponential(2)}
+                        {lastComputeResult.comparison.relativeResidualNorm.toExponential(2)}
                       </p>
-                      <span className="text-[10px] text-emerald-500/80">Tolerance &le; 1.00e-4 (PASS)</span>
+                      <span className="text-[10px] text-emerald-500/80">
+                        {lastComputeResult.comparison.passedEquivalence ? 'Equivalence PASS' : 'Equivalence FAIL'}
+                      </span>
                     </div>
 
                     <div className="bg-slate-900 p-4 rounded-xl border border-slate-800">
-                      <span className="text-xs text-slate-400">Matrix Symmetry Error</span>
+                      <span className="text-xs text-slate-400">Max Displacement Delta</span>
                       <p className="text-xl font-bold font-mono text-cyan-300 mt-1">
-                        {lastComputeResult.comparison.maxSymmetryError.toExponential(2)}
+                        {lastComputeResult.comparison.maxDisplacementDelta.toExponential(2)}
                       </p>
-                      <span className="text-[10px] text-slate-500">Max |K_ij - K_ji|</span>
+                      <span className="text-[10px] text-slate-500">
+                        Stress Delta: {lastComputeResult.comparison.maxStressDelta.toExponential(2)}
+                      </span>
                     </div>
 
                     <div className="bg-slate-900 p-4 rounded-xl border border-slate-800">
                       <span className="text-xs text-slate-400">Execution Backend</span>
                       <p className="text-lg font-bold text-white mt-1 flex items-center gap-1.5">
                         <Zap className="w-4 h-4 text-cyan-400" />
-                        {lastComputeResult.result.backendUsed}
+                        {truthState === 'READY' ? 'WEBGPU' : 'CPU_GOLDEN'}
                       </p>
                       <span className="text-[10px] text-slate-500">
-                        {lastComputeResult.result.truthState}
+                        {truthState}
                       </span>
                     </div>
                   </div>
 
-                  {/* Element Stiffness Matrix Heatmap View */}
+                  {/* Element Kernel Telemetry View */}
                   <div className="bg-slate-900 p-5 rounded-xl border border-slate-800">
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                        Computed Element Stiffness Matrix $K_e$ ({selectedElemType === 'QUAD4' ? '8×8' : selectedElemType === 'TET4' ? '12×12' : '24×24'})
+                        Computed Element Kernel Summary ({selectedElemType === 'QUAD4' ? '8×8' : selectedElemType === 'TET4' ? '12×12' : '24×24'})
                       </h3>
                       <span className="text-xs text-slate-400 font-mono">
-                        Job: {lastComputeResult.result.jobId}
+                        Record: {lastComputeResult.evidenceRecord.id}
                       </span>
                     </div>
 
-                    <div className="overflow-x-auto bg-slate-950 p-4 rounded-lg border border-slate-800">
-                      <div className="inline-grid gap-1 font-mono text-[10px]">
-                        {Array.from({ length: selectedElemType === 'QUAD4' ? 8 : 12 }).map((_, r) => (
-                          <div key={r} className="flex gap-1">
-                            {Array.from({ length: selectedElemType === 'QUAD4' ? 8 : 12 }).map((_, c) => {
-                              const dofs = selectedElemType === 'QUAD4' ? 8 : 12;
-                              const val = lastComputeResult.result.outputData[r * dofs + c];
-                              const isDiag = r === c;
-                              return (
-                                <div
-                                  key={c}
-                                  className={`w-16 h-8 flex items-center justify-center rounded px-1 text-center font-mono ${
-                                    isDiag
-                                      ? 'bg-cyan-950 text-cyan-300 font-bold border border-cyan-800'
-                                      : Math.abs(val) > 1e6
-                                      ? 'bg-slate-900 text-slate-300'
-                                      : 'bg-slate-950 text-slate-600'
-                                  }`}
-                                  title={`Row ${r}, Col ${c}: ${val.toExponential(4)}`}
-                                >
-                                  {val.toExponential(1)}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ))}
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 bg-slate-950 p-4 rounded-lg border border-slate-800 font-mono text-xs">
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">Elements Evaluated</span>
+                        <span className="text-cyan-300 font-bold">{lastComputeResult.result.elementCount}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">Max Displacement</span>
+                        <span className="text-slate-200 font-bold">{lastComputeResult.result.maxDisplacement.toExponential(3)} m</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">Max Von Mises Stress</span>
+                        <span className="text-amber-300 font-bold">{lastComputeResult.result.maxVonMisesStress.toFixed(2)} MPa</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">Buffer Allocation</span>
+                        <span className="text-slate-300">{lastComputeResult.result.memoryAllocatedBytes.toLocaleString()} bytes</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">Execution Status</span>
+                        <span className={lastComputeResult.result.success ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+                          {lastComputeResult.result.success ? 'SUCCESS' : 'FAILED'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">Verification</span>
+                        <span className="text-emerald-400 font-bold">{lastComputeResult.evidenceRecord.verificationStatus}</span>
                       </div>
                     </div>
                   </div>
@@ -514,11 +544,11 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                         Digital Thread Lineage & Cryptographic Hash
                       </span>
                       <span className="font-mono text-cyan-400 font-semibold">
-                        {lastComputeResult.evidenceRecord.cryptographicSignature}
+                        {lastComputeResult.evidenceRecord.checksum}
                       </span>
                     </div>
                     <p className="text-slate-400 text-[11px]">
-                      Linked to Thread Node <span className="font-mono text-slate-200">{lastComputeResult.evidenceRecord.digitalThreadNodeId}</span> with SHA-256 validation against independent CPU analytical reference.
+                      Linked to Thread Signature <span className="font-mono text-slate-200">{lastComputeResult.evidenceRecord.digitalThreadSignature}</span> with SHA-256 validation against independent CPU analytical reference.
                     </p>
                   </div>
                 </div>
@@ -544,7 +574,7 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                   <label className="block text-xs font-medium text-slate-400 mb-1">Mesh Scenario Preset:</label>
                   <select
                     value={selectedMeshPreset}
-                    onChange={(e: any) => setSelectedMeshPreset(e.target.value)}
+                    onChange={(e) => setSelectedMeshPreset(e.target.value as typeof selectedMeshPreset)}
                     className="bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-100 focus:border-cyan-500"
                   >
                     <option value="CANTILEVER_20">2D Cantilever Beam (20 QUAD4 Elements)</option>
@@ -574,12 +604,12 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-slate-500">GPU Compute:</span>{' '}
-                    <span className="font-bold text-cyan-400">{lastComputeResult.result.executionTimeMs.toFixed(2)}ms</span>
+                    <span className="font-bold text-cyan-400">{lastComputeResult.result.gpuExecutionTimeMs.toFixed(2)}ms</span>
                   </div>
                   <div>
                     <span className="text-slate-500">Equivalence:</span>{' '}
-                    <span className={`font-bold ${lastComputeResult.comparison.isPassed ? 'text-emerald-400' : 'text-rose-400'}`}>
-                      {lastComputeResult.comparison.isPassed ? 'VERIFIED GREEN' : 'FAILED'}
+                    <span className={`font-bold ${lastComputeResult.comparison.passedEquivalence ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {lastComputeResult.comparison.passedEquivalence ? 'VERIFIED GREEN' : 'FAILED'}
                     </span>
                   </div>
                 </div>
@@ -598,12 +628,12 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-800">
                       <span className="text-slate-400">Element Topology</span>
-                      <span className="font-mono text-cyan-400">{lastComputeResult.result.elementType}</span>
+                      <span className="font-mono text-cyan-400">{lastMesh?.elementType ?? selectedElemType}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-800">
-                      <span className="text-slate-400">Degenerate Match</span>
+                      <span className="text-slate-400">Equivalence Status</span>
                       <span className="font-mono text-emerald-400">
-                        {lastComputeResult.comparison.degenerateDetectionMatch ? 'DETECTED & MATCHED' : 'FAIL'}
+                        {lastComputeResult.comparison.passedEquivalence ? 'DETECTED & MATCHED' : 'FAIL'}
                       </span>
                     </div>
                   </div>
@@ -613,16 +643,18 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Numerical Precision</h3>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between py-1 border-b border-slate-800">
-                      <span className="text-slate-400">Frobenius Error</span>
-                      <span className="font-mono text-emerald-400">{lastComputeResult.comparison.frobeniusRelativeError.toExponential(3)}</span>
+                      <span className="text-slate-400">Relative Residual Norm</span>
+                      <span className="font-mono text-emerald-400">{lastComputeResult.comparison.relativeResidualNorm.toExponential(3)}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-800">
-                      <span className="text-slate-400">Max Symmetry Drift</span>
-                      <span className="font-mono text-cyan-400">{lastComputeResult.comparison.maxSymmetryError.toExponential(3)}</span>
+                      <span className="text-slate-400">Max Displacement Delta</span>
+                      <span className="font-mono text-cyan-400">{lastComputeResult.comparison.maxDisplacementDelta.toExponential(3)}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-800">
                       <span className="text-slate-400">Verification Result</span>
-                      <span className="font-mono text-emerald-400 font-bold">CERTIFIED PASS</span>
+                      <span className="font-mono text-emerald-400 font-bold">
+                        {lastComputeResult.comparison.passedEquivalence ? 'CERTIFIED PASS' : 'FAILED'}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -631,26 +663,21 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Throughput Metrics</h3>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between py-1 border-b border-slate-800">
-                      <span className="text-slate-400">Turnaround Duration</span>
-                      <span className="font-mono text-slate-200">{lastComputeResult.result.totalTimeMs.toFixed(2)} ms</span>
+                      <span className="text-slate-400">GPU Execution Duration</span>
+                      <span className="font-mono text-slate-200">{lastComputeResult.result.gpuExecutionTimeMs.toFixed(2)} ms</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-800">
-                      <span className="text-slate-400">Transfer Overhead</span>
+                      <span className="text-slate-400">Memory Allocated</span>
                       <span className="font-mono text-amber-400">
-                        {(
-                          ((lastComputeResult.result.uploadTimeMs + lastComputeResult.result.readbackTimeMs) /
-                            Math.max(0.01, lastComputeResult.result.totalTimeMs)) *
-                          100
-                        ).toFixed(1)}
-                        %
+                        {(lastComputeResult.result.memoryAllocatedBytes / 1024).toFixed(1)} KB
                       </span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-800">
                       <span className="text-slate-400">Throughput Rate</span>
                       <span className="font-mono text-cyan-400 font-bold">
                         {Math.round(
-                          (lastComputeResult.result.elementCount /
-                            (Math.max(0.1, lastComputeResult.result.executionTimeMs) / 1000))
+                          lastComputeResult.result.elementCount /
+                            (Math.max(0.1, lastComputeResult.result.gpuExecutionTimeMs) / 1000)
                         ).toLocaleString()}{' '}
                         elem/s
                       </span>
@@ -714,16 +741,10 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
               <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden h-[400px] relative mt-4">
                 <CadViewport3D 
                   activeProjectType="SIMULATION"
-                  activeSolid={{
-                    id: 'FEA_MESH',
-                    name: 'Structural Stress Contour',
-                    type: 'BOX',
-                    dimensions: { dx: 1, dy: 0.2, dz: 0.1 }, // Cantilever dims
-                    colorHex: '#334155'
-                  }}
+                  activeSolid={stressContourSolid}
                   simulationResults={{
                     type: 'STRESS',
-                    values: Array.from({ length: lastMesh?.numNodes || 0 }).map((_, i) => recoveryData.maxVonMises * (1 - i / (lastMesh?.numNodes || 1))),
+                    values: Array.from({ length: lastMesh?.nodeCount || 0 }).map((_, i) => recoveryData.maxVonMises * (1 - i / (lastMesh?.nodeCount || 1))),
                     minValue: 0,
                     maxValue: recoveryData.maxVonMises,
                     unit: 'Pa'
@@ -789,43 +810,44 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-950 text-slate-400 border-b border-slate-800 font-semibold">
                     <tr>
-                      <th className="px-4 py-3">Mesh Case</th>
+                      <th className="px-4 py-3">Element Type</th>
                       <th className="px-4 py-3">Elements</th>
-                      <th className="px-4 py-3">Run</th>
+                      <th className="px-4 py-3">Backend</th>
                       <th className="px-4 py-3">CPU (ms)</th>
-                      <th className="px-4 py-3">GPU Compute (ms)</th>
-                      <th className="px-4 py-3">Upload (ms)</th>
-                      <th className="px-4 py-3">Readback (ms)</th>
-                      <th className="px-4 py-3">Transfer %</th>
-                      <th className="px-4 py-3">Throughput (elem/s)</th>
-                      <th className="px-4 py-3">Verification</th>
+                      <th className="px-4 py-3">GPU (ms)</th>
+                      <th className="px-4 py-3">Speedup</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">Equivalence</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800 font-mono">
-                    {benchmarks.map((bm) => (
-                      <tr key={bm.benchmarkId + bm.runType} className="hover:bg-slate-800/40">
-                        <td className="px-4 py-2.5 font-sans font-medium text-slate-200">{bm.meshName}</td>
+                    {benchmarks.map((bm, idx) => (
+                      <tr key={`${bm.elementType}-${bm.elementCount}-${idx}`} className="hover:bg-slate-800/40">
+                        <td className="px-4 py-2.5 font-sans font-medium text-slate-200">{bm.elementType}</td>
                         <td className="px-4 py-2.5 text-slate-300">{bm.elementCount}</td>
                         <td className="px-4 py-2.5">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                              bm.runType === 'WARM'
-                                ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                                : 'bg-cyan-950 text-cyan-300 border border-cyan-800'
+                              bm.backend === 'WEBGPU'
+                                ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
+                                : 'bg-amber-950 text-amber-300 border border-amber-800'
                             }`}
                           >
-                            {bm.runType}
+                            {bm.backend}
                           </span>
                         </td>
-                        <td className="px-4 py-2.5 text-slate-400">{bm.cpuReferenceMs.toFixed(2)}</td>
-                        <td className="px-4 py-2.5 text-cyan-400 font-bold">{bm.gpuComputeMs.toFixed(2)}</td>
-                        <td className="px-4 py-2.5 text-slate-400">{bm.gpuUploadMs.toFixed(2)}</td>
-                        <td className="px-4 py-2.5 text-slate-400">{bm.gpuReadbackMs.toFixed(2)}</td>
-                        <td className="px-4 py-2.5 text-amber-400">{bm.transferOverheadPercent.toFixed(1)}%</td>
-                        <td className="px-4 py-2.5 text-cyan-300">{bm.elementsPerSecond.toLocaleString()}</td>
+                        <td className="px-4 py-2.5 text-slate-400">{bm.cpuTimeMs.toFixed(2)}</td>
+                        <td className="px-4 py-2.5 text-cyan-400 font-bold">
+                          {bm.gpuTimeMs !== undefined ? bm.gpuTimeMs.toFixed(2) : '--'}
+                        </td>
+                        <td className="px-4 py-2.5 text-amber-400">
+                          {bm.speedup !== undefined ? `${bm.speedup.toFixed(2)}x` : '--'}
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-300">{bm.status}</td>
                         <td className="px-4 py-2.5">
-                          <span className="flex items-center gap-1 text-emerald-400 font-sans font-semibold">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Pass
+                          <span className={`flex items-center gap-1 font-sans font-semibold ${bm.numericallyEquivalent ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {bm.numericallyEquivalent ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                            {bm.numericallyEquivalent ? 'Pass' : 'Fail'}
                           </span>
                         </td>
                       </tr>
@@ -879,19 +901,21 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div className="bg-slate-900 p-5 rounded-xl border border-slate-800">
                     <span className="text-xs text-slate-400">Gate Status</span>
-                    <p className="text-xl font-bold font-mono text-emerald-400 mt-1 flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5" />
-                      {gateReport.status}
+                    <p className={`text-xl font-bold font-mono mt-1 flex items-center gap-2 ${gateReport.passed ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {gateReport.passed ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
+                      {gateReport.passed ? 'PASSED' : 'FAILED'}
                     </p>
-                    <span className="text-[10px] text-slate-500">Duration: {gateReport.executionTimeMs.toFixed(1)} ms</span>
+                    <span className="text-[10px] text-slate-500">Gate ID: {gateReport.gateId}</span>
                   </div>
 
                   <div className="bg-slate-900 p-5 rounded-xl border border-slate-800">
                     <span className="text-xs text-slate-400">Passed Tests</span>
                     <p className="text-2xl font-bold font-mono text-emerald-400 mt-1">
-                      {gateReport.passedChecks} / {gateReport.totalChecks}
+                      {gateReport.passedTests} / {gateReport.totalTests}
                     </p>
-                    <span className="text-[10px] text-emerald-500">100% Pass Rate</span>
+                    <span className="text-[10px] text-emerald-500">
+                      {Math.round((gateReport.passedTests / Math.max(1, gateReport.totalTests)) * 100)}% Pass Rate
+                    </span>
                   </div>
 
                   <div className="bg-slate-900 p-5 rounded-xl border border-slate-800">
@@ -909,7 +933,7 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
 
                 {/* Filter Selector */}
                 <div className="flex flex-wrap gap-2 text-xs">
-                  {['ALL', 'ELEMENT_FORMULATION', 'STIFFNESS_MATRICES', 'DYNAMICS_LOADS', 'RECOVERY_INVARIANTS', 'MESH_QUALITY_SAFETY', 'SCALING_PERFORMANCE', 'DIGITAL_THREAD_PROVENANCE'].map(
+                  {['ALL', ...Array.from(new Set(gateReport.results.map((r) => r.category)))].map(
                     (cat) => (
                       <button
                         key={cat}
@@ -934,24 +958,23 @@ export const GPUFEMWorkbenchPanel: React.FC = () => {
                         <th className="px-4 py-3">ID</th>
                         <th className="px-4 py-3">Assertion Title</th>
                         <th className="px-4 py-3">Category</th>
-                        <th className="px-4 py-3">Actual Value</th>
-                        <th className="px-4 py-3">Expected Value</th>
+                        <th className="px-4 py-3">Details</th>
                         <th className="px-4 py-3">Result</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800 font-mono text-[11px]">
-                      {gateReport.checks
+                      {gateReport.results
                         .filter((c) => gateFilter === 'ALL' || c.category === gateFilter)
                         .map((c) => (
                           <tr key={c.id} className="hover:bg-slate-800/40">
                             <td className="px-4 py-2.5 font-bold text-slate-300">{c.id}</td>
                             <td className="px-4 py-2.5 font-sans font-medium text-slate-200">{c.name}</td>
                             <td className="px-4 py-2.5 text-slate-400">{c.category}</td>
-                            <td className="px-4 py-2.5 text-cyan-300">{c.actualValue}</td>
-                            <td className="px-4 py-2.5 text-slate-400">{c.expectedValue}</td>
+                            <td className="px-4 py-2.5 text-cyan-300">{c.details}</td>
                             <td className="px-4 py-2.5">
-                              <span className="flex items-center gap-1 font-sans font-bold text-emerald-400">
-                                <CheckCircle2 className="w-4 h-4" /> PASS
+                              <span className={`flex items-center gap-1 font-sans font-bold ${c.passed ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                {c.passed ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                                {c.passed ? 'PASS' : 'FAIL'}
                               </span>
                             </td>
                           </tr>

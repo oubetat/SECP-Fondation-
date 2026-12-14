@@ -139,7 +139,7 @@ export interface WiringHarnessCanonicalModel {
 export class WiringHarnessCanonicalModelValidator {
   public static validate(model: WiringHarnessCanonicalModel): { valid: boolean; errors: string[] } {
     const errors: string[] = [];
-    if (!model.harnessId) errors.harnessId = 'Harness ID is required';
+    if (!model.harnessId) errors.push('Harness ID is required');
     if (!model.version) errors.push('Model version is required');
     if (!Array.isArray(model.connectors)) errors.push('Connectors array is required');
     if (!Array.isArray(model.wires)) errors.push('Wires array is required');

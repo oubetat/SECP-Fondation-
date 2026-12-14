@@ -59,12 +59,19 @@ import { CanonicalIntentDispatcher277 } from '../engine/viewport/CanonicalIntent
 import { AnyEngineeringIntent } from '../engine/viewport/EngineeringIntent277';
 import { SelectionReference } from '../engine/viewport/SelectionTypes277';
 
+export interface FlatSketchExtrudeEntity {
+  type: string;
+  id?: string;
+  points: { x: number; y: number }[];
+  params?: Record<string, number>;
+}
+
 export interface SketcherPanelProps {
   canonicalDocument?: EngineeringDocument;
   activeSketchId?: string | null;
   canonicalSketch?: CanonicalSketch;
   onCanonicalUpdate?: (doc: EngineeringDocument, sketch?: CanonicalSketch) => void;
-  onApplySketchExtrude?: (sketchEntities: any[], extrudeDepth: number) => void;
+  onApplySketchExtrude?: (sketchEntities: FlatSketchExtrudeEntity[], extrudeDepth: number) => void;
   activeUnit: string;
   onSwitchToCommandManager?: () => void;
 }
@@ -131,18 +138,19 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
 
   const commitCanonicalMutation = (updatedCanonical: CanonicalSketch) => {
     setInternalSketch(updatedCanonical);
-    if (canonicalDocument && onCanonicalUpdate) {
-      const updatedDoc = updateCanonicalSketchInDocument(canonicalDocument, updatedCanonical);
+    if (onCanonicalUpdate) {
+      const updatedDoc = updateCanonicalSketchInDocument(canonicalDocument ?? null, updatedCanonical);
       onCanonicalUpdate(updatedDoc, updatedCanonical);
-    } else if (onCanonicalUpdate) {
-      onCanonicalUpdate(canonicalDocument!, updatedCanonical);
     }
   };
 
   const updateCanonicalFromSketcher = (nextSketch: IndustrialSketchDefinition) => {
-    const newCanonical = CanonicalSketchAdapter.fromIndustrialSketch(nextSketch);
-    newCanonical.id = activeCanonical.id;
-    newCanonical.revision = activeCanonical.revision + 1;
+    const converted = CanonicalSketchAdapter.fromIndustrialSketch(nextSketch);
+    const newCanonical: CanonicalSketch = {
+      ...converted,
+      id: activeCanonical.id,
+      revision: activeCanonical.revision + 1
+    };
     commitCanonicalMutation(newCanonical);
   };
 
@@ -167,9 +175,9 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
     }
   };
 
-  const createIntent = (toolId: string, params: any): AnyEngineeringIntent => {
+  const createIntent = (toolId: string, params: Record<string, unknown>): AnyEngineeringIntent => {
     const docId = canonicalDocument?.documentId || 'DOC_001';
-    const featureCount = canonicalDocument?.features.length ?? 0;
+    const featureCount = canonicalDocument?.features?.length ?? 0;
     return {
       intentId: `int_${toolId}_${docId}_${featureCount}_${Date.now()}`,
       toolId,
@@ -277,16 +285,16 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
 
   // Dispatch sketch entities & extrude depth intent to canonical pipeline
   const handleExtrude = () => {
-    const sketchEntities: any[] = [];
+    const sketchEntities: FlatSketchExtrudeEntity[] = [];
     const pointsMap: Record<string, SketchPoint2D> = {};
 
-    Object.values(sketch.entities).forEach((ent: any) => {
+    Object.values(sketch.entities).forEach((ent) => {
       if (ent.type === 'POINT') {
         pointsMap[ent.id] = ent as SketchPoint2D;
       }
     });
 
-    Object.values(sketch.entities).forEach((ent: any) => {
+    Object.values(sketch.entities).forEach((ent) => {
       if (ent.type === 'LINE') {
         const line = ent as SketchLine2D;
         const p1 = pointsMap[line.startPointId];
@@ -453,7 +461,7 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
       let closestId: string | null = null;
       let minDist = 12 / zoom;
 
-      Object.values(sketch.entities).forEach((ent: any) => {
+      Object.values(sketch.entities).forEach((ent) => {
         if (ent.type === 'POINT') {
           const pt = ent as SketchPoint2D;
           const d = InteractiveSketchEngine.dist(modelPos, pt);
@@ -515,7 +523,7 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
       const y2 = Math.max(dragStartPoint.y, boxSelectEnd.y);
 
       const resolved = new Set<string>();
-      Object.values(sketch.entities).forEach((ent: any) => {
+      Object.values(sketch.entities).forEach((ent) => {
         if (ent.type === 'POINT') {
           const pt = ent as SketchPoint2D;
           // transform to screen coords to match box selection bounds
@@ -591,8 +599,6 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
           const midPoint = { x: (start.x + end.x) / 2, y: start.y };
           dispatchIntent(createIntent('SKETCH_POLYLINE', { points: [start, midPoint, end], isClosed: false }));
           logEvent('CREATE_POLYLINE', 'INTENT_DISPATCHED');
-        } else if (drawMode === 'DELETE_ENTITY') {
-           // Not a draw mode, but keeping for consistency if needed
         } else if (drawMode === 'SLOT') {
           const slotRadius = Math.max(12, dist * 0.2);
           dispatchIntent(createIntent('SKETCH_SLOT', { startX: start.x, startY: start.y, endX: end.x, endY: end.y, width: slotRadius * 2, type: 'STRAIGHT' }));
@@ -616,7 +622,7 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
             type: 'SPLINE',
             controlPointIds: [startPtId, endPtId],
             degree: 3
-          } as any;
+          };
 
           const solved = solver.solve(res);
           setSketchAndSync(solved.sketch);
@@ -710,7 +716,7 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
   // 5. VIEWPORT RENDER GENERATORS
   // ---------------------------------------------------------------------------
   const renderEntities = () => {
-    return Object.values(sketch.entities).map((ent: any) => {
+    return Object.values(sketch.entities).map((ent) => {
       const isSelected = selectedIds.has(ent.id);
       const isHovered = hoveredId === ent.id;
 
@@ -817,7 +823,7 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
           />
         );
       } else if (ent.type === 'SPLINE') {
-        const spline = ent as any;
+        const spline = ent;
         const pts = spline.controlPointIds.map((id: string) => sketch.entities[id] as SketchPoint2D).filter(Boolean);
         if (pts.length < 2) return null;
 
@@ -875,7 +881,7 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
   };
 
   const renderActiveConstraints = () => {
-    return Object.values(sketch.constraints).map((c: any) => {
+    return Object.values(sketch.constraints).map((c) => {
       let label = '';
       let cx = 0, cy = 0;
 
@@ -1348,7 +1354,7 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
               <div className="flex justify-between">
                 <span className="text-slate-500">Drawn Points Count:</span>
                 <span className="text-slate-300">
-                  {Object.values(sketch.entities).filter((e: any) => e.type === 'POINT').length}
+                  {Object.values(sketch.entities).filter((e) => e.type === 'POINT').length}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -1373,7 +1379,7 @@ export const SketcherPanel: React.FC<SketcherPanelProps> = ({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              {Object.values(sketch.entities).map((ent: any) => {
+              {Object.values(sketch.entities).map((ent) => {
                 const isSel = selectedIds.has(ent.id);
                 return (
                   <div

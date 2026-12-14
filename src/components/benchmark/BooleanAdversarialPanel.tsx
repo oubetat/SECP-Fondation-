@@ -38,9 +38,10 @@ export const BooleanAdversarialPanel: React.FC = () => {
       try {
         const report = BooleanAdversarialBattery.runAll();
         setBatteryReport(report);
-        setFeedback(`Battery complete! Executed ${report.totalExecuted} adversarial test cases (${report.passedCount} Passed, ${report.failedCount} Failed) in ${report.totalDurationMs.toFixed(1)} ms.`);
-      } catch (err: any) {
-        setFeedback(`Battery Execution error: ${err.message}`);
+        setFeedback(`Battery complete! Executed ${report.totalCases} adversarial test cases (${report.passedCount} Passed, ${report.failedCount} Failed) in ${report.totalDurationMs.toFixed(1)} ms.`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setFeedback(`Battery Execution error: ${msg}`);
       } finally {
         setIsRunning(false);
       }
@@ -60,8 +61,9 @@ export const BooleanAdversarialPanel: React.FC = () => {
         }
         setActiveTab('GATE172');
         setFeedback(`Gate 172 evaluated: ${report.allPassed ? 'PASSED (100%)' : 'FAILED'} (${report.checks.filter(c => c.passed).length}/${report.checks.length} assertions passed).`);
-      } catch (err: any) {
-        setFeedback(`Gate 172 evaluation error: ${err.message}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setFeedback(`Gate 172 evaluation error: ${msg}`);
       } finally {
         setIsRunning(false);
       }
@@ -150,9 +152,9 @@ export const BooleanAdversarialPanel: React.FC = () => {
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
                 <span className="text-[10px] text-slate-400 uppercase font-bold">Passed Test Cases</span>
                 <div className="text-2xl font-bold font-mono text-emerald-400 flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5" /> {batteryReport.passedCount} / {batteryReport.totalExecuted}
+                  <CheckCircle2 className="w-5 h-5" /> {batteryReport.passedCount} / {batteryReport.totalCases}
                 </div>
-                <span className="text-[10px] text-slate-500">{(batteryReport.overallPassRate * 100).toFixed(1)}% Pass Rate</span>
+                <span className="text-[10px] text-slate-500">{batteryReport.passRatePercent.toFixed(1)}% Pass Rate</span>
               </div>
 
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
@@ -168,7 +170,9 @@ export const BooleanAdversarialPanel: React.FC = () => {
                 <div className="text-2xl font-mono font-bold text-amber-400">
                   {batteryReport.totalDurationMs.toFixed(1)} ms
                 </div>
-                <span className="text-[10px] text-slate-500">Avg {batteryReport.avgDurationMsPerCase.toFixed(2)} ms / test case</span>
+                <span className="text-[10px] text-slate-500">
+                  Avg {(batteryReport.totalCases > 0 ? batteryReport.totalDurationMs / batteryReport.totalCases : 0).toFixed(2)} ms / test case
+                </span>
               </div>
 
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1">

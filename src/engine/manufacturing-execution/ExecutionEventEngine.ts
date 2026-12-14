@@ -6,13 +6,25 @@ export class ExecutionEventEngine {
     executionSessionId: string,
     jobId: string,
     machineId: string,
-    eventType: any,
-    source: string,
+    eventType: ManufacturingExecutionEvent['eventType'],
+    source: ManufacturingExecutionEvent['source'],
     previousState?: any,
     newState?: any,
     errorCode?: string,
     message?: string
   ): ManufacturingExecutionEvent {
+    const rawPayload = JSON.stringify({
+      previousState: previousState ?? null,
+      newState: newState ?? null,
+      errorCode: errorCode ?? null,
+      message: message ?? null
+    });
+    let payloadDigest = 0;
+    for (let i = 0; i < rawPayload.length; i++) {
+      payloadDigest = (payloadDigest << 5) - payloadDigest + rawPayload.charCodeAt(i);
+      payloadDigest |= 0;
+    }
+
     const event: ManufacturingExecutionEvent = {
       eventId,
       executionSessionId,
@@ -25,6 +37,7 @@ export class ExecutionEventEngine {
       newState,
       errorCode,
       message,
+      payloadHash: `SECP-060-PAYLOAD-${Math.abs(payloadDigest).toString(16).toUpperCase()}`,
       provenanceHash: ''
     };
     event.provenanceHash = ExecutionEventEngine.computeEventProvenance(event);

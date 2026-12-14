@@ -31,8 +31,8 @@ export interface Gate272Report {
 }
 
 export class HardAcceptanceGate272 {
-  public static evaluateGate(): Gate272Report {
-    const testBatteryResults = OptimizationTestBattery272.runTestBattery();
+  public static async evaluateGate(): Promise<Gate272Report> {
+    const testBatteryResults = await OptimizationTestBattery272.runTestBattery();
     const batteryPassedCount = testBatteryResults.filter((r) => r.passed).length;
     const batteryPassRate = (batteryPassedCount / testBatteryResults.length) * 100;
 

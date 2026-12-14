@@ -393,8 +393,7 @@ export class HardAcceptanceGate294 {
       watermarkRequired: true,
       watermarkText: 'RESTRICTED DISTRIBUTION - PROPRIETARY',
       selectiveRedactionApplied: true,
-      redactedFields: ['Aero acoustic acoustic liner geometry'],
-      downloadCount: 0
+      redactedFields: ['Aero acoustic acoustic liner geometry']
     });
 
     addCheck('TECHNICAL_DATA_PACKAGE_TDP_INTEGRITY', 'Draft TDP created with cryptographic security manifest hash', newTdp.securityHash.startsWith('sha256_'), 'Manifest hash generated');
@@ -718,9 +717,7 @@ export class HardAcceptanceGate294 {
         }
       ],
       materialCertNumber: 'MTR-TI-AMS4928-8812',
-      heatNumber: 'HEAT-9921',
-      conformancePassed: false,
-      evidenceSha256: ''
+      heatNumber: 'HEAT-9921'
     });
 
     addCheck('QUALITY_INSPECTION_FAI_AS9102_PPAP', 'AS9102 FAI report submitted with characteristic dimension array', faiReport.characteristics.length === 2, 'Characteristics submitted');
@@ -755,9 +752,7 @@ export class HardAcceptanceGate294 {
           method: 'CMM',
           passed: false
         }
-      ],
-      conformancePassed: false,
-      evidenceSha256: ''
+      ]
     });
 
     addCheck('QUALITY_INSPECTION_FAI_AS9102_PPAP', 'Out-of-tolerance dimension is correctly flagged passed: false', outOfTolReport.characteristics[0].passed === false, 'Out-of-tolerance flagged');

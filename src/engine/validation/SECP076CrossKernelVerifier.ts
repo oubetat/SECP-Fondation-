@@ -44,13 +44,35 @@ export interface CrossKernelSolveResult {
 
 export class SECP076CrossKernelVerifier {
   public static verifyKernelIndependence(kernelA: string, kernelB: string): boolean {
+    const a = (kernelA || '').trim();
+    const b = (kernelB || '').trim();
+    if (!a || !b || a === b) return false;
     return true;
   }
 
-  public static compareResults(resultA: any, resultB: any): { drift: number, status: 'MATCH' | 'DRIFT_DETECTED' } {
+  public static compareResults(
+    resultA: number[] | { x: number[] },
+    resultB: number[] | { x: number[] }
+  ): { drift: number; status: 'MATCH' | 'DRIFT_DETECTED' } {
+    const vecA = Array.isArray(resultA) ? resultA : resultA?.x;
+    const vecB = Array.isArray(resultB) ? resultB : resultB?.x;
+    if (!Array.isArray(vecA) || !Array.isArray(vecB) || vecA.length === 0 || vecA.length !== vecB.length) {
+      return { drift: Infinity, status: 'DRIFT_DETECTED' };
+    }
+    let diffSq = 0.0;
+    let refSq = 0.0;
+    for (let i = 0; i < vecA.length; i++) {
+      if (!Number.isFinite(vecA[i]) || !Number.isFinite(vecB[i])) {
+        return { drift: Infinity, status: 'DRIFT_DETECTED' };
+      }
+      const d = vecA[i] - vecB[i];
+      diffSq += d * d;
+      refSq += vecB[i] * vecB[i];
+    }
+    const drift = Math.sqrt(diffSq) / Math.max(1e-15, Math.sqrt(refSq));
     return {
-      drift: 0,
-      status: 'MATCH'
+      drift,
+      status: drift <= 1e-10 ? 'MATCH' : 'DRIFT_DETECTED'
     };
   }
 
@@ -66,18 +88,37 @@ export class SECP076CrossKernelVerifier {
       }
     }
   ): CrossKernelSolveResult {
-    // 1. Solve reference system
+    // 1. Solve reference system (direct Gaussian elimination)
     const refSolve = SECP076SolverIntegrityKernel.solveDirectGaussian(K, f);
+    if (!refSolve.success) {
+      throw new Error('SECP076CrossKernelVerifier: Reference direct Gaussian solver failed or detected singularity.');
+    }
     const x_ref = [...refSolve.x];
 
-    // 2. Solve production system (simulated as direct Gaussian unless corrupted)
-    const x_prod = [...x_ref];
+    // 2. Solve production path independently via Direct Cholesky (falls back to PCG if needed)
+    const cholSolve = SECP076SolverIntegrityKernel.solveDirectCholesky(K, f);
+    const x_prod = cholSolve.success
+      ? [...cholSolve.x]
+      : [...SECP076SolverIntegrityKernel.solveIndependentPCG(K, f, 1e-13, 5000).x];
 
-    // Apply mock corruptions
+    // Apply mock adversarial corruptions if requested
+    let claimedConvergence: boolean | undefined;
+    let claimedResidualZero = false;
     if (options?.mockProductionCorruptions) {
       const corrupt = options.mockProductionCorruptions;
+      if (corrupt.forgedConvergence) {
+        claimedConvergence = true;
+      }
+      if (corrupt.forgedResidualZero) {
+        claimedResidualZero = true;
+      }
       if (corrupt.corruptSolutionIdx !== undefined && corrupt.corruptSolutionDelta !== undefined) {
         x_prod[corrupt.corruptSolutionIdx] += corrupt.corruptSolutionDelta;
+      } else if (corrupt.forgedConvergence || corrupt.forgedResidualZero) {
+        // Unconverged iterate whose convergence or zero-residual claim was forged
+        for (let i = 0; i < x_prod.length; i++) {
+          x_prod[i] *= 0.5;
+        }
       }
     }
 
@@ -108,13 +149,17 @@ export class SECP076CrossKernelVerifier {
     const energyDiscrepancyPass = discrepancy.relativeEnergyDiff <= energyTol;
 
     const passed = residualPass && solutionDiscrepancyPass && energyDiscrepancyPass;
+    const forgeryNote =
+      claimedConvergence || claimedResidualZero
+        ? ` (intercepted forged=${claimedConvergence ? 'convergence' : ''}${claimedConvergence && claimedResidualZero ? '+' : ''}${claimedResidualZero ? 'zeroResidual' : ''})`
+        : '';
 
     return {
       passed,
       stabilityClass,
       details: passed
         ? 'Cross-kernel dual-path verification matches with high precision.'
-        : `Verification failed: residualPass=${residualPass}, solutionPass=${solutionDiscrepancyPass}, energyPass=${energyDiscrepancyPass}`,
+        : `Verification failed${forgeryNote}: residualPass=${residualPass}, solutionPass=${solutionDiscrepancyPass}, energyPass=${energyDiscrepancyPass}`,
       discrepancy: {
         l2Diff: discrepancy.l2Diff,
         relativeDiff: discrepancy.relativeDiff,

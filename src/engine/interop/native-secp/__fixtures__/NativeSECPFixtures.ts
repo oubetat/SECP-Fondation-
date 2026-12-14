@@ -25,7 +25,8 @@ export class NativeSECPFixtures {
         projectId: objectId,
         revisionId,
         createdBy: "system",
-        seed: "seed" 
+        seed: "seed",
+        timestamp: '1970-01-01T00:00:00.000Z'
       }, {})
     };
 

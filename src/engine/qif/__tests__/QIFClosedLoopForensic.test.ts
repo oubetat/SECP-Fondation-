@@ -11,24 +11,27 @@ describe('CAP-SUP-004: Closed-Loop Manufacturing Forensic Reconciliation', () =>
   const createHousingAssemblyMbd = (): AP242SemanticModel => {
     return {
       header: {
+        fileDescription: 'Precision Housing Assembly MBD Model',
         fileName: 'Precision_Housing_Assembly.stp',
-        schemaVersion: 'AP242_IS',
+        schemaVersion: 'AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF',
         timestamp: '2026-09-23T10:00:00Z',
         author: 'Chief CAD Engineer',
-        organization: 'SECP Aerospace'
+        organization: 'SECP Aerospace',
+        originatingSystem: 'SECP_CAD_KERNEL'
       },
       solids: [
         {
           solidId: 'SOLID-HOUSING-01',
+          name: 'Housing Solid',
           volumeMm3: 125000.0,
           surfaceAreaMm2: 15000.0,
-          boundingBox: { minX: 0, minY: 0, minZ: 0, maxX: 100, maxY: 100, maxZ: 50 },
+          boundingBox: { min: { x: 0, y: 0, z: 0 }, max: { x: 100, y: 100, z: 50 } },
           centerOfGravity: { x: 50, y: 50, z: 25 },
           vertices: [],
           edges: [],
           faces: [
-            { id: 'FACE-BASE-01', surfaceType: 'PLANAR', areaMm2: 10000.0, boundEdgeIds: [], normal: { x: 0, y: 0, z: -1 }, centerOfMass: { x: 50, y: 50, z: 0 } },
-            { id: 'FACE-BORE-01', surfaceType: 'CYLINDRICAL', areaMm2: 5000.0, boundEdgeIds: [], normal: { x: 1, y: 0, z: 0 }, centerOfMass: { x: 50, y: 50, z: 25 } }
+            { id: 'FACE-BASE-01', surfaceType: 'PLANE', areaMm2: 10000.0, boundEdgeIds: [], normal: { x: 0, y: 0, z: -1 }, centerOfMass: { x: 50, y: 50, z: 0 } },
+            { id: 'FACE-BORE-01', surfaceType: 'CYLINDER', areaMm2: 5000.0, boundEdgeIds: [], normal: { x: 1, y: 0, z: 0 }, centerOfMass: { x: 50, y: 50, z: 25 } }
           ]
         }
       ],
@@ -36,13 +39,15 @@ describe('CAP-SUP-004: Closed-Loop Manufacturing Forensic Reconciliation', () =>
         {
           id: 'DIM-BORE-DIA',
           nominalValue: 50.000,
-          unit: 'mm',
+          unit: 'MILLIMETRE',
           dimensionType: 'DIAMETER',
           referencedGeometryIds: ['FACE-BORE-01'],
+          isCriticalToQuality: true,
           tolerance: {
-            toleranceType: 'BILATERAL',
+            toleranceType: 'PLUS_MINUS',
             upperDeviationMm: 0.025,
-            lowerDeviationMm: 0.000
+            lowerDeviationMm: 0.000,
+            decimalPlaces: 3
           }
         }
       ],
@@ -51,21 +56,27 @@ describe('CAP-SUP-004: Closed-Loop Manufacturing Forensic Reconciliation', () =>
           id: 'GDT-POS-BORE',
           characteristic: 'POSITION',
           toleranceValue: 0.050,
+          unit: 'MILLIMETRE',
+          hasDiameterModifier: true,
+          materialCondition: 'RFS',
+          isCriticalToQuality: true,
           referencedGeometryIds: ['FACE-BORE-01'],
           datumReferences: [
-            { datumLabel: 'A', precedence: 'PRIMARY', targetFaceId: 'FACE-BASE-01' }
+            { datumLabel: 'A', materialCondition: 'RFS', order: 'PRIMARY' }
           ]
         }
       ],
       datums: [
-        { id: 'DATUM-A', datumLabel: 'A', referencedFaceIds: ['FACE-BASE-01'] }
+        { id: 'DATUM-A', datumLabel: 'A', referencedFaceIds: ['FACE-BASE-01'], targetType: 'PLANE' }
       ],
       surfaceFinishes: [],
       unitSystem: {
         lengthUnit: 'MILLIMETRE',
         angleUnit: 'DEGREE',
-        lengthConversionToMm: 1.0
-      }
+        lengthConversionToMm: 1.0,
+        angleConversionToRad: Math.PI / 180
+      },
+      metadata: {}
     };
   };
 

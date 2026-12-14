@@ -15,7 +15,15 @@ import { GlobalBenchmarkReportGenerator } from '../benchmark/GlobalBenchmarkRepo
 import { IndependentAuditPackageExporter } from '../certification/truth/IndependentAuditPackage';
 import { CapabilityQualificationService } from './capabilities/CapabilityQualificationService';
 import { CapabilityResolver } from './capabilities/CapabilityResolver';
+import { EngineeringObject } from './types';
+import { PolicyContext } from './policy/types';
+import { EngineeringRole } from './governance/types';
+import { EngineeringWorkflow } from './workflows/types';
 import * as crypto from 'crypto';
+
+function formatGate190Error(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 export interface IntegrationTestReport {
   readonly verdict: 'PASS' | 'FAIL';
@@ -85,8 +93,8 @@ export class HardAcceptanceGate190 {
         reproducible: true,
         metadata: {}
       });
-    } catch (e: any) {
-      logs.push(`[HardAcceptanceGate190] Warning: registry error: ${e.message}`);
+    } catch (e: unknown) {
+      logs.push(`[HardAcceptanceGate190] Warning: registry error: ${formatGate190Error(e)}`);
     }
 
     const workflowRepository = new WorkflowRepository();
@@ -103,8 +111,8 @@ export class HardAcceptanceGate190 {
     let objectModelValid = false;
     let identitySystemValid = false;
     let unifiedGraphValid = false;
-    let parentObj: any;
-    let childObj: any;
+    let parentObj: EngineeringObject | undefined;
+    let childObj: EngineeringObject | undefined;
 
     try {
       parentObj = os.register({
@@ -149,8 +157,8 @@ export class HardAcceptanceGate190 {
       unifiedGraphValid = dependents.includes(childObj.id);
 
       logs.push(`[Step 1 PASS] Object Model, Identity, and Unified Graph evaluated successfully`);
-    } catch (e: any) {
-      logs.push(`[Step 1 FAIL] Error during object registration: ${e.message}`);
+    } catch (e: unknown) {
+      logs.push(`[Step 1 FAIL] Error during object registration: ${formatGate190Error(e)}`);
     }
 
     // 2. STATE TRANSITIONS & GOVERNANCE & POLICIES
@@ -160,6 +168,9 @@ export class HardAcceptanceGate190 {
     let enterpriseGovernanceValid = false;
 
     try {
+      if (!parentObj) {
+        throw new Error('Parent object registration failed');
+      }
       // Transition parent object to ACTIVE
       os.transitionState(parentObj.id, 'ACTIVE', 'auditor-190', {
         reason: 'Initial design completion for test suite'
@@ -170,8 +181,8 @@ export class HardAcceptanceGate190 {
       logs.push(`Parent object state successfully transitioned to ${freshParent?.status}`);
 
       // Policy & Governance check: Policy engine evaluates context
-      const mockPolicyContext: any = {
-        subject: { identityId: 'usr-190', roles: ['ENGINEER'] },
+      const mockPolicyContext: PolicyContext = {
+        subject: { identityId: 'usr-190', objectType: 'DESIGN', roles: ['ENGINEER'] },
         operation: 'READ',
         resource: { id: 'OBJ-CAD-190', type: 'DESIGN' },
         environment: { timestamp: new Date().toISOString() }
@@ -179,12 +190,12 @@ export class HardAcceptanceGate190 {
       const evaluation = policyEngine.evaluate(mockPolicyContext);
       policyEngineValid = evaluation !== undefined && Array.isArray(evaluation.decisions);
 
-      const roles = ['ENGINEERING_LEAD', 'COMPLIANCE_OFFICER'];
+      const roles: EngineeringRole[] = [EngineeringRole.ENGINEERING_LEAD, 'COMPLIANCE_OFFICER' as EngineeringRole];
       const decision = governanceEngine.evaluate({
         identity: 'auditor-190',
         organizationId: 'SECP-ORG',
         projectId: 'PROJECT-190',
-        roles: roles as any[],
+        roles,
         capabilities: ['capability:industrial_os.object_os'],
         requestedAction: 'TRANSITION_ACTIVE',
         metadata: {},
@@ -194,8 +205,8 @@ export class HardAcceptanceGate190 {
       enterpriseGovernanceValid = (decision.verdict !== 'DENY');
 
       logs.push(`[Step 2 PASS] State transitions, Policies, and Governance evaluated successfully`);
-    } catch (e: any) {
-      logs.push(`[Step 2 FAIL] Error during state transitions: ${e.message}`);
+    } catch (e: unknown) {
+      logs.push(`[Step 2 FAIL] Error during state transitions: ${formatGate190Error(e)}`);
     }
 
     // 3. EVIDENCE BUS & FORENSIC LEDGER (EVENT STORE)
@@ -204,6 +215,9 @@ export class HardAcceptanceGate190 {
     let forensicLedgerValid = false;
 
     try {
+      if (!parentObj) {
+        throw new Error('Parent object missing for evidence check');
+      }
       const parentEvidences = os.getEvidenceForObject(parentObj.id);
       evidenceBusValid = parentEvidences.length > 0;
       logs.push(`Retrieved ${parentEvidences.length} evidence envelopes for parent object from the Evidence Bus`);
@@ -220,8 +234,8 @@ export class HardAcceptanceGate190 {
       }
 
       logs.push(`[Step 3 PASS] Evidence Bus and Forensic Ledger verified`);
-    } catch (e: any) {
-      logs.push(`[Step 3 FAIL] Error in Evidence/Event validation: ${e.message}`);
+    } catch (e: unknown) {
+      logs.push(`[Step 3 FAIL] Error in Evidence/Event validation: ${formatGate190Error(e)}`);
     }
 
     // 4. CAPABILITY SYSTEM & WORKFLOW ENGINE
@@ -234,20 +248,28 @@ export class HardAcceptanceGate190 {
       capabilitySystemValid = caps.length > 0;
       logs.push(`Discovered ${caps.length} registered capabilities in Capability System`);
 
-      const testWorkflow = {
+      const testWorkflow: EngineeringWorkflow = {
         id: 'wf-190-test',
+        version: '1.0.0',
         name: 'Test Unification Workflow',
-        tasks: [],
-        dependencies: []
+        status: 'DRAFT',
+        objectIds: [],
+        taskIds: [],
+        requiredCapabilities: [],
+        policyIds: [],
+        deterministic: true,
+        replayable: true,
+        evidenceIds: [],
+        metadata: {}
       };
-      workflowRepository.saveWorkflow(testWorkflow as any);
+      workflowRepository.saveWorkflow(testWorkflow);
       const retrieved = workflowRepository.getWorkflow('wf-190-test');
       workflowEngineValid = retrieved !== undefined;
       logs.push(`Successfully saved and verified workflow: ${retrieved?.name}`);
 
       logs.push(`[Step 4 PASS] Capability System and Workflow Engine verified`);
-    } catch (e: any) {
-      logs.push(`[Step 4 FAIL] Error in Capability/Workflow evaluation: ${e.message}`);
+    } catch (e: unknown) {
+      logs.push(`[Step 4 FAIL] Error in Capability/Workflow evaluation: ${formatGate190Error(e)}`);
     }
 
     // 5. CERTIFICATION, BENCHMARKING & INDEPENDENT AUDIT
@@ -290,8 +312,8 @@ export class HardAcceptanceGate190 {
       logs.push(`Certification Framework instantiated successfully`);
 
       logs.push(`[Step 5 PASS] Benchmarks, Certifications, and Independent Audits verified`);
-    } catch (e: any) {
-      logs.push(`[Step 5 FAIL] Error in benchmarks/audits validation: ${e.message}`);
+    } catch (e: unknown) {
+      logs.push(`[Step 5 FAIL] Error in benchmarks/audits validation: ${formatGate190Error(e)}`);
     }
 
     // 6. STATE RECONSTRUCTION
@@ -299,6 +321,9 @@ export class HardAcceptanceGate190 {
     let stateReconstructionValid = false;
 
     try {
+      if (!parentObj) {
+        throw new Error('Parent object missing for state reconstruction');
+      }
       const allEvents = eventStore.query({});
       const reconstructedState = stateMachine.reconstructState(parentObj.id, allEvents);
       const activeState = os.resolve(parentObj.id);
@@ -306,8 +331,8 @@ export class HardAcceptanceGate190 {
       stateReconstructionValid = (reconstructedState.stateType === activeState?.status);
       logs.push(`Reconstructed state: ${reconstructedState.stateType}, Actual state: ${activeState?.status}`);
       logs.push(`[Step 6 PASS] State Machine reconstructed states perfectly from physical Event Logs`);
-    } catch (e: any) {
-      logs.push(`[Step 6 FAIL] State Reconstruction failed: ${e.message}`);
+    } catch (e: unknown) {
+      logs.push(`[Step 6 FAIL] State Reconstruction failed: ${formatGate190Error(e)}`);
     }
 
     // 7. CASCADING INVALIDATION
@@ -315,6 +340,9 @@ export class HardAcceptanceGate190 {
     let cascadingInvalidationValid = false;
 
     try {
+      if (!parentObj || !childObj) {
+        throw new Error('Parent or child object missing for cascading invalidation');
+      }
       // Transition child object to ACTIVE first (since direct DRAFT -> VALIDATED is prohibited)
       os.transitionState(childObj.id, 'ACTIVE', 'auditor-190', {
         reason: 'Mesh refinement completed, ready for verification'
@@ -332,11 +360,14 @@ export class HardAcceptanceGate190 {
       });
 
       // Fetch fresh child with updated evidence refs
-      const freshChildWithEvidence: any = {
-        ...os.resolve(childObj.id)!,
-        evidenceRefs: ['ev-190-dummy']
-      };
-      os['registry'].set(childObj.id, freshChildWithEvidence);
+      const resolvedChild = os.resolve(childObj.id);
+      if (resolvedChild) {
+        const freshChildWithEvidence: EngineeringObject = {
+          ...resolvedChild,
+          evidenceRefs: ['ev-190-dummy']
+        };
+        os['registry'].set(childObj.id, freshChildWithEvidence);
+      }
 
       os.transitionState(childObj.id, 'VALIDATED', 'auditor-190', {
         verificationEvidenceExists: true
@@ -355,8 +386,8 @@ export class HardAcceptanceGate190 {
       // DOWNSTREAM candidates like MESH should cascade to INVALIDATED
       cascadingInvalidationValid = (childState?.status === 'INVALIDATED');
       logs.push(`[Step 7 PASS] Cascading invalidation evaluated: child state is successfully marked as INVALIDATED`);
-    } catch (e: any) {
-      logs.push(`[Step 7 FAIL] Error during cascading invalidation: ${e.message}`);
+    } catch (e: unknown) {
+      logs.push(`[Step 7 FAIL] Error during cascading invalidation: ${formatGate190Error(e)}`);
     }
 
     // 8. ARCHITECTURAL DEPENDENCY AUDIT

@@ -1019,14 +1019,16 @@ export const TurbulenceBenchmarkPanel: React.FC = () => {
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Wall Functions / Low-Re:</span>
+                      <span className="text-slate-500">LES Modeling:</span>
                       <span className="text-cyan-400">
-                        {m.capabilities.requiresWallDistance ? 'Low-Re (y+ ~ 1)' : 'High-Re (y+ > 30)'}
+                        {m.capabilities.supportsLES ? 'Supported (LES/SGS)' : 'RANS / Transition'}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">State Variables:</span>
-                      <span className="text-slate-300">{m.capabilities.requiredVariables.join(', ')}</span>
+                      <span className="text-slate-500">Model Family:</span>
+                      <span className="text-slate-300">
+                        {m.family}{m.isIndustrialStandard ? ' (Industrial Std)' : ''}
+                      </span>
                     </div>
                   </div>
                 </div>

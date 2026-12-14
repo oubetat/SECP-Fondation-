@@ -16,17 +16,20 @@ import {
   Grid 
 } from 'lucide-react';
 import { PointCloudRegistrationEngine } from '../engine/reverse_engineering/registration/PointCloudRegistrationEngine';
-import { IterativeClosestPointSolver317 } from '../engine/reverse_engineering/registration/IterativeClosestPointSolver317';
+import {
+  IterativeClosestPointSolver317,
+  ICPExecutionResult
+} from '../engine/reverse_engineering/registration/IterativeClosestPointSolver317';
 import { RigidTransformSolver317 } from '../engine/reverse_engineering/registration/RigidTransformSolver317';
 import { Point3D } from '../engine/reverse_engineering/point_cloud/PointCloudTypes315';
-import { RigidTransform, ICPConvergenceResult } from '../engine/reverse_engineering/registration/PointCloudRegistrationTypes317';
+import { RigidTransform } from '../engine/reverse_engineering/registration/PointCloudRegistrationTypes317';
 import { HardAcceptanceGate317, GateTestResult317 } from '../engine/reverse_engineering/registration/HardAcceptanceGate317';
 
 export const RegistrationAlignmentWorkbenchPanel: React.FC = () => {
   const [engine] = useState(() => new PointCloudRegistrationEngine());
   const [activeTab, setActiveTab] = useState<'ALIGNMENT' | 'TRANSFORM' | 'GATE317'>('ALIGNMENT');
 
-  const [activeResult, setActiveResult] = useState<ICPConvergenceResult | null>(null);
+  const [activeResult, setActiveResult] = useState<ICPExecutionResult | null>(null);
   const [feedback, setFeedback] = useState<string>('');
   const [gateResults, setGateResults] = useState<GateTestResult317[] | null>(null);
 
@@ -51,24 +54,28 @@ export const RegistrationAlignmentWorkbenchPanel: React.FC = () => {
     }));
 
     // Execute ICP solver
-    const icp = new IterativeClosestPointSolver317();
-    const res = icp.alignPointClouds(sourcePoints, targetPoints, {
+    const res = IterativeClosestPointSolver317.executeICP(sourcePoints, targetPoints, {
+      algorithm: 'ICP_POINT_TO_POINT',
+      mode: 'PAIRWISE',
       maxIterations: 30,
-      convergenceThreshold: 1e-6,
-      distanceRejectionThreshold: 10.0
+      transformationTolerance: 1e-6,
+      residualToleranceMm: 0.001,
+      maxCorrespondenceDistanceMm: 10.0,
+      units: 'mm'
     });
 
     setActiveResult(res);
-    setFeedback(`Multi-scan point cloud alignment converged in ${res.iterations} iterations. Final RMSE: ${(res.finalRmse * 1000).toFixed(2)} µm.`);
+    setFeedback(
+      `Multi-scan point cloud alignment finished (${res.qualityReport.convergenceStatus}) in ${res.qualityReport.iterationsCompleted} iterations. Final RMSE: ${(res.qualityReport.finalRmseMm * 1000).toFixed(2)} µm.`
+    );
   };
 
   const handleRunGate317 = () => {
     const gate = new HardAcceptanceGate317();
-    const results = gate.runTestBattery();
+    const { passed, passedCount, totalAssertions, results } = gate.runAllAssertions();
     setGateResults(results);
     setActiveTab('GATE317');
-    const passed = results.every(r => r.passed);
-    setFeedback(`Gate 317 evaluated: ${passed ? 'PASSED (100%)' : 'FAILED'} (${results.filter(r => r.passed).length}/${results.length} assertions).`);
+    setFeedback(`Gate 317 evaluated: ${passed ? 'PASSED (100%)' : 'FAILED'} (${passedCount}/${totalAssertions} assertions).`);
   };
 
   return (
@@ -163,19 +170,19 @@ export const RegistrationAlignmentWorkbenchPanel: React.FC = () => {
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-slate-400">Solver Status:</span>
-                    <strong className="text-emerald-400">{activeResult.converged ? 'CONVERGED' : 'RUNNING'}</strong>
+                    <strong className="text-emerald-400">{activeResult.qualityReport.convergenceStatus}</strong>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Total Iterations:</span>
-                    <strong className="text-slate-200">{activeResult.iterations}</strong>
+                    <strong className="text-slate-200">{activeResult.qualityReport.iterationsCompleted}</strong>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Initial RMSE:</span>
-                    <strong className="text-rose-400">{(activeResult.initialRmse * 1000).toFixed(2)} µm</strong>
+                    <strong className="text-rose-400">{(activeResult.qualityReport.initialRmseMm * 1000).toFixed(2)} µm</strong>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Final Residual RMSE:</span>
-                    <strong className="text-emerald-400">{(activeResult.finalRmse * 1000).toFixed(2)} µm</strong>
+                    <strong className="text-emerald-400">{(activeResult.qualityReport.finalRmseMm * 1000).toFixed(2)} µm</strong>
                   </div>
                 </div>
               </div>
@@ -187,10 +194,10 @@ export const RegistrationAlignmentWorkbenchPanel: React.FC = () => {
                 <div className="space-y-2">
                   <div className="text-slate-400">Translation:</div>
                   <div className="p-2 bg-slate-900 rounded border border-slate-800 text-slate-200">
-                    [{activeResult.transform.translation.x.toFixed(4)}, {activeResult.transform.translation.y.toFixed(4)}, {activeResult.transform.translation.z.toFixed(4)}] mm
+                    [{activeResult.finalTransform.translationVector[0].toFixed(4)}, {activeResult.finalTransform.translationVector[1].toFixed(4)}, {activeResult.finalTransform.translationVector[2].toFixed(4)}] mm
                   </div>
                   <div className="text-slate-400 mt-2">Scale Invariant:</div>
-                  <div className="text-emerald-400 font-bold">1.000000 (Isometric Isometry Verified)</div>
+                  <div className="text-emerald-400 font-bold">{activeResult.finalTransform.scaleFactor.toFixed(6)} (Isometric Isometry Verified)</div>
                 </div>
               </div>
             </div>
@@ -202,13 +209,11 @@ export const RegistrationAlignmentWorkbenchPanel: React.FC = () => {
         <div className="bg-slate-950/60 border border-slate-850 p-5 rounded-xl space-y-4 font-mono text-xs">
           <h3 className="text-xs font-semibold uppercase text-slate-400 tracking-wider">4x4 SE(3) Homogeneous Transformation Matrix</h3>
           <div className="grid grid-cols-4 gap-2 text-center">
-            {activeResult.transform.matrix.map((row, rIdx) =>
-              row.map((val, cIdx) => (
-                <div key={`${rIdx}-${cIdx}`} className="p-3 bg-slate-900 rounded border border-slate-800 text-slate-200">
-                  {val.toFixed(6)}
-                </div>
-              ))
-            )}
+            {activeResult.finalTransform.matrix.map((val: number, idx: number) => (
+              <div key={idx} className="p-3 bg-slate-900 rounded border border-slate-800 text-slate-200">
+                {val.toFixed(6)}
+              </div>
+            ))}
           </div>
         </div>
       )}

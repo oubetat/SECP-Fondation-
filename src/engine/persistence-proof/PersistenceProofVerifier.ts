@@ -12,8 +12,8 @@ import { CanonicalSerializer } from '../serialization/CanonicalSerializer';
 export interface VerificationDifference {
   category: string;
   field: string;
-  expected: any;
-  actual: any;
+  expected: unknown;
+  actual: unknown;
   critical: boolean;
   message: string;
 }
@@ -314,14 +314,26 @@ export class PersistenceProofVerifier {
         continue;
       }
 
-      if (Math.abs(bParam.value - aParam.value) > this.EPSILON) {
+      if (typeof bParam.value === 'number' && typeof aParam.value === 'number') {
+        if (Math.abs(bParam.value - aParam.value) > this.EPSILON) {
+          diffs.push({
+            category: 'GLOBAL_PARAMETERS',
+            field: `parameters.${bParam.name}.value`,
+            expected: bParam.value,
+            actual: aParam.value,
+            critical: true,
+            message: `Parameter value changed for ${bParam.name}: ${bParam.value} -> ${aParam.value}`
+          });
+          allValid = false;
+        }
+      } else if (bParam.value !== aParam.value) {
         diffs.push({
           category: 'GLOBAL_PARAMETERS',
           field: `parameters.${bParam.name}.value`,
           expected: bParam.value,
           actual: aParam.value,
           critical: true,
-          message: `Parameter value changed for ${bParam.name}: ${bParam.value} -> ${aParam.value}`
+          message: `Parameter value changed for ${bParam.name}: ${String(bParam.value)} -> ${String(aParam.value)}`
         });
         allValid = false;
       }
@@ -435,20 +447,46 @@ export class PersistenceProofVerifier {
     return true;
   }
 
+  private static extractShapeVolume(shape: unknown): number {
+    if (typeof shape !== 'object' || shape === null) return 0;
+    const directVol = Reflect.get(shape, 'volume');
+    if (typeof directVol === 'number') return directVol;
+    const props = Reflect.get(shape, 'properties');
+    if (typeof props === 'object' && props !== null) {
+      const propVol = Reflect.get(props, 'volume');
+      if (typeof propVol === 'number') return propVol;
+    }
+    return 0;
+  }
+
+  private static extractShapeFaceCount(shape: unknown): number {
+    if (typeof shape !== 'object' || shape === null) return 0;
+    const outerShell = Reflect.get(shape, 'outerShell');
+    if (typeof outerShell === 'object' && outerShell !== null) {
+      const orientedFaces = Reflect.get(outerShell, 'orientedFaces');
+      if (Array.isArray(orientedFaces)) return orientedFaces.length;
+    }
+    const faces = Reflect.get(shape, 'faces');
+    if (Array.isArray(faces)) return faces.length;
+    const faceCount = Reflect.get(shape, 'faceCount');
+    if (typeof faceCount === 'number') return faceCount;
+    return 0;
+  }
+
   private static verifyGeometry(
     before: EngineeringDocument,
     after: EngineeringDocument,
     diffs: VerificationDifference[]
   ): boolean {
-    const bShape: any = before.evaluatedShape;
-    const aShape: any = after.evaluatedShape;
+    const bShape: unknown = before.evaluatedShape;
+    const aShape: unknown = after.evaluatedShape;
 
     if (!bShape && !aShape) return true;
 
     if (bShape && aShape) {
       // Check volume equivalence
-      const bVol = bShape.volume ?? bShape.properties?.volume ?? 0;
-      const aVol = aShape.volume ?? aShape.properties?.volume ?? 0;
+      const bVol = this.extractShapeVolume(bShape);
+      const aVol = this.extractShapeVolume(aShape);
 
       if (Math.abs(bVol - aVol) > this.EPSILON) {
         diffs.push({
@@ -463,8 +501,8 @@ export class PersistenceProofVerifier {
       }
 
       // Check face count
-      const bFaces = bShape.outerShell?.orientedFaces?.length ?? bShape.faces?.length ?? bShape.faceCount ?? 0;
-      const aFaces = aShape.outerShell?.orientedFaces?.length ?? aShape.faces?.length ?? aShape.faceCount ?? 0;
+      const bFaces = this.extractShapeFaceCount(bShape);
+      const aFaces = this.extractShapeFaceCount(aShape);
       if (bFaces !== aFaces) {
         diffs.push({
           category: 'GEOMETRY_BREP',
@@ -486,11 +524,18 @@ export class PersistenceProofVerifier {
     after: EngineeringDocument,
     diffs: VerificationDifference[]
   ): boolean {
-    const bEv = before.evidence || [];
     const aEv = after.evidence || [];
+    const afterRevNum = Number(after.revision);
 
     for (const record of aEv) {
-      if (record.revision !== after.revision && after.revision > 0 && record.revision > after.revision) {
+      const recRevNum = Number(record.revision);
+      if (
+        record.revision !== after.revision &&
+        !Number.isNaN(afterRevNum) &&
+        !Number.isNaN(recRevNum) &&
+        afterRevNum > 0 &&
+        recRevNum > afterRevNum
+      ) {
         diffs.push({
           category: 'EVIDENCE',
           field: `evidence[${record.evidenceId}].revision`,

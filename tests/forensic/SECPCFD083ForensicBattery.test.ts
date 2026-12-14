@@ -171,7 +171,14 @@ function createBoxMesh(nx = 2, ny = 2, nz = 1): FvmMesh3D {
       meshQualityStatus: 'EXCELLENT',
       passed: true
     },
-    boundingBox: { min: { x: 0, y: 0, z: 0 }, max: { x: 1, y: 1, z: 1 } }
+    boundingBox: { min: { x: 0, y: 0, z: 0 }, max: { x: 1, y: 1, z: 1 } },
+    provenance: {
+      sourceGeometryHash: 'geo-hash',
+      sourceRevisionHash: 'REV-TEST',
+      bRepHash: 'geo-hash',
+      meshHash: 'test-box-mesh',
+      generationTimestamp: new Date().toISOString()
+    }
   };
 }
 

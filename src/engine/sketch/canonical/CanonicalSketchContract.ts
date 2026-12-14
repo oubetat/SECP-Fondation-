@@ -12,6 +12,7 @@
  */
 
 import {
+  IndustrialConstraintType,
   IndustrialSketchEntity,
   IndustrialSketchConstraint,
   SketchPoint2D,
@@ -23,6 +24,40 @@ import {
   Vector2D,
   SolverSolutionState
 } from '../IndustrialConstraintTypes';
+
+export interface FlatSketchEntityInput {
+  id: string;
+  type: string;
+  points?: { x: number; y: number; z?: number }[];
+  params?: Record<string, unknown>;
+  constraints?: string[];
+  x?: number;
+  y?: number;
+  isFixed?: boolean;
+  isConstruction?: boolean;
+  isCenterline?: boolean;
+  startPointId?: string;
+  endPointId?: string;
+  centerPointId?: string;
+}
+
+const VALID_INDUSTRIAL_CONSTRAINT_TYPES: ReadonlySet<IndustrialConstraintType> = new Set<IndustrialConstraintType>([
+  'FIX',
+  'COINCIDENT',
+  'HORIZONTAL',
+  'VERTICAL',
+  'PARALLEL',
+  'PERPENDICULAR',
+  'TANGENT',
+  'CONCENTRIC',
+  'EQUAL',
+  'SYMMETRIC',
+  'DISTANCE',
+  'ANGLE',
+  'RADIUS',
+  'DIAMETER',
+  'MIDPOINT'
+]);
 import { SketchDimension } from '../dimensions/SketchDimensionTypes';
 import { SketchEngine } from '../../geometry/SketchEngine';
 import { IndustrialVariationalSolver, SolveResult } from '../IndustrialVariationalSolver';
@@ -315,7 +350,7 @@ export function mutateEntityParameter(
 
 export function mutateAddFlatEntities(
   sketch: CanonicalSketch,
-  flatEntitiesToAdd: any[]
+  flatEntitiesToAdd: ReadonlyArray<FlatSketchEntityInput>
 ): CanonicalSketch {
   const existingFlat = CanonicalSketchAdapter.toFlatEntities(sketch);
   const mergedFlat = [...existingFlat];
@@ -375,10 +410,14 @@ export function mutateAddFlatConstraint(
     });
     return { ...newCanonical, revision: sketch.revision + 1 };
   } else {
+    if (!VALID_INDUSTRIAL_CONSTRAINT_TYPES.has(type as IndustrialConstraintType)) {
+      throw new Error(`[CanonicalSketchContract] Unsupported constraint type '${type}'`);
+    }
+    const constraintType = type as IndustrialConstraintType;
     // Top-level constraint addition for multi-entity constraints (e.g. COINCIDENT)
     const newConstraint: IndustrialSketchConstraint = {
       id: `c-${Math.random().toString(36).substr(2, 9)}`,
-      type: type as any,
+      type: constraintType,
       entityIds: entityId2 ? [entityId1, entityId2] : [entityId1],
       isDriving: true,
       suppressionState: 'ACTIVE'
@@ -423,11 +462,11 @@ export function regenerateSketchMirrors(sketch: CanonicalSketch): CanonicalSketc
       mirrorDir = { x: 0, y: 1 };
       mirrorLineExists = true;
     } else {
-      const line = entities[mirror.mirrorLineId] as any;
+      const line = entities[mirror.mirrorLineId];
       if (line && line.type === 'LINE') {
-        const p1 = entities[line.startPointId] as any;
-        const p2 = entities[line.endPointId] as any;
-        if (p1 && p2) {
+        const p1 = entities[line.startPointId];
+        const p2 = entities[line.endPointId];
+        if (p1 && p1.type === 'POINT' && p2 && p2.type === 'POINT') {
           mirrorPoint = { x: p1.x, y: p1.y };
           const dx = p2.x - p1.x;
           const dy = p2.y - p1.y;
@@ -483,30 +522,31 @@ export function regenerateSketchMirrors(sketch: CanonicalSketch): CanonicalSketc
       if (ent.type === 'POINT') {
         seedPointsToMirror.add(seedId);
       } else if (ent.type === 'LINE') {
-        seedPointsToMirror.add((ent as any).startPointId);
-        seedPointsToMirror.add((ent as any).endPointId);
+        seedPointsToMirror.add(ent.startPointId);
+        seedPointsToMirror.add(ent.endPointId);
       } else if (ent.type === 'CIRCLE') {
-        seedPointsToMirror.add((ent as any).centerPointId);
+        seedPointsToMirror.add(ent.centerPointId);
       } else if (ent.type === 'ARC') {
-        seedPointsToMirror.add((ent as any).centerPointId);
-        seedPointsToMirror.add((ent as any).startPointId);
-        seedPointsToMirror.add((ent as any).endPointId);
+        seedPointsToMirror.add(ent.centerPointId);
+        seedPointsToMirror.add(ent.startPointId);
+        seedPointsToMirror.add(ent.endPointId);
       }
     }
 
     // Generate mirrored points
     for (const ptId of Array.from(seedPointsToMirror)) {
-      const pt = entities[ptId] as any;
+      const pt = entities[ptId];
       if (pt && pt.type === 'POINT') {
         const mPt = mirrorPointHelper(pt);
         const newPtId = `pt-mirror-${ptId}-${mirror.id}`;
-        entities[newPtId] = {
+        const mirroredPt: SketchPoint2D = {
           id: newPtId,
           type: 'POINT',
           x: mPt.x,
           y: mPt.y,
           tag: 'MIRRORED'
-        } as any;
+        };
+        entities[newPtId] = mirroredPt;
         pointIdMap.set(ptId, newPtId);
         generatedEntityIds.push(newPtId);
 
@@ -528,55 +568,55 @@ export function regenerateSketchMirrors(sketch: CanonicalSketch): CanonicalSketc
       if (ent.type === 'POINT') {
         // Handled above
       } else if (ent.type === 'LINE') {
-        const line = ent as any;
-        const sId = pointIdMap.get(line.startPointId);
-        const eId = pointIdMap.get(line.endPointId);
+        const sId = pointIdMap.get(ent.startPointId);
+        const eId = pointIdMap.get(ent.endPointId);
         if (sId && eId) {
           const newLineId = `line-mirror-${seedId}-${mirror.id}`;
-          entities[newLineId] = {
+          const mirroredLine: SketchLine2D = {
             id: newLineId,
             type: 'LINE',
             startPointId: sId,
             endPointId: eId,
-            isConstruction: line.isConstruction,
-            isCenterline: line.isCenterline,
+            isConstruction: ent.isConstruction,
+            isCenterline: ent.isCenterline,
             tag: 'MIRRORED'
-          } as any;
+          };
+          entities[newLineId] = mirroredLine;
           generatedEntityIds.push(newLineId);
         }
       } else if (ent.type === 'CIRCLE') {
-        const circ = ent as any;
-        const cId = pointIdMap.get(circ.centerPointId);
+        const cId = pointIdMap.get(ent.centerPointId);
         if (cId) {
           const newCircId = `circ-mirror-${seedId}-${mirror.id}`;
-          entities[newCircId] = {
+          const mirroredCircle: SketchCircle2D = {
             id: newCircId,
             type: 'CIRCLE',
             centerPointId: cId,
-            radius: circ.radius,
-            isConstruction: circ.isConstruction,
+            radius: ent.radius,
+            isConstruction: ent.isConstruction,
             tag: 'MIRRORED'
-          } as any;
+          };
+          entities[newCircId] = mirroredCircle;
           generatedEntityIds.push(newCircId);
         }
       } else if (ent.type === 'ARC') {
-        const arc = ent as any;
-        const cId = pointIdMap.get(arc.centerPointId);
-        const sId = pointIdMap.get(arc.startPointId);
-        const eId = pointIdMap.get(arc.endPointId);
+        const cId = pointIdMap.get(ent.centerPointId);
+        const sId = pointIdMap.get(ent.startPointId);
+        const eId = pointIdMap.get(ent.endPointId);
         if (cId && sId && eId) {
           const newArcId = `arc-mirror-${seedId}-${mirror.id}`;
-          entities[newArcId] = {
+          const mirroredArc: SketchArc2D = {
             id: newArcId,
             type: 'ARC',
             centerPointId: cId,
             startPointId: sId,
             endPointId: eId,
-            radius: arc.radius,
-            direction: arc.direction === 'CW' ? 'CCW' : 'CW',
-            isConstruction: arc.isConstruction,
+            radius: ent.radius,
+            direction: ent.direction === 'CW' ? 'CCW' : 'CW',
+            isConstruction: ent.isConstruction,
             tag: 'MIRRORED'
-          } as any;
+          };
+          entities[newArcId] = mirroredArc;
           generatedEntityIds.push(newArcId);
         }
       }
@@ -658,17 +698,18 @@ export function regenerateSketchPatterns(sketch: CanonicalSketch): CanonicalSket
 
       // Create Points
       for (const ptId of Array.from(seedPoints)) {
-        const pt = entities[ptId] as any;
+        const pt = entities[ptId];
         if (pt && pt.type === 'POINT') {
           const tPt = transformPoint(pt);
           const newPtId = `pt-pattern-${ptId}-${pattern.id}-${i}`;
-          entities[newPtId] = {
+          const patternPt: SketchPoint2D = {
             ...pt,
             id: newPtId,
             x: tPt.x,
             y: tPt.y,
             tag: 'PATTERN_INSTANCE'
           };
+          entities[newPtId] = patternPt;
           pointIdMap.set(ptId, newPtId);
           generatedEntityIds.push(newPtId);
         }
@@ -685,13 +726,26 @@ export function regenerateSketchPatterns(sketch: CanonicalSketch): CanonicalSket
           const sId = pointIdMap.get(ent.startPointId);
           const eId = pointIdMap.get(ent.endPointId);
           if (sId && eId) {
-            entities[newEntId] = { ...ent, id: newEntId, startPointId: sId, endPointId: eId, tag: 'PATTERN_INSTANCE' } as any;
+            const patternLine: SketchLine2D = {
+              ...ent,
+              id: newEntId,
+              startPointId: sId,
+              endPointId: eId,
+              tag: 'PATTERN_INSTANCE'
+            };
+            entities[newEntId] = patternLine;
             generatedEntityIds.push(newEntId);
           }
         } else if (ent.type === 'CIRCLE') {
           const cId = pointIdMap.get(ent.centerPointId);
           if (cId) {
-            entities[newEntId] = { ...ent, id: newEntId, centerPointId: cId, tag: 'PATTERN_INSTANCE' } as any;
+            const patternCircle: SketchCircle2D = {
+              ...ent,
+              id: newEntId,
+              centerPointId: cId,
+              tag: 'PATTERN_INSTANCE'
+            };
+            entities[newEntId] = patternCircle;
             generatedEntityIds.push(newEntId);
           }
         } else if (ent.type === 'ARC') {
@@ -699,7 +753,15 @@ export function regenerateSketchPatterns(sketch: CanonicalSketch): CanonicalSket
           const sId = pointIdMap.get(ent.startPointId);
           const eId = pointIdMap.get(ent.endPointId);
           if (cId && sId && eId) {
-            entities[newEntId] = { ...ent, id: newEntId, centerPointId: cId, startPointId: sId, endPointId: eId, tag: 'PATTERN_INSTANCE' } as any;
+            const patternArc: SketchArc2D = {
+              ...ent,
+              id: newEntId,
+              centerPointId: cId,
+              startPointId: sId,
+              endPointId: eId,
+              tag: 'PATTERN_INSTANCE'
+            };
+            entities[newEntId] = patternArc;
             generatedEntityIds.push(newEntId);
           }
         }
@@ -790,8 +852,9 @@ export function updateCanonicalSketchInDocument(
     };
   }
 
-  const existingIndex = doc.sketches.findIndex(s => s.id === sketch.id);
-  const updatedSketches = [...doc.sketches];
+  const currentSketches = doc.sketches ?? [];
+  const existingIndex = currentSketches.findIndex(s => s.id === sketch.id);
+  const updatedSketches = [...currentSketches];
   if (existingIndex >= 0) {
     updatedSketches[existingIndex] = docSketch;
   } else {

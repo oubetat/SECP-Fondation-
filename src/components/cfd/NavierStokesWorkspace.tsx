@@ -284,7 +284,7 @@ export const NavierStokesWorkspace: React.FC = () => {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
-                    <span className="text-[10px] text-slate-500 uppercase font-bold">Max Centerline $u_{max}$</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold">Max Centerline u_max</span>
                     <div className="text-lg font-mono font-bold text-cyan-400 mt-0.5">
                       {solutionProfile.maxU} <span className="text-xs text-slate-500">m/s</span>
                     </div>
@@ -296,7 +296,7 @@ export const NavierStokesWorkspace: React.FC = () => {
                     </div>
                   </div>
                   <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
-                    <span className="text-[10px] text-slate-500 uppercase font-bold">Total Mass Flow $\dot{m}$</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold">Total Mass Flow ṁ</span>
                     <div className="text-lg font-mono font-bold text-emerald-400 mt-0.5">
                       {solutionProfile.massFlow} <span className="text-xs text-slate-500">kg/s</span>
                     </div>

@@ -31,7 +31,7 @@ export const EngineeringOSDashboard: React.FC = () => {
   const systemState = useMemo(() => os.getSystemState(), [os, tick]);
 
   const handleRunGate190 = () => {
-    const report = HardAcceptanceGate190.runIntegrationTestSuite();
+    const report = HardAcceptanceGate190.evaluateSuite();
     setGateReport(report);
     setActiveTab('GATE190');
     setFeedback(`Hard Acceptance Gate 190 evaluated: ${report.verdict === 'PASS' ? 'PASSED (100%)' : 'FAILED'}.`);

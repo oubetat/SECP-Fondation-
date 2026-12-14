@@ -135,7 +135,7 @@ export const GPUMeshingWorkbenchPanel: React.FC = () => {
 
   // Smoothing trigger
   const handleApplySmoothing = () => {
-    if (!currentMesh) return;
+    if (!currentMesh || divU === null) return;
     const isBoundary = new Uint8Array(currentMesh.numVertices);
     for (let i = 0; i < currentMesh.numVertices; i++) {
       if (i % (divU + 1) === 0 || i % (divU + 1) === divU || i <= divU || i >= currentMesh.numVertices - (divU + 1)) {
@@ -189,8 +189,12 @@ export const GPUMeshingWorkbenchPanel: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => runDiscretization(selectedGeomKey, divU, divV)}
-              disabled={isProcessing}
+              onClick={() => {
+                if (selectedGeomKey !== null && divU !== null && divV !== null) {
+                  void runDiscretization(selectedGeomKey, divU, divV);
+                }
+              }}
+              disabled={isProcessing || selectedGeomKey === null || divU === null || divV === null}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-semibold transition shadow-sm disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
@@ -310,14 +314,17 @@ export const GPUMeshingWorkbenchPanel: React.FC = () => {
             <div>
               <label className="text-xs text-slate-400 font-medium">Select CAD Surface</label>
               <select
-                value={selectedGeomKey}
+                value={selectedGeomKey ?? ''}
                 onChange={(e) => {
                   const k = e.target.value as keyof typeof standardGeometries;
                   setSelectedGeomKey(k);
-                  runDiscretization(k, divU, divV);
+                  if (divU !== null && divV !== null) {
+                    void runDiscretization(k, divU, divV);
+                  }
                 }}
                 className="w-full mt-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
               >
+                <option value="" disabled>Select CAD surface...</option>
                 <option value="highCurvature">High-Curvature Sinusoidal Wave</option>
                 <option value="cylinder">Cylindrical Pipe Surface</option>
                 <option value="sphere">Spherical Shell Surface</option>
@@ -329,33 +336,37 @@ export const GPUMeshingWorkbenchPanel: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-slate-400 font-medium">U Divisions ({divU})</label>
+                <label className="text-xs text-slate-400 font-medium">U Divisions ({divU ?? 'UNASSIGNED'})</label>
                 <input
                   type="range"
                   min="4"
                   max="128"
                   step="4"
-                  value={divU}
+                  value={divU ?? 4}
                   onChange={(e) => {
                     const val = Number(e.target.value);
                     setDivU(val);
-                    runDiscretization(selectedGeomKey, val, divV);
+                    if (selectedGeomKey !== null && divV !== null) {
+                      void runDiscretization(selectedGeomKey, val, divV);
+                    }
                   }}
                   className="w-full mt-2 accent-cyan-500"
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 font-medium">V Divisions ({divV})</label>
+                <label className="text-xs text-slate-400 font-medium">V Divisions ({divV ?? 'UNASSIGNED'})</label>
                 <input
                   type="range"
                   min="4"
                   max="64"
                   step="2"
-                  value={divV}
+                  value={divV ?? 4}
                   onChange={(e) => {
                     const val = Number(e.target.value);
                     setDivV(val);
-                    runDiscretization(selectedGeomKey, divU, val);
+                    if (selectedGeomKey !== null && divU !== null) {
+                      void runDiscretization(selectedGeomKey, divU, val);
+                    }
                   }}
                   className="w-full mt-2 accent-cyan-500"
                 />
@@ -383,7 +394,8 @@ export const GPUMeshingWorkbenchPanel: React.FC = () => {
 
             <button
               onClick={handleApplySmoothing}
-              className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold transition border border-slate-700 flex items-center justify-center gap-2"
+              disabled={!currentMesh || divU === null}
+              className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold transition border border-slate-700 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <RotateCcw className="w-3.5 h-3.5 text-cyan-400" /> Apply Constrained Laplacian Smoothing
             </button>
@@ -405,7 +417,7 @@ export const GPUMeshingWorkbenchPanel: React.FC = () => {
               <div className="w-full h-64 bg-slate-950 rounded-lg border border-slate-800 flex items-center justify-center p-4 relative overflow-hidden">
                 <svg className="w-full h-full max-h-56" viewBox="-150 -100 300 200">
                   {/* Draw wireframe grid */}
-                  {currentMesh && (
+                  {currentMesh && divU !== null && divV !== null && (
                     <g stroke="#0ea5e9" strokeWidth="0.8" fill="none" opacity="0.8">
                       {Array.from({ length: Math.min(24, divV) }).map((_, j) => {
                         const pts: string[] = [];

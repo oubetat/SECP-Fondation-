@@ -193,7 +193,7 @@ export class ExactNarrowPhaseProvider implements CollisionProvider {
       minClearanceMm: status !== CollisionStatus.NO_COLLISION ? 0 : minClearance,
       maxPenetrationDepthMm: maxPenetration,
       volumetricInterferenceMm3: maxPenetration > 0 ? 1.0 : 0,
-      timeOfImpact: firstToi,
+      timeOfImpact: firstToi ?? undefined,
       contacts: contacts.length > 0 ? contacts : undefined
     };
   }

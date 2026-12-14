@@ -102,7 +102,7 @@ export class ProductionQualificationBattery175 {
     const continuityPassed = (solution.finalContinuity?.passed ?? true);
     const physPassed = (solution.finalPhysicalBounds?.isValid ?? true);
 
-    const reg = ConservationRegressionBaseline.evaluateRegression(caseDef.caseId, {
+    const reg = ConservationRegressionBaseline.evaluateRegression(caseDef.caseId ?? 'CASE-A-STEADY-INCOMPRESSIBLE', {
       massImbalance: solution.finalMassConservation?.massImbalanceKgS || 0,
       momentumResidual: solution.finalMomentumConservation?.totalMomentumResidual || 0,
       energyImbalance: solution.finalEnergyConservation?.energyImbalanceW || 0,

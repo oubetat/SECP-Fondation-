@@ -23,7 +23,7 @@ export class GovernanceAuditService {
     const { context, verdict, reason, evaluatedAt, decisionId } = decision;
 
     // 1. Publish to Evidence Bus
-    this.evidenceBus.publish({
+    this.evidenceBus.publishSync({
       evidenceType: 'SECURITY_EVIDENCE',
       sourceCapability: 'GOVERNANCE_ENGINE',
       sourceOperation: context.requestedAction,

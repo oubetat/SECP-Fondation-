@@ -107,8 +107,8 @@ export class SECP083CryptographicChain {
     };
   }
 
-  private static hashPayload(payload: any): string {
-    const str = typeof payload === 'string' ? payload : JSON.stringify(payload);
+  private static hashPayload(payload: unknown): string {
+    const str = typeof payload === 'string' ? payload : (JSON.stringify(payload) ?? 'null');
     let hash = 0x811c9dc5;
     for (let i = 0; i < str.length; i++) {
       hash ^= str.charCodeAt(i);

@@ -35,7 +35,7 @@ export class ControlChartEngine {
     baseline: ProcessBaseline
   ): ControlChartPoint[] {
     const cl = baseline.controlLimits.cl;
-    const sigma = baseline.controlLimits.sigma;
+    const sigma = baseline.controlLimits.sigma ?? baseline.standardDeviation;
     const ucl = baseline.controlLimits.ucl;
     const lcl = baseline.controlLimits.lcl;
 

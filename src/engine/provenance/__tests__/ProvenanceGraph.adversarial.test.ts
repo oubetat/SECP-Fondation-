@@ -207,4 +207,22 @@ describe('PATCH-013 — Provenance Graph Adversarial Security & Tamper Tests', (
     expect(verResult.status).toBe('FAIL');
     expect(verResult.cyclesDetected.length).toBeGreaterThan(0);
   });
+
+  it('CASE 12: Tampering with serialized ProvenanceGraph JSON fails deserialization integrity check', () => {
+    const builder = new ProvenanceGraphBuilder();
+    builder.addNode({
+      type: 'DESIGN',
+      engineeringIdentityId: 'SECP:DESIGN:SERIAL-TAMPER',
+      canonicalHash: '1111111111111111111111111111111111111111111111111111111111111111'
+    });
+
+    const graph = builder.build();
+    const serialized = ProvenanceGraphIntegrityGate.serializeGraph(graph);
+    const tampered = serialized.replace(
+      '1111111111111111111111111111111111111111111111111111111111111111',
+      '2222222222222222222222222222222222222222222222222222222222222222'
+    );
+
+    expect(() => ProvenanceGraphIntegrityGate.deserializeGraph(tampered)).toThrow(/integrity mismatch/i);
+  });
 });

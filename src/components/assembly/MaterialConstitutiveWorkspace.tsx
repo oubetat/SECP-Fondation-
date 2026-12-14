@@ -24,7 +24,7 @@ import { HardAcceptanceGate233, HardGateResult233 } from '../../engine/fem/mater
 
 export const MaterialConstitutiveWorkspace: React.FC = () => {
   const materials = useMemo(() => MaterialConstitutiveLibrary.list(), []);
-  const [selectedMatId, setSelectedMatId] = useState<string | null>(() => materials[0]?.id || 'MAT_STEEL_4340');
+  const [selectedMatId, setSelectedMatId] = useState<string | null>(() => materials[0]?.identity?.materialId || 'MAT_STEEL_4340');
   const [strain11, setStrain11] = useState<number | null>(null); 
   const [shear12, setShear12] = useState<number | null>(null);
   const [temperatureK, setTemperatureK] = useState<number | null>(null); 
@@ -61,13 +61,16 @@ export const MaterialConstitutiveWorkspace: React.FC = () => {
       }
       const model = new IsotropicLinearElasticModel(selectedDef);
       return { response: model.updateStress(strainIncrement, state), tangent: model.C_el, model };
-    } catch (err: any) {
-      return { error: err.message };
+    } catch (err: unknown) {
+      return { error: err instanceof Error ? err.message : String(err) };
     }
   }, [selectedDef, strain11, shear12, temperatureK]);
 
   // Compute element stiffness integration via full pipeline
   const pipelineResult = useMemo(() => {
+    if (!selectedDef || strain11 === null || temperatureK === null) {
+      return null;
+    }
     try {
       const sm = new MaterialPointStateManager();
       return FEMConstitutivePipelineIntegrator.integrateElement({
@@ -79,7 +82,7 @@ export const MaterialConstitutiveWorkspace: React.FC = () => {
         stateManager: sm,
         temperatureK
       });
-    } catch (err) {
+    } catch {
       return null;
     }
   }, [selectedDef, strain11, temperatureK]);
@@ -128,13 +131,13 @@ export const MaterialConstitutiveWorkspace: React.FC = () => {
               Select Material Definition
             </label>
             <select
-              value={selectedMatId}
+              value={selectedMatId ?? ''}
               onChange={(e) => setSelectedMatId(e.target.value)}
               className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
             >
               {materials.map((m, idx) => {
-                const matId = m.identity?.materialId || (m as any).id || `mat-${idx}`;
-                const name = m.identity?.name || (m as any).name || 'Material';
+                const matId = m.identity?.materialId || `mat-${idx}`;
+                const name = m.identity?.name || 'Material';
                 return (
                   <option key={matId} value={matId}>
                     {name} ({m.constitutiveType || 'ISOTROPIC'})
@@ -153,14 +156,14 @@ export const MaterialConstitutiveWorkspace: React.FC = () => {
             <div>
               <div className="flex justify-between text-xs text-slate-400 mb-1">
                 <span>Axial Strain ε11</span>
-                <span className="font-mono text-emerald-400">{(strain11 * 100).toFixed(2)}%</span>
+                <span className="font-mono text-emerald-400">{strain11 !== null ? `${(strain11 * 100).toFixed(2)}%` : 'UNASSIGNED'}</span>
               </div>
               <input
                 type="range"
                 min="-0.01"
                 max="0.05"
                 step="0.0005"
-                value={strain11}
+                value={strain11 ?? 0}
                 onChange={(e) => setStrain11(parseFloat(e.target.value))}
                 className="w-full accent-emerald-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer"
               />
@@ -169,14 +172,14 @@ export const MaterialConstitutiveWorkspace: React.FC = () => {
             <div>
               <div className="flex justify-between text-xs text-slate-400 mb-1">
                 <span>Shear Strain γ12</span>
-                <span className="font-mono text-cyan-400 font-medium">{(shear12 * 100).toFixed(2)}%</span>
+                <span className="font-mono text-cyan-400 font-medium">{shear12 !== null ? `${(shear12 * 100).toFixed(2)}%` : 'UNASSIGNED'}</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="0.02"
                 step="0.0005"
-                value={shear12}
+                value={shear12 ?? 0}
                 onChange={(e) => setShear12(parseFloat(e.target.value))}
                 className="w-full accent-cyan-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer"
               />
@@ -186,7 +189,7 @@ export const MaterialConstitutiveWorkspace: React.FC = () => {
               <div className="flex justify-between text-xs text-slate-400 mb-1">
                 <span>Integration Temperature T</span>
                 <span className="font-mono text-amber-400">
-                  {temperatureK.toFixed(1)} K ({(temperatureK - 273.15).toFixed(1)}°C)
+                  {temperatureK !== null ? `${temperatureK.toFixed(1)} K (${(temperatureK - 273.15).toFixed(1)}°C)` : 'UNASSIGNED'}
                 </span>
               </div>
               <input
@@ -194,7 +197,7 @@ export const MaterialConstitutiveWorkspace: React.FC = () => {
                 min="273.15"
                 max="873.15"
                 step="10"
-                value={temperatureK}
+                value={temperatureK ?? 293.15}
                 onChange={(e) => setTemperatureK(parseFloat(e.target.value))}
                 className="w-full accent-amber-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer"
               />

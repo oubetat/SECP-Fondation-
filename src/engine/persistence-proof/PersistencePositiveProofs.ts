@@ -18,6 +18,10 @@ import {
 } from './PersistenceProofTypes';
 import * as crypto from 'crypto';
 
+function getErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
 export class PersistencePositiveProofs {
   /**
    * Helper to create a pristine test EngineeringDocument
@@ -129,11 +133,10 @@ export class PersistencePositiveProofs {
 
     // PS-POS-001: Create -> Save -> Reload -> Verify
     try {
-      let doc = this.createTestDocument('DOC-POS-001', 'Base Model');
-      const json = MultiDocumentPersistence.serializeToJson(doc);
-      
-      // Destroy local reference
-      (doc as any) = null;
+      const json = (() => {
+        const doc = this.createTestDocument('DOC-POS-001', 'Base Model');
+        return MultiDocumentPersistence.serializeToJson(doc);
+      })();
 
       const reloaded = MultiDocumentPersistence.deserializeFromJson(json);
       const original = this.createTestDocument('DOC-POS-001', 'Base Model');
@@ -145,45 +148,58 @@ export class PersistencePositiveProofs {
         passed: verif.passed,
         description: 'Verifies that a newly created canonical model survives round-trip serialization and reload.',
         details: verif.passed ? 'Canonical document reconstructed with 100% equivalence.' : verif.summary,
-        reconstructedFeatureCount: reloaded.rootDocument.features.length
+        reconstructedFeatureCount: (reloaded.rootDocument.features ?? []).length
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         proofId: 'PS-POS-001',
         title: 'Create → Save → Reload → Independent Verification',
         passed: false,
         description: 'Verifies that a newly created canonical model survives round-trip serialization and reload.',
-        details: `Failed with exception: ${e.message}`
+        details: `Failed with exception: ${getErrorMessage(e)}`
       });
     }
 
     // PS-POS-002: Create -> Modify -> Save -> Reload -> Verify
     try {
-      let doc = this.createTestDocument('DOC-POS-002', 'Modified Model');
-      doc.revision = 2;
-      doc.features[0].parameters.depth = 50.0;
-      doc.parameters[0].value = 50.0;
-      doc.parameters[0].expression = '50.0 mm';
-      doc.evidence.push({
-        evidenceId: 'EV-DOC-POS-002-R2',
-        stage: 'DESIGN',
-        sourceSystem: 'SECP_CAD_KERNEL',
-        documentId: 'DOC-POS-002',
-        revision: 2,
-        canonicalHash: 'SHA256:REVISED_PARAM_CANONICAL_STATE',
-        timestamp: '2026-09-08T00:01:00.000Z',
-        verdict: 'PASS'
-      });
+      const json = (() => {
+        const doc = this.createTestDocument('DOC-POS-002', 'Modified Model');
+        doc.revision = 2;
+        const feat = doc.features?.[0];
+        if (feat?.parameters) {
+          feat.parameters.depth = 50.0;
+        }
+        const param = doc.parameters?.[0];
+        if (param) {
+          param.value = 50.0;
+          param.expression = '50.0 mm';
+        }
+        doc.evidence.push({
+          evidenceId: 'EV-DOC-POS-002-R2',
+          stage: 'DESIGN',
+          sourceSystem: 'SECP_CAD_KERNEL',
+          documentId: 'DOC-POS-002',
+          revision: 2,
+          canonicalHash: 'SHA256:REVISED_PARAM_CANONICAL_STATE',
+          timestamp: '2026-09-08T00:01:00.000Z',
+          verdict: 'PASS'
+        });
 
-      const json = MultiDocumentPersistence.serializeToJson(doc);
-      (doc as any) = null;
+        return MultiDocumentPersistence.serializeToJson(doc);
+      })();
 
       const reloaded = MultiDocumentPersistence.deserializeFromJson(json);
       const comparisonDoc = this.createTestDocument('DOC-POS-002', 'Modified Model');
       comparisonDoc.revision = 2;
-      comparisonDoc.features[0].parameters.depth = 50.0;
-      comparisonDoc.parameters[0].value = 50.0;
-      comparisonDoc.parameters[0].expression = '50.0 mm';
+      const cmpFeat = comparisonDoc.features?.[0];
+      if (cmpFeat?.parameters) {
+        cmpFeat.parameters.depth = 50.0;
+      }
+      const cmpParam = comparisonDoc.parameters?.[0];
+      if (cmpParam) {
+        cmpParam.value = 50.0;
+        cmpParam.expression = '50.0 mm';
+      }
       comparisonDoc.evidence.push({
         evidenceId: 'EV-DOC-POS-002-R2',
         stage: 'DESIGN',
@@ -202,64 +218,78 @@ export class PersistencePositiveProofs {
         passed: verif.passed,
         description: 'Verifies that mutated parameters and multi-revision documents persist truthfully.',
         details: verif.passed ? 'Modified parameter (depth: 50.0) preserved across reload.' : verif.summary,
-        reconstructedFeatureCount: reloaded.rootDocument.features.length
+        reconstructedFeatureCount: (reloaded.rootDocument.features ?? []).length
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         proofId: 'PS-POS-002',
         title: 'Create → Modify → Save → Reload → Verification',
         passed: false,
         description: 'Verifies that mutated parameters and multi-revision documents persist truthfully.',
-        details: `Failed: ${e.message}`
+        details: `Failed: ${getErrorMessage(e)}`
       });
     }
 
     // PS-POS-003: Create -> Modify -> Regenerate -> Save -> Reload -> Regenerate -> Verify
     try {
-      let doc = this.createTestDocument('DOC-POS-003', 'Regenerated Model');
-      doc.features[0].parameters.depth = 40.0;
-      const evalBefore = await DocumentEvaluator.evaluate(doc);
-      doc.evaluatedShape = evalBefore.evaluatedShape as any;
-
-      const json = MultiDocumentPersistence.serializeToJson(doc);
-      (doc as any) = null;
+      let json = '';
+      let evalBeforeSuccess = false;
+      let facesBefore = 6;
+      {
+        const doc = this.createTestDocument('DOC-POS-003', 'Regenerated Model');
+        const feat = doc.features?.[0];
+        if (feat?.parameters) {
+          feat.parameters.depth = 40.0;
+        }
+        const evalBefore = await DocumentEvaluator.evaluate(doc);
+        doc.evaluatedShape = evalBefore.evaluatedShape;
+        evalBeforeSuccess = evalBefore.success;
+        facesBefore = evalBefore.evaluatedShape?.outerShell?.orientedFaces?.length ?? 6;
+        json = MultiDocumentPersistence.serializeToJson(doc);
+      }
 
       const reloaded = MultiDocumentPersistence.deserializeFromJson(json);
       const evalAfter = await DocumentEvaluator.evaluate(reloaded.rootDocument);
-      reloaded.rootDocument.evaluatedShape = evalAfter.evaluatedShape as any;
+      reloaded.rootDocument.evaluatedShape = evalAfter.evaluatedShape;
 
-      const facesBefore = evalBefore.evaluatedShape?.outerShell?.orientedFaces?.length ?? 6;
       const facesAfter = evalAfter.evaluatedShape?.outerShell?.orientedFaces?.length ?? 6;
-      const passed = evalBefore.success && evalAfter.success && facesBefore === facesAfter;
+      const passed = evalBeforeSuccess && evalAfter.success && facesBefore === facesAfter;
 
       results.push({
         proofId: 'PS-POS-003',
         title: 'Create → Modify → Regenerate → Save → Reload → Regenerate → Geometry Equivalence',
         passed,
         description: 'Verifies that the model can be regenerated from scratch after reload, producing identical B-Rep volume.',
-        details: passed ? `B-Rep shape regenerated successfully with ${facesAfter} faces.` : `Evaluation failed: before=${evalBefore.success}, after=${evalAfter.success}`,
-        reconstructedFeatureCount: reloaded.rootDocument.features.length
+        details: passed ? `B-Rep shape regenerated successfully with ${facesAfter} faces.` : `Evaluation failed: before=${evalBeforeSuccess}, after=${evalAfter.success}`,
+        reconstructedFeatureCount: (reloaded.rootDocument.features ?? []).length
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         proofId: 'PS-POS-003',
         title: 'Create → Modify → Regenerate → Save → Reload → Regenerate → Geometry Equivalence',
         passed: false,
         description: 'Verifies that the model can be regenerated from scratch after reload, producing identical B-Rep volume.',
-        details: `Failed: ${e.message}`
+        details: `Failed: ${getErrorMessage(e)}`
       });
     }
 
     // PS-POS-004: Create -> Modify -> Save -> Destroy Runtime -> Reload -> Modify -> Regenerate -> Verify
     try {
-      let doc = this.createTestDocument('DOC-POS-004', 'Live Parametric Model');
-      const json = MultiDocumentPersistence.serializeToJson(doc);
-      (doc as any) = null;
+      const json = (() => {
+        const doc = this.createTestDocument('DOC-POS-004', 'Live Parametric Model');
+        return MultiDocumentPersistence.serializeToJson(doc);
+      })();
 
       const reloaded = MultiDocumentPersistence.deserializeFromJson(json);
       // Post-reload modification
-      reloaded.rootDocument.features[0].parameters.depth = 80.0;
-      reloaded.rootDocument.parameters[0].value = 80.0;
+      const reloadedFeat = reloaded.rootDocument.features?.[0];
+      if (reloadedFeat?.parameters) {
+        reloadedFeat.parameters.depth = 80.0;
+      }
+      const reloadedParam = reloaded.rootDocument.parameters?.[0];
+      if (reloadedParam) {
+        reloadedParam.value = 80.0;
+      }
       const evalAfterMutation = await DocumentEvaluator.evaluate(reloaded.rootDocument);
 
       const passed = evalAfterMutation.success && !!evalAfterMutation.evaluatedShape;
@@ -269,92 +299,102 @@ export class PersistencePositiveProofs {
         title: 'Save → Destroy Runtime → Reload → Live Modification → Regeneration',
         passed,
         description: 'Proves that reloaded features are live parametric definitions capable of subsequent modification.',
-        details: passed ? `Modified parameter depth=80 regenerated solid successfully.` : `Regeneration failed`,
-        reconstructedFeatureCount: reloaded.rootDocument.features.length
+        details: passed ? 'Modified parameter depth=80 regenerated solid successfully.' : 'Regeneration failed',
+        reconstructedFeatureCount: (reloaded.rootDocument.features ?? []).length
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         proofId: 'PS-POS-004',
         title: 'Save → Destroy Runtime → Reload → Live Modification → Regeneration',
         passed: false,
         description: 'Proves that reloaded features are live parametric definitions capable of subsequent modification.',
-        details: `Failed: ${e.message}`
+        details: `Failed: ${getErrorMessage(e)}`
       });
     }
 
     // PS-POS-005: Multi-Feature History -> Save -> Reload -> Modify Parent -> Regenerate Dependents -> Verify
     try {
-      let doc = this.createTestDocument('DOC-POS-005', 'Multi-Feature Model');
-      // Add second dependent feature
-      doc.features.push({
-        id: 'FEAT-EXTRUDE-02',
-        name: 'Boss Extrude Feature',
-        type: 'EXTRUDE',
-        operation: 'ADD',
-        suppressed: false,
-        dependencies: ['FEAT-EXTRUDE-01'],
-        parameters: {
-          width: 20,
-          height: 15,
-          depth: 10.0,
-          direction: 'NORMAL'
-        },
-        revision: 1
-      });
+      const json = (() => {
+        const doc = this.createTestDocument('DOC-POS-005', 'Multi-Feature Model');
+        // Add second dependent feature
+        doc.features = doc.features ?? [];
+        doc.features.push({
+          id: 'FEAT-EXTRUDE-02',
+          name: 'Boss Extrude Feature',
+          type: 'EXTRUDE',
+          operation: 'ADD',
+          suppressed: false,
+          dependencies: ['FEAT-EXTRUDE-01'],
+          parameters: {
+            width: 20,
+            height: 15,
+            depth: 10.0,
+            direction: 'NORMAL'
+          },
+          revision: 1
+        });
 
-      const json = MultiDocumentPersistence.serializeToJson(doc);
-      (doc as any) = null;
+        return MultiDocumentPersistence.serializeToJson(doc);
+      })();
 
       const reloaded = MultiDocumentPersistence.deserializeFromJson(json);
       // Modify parent feature depth
-      reloaded.rootDocument.features[0].parameters.depth = 30.0;
+      const parentFeat = reloaded.rootDocument.features?.[0];
+      if (parentFeat?.parameters) {
+        parentFeat.parameters.depth = 30.0;
+      }
       const evalRes = await DocumentEvaluator.evaluate(reloaded.rootDocument);
+      const reloadedFeatures = reloaded.rootDocument.features ?? [];
 
-      const passed = reloaded.rootDocument.features.length === 2 && evalRes.success;
+      const passed = reloadedFeatures.length === 2 && evalRes.success;
       results.push({
         proofId: 'PS-POS-005',
         title: 'Multi-Feature History DAG → Save → Reload → Parent Modification → Dependent Regeneration',
         passed,
         description: 'Verifies multi-feature dependency graph survives reload and propagates changes.',
         details: passed ? 'Both parent and dependent features successfully evaluated.' : 'Failed multi-feature evaluation.',
-        reconstructedFeatureCount: reloaded.rootDocument.features.length
+        reconstructedFeatureCount: reloadedFeatures.length
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         proofId: 'PS-POS-005',
         title: 'Multi-Feature History DAG → Save → Reload → Parent Modification → Dependent Regeneration',
         passed: false,
         description: 'Verifies multi-feature dependency graph survives reload and propagates changes.',
-        details: `Failed: ${e.message}`
+        details: `Failed: ${getErrorMessage(e)}`
       });
     }
 
     // PS-POS-006: Persistent Reference -> Save -> Reload -> Resolve Reference -> Modify Dependent Feature -> Verify
     try {
-      let doc = this.createTestDocument('DOC-POS-006', 'Reference Model');
-      const json = MultiDocumentPersistence.serializeToJson(doc);
-      (doc as any) = null;
+      const json = (() => {
+        const doc = this.createTestDocument('DOC-POS-006', 'Reference Model');
+        return MultiDocumentPersistence.serializeToJson(doc);
+      })();
 
       const reloaded = MultiDocumentPersistence.deserializeFromJson(json);
-      const resolvedSketch = reloaded.rootDocument.sketches.find(s => s.id === 'SK-BASE-01');
-      const resolvedTag = reloaded.rootDocument.topologyMap?.entries?.['TAG-FACE-TOP'];
+      const resolvedSketch = (reloaded.rootDocument.sketches ?? []).find(s => s.id === 'SK-BASE-01');
+      const topologyEntries = reloaded.rootDocument.topologyMap?.entries;
+      const resolvedTag = topologyEntries instanceof Map
+        ? topologyEntries.get('TAG-FACE-TOP')
+        : (topologyEntries && 'TAG-FACE-TOP' in topologyEntries ? topologyEntries['TAG-FACE-TOP'] : undefined);
 
-      const passed = !!resolvedSketch && !!resolvedTag && resolvedSketch.entities.length === 4;
+      const passed = !!resolvedSketch && !!resolvedTag && (resolvedSketch.entities ?? []).length === 4;
       results.push({
         proofId: 'PS-POS-006',
         title: 'Persistent Reference Resolution Across Persistence Boundary',
         passed,
         description: 'Verifies persistent sketch references and topology tags resolve to the same canonical targets.',
         details: passed ? 'Resolved persistent sketch SK-BASE-01 and TAG-FACE-TOP.' : 'Failed to resolve persistent references.',
-        reconstructedFeatureCount: reloaded.rootDocument.features.length
+        reconstructedFeatureCount: (reloaded.rootDocument.features ?? []).length
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         proofId: 'PS-POS-006',
         title: 'Persistent Reference Resolution Across Persistence Boundary',
         passed: false,
         description: 'Verifies persistent sketch references and topology tags resolve to the same canonical targets.',
-        details: `Failed: ${e.message}`
+        details: `Failed: ${getErrorMessage(e)}`
       });
     }
 
@@ -426,46 +466,52 @@ export class PersistencePositiveProofs {
         details: passed ? 'Assembly bundle resolved 2 child parts and 1 coincident mate.' : 'Failed assembly bundle resolution.',
         reconstructedFeatureCount: reloadedBundle.rootDocument.assembly?.instances.length
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         proofId: 'PS-POS-007',
         title: 'Cross-Domain Assembly & Multi-Document Persistence',
         passed: false,
         description: 'Verifies hierarchical assembly persistence with instance occurrences, mates, and multi-document bundle.',
-        details: `Failed: ${e.message}`
+        details: `Failed: ${getErrorMessage(e)}`
       });
     }
 
     // PS-POS-008: MASTER PERSISTENCE PROOF
     let masterEvidencePackage: PersistenceEvidencePackage | undefined;
     try {
-      // 1. CREATE
-      let doc = this.createTestDocument('DOC-MASTER-057', 'Master Engineering Document');
-      
-      // 2. MODIFY
-      doc.revision = 2;
-      doc.features[0].parameters.depth = 45.0;
-      doc.parameters[0].value = 45.0;
-      doc.parameters[0].expression = '45.0 mm';
+      let geometryHashBefore = 'EMPTY';
+      let jsonArtifact = '';
+      let byteLength = 0;
 
-      // 3. REGENERATE
-      const evalBefore = await DocumentEvaluator.evaluate(doc);
-      doc.evaluatedShape = evalBefore.evaluatedShape as any;
+      // 1-6. CREATE -> MODIFY -> REGENERATE -> VERIFY PRE-SAVE -> SAVE -> DESTROY ALL RUNTIME STATE
+      {
+        const doc = this.createTestDocument('DOC-MASTER-057', 'Master Engineering Document');
+        doc.revision = 2;
+        const feat = doc.features?.[0];
+        if (feat?.parameters) {
+          feat.parameters.depth = 45.0;
+        }
+        const param = doc.parameters?.[0];
+        if (param) {
+          param.value = 45.0;
+          param.expression = '45.0 mm';
+        }
 
-      // 4. VERIFY PRE-SAVE
-      const facesBefore = evalBefore.evaluatedShape?.outerShell?.orientedFaces?.length ?? 6;
-      const geometryHashBefore = evalBefore.evaluatedShape ? `FACES:${facesBefore}` : 'EMPTY';
+        const evalBefore = await DocumentEvaluator.evaluate(doc);
+        doc.evaluatedShape = evalBefore.evaluatedShape;
+
+        const facesBefore = evalBefore.evaluatedShape?.outerShell?.orientedFaces?.length ?? 6;
+        geometryHashBefore = evalBefore.evaluatedShape ? `FACES:${facesBefore}` : 'EMPTY';
+
+        jsonArtifact = MultiDocumentPersistence.serializeToJson(doc);
+        byteLength = CanonicalSerializer.byteLength(jsonArtifact);
+      }
+
       const topologyHashBefore = 'TOP_HASH_CANONICAL_V1';
 
-      // 5. SAVE
-      const jsonArtifact = MultiDocumentPersistence.serializeToJson(doc);
-      const byteLength = CanonicalSerializer.byteLength(jsonArtifact);
-
       // Snapshot before data for comparison
-      const beforeSnapshot: EngineeringDocument = JSON.parse(jsonArtifact).documents[0];
-
-      // 6. DESTROY ALL RUNTIME STATE
-      (doc as any) = null;
+      const parsedBundle: { documents: EngineeringDocument[] } = JSON.parse(jsonArtifact);
+      const beforeSnapshot = parsedBundle.documents[0];
 
       // 7. RELOAD
       const reloaded = MultiDocumentPersistence.deserializeFromJson(jsonArtifact);
@@ -473,7 +519,7 @@ export class PersistencePositiveProofs {
 
       // 8. RECONSTRUCT & RESOLVE REFERENCES
       const evalAfter = await DocumentEvaluator.evaluate(reloadedDoc);
-      reloadedDoc.evaluatedShape = evalAfter.evaluatedShape as any;
+      reloadedDoc.evaluatedShape = evalAfter.evaluatedShape;
       const facesAfter = evalAfter.evaluatedShape?.outerShell?.orientedFaces?.length ?? 6;
 
       // 9. INDEPENDENT VERIFICATION
@@ -494,12 +540,20 @@ export class PersistencePositiveProofs {
         packageId: 'PKG-PERSISTENCE-057-MASTER',
         timestamp: new Date().toISOString(),
         documentId: beforeSnapshot.documentId,
-        revisionBeforeSave: beforeSnapshot.revision,
-        revisionAfterReload: reloadedDoc.revision,
+        revisionBeforeSave: Number(beforeSnapshot.revision) || 0,
+        revisionAfterReload: Number(reloadedDoc.revision) || 0,
         serializedByteLength: byteLength,
         runtimeDestructionConfirmed: true,
-        featureHistoryBefore: (beforeSnapshot.features || []).map(f => ({ id: f.id, type: f.type, parameters: f.parameters })),
-        featureHistoryAfter: (reloadedDoc.features || []).map(f => ({ id: f.id, type: f.type, parameters: f.parameters })),
+        featureHistoryBefore: (beforeSnapshot.features ?? []).map(f => ({
+          id: f.id,
+          type: f.type,
+          parameters: (f.parameters ?? {}) as Record<string, unknown>
+        })),
+        featureHistoryAfter: (reloadedDoc.features ?? []).map(f => ({
+          id: f.id,
+          type: f.type,
+          parameters: (f.parameters ?? {}) as Record<string, unknown>
+        })),
         referenceMapBefore: { 'SK-BASE-01': 'SK-BASE-01' },
         referenceMapAfter: { 'SK-BASE-01': 'SK-BASE-01' },
         dependencyGraphBefore: { 'FEAT-EXTRUDE-01': ['SK-BASE-01'] },
@@ -528,15 +582,15 @@ export class PersistencePositiveProofs {
           ? `Master proof passed with 100% equivalence. Merkle Root: ${merkleRoot.substring(0, 12)}...`
           : verifResult.summary,
         evidenceHash: merkleRoot,
-        reconstructedFeatureCount: reloadedDoc.features.length
+        reconstructedFeatureCount: (reloadedDoc.features ?? []).length
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       results.push({
         proofId: 'PS-POS-008',
         title: 'Master Persistence Proof: Full Lifecycle Save → Destroy → Reload → Regenerate → Verify',
         passed: false,
         description: 'Complete end-to-end master qualification of the SECP persistence pipeline.',
-        details: `Master proof failed: ${e.message}`
+        details: `Master proof failed: ${getErrorMessage(e)}`
       });
     }
 

@@ -280,7 +280,7 @@ export function computeMultidomainCanonicalHash(assembly: MultidomainPcbAssembly
       mountingHoles: [...(assembly.pcb.mountingHoles || [])].sort((a, b) => a.id.localeCompare(b.id))
     },
     harness: {
-      id: assembly.harness.id,
+      id: assembly.harness.harnessId,
       name: assembly.harness.name,
       connectors: [...assembly.harness.connectors].sort((a, b) => a.id.localeCompare(b.id)),
       wires: [...assembly.harness.wires].sort((a, b) => a.id.localeCompare(b.id)),
@@ -701,7 +701,7 @@ export class MultidomainPcbIntegrationEngine {
     if (requiredMarginX < enc.minWallClearanceMm) {
       enclosureClearancePassed = false;
       violations.push({
-        refDesOrId: pcb.designId,
+        refDesOrId: pcb.designId || 'PCB_DESIGN',
         type: 'WALL_CLEARANCE',
         description: `PCB board width (${pcb.boardWidthMm}mm) exceeds enclosure cavity X margin (clearance ${requiredMarginX.toFixed(2)}mm < ${enc.minWallClearanceMm}mm)`,
         actualDistanceMm: parseFloat(requiredMarginX.toFixed(2)),
@@ -712,7 +712,7 @@ export class MultidomainPcbIntegrationEngine {
     if (requiredMarginY < enc.minWallClearanceMm) {
       enclosureClearancePassed = false;
       violations.push({
-        refDesOrId: pcb.designId,
+        refDesOrId: pcb.designId || 'PCB_DESIGN',
         type: 'WALL_CLEARANCE',
         description: `PCB board height (${pcb.boardHeightMm}mm) exceeds enclosure cavity Y margin (clearance ${requiredMarginY.toFixed(2)}mm < ${enc.minWallClearanceMm}mm)`,
         actualDistanceMm: parseFloat(requiredMarginY.toFixed(2)),
@@ -876,6 +876,7 @@ export class MultidomainPcbIntegrationEngine {
       case 'AWG26': return 2.2;
       case 'AWG28': return 1.4;
       case 'AWG30': return 0.8;
+      default: return 0.5;
     }
   }
 
@@ -1223,11 +1224,9 @@ export class MultidomainPcbHardAcceptanceGate {
     };
 
     const harness: WiringHarnessCanonicalModel = {
-      id: 'SECP-HARNESS-SYS-001',
+      harnessId: 'SECP-HARNESS-SYS-001',
       name: 'Main Avionics Wiring Harness',
       version: '1.0.0',
-      description: 'DC Power & Telemetry Interconnect Harness',
-      status: 'APPROVED',
       connectors: [
         {
           id: 'CONN_PCB_A',
@@ -1265,8 +1264,13 @@ export class MultidomainPcbHardAcceptanceGate {
         { id: 'W_GND', name: 'Wire Return GND', sourceTerminalId: 'T_BAT_2', targetTerminalId: 'T_PCB_6', gaugeAwg: 'AWG 20', color: 'BLACK', lengthMm: 150 }
       ],
       cables: [],
-      routes: [],
-      bundles: []
+      connectionPoints: [],
+      branches: [],
+      junctions: [],
+      sleeves: [],
+      clamps: [],
+      mountingPoints: [],
+      routes: []
     };
 
     const harnessInterfaces: PcbHarnessInterfaceMapping[] = [
@@ -1286,7 +1290,6 @@ export class MultidomainPcbHardAcceptanceGate {
     // Linear electrical circuit model for MNA solver
     const electricalCircuit: CircuitModel = {
       id: 'CIRCUIT-SECP-MD-001',
-      name: 'PCB Active DC Operational Circuit',
       referenceNode: 'GND',
       components: [
         { id: 'V1', type: 'VOLTAGE_SOURCE', nodes: ['VCC_3V3', 'GND'], value: 3.3 },

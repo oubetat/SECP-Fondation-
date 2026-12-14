@@ -492,9 +492,12 @@ describe('P5-004 — CAD → CAM Revision / Associativity / Toolpath Invalidatio
     const refTarget = TopologyLineageProofEngine.createFaceReference(docCAD, 'EXT_01', topFaceA);
     expect(refTarget.resolutionState).toBe('VALID');
 
-    // 2. Destructive CAD Mutation: Remove the feature completely in REV-B
+    // 2. Destructive CAD Mutation: Remove the feature completely in REV-B and clear stale REV-A cached geometry
     docCAD.revision = 2;
     docCAD.features = [];
+    docCAD.evaluatedShape = undefined;
+    docCAD.evaluatedSolid = undefined;
+    docCAD.derived = {};
 
     const evalResultB = DocumentEvaluator.evaluate(docCAD);
     expect(evalResultB.success).toBe(true);

@@ -270,7 +270,7 @@ export interface CanonicalTurbulenceCaseExecutionRecord {
     upwindScheme: string;
   };
   actualIterations: number;
-  convergenceStatus: 'CONVERGED' | 'MAX_ITERATIONS_REACHED' | 'DIVERGED' | 'INVALID_INPUT' | 'UNPROVEN';
+  convergenceStatus: 'CONVERGED' | 'NOT_CONVERGED' | 'MAX_ITERATIONS_REACHED' | 'DIVERGED' | 'INVALID_INPUT' | 'UNPROVEN';
   terminationReason: string;
   forceStabilityPassed: boolean;
   residuals: {

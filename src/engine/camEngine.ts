@@ -6,7 +6,8 @@
 
 import { TelemetryHasher } from './telemetry/TelemetryHasher';
 import { ParametricCAMBridge } from './cam/ParametricCAMBridge';
-import { StockModelBounds } from './cam/ToolpathTypes';
+import { StockModel } from './cam/ToolpathTypes';
+type StockModelBounds = StockModel['bounds'];
 
 export type ManufacturingProcessType = 'CNC_MILLING' | 'THREE_D_PRINTING' | 'LASER_CUTTING' | 'SHEET_METAL_BENDING';
 
@@ -156,19 +157,24 @@ export class CamEngine {
 
       camJob.verifiedTrajectories.forEach(t => {
         t.points.forEach(p => {
-          if (!Number.isFinite(p.position.x) || !Number.isFinite(p.position.y) || !Number.isFinite(p.position.z)) {
+          const px = 'position' in p ? p.position.x : p.x;
+          const py = 'position' in p ? p.position.y : p.y;
+          const pz = 'position' in p ? p.position.z : p.z;
+          if (!Number.isFinite(px) || !Number.isFinite(py) || !Number.isFinite(pz)) {
             throw new Error('CAM Toolpath Error: Non-finite coordinate detected in verified trajectory.');
           }
-          const cmd = p.moveType.startsWith('RAPID') ? 'G0' : 'G1';
+          const cmd = 'moveType' in p && p.moveType.startsWith('RAPID') ? 'G0' : 'G1';
+          const feedRateMmMin = 'feedRateMmMin' in p ? p.feedRateMmMin : p.feed;
+          const spindleRpm = 'spindleRpm' in p ? p.spindleRpm : p.rpm;
           toolpathPoints.push({
-            x: p.position.x,
-            y: p.position.y,
-            z: p.position.z,
-            feedRateMmMin: p.feedRateMmMin,
-            spindleRpm: p.spindleRpm,
+            x: px,
+            y: py,
+            z: pz,
+            feedRateMmMin,
+            spindleRpm,
             command: cmd
           });
-          gCodeLines.push(`${cmd} X${p.position.x.toFixed(3)} Y${p.position.y.toFixed(3)} Z${p.position.z.toFixed(3)} F${p.feedRateMmMin.toFixed(0)}`);
+          gCodeLines.push(`${cmd} X${px.toFixed(3)} Y${py.toFixed(3)} Z${pz.toFixed(3)} F${feedRateMmMin.toFixed(0)}`);
         });
       });
 

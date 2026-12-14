@@ -517,7 +517,7 @@ describe('SECP — Persistence Authority Adversarial Battery (P01–P30)', () =>
       artifactHash: releasedRevHash,
       evidenceRecords: [], // empty
       verificationSummaries: [],
-      scope: [CertificationScope.SIMULATION_ACCURACY],
+      scope: [CertificationScope.SIMULATION_RESULT],
       issuer: 'CORE_CERT_AUTHORITY'
     });
 

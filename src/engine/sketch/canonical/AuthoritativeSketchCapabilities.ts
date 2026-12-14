@@ -527,8 +527,7 @@ export class AuthoritativeAutoConstrainEngine {
         id: cand.id,
         type: cand.type,
         entityIds: cand.targetEntities,
-        isDriving: true,
-        priority: cand.priority
+        isDriving: true
       };
       trialSketch.constraints[cand.id] = testConstraint;
 
@@ -551,7 +550,7 @@ export class AuthoritativeAutoConstrainEngine {
       constraintsAccepted: accepted.length,
       constraintsRejectedRedundant: rejectedRedundant,
       constraintsRejectedConflicting: rejectedConflicting,
-      finalDof: finalRes.dofReport.degreesOfFreedom,
+      finalDof: finalRes.dofReport.totalDegreesOfFreedom,
       finalResidual: finalRes.maxResidual,
       acceptedConstraints: accepted
     };

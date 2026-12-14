@@ -1,15 +1,31 @@
 import { createHash } from "crypto";
-import { EvidenceEnvelope, EvidencePublishRequest } from "./types";
+import {
+  EvidenceEnvelope,
+  EvidencePublishRequest,
+  EvidenceRoutingResult,
+  EvidenceSubscription,
+  EvidenceVerificationResult
+} from "./types";
 import { EvidenceVerifier } from "./EvidenceVerifier";
 import { EvidenceEnvelopeFactory } from "./EvidenceEnvelopeFactory";
+import { CapabilityRegistry } from "../capabilities/CapabilityRegistry";
+
+interface InternalSubscription {
+  subscriptionId: string;
+  filter?: Partial<EvidenceEnvelope> & Record<string, unknown>;
+  handler: (envelope: EvidenceEnvelope) => Promise<void> | void;
+  createdAt: string;
+}
 
 export class EvidenceBus {
   private static instance: EvidenceBus;
   private storage: EvidenceEnvelope[] = [];
-  private subscribers: Array<{
-    filter?: Partial<EvidenceEnvelope> & Record<string, any>;
-    handler: (envelope: EvidenceEnvelope) => Promise<void> | void;
-  }> = [];
+  private subscribers: InternalSubscription[] = [];
+  private subscriptionCounter = 0;
+  private capabilityRegistry?: CapabilityRegistry;
+  private strictDelivery = false;
+  private routingResults = new Map<string, EvidenceRoutingResult>();
+  private lastRoutingResult?: EvidenceRoutingResult;
 
   public constructor() {}
 
@@ -20,17 +36,62 @@ export class EvidenceBus {
     return this.instance;
   }
 
+  public setCapabilityRegistry(registry?: CapabilityRegistry): void {
+    this.capabilityRegistry = registry;
+  }
+
+  public getCapabilityRegistry(): CapabilityRegistry | undefined {
+    return this.capabilityRegistry;
+  }
+
+  public setStrictDelivery(enabled: boolean): void {
+    this.strictDelivery = enabled;
+  }
+
+  public getLastRoutingResult(): EvidenceRoutingResult | undefined {
+    return this.lastRoutingResult;
+  }
+
+  public getRoutingResult(evidenceId: string): EvidenceRoutingResult | undefined {
+    return this.routingResults.get(evidenceId);
+  }
+
+  public isSubscriptionActive(subscriptionId: string): boolean {
+    return this.subscribers.some(sub => sub.subscriptionId === subscriptionId);
+  }
+
+  public subscribeWithReceipt(
+    filter: Partial<EvidenceEnvelope> & Record<string, unknown> = {},
+    handler: (envelope: EvidenceEnvelope) => Promise<void> | void
+  ): EvidenceSubscription {
+    const subscriptionId = `SUB-${++this.subscriptionCounter}`;
+    const createdAt = new Date().toISOString();
+    const sub: InternalSubscription = { subscriptionId, filter, handler, createdAt };
+    this.subscribers.push(sub);
+
+    return {
+      subscriptionId,
+      filter: filter as EvidenceSubscription['filter'],
+      handler,
+      createdAt,
+      unsubscribe: () => {
+        const idx = this.subscribers.indexOf(sub);
+        if (idx >= 0) {
+          this.subscribers.splice(idx, 1);
+          return true;
+        }
+        return false;
+      }
+    };
+  }
+
   public subscribe(
-    filter: Partial<EvidenceEnvelope> & Record<string, any> = {},
+    filter: Partial<EvidenceEnvelope> & Record<string, unknown> = {},
     handler: (envelope: EvidenceEnvelope) => Promise<void> | void
   ): () => void {
-    const sub = { filter, handler };
-    this.subscribers.push(sub);
+    const receipt = this.subscribeWithReceipt(filter, handler);
     return () => {
-      const idx = this.subscribers.indexOf(sub);
-      if (idx >= 0) {
-        this.subscribers.splice(idx, 1);
-      }
+      receipt.unsubscribe();
     };
   }
 
@@ -41,75 +102,146 @@ export class EvidenceBus {
     }
   }
 
-  public route(envelope: EvidenceEnvelope): void {
-    for (const sub of this.subscribers) {
-      try {
-        let match = true;
-        if (sub.filter) {
-          for (const key in sub.filter) {
-            if (key === 'correlationId') {
-              if (envelope.correlation?.correlationId !== sub.filter[key]) {
-                match = false;
-                break;
-              }
-              continue;
-            }
-            if (key === 'targetObjectId') {
-              if (envelope.correlation?.engineeringObjectId !== sub.filter[key]) {
-                match = false;
-                break;
-              }
-              continue;
-            }
-            if (key === 'evidenceId') {
-              if (envelope.evidenceId !== sub.filter[key]) {
-                match = false;
-                break;
-              }
-              continue;
-            }
-            if (key === 'sourceCapability') {
-              if (envelope.provenance?.sourceCapability !== sub.filter[key]) {
-                match = false;
-                break;
-              }
-              continue;
-            }
-            if ((envelope as any)[key] !== sub.filter[key]) {
-              match = false;
-              break;
-            }
-          }
-        }
-        if (match) {
-          sub.handler(envelope);
-        }
-      } catch (e) {
-        // Safe dispatch
+  private matchesFilter(
+    envelope: EvidenceEnvelope,
+    filter?: Partial<EvidenceEnvelope> & Record<string, unknown>
+  ): boolean {
+    if (!filter) return true;
+    for (const key in filter) {
+      if (key === 'correlationId') {
+        if (envelope.correlation?.correlationId !== filter[key]) return false;
+        continue;
+      }
+      if (key === 'targetObjectId' || key === 'engineeringObjectId') {
+        if (envelope.correlation?.engineeringObjectId !== filter[key]) return false;
+        continue;
+      }
+      if (key === 'evidenceId') {
+        if (envelope.evidenceId !== filter[key]) return false;
+        continue;
+      }
+      if (key === 'sourceCapability') {
+        if (envelope.provenance?.sourceCapability !== filter[key]) return false;
+        continue;
+      }
+      if (key === 'sourceOperation') {
+        if (envelope.provenance?.sourceOperation !== filter[key]) return false;
+        continue;
+      }
+      if ((envelope as unknown as Record<string, unknown>)[key] !== filter[key]) {
+        return false;
       }
     }
+    return true;
+  }
+
+  public route(
+    envelope: EvidenceEnvelope,
+    options?: { strictSubscriberDelivery?: boolean }
+  ): EvidenceRoutingResult {
+    const mutableRecord: {
+      evidenceId: string;
+      matchedSubscriptions: number;
+      successfulDeliveries: number;
+      failedDeliveries: number;
+      errors: Array<{ subscriptionId: string; error: string }>;
+    } = {
+      evidenceId: envelope.evidenceId,
+      matchedSubscriptions: 0,
+      successfulDeliveries: 0,
+      failedDeliveries: 0,
+      errors: []
+    };
+
+    for (const sub of [...this.subscribers]) {
+      if (!this.matchesFilter(envelope, sub.filter)) {
+        continue;
+      }
+      mutableRecord.matchedSubscriptions++;
+      try {
+        const maybePromise = sub.handler(envelope);
+        if (maybePromise && typeof (maybePromise as Promise<void>).then === 'function') {
+          mutableRecord.successfulDeliveries++;
+          (maybePromise as Promise<void>).catch((err: unknown) => {
+            mutableRecord.successfulDeliveries = Math.max(0, mutableRecord.successfulDeliveries - 1);
+            mutableRecord.failedDeliveries++;
+            mutableRecord.errors.push({
+              subscriptionId: sub.subscriptionId,
+              error: err instanceof Error ? err.message : String(err)
+            });
+            const snapshot = Object.freeze({
+              evidenceId: mutableRecord.evidenceId,
+              matchedSubscriptions: mutableRecord.matchedSubscriptions,
+              successfulDeliveries: mutableRecord.successfulDeliveries,
+              failedDeliveries: mutableRecord.failedDeliveries,
+              errors: Object.freeze(mutableRecord.errors.map(e => Object.freeze({ ...e })))
+            });
+            this.lastRoutingResult = snapshot;
+            this.routingResults.set(envelope.evidenceId, snapshot);
+          });
+        } else {
+          mutableRecord.successfulDeliveries++;
+        }
+      } catch (e: unknown) {
+        mutableRecord.failedDeliveries++;
+        mutableRecord.errors.push({
+          subscriptionId: sub.subscriptionId,
+          error: e instanceof Error ? e.message : String(e)
+        });
+      }
+    }
+
+    const result: EvidenceRoutingResult = Object.freeze({
+      evidenceId: mutableRecord.evidenceId,
+      matchedSubscriptions: mutableRecord.matchedSubscriptions,
+      successfulDeliveries: mutableRecord.successfulDeliveries,
+      failedDeliveries: mutableRecord.failedDeliveries,
+      errors: Object.freeze(mutableRecord.errors.map(e => Object.freeze({ ...e })))
+    });
+
+    this.lastRoutingResult = result;
+    this.routingResults.set(envelope.evidenceId, result);
+
+    const strict = options?.strictSubscriberDelivery ?? this.strictDelivery;
+    if (strict && result.failedDeliveries > 0) {
+      throw new Error(
+        `[EvidenceBus] Subscriber delivery failed for '${envelope.evidenceId}': ${result.errors.map(e => `${e.subscriptionId}: ${e.error}`).join('; ')}`
+      );
+    }
+
+    return result;
   }
 
   public correlate(arg: string | { correlationId?: string; subjectIdentityId?: string }): EvidenceEnvelope[] {
     const id = typeof arg === 'string' ? arg : arg.correlationId || arg.subjectIdentityId || '';
-    return this.query({ correlationId: id } as any);
+    const filter: Partial<EvidenceEnvelope> & Record<string, unknown> = {};
+    filter['correlationId'] = id;
+    return this.query(filter);
   }
 
-  public verify(envelope: EvidenceEnvelope): any {
+  public verify(envelope: EvidenceEnvelope): EvidenceVerificationResult {
     return EvidenceVerifier.verify(envelope);
   }
 
-  public publishSync(request: EvidencePublishRequest): EvidenceEnvelope {
+  public publishSync(
+    request: EvidencePublishRequest,
+    registryOverride?: CapabilityRegistry
+  ): EvidenceEnvelope {
     const sequence = this.storage.length + 1;
     const previousEnvelope = this.storage[this.storage.length - 1];
     const previousEvidenceHash = previousEnvelope ? previousEnvelope.integrity.envelopeHash : undefined;
+    const runSequence =
+      'runSequence' in request && typeof request.runSequence === 'number'
+        ? request.runSequence
+        : sequence;
 
     const fullEnvelope = EvidenceEnvelopeFactory.createEnvelope(
       request,
       sequence,
-      (request as any).runSequence || sequence,
+      runSequence,
       previousEvidenceHash,
-      sequence - 1
+      sequence - 1,
+      registryOverride ?? this.capabilityRegistry
     );
 
     const proxyEnvelope = new Proxy(fullEnvelope, {
@@ -120,10 +252,13 @@ export class EvidenceBus {
         if (prop === 'id') {
           return target.evidenceId;
         }
+        if (prop === 'sequence') {
+          return target.identity.sequence;
+        }
         return Reflect.get(target, prop, receiver);
       },
       has(target, prop) {
-        if (prop === 'id' || prop === 'envelope') {
+        if (prop === 'id' || prop === 'envelope' || prop === 'sequence') {
           return true;
         }
         return Reflect.has(target, prop);
@@ -131,72 +266,84 @@ export class EvidenceBus {
     });
 
     this.storage.push(proxyEnvelope);
-
-    for (const sub of this.subscribers) {
-      try {
-        let match = true;
-        if (sub.filter) {
-          for (const key in sub.filter) {
-            if (key === 'correlationId') {
-              if (proxyEnvelope.correlation?.correlationId !== sub.filter[key]) {
-                match = false;
-                break;
-              }
-              continue;
-            }
-            if (key === 'targetObjectId') {
-              if (proxyEnvelope.correlation?.engineeringObjectId !== sub.filter[key]) {
-                match = false;
-                break;
-              }
-              continue;
-            }
-            if (key === 'evidenceId') {
-              if (proxyEnvelope.evidenceId !== sub.filter[key]) {
-                match = false;
-                break;
-              }
-              continue;
-            }
-            if (key === 'sourceCapability') {
-              if (proxyEnvelope.provenance?.sourceCapability !== sub.filter[key]) {
-                match = false;
-                break;
-              }
-              continue;
-            }
-            if ((proxyEnvelope as any)[key] !== sub.filter[key]) {
-              match = false;
-              break;
-            }
-          }
-        }
-        if (match) {
-          sub.handler(proxyEnvelope);
-        }
-      } catch (e) {
-        // Safe dispatch
-      }
-    }
+    this.route(proxyEnvelope);
 
     return proxyEnvelope;
   }
 
-  public async publish(request: EvidencePublishRequest): Promise<EvidenceEnvelope> {
-    return this.publishSync(request);
+  public async publish(
+    request: EvidencePublishRequest,
+    registryOverride?: CapabilityRegistry
+  ): Promise<EvidenceEnvelope> {
+    return this.publishSync(request, registryOverride);
   }
 
-  public query(filter: Partial<EvidenceEnvelope> & Record<string, any>): EvidenceEnvelope[] {
+  public query(filter: Partial<EvidenceEnvelope> & Record<string, unknown>): EvidenceEnvelope[] {
     return this.storage.filter(env => {
       for (const key in filter) {
+        if (filter[key] === undefined) {
+          continue;
+        }
         if (key === 'correlationId') {
           if (env.correlation?.correlationId !== filter[key]) {
             return false;
           }
           continue;
         }
-        if (key === 'targetObjectId') {
-          if (env.correlation?.engineeringObjectId !== filter[key]) {
+        if (key === 'targetObjectId' || key === 'engineeringObjectId') {
+          if (
+            env.correlation?.engineeringObjectId !== filter[key] &&
+            env.identity?.targetObjectId !== filter[key]
+          ) {
+            return false;
+          }
+          continue;
+        }
+        if (key === 'subjectIdentityId') {
+          if (env.correlation?.subjectIdentityId !== filter[key]) {
+            return false;
+          }
+          continue;
+        }
+        if (key === 'sourceIdentityId') {
+          if (env.correlation?.sourceIdentityId !== filter[key]) {
+            return false;
+          }
+          continue;
+        }
+        if (key === 'producerIdentityId') {
+          if (env.correlation?.producerIdentityId !== filter[key]) {
+            return false;
+          }
+          continue;
+        }
+        if (key === 'workflowId') {
+          if (env.correlation?.workflowId !== filter[key]) {
+            return false;
+          }
+          continue;
+        }
+        if (key === 'runId') {
+          if (env.correlation?.runId !== filter[key]) {
+            return false;
+          }
+          continue;
+        }
+        if (key === 'eventId') {
+          if (env.correlation?.eventId !== filter[key]) {
+            return false;
+          }
+          continue;
+        }
+        if (key === 'parentEvidenceId') {
+          if (env.correlation?.parentEvidenceId !== filter[key]) {
+            return false;
+          }
+          continue;
+        }
+        if (key === 'tag') {
+          const tag = filter[key];
+          if (typeof tag !== 'string' || !env.correlation?.tags?.includes(tag)) {
             return false;
           }
           continue;
@@ -213,7 +360,13 @@ export class EvidenceBus {
           }
           continue;
         }
-        if ((env as any)[key] !== filter[key]) {
+        if (key === 'sourceOperation') {
+          if (env.provenance?.sourceOperation !== filter[key]) {
+            return false;
+          }
+          continue;
+        }
+        if ((env as unknown as Record<string, unknown>)[key] !== filter[key]) {
           return false;
         }
       }
@@ -225,8 +378,34 @@ export class EvidenceBus {
     return [...this.storage];
   }
 
+  public captureSnapshot(): {
+    storage: EvidenceEnvelope[];
+    routingResults: Map<string, EvidenceRoutingResult>;
+    lastRoutingResult?: EvidenceRoutingResult;
+  } {
+    return {
+      storage: [...this.storage],
+      routingResults: new Map(this.routingResults),
+      lastRoutingResult: this.lastRoutingResult
+    };
+  }
+
+  public restoreSnapshot(snapshot: {
+    storage: EvidenceEnvelope[];
+    routingResults: Map<string, EvidenceRoutingResult>;
+    lastRoutingResult?: EvidenceRoutingResult;
+  }): void {
+    this.storage = [...snapshot.storage];
+    this.routingResults = new Map(snapshot.routingResults);
+    this.lastRoutingResult = snapshot.lastRoutingResult;
+  }
+
   public clear(): void {
     this.storage = [];
     this.subscribers = [];
+    this.routingResults.clear();
+    this.lastRoutingResult = undefined;
+    this.capabilityRegistry = undefined;
+    this.strictDelivery = false;
   }
 }

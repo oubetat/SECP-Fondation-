@@ -79,13 +79,25 @@ const PartPropertiesPanel: React.FC<{ instance: AssemblyInstance }> = ({ instanc
             Engineering Status
           </h3>
           <div className="space-y-3">
-            <PropertyRow label="Geometry Status" value={instance.geometryStatus} highlight={instance.geometryStatus === 'MODELED'} />
+            <PropertyRow label="Geometry Status" value={instance.geometryStatus || 'UNMODELED'} highlight={instance.geometryStatus === 'MODELED'} />
             <PropertyRow label="Parent Assembly" value={instance.parentId || 'ROOT'} />
-            <PropertyRow label="Material" value={instance.material?.name || 'NOT SPECIFIED'} />
-            <PropertyRow label="Material ID" value={instance.material?.id || 'N/A'} />
-            {instance.material?.density && (
-              <PropertyRow label="Density" value={`${instance.material.density} kg/m³`} />
-            )}
+            {(() => {
+              const matObj = typeof instance.material === 'object' && instance.material !== null ? instance.material : null;
+              const matName = matObj
+                ? (matObj.name || 'NOT SPECIFIED')
+                : (typeof instance.material === 'string' && instance.material ? instance.material : 'NOT SPECIFIED');
+              const matId = matObj ? (matObj.id || 'N/A') : 'N/A';
+              const matDensity = matObj && typeof matObj['density'] === 'number' ? matObj['density'] : null;
+              return (
+                <>
+                  <PropertyRow label="Material" value={matName} />
+                  <PropertyRow label="Material ID" value={matId} />
+                  {matDensity !== null && (
+                    <PropertyRow label="Density" value={`${matDensity} kg/m³`} />
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
 

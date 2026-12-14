@@ -37,10 +37,10 @@ export class FeatureRegenerationEngine324 {
           faceIds: solid.generatedFaceIds
         }
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       return {
         isValid: false,
-        errors: [error.message || 'Unknown regeneration error'],
+        errors: [error instanceof Error ? error.message : 'Unknown regeneration error'],
         warnings: [],
         brokenReferences: [],
         rebuildTimeMs: Date.now() - startTime,
@@ -65,16 +65,19 @@ export class FeatureRegenerationEngine324 {
       orderedSteps: sortedFeatures.map((feat, index) => {
         // Map feature types between systems
         let targetType: FeatureType307 = 'EXTRUDE_PAD';
-        switch (feat.type) {
-          case FeatureType.EXTRUDE: targetType = 'EXTRUDE_PAD'; break;
-          case FeatureType.HOLE: targetType = 'HOLE'; break;
-          case FeatureType.PATTERN: targetType = 'PATTERN_CIRCULAR'; break;
-          case FeatureType.SKETCH as any: targetType = 'SKETCH'; break;
-          default: targetType = 'EXTRUDE_PAD';
+        if (String(feat.type) === 'SKETCH') {
+          targetType = 'SKETCH';
+        } else {
+          switch (feat.type) {
+            case FeatureType.EXTRUDE: targetType = 'EXTRUDE_PAD'; break;
+            case FeatureType.HOLE: targetType = 'HOLE'; break;
+            case FeatureType.PATTERN: targetType = 'PATTERN_CIRCULAR'; break;
+            default: targetType = 'EXTRUDE_PAD';
+          }
         }
 
         // Convert parameter list to record
-        const parameters: Record<string, any> = {
+        const parameters: Record<string, unknown> = {
           id: feat.id // CRITICAL: Preserve original feature ID
         };
         feat.parameters.forEach(p => {

@@ -78,7 +78,7 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
   const [matingHousingBoreMm, setMatingHousingBoreMm] = useState<number | null>(null);
 
   // Acceptance Gate State
-  const [gateVerdict, setGateVerdict] = useState<Gate225Verdict | null>(null);
+  const [gateReport, setGateReport] = useState<{ verdict: Gate225Verdict; evidenceFiles: string[] } | null>(null);
   const [isExecutingGate, setIsExecutingGate] = useState<boolean>(false);
 
   // Notification Toast
@@ -126,7 +126,7 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
   // 3. Compute Assembly Clearance Report
   const clearanceReport: SpringClearanceReport | null = useMemo(() => {
     if (!currentSpring) return null;
-    return SpringAssemblyBridge.analyzeClearance(currentSpring, matingShaftDiaMm, matingHousingBoreMm);
+    return SpringAssemblyBridge.analyzeClearance(currentSpring, matingShaftDiaMm, matingHousingBoreMm ?? 0);
   }, [currentSpring, matingShaftDiaMm, matingHousingBoreMm]);
 
   // Animation Loop for Kinematic Bounce / Deflection Cycle
@@ -339,7 +339,7 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
       ctx.fillStyle = '#94a3b8';
       ctx.fillText(`L = ${visibleLength.toFixed(1)} mm`, 16, 26);
       ctx.fillText(`Do = ${safeOuterDia.toFixed(1)} mm`, 16, 42);
-      ctx.fillText(`Di = ${(currentSpring.innerDiameterMm || (safeOuterDia - 2 * wireDiameterMm)).toFixed(1)} mm`, 16, 58);
+      ctx.fillText(`Di = ${(currentSpring.innerDiameterMm || (safeOuterDia - 2 * currentSpring.wireDiameterMm)).toFixed(1)} mm`, 16, 58);
       ctx.fillText(`Hs = ${safeSolidHeight.toFixed(1)} mm`, 16, 74);
     };
 
@@ -365,30 +365,49 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
 
   // Load from Standard Catalog
   const handleLoadCatalogItem = (item: StandardCatalogSpringItem) => {
+    const resolvedMaterial: SpringMaterialGrade = item.material.includes('STAINLESS')
+      ? 'STAINLESS_STEEL_302'
+      : item.material.includes('CHROME')
+      ? 'CHROME_SILICON_ASTM_A401'
+      : item.material.includes('PHOSPHOR')
+      ? 'PHOSPHOR_BRONZE_ASTM_B159'
+      : item.material.includes('HARD')
+      ? 'HARD_DRAWN_ASTM_A227'
+      : 'MUSIC_WIRE_ASTM_A228';
+
+    const meanDia = Math.max(item.outerDiameterMm - item.wireDiameterMm, item.wireDiameterMm * 1.5);
+    const G_MPa = SPRING_MATERIALS[resolvedMaterial].shearModulusG_Gpa * 1000;
+    const estActiveCoils = Math.max(
+      1,
+      Math.round(((G_MPa * Math.pow(item.wireDiameterMm, 4)) / (8 * Math.pow(meanDia, 3) * Math.max(item.springRate_K_N_mm, 0.01))) * 2) / 2
+    );
+    const endTreatment: SpringEndType = item.type === 'EXTENSION' ? 'MACHINE_HOOK' : 'CLOSED_AND_GROUND';
+
     setSpringType(item.type);
     setWireDiameterMm(item.wireDiameterMm);
-    setMeanDiameterMm(item.meanDiameterMm);
-    setActiveCoils(item.activeCoils);
+    setMeanDiameterMm(meanDia);
+    setActiveCoils(estActiveCoils);
     setFreeLengthMm(item.freeLengthMm);
-    setMaterialGrade(item.material);
-    setStartEndType(item.endType);
-    setEndEndType(item.endType);
-    setAppliedDeflectionMm(item.maxDeflectionMm * 0.4);
+    setMaterialGrade(resolvedMaterial);
+    setStartEndType(endTreatment);
+    setEndEndType(endTreatment);
+    setAppliedDeflectionMm(0);
 
-    setNotification(`Loaded standard part: ${item.name}`);
+    setNotification(`Loaded standard part: ${item.partNumber} (${item.id})`);
     setTimeout(() => setNotification(null), 4000);
   };
 
   // Run Hard Acceptance Gate 225
-  const handleRunGate = () => {
+  const handleRunGate = async () => {
     setIsExecutingGate(true);
-    setTimeout(() => {
-      const verdict = HardAcceptanceGate225.executeGate();
-      setGateVerdict(verdict);
-      setIsExecutingGate(false);
-      setNotification(`Gate 225 executed: Verdict ${verdict.verdict} (${verdict.passedChecks}/${verdict.totalChecks} passed)`);
+    try {
+      const report = await new HardAcceptanceGate225().validate();
+      setGateReport(report);
+      setNotification(`Gate 225 executed: Verdict ${report.verdict} (${report.evidenceFiles.length} evidence files)`);
       setTimeout(() => setNotification(null), 4000);
-    }, 400);
+    } finally {
+      setIsExecutingGate(false);
+    }
   };
 
   // Export STEP file
@@ -533,7 +552,7 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
           }`}
         >
           <ShieldCheck className="w-3.5 h-3.5" />
-          Gate 225 Acceptance ({gateVerdict ? gateVerdict.verdict : 'AUDIT READY'})
+          Gate 225 Acceptance ({gateReport ? gateReport.verdict : 'AUDIT READY'})
         </button>
       </div>
 
@@ -585,8 +604,12 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                     step="0.1"
                     min="0.2"
                     max="20.0"
-                    value={wireDiameterMm}
-                    onChange={e => setWireDiameterMm(parseFloat(e.target.value) || 1.0)}
+                    value={wireDiameterMm ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={e => {
+                      const val = parseFloat(e.target.value);
+                      setWireDiameterMm(e.target.value === '' || Number.isNaN(val) ? null : val);
+                    }}
                     className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200"
                   />
                 </div>
@@ -597,8 +620,12 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                     step="0.5"
                     min="2.0"
                     max="100.0"
-                    value={meanDiameterMm}
-                    onChange={e => setMeanDiameterMm(parseFloat(e.target.value) || 10.0)}
+                    value={meanDiameterMm ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={e => {
+                      const val = parseFloat(e.target.value);
+                      setMeanDiameterMm(e.target.value === '' || Number.isNaN(val) ? null : val);
+                    }}
                     className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200"
                   />
                 </div>
@@ -613,8 +640,12 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                     step="0.5"
                     min="1.0"
                     max="50.0"
-                    value={activeCoils}
-                    onChange={e => setActiveCoils(parseFloat(e.target.value) || 5.0)}
+                    value={activeCoils ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={e => {
+                      const val = parseFloat(e.target.value);
+                      setActiveCoils(e.target.value === '' || Number.isNaN(val) ? null : val);
+                    }}
                     className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200"
                   />
                 </div>
@@ -625,8 +656,12 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                     step="1.0"
                     min="5.0"
                     max="300.0"
-                    value={freeLengthMm}
-                    onChange={e => setFreeLengthMm(parseFloat(e.target.value) || 30.0)}
+                    value={freeLengthMm ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={e => {
+                      const val = parseFloat(e.target.value);
+                      setFreeLengthMm(e.target.value === '' || Number.isNaN(val) ? null : val);
+                    }}
                     className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200"
                   />
                 </div>
@@ -703,7 +738,7 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                   <label className="text-xs text-slate-400 block mb-1">DIN 2095 Quality</label>
                   <select
                     value={qualityClass}
-                    onChange={e => setQualityClass(e.target.value as any)}
+                    onChange={e => setQualityClass(e.target.value as 'DIN_2095_GRADE_1' | 'DIN_2095_GRADE_2' | 'DIN_2095_GRADE_3')}
                     className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200"
                   >
                     <option value="DIN_2095_GRADE_1">Grade 1 (Precision ±5%)</option>
@@ -717,23 +752,23 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
               <div className="p-3 bg-slate-950 border border-slate-800 rounded text-xs space-y-1.5 font-mono">
                 <div className="flex justify-between text-slate-400">
                   <span>Outer Dia (Do):</span>
-                  <span className="text-slate-200">{currentSpring.outerDiameterMm} mm</span>
+                  <span className="text-slate-200">{currentSpring?.outerDiameterMm ?? '--'} mm</span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Inner Dia (Di):</span>
-                  <span className="text-slate-200">{currentSpring.innerDiameterMm} mm</span>
+                  <span className="text-slate-200">{currentSpring?.innerDiameterMm ?? '--'} mm</span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Spring Index (C):</span>
-                  <span className="text-amber-400">{currentSpring.springIndex}</span>
+                  <span className="text-amber-400">{currentSpring?.springIndex ?? '--'}</span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Solid Height (Hs):</span>
-                  <span className="text-rose-400">{currentSpring.solidHeightMm} mm</span>
+                  <span className="text-rose-400">{currentSpring?.solidHeightMm ?? '--'} mm</span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Max Deflection (δmax):</span>
-                  <span className="text-emerald-400">{currentSpring.mechanicalAnalysis.maxDeflectionAllowedDeltaMaxMm} mm</span>
+                  <span className="text-emerald-400">{currentSpring?.mechanicalAnalysis.maxDeflectionAllowedDeltaMaxMm ?? '--'} mm</span>
                 </div>
               </div>
             </div>
@@ -775,14 +810,16 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                 <div className="absolute top-3 right-3 px-2 py-1 bg-slate-900/80 backdrop-blur border border-slate-700 rounded text-[11px] font-mono">
                   <span
                     className={
-                      kinematicState.stopStatus === 'SOLID_LIMIT_REACHED'
+                      !kinematicState
+                        ? 'text-slate-500'
+                        : kinematicState.stopStatus === 'SOLID_LIMIT_REACHED'
                         ? 'text-rose-400 font-bold'
                         : kinematicState.stopStatus === 'FREE'
                         ? 'text-slate-400'
                         : 'text-emerald-400 font-semibold'
                     }
                   >
-                    {kinematicState.stopStatus.replace(/_/g, ' ')}
+                    {kinematicState ? kinematicState.stopStatus.replace(/_/g, ' ') : 'UNASSIGNED'}
                   </span>
                 </div>
               </div>
@@ -792,20 +829,21 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-400">Deflection (δ):</span>
                   <span className="font-mono text-amber-400 font-medium">
-                    {appliedDeflectionMm.toFixed(2)} mm / {currentSpring.mechanicalAnalysis.maxDeflectionAllowedDeltaMaxMm} mm
+                    {appliedDeflectionMm.toFixed(2)} mm / {currentSpring?.mechanicalAnalysis.maxDeflectionAllowedDeltaMaxMm ?? '--'} mm
                   </span>
                 </div>
                 <input
                   type="range"
                   min="0"
-                  max={currentSpring.mechanicalAnalysis.maxDeflectionAllowedDeltaMaxMm}
+                  max={currentSpring?.mechanicalAnalysis.maxDeflectionAllowedDeltaMaxMm ?? 10}
+                  disabled={!currentSpring}
                   step="0.1"
                   value={appliedDeflectionMm}
                   onChange={e => {
                     setIsKinematicAnimating(false);
                     setAppliedDeflectionMm(parseFloat(e.target.value));
                   }}
-                  className="w-full accent-amber-500 cursor-pointer"
+                  className="w-full accent-amber-500 cursor-pointer disabled:opacity-40"
                 />
                 <div className="flex justify-between text-[10px] text-slate-500 font-mono">
                   <span>Free State (0mm)</span>
@@ -969,34 +1007,34 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                 DIN 2095 Helical Compression Springs
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {SpringStandardRegistry.STANDARD_COMPRESSION_CATALOG.map(item => (
-                  <div
-                    key={item.catalogNumber}
-                    className="p-4 bg-slate-950 border border-slate-800 rounded-lg hover:border-amber-500/50 transition cursor-pointer flex flex-col justify-between"
-                    onClick={() => handleLoadCatalogItem(item)}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono font-bold text-amber-400">{item.catalogNumber}</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-800 text-slate-300 rounded">
-                          {item.standard}
-                        </span>
+                {SpringStandardRegistry.getCatalogItems()
+                  .filter(item => item.type === 'COMPRESSION')
+                  .map(item => (
+                    <div
+                      key={item.id}
+                      className="p-4 bg-slate-950 border border-slate-800 rounded-lg hover:border-amber-500/50 transition cursor-pointer flex flex-col justify-between"
+                      onClick={() => handleLoadCatalogItem(item)}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-mono font-bold text-amber-400">{item.partNumber}</span>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-800 text-slate-300 rounded">
+                            {item.id}
+                          </span>
+                        </div>
+                        <div className="text-sm font-medium text-slate-200 mt-1">{item.material}</div>
+                        <div className="grid grid-cols-3 gap-2 mt-2 text-xs font-mono text-slate-400">
+                          <div>d: {item.wireDiameterMm} mm</div>
+                          <div>Do: {item.outerDiameterMm} mm</div>
+                          <div>L0: {item.freeLengthMm} mm</div>
+                          <div>k: {item.springRate_K_N_mm} N/mm</div>
+                        </div>
                       </div>
-                      <div className="text-sm font-medium text-slate-200 mt-1">{item.name}</div>
-                      <div className="grid grid-cols-3 gap-2 mt-2 text-xs font-mono text-slate-400">
-                        <div>d: {item.wireDiameterMm} mm</div>
-                        <div>D: {item.meanDiameterMm} mm</div>
-                        <div>L0: {item.freeLengthMm} mm</div>
-                        <div>k: {item.springRate_K_N_mm} N/mm</div>
-                        <div>Fmax: {item.maxLoadN} N</div>
-                        <div>δmax: {item.maxDeflectionMm} mm</div>
-                      </div>
+                      <button className="mt-3 w-full py-1.5 bg-slate-800 hover:bg-amber-600 text-slate-200 hover:text-white text-xs font-medium rounded transition">
+                        Load This Spring
+                      </button>
                     </div>
-                    <button className="mt-3 w-full py-1.5 bg-slate-800 hover:bg-amber-600 text-slate-200 hover:text-white text-xs font-medium rounded transition">
-                      Load This Spring
-                    </button>
-                  </div>
-                ))}
+                  ))}
               </div>
             </div>
 
@@ -1006,71 +1044,34 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                 DIN 2097 Helical Extension Springs (With Hooks)
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {SpringStandardRegistry.STANDARD_EXTENSION_CATALOG.map(item => (
-                  <div
-                    key={item.catalogNumber}
-                    className="p-4 bg-slate-950 border border-slate-800 rounded-lg hover:border-amber-500/50 transition cursor-pointer flex flex-col justify-between"
-                    onClick={() => handleLoadCatalogItem(item)}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono font-bold text-amber-400">{item.catalogNumber}</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-800 text-slate-300 rounded">
-                          {item.standard}
-                        </span>
+                {SpringStandardRegistry.getCatalogItems()
+                  .filter(item => item.type === 'EXTENSION')
+                  .map(item => (
+                    <div
+                      key={item.id}
+                      className="p-4 bg-slate-950 border border-slate-800 rounded-lg hover:border-amber-500/50 transition cursor-pointer flex flex-col justify-between"
+                      onClick={() => handleLoadCatalogItem(item)}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-mono font-bold text-amber-400">{item.partNumber}</span>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-800 text-slate-300 rounded">
+                            {item.id}
+                          </span>
+                        </div>
+                        <div className="text-sm font-medium text-slate-200 mt-1">{item.material}</div>
+                        <div className="grid grid-cols-3 gap-2 mt-2 text-xs font-mono text-slate-400">
+                          <div>d: {item.wireDiameterMm} mm</div>
+                          <div>Do: {item.outerDiameterMm} mm</div>
+                          <div>L0: {item.freeLengthMm} mm</div>
+                          <div>k: {item.springRate_K_N_mm} N/mm</div>
+                        </div>
                       </div>
-                      <div className="text-sm font-medium text-slate-200 mt-1">{item.name}</div>
-                      <div className="grid grid-cols-3 gap-2 mt-2 text-xs font-mono text-slate-400">
-                        <div>d: {item.wireDiameterMm} mm</div>
-                        <div>D: {item.meanDiameterMm} mm</div>
-                        <div>L0: {item.freeLengthMm} mm</div>
-                        <div>k: {item.springRate_K_N_mm} N/mm</div>
-                        <div>Fmax: {item.maxLoadN} N</div>
-                        <div>End: {item.endType}</div>
-                      </div>
+                      <button className="mt-3 w-full py-1.5 bg-slate-800 hover:bg-amber-600 text-slate-200 hover:text-white text-xs font-medium rounded transition">
+                        Load This Spring
+                      </button>
                     </div>
-                    <button className="mt-3 w-full py-1.5 bg-slate-800 hover:bg-amber-600 text-slate-200 hover:text-white text-xs font-medium rounded transition">
-                      Load This Spring
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Belleville Catalog */}
-            <div className="space-y-3 pt-4 border-t border-slate-800">
-              <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                DIN 2093 Belleville Disc Washers
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {SpringStandardRegistry.STANDARD_BELLEVILLE_CATALOG.map(item => (
-                  <div
-                    key={item.catalogNumber}
-                    className="p-4 bg-slate-950 border border-slate-800 rounded-lg hover:border-amber-500/50 transition cursor-pointer flex flex-col justify-between"
-                    onClick={() => handleLoadCatalogItem(item)}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono font-bold text-amber-400">{item.catalogNumber}</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-800 text-slate-300 rounded">
-                          {item.standard}
-                        </span>
-                      </div>
-                      <div className="text-sm font-medium text-slate-200 mt-1">{item.name}</div>
-                      <div className="grid grid-cols-3 gap-2 mt-2 text-xs font-mono text-slate-400">
-                        <div>t: {item.wireDiameterMm} mm</div>
-                        <div>De: {item.outerDiameterMm} mm</div>
-                        <div>Di: {item.innerDiameterMm} mm</div>
-                        <div>k: {item.springRate_K_N_mm} N/mm</div>
-                        <div>Fmax: {item.maxLoadN} N</div>
-                        <div>δmax: {item.maxDeflectionMm} mm</div>
-                      </div>
-                    </div>
-                    <button className="mt-3 w-full py-1.5 bg-slate-800 hover:bg-amber-600 text-slate-200 hover:text-white text-xs font-medium rounded transition">
-                      Load This Disc Washer
-                    </button>
-                  </div>
-                ))}
+                  ))}
               </div>
             </div>
           </div>
@@ -1119,17 +1120,19 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-lg space-y-2">
                 <div className="text-xs text-slate-400">Shaft Inner Clearance</div>
                 <div className="text-xl font-mono font-bold text-amber-400">
-                  {clearanceReport.innerClearanceMm} mm
+                  {clearanceReport ? `${clearanceReport.innerClearanceMm} mm` : '--'}
                 </div>
                 <div className="text-[11px] flex items-center gap-1.5">
                   <span
                     className={
-                      clearanceReport.innerInterferenceRisk === 'CLEAR_SAFE'
+                      !clearanceReport
+                        ? 'text-slate-500'
+                        : clearanceReport.innerInterferenceRisk === 'CLEAR_SAFE'
                         ? 'text-emerald-400 font-semibold'
                         : 'text-rose-400 font-semibold'
                     }
                   >
-                    {clearanceReport.innerInterferenceRisk.replace(/_/g, ' ')}
+                    {clearanceReport ? clearanceReport.innerInterferenceRisk.replace(/_/g, ' ') : 'UNASSIGNED'}
                   </span>
                 </div>
               </div>
@@ -1137,17 +1140,19 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-lg space-y-2">
                 <div className="text-xs text-slate-400">Housing Outer Clearance</div>
                 <div className="text-xl font-mono font-bold text-blue-400">
-                  {clearanceReport.outerClearanceMm} mm
+                  {clearanceReport ? `${clearanceReport.outerClearanceMm} mm` : '--'}
                 </div>
                 <div className="text-[11px] flex items-center gap-1.5">
                   <span
                     className={
-                      clearanceReport.outerInterferenceRisk === 'CLEAR_SAFE'
+                      !clearanceReport
+                        ? 'text-slate-500'
+                        : clearanceReport.outerInterferenceRisk === 'CLEAR_SAFE'
                         ? 'text-emerald-400 font-semibold'
                         : 'text-rose-400 font-semibold'
                     }
                   >
-                    {clearanceReport.outerInterferenceRisk.replace(/_/g, ' ')}
+                    {clearanceReport ? clearanceReport.outerInterferenceRisk.replace(/_/g, ' ') : 'UNASSIGNED'}
                   </span>
                 </div>
               </div>
@@ -1229,12 +1234,12 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
               </button>
             </div>
 
-            {gateVerdict ? (
+            {gateReport ? (
               <div className="space-y-4">
                 {/* Gate Summary Header */}
                 <div
                   className={`p-4 rounded-lg border flex items-center justify-between ${
-                    gateVerdict.verdict === 'PROVEN'
+                    gateReport.verdict === 'PASS'
                       ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300'
                       : 'bg-rose-950/60 border-rose-800 text-rose-300'
                   }`}
@@ -1243,42 +1248,25 @@ export const SpringEngineeringWorkspace: React.FC<SpringEngineeringWorkspaceProp
                     <CheckCircle2 className="w-6 h-6 text-emerald-400" />
                     <div>
                       <div className="text-base font-bold font-mono">
-                        VERDICT: {gateVerdict.verdict}
+                        VERDICT: {gateReport.verdict}
                       </div>
                       <div className="text-xs opacity-80">
-                        {gateVerdict.passedChecks} / {gateVerdict.totalChecks} checks passed (100% Deterministic)
+                        {gateReport.evidenceFiles.length} deterministic evidence artifacts verified
                       </div>
                     </div>
                   </div>
-                  <div className="text-xs font-mono opacity-70">
-                    {gateVerdict.cryptographicProof}
-                  </div>
                 </div>
 
-                {/* Individual Checks List */}
+                {/* Evidence Files List */}
                 <div className="space-y-2">
-                  {gateVerdict.results.map(res => (
+                  {gateReport.evidenceFiles.map(file => (
                     <div
-                      key={res.checkId}
-                      className="p-3 bg-slate-950 border border-slate-800 rounded flex items-start justify-between text-xs"
+                      key={file}
+                      className="p-3 bg-slate-950 border border-slate-800 rounded flex items-center justify-between text-xs"
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-slate-300">{res.checkId}</span>
-                          <span className="text-slate-200 font-medium">{res.name}</span>
-                          <span className="px-1.5 py-0.2 text-[10px] font-mono bg-slate-800 text-slate-400 rounded">
-                            {res.category}
-                          </span>
-                        </div>
-                        <div className="text-slate-400 font-mono">
-                          Expected: <span className="text-slate-300">{res.expected}</span>
-                        </div>
-                        <div className="text-slate-400 font-mono">
-                          Actual: <span className="text-emerald-400">{res.actual}</span>
-                        </div>
-                      </div>
+                      <span className="font-mono text-slate-200">{file}</span>
                       <span className="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-950 text-emerald-400 border border-emerald-800 rounded">
-                        PASSED
+                        VERIFIED
                       </span>
                     </div>
                   ))}

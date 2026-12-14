@@ -37,6 +37,9 @@ import { BooleanEngine } from '../../cad-kernel/boolean/BooleanEngine';
 import { BoxFactory } from '../../cad-kernel/boolean/BoxFactory';
 import { CanonicalGeometrySerializer } from '../../geometry_twin/CanonicalGeometrySerializer';
 import { ThermalMaterialProperties, ThermalBoundaryCondition } from '../../cfd3d/solvers/thermal/ThermalTypes';
+import { ProductionTrustRegistry } from '../../trust/ProductionTrustRegistry';
+import { TrustTestFixtures } from '../../trust/TrustTestFixtures';
+import { createSign } from 'crypto';
 
 describe('SECP Forensic Truth Hardening Mission Proof Suite', () => {
   it('1. Non-manifold geometry fails CRIT-GEO-01', () => {
@@ -45,8 +48,30 @@ describe('SECP Forensic Truth Hardening Mission Proof Suite', () => {
       gcsResidual: 0.0001,
       eulerV: 8, eulerE: 12, eulerF: 6,
       spatialInterferenceMm: 0,
-      dfmResult: { dfmScore: 90, featureAccessibilities: [], maxToolDepthMm: 10, minRadiusMm: 2, recommendedMachiningClass: '3_AXIS' },
-      physicsResult: { maxVonMisesStressMPa: 100, safetyFactor: 2.5, yieldStrengthMPa: 250, isYieldExceeded: false, vonMisesPerElement: [] },
+      dfmResult: {
+        dfmScore: 90,
+        dfaScore: 90,
+        toolAccessibility5Axis: true,
+        toolAccessibilityVerified: true,
+        minFilletRadiusIssueFound: false,
+        estimatedMachiningTimeMinutes: 15,
+        estimatedPartCostUSD: 50,
+        camHandoffReady: true,
+        recommendations: []
+      },
+      physicsResult: {
+        iteration: 1,
+        geometryModified: false,
+        maxVonMisesStressMPa: 100,
+        safetyFactor: 2.5,
+        optimizedWallThicknessMm: 3,
+        optimizedThicknessMm: 3,
+        thermalGradientC: 10,
+        convergenceAchieved: true,
+        converged: true,
+        feMeshElementsCount: 1000,
+        deterministicHash: 'PHYS-TEST-01'
+      },
       toleranceStackUpMm: 0.01,
       maxAllowedToleranceMm: 0.05,
       evidenceRecordsCount: 5,
@@ -66,8 +91,30 @@ describe('SECP Forensic Truth Hardening Mission Proof Suite', () => {
       gcsResidual: 0.0001,
       eulerV: 8, eulerE: 12, eulerF: 6,
       spatialInterferenceMm: 0,
-      dfmResult: { dfmScore: 90, featureAccessibilities: [], maxToolDepthMm: 10, minRadiusMm: 2, recommendedMachiningClass: '3_AXIS' },
-      physicsResult: { maxVonMisesStressMPa: 100, safetyFactor: 2.5, yieldStrengthMPa: 250, isYieldExceeded: false, vonMisesPerElement: [] },
+      dfmResult: {
+        dfmScore: 90,
+        dfaScore: 90,
+        toolAccessibility5Axis: true,
+        toolAccessibilityVerified: true,
+        minFilletRadiusIssueFound: false,
+        estimatedMachiningTimeMinutes: 15,
+        estimatedPartCostUSD: 50,
+        camHandoffReady: true,
+        recommendations: []
+      },
+      physicsResult: {
+        iteration: 1,
+        geometryModified: false,
+        maxVonMisesStressMPa: 100,
+        safetyFactor: 2.5,
+        optimizedWallThicknessMm: 3,
+        optimizedThicknessMm: 3,
+        thermalGradientC: 10,
+        convergenceAchieved: true,
+        converged: true,
+        feMeshElementsCount: 1000,
+        deterministicHash: 'PHYS-TEST-02'
+      },
       toleranceStackUpMm: 0.01,
       maxAllowedToleranceMm: 0.05,
       evidenceRecordsCount: 5,
@@ -126,17 +173,93 @@ describe('SECP Forensic Truth Hardening Mission Proof Suite', () => {
     }).toThrow(/PROVENANCE_BREACH|Envelope signature verification failed/);
   });
 
-  it('5. Production certificate registration writes to authoritativeProductionCertificates', () => {
+  it('5. Production certificate requires authenticated physical telemetry and writes only then to authoritativeProductionCertificates', () => {
     MetrologyEngine.clearRegistry();
-    const plan: any = { planId: 'PLAN-2', partRevision: 'REV-A', specifications: [] };
-    const session: any = { sessionId: 'SESS-PROD-99', partInstanceSerialNumber: 'SN-999', measuredFeatures: [], evidenceGrade: 'PROD_PHYSICAL' };
+    ProductionTrustRegistry.resetForTestHarnessOnly();
 
-    const cert = MetrologyEngine.issueQualityCertificate(session, plan, 'HASH-CAD-2', 'JOB-2', true);
+    const plan: any = {
+      planId: 'PLAN-2',
+      partRevision: 'REV-A',
+      specifications: [
+        { featureId: 'FEAT-2', characteristicType: 'FLATNESS', nominalMm: 0, toleranceUpperMm: 0.01, toleranceLowerMm: -0.01 }
+      ],
+      pointsPerFeature: { 'FEAT-2': 1 }
+    };
+
+    // 5a. Unauthenticated PROD_PHYSICAL session must fail closed and never mint an authoritative production certificate
+    const unauthSession: any = { sessionId: 'SESS-PROD-99', partInstanceSerialNumber: 'SN-999', measuredFeatures: [], evidenceGrade: 'PROD_PHYSICAL' };
+    expect(() => {
+      MetrologyEngine.issueQualityCertificate(unauthSession, plan, 'HASH-CAD-2', 'JOB-2', true);
+    }).toThrow(/PROVENANCE_ERROR/);
+    expect(MetrologyEngine.getProductionCertificate('cert-quality-SESS-PROD-99')).toBeUndefined();
+
+    // 5b. Authenticated physical telemetry backed by ProductionTrustRegistry writes to authoritativeProductionCertificates
+    const authorityKeyPair = TrustTestFixtures.generateEcKeyPair();
+    ProductionTrustRegistry.setAuthorityPublicKey(authorityKeyPair.publicKeyPem);
+    const deviceKeyPair = TrustTestFixtures.generateEcKeyPair();
+    const driverId = 'DRV-FORENSIC-05';
+    const instId = 'INST-FORENSIC-05';
+    const provisionedDriver = TrustTestFixtures.createDriverRecord({
+      driverId,
+      publicKeyPem: deviceKeyPair.publicKeyPem,
+      deviceSerial: 'SN-FORENSIC-05',
+      instrumentId: instId
+    });
+    const manifest = TrustTestFixtures.createSignedTestManifest([provisionedDriver], authorityKeyPair);
+    ProductionTrustRegistry.loadProvisionedTrust(manifest);
+
+    const inst = MetrologyEngine.createInstrument(instId, 'ZEISS-FORENSIC-05', 'ZEISS_CMM_PROBE', 0.001);
+    const sessionId = 'SESS-PROD-AUTH-05';
+    const acquiredAt = new Date().toISOString();
+    const nonce = 505;
+    const points = [
+      { pointId: 'pt-live-PLAN-2-FEAT-2-1', measuredCoordinates: { x: 10, y: 15, z: 25 } }
+    ];
+    const payload = [
+      'ACQ-FORENSIC-05',
+      sessionId,
+      driverId,
+      instId,
+      inst.calibration.calibrationId,
+      acquiredAt,
+      nonce,
+      points.map(p => `${p.pointId}:${p.measuredCoordinates.x},${p.measuredCoordinates.y},${p.measuredCoordinates.z}`).join('|')
+    ].join(':');
+    const signer = createSign('SHA256');
+    signer.update(payload);
+    const signature = signer.sign(deviceKeyPair.privateKeyPem, 'hex');
+
+    MetrologyEngine.submitAcquisitionEnvelope({
+      acquisitionId: 'ACQ-FORENSIC-05',
+      sessionId,
+      driverId,
+      instrumentId: instId,
+      calibrationId: inst.calibration.calibrationId,
+      acquiredAt,
+      nonce,
+      points,
+      signature
+    });
+
+    const session = MetrologyEngine.runSession(
+      sessionId,
+      plan,
+      'SN-FORENSIC-05',
+      inst,
+      'OP-FORENSIC',
+      'LIVE',
+      0.001,
+      { driverId, connectionStatus: 'CONNECTED', protocol: 'SECURE_TCP_IP' } as any
+    );
+
+    const cert = MetrologyEngine.issueQualityCertificate(session, plan, 'HASH-CAD-2', 'JOB-2', driverId);
     expect(cert.provenanceHash).toContain('SECP-PROD-');
 
     const retrievedProd = MetrologyEngine.getProductionCertificate(cert.certificateId);
     expect(retrievedProd).toBeDefined();
     expect(retrievedProd?.certificateId).toBe(cert.certificateId);
+
+    ProductionTrustRegistry.resetForTestHarnessOnly();
   });
 
   it('6. TEST_EMULATED package fails closed when requireProductionPhysical is true', () => {

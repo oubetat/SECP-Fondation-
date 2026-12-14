@@ -28,7 +28,7 @@ export const EnterprisePLMPanel: React.FC = () => {
   };
 
   const handleRunScenario = async () => {
-    await MasterPLMManager.executeChangeScenario();
+    await MasterPLMManager.executePLMScenario();
     refreshData();
   };
 

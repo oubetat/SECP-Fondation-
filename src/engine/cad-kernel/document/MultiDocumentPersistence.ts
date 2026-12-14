@@ -27,8 +27,11 @@
 import {
   EngineeringDocument,
   AssemblyDefinition,
-  AssemblyInstance,
-  AssemblyMate,
+  CADFeature,
+  Sketch,
+  Parameter,
+  EvidenceRecord,
+  TopologyLineage,
   UnitSystem,
   DEFAULT_UNIT_SYSTEM_MM
 } from './CADDocument';
@@ -39,26 +42,27 @@ import {
   DocumentEvaluationResult
 } from './DocumentEvaluator';
 import { CanonicalSerializer } from '../../serialization/CanonicalSerializer';
+import { FeatureNode } from '../history/FeatureNode';
 
 export interface PersistedEngineeringDocument {
   documentId: string;
   revision: number;
   type?: 'PART' | 'ASSEMBLY';
   units: UnitSystem;
-  sketches: any[];
-  constraints: any[];
-  features: any[];
-  parameters: any[];
+  sketches: Sketch[];
+  constraints: Array<Record<string, unknown>>;
+  features: CADFeature[];
+  parameters: Parameter[];
   assembly?: AssemblyDefinition;
   topologyMap?: {
     documentId: string;
     version: number;
-    entries?: Record<string, any>;
-    faceMap?: Record<string, any>;
-    edgeMap?: Record<string, any>;
-    vertexMap?: Record<string, any>;
+    entries?: Record<string, unknown>;
+    faceMap?: Record<string, unknown>;
+    edgeMap?: Record<string, unknown>;
+    vertexMap?: Record<string, unknown>;
   };
-  evidence?: any[];
+  evidence?: EvidenceRecord[];
 }
 
 export interface PersistedDocumentBundle {
@@ -135,15 +139,21 @@ export class MultiDocumentPersistence {
           : undefined,
         topologyMap: doc.topologyMap
           ? {
-              documentId: doc.topologyMap.documentId || doc.documentId,
-              version: typeof (doc.topologyMap as any).version === 'number' ? (doc.topologyMap as any).version : (parseInt(String((doc.topologyMap as any).version || doc.revision), 10) || 0),
-              entries: doc.topologyMap.entries || {},
-              faceMap: doc.topologyMap.faceMap || {},
-              edgeMap: doc.topologyMap.edgeMap || {},
-              vertexMap: doc.topologyMap.vertexMap || {}
+              documentId: (doc.topologyMap as TopologyLineage).documentId || doc.documentId,
+              version:
+                typeof (doc.topologyMap as TopologyLineage).version === 'number'
+                  ? ((doc.topologyMap as TopologyLineage).version ?? 0)
+                  : (parseInt(String((doc.topologyMap as TopologyLineage).version || doc.revision), 10) || 0),
+              entries:
+                (doc.topologyMap as TopologyLineage).entries instanceof Map
+                  ? Object.fromEntries((doc.topologyMap as TopologyLineage).entries as Map<string, unknown>)
+                  : ((doc.topologyMap as TopologyLineage).entries as Record<string, unknown> | undefined) || {},
+              faceMap: ((doc.topologyMap as TopologyLineage).faceMap as Record<string, unknown> | undefined) || {},
+              edgeMap: ((doc.topologyMap as TopologyLineage).edgeMap as Record<string, unknown> | undefined) || {},
+              vertexMap: ((doc.topologyMap as TopologyLineage).vertexMap as Record<string, unknown> | undefined) || {}
             }
           : undefined,
-        evidence: doc.evidence ? JSON.parse(JSON.stringify(doc.evidence)) : []
+        evidence: doc.evidence ? (JSON.parse(JSON.stringify(doc.evidence)) as EvidenceRecord[]) : []
       };
 
       docMap.set(doc.documentId, persistedDoc);
@@ -165,8 +175,9 @@ export class MultiDocumentPersistence {
     collectDoc(rootDocument);
 
     // If resolver is provided, also collect any child documents directly registered that may be needed
-    if (resolver && typeof (resolver as any).getAll === 'function') {
-      const allDocs: EngineeringDocument[] = (resolver as any).getAll();
+    const resolverWithGetAll = resolver as (IDocumentResolver & { getAll?: () => EngineeringDocument[] }) | undefined;
+    if (resolverWithGetAll && typeof resolverWithGetAll.getAll === 'function') {
+      const allDocs: EngineeringDocument[] = resolverWithGetAll.getAll();
       for (const d of allDocs) {
         if (!docMap.has(d.documentId)) {
           collectDoc(d);
@@ -236,13 +247,14 @@ export class MultiDocumentPersistence {
     if (typeof jsonString !== 'string' || jsonString.trim().length === 0) {
       throw new Error('[SECP_PERSISTENCE_VALIDATION_ERROR] Invalid empty JSON string for bundle deserialization');
     }
-    let parsed: any;
+    let parsed: unknown;
     try {
       parsed = JSON.parse(jsonString);
-    } catch (e: any) {
-      throw new Error(`[SECP_PERSISTENCE_VALIDATION_ERROR] Failed to parse JSON: ${e.message}`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      throw new Error(`[SECP_PERSISTENCE_VALIDATION_ERROR] Failed to parse JSON: ${msg}`);
     }
-    return this.deserialize(parsed);
+    return this.deserialize(parsed as PersistedDocumentBundle);
   }
 
   /**
@@ -269,59 +281,266 @@ export class MultiDocumentPersistence {
     return { rootDocument, resolver, evaluationResult };
   }
 
+  private static containsForbiddenPayloadKeys(val: unknown, visited: Set<unknown> = new Set()): boolean {
+    if (!val || typeof val !== 'object') return false;
+    if (visited.has(val)) return false;
+    visited.add(val);
+
+    if (Array.isArray(val)) {
+      return val.some(item => this.containsForbiddenPayloadKeys(item, visited));
+    }
+
+    const obj = val as Record<string, unknown>;
+    if (
+      '$$typeof' in obj ||
+      '_owner' in obj ||
+      'selectedTool' in obj ||
+      'viewportState' in obj ||
+      'reactState' in obj ||
+      obj.isBufferGeometry === true ||
+      obj.isMesh === true ||
+      obj.isObject3D === true ||
+      'bufferGeometry' in obj ||
+      'viewportMesh' in obj ||
+      'triangles' in obj ||
+      (obj.attributes && typeof obj.attributes === 'object' && 'position' in (obj.attributes as Record<string, unknown>))
+    ) {
+      return true;
+    }
+
+    for (const key of Object.keys(obj)) {
+      if (this.containsForbiddenPayloadKeys(obj[key], visited)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static containsNonFiniteNumber(val: unknown, visited: Set<unknown> = new Set()): boolean {
+    if (typeof val === 'number') {
+      return !Number.isFinite(val);
+    }
+    if (!val || typeof val !== 'object') return false;
+    if (visited.has(val)) return false;
+    visited.add(val);
+
+    if (Array.isArray(val)) {
+      return val.some(item => this.containsNonFiniteNumber(item, visited));
+    }
+
+    const obj = val as Record<string, unknown>;
+    for (const key of Object.keys(obj)) {
+      if (this.containsNonFiniteNumber(obj[key], visited)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * Validates the structural and numeric schema of an untrusted persisted document bundle.
    */
-  private static validateBundle(bundle: any): asserts bundle is PersistedDocumentBundle {
-    if (!bundle || typeof bundle !== 'object') {
+  private static validateBundle(bundle: unknown): asserts bundle is PersistedDocumentBundle {
+    if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) {
       throw new Error('[SECP_PERSISTENCE_VALIDATION_ERROR] Persisted bundle must be a non-null object');
     }
 
-    if (bundle.schemaVersion !== this.SCHEMA_VERSION) {
+    const b = bundle as Record<string, unknown>;
+
+    if (b.schemaVersion !== this.SCHEMA_VERSION) {
       throw new Error(
-        `[SECP_PERSISTENCE_VALIDATION_ERROR] Unsupported bundle schemaVersion '${bundle.schemaVersion}'. Expected '${this.SCHEMA_VERSION}'`
+        `[SECP_PERSISTENCE_VALIDATION_ERROR] Unsupported bundle schemaVersion '${String(b.schemaVersion)}'. Expected '${this.SCHEMA_VERSION}'`
       );
     }
 
-    if (typeof bundle.rootDocumentId !== 'string' || bundle.rootDocumentId.trim() === '') {
+    if (typeof b.rootDocumentId !== 'string' || b.rootDocumentId.trim() === '') {
       throw new Error('[SECP_PERSISTENCE_VALIDATION_ERROR] rootDocumentId must be a non-empty string');
     }
 
-    if (!Array.isArray(bundle.documents)) {
+    if (!Array.isArray(b.documents)) {
       throw new Error('[SECP_PERSISTENCE_VALIDATION_ERROR] documents must be an array');
     }
 
-    for (let i = 0; i < bundle.documents.length; i++) {
-      const doc = bundle.documents[i];
-      if (!doc || typeof doc !== 'object') {
+    const seenDocIds = new Set<string>();
+
+    for (let i = 0; i < b.documents.length; i++) {
+      const rawDoc = b.documents[i];
+      if (!rawDoc || typeof rawDoc !== 'object' || Array.isArray(rawDoc)) {
         throw new Error(`[SECP_PERSISTENCE_VALIDATION_ERROR] Document at index ${i} is not a valid object`);
       }
+      const doc = rawDoc as Record<string, unknown>;
 
       if (typeof doc.documentId !== 'string' || doc.documentId.trim() === '') {
         throw new Error(`[SECP_PERSISTENCE_VALIDATION_ERROR] Document at index ${i} has invalid documentId`);
       }
 
+      if (seenDocIds.has(doc.documentId)) {
+        throw new Error(`[SECP_PERSISTENCE_VALIDATION_ERROR] Duplicate documentId '${doc.documentId}' in bundle`);
+      }
+      seenDocIds.add(doc.documentId);
+
       if (typeof doc.revision !== 'number' || !Number.isFinite(doc.revision) || doc.revision < 1) {
         throw new Error(
-          `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' has invalid revision '${doc.revision}' (must be a finite number >= 1)`
+          `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' has invalid revision '${String(doc.revision)}' (must be a finite number >= 1)`
         );
       }
 
+      if (doc.type !== undefined && doc.type !== 'PART' && doc.type !== 'ASSEMBLY') {
+        throw new Error(
+          `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' has invalid type '${String(doc.type)}'`
+        );
+      }
+
+      if (doc.units !== undefined) {
+        if (!doc.units || typeof doc.units !== 'object' || Array.isArray(doc.units)) {
+          throw new Error(`[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' units must be an object`);
+        }
+        const unitsObj = doc.units as Record<string, unknown>;
+        if (typeof unitsObj.length !== 'string' || unitsObj.length.trim().length === 0) {
+          throw new Error(`[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' units.length must be a non-empty string`);
+        }
+      }
+
+      if (this.containsForbiddenPayloadKeys(doc)) {
+        throw new Error(
+          `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' contains non-canonical UI or WebGL geometry payload`
+        );
+      }
+
+      if (this.containsNonFiniteNumber(doc)) {
+        throw new Error(
+          `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' contains non-finite numeric values (NaN/Infinity)`
+        );
+      }
+
+      // Validate array containers when present
+      const arrayFields = ['sketches', 'constraints', 'features', 'parameters', 'evidence'] as const;
+      for (const field of arrayFields) {
+        const container = doc[field];
+        if (container !== undefined) {
+          if (!Array.isArray(container)) {
+            throw new Error(
+              `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' field '${field}' must be an array`
+            );
+          }
+          for (let elemIdx = 0; elemIdx < container.length; elemIdx++) {
+            const elem = container[elemIdx];
+            if (!elem || typeof elem !== 'object' || Array.isArray(elem)) {
+              throw new Error(
+                `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' ${field}[${elemIdx}] must be a plain object`
+              );
+            }
+          }
+        }
+      }
+
+      // Validate feature schema invariants
+      if (Array.isArray(doc.features)) {
+        const seenFeatureIds = new Set<string>();
+        for (let fIdx = 0; fIdx < doc.features.length; fIdx++) {
+          const feat = doc.features[fIdx] as Record<string, unknown>;
+          const featId =
+            typeof feat.id === 'string' && feat.id.trim().length > 0
+              ? feat.id
+              : (typeof feat.featureId === 'string' && feat.featureId.trim().length > 0 ? feat.featureId : '');
+          if (!featId) {
+            throw new Error(
+              `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' feature at index ${fIdx} missing valid id/featureId`
+            );
+          }
+          if (seenFeatureIds.has(featId)) {
+            throw new Error(
+              `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' contains duplicate feature id '${featId}'`
+            );
+          }
+          seenFeatureIds.add(featId);
+
+          if (typeof feat.type !== 'string' || feat.type.trim().length === 0) {
+            throw new Error(
+              `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' feature '${featId}' missing non-empty type`
+            );
+          }
+
+          if (feat.dependencyIds !== undefined) {
+            if (!Array.isArray(feat.dependencyIds)) {
+              throw new Error(
+                `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' feature '${featId}' dependencyIds must be an array`
+              );
+            }
+            for (const dep of feat.dependencyIds) {
+              if (typeof dep !== 'string' || dep.trim().length === 0) {
+                throw new Error(
+                  `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' feature '${featId}' contains invalid dependency reference`
+                );
+              }
+              if (dep === featId) {
+                throw new Error(
+                  `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' feature '${featId}' contains self-dependency cycle`
+                );
+              }
+            }
+          }
+
+          if (feat.definitionHash !== undefined) {
+            if (typeof feat.definitionHash !== 'string' || feat.definitionHash.trim().length === 0) {
+              throw new Error(
+                `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' feature '${featId}' has invalid definitionHash`
+              );
+            }
+            const def = feat.definition;
+            if (!def || typeof def !== 'object' || Array.isArray(def)) {
+              throw new Error(
+                `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' feature '${featId}' has definitionHash without definition object`
+              );
+            }
+            const defObj = def as Record<string, unknown>;
+            if (typeof defObj.type !== 'string' || defObj.type.trim().length === 0) {
+              throw new Error(
+                `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' feature '${featId}' definition.type must be a non-empty string`
+              );
+            }
+            if (!defObj.parameters || typeof defObj.parameters !== 'object' || Array.isArray(defObj.parameters)) {
+              throw new Error(
+                `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' feature '${featId}' definition.parameters must be a plain object`
+              );
+            }
+          }
+        }
+      }
+
+      if (doc.topologyMap !== undefined) {
+        if (!doc.topologyMap || typeof doc.topologyMap !== 'object' || Array.isArray(doc.topologyMap)) {
+          throw new Error(`[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' topologyMap must be an object`);
+        }
+        const tm = doc.topologyMap as Record<string, unknown>;
+        if (typeof tm.documentId === 'string' && tm.documentId.trim().length > 0 && tm.documentId !== doc.documentId) {
+          throw new Error(
+            `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' topologyMap.documentId ('${tm.documentId}') mismatch`
+          );
+        }
+      }
+
       // Validate assembly definitions if present
-      if (doc.assembly) {
-        if (!Array.isArray(doc.assembly.instances)) {
+      if (doc.assembly !== undefined) {
+        if (!doc.assembly || typeof doc.assembly !== 'object' || Array.isArray(doc.assembly)) {
+          throw new Error(`[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' assembly must be an object`);
+        }
+        const asm = doc.assembly as Record<string, unknown>;
+
+        if (!Array.isArray(asm.instances)) {
           throw new Error(
             `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' assembly.instances must be an array`
           );
         }
 
-        for (let j = 0; j < doc.assembly.instances.length; j++) {
-          const inst = doc.assembly.instances[j];
-          if (!inst || typeof inst !== 'object') {
+        for (let j = 0; j < asm.instances.length; j++) {
+          const rawInst = asm.instances[j];
+          if (!rawInst || typeof rawInst !== 'object' || Array.isArray(rawInst)) {
             throw new Error(
               `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' instance at index ${j} is invalid`
             );
           }
+          const inst = rawInst as Record<string, unknown>;
 
           if (typeof inst.instanceId !== 'string' || inst.instanceId.trim() === '') {
             throw new Error(
@@ -335,30 +554,30 @@ export class MultiDocumentPersistence {
             );
           }
 
-          // Validate numeric position coordinates
+          const pos = inst.position as Record<string, unknown> | undefined;
           if (
-            !inst.position ||
-            typeof inst.position.x !== 'number' ||
-            !Number.isFinite(inst.position.x) ||
-            typeof inst.position.y !== 'number' ||
-            !Number.isFinite(inst.position.y) ||
-            typeof inst.position.z !== 'number' ||
-            !Number.isFinite(inst.position.z)
+            !pos ||
+            typeof pos.x !== 'number' ||
+            !Number.isFinite(pos.x) ||
+            typeof pos.y !== 'number' ||
+            !Number.isFinite(pos.y) ||
+            typeof pos.z !== 'number' ||
+            !Number.isFinite(pos.z)
           ) {
             throw new Error(
               `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' instance '${inst.instanceId}' has non-finite position coordinates`
             );
           }
 
-          // Validate numeric rotation angles
+          const rot = inst.rotation as Record<string, unknown> | undefined;
           if (
-            !inst.rotation ||
-            typeof inst.rotation.x !== 'number' ||
-            !Number.isFinite(inst.rotation.x) ||
-            typeof inst.rotation.y !== 'number' ||
-            !Number.isFinite(inst.rotation.y) ||
-            typeof inst.rotation.z !== 'number' ||
-            !Number.isFinite(inst.rotation.z)
+            !rot ||
+            typeof rot.x !== 'number' ||
+            !Number.isFinite(rot.x) ||
+            typeof rot.y !== 'number' ||
+            !Number.isFinite(rot.y) ||
+            typeof rot.z !== 'number' ||
+            !Number.isFinite(rot.z)
           ) {
             throw new Error(
               `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' instance '${inst.instanceId}' has non-finite rotation angles`
@@ -372,19 +591,20 @@ export class MultiDocumentPersistence {
           }
         }
 
-        if (!Array.isArray(doc.assembly.mates)) {
+        if (!Array.isArray(asm.mates)) {
           throw new Error(
             `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' assembly.mates must be an array`
           );
         }
 
-        for (let k = 0; k < doc.assembly.mates.length; k++) {
-          const m = doc.assembly.mates[k];
-          if (!m || typeof m !== 'object') {
+        for (let k = 0; k < asm.mates.length; k++) {
+          const rawMate = asm.mates[k];
+          if (!rawMate || typeof rawMate !== 'object' || Array.isArray(rawMate)) {
             throw new Error(
               `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' mate at index ${k} is invalid`
             );
           }
+          const m = rawMate as Record<string, unknown>;
 
           if (typeof m.mateId !== 'string' || m.mateId.trim() === '') {
             throw new Error(
@@ -392,9 +612,9 @@ export class MultiDocumentPersistence {
             );
           }
 
-          if (!VALID_MATE_TYPES.has(m.type)) {
+          if (typeof m.type !== 'string' || !VALID_MATE_TYPES.has(m.type)) {
             throw new Error(
-              `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' mate '${m.mateId}' has invalid type '${m.type}'. Allowed: ${Array.from(VALID_MATE_TYPES).join(', ')}`
+              `[SECP_PERSISTENCE_VALIDATION_ERROR] Document '${doc.documentId}' mate '${m.mateId}' has invalid type '${String(m.type)}'. Allowed: ${Array.from(VALID_MATE_TYPES).join(', ')}`
             );
           }
 
@@ -425,7 +645,24 @@ export class MultiDocumentPersistence {
       units: pDoc.units ? { ...pDoc.units } : DEFAULT_UNIT_SYSTEM_MM,
       sketches: JSON.parse(JSON.stringify(pDoc.sketches || [])),
       constraints: JSON.parse(JSON.stringify(pDoc.constraints || [])),
-      features: JSON.parse(JSON.stringify(pDoc.features || [])),
+      features: Array.isArray(pDoc.features)
+        ? pDoc.features.map((rawFeat: unknown) => {
+            const cloned = JSON.parse(JSON.stringify(rawFeat)) as unknown;
+            if (cloned && typeof cloned === 'object' && !Array.isArray(cloned)) {
+              const fObj = cloned as Record<string, unknown>;
+              if (
+                typeof fObj.definitionHash === 'string' &&
+                fObj.definitionHash.trim().length > 0 &&
+                fObj.definition &&
+                typeof fObj.definition === 'object' &&
+                !Array.isArray(fObj.definition)
+              ) {
+                return FeatureNode.rehydrate(fObj, pDoc.documentId);
+              }
+            }
+            return cloned;
+          })
+        : JSON.parse(JSON.stringify(pDoc.features || [])),
       parameters: JSON.parse(JSON.stringify(pDoc.parameters || [])),
       assembly: pDoc.assembly ? JSON.parse(JSON.stringify(pDoc.assembly)) : undefined,
       topologyMap: pDoc.topologyMap
@@ -455,7 +692,10 @@ export class MultiDocumentPersistence {
   /**
    * Generates ISO 10303-21 STEP Part 21 compliant CAD exchange text for downstream manufacturing.
    */
-  public static exportStepFile(document: any, stepSchema = 'AP214'): string {
+  public static exportStepFile(
+    document: EngineeringDocument | { documentId?: string } | null | undefined,
+    _stepSchema = 'AP214'
+  ): string {
     if (!document) {
       throw new Error('[EMPTY_DOCUMENT_EXPORT_ERROR] Cannot export empty document to STEP');
     }

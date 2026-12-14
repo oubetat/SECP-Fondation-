@@ -126,7 +126,7 @@ export interface GCSBenchmarkCase {
   title: string;
   category: GCSCategory;
   description: string;
-  expectedState: 'FULLY_CONSTRAINED' | 'UNDER_CONSTRAINED' | 'OVER_CONSTRAINED' | 'INCONSISTENT';
+  expectedState: 'FULLY_CONSTRAINED' | 'UNDER_CONSTRAINED' | 'OVER_CONSTRAINED' | 'INCONSISTENT' | 'REDUNDANT';
   expectedFinalDOF: number;
   generator: (seed?: number) => {
     sketch: any;

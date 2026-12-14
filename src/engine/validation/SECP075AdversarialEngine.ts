@@ -298,7 +298,10 @@ export class SECP075AdversarialEngine {
     };
     const baselineHash = SECP075CryptographicChain.hashString(JSON.stringify(mesh));
 
-    const bcs: BoundaryCondition[] = [{ id: 'bc1', nodeId: 1, type: 'FIXED', constrainedDOFs: [true] }];
+    const bcs: BoundaryCondition[] = [
+      { id: 'bc1', nodeId: 1, type: 'FIXED', constrainedDOFs: [true, true, true] },
+      { id: 'bc2', nodeId: 2, type: 'FIXED', constrainedDOFs: [false, true, true] }
+    ];
     const loads: LoadDefinition[] = [{ id: 'ld1', nodeId: 2, type: 'FORCE', forceVector: { x: 1000, y: 0, z: 0 } }];
 
     const reduced = GlobalAssemblyEngine.assembleReducedSystem(mesh, bcs, loads);
@@ -310,8 +313,17 @@ export class SECP075AdversarialEngine {
 
     const penaltySize = penalty.K.getSize();
     const reducedSize = reduced.K.getSize();
+    const expectedAxialStiffness = (200e9 * 0.01) / 1.0;
+    const reducedStiffness = reduced.K.get(0, 0);
+    const penaltyDiag = penalty.K.get(0, 0);
 
-    const detected = penaltySize === 2 && reducedSize === 1 && reduced.freeDOFs.length === 1;
+    const detected =
+      penaltySize === 6 &&
+      reducedSize === 1 &&
+      reduced.freeDOFs.length === 1 &&
+      reduced.constrainedDOFs.length === 5 &&
+      penaltyDiag >= 1e14 &&
+      Math.abs(reducedStiffness - expectedAxialStiffness) / expectedAxialStiffness < 1e-12;
 
     return {
       mutationId,

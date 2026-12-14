@@ -67,7 +67,9 @@ export const WorkerParallelismWorkbenchPanel: React.FC = () => {
   }, [policy, scheduler]);
 
   useEffect(() => {
-    scheduler.getPool().resizePool(workerCount);
+    if (workerCount !== null && workerCount > 0) {
+      scheduler.getPool().resizePool(workerCount);
+    }
     updateTelemetry();
   }, [workerCount, scheduler]);
 

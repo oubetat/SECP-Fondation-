@@ -143,11 +143,11 @@ export class WebGPURenderer implements IRenderer {
     const cameraBuffer = bufferManager.createUniformBuffer(cameraUniformSize);
     
     // Write view matrix
-    bufferManager.writeBuffer(cameraBuffer, 0, camera.viewMatrix);
+    bufferManager.writeBuffer(cameraBuffer, 0, new Float32Array(camera.viewMatrix));
     // Write projection matrix
-    bufferManager.writeBuffer(cameraBuffer, 64, camera.projectionMatrix);
+    bufferManager.writeBuffer(cameraBuffer, 64, new Float32Array(camera.projectionMatrix));
     // Write camera positions
-    bufferManager.writeBuffer(cameraBuffer, 128, camera.position);
+    bufferManager.writeBuffer(cameraBuffer, 128, new Float32Array(camera.position));
 
     // 3. Compile/Retrieve PSO Render Pipeline
     const pipeline = pipelineManager.getOrCreateRenderPipeline(this.wgslShaderCode, 'bgra8unorm', true);

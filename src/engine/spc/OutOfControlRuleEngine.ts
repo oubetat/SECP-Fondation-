@@ -22,7 +22,7 @@ export class OutOfControlRuleEngine {
     const ucl = baseline.controlLimits.ucl;
     const lcl = baseline.controlLimits.lcl;
     const cl = baseline.controlLimits.cl;
-    const sigma = baseline.controlLimits.sigma;
+    const sigma = baseline.controlLimits.sigma ?? baseline.standardDeviation;
 
     // --- RULE 1: Extreme Outlier (Any single point beyond UCL or LCL) ---
     const rule1Indices: number[] = [];

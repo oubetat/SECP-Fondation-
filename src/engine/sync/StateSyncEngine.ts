@@ -41,8 +41,9 @@ export class StateSyncEngine {
    * Initializes or registers an initial canonical EngineeringDocument.
    */
   public registerDocument(doc: EngineeringDocument): CanonicalStateProjectionSnapshot {
+    const rev = Number(doc.revision) || 0;
     this.activeDocuments.set(doc.documentId, doc);
-    this.highestObservedRevisions.set(doc.documentId, doc.revision);
+    this.highestObservedRevisions.set(doc.documentId, rev);
 
     const snapshot = this.buildSnapshot(
       doc,
@@ -68,13 +69,14 @@ export class StateSyncEngine {
     const startTime = Date.now();
     const docId = doc.documentId;
     const highestRev = this.highestObservedRevisions.get(docId) ?? 0;
+    const incomingRev = Number(doc.revision) || 0;
 
     // Out-of-Order Event Protection & Stale Revision Rejection
-    if (source === 'MUTATION' && doc.revision <= highestRev) {
+    if (source === 'MUTATION' && incomingRev <= highestRev) {
       this.recordTelemetry({
         documentId: docId,
         fromRevision: highestRev,
-        toRevision: doc.revision,
+        toRevision: incomingRev,
         mutationId: `MUT-REJECT-${Date.now()}`,
         syncResult: 'REJECTED_OUT_OF_ORDER',
         durationMs: Date.now() - startTime,
@@ -83,13 +85,13 @@ export class StateSyncEngine {
 
       return {
         success: false,
-        error: `Out-of-Order event rejected: Incoming revision ${doc.revision} <= highest observed revision ${highestRev}.`
+        error: `Out-of-Order event rejected: Incoming revision ${incomingRev} <= highest observed revision ${highestRev}.`
       };
     }
 
     // Update active document and revision counter
     this.activeDocuments.set(docId, doc);
-    this.highestObservedRevisions.set(docId, doc.revision);
+    this.highestObservedRevisions.set(docId, incomingRev);
 
     // Build atomic snapshot for exact doc.revision
     const snapshot = this.buildSnapshot(
@@ -111,8 +113,8 @@ export class StateSyncEngine {
     this.recordTelemetry({
       documentId: docId,
       fromRevision: highestRev,
-      toRevision: doc.revision,
-      mutationId: `MUT-${doc.revision}-${Date.now()}`,
+      toRevision: incomingRev,
+      mutationId: `MUT-${incomingRev}-${Date.now()}`,
       syncResult: 'SUCCESS',
       durationMs: Date.now() - startTime,
       timestamp: new Date().toISOString()
@@ -129,7 +131,7 @@ export class StateSyncEngine {
     const doc = this.activeDocuments.get(documentId);
     if (!doc) return undefined;
 
-    return this.applyMutation(doc, 'MUTATION');
+    return this.applyMutation(doc, 'MUTATION').snapshot;
   }
 
   /**
@@ -140,7 +142,7 @@ export class StateSyncEngine {
     const doc = this.activeDocuments.get(documentId);
     if (!doc) return undefined;
 
-    return this.applyMutation(doc, 'MUTATION');
+    return this.applyMutation(doc, 'MUTATION').snapshot;
   }
 
   /**
@@ -148,7 +150,7 @@ export class StateSyncEngine {
    */
   public reconnectBackend(doc: EngineeringDocument): CanonicalStateProjectionSnapshot {
     // Reset highest observed revision to force authoritative rebuild
-    this.highestObservedRevisions.set(doc.documentId, doc.revision);
+    this.highestObservedRevisions.set(doc.documentId, Number(doc.revision) || 0);
     const result = this.applyMutation(doc, 'RECONNECT');
     return result.snapshot!;
   }
@@ -157,7 +159,7 @@ export class StateSyncEngine {
    * Reconciles Undo operation.
    */
   public applyUndo(previousDoc: EngineeringDocument): CanonicalStateProjectionSnapshot {
-    this.highestObservedRevisions.set(previousDoc.documentId, previousDoc.revision);
+    this.highestObservedRevisions.set(previousDoc.documentId, Number(previousDoc.revision) || 0);
     const result = this.applyMutation(previousDoc, 'UNDO');
     return result.snapshot!;
   }
@@ -166,7 +168,7 @@ export class StateSyncEngine {
    * Reconciles Redo operation.
    */
   public applyRedo(nextDoc: EngineeringDocument): CanonicalStateProjectionSnapshot {
-    this.highestObservedRevisions.set(nextDoc.documentId, nextDoc.revision);
+    this.highestObservedRevisions.set(nextDoc.documentId, Number(nextDoc.revision) || 0);
     const result = this.applyMutation(nextDoc, 'REDO');
     return result.snapshot!;
   }
@@ -176,6 +178,13 @@ export class StateSyncEngine {
    */
   public getSnapshot(documentId: string): CanonicalStateProjectionSnapshot | undefined {
     return this.activeSnapshots.get(documentId);
+  }
+
+  /**
+   * Retrieves active canonical document.
+   */
+  public getDocument(documentId: string): EngineeringDocument | undefined {
+    return this.activeDocuments.get(documentId);
   }
 
   /**
@@ -258,7 +267,7 @@ export class StateSyncEngine {
 
     return {
       documentId: doc.documentId,
-      revision: doc.revision,
+      revision: Number(doc.revision) || 0,
       timestamp,
       featureTree,
       properties,

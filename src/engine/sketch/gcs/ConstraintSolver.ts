@@ -10,16 +10,26 @@ import { ConstraintSystem } from './ConstraintSystem';
 import { ConstraintEvaluator } from './ConstraintEvaluator';
 import { DegreeOfFreedomAnalyzer } from './DegreeOfFreedomAnalyzer';
 import { LinearAlgebra } from './LinearAlgebra';
+import { SketchEntity } from '../SketchEntity';
 import { LineGeometry } from '../SketchLine';
+
+export interface SolverOptions {
+  maxIterations?: number;
+  tolerance?: number;
+  dampingFactor?: number;
+  convergenceTolerance?: number;
+  constraintTolerance?: number;
+  deterministicMode?: boolean;
+}
 
 export class ConstraintSolver {
   public static solve(
     sketch: SketchModel,
     constraints: readonly SketchConstraint[],
-    options: any = {}
+    options: SolverOptions = {}
   ): SolverResult {
     // Escape zero-length/degenerate line singularities by slightly perturbing identical endpoints
-    const sanitizedEntities = sketch.entities.map(entity => {
+    const sanitizedEntities: SketchEntity[] = sketch.entities.map(entity => {
       if (entity.type === 'LINE' && 'start' in entity.geometry && 'end' in entity.geometry) {
         const geom = entity.geometry as LineGeometry;
         const dx = geom.end.x - geom.start.x;
@@ -40,9 +50,9 @@ export class ConstraintSolver {
       return entity;
     });
 
-    const sanitizedSketch = {
+    const sanitizedSketch: SketchModel = {
       ...sketch,
-      entities: sanitizedEntities as any
+      entities: sanitizedEntities
     };
 
     const system = new ConstraintSystem(sanitizedSketch);
@@ -174,7 +184,7 @@ export class ConstraintSolver {
   }
 
   private static updateSketchModel(sketch: SketchModel, system: ConstraintSystem): SketchModel {
-    const updatedEntities = sketch.entities.map(entity => {
+    const updatedEntities: SketchEntity[] = sketch.entities.map((entity): SketchEntity => {
       const id = entity.id.projectId;
       const geom = entity.geometry;
 
@@ -236,7 +246,7 @@ export class ConstraintSolver {
 
     return {
       ...sketch,
-      entities: updatedEntities as any
+      entities: updatedEntities
     };
   }
 
@@ -245,7 +255,7 @@ export class ConstraintSolver {
     constraints: readonly SketchConstraint[],
     entityId: string,
     position: { x: number; y: number },
-    options: any = {}
+    options: SolverOptions = {}
   ): SolverResult {
     return this.solve(sketch, constraints, options);
   }

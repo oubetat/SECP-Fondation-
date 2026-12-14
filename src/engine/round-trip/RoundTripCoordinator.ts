@@ -40,6 +40,11 @@ export interface RoundTripEvidence {
 }
 
 export class RoundTripCoordinator {
+  private static getTopologyGeometryHash(doc: EngineeringDocument): string | undefined {
+    const map = doc.topologyMap as { hashes?: { geometryHash?: string } } | undefined;
+    return map?.hashes?.geometryHash;
+  }
+
   /**
    * Executes a full round trip from UI Intent through the Canonical Backend and back to UI Projections.
    */
@@ -51,7 +56,9 @@ export class RoundTripCoordinator {
   ): Promise<RoundTripEvidence> {
     const executionId = randomUUID();
     const beforeRevision = typeof document.revision === 'string' ? parseInt(document.revision, 10) : document.revision;
-    const beforeGeometrySignature = document.derived?.mesh ? 'MESH_GENERATED' : (document.topologyMap?.hashes?.geometryHash || 'EMPTY');
+    const beforeGeometrySignature = document.derived?.mesh
+      ? 'MESH_GENERATED'
+      : (this.getTopologyGeometryHash(document) || 'EMPTY');
     const beforeTopologySignature = Object.keys(document.topologyMap?.faceMap || {}).join(',');
 
     try {
@@ -100,7 +107,14 @@ export class RoundTripCoordinator {
       const snap = syncRes.snapshot;
 
       // 5. Build Round Trip Evidence
-      const afterGeometrySignature = updatedDoc.topologyMap?.hashes?.geometryHash || (updatedDoc.evaluatedShape as any)?.id || 'EMPTY';
+      const shapeId = (updatedDoc.evaluatedShape && typeof updatedDoc.evaluatedShape === 'object' && 'id' in updatedDoc.evaluatedShape)
+        ? String((updatedDoc.evaluatedShape as { id?: string }).id || '')
+        : '';
+      const afterGeometrySignature =
+        updatedDoc.derived?.bRepHash ||
+        this.getTopologyGeometryHash(updatedDoc) ||
+        shapeId ||
+        'EMPTY';
       const afterTopologySignature = Object.keys(updatedDoc.topologyMap?.faceMap || {}).join(',');
 
       // 6. Final UI Truth Verification

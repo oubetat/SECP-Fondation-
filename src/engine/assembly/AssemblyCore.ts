@@ -109,14 +109,15 @@ export class AssemblyComponent {
   grounded?: boolean;
 
   constructor(init: Partial<AssemblyComponent>) {
-    this.id = init.id || `comp-${Math.random().toString(36).substr(2, 9)}`;
-    this.instanceId = init.instanceId || this.id;
-    this.name = init.name || 'Untitled Component';
-    this.partId = init.partId || 'p-001';
-    this.transform = init.transform instanceof Transform3D ? init.transform : new Transform3D(init.transform);
-    this.placementTransform = init.placementTransform instanceof Transform3D ? init.placementTransform : new Transform3D(init.placementTransform || this.transform);
-    this.worldTransform = init.worldTransform instanceof Transform3D ? init.worldTransform : new Transform3D(init.worldTransform || this.placementTransform);
-    if (init) Object.assign(this, init);
+    const safeInit = init || {};
+    this.id = safeInit.id || `comp-${Math.random().toString(36).substr(2, 9)}`;
+    this.instanceId = safeInit.instanceId || this.id;
+    this.name = safeInit.name || 'Untitled Component';
+    this.partId = safeInit.partId;
+    this.transform = safeInit.transform instanceof Transform3D ? safeInit.transform : new Transform3D(safeInit.transform);
+    this.placementTransform = safeInit.placementTransform instanceof Transform3D ? safeInit.placementTransform : new Transform3D(safeInit.placementTransform || this.transform);
+    this.worldTransform = safeInit.worldTransform instanceof Transform3D ? safeInit.worldTransform : new Transform3D(safeInit.worldTransform || this.placementTransform);
+    Object.assign(this, safeInit);
   }
 }
 
@@ -416,10 +417,12 @@ export class AssemblyCore {
     this.constraints = [];
 
     // 1. Register Parts from Document
-    if (doc.components) {
-      for (const compDef of doc.components) {
+    const hasExplicitComponentCatalog = Array.isArray(doc.components);
+    if (hasExplicitComponentCatalog) {
+      for (const compDef of doc.components!) {
         this.registerPart(new PartDefinition({
           id: compDef.id,
+          partId: compDef.partId || compDef.id,
           name: compDef.name,
           revision: compDef.revision
         }));
@@ -428,6 +431,25 @@ export class AssemblyCore {
 
     // Reconstruct instances
     for (const inst of doc.assembly.instances) {
+      const refPartId = typeof inst.partId === 'string' && inst.partId.length > 0
+        ? inst.partId
+        : inst.documentId;
+      if (
+        typeof refPartId !== 'string' ||
+        refPartId.trim().length === 0 ||
+        refPartId !== refPartId.trim() ||
+        /[\x00-\x1f\x7f]/.test(refPartId)
+      ) {
+        throw new Error(
+          `[SECP_INVALID_PART_REFERENCE] Assembly instance '${inst.instanceId || '<unknown>'}' has missing or malformed part/document reference.`
+        );
+      }
+      if (hasExplicitComponentCatalog && !this.getPart(refPartId)) {
+        throw new Error(
+          `[SECP_MISSING_PART_REFERENCE] Assembly instance '${inst.instanceId}' references unregistered part '${refPartId}'.`
+        );
+      }
+
       const translation: [number, number, number] = [inst.position?.x || 0, inst.position?.y || 0, inst.position?.z || 0];
       const rotation: [number, number, number] = [inst.rotation?.x || 0, inst.rotation?.y || 0, inst.rotation?.z || 0];
 
@@ -435,7 +457,7 @@ export class AssemblyCore {
         id: inst.instanceId,
         instanceId: inst.instanceId,
         name: inst.name || inst.instanceId,
-        partId: inst.documentId,
+        partId: refPartId,
         fixed: inst.isGrounded || inst.grounded || false,
         suppressed: inst.isSuppressed || inst.suppressed || false,
         colorHex: inst.colorHex,
@@ -485,7 +507,19 @@ export class AssemblyCore {
   }
 
   public registerPart(part: PartDefinition): void {
-    this.parts.push(part);
+    if (!part || typeof part !== 'object') {
+      throw new Error('[SECP_INVALID_PART_DEFINITION] Part definition must be a non-null object.');
+    }
+    const pid = part.partId || part.id;
+    if (typeof pid !== 'string' || pid.trim().length === 0 || pid !== pid.trim() || /[\x00-\x1f\x7f]/.test(pid)) {
+      throw new Error(`[SECP_INVALID_PART_DEFINITION] Part definition requires a valid non-empty id/partId.`);
+    }
+    const existingIdx = this.parts.findIndex(p => p.id === pid || p.partId === pid);
+    if (existingIdx >= 0) {
+      this.parts[existingIdx] = part;
+    } else {
+      this.parts.push(part);
+    }
   }
 
   public getAllParts(): PartDefinition[] {
@@ -521,6 +555,28 @@ export class AssemblyCore {
   }
 
   public addInstance(instance: AssemblyComponent): void {
+    if (!instance || typeof instance !== 'object') {
+      throw new Error('[SECP_INVALID_INSTANCE] Assembly instance must be a non-null AssemblyComponent object.');
+    }
+
+    const rawPid = instance.partId;
+    if (
+      typeof rawPid !== 'string' ||
+      rawPid.trim().length === 0 ||
+      rawPid !== rawPid.trim() ||
+      /[\x00-\x1f\x7f]/.test(rawPid)
+    ) {
+      throw new Error(
+        `[SECP_INVALID_PART_REFERENCE] Invalid or missing Part Reference on instance '${instance.instanceId || instance.id || '<unknown>'}': partId must be a non-empty trimmed identifier.`
+      );
+    }
+
+    if (!this.getPart(rawPid)) {
+      throw new Error(
+        `[SECP_MISSING_PART_REFERENCE] Missing Part Reference: Part definition '${rawPid}' is not registered.`
+      );
+    }
+
     // Basic validation
     if (!instance.instanceId) {
       instance.instanceId = `inst-${Math.random().toString(36).substr(2, 9)}`;
@@ -532,14 +588,6 @@ export class AssemblyCore {
       instance.instanceId = `${instance.instanceId}-${Math.random().toString(36).substr(2, 4)}`;
     }
 
-    // We allow missing part registration for now to avoid hard crashes, 
-    // but ideally parts should be registered.
-    const pid = instance.partId;
-    if (pid && !this.parts.some(p => p.id === pid || p.partId === pid)) {
-      console.warn(`[SECP_REF_WARNING] Missing Part Reference: Part definition '${pid}' is not registered. Creating placeholder.`);
-      this.parts.push(new PartDefinition({ id: pid, partId: pid, name: instance.name || pid }));
-    }
-    
     this.instances.push(instance);
   }
 
@@ -675,9 +723,19 @@ export class AssemblyCore {
 
     for (const inst of this.instances) {
       if (inst.suppressed) continue;
-      const part = inst.partId ? this.getPart(inst.partId) : undefined;
-      const mass = part?.massKg || 1.5;
-      const vol = part?.volumeM3 || 0.0002;
+      if (typeof inst.partId !== 'string' || inst.partId.trim().length === 0) {
+        throw new Error(
+          `[SECP_INVALID_PART_REFERENCE] Cannot compute mass properties: instance '${inst.instanceId}' has missing partId.`
+        );
+      }
+      const part = this.getPart(inst.partId);
+      if (!part) {
+        throw new Error(
+          `[SECP_MISSING_PART_REFERENCE] Cannot compute mass properties: instance '${inst.instanceId}' references unregistered part '${inst.partId}'.`
+        );
+      }
+      const mass = typeof part.massKg === 'number' && Number.isFinite(part.massKg) ? part.massKg : 0;
+      const vol = typeof part.volumeM3 === 'number' && Number.isFinite(part.volumeM3) ? part.volumeM3 : 0;
       const pos = inst.placementTransform?.position || { x: 0, y: 0, z: 0 };
       totalMassKg += mass;
       totalVolumeM3 += vol;
@@ -703,6 +761,17 @@ export class AssemblyCore {
   }
 
   public async rebuildAssemblyOnPartUpdate(partId: string, newBRepHash: string, kernel: any): Promise<{ rebuiltInstances: any[]; geometricSignaturesValid: boolean }> {
+    if (
+      typeof partId !== 'string' ||
+      partId.trim().length === 0 ||
+      partId !== partId.trim() ||
+      /[\x00-\x1f\x7f]/.test(partId) ||
+      !this.getPart(partId)
+    ) {
+      throw new Error(
+        `[SECP_MISSING_PART_REFERENCE] Cannot rebuild assembly: part definition '${partId}' is missing or unregistered.`
+      );
+    }
     const rebuiltInstances = this.instances.filter(inst => inst.partId === partId);
     return {
       rebuiltInstances,

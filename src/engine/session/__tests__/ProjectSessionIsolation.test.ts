@@ -75,9 +75,9 @@ describe('SECP POST-UX-001 — 3-Level Engineering OS & Session Isolation Verifi
     // Document checks: must be clean slate
     expect(newProj.document).toBeDefined();
     expect(newProj.document.sketches).toBeDefined();
-    expect(newProj.document.sketches.length).toBe(0);
+    expect(newProj.document.sketches!.length).toBe(0);
     expect(newProj.document.features).toBeDefined();
-    expect(newProj.document.features.length).toBe(0);
+    expect(newProj.document.features!.length).toBe(0);
     expect(newProj.document.metadata?.projectNumber).toBe('PRJ-SPINDLE-01');
   });
 
@@ -126,7 +126,8 @@ describe('SECP POST-UX-001 — 3-Level Engineering OS & Session Isolation Verifi
   it('TEST-009: Adversarial Transition: Drone Demo -> Blank Project has zero residual geometry', () => {
     // 1. Simulate Drone demo load
     const droneDemo = ProjectSessionManager.loadDemonstration('demo-industrial-drone', resolver);
-    expect(droneDemo.document.features.length).toBeGreaterThan(0);
+    expect(droneDemo.document.features).toBeDefined();
+    expect(droneDemo.document.features!.length).toBeGreaterThan(0);
 
     // 2. Transition to a new blank project
     const blankProj = ProjectSessionManager.createNewProject({
@@ -138,8 +139,10 @@ describe('SECP POST-UX-001 — 3-Level Engineering OS & Session Isolation Verifi
     });
 
     // Verify zero leakage
-    expect(blankProj.document.features.length).toBe(0);
-    expect(blankProj.document.sketches.length).toBe(0);
+    expect(blankProj.document.features).toBeDefined();
+    expect(blankProj.document.features!.length).toBe(0);
+    expect(blankProj.document.sketches).toBeDefined();
+    expect(blankProj.document.sketches!.length).toBe(0);
     expect(blankProj.document.documentId).not.toBe(droneDemo.document.documentId);
     expect(blankProj.metadata.name).toBe('Clean Slate Part');
     expect(blankProj.metadata.kind).toBe('USER_PROJECT');

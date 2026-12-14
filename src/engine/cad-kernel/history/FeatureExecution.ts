@@ -388,7 +388,16 @@ export class FeatureExecutor {
           { x: minX, y: maxY }
         ]
       };
-    } else if (sketchInput && (!sketchInput.points || sketchInput.points.length === 0) && (!sketchInput.entities || sketchInput.entities.length === 0)) {
+    } else if (
+      sketchInput &&
+      (!sketchInput.points || sketchInput.points.length === 0) &&
+      (!sketchInput.entities || sketchInput.entities.length === 0) &&
+      (sketchInput.width !== undefined ||
+        sketchInput.height !== undefined ||
+        extParams.width !== undefined ||
+        extParams.height !== undefined ||
+        extParams.minX !== undefined)
+    ) {
       const minX = extParams.minX ?? 0;
       const minY = extParams.minY ?? 0;
       const w = sketchInput.width ?? extParams.width ?? 100;
@@ -1052,6 +1061,14 @@ export class FeatureExecutor {
     }
     if (!pathInput && (feature.parameters as any).path) {
       pathInput = (feature.parameters as any).path;
+    }
+    if (!pathInput) {
+      return {
+        status: 'FAILED',
+        diagnostics: ['Sweep feature is missing a valid sweep path input'],
+        dependenciesUsed: feature.dependencyIds,
+        toleranceContext: context.toleranceContext
+      };
     }
 
     // 3. Real B-Rep Sweep via BRepKernel

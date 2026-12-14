@@ -8,17 +8,20 @@
 import React, { useState, useEffect } from 'react';
 import { Layers3, AlertTriangle, Scale, Eye, EyeOff, Sliders, CheckCircle2, Box, Trash2, Plus, RefreshCw, Anchor, Settings, Zap, Check, ShieldCheck, Minimize2, Activity, Compass, Play, Pause, Maximize2 } from 'lucide-react';
 
-import { 
+import {
   AssemblyCore,
   AssemblyComponent,
+  Transform3D,
+  computeTransformMatrix
+} from '../engine/assembly/AssemblyCore';
+import {
   AssemblyConstraint,
   AssemblyConstraintType,
   ComponentDOF,
   AssemblySolverReport,
   AssemblyInterferenceReport,
-  KinematicJoint,
-  computeTransformMatrix
-} from '../engine/assembly/AssemblyCore';
+  KinematicJoint
+} from '../engine/assembly/AssemblyConstraintTypes';
 import { AssemblyKinematicsEngine } from '../engine/assembly/AssemblyKinematicsEngine';
 import { HardAcceptanceGate043, AcceptanceGate043Report } from '../engine/validation/HardAcceptanceGate043';
 import { 
@@ -27,11 +30,27 @@ import {
 } from '../engine/cad-kernel/document';
 import { useEngineeringToolContext } from '../engine/telemetry/useEngineeringToolContext';
 
+type ConstraintSelectType = AssemblyConstraintType | 'PARALLEL' | 'PERPENDICULAR' | 'LOCK';
+
+interface EvaluatedAssemblyComponent {
+  id?: string;
+  instanceId?: string;
+  name?: string;
+  position?: { x: number; y: number; z: number };
+  rotation?: { x: number; y: number; z: number };
+}
+
+interface EvaluatedAssemblyMate {
+  id?: string;
+  status?: string;
+  residual?: number;
+}
+
 export interface AssemblyEnginePanelProps {
   onAssemblyIntent?: (action: AssemblyIntentAction) => void;
   canonicalDocument?: EngineeringDocument | null;
-  evaluatedAssembly?: { components: any[]; mates: any[] } | null;
-  onAssemblyComponentsChange?: (components: any[]) => void;
+  evaluatedAssembly?: { components: EvaluatedAssemblyComponent[]; mates: EvaluatedAssemblyMate[] } | null;
+  onAssemblyComponentsChange?: (components: AssemblyComponent[]) => void;
   explodedFactor?: number;
   onExplodedFactorChange?: (factor: number) => void;
   activeUnit?: string;
@@ -79,52 +98,58 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
       }
 
       const mappedComps: AssemblyComponent[] = canonicalInstances.map(ci => {
-        const evalComp = evaluatedAssembly?.components?.find((c: any) => c.id === ci.instanceId || c.instanceId === ci.instanceId);
-        const pos = evalComp?.position || ci.position || { x: 0, y: 0, z: 0 };
-        const rot = evalComp?.rotation || ci.rotation || { x: 0, y: 0, z: 0 };
-        return {
+        const evalComp = evaluatedAssembly?.components?.find((c) => c.id === ci.instanceId || c.instanceId === ci.instanceId);
+        const placementPos = ci.position || { x: 0, y: 0, z: 0 };
+        const placementRot = ci.rotation || { x: 0, y: 0, z: 0 };
+        const pos = evalComp?.position || placementPos;
+        const rot = evalComp?.rotation || placementRot;
+        return new AssemblyComponent({
+          id: ci.instanceId,
           instanceId: ci.instanceId,
-          partId: ci.documentId,
+          partId: ci.documentId || ci.partId || ci.instanceId,
           name: evalComp?.name || `Instance_${ci.instanceId}`,
-          placementTransform: {
-            position: ci.position || { x: 0, y: 0, z: 0 },
-            rotation: ci.rotation || { x: 0, y: 0, z: 0 },
-            matrix: computeTransformMatrix({ position: ci.position, rotation: ci.rotation } as any)
-          },
-          worldTransform: {
+          placementTransform: new Transform3D({
+            position: placementPos,
+            rotation: placementRot,
+            scale: { x: 1, y: 1, z: 1 },
+            matrix: computeTransformMatrix(placementPos, placementRot)
+          }),
+          worldTransform: new Transform3D({
             position: pos,
             rotation: rot,
-            matrix: computeTransformMatrix({ position: pos, rotation: rot } as any)
-          },
+            scale: { x: 1, y: 1, z: 1 },
+            matrix: computeTransformMatrix(pos, rot)
+          }),
           suppressed: !!ci.isSuppressed,
           fixed: canonicalMates.some(m => m.type === 'FIXED' && m.instanceAId === ci.instanceId),
           colorHex: ci.colorHex || '#38bdf8',
           visible: !ci.isSuppressed,
           revision: canonicalDocument.revision || 1
-        };
+        });
       });
 
       const mappedConstraints: AssemblyConstraint[] = canonicalMates.map(m => {
-        const evalMate = evaluatedAssembly?.mates?.find((em: any) => em.id === m.mateId);
-        return {
+        const evalMate = evaluatedAssembly?.mates?.find((em) => em.id === m.mateId);
+        return new AssemblyConstraint({
+          id: m.mateId,
           constraintId: m.mateId,
           assemblyId: canonicalDocument.documentId,
           name: `Mate_${m.type}_${m.mateId}`,
           componentA: m.instanceAId,
           componentB: m.instanceBId,
           geometryRefA: {
-            componentId: m.instanceAId,
+            componentId: m.instanceAId || '',
             topologyType: m.type === 'CONCENTRIC' ? 'AXIS' : 'FACE',
             topologyIndex: 0,
-            geometricSignature: `ref_${m.type.toLowerCase()}_${m.instanceAId}`
+            geometricSignature: `ref_${m.type.toLowerCase()}_${m.instanceAId || ''}`
           },
           geometryRefB: {
-            componentId: m.instanceBId,
+            componentId: m.instanceBId || '',
             topologyType: m.type === 'CONCENTRIC' ? 'AXIS' : 'FACE',
             topologyIndex: 0,
-            geometricSignature: `ref_${m.type.toLowerCase()}_${m.instanceBId}`
+            geometricSignature: `ref_${m.type.toLowerCase()}_${m.instanceBId || ''}`
           },
-          type: m.type as any,
+          type: m.type,
           parameters: {
             offsetMm: m.offset || 0,
             angleDeg: 0,
@@ -134,7 +159,7 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
           solverError: evalMate?.residual || 0,
           revision: 1,
           suppressionState: 'ACTIVE'
-        };
+        });
       });
 
       setComponents(mappedComps);
@@ -158,7 +183,7 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
   const [isCheckingInterference, setIsCheckingInterference] = useState<boolean>(false);
 
   // Kinematic Joints & Simulation State
-  const [joints, setJoints] = useState<KinematicJoint[]>(() => assemblyCore.getJoints());
+  const [joints] = useState<KinematicJoint[]>(() => assemblyCore.getJoints());
   const [selectedJointId, setSelectedJointId] = useState<string>('joint-crank-rev');
   const [isKinematicsPlaying, setIsKinematicsPlaying] = useState<boolean>(false);
   const [jointSliderPos, setJointSliderPos] = useState<number>(0);
@@ -169,7 +194,7 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
 
   // Form states for creating custom constraints
   const [newConstraintName, setNewConstraintName] = useState<string>('New Cylindrical Concentricity');
-  const [newConstraintType, setNewConstraintType] = useState<AssemblyConstraintType>('CONCENTRIC');
+  const [newConstraintType, setNewConstraintType] = useState<ConstraintSelectType>(AssemblyConstraintType.CONCENTRIC);
   const [compAId, setCompAId] = useState<string>('comp-piston-01');
   const [compBId, setCompBId] = useState<string>('comp-block-01');
   const [offsetMm, setOffsetMm] = useState<number>(0);
@@ -206,13 +231,16 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
     let animId: number;
     if (isKinematicsPlaying) {
       const loop = () => {
-        const activeJoint = joints.find(j => j.jointId === selectedJointId);
+        const activeJoint = joints.find(j => (j.jointId || j.id) === selectedJointId);
         if (activeJoint) {
-          const nextPos = (activeJoint.currentPosition + 2) % (activeJoint.motionRange.max || 360);
+          const maxRange = activeJoint.motionRange?.max ?? 360;
+          const nextPos = ((activeJoint.currentPosition ?? 0) + 2) % (maxRange || 360);
           setJointSliderPos(nextPos);
           
-          const parent = assemblyCore.getInstance(activeJoint.parentComponentId);
-          const child = assemblyCore.getInstance(activeJoint.childComponentId);
+          const parentId = activeJoint.parentComponentId || activeJoint.componentA || '';
+          const childId = activeJoint.childComponentId || activeJoint.componentB || '';
+          const parent = parentId ? assemblyCore.getInstance(parentId) : undefined;
+          const child = childId ? assemblyCore.getInstance(childId) : undefined;
           if (parent && child) {
             AssemblyKinematicsEngine.evaluateJointState(activeJoint, nextPos, parent, child);
             setComponents([...assemblyCore.getAllInstances()]);
@@ -267,11 +295,21 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
     // PATCH-038D: Canonical Intent Dispatch Path
     if (onAssemblyIntent) {
       const mateId = `mate-${Date.now().toString().slice(-4)}`;
+      const mateType =
+        newConstraintType === AssemblyConstraintType.CONCENTRIC
+          ? 'CONCENTRIC'
+          : newConstraintType === AssemblyConstraintType.DISTANCE
+          ? 'DISTANCE'
+          : newConstraintType === 'PARALLEL'
+          ? 'PARALLEL'
+          : newConstraintType === AssemblyConstraintType.ANGLE
+          ? 'ANGLE'
+          : 'COINCIDENT';
       onAssemblyIntent({
         type: 'ADD_MATE',
         mate: {
           mateId,
-          type: (newConstraintType === 'CONCENTRIC' ? 'CONCENTRIC' : newConstraintType === 'DISTANCE' ? 'DISTANCE' : newConstraintType === 'PARALLEL' ? 'PARALLEL' : newConstraintType === 'ANGLE' ? 'ANGLE' : 'COINCIDENT') as any,
+          type: mateType,
           instanceAId: compAId,
           instanceBId: compBId,
           offset: offsetMm,
@@ -284,7 +322,8 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
       return;
     }
 
-    const newConstraint: AssemblyConstraint = {
+    const newConstraint = new AssemblyConstraint({
+      id: `constr-${Date.now().toString().slice(-4)}`,
       constraintId: `constr-${Date.now().toString().slice(-4)}`,
       assemblyId: 'asm-root-001',
       name: newConstraintName,
@@ -312,7 +351,7 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
       solverError: 0,
       revision: 1,
       suppressionState: 'ACTIVE'
-    };
+    });
 
     assemblyCore.addConstraint(newConstraint);
     refreshAssembly();
@@ -342,26 +381,29 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
       return;
     }
 
-    const newInst: AssemblyComponent = {
+    const newInst = new AssemblyComponent({
+      id: newId,
       instanceId: newId,
       partId: selectedPartId,
       name: newInstanceName,
-      placementTransform: {
+      placementTransform: new Transform3D({
         position: { x: initX, y: initY, z: initZ },
         rotation: { x: 0, y: 0, z: 0 },
+        scale: { x: 1, y: 1, z: 1 },
         matrix: computeTransformMatrix({ x: initX, y: initY, z: initZ }, { x: 0, y: 0, z: 0 })
-      },
-      worldTransform: {
+      }),
+      worldTransform: new Transform3D({
         position: { x: initX, y: initY, z: initZ },
         rotation: { x: 0, y: 0, z: 0 },
+        scale: { x: 1, y: 1, z: 1 },
         matrix: computeTransformMatrix({ x: initX, y: initY, z: initZ }, { x: 0, y: 0, z: 0 })
-      },
+      }),
       suppressed: false,
       fixed: false,
       colorHex: assignedColor,
       visible: true,
       revision: 1
-    };
+    });
 
     assemblyCore.addInstance(newInst);
     setSelectedCompId(newId);
@@ -469,15 +511,15 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
             <span className="font-bold uppercase tracking-wider font-mono px-2 py-0.5 rounded bg-slate-900 border border-current">
               STATUS: {solverReport.status}
             </span>
-            <span>Satisfied: <strong className="font-mono">{solverReport.satisfiedConstraintsCount} / {solverReport.totalActiveConstraintsCount}</strong></span>
-            <span>Total Assembly DOF: <strong className="font-mono">{solverReport.totalAssemblyDof}</strong></span>
+            <span>Satisfied: <strong className="font-mono">{solverReport.satisfiedConstraintsCount ?? 0} / {solverReport.totalActiveConstraintsCount ?? constraints.length}</strong></span>
+            <span>Total Assembly DOF: <strong className="font-mono">{solverReport.totalAssemblyDof ?? dofReport.totalAssemblyDof}</strong></span>
             <span>Residual: <strong className="font-mono">{(solverReport.convergenceResidual ?? 0).toExponential(3)}</strong></span>
-            <span>Iterations: <strong className="font-mono">{solverReport.iterationsTaken ?? 0}</strong></span>
+            <span>Iterations: <strong className="font-mono">{solverReport.iterationsTaken ?? solverReport.iterations ?? 0}</strong></span>
           </div>
 
           <div className="flex items-center gap-2 font-mono text-[11px]">
             <span>Assembly Mass: <strong className="text-white">{massProps.totalMassKg ?? 0} kg</strong></span>
-            <span>COG: <strong className="text-white">({(massProps as any).centerOfGravity?.x ?? (massProps as any).centerOfMass?.x ?? 0}, {(massProps as any).centerOfGravity?.y ?? (massProps as any).centerOfMass?.y ?? 0}, {(massProps as any).centerOfGravity?.z ?? (massProps as any).centerOfMass?.z ?? 0})</strong></span>
+            <span>COG: <strong className="text-white">({massProps.centerOfMass.x}, {massProps.centerOfMass.y}, {massProps.centerOfMass.z})</strong></span>
           </div>
         </div>
       )}
@@ -506,13 +548,15 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
+                            const targetId = c.constraintId || c.id;
+                            if (!targetId) return;
                             if (onAssemblyIntent) {
                               onAssemblyIntent({
                                 type: 'REMOVE_MATE',
-                                mateId: c.constraintId
+                                mateId: targetId
                               });
                             } else {
-                              assemblyCore.removeConstraint(c.constraintId);
+                              assemblyCore.removeConstraint(targetId);
                               refreshAssembly();
                             }
                           }}
@@ -565,16 +609,16 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
 
                     {/* 6-DOF Grid Badges */}
                     <div className="grid grid-cols-6 gap-1 text-[10px] font-mono text-center">
-                      <div className={`p-1 rounded border ${dof.translation.tx ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Tx</div>
-                      <div className={`p-1 rounded border ${dof.translation.ty ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Ty</div>
-                      <div className={`p-1 rounded border ${dof.translation.tz ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Tz</div>
-                      <div className={`p-1 rounded border ${dof.rotation.rx ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Rx</div>
-                      <div className={`p-1 rounded border ${dof.rotation.ry ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Ry</div>
-                      <div className={`p-1 rounded border ${dof.rotation.rz ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Rz</div>
+                      <div className={`p-1 rounded border ${dof.translation?.tx ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Tx</div>
+                      <div className={`p-1 rounded border ${dof.translation?.ty ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Ty</div>
+                      <div className={`p-1 rounded border ${dof.translation?.tz ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Tz</div>
+                      <div className={`p-1 rounded border ${dof.rotation?.rx ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Rx</div>
+                      <div className={`p-1 rounded border ${dof.rotation?.ry ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Ry</div>
+                      <div className={`p-1 rounded border ${dof.rotation?.rz ? 'bg-amber-950/40 text-amber-400 border-amber-800' : 'bg-slate-900 text-slate-600 border-slate-850'}`}>Rz</div>
                     </div>
 
                     <div className="text-[10px] text-slate-400">
-                      {dof.statusMessage}
+                      {dof.statusMessage || ''}
                     </div>
                   </div>
                 );
@@ -603,7 +647,7 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
                   <label className="block text-[10px] text-slate-400 mb-1">Constraint Type</label>
                   <select
                     value={newConstraintType}
-                    onChange={e => setNewConstraintType(e.target.value as any)}
+                    onChange={e => setNewConstraintType(e.target.value as ConstraintSelectType)}
                     className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-slate-200 focus:outline-none"
                   >
                     <option value="MATE">MATE (Planar Coincident)</option>
@@ -832,39 +876,42 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
           {interferenceReport ? (
             <div className="flex flex-col gap-3">
               <div className={`p-4 rounded-xl border flex items-center justify-between text-xs ${
-                interferenceReport.status === 'NO_INTERFERENCE' ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-400' :
+                (interferenceReport.status || 'NO_INTERFERENCE') === 'NO_INTERFERENCE' ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-400' :
                 interferenceReport.status === 'TOUCHING' ? 'bg-sky-950/20 border-sky-500/30 text-sky-400' :
                 'bg-rose-950/30 border-rose-500/40 text-rose-400'
               }`}>
                 <div className="flex items-center gap-3">
                   <span className="font-mono font-bold uppercase px-2 py-1 bg-slate-900 rounded border border-current">
-                    RESULT: {interferenceReport.status}
+                    RESULT: {interferenceReport.status || (interferenceReport.clashes.length > 0 ? 'INTERFERENCE' : 'NO_INTERFERENCE')}
                   </span>
-                  <span>Evaluated Pairs: <strong>{interferenceReport.evaluatedPairsCount}</strong></span>
+                  <span>Evaluated Pairs: <strong>{interferenceReport.evaluatedPairsCount ?? '--'}</strong></span>
                   <span>Clashes Detected: <strong>{interferenceReport.clashes.length}</strong></span>
-                  <span>Total Interference Volume: <strong>{interferenceReport.totalClashVolumeMm3} mm³</strong></span>
+                  <span>Total Interference Volume: <strong>{interferenceReport.totalClashVolumeMm3 ?? 0} mm³</strong></span>
                 </div>
-                <span className="font-mono text-[10px] text-slate-400">Kernel: {interferenceReport.kernelUsed}</span>
+                <span className="font-mono text-[10px] text-slate-400">Kernel: {interferenceReport.kernelUsed || 'OCCT'}</span>
               </div>
 
               {/* Clash items breakdown */}
               {interferenceReport.clashes.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {interferenceReport.clashes.map(clash => (
+                  {interferenceReport.clashes.map(clash => {
+                    const clashLoc = clash.intersectionLocation || clash.clashCenter;
+                    return (
                     <div key={clash.id} className="p-3 bg-slate-950 rounded-lg border border-rose-900/50 flex flex-col gap-1.5 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-rose-300">{clash.componentAName} &times; {clash.componentBName}</span>
+                        <span className="font-bold text-rose-300">{clash.componentAName || clash.compAName} &times; {clash.componentBName || clash.compBName}</span>
                         <span className="text-[10px] font-mono px-1.5 py-0.5 bg-rose-950 text-rose-400 border border-rose-800 rounded font-bold">
                           {clash.severity}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400">{clash.clashDetails}</p>
+                      <p className="text-[11px] text-slate-400">{clash.clashDetails || ''}</p>
                       <div className="font-mono text-[10px] text-slate-500 flex justify-between border-t border-slate-900 pt-1">
-                        <span>Clash Volume: <strong className="text-slate-300">{clash.intersectionVolumeMm3} mm³</strong></span>
-                        <span>Centroid: ({clash.intersectionLocation?.x ?? 0}, {clash.intersectionLocation?.y ?? 0}, {clash.intersectionLocation?.z ?? 0})</span>
+                        <span>Clash Volume: <strong className="text-slate-300">{clash.intersectionVolumeMm3 ?? clash.overlapVolumeMm3 ?? 0} mm³</strong></span>
+                        <span>Centroid: ({clashLoc?.x ?? 0}, {clashLoc?.y ?? 0}, {clashLoc?.z ?? 0})</span>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="p-6 bg-slate-950 rounded-xl border border-slate-800 text-center text-xs text-emerald-400">
@@ -887,28 +934,32 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
           <div className="flex flex-col gap-3">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Kinematic Mechanism Joints ({joints.length})</span>
             <div className="flex flex-col gap-2">
-              {joints.map(joint => (
+              {joints.map(joint => {
+                const jId = joint.jointId || joint.id;
+                const jPos = joint.currentPosition ?? 0;
+                return (
                 <div
-                  key={joint.jointId}
+                  key={jId}
                   onClick={() => {
-                    setSelectedJointId(joint.jointId);
-                    setJointSliderPos(joint.currentPosition);
+                    setSelectedJointId(jId);
+                    setJointSliderPos(jPos);
                   }}
                   className={`p-3 rounded-lg border cursor-pointer transition flex flex-col gap-1 text-xs ${
-                    joint.jointId === selectedJointId ? 'bg-amber-950/20 border-amber-500/50' : 'bg-slate-950 border-slate-800'
+                    jId === selectedJointId ? 'bg-amber-950/20 border-amber-500/50' : 'bg-slate-950 border-slate-800'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-200">{joint.name}</span>
+                    <span className="font-bold text-slate-200">{joint.name || jId}</span>
                     <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-900 border border-slate-750 text-amber-400 rounded">
-                      {joint.type} ({joint.dofRemaining} DOF)
+                      {joint.type || joint.jointType} ({joint.dofRemaining ?? 1} DOF)
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    Range: [{joint.motionRange.min}, {joint.motionRange.max}] | Pos: {joint.currentPosition.toFixed(1)}
+                    Range: [{joint.motionRange?.min ?? -180}, {joint.motionRange?.max ?? 180}] | Pos: {jPos.toFixed(1)}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -942,10 +993,12 @@ export const AssemblyEnginePanel: React.FC<AssemblyEnginePanelProps> = ({
                 onChange={e => {
                   const val = Number(e.target.value);
                   setJointSliderPos(val);
-                  const activeJoint = joints.find(j => j.jointId === selectedJointId);
+                  const activeJoint = joints.find(j => (j.jointId || j.id) === selectedJointId);
                   if (activeJoint) {
-                    const parent = assemblyCore.getInstance(activeJoint.parentComponentId);
-                    const child = assemblyCore.getInstance(activeJoint.childComponentId);
+                    const parentId = activeJoint.parentComponentId || activeJoint.componentA || '';
+                    const childId = activeJoint.childComponentId || activeJoint.componentB || '';
+                    const parent = parentId ? assemblyCore.getInstance(parentId) : undefined;
+                    const child = childId ? assemblyCore.getInstance(childId) : undefined;
                     if (parent && child) {
                       AssemblyKinematicsEngine.evaluateJointState(activeJoint, val, parent, child);
                       setComponents([...assemblyCore.getAllInstances()]);

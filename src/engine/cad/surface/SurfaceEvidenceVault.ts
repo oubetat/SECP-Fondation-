@@ -21,7 +21,7 @@ export class SurfaceEvidenceVault {
 
   public static generateVerificationChain(): string {
     return this.records
-      .map(r => `[${r.timestamp}] ${r.verdict} | ${r.sourceSystem} | Hash: ${r.canonicalHash.substring(0, 8)}`)
+      .map(r => `[${r.timestamp}] ${r.verdict} | ${r.sourceSystem} | Hash: ${(r.canonicalHash ?? r.hash ?? '').substring(0, 8)}`)
       .join('\n');
   }
 }

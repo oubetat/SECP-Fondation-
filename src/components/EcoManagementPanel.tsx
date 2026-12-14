@@ -6,8 +6,7 @@ import {
   EcoPriority, 
   EcoSeverity, 
   EcoAffectedObject, 
-  EcoTask, 
-  EcoPackage 
+  EcoTask
 } from '../engine/revision/EcoManagementEngine';
 import { HardAcceptanceGate290 } from '../engine/revision/HardAcceptanceGate290';
 import { EngineeringHashChain } from '../engine/evidence/EngineeringHashChain';
@@ -40,7 +39,7 @@ export function EcoManagementPanel() {
 
   // Verification Matrix states
   const [benchmarkPassed, setBenchmarkPassed] = useState<boolean | null>(null);
-  const [benchmarkChecks, setBenchmarkChecks] = useState<any[]>([]);
+  const [benchmarkChecks, setBenchmarkChecks] = useState<{ name: string; passed: boolean; message: string }[]>([]);
 
   // Simulated current user session
   const [currentUser, setCurrentUser] = useState<string>('DESIGN_ENG_1');
@@ -80,8 +79,9 @@ export function EcoManagementPanel() {
       setSelectedEcoId(eco.ecoId);
       setFeedback(`Engineering Change Order ${eco.ecoNumber} created linked to change proposal ${newLinkedChange}!`);
       refreshState();
-    } catch (err: any) {
-      alert(`ECO Creation Blocked: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`ECO Creation Blocked: ${msg}`);
     }
   };
 
@@ -98,8 +98,9 @@ export function EcoManagementPanel() {
       );
       setFeedback(`Successfully transitioned ${selectedEco.ecoNumber} to status: ${nextStatus}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Transition Blocked: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Transition Blocked: ${msg}`);
     }
   };
 
@@ -110,8 +111,9 @@ export function EcoManagementPanel() {
       engine.startTask(selectedEco.ecoId, taskId, currentUser);
       setFeedback(`Task ${taskId} initiated in the background...`);
       refreshState();
-    } catch (err: any) {
-      alert(`Task Launch Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Task Launch Error: ${msg}`);
     }
   };
 
@@ -128,8 +130,9 @@ export function EcoManagementPanel() {
       engine.completeTask(selectedEco.ecoId, taskId, evidenceId, currentUser);
       setFeedback(`Task ${taskId} finalized. Evidence seal registered: ${evidenceId}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Task Completion Blocked: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Task Completion Blocked: ${msg}`);
     }
   };
 
@@ -148,16 +151,23 @@ export function EcoManagementPanel() {
       setReviewComment('');
       setFeedback(`Board signature registered for role: ${reviewRole}`);
       refreshState();
-    } catch (err: any) {
-      alert(`Board Signature Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFeedback(`Board Signature Error: ${msg}`);
     }
   };
 
   // Run Regression Test Suite
-  const handleRunRegressionTest = () => {
-    const report = HardAcceptanceGate290.evaluate();
+  const handleRunRegressionTest = async () => {
+    const report = await HardAcceptanceGate290.executeGateTests();
     setBenchmarkPassed(report.passed);
-    setBenchmarkChecks(report.checks);
+    setBenchmarkChecks(
+      report.results.map((r: { testId?: string; status?: string }) => ({
+        name: r.testId || 'Gate Check',
+        passed: r.status === 'PASS',
+        message: `Verification status: ${r.status || 'UNKNOWN'}`
+      }))
+    );
   };
 
   // Pre-fill complex parameters using AI Design Agent
@@ -800,7 +810,7 @@ export function EcoManagementPanel() {
                       <label className="block text-slate-400 font-medium mb-1">Assigned Domain role</label>
                       <select
                         value={reviewRole}
-                        onChange={e => setReviewRole(e.target.value as any)}
+                        onChange={e => setReviewRole(e.target.value as 'ENGINEERING' | 'MANUFACTURING' | 'QUALITY')}
                         className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 text-xs"
                       >
                         <option value="ENGINEERING">Engineering Branch Reviewer</option>
@@ -813,7 +823,7 @@ export function EcoManagementPanel() {
                       <label className="block text-slate-400 font-medium mb-1">Action Decision</label>
                       <select
                         value={reviewDecision}
-                        onChange={e => setReviewDecision(e.target.value as any)}
+                        onChange={e => setReviewDecision(e.target.value as 'APPROVE' | 'REJECT' | 'REQUEST_CHANGES')}
                         className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 text-xs"
                       >
                         <option value="APPROVE">Approve Release</option>
@@ -868,12 +878,12 @@ export function EcoManagementPanel() {
                   {auditEvents.slice().reverse().map((ev, idx) => (
                     <div key={idx} className="bg-slate-950 p-2.5 rounded border border-slate-900 text-[10px] font-mono space-y-1">
                       <div className="flex justify-between text-slate-500">
-                        <span>Event: {ev.type}</span>
+                        <span>Event: {ev.action}</span>
                         <span>{ev.timestamp.substring(11, 19)}</span>
                       </div>
                       <p className="text-slate-300 font-sans leading-tight">{ev.details}</p>
                       <div className="flex justify-between text-[9px] text-slate-600 border-t border-slate-900 pt-1">
-                        <span>Actor: {ev.actor}</span>
+                        <span>Actor: {ev.user}</span>
                       </div>
                     </div>
                   ))}

@@ -1262,7 +1262,7 @@ export class SupplierCollaborationService {
 
     const event: SupplierAuditEvent = {
       eventId,
-      tenantId: auth.tenantId,
+      tenantId: auth.tenantId || 'TENANT-DEFAULT',
       userIdOrMemberId: auth.userId,
       action,
       resourceId,

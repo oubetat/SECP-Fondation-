@@ -33,7 +33,7 @@ export class HardAcceptanceGate200 {
       sketches: [],
       features: [],
       solids: [
-        { id: solid.id, faceIds: solid.outerShell.orientedFaces.map(of => of.face.id), volume: 1000, mass: 10 }
+        { id: solid.id, faceIds: solid.outerShell.orientedFaces.map(of => of.face.id), volume: 1000 }
       ],
       brepSolids: [solid],
       fingerprint: 'test-fingerprint',

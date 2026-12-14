@@ -62,13 +62,15 @@ import {
   Network,
   Share2,
   Boxes,
-  GitBranch
+  GitBranch,
+  Gauge
 } from 'lucide-react';
 import { CadGeometryKernel, CadSolidEntity } from '../engine/cadKernel';
 import { FeatureHistory } from '../engine/cad-kernel/history/FeatureHistory';
 import { FeatureRegenerator } from '../engine/cad-kernel/history/FeatureRegenerator';
 import { BRepHasher } from '../engine/cad-kernel/topology/BRepHasher';
 import { BRepKernel } from '../engine/cad-kernel/brep/BRepKernel';
+import { BRepSolid } from '../engine/cad-kernel/topology/BRepTopology';
 import { EngineeringDocument } from '../engine/cad-kernel/document/CADDocument';
 import { SketchUIIntegration } from '../engine/cad-kernel/ui-integration/SketchUIIntegration';
 import { CanonicalDocumentUIAdapter } from '../engine/cad-kernel/ui/CanonicalDocumentUIAdapter';
@@ -95,16 +97,32 @@ import { RevolveTool277 } from '../engine/viewport/RevolveTool277';
 import { SweepTool277 } from '../engine/viewport/SweepTool277';
 import { LoftTool277 } from '../engine/viewport/LoftTool277';
 import { CanonicalIntentDispatcher277 } from '../engine/viewport/CanonicalIntentDispatcher277';
+import { RevolveIntent, SweepIntent, LoftIntent } from '../engine/viewport/EngineeringIntent277';
 
 interface SketchEditorPanelProps {
   canonicalDocument?: EngineeringDocument;
   activeSketchId?: string | null;
   canonicalSketch?: CanonicalSketch;
   onCanonicalUpdate?: (doc: EngineeringDocument, sketch?: CanonicalSketch) => void;
-  onExtrude?: (entities: any[]) => void;
-  onRevolve?: (entities: any[], angle?: number, axis?: any) => void;
-  onSweep?: (entities: any[], path?: any[], options?: any) => void;
-  onLoft?: (sections: any[], options?: any) => void;
+  onExtrude?: (entities: SketchEntity[]) => void;
+  onRevolve?: (entities: SketchEntity[], angle?: number, axis?: { x: number; y: number; z?: number }) => void;
+  onSweep?: (
+    entities: SketchEntity[],
+    path?: Array<{ x: number; y: number; z?: number }>,
+    options?: {
+      orientation?: 'FOLLOW_PATH' | 'FIXED' | 'NORMAL_TO_PATH' | 'REFERENCE_BASED';
+      twistAngleDeg?: number;
+      scale?: number;
+    }
+  ) => void;
+  onLoft?: (
+    sections: Array<Array<{ x: number; y: number; z?: number }>>,
+    options?: {
+      closed?: boolean;
+      solidMode?: boolean;
+      operation?: 'NEW' | 'JOIN' | 'CUT' | 'INTERSECT';
+    }
+  ) => void;
   onSwitchToPrecisionGCS?: () => void;
 }
 
@@ -236,29 +254,6 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
     return CanonicalDocumentUIAdapter.getDerivedDesignTree(canonicalDocument);
   }, [canonicalDocument]);
 
-  // Command palette listener for 'S' key and Delete/Escape shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) return;
-      if (e.key === 's' || e.key === 'S') {
-        e.preventDefault();
-        setShowCommandSearchModal(prev => !prev);
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedEntity) {
-        e.preventDefault();
-        const updated = mutateDeleteFlatEntity(activeCanonical, selectedEntity);
-        commitCanonicalMutation(updated);
-        setSelectedEntity(null);
-        notify("Deleted selected entity");
-      } else if (e.key === 'Escape') {
-        setActiveTool('SELECT');
-        setIsDrawing(false);
-        setDrawingStart(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedEntity, activeCanonical]);
-
   // Show status feedback helper
   const notify = (msg: string) => {
     setStatusMessage(msg);
@@ -314,10 +309,31 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
     if (canonicalDocument && onCanonicalUpdate) {
       const updatedDoc = updateCanonicalSketchInDocument(canonicalDocument, updatedCanonical);
       onCanonicalUpdate(updatedDoc, updatedCanonical);
-    } else if (onCanonicalUpdate) {
-      onCanonicalUpdate(canonicalDocument!, updatedCanonical);
     }
   };
+
+  // Command palette listener for 'S' key and Delete/Escape shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) return;
+      if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        setShowCommandSearchModal(prev => !prev);
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedEntity) {
+        e.preventDefault();
+        const updated = mutateDeleteFlatEntity(activeCanonical, selectedEntity);
+        commitCanonicalMutation(updated);
+        setSelectedEntity(null);
+        notify("Deleted selected entity");
+      } else if (e.key === 'Escape') {
+        setActiveTool('SELECT');
+        setIsDrawing(false);
+        setDrawingStart(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedEntity, activeCanonical]);
 
   // Insert Preset Vent Grid Sketch (Sketch9)
   const loadPresetVentGrid = () => {
@@ -671,7 +687,7 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
 
     for (let i = 1; i < copies; i++) {
       const angle = (i * 2 * Math.PI) / copies;
-      const rotatedPoints = target.points.map(p => {
+      const rotatedPoints = target.points.map((p: { x: number; y: number }) => {
         const dx = p.x - centerOfCanvas.x;
         const dy = p.y - centerOfCanvas.y;
         return {
@@ -705,7 +721,7 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
     if (!target) return;
 
     const axisX = 400;
-    const mirroredPoints = target.points.map(p => ({
+    const mirroredPoints = target.points.map((p: { x: number; y: number }) => ({
       x: Math.round(axisX - (p.x - axisX)),
       y: p.y
     }));
@@ -734,11 +750,11 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
         if (regen.success) {
           onCanonicalUpdate(regen.document);
           
-          const solid = regen.evaluatedShape as any;
+          const solid: BRepSolid | undefined = regen.evaluatedShape;
           if (solid) {
             const evidence = BRepHasher.computeEvidence(solid);
             const brepKernel = new BRepKernel();
-            let rawVol = brepKernel.computeVolume(solid as any);
+            const rawVol = brepKernel.computeVolume(solid);
             const volMm3 = Math.round(rawVol < 1 ? rawVol * 1e9 : rawVol);
             notify(`✅ B-Rep Solid Extrusion verified! Hash: ${evidence.geometryHash.substring(0,8)} | Vol: ${volMm3} mm³`);
           }
@@ -746,8 +762,9 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
           const msgs = regen.diagnostics.join(' | ');
           notify(`Regeneration failed: ${msgs || "Sketch profile is open or invalid"}`);
         }
-      } catch (err: any) {
-        notify(`CAD Kernel Error: ${err.message}`);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        notify(`CAD Kernel Error: ${message}`);
       }
     } else if (onExtrude) {
       const sketchEnts = entities.length > 0 ? entities : engine.getEntities();
@@ -776,17 +793,24 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
           360,
           { x: 1, y: 0, z: 0 }
         );
-        (intent.parameters as any).sketchEntities = sketchEnts;
+        const dispatchedIntent: RevolveIntent = {
+          ...intent,
+          parameters: {
+            ...intent.parameters,
+            sketchEntities: sketchEnts
+          } as RevolveIntent['parameters'] & { sketchEntities: SketchEntity[] }
+        };
 
-        const result = await CanonicalIntentDispatcher277.dispatch(intent, canonicalDocument);
+        const result = await CanonicalIntentDispatcher277.dispatch(dispatchedIntent, canonicalDocument);
         if (result.success && result.evaluationResult) {
           onCanonicalUpdate(result.evaluationResult.document);
           notify("Applied Revolved Boss/Base successfully!");
         } else {
           notify(`Revolve operation failed: ${result.error || 'Unknown error'}`);
         }
-      } catch (err: any) {
-        notify(`Geometric Revolve Error: ${err.message}`);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        notify(`Geometric Revolve Error: ${message}`);
       }
     } else {
       notify("Please open or select an active document and sketch to apply Revolve");
@@ -818,17 +842,24 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
           defaultPath,
           { orientation: 'FOLLOW_PATH', twistAngleDeg: 0, operation: 'NEW' }
         );
-        (intent.parameters as any).sketchEntities = sketchEnts;
+        const dispatchedIntent: SweepIntent = {
+          ...intent,
+          parameters: {
+            ...intent.parameters,
+            sketchEntities: sketchEnts
+          } as SweepIntent['parameters'] & { sketchEntities: SketchEntity[] }
+        };
 
-        const result = await CanonicalIntentDispatcher277.dispatch(intent, canonicalDocument);
+        const result = await CanonicalIntentDispatcher277.dispatch(dispatchedIntent, canonicalDocument);
         if (result.success && result.evaluationResult) {
           onCanonicalUpdate(result.evaluationResult.document);
           notify("Applied Swept Boss/Base successfully!");
         } else {
           notify(`Sweep failed: ${result.error || 'Unknown error'}`);
         }
-      } catch (err: any) {
-        notify(`Geometric Sweep Error: ${err.message}`);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        notify(`Geometric Sweep Error: ${message}`);
       }
     } else {
       notify("Please open or select an active document and sketch to apply Sweep");
@@ -879,17 +910,24 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
             operation: 'NEW'
           }
         );
-        (intent.parameters as any).sketchEntities = sketchEnts;
+        const dispatchedIntent: LoftIntent = {
+          ...intent,
+          parameters: {
+            ...intent.parameters,
+            sketchEntities: sketchEnts
+          } as LoftIntent['parameters'] & { sketchEntities: SketchEntity[] }
+        };
 
-        const result = await CanonicalIntentDispatcher277.dispatch(intent, canonicalDocument);
+        const result = await CanonicalIntentDispatcher277.dispatch(dispatchedIntent, canonicalDocument);
         if (result.success && result.evaluationResult) {
           onCanonicalUpdate(result.evaluationResult.document);
           notify("Applied Lofted Boss/Base successfully!");
         } else {
           notify(`Loft failed: ${result.error || 'Unknown error'}`);
         }
-      } catch (err: any) {
-        notify(`Geometric Loft Error: ${err.message}`);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        notify(`Geometric Loft Error: ${message}`);
       }
     } else {
       notify("Please open or select an active document to apply Loft");
@@ -1087,7 +1125,7 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
 
   const isFeatureSelected = useMemo(() => {
     if (!selectedEntity || !canonicalDocument) return false;
-    return canonicalDocument.features.some(f => (f.featureId || f.id) === selectedEntity);
+    return (canonicalDocument.features ?? []).some(f => (f.featureId || f.id) === selectedEntity);
   }, [selectedEntity, canonicalDocument]);
 
   const currentEntity = entities.find(e => e.id === selectedEntity);
@@ -1537,12 +1575,7 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
               {leftSidebarMode === 'PROPERTIES' && (
                 <div className="space-y-4 h-full overflow-hidden flex flex-col">
                   {isFeatureSelected ? (
-                    <PropertiesPanel 
-                      canonicalDocument={canonicalDocument || undefined}
-                      selectedFeatureId={selectedEntity}
-                      onCanonicalUpdate={onCanonicalUpdate}
-                      className="border-0 bg-transparent p-0"
-                    />
+                    <PropertiesPanel />
                   ) : selectedEntity ? (
                     <div className="space-y-4">
                       <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-3">
@@ -1937,25 +1970,7 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
                     </div>
 
                     <div className="space-y-2 flex-1 flex flex-col min-h-0">
-                      <FeatureTreePanel 
-                        canonicalDocument={canonicalDocument || undefined}
-                        selectedFeatureId={selectedEntity || undefined}
-                        onSelectFeature={id => setSelectedEntity(id)}
-                        onToggleSuppression={id => {
-                          if (!canonicalDocument || !onCanonicalUpdate) return;
-                          const { result, evaluation } = CanonicalDocumentUIAdapter.executeSuppressFeature(canonicalDocument, id);
-                          if (result.success && evaluation) {
-                            onCanonicalUpdate(evaluation.document);
-                          }
-                        }}
-                        onDeleteFeature={id => {
-                          if (!canonicalDocument || !onCanonicalUpdate) return;
-                          const { result, evaluation } = CanonicalDocumentUIAdapter.executeDeleteFeature(canonicalDocument, id);
-                          if (result.success && evaluation) {
-                            onCanonicalUpdate(evaluation.document);
-                          }
-                        }}
-                      />
+                      <FeatureTreePanel />
                     </div>
                   </div>
 
@@ -2167,7 +2182,7 @@ export function SketchEditorPanel({ canonicalDocument, activeSketchId, canonical
 
                   {ent.type === 'SPLINE' && ent.points.length >= 2 && (
                     <path
-                      d={ent.points.reduce((acc, p, idx) => idx === 0 ? `M ${p.x} ${p.y}` : `${acc} L ${p.x} ${p.y}`, '')}
+                      d={ent.points.reduce((acc: string, p: { x: number; y: number }, idx: number) => idx === 0 ? `M ${p.x} ${p.y}` : `${acc} L ${p.x} ${p.y}`, '')}
                       fill="none" stroke={strokeColor} strokeWidth={isSel ? 3 : 2} strokeDasharray={strokeDash}
                     />
                   )}

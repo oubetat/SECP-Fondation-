@@ -15,7 +15,7 @@ export function ComponentBrowser({ parts, onInsert }: ComponentBrowserProps) {
 
   const filteredParts = parts.filter(p => 
     p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    p.partId.toLowerCase().includes(searchTerm.toLowerCase())
+    (p.partId ?? p.id).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -40,30 +40,32 @@ export function ComponentBrowser({ parts, onInsert }: ComponentBrowserProps) {
             <div className="text-[10px] uppercase tracking-widest">No Components Found</div>
           </div>
         ) : (
-          filteredParts.map(part => (
-            <div 
-              key={part.partId}
-              className="p-3 bg-slate-900 border border-slate-800 rounded group hover:border-blue-800 transition-all cursor-default"
-            >
-              <div className="flex justify-between items-start mb-2">
-                <div className="flex items-center gap-2 overflow-hidden">
-                  <Box className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                  <div className="font-bold text-slate-200 truncate text-[11px]">{part.name}</div>
+          filteredParts.map(part => {
+            const resolvedPartId = part.partId ?? part.id;
+            return (
+              <div 
+                key={resolvedPartId}
+                className="p-3 bg-slate-900 border border-slate-800 rounded group hover:border-blue-800 transition-all cursor-default"
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <div className="flex items-center gap-2 overflow-hidden">
+                    <Box className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                    <div className="font-bold text-slate-200 truncate text-[11px]">{part.name}</div>
+                  </div>
+                  <button 
+                    onClick={() => onInsert(resolvedPartId)}
+                    className="p-1 bg-blue-900/30 text-blue-400 rounded hover:bg-blue-900/50 transition-colors"
+                    title="Insert into Assembly"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
                 </div>
-                <button 
-                  onClick={() => onInsert(part.partId)}
-                  className="p-1 bg-blue-900/30 text-blue-400 rounded hover:bg-blue-900/50 transition-colors"
-                  title="Insert into Assembly"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
 
-              <div className="grid grid-cols-2 gap-2 mb-3">
-                <div className="flex items-center gap-1 text-[9px] text-slate-500">
-                  <Tag className="w-3 h-3" />
-                  ID: {part.partId}
-                </div>
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  <div className="flex items-center gap-1 text-[9px] text-slate-500">
+                    <Tag className="w-3 h-3" />
+                    ID: {resolvedPartId}
+                  </div>
                 <div className="flex items-center gap-1 text-[9px] text-slate-500">
                   <History className="w-3 h-3" />
                   REV: V{part.revision}
@@ -81,11 +83,12 @@ export function ComponentBrowser({ parts, onInsert }: ComponentBrowserProps) {
                 </div>
               </div>
 
-              <div className="mt-2 text-[8px] text-slate-600 font-mono overflow-hidden whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
-                HASH: {part.geometryHash || 'NO_HASH'}
+                <div className="mt-2 text-[8px] text-slate-600 font-mono overflow-hidden whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                  HASH: {part.geometryHash || 'NO_HASH'}
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
       
@@ -96,7 +99,7 @@ export function ComponentBrowser({ parts, onInsert }: ComponentBrowserProps) {
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1">
           {parts.slice(0, 3).map(p => (
-            <div key={p.partId} className="w-8 h-8 rounded bg-slate-900 border border-slate-800 flex items-center justify-center flex-shrink-0 hover:border-blue-700 cursor-pointer transition-colors">
+            <div key={p.partId ?? p.id} className="w-8 h-8 rounded bg-slate-900 border border-slate-800 flex items-center justify-center flex-shrink-0 hover:border-blue-700 cursor-pointer transition-colors">
               <Box className="w-4 h-4 text-slate-600" />
             </div>
           ))}

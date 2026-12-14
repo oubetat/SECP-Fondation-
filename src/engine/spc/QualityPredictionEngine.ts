@@ -1,4 +1,4 @@
-import { SPCObservation, ProcessBaseline, DriftState } from './SPCTypes';
+import { SPCObservation, ProcessBaseline, ProcessDriftAssessment } from './SPCTypes';
 
 export interface ProcessHealthPrediction {
   probabilityOfDefect: number;
@@ -9,7 +9,7 @@ export class QualityPredictionEngine {
   public static predictProcessHealth(
     dataset: SPCObservation[],
     baseline: ProcessBaseline,
-    drift: DriftState
+    drift: ProcessDriftAssessment
   ): ProcessHealthPrediction {
     let probabilityOfDefect = 0.1;
     let recommendedAction = 'Process is stable. Continue normal operations.';

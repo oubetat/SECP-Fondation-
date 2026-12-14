@@ -26,11 +26,15 @@ import {
   BEARING_MATERIALS
 } from '../engine/assembly/bearing/BearingTypes';
 import { HardAcceptanceGate222, Gate222Result } from '../engine/validation/HardAcceptanceGate222';
-import { AssemblyEngine } from '../engine/assembly/AssemblyCore';
-import { AssemblyComponent, PartDefinition } from '../engine/assembly/AssemblyConstraintTypes';
+import {
+  AssemblyCore,
+  AssemblyComponent,
+  PartDefinition,
+  Transform3D
+} from '../engine/assembly/AssemblyCore';
 
 interface BearingEngineeringWorkspaceProps {
-  engine: AssemblyEngine;
+  engine: AssemblyCore;
   onAddLog: (msg: string) => void;
   onSelectComponent: (instanceId: string) => void;
 }
@@ -133,7 +137,8 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
     const B = activeBearing.width;
 
     // Build Part Definition
-    const partDef: PartDefinition = {
+    const partDef = new PartDefinition({
+      id: activeBearing.partNumber,
       partId: activeBearing.partNumber,
       name: `${activeBearing.standard} ${activeBearing.partNumber} (${d}x${D}x${B})`,
       materialId: activeBearing.material,
@@ -142,17 +147,18 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
       massKg: activeBearing.massProperties.massKg,
       revision: 1,
       geometryHash: activeBearing.geometryHash
-    };
+    });
 
     engine.registerPart(partDef);
 
     // Look for existing shaft to auto-mate with or create standalone
-    const state = engine.getState();
-    const existingShaft = state.components.find(c => c.name.toLowerCase().includes('shaft') || c.name.toLowerCase().includes('pin'));
+    const existingShaft = engine
+      .getAllInstances()
+      .find((c) => c.name.toLowerCase().includes('shaft') || c.name.toLowerCase().includes('pin'));
 
     if (existingShaft) {
       const recog = BearingPlacementEngine.recognizeShaft(existingShaft, d, activeBearing);
-      const placement = BearingPlacementEngine.placeBearingOnShaft(activeBearing, existingShaft, recog, state.assemblyId, 30);
+      const placement = BearingPlacementEngine.placeBearingOnShaft(activeBearing, existingShaft, recog, 'asm-root-001', 30);
       
       engine.insertInstance(placement.assemblyComponent);
       for (const c of placement.constraints) {
@@ -165,24 +171,27 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
     } else {
       // Standalone placement
       const instId = `inst-brg-${activeBearing.bearingId.toLowerCase()}-${Date.now().toString().slice(-4)}`;
-      const comp: AssemblyComponent = {
+      const comp = new AssemblyComponent({
+        id: instId,
         instanceId: instId,
         partId: activeBearing.partNumber,
         name: `${activeBearing.standard} ${activeBearing.partNumber} Bearing`,
-        placementTransform: {
+        placementTransform: new Transform3D({
           position: { x: 0, y: 0, z: 20 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 20, 0, 0, 0, 1]
-        },
-        worldTransform: {
+        }),
+        worldTransform: new Transform3D({
           position: { x: 0, y: 0, z: 20 },
           rotation: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
           matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 20, 0, 0, 0, 1]
-        },
+        }),
         suppressed: false,
         fixed: false,
         revision: 1
-      };
+      });
       engine.insertInstance(comp);
       onSelectComponent(instId);
       onAddLog(`Inserted standalone ${activeBearing.partNumber} bearing into assembly workspace.`);
@@ -210,22 +219,23 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
 
         {/* Quick Gate Trigger Status */}
         <button
-          onClick={async () => {
-            setIsRunningGate222(true);
-            onAddLog("Executing Hard Acceptance Gate 222 (35 assertions across 9 bearing categories)...");
-            setTimeout(async () => {
-              try {
-                const result = await new HardAcceptanceGate222().validate();
-                setGate222Result(result);
-                setIsRunningGate222(false);
-                setSubTab('GATE_222');
-                onAddLog(`Gate 222 completed successfully! Verdict: ${result.verdict}. 15 Evidence files generated.`);
-              } catch (e: any) {
-                setIsRunningGate222(false);
-                onAddLog(`Gate 222 Error: ${e.message}`);
-              }
-            }, 600);
-          }}
+                onClick={async () => {
+                  setIsRunningGate222(true);
+                  onAddLog("Executing Hard Acceptance Gate 222 (35 assertions across 9 bearing categories)...");
+                  setTimeout(async () => {
+                    try {
+                      const result = await new HardAcceptanceGate222().validate();
+                      setGate222Result(result);
+                      setIsRunningGate222(false);
+                      setSubTab('GATE_222');
+                      onAddLog(`Gate 222 completed successfully! Verdict: ${result.verdict}. 15 Evidence files generated.`);
+                    } catch (e: unknown) {
+                      setIsRunningGate222(false);
+                      const msg = e instanceof Error ? e.message : String(e);
+                      onAddLog(`Gate 222 Error: ${msg}`);
+                    }
+                  }, 600);
+                }}
           disabled={isRunningGate222}
           className="px-2.5 py-1.5 rounded text-[8.5px] font-black uppercase tracking-wider flex items-center gap-1.5 bg-emerald-950/60 hover:bg-emerald-900 text-emerald-400 border border-emerald-800 transition-all active:scale-95 shadow"
         >
@@ -236,19 +246,19 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
 
       {/* Sub Navigation Bar */}
       <div className="flex border-b border-slate-800 bg-slate-950 px-2">
-        {[
+        {([
           { key: 'CATALOG', label: 'Catalog Browser', icon: Search },
           { key: 'SECTION_VIEW', label: 'Section & B-Rep', icon: Eye },
           { key: 'FITS_TOLERANCES', label: 'Fits & Clearances', icon: Sliders },
           { key: 'KINEMATICS', label: 'Planetary Kinematics', icon: RotateCw },
           { key: 'GATE_222', label: 'Certification Gate', icon: ShieldCheck }
-        ].map(t => {
+        ] as const).map(t => {
           const Icon = t.icon;
           const isActive = subTab === t.key;
           return (
             <button
               key={t.key}
-              onClick={() => setSubTab(t.key as any)}
+              onClick={() => setSubTab(t.key)}
               className={`flex-1 py-2 text-[8.5px] font-black uppercase tracking-wider border-b-2 transition-colors flex items-center justify-center gap-1.5 ${
                 isActive
                   ? 'border-amber-500 text-amber-400 bg-amber-950/20'
@@ -285,7 +295,7 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
               <div>
                 <select
                   value={selectedType}
-                  onChange={(e) => setSelectedType(e.target.value as any)}
+                  onChange={(e) => setSelectedType(e.target.value as BearingType | 'ALL')}
                   className="w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-[8.5px] font-mono text-slate-200 focus:border-amber-500 outline-none"
                 >
                   <option value="ALL">All Bearing Types (9 Classes)</option>
@@ -304,7 +314,7 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
               <div>
                 <select
                   value={selectedStandard}
-                  onChange={(e) => setSelectedStandard(e.target.value as any)}
+                  onChange={(e) => setSelectedStandard(e.target.value as BearingStandard | 'ALL')}
                   className="w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-[8.5px] font-mono text-slate-200 focus:border-amber-500 outline-none"
                 >
                   <option value="ALL">All International Standards</option>
@@ -385,8 +395,8 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                 <div>
                   <label className="text-[7.5px] text-slate-500 font-bold block uppercase mb-1">Enclosure</label>
                   <select
-                    value={selectedConfig}
-                    onChange={(e) => setSelectedConfig(e.target.value as any)}
+                    value={selectedConfig ?? ''}
+                    onChange={(e) => setSelectedConfig((e.target.value || null) as BearingConfiguration | null)}
                     className="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[8px] font-mono text-slate-200"
                   >
                     <option value="OPEN">Open</option>
@@ -401,8 +411,8 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                 <div>
                   <label className="text-[7.5px] text-slate-500 font-bold block uppercase mb-1">Material</label>
                   <select
-                    value={selectedMaterial}
-                    onChange={(e) => setSelectedMaterial(e.target.value as any)}
+                    value={selectedMaterial ?? ''}
+                    onChange={(e) => setSelectedMaterial((e.target.value || null) as BearingMaterialGrade | null)}
                     className="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[8px] font-mono text-slate-200"
                   >
                     <option value="BEARING_STEEL_100CR6">100Cr6 / 52100 Steel</option>
@@ -416,8 +426,8 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                 <div>
                   <label className="text-[7.5px] text-slate-500 font-bold block uppercase mb-1">Tolerance Class</label>
                   <select
-                    value={selectedTolClass}
-                    onChange={(e) => setSelectedTolClass(e.target.value as any)}
+                    value={selectedTolClass ?? ''}
+                    onChange={(e) => setSelectedTolClass((e.target.value || null) as ToleranceClass | null)}
                     className="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[8px] font-mono text-slate-200"
                   >
                     <option value="ABEC_1_NORMAL">ABEC-1 / Normal (P0)</option>
@@ -431,8 +441,8 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                 <div>
                   <label className="text-[7.5px] text-slate-500 font-bold block uppercase mb-1">Internal Clearance</label>
                   <select
-                    value={selectedRadClearance}
-                    onChange={(e) => setSelectedRadClearance(e.target.value as any)}
+                    value={selectedRadClearance ?? ''}
+                    onChange={(e) => setSelectedRadClearance((e.target.value || null) as RadialClearanceClass | null)}
                     className="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[8px] font-mono text-slate-200"
                   >
                     <option value="C2">C2 (Tight)</option>
@@ -577,7 +587,7 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                 )}
 
                 {/* Seals */}
-                {showSeals && (activeBearing.configuration === 'SEALED_2RS' || activeBearing.configuration === 'SHIELDED_ZZ') && (
+                {showSeals && activeBearing && (activeBearing.configuration === 'SEALED_2RS' || activeBearing.configuration === 'SHIELDED_ZZ') && (
                   <>
                     <rect x="123" y="58" width="4" height="24" fill="#f43f5e" stroke="#fb7185" strokeWidth="1" rx="1" />
                     <rect x="233" y="58" width="4" height="24" fill="#f43f5e" stroke="#fb7185" strokeWidth="1" rx="1" />
@@ -666,6 +676,7 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
         {/* 3. FITS, TOLERANCES & CLEARANCE CALCULATOR */}
         {/* ================================================================= */}
         {subTab === 'FITS_TOLERANCES' && (
+          activeBearing ? (
           <div className="space-y-4">
             {/* Input Parameters */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900/40 p-3 rounded-lg border border-slate-800">
@@ -684,9 +695,13 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                     <input
                       type="number"
                       step="0.001"
-                      value={shaftDiaInput}
-                      onChange={(e) => setShaftDiaInput(parseFloat(e.target.value) || activeBearing.boreDiameter)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-[9px] font-mono text-slate-200"
+                      value={shaftDiaInput ?? ''}
+                      placeholder="UNASSIGNED"
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        setShaftDiaInput(Number.isFinite(val) ? val : null);
+                      }}
+                      className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-[9px] font-mono text-slate-200 placeholder:text-slate-600"
                     />
                   </div>
 
@@ -694,7 +709,7 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                     <label className="text-[7.5px] text-slate-500 font-bold uppercase block mb-1">ISO Shaft Tolerance</label>
                     <select
                       value={shaftFitClass}
-                      onChange={(e) => setShaftFitClass(e.target.value as any)}
+                      onChange={(e) => setShaftFitClass(e.target.value as ShaftFitClass)}
                       className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-[8.5px] font-mono text-slate-200"
                     >
                       <option value="k5">k5 (Standard Rotating Inner Ring)</option>
@@ -707,27 +722,33 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                 </div>
 
                 {/* Shaft Fit Output Card */}
-                <div className="bg-slate-950 p-2.5 rounded border border-slate-900 space-y-1.5 text-[8px] font-mono">
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-500">FIT CLASSIFICATION</span>
-                    <span className={`px-1.5 py-0.5 rounded font-bold ${
-                      fitAnalysis.shaftFit.fitType === 'INTERFERENCE_FIT'
-                        ? 'bg-rose-950 text-rose-400 border border-rose-800'
-                        : fitAnalysis.shaftFit.fitType === 'TRANSITION_FIT'
-                        ? 'bg-amber-950 text-amber-400 border border-amber-800'
-                        : 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                    }`}>
-                      {fitAnalysis.shaftFit.fitType}
-                    </span>
+                {fitAnalysis ? (
+                  <div className="bg-slate-950 p-2.5 rounded border border-slate-900 space-y-1.5 text-[8px] font-mono">
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-500">FIT CLASSIFICATION</span>
+                      <span className={`px-1.5 py-0.5 rounded font-bold ${
+                        fitAnalysis.shaftFit.fitType === 'INTERFERENCE_FIT'
+                          ? 'bg-rose-950 text-rose-400 border border-rose-800'
+                          : fitAnalysis.shaftFit.fitType === 'TRANSITION_FIT'
+                          ? 'bg-amber-950 text-amber-400 border border-amber-800'
+                          : 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                      }`}>
+                        {fitAnalysis.shaftFit.fitType}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">FIT BOUNDS</span>
+                      <span className="font-bold text-slate-300">
+                        [{fitAnalysis.shaftFit.minFitUm} µm, {fitAnalysis.shaftFit.maxFitUm} µm]
+                      </span>
+                    </div>
+                    <p className="text-[7px] text-slate-500 italic">{fitAnalysis.shaftFit.recommendation}</p>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">FIT BOUNDS</span>
-                    <span className="font-bold text-slate-300">
-                      [{fitAnalysis.shaftFit.minFitUm} µm, {fitAnalysis.shaftFit.maxFitUm} µm]
-                    </span>
+                ) : (
+                  <div className="bg-slate-950 p-2.5 rounded border border-slate-900 text-[8px] font-mono text-slate-500">
+                    Enter Measured Shaft &amp; Housing diameters to compute shaft fit.
                   </div>
-                  <p className="text-[7px] text-slate-500 italic">{fitAnalysis.shaftFit.recommendation}</p>
-                </div>
+                )}
               </div>
 
               {/* Housing Fit Column */}
@@ -745,9 +766,13 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                     <input
                       type="number"
                       step="0.001"
-                      value={housingBoreInput}
-                      onChange={(e) => setHousingBoreInput(parseFloat(e.target.value) || activeBearing.outerDiameter)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-[9px] font-mono text-slate-200"
+                      value={housingBoreInput ?? ''}
+                      placeholder="UNASSIGNED"
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        setHousingBoreInput(Number.isFinite(val) ? val : null);
+                      }}
+                      className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-[9px] font-mono text-slate-200 placeholder:text-slate-600"
                     />
                   </div>
 
@@ -755,7 +780,7 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                     <label className="text-[7.5px] text-slate-500 font-bold uppercase block mb-1">ISO Housing Tolerance</label>
                     <select
                       value={housingFitClass}
-                      onChange={(e) => setHousingFitClass(e.target.value as any)}
+                      onChange={(e) => setHousingFitClass(e.target.value as HousingFitClass)}
                       className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-[8.5px] font-mono text-slate-200"
                     >
                       <option value="H7">H7 (Stationary Outer Ring / Easy Float)</option>
@@ -767,46 +792,59 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                 </div>
 
                 {/* Housing Fit Output Card */}
-                <div className="bg-slate-950 p-2.5 rounded border border-slate-900 space-y-1.5 text-[8px] font-mono">
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-500">FIT CLASSIFICATION</span>
-                    <span className={`px-1.5 py-0.5 rounded font-bold ${
-                      fitAnalysis.housingFit.fitType === 'CLEARANCE_FIT'
-                        ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                        : 'bg-amber-950 text-amber-400 border border-amber-800'
-                    }`}>
-                      {fitAnalysis.housingFit.fitType}
-                    </span>
+                {fitAnalysis ? (
+                  <div className="bg-slate-950 p-2.5 rounded border border-slate-900 space-y-1.5 text-[8px] font-mono">
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-500">FIT CLASSIFICATION</span>
+                      <span className={`px-1.5 py-0.5 rounded font-bold ${
+                        fitAnalysis.housingFit.fitType === 'CLEARANCE_FIT'
+                          ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                          : 'bg-amber-950 text-amber-400 border border-amber-800'
+                      }`}>
+                        {fitAnalysis.housingFit.fitType}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">FIT BOUNDS</span>
+                      <span className="font-bold text-slate-300">
+                        [{fitAnalysis.housingFit.minFitUm} µm, {fitAnalysis.housingFit.maxFitUm} µm]
+                      </span>
+                    </div>
+                    <p className="text-[7px] text-slate-500 italic">{fitAnalysis.housingFit.recommendation}</p>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">FIT BOUNDS</span>
-                    <span className="font-bold text-slate-300">
-                      [{fitAnalysis.housingFit.minFitUm} µm, {fitAnalysis.housingFit.maxFitUm} µm]
-                    </span>
+                ) : (
+                  <div className="bg-slate-950 p-2.5 rounded border border-slate-900 text-[8px] font-mono text-slate-500">
+                    Enter Measured Shaft &amp; Housing diameters to compute housing fit.
                   </div>
-                  <p className="text-[7px] text-slate-500 italic">{fitAnalysis.housingFit.recommendation}</p>
-                </div>
+                )}
               </div>
             </div>
 
             {/* Operating Internal Clearance Result */}
-            <div className="bg-gradient-to-r from-slate-900 to-slate-950 p-3 rounded-lg border border-slate-800 flex items-center justify-between">
-              <div>
-                <div className="text-[9.5px] font-black text-slate-200 uppercase">
-                  Operating Radial Clearance (Post-Mounting)
+            {fitAnalysis && (
+              <div className="bg-gradient-to-r from-slate-900 to-slate-950 p-3 rounded-lg border border-slate-800 flex items-center justify-between">
+                <div>
+                  <div className="text-[9.5px] font-black text-slate-200 uppercase">
+                    Operating Radial Clearance (Post-Mounting)
+                  </div>
+                  <div className="text-[8px] text-slate-400 font-mono">
+                    Calculated after inner ring expansion (+{(fitAnalysis.shaftFit.operatingExpansionMm * 1000).toFixed(1)} µm) and housing compression
+                  </div>
                 </div>
-                <div className="text-[8px] text-slate-400 font-mono">
-                  Calculated after inner ring expansion (+{(fitAnalysis.shaftFit.operatingExpansionMm * 1000).toFixed(1)} µm) and housing compression
+                <div className="text-right font-mono">
+                  <span className="text-[16px] font-black text-emerald-400 block">
+                    {fitAnalysis.operatingInternalClearanceUm.toFixed(1)} µm
+                  </span>
+                  <span className="text-[7.5px] text-slate-500 font-bold uppercase">ISO 5753-1 STATUS: {fitAnalysis.operatingClearanceStatus}</span>
                 </div>
               </div>
-              <div className="text-right font-mono">
-                <span className="text-[16px] font-black text-emerald-400 block">
-                  {fitAnalysis.operatingInternalClearanceUm.toFixed(1)} µm
-                </span>
-                <span className="text-[7.5px] text-slate-500 font-bold uppercase">ISO 5753-1 STATUS: PASS</span>
-              </div>
-            </div>
+            )}
           </div>
+          ) : (
+            <div className="p-4 bg-slate-900/40 rounded-lg border border-slate-800 text-[9px] font-mono text-slate-400">
+              Select a bearing from the Catalog Browser to configure ISO shaft and housing fits.
+            </div>
+          )
         )}
 
         {/* ================================================================= */}
@@ -819,15 +857,15 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
               <div className="space-y-1.5">
                 <div className="flex justify-between text-[8.5px] font-mono">
                   <span className="text-slate-400 font-bold">Inner Ring Speed</span>
-                  <span className="text-amber-400 font-black">{innerRpm} RPM</span>
+                  <span className="text-amber-400 font-black">{innerRpm !== null ? `${innerRpm} RPM` : 'UNASSIGNED'}</span>
                 </div>
                 <input
                   type="range"
                   min="0"
                   max="10000"
                   step="100"
-                  value={innerRpm}
-                  onChange={(e) => setInnerRpm(parseInt(e.target.value))}
+                  value={innerRpm ?? 0}
+                  onChange={(e) => setInnerRpm(parseInt(e.target.value, 10))}
                   className="w-full accent-amber-500 bg-slate-950"
                 />
               </div>
@@ -835,15 +873,15 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
               <div className="space-y-1.5">
                 <div className="flex justify-between text-[8.5px] font-mono">
                   <span className="text-slate-400 font-bold">Outer Ring Speed</span>
-                  <span className="text-cyan-400 font-black">{outerRpm} RPM</span>
+                  <span className="text-cyan-400 font-black">{outerRpm !== null ? `${outerRpm} RPM` : 'UNASSIGNED'}</span>
                 </div>
                 <input
                   type="range"
                   min="0"
                   max="5000"
                   step="50"
-                  value={outerRpm}
-                  onChange={(e) => setOuterRpm(parseInt(e.target.value))}
+                  value={outerRpm ?? 0}
+                  onChange={(e) => setOuterRpm(parseInt(e.target.value, 10))}
                   className="w-full accent-cyan-500 bg-slate-950"
                 />
               </div>
@@ -871,7 +909,7 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
 
               <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 space-y-1">
                 <span className="text-[7px] text-slate-500 font-bold uppercase">BALL PASS OUTER (BPFO)</span>
-                <span className="text-[13px] font-black text-cyan-400 font-mono block">{kinematics.frequenciesHz.bpfo_outer} Hz</span>
+                <span className="text-[13px] font-black text-cyan-400 font-mono block">{kinematics?.frequenciesHz?.bpfo_outer ?? 0} Hz</span>
                 <span className="text-[6.5px] text-slate-600 font-mono">Outer race passing</span>
               </div>
             </div>
@@ -915,9 +953,10 @@ export const BearingEngineeringWorkspace: React.FC<BearingEngineeringWorkspacePr
                       setGate222Result(res);
                       setIsRunningGate222(false);
                       onAddLog(`Hard Acceptance Gate 222 completed: ${res.verdict}. 15 Evidence files generated.`);
-                    } catch (e: any) {
+                    } catch (e: unknown) {
                       setIsRunningGate222(false);
-                      onAddLog(`Gate 222 error: ${e.message}`);
+                      const msg = e instanceof Error ? e.message : String(e);
+                      onAddLog(`Gate 222 error: ${msg}`);
                     }
                   }, 600);
                 }}

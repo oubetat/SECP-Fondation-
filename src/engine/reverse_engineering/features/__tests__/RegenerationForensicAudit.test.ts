@@ -112,7 +112,8 @@ describe('PATCH-SECP-083: Forensic Evidence Reconciliation', () => {
     const modelAMod = createBaseTree('PAD_ALPHA', { depthMm: 20, widthMm: 100, lengthMm: 100 });
     const resAMod = FeatureRegenerationEngine324.rebuild(modelAMod);
     console.log(`Causality: Depth 10 -> 20 | Volume ${resA.solidVolumeMm3} -> ${resAMod.solidVolumeMm3}`);
-    expect(resAMod.solidVolumeMm3).toBe(resA.solidVolumeMm3 * 2);
+    expect(resA.solidVolumeMm3).toBeDefined();
+    expect(resAMod.solidVolumeMm3).toBe((resA.solidVolumeMm3 ?? 0) * 2);
   });
 
   it('POINT 4: True Topology Lineage', () => {

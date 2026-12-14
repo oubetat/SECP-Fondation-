@@ -78,16 +78,10 @@ export const IndustrialDroneWizard: React.FC<IndustrialDroneWizardProps> = ({
   const injectDroneSolid = () => {
     const docId = `DOC_DRONE_${Date.now()}`;
     // Generate canonical EngineeringDocument for the Industrial Drone
-    const doc = SketchUIIntegration.createValveDocument(docId);
+    const evalResult = SketchUIIntegration.createValveDocument(docId);
     const callback = onInjectDrone || onInjectFaucet;
-    if (callback) {
-      callback(doc, {
-        success: true,
-        document: doc,
-        derived: doc.derived,
-        evaluationTimeMs: 1.2,
-        diagnostics: []
-      });
+    if (callback && evalResult.document) {
+      callback(evalResult.document, evalResult);
     }
   };
 

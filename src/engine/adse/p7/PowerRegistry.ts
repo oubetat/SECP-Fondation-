@@ -105,7 +105,7 @@ export class PowerRegistry {
       revisionHash,
       provenanceId,
       authority: params.authority,
-      lifecycleState: params.lifecycleState || 'CONCEPTUAL',
+      lifecycleState: params.lifecycleState || 'DRAFT',
       coreBindingState: 'BOUND_TO_CORE',
       isPublished: false,
       metadata: params.metadata || {},

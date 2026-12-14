@@ -307,7 +307,9 @@ export class HardAcceptanceGate193 {
       };
       const resOver = solver.solve(sketchOver);
       const diagOver = SketchSolverDiagnostics.evaluate(resOver.sketch, resOver);
-      checks['over_constrained_detection'] = resOver.solutionState === 'OVER_CONSTRAINED' || resOver.solutionState === 'INCONSISTENT';
+      checks['over_constrained_detection'] =
+        (resOver.solutionState === 'CONFLICTING' || resOver.solutionState === 'OVER_CONSTRAINED' || resOver.solutionState === 'INCONSISTENT') &&
+        diagOver.conflictingConstraints.length > 0;
       if (checks['over_constrained_detection']) score++;
 
       // 18. Degrees of Freedom Calculation
@@ -402,8 +404,8 @@ export class HardAcceptanceGate193 {
         checks,
         logs
       };
-    } catch (err: any) {
-      log(`Fatal error during acceptance gate execution: ${err.message}`);
+    } catch (err: unknown) {
+      log(`Fatal error during acceptance gate execution: ${err instanceof Error ? err.message : String(err)}`);
       return {
         passed: false,
         score,

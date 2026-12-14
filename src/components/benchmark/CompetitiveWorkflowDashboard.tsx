@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Workflow, Shield, Zap, Activity, CheckCircle2, AlertCircle, Hash, Database, ArrowRight, ChevronRight, Server, Cpu, BarChart3, Box, Layers, FileText, History, Lock, ArrowDown, Clock, Fingerprint, EngineeringWorkflow, WorkflowExecutionResult } from 'lucide-react';
+import { Workflow, Zap, Activity, AlertCircle, Layers, BarChart3, Box, History, Lock, Clock, Fingerprint } from 'lucide-react';
 import { CompetitiveWorkflowRegistry } from '../../engine/workflows/WorkflowRegistry';
 import { WorkflowEngine } from '../../engine/workflows/WorkflowEngine';
 import { 
@@ -14,6 +14,43 @@ import {
   WorkflowStage,
   DataLineageNode
 } from '../../engine/workflows/WorkflowTypes';
+
+function getWorkflowIndustry(wf: EngineeringWorkflow): 'AEROSPACE' | 'INDUSTRIAL' {
+  const upper = wf.name.toUpperCase();
+  return upper.includes('AERO') || upper.includes('TURBINE') || upper.includes('AIR')
+    ? 'AEROSPACE'
+    : 'INDUSTRIAL';
+}
+
+function getWorkflowScore(
+  wf: EngineeringWorkflow,
+  executionResult: WorkflowExecutionResult | null
+): number {
+  if (executionResult && executionResult.workflowId === wf.id) {
+    return Math.round(executionResult.qualificationScore);
+  }
+  if (wf.stages.length === 0) return 0;
+  const completedCount = wf.stages.filter(
+    s =>
+      s.status === 'COMPLETED' ||
+      s.status === WorkflowMaturity.VERIFIED ||
+      s.status === WorkflowMaturity.VALIDATED ||
+      s.status === WorkflowMaturity.PRODUCTION_PROVEN
+  ).length;
+  return Math.round((completedCount / wf.stages.length) * 100);
+}
+
+function getWorkflowObjective(wf: EngineeringWorkflow): string {
+  if (wf.stages.length === 0) return wf.name;
+  return wf.stages.map(s => `${s.name} (${s.domain})`).join(' → ');
+}
+
+function getWorkflowLimitations(wf: EngineeringWorkflow): string[] {
+  const issues = wf.stages
+    .filter(s => s.failureReason || s.status === 'FAILED' || s.status === WorkflowMaturity.BLOCKED || s.status === WorkflowMaturity.PARTIAL)
+    .map(s => (s.failureReason ? `${s.name}: ${s.failureReason}` : `${s.name} is ${s.status}`));
+  return issues.length > 0 ? issues : ['No blocking stage failures recorded in baseline definition.'];
+}
 
 export const CompetitiveWorkflowDashboard: React.FC = () => {
   const [workflows, setWorkflows] = useState<EngineeringWorkflow[]>([]);
@@ -90,33 +127,37 @@ export const CompetitiveWorkflowDashboard: React.FC = () => {
         <div className="w-80 bg-slate-900/40 border-r border-slate-800 overflow-y-auto">
           <div className="p-4 space-y-4">
             <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest px-2 mb-2">Industrial Scenarios</div>
-            {workflows.map(wf => (
-              <button
-                key={wf.id}
-                onClick={() => {
-                  setSelectedWorkflow(wf);
-                  setExecutionResult(null);
-                }}
-                className={`w-full text-left p-4 rounded-xl border transition-all ${
-                  selectedWorkflow?.id === wf.id
-                    ? 'bg-indigo-950/20 border-indigo-500/40 ring-1 ring-indigo-500/20 shadow-lg'
-                    : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${
-                    wf.industry === 'AEROSPACE' ? 'text-sky-400 border-sky-500/40 bg-sky-950/30' : 'text-amber-400 border-amber-500/40 bg-amber-950/30'
-                  }`}>
-                    {wf.industry}
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-500">{wf.qualificationScore}%</span>
-                </div>
-                <div className="text-xs font-bold text-slate-200 mb-1 leading-tight">{wf.name}</div>
-                <div className="w-full h-1 bg-slate-800 rounded-full mt-2 overflow-hidden">
-                  <div className="h-full bg-indigo-500" style={{ width: `${wf.qualificationScore}%` }} />
-                </div>
-              </button>
-            ))}
+            {workflows.map(wf => {
+              const industry = getWorkflowIndustry(wf);
+              const score = getWorkflowScore(wf, executionResult);
+              return (
+                <button
+                  key={wf.id}
+                  onClick={() => {
+                    setSelectedWorkflow(wf);
+                    setExecutionResult(null);
+                  }}
+                  className={`w-full text-left p-4 rounded-xl border transition-all ${
+                    selectedWorkflow?.id === wf.id
+                      ? 'bg-indigo-950/20 border-indigo-500/40 ring-1 ring-indigo-500/20 shadow-lg'
+                      : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${
+                      industry === 'AEROSPACE' ? 'text-sky-400 border-sky-500/40 bg-sky-950/30' : 'text-amber-400 border-amber-500/40 bg-amber-950/30'
+                    }`}>
+                      {industry}
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-500">{score}%</span>
+                  </div>
+                  <div className="text-xs font-bold text-slate-200 mb-1 leading-tight">{wf.name}</div>
+                  <div className="w-full h-1 bg-slate-800 rounded-full mt-2 overflow-hidden">
+                    <div className="h-full bg-indigo-500" style={{ width: `${score}%` }} />
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -139,7 +180,7 @@ export const CompetitiveWorkflowDashboard: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-sm text-slate-400 max-w-2xl italic leading-relaxed">
-                    "{selectedWorkflow.objective}"
+                    "{getWorkflowObjective(selectedWorkflow)}"
                   </p>
                 </div>
                 <button 
@@ -162,12 +203,14 @@ export const CompetitiveWorkflowDashboard: React.FC = () => {
                   <div className="grid grid-cols-3 gap-6">
                     <div className="space-y-1">
                       <span className="text-[10px] text-slate-500 font-bold uppercase">Cross-Domain Score</span>
-                      <div className="text-2xl font-bold text-slate-100 font-mono">{selectedWorkflow.qualificationScore}%</div>
+                      <div className="text-2xl font-bold text-slate-100 font-mono">
+                        {getWorkflowScore(selectedWorkflow, executionResult)}%
+                      </div>
                     </div>
                     <div className="space-y-1">
                       <span className="text-[10px] text-slate-500 font-bold uppercase">Critical Stages</span>
                       <div className="text-2xl font-bold text-emerald-400 font-mono">
-                        {selectedWorkflow.stages.filter(s => s.isCritical).length}
+                        {selectedWorkflow.stages.filter((s: WorkflowStage) => s.isCritical).length}
                       </div>
                     </div>
                     <div className="space-y-1">
@@ -185,10 +228,12 @@ export const CompetitiveWorkflowDashboard: React.FC = () => {
                     <span>Known Limitations</span>
                   </h3>
                   <ul className="space-y-2 text-[11px] text-slate-400 italic">
-                    {selectedWorkflow.limitations.map((l, i) => <li key={i} className="flex items-start space-x-2">
-                      <span className="text-amber-500 mt-1">•</span>
-                      <span>{l}</span>
-                    </li>)}
+                    {getWorkflowLimitations(selectedWorkflow).map((l: string, i: number) => (
+                      <li key={i} className="flex items-start space-x-2">
+                        <span className="text-amber-500 mt-1">•</span>
+                        <span>{l}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </div>
@@ -205,7 +250,7 @@ export const CompetitiveWorkflowDashboard: React.FC = () => {
                 </h3>
 
                 <div className="flex flex-col space-y-4 relative">
-                  {selectedWorkflow.stages.map((stage, idx) => {
+                  {selectedWorkflow.stages.map((stage: WorkflowStage, idx: number) => {
                     const result = executionResult?.stages[stage.id];
                     const status = result?.status || stage.status;
                     
@@ -245,7 +290,7 @@ export const CompetitiveWorkflowDashboard: React.FC = () => {
                                 <span>{result.executionTimeMs}ms</span>
                               </div>
                             )}
-                            <div className={`px-2 py-0.5 rounded text-[10px] font-bold border uppercase tracking-wider ${getMaturityColor(status)}`}>
+                            <div className={`px-2 py-0.5 rounded text-[10px] font-bold border uppercase tracking-wider ${getMaturityColor(status as WorkflowMaturity)}`}>
                               {status.replace('_', ' ')}
                             </div>
                           </div>
@@ -266,7 +311,7 @@ export const CompetitiveWorkflowDashboard: React.FC = () => {
                     </h3>
                     
                     <div className="space-y-3">
-                      {executionResult.lineage.map((node, i) => (
+                      {executionResult.lineage.map((node: DataLineageNode) => (
                         <div key={node.id} className="flex items-center space-x-4 p-4 bg-slate-950 border border-slate-800 rounded-xl group transition-all hover:border-indigo-500/30">
                           <div className="p-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-600 group-hover:text-indigo-400 transition">
                             <Fingerprint className="w-4 h-4" />

@@ -380,6 +380,7 @@ describe('PHASE3-LOSS-ACCOUNTING-002: INDEPENDENT FORENSIC VALIDATION & CAUSALIT
         {
           fromStage: LifecycleStage.STAGE_02_CANONICAL_CAD,
           toStage: LifecycleStage.STAGE_03_SEMANTIC_PMI,
+          stageName: 'Semantic PMI Datum Tilt',
           lossMagnitudeMm: 0.002, // only 2 um
           uncertaintyMm: 0.0005,
           lossCategory: 'MODEL_APPROXIMATION' as const,

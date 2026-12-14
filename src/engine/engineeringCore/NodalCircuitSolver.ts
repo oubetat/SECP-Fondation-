@@ -5,6 +5,7 @@
  */
 
 import { CircuitModel, CircuitComponent, computeCircuitCanonicalHash } from './ReferenceCircuitModel';
+export type { CircuitModel, CircuitComponent };
 import { ElectricalCoreEngine } from './electrical';
 import { ElectricalToCoreBinding } from '../crossdomain/CanonicalDomainBinding';
 import { CanonicalDomainBindingEngine } from '../crossdomain/CanonicalDomainBindingEngine';
@@ -98,7 +99,7 @@ export class NodalCircuitSolver {
       throw new Error(`[AUTHORITY_GATE_REJECTION] Electrical Solver execution denied: ${validation.errors.join(', ')}`);
     }
 
-    const model = binding.payload;
+    const model: CircuitModel = binding.payload;
     const startTime = Date.now();
     const modelHash = computeCircuitCanonicalHash(model);
 

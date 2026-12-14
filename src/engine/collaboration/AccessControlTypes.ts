@@ -12,12 +12,16 @@ export type EngineeringRole =
   | 'AUDITOR' 
   | 'GUEST';
 
+export type ExplicitPermission = string;
+
 export type EngineeringAction = 
   | 'READ' 
   | 'WRITE' 
+  | 'CREATE'
   | 'UPDATE' 
   | 'DELETE' 
   | 'APPROVE' 
+  | 'REVIEW'
   | 'EXPORT' 
   | 'RELEASE' 
   | 'SUBMIT_FOR_REVIEW' 
@@ -38,7 +42,14 @@ export type ResourceType =
   | 'AUDIT_LOG' 
   | 'CAD_MODEL' 
   | 'BOM' 
-  | 'SIMULATION';
+  | 'SIMULATION'
+  | 'REVISION'
+  | 'SUPPLIER_ORG'
+  | 'ENGINEERING_PACKAGE'
+  | 'SUPPLIER_RFQ'
+  | 'SUPPLIER_QUOTE'
+  | 'SUPPLIER_SCR'
+  | 'SUPPLIER_QUALITY';
 
 export type ResourceStateStatus = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'RELEASED' | 'LOCKED' | 'ARCHIVED';
 export type ConfidentialityLevel = 'INTERNAL' | 'RESTRICTED' | 'PUBLIC' | 'SUPPLIER_SHARED';
@@ -67,6 +78,14 @@ export interface ResourceState {
   status?: ResourceStateStatus;
 }
 
+export interface AuthorizeRequest {
+  projectId: string;
+  resource: ResourceType;
+  action: EngineeringAction;
+  explicitPermission?: ExplicitPermission;
+  state?: ResourceState;
+}
+
 export interface ProjectMember {
   userId: string;
   name?: string;
@@ -82,6 +101,7 @@ export interface ProjectMember {
 export interface AccessDecision {
   allowed: boolean;
   reason: string;
+  detailedMessage?: string;
   timestamp: string | number;
   evaluatedAt?: number;
   ruleMatched?: string;

@@ -67,6 +67,18 @@ export class QualityGate {
       throw new Error('RELEASE_DENIED: Certificate lacks authenticated telemetry.');
     }
 
+    // 5. Enforce Authoritative Production Store Boundary (blocks test/adversarial certificates from release authorization)
+    const authoritativeProdCert = MetrologyEngine.getProductionCertificate(certificate.provenanceHash);
+    if (
+      !authoritativeProdCert ||
+      authoritativeProdCert.certificateId !== certificate.certificateId ||
+      authoritativeProdCert.cadRevisionHash !== certificate.cadRevisionHash ||
+      authoritativeProdCert.rawMeasurementHash !== certificate.rawMeasurementHash ||
+      authoritativeProdCert.evidenceGrade !== 'LEVEL_3_PHYSICAL_TELEMETRY'
+    ) {
+      throw new Error('RELEASE_DENIED: CERTIFICATE_NOT_AUTHORITATIVE_PRODUCTION: Certificate is not registered in the authoritative production certificate store.');
+    }
+
     return true;
   }
 

@@ -4,6 +4,7 @@ import { CanonicalMutationVerifier } from '../../semantics/CanonicalMutationVeri
 import { CfdTool277 } from '../../viewport/CfdTool277';
 import { CanonicalIntentDispatcher277 } from '../../viewport/CanonicalIntentDispatcher277';
 import { deriveTruthProvenance } from '../../context/EngineeringContext';
+import { DocumentEvaluator } from '../../cad-kernel/document/DocumentEvaluator';
 
 describe('GATE 1 — CFD Canonical Mutation & Lifecycle Architecture Proof', () => {
   it('should reject direct React state callback bypass as non-canonical mutation', () => {
@@ -222,5 +223,110 @@ describe('GATE 1 — CFD Canonical Mutation & Lifecycle Architecture Proof', () 
     const resB = await CanonicalIntentDispatcher277.dispatch(intentB, doc);
 
     expect(resA.document?.derived.cfd.hash).toEqual(resB.document?.derived.cfd.hash);
+  });
+
+  it('should reject and invalidate preserved derived.cfd when CAD geometry hash or revision changes without matching CFD recomputation', () => {
+    const doc: EngineeringDocument = {
+      documentId: 'DOC-CFD-INVARIANT-001',
+      revision: 1,
+      type: 'PART',
+      units: { system: 'SI_MM', length: 'mm', mass: 'kg', force: 'N', pressure: 'MPa', angle: 'deg' },
+      sketches: [{
+        id: 'SK_DUCT',
+        name: 'SK_DUCT',
+        plane: 'XY',
+        closedProfile: true,
+        entities: [
+          { id: 'L1', type: 'LINE', points: [{ x: 0, y: 0 }, { x: 40, y: 0 }] },
+          { id: 'L2', type: 'LINE', points: [{ x: 40, y: 0 }, { x: 40, y: 40 }] },
+          { id: 'L3', type: 'LINE', points: [{ x: 40, y: 40 }, { x: 0, y: 40 }] },
+          { id: 'L4', type: 'LINE', points: [{ x: 0, y: 40 }, { x: 0, y: 0 }] }
+        ]
+      }],
+      constraints: [],
+      features: [{
+        id: 'EXT_01',
+        featureId: 'EXT_01',
+        type: 'EXTRUDE',
+        name: 'DuctExtrude',
+        parameters: { depth: 20, profileId: 'SK_DUCT' }
+      }],
+      parameters: [],
+      topologyMap: { version: 1 },
+      derived: {},
+      evidence: []
+    };
+
+    const evalRev1 = DocumentEvaluator.evaluate(doc, { generateCFD: true });
+    expect(evalRev1.success).toBe(true);
+    expect(doc.derived.cfd).toBeDefined();
+    expect(doc.derived.cfd.revision).toBe(1);
+    expect(doc.derived.cfd.geometryHash).toBe(evalRev1.derivedArtifacts?.bRepHash);
+
+    // Same revision & geometry re-evaluation without generateCFD preserves matching CFD payload
+    const evalSame = DocumentEvaluator.evaluate(doc, { generateCFD: false });
+    expect(evalSame.success).toBe(true);
+    expect(doc.derived.cfd).toBeDefined();
+
+    // Advancing revision without fresh CFD invalidates stale derived.cfd even before geometry change
+    doc.revision = 2;
+    const evalRevBump = DocumentEvaluator.evaluate(doc, { generateCFD: false });
+    expect(evalRevBump.success).toBe(true);
+    expect(doc.derived.cfd).toBeUndefined();
+
+    // Recompute CFD at REV 2, then mutate CAD geometry (depth 20 -> 50) while preserving old CFD payload manually
+    DocumentEvaluator.evaluate(doc, { generateCFD: true });
+    expect(doc.derived.cfd).toBeDefined();
+    doc.revision = 3;
+    doc.features![0].parameters!.depth = 50;
+    const evalGeoMutated = DocumentEvaluator.evaluate(doc, { generateCFD: false });
+    expect(evalGeoMutated.success).toBe(true);
+    expect(doc.derived.cfd).toBeUndefined();
+  });
+
+  it('should fail closed in CfdAction277 when document geometryHash is stale relative to evaluated CAD B-Rep', async () => {
+    const doc: EngineeringDocument = {
+      documentId: 'DOC-CFD-STALE-GUARD',
+      revision: 1,
+      type: 'PART',
+      units: { system: 'SI_MM', length: 'mm', mass: 'kg', force: 'N', pressure: 'MPa', angle: 'deg' },
+      sketches: [{
+        id: 'SK_01',
+        name: 'SK_01',
+        plane: 'XY',
+        closedProfile: true,
+        entities: [
+          { id: 'L1', type: 'LINE', points: [{ x: 0, y: 0 }, { x: 30, y: 0 }] },
+          { id: 'L2', type: 'LINE', points: [{ x: 30, y: 0 }, { x: 30, y: 30 }] },
+          { id: 'L3', type: 'LINE', points: [{ x: 30, y: 30 }, { x: 0, y: 30 }] },
+          { id: 'L4', type: 'LINE', points: [{ x: 0, y: 30 }, { x: 0, y: 0 }] }
+        ]
+      }],
+      constraints: [],
+      features: [{
+        id: 'EXT_01',
+        featureId: 'EXT_01',
+        type: 'EXTRUDE',
+        name: 'Extrude01',
+        parameters: { depth: 30, profileId: 'SK_01' }
+      }],
+      parameters: [],
+      topologyMap: { version: 1 },
+      derived: { geometryHash: 'STALE_FORGED_HASH' },
+      evidence: []
+    };
+
+    const cfdTool = new CfdTool277();
+    const intent = cfdTool.createIntent(doc.documentId, {
+      inletVelocity: 9.0,
+      fluidDensity: 1.225,
+      viscosity: 0.0000181,
+      convergenceIterations: 100,
+      results: { reynoldsNumber: 15000, pressureDropPa: 140, flowRegime: 'TURBULENT', maxVelocity: 12.0 }
+    });
+
+    const result = await CanonicalIntentDispatcher277.dispatch(intent, doc);
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('STALE_GEOMETRY_HASH');
   });
 });

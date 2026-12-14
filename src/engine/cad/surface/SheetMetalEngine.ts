@@ -291,7 +291,7 @@ export class SheetMetalVerifier {
     featId: string
   ): boolean {
     // Reconstruct flat pattern from canonical document features directly
-    const feature = doc.features.find((f: any) => f.featureId === featId || f.id === featId);
+    const feature = (doc.features ?? []).find((f) => f.featureId === featId || f.id === featId);
     if (!feature) return false;
     
     // Check if real sheet metal semantics are defined

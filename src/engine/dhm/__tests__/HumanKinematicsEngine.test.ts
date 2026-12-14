@@ -294,7 +294,9 @@ describe('SECP-HFEE-001 TASK 003 — Human Kinematics & Posture Solver Test Batt
   it('TEST-015: Rejects binding when EngineeringDocument revision mismatches', () => {
     const mockDoc: EngineeringDocument = {
       documentId: 'DOC_WORKBENCH_001',
-      revision: 'REV_1.0'
+      revision: 'REV_1.0',
+      derived: {},
+      evidence: []
     };
 
     const neutralPose = HumanForwardKinematicsEngine.createDefaultNeutralPose();
@@ -309,7 +311,7 @@ describe('SECP-HFEE-001 TASK 003 — Human Kinematics & Posture Solver Test Batt
 
     // Mismatched check
     const val = CanonicalHumanKinematicsBridge.validateKinematicsBinding(
-      { documentId: 'DOC_WORKBENCH_001', revision: 'REV_2.0' },
+      { documentId: 'DOC_WORKBENCH_001', revision: 'REV_2.0', derived: {}, evidence: [] },
       boundDoc.derived?.humanKinematics
     );
 
@@ -323,7 +325,9 @@ describe('SECP-HFEE-001 TASK 003 — Human Kinematics & Posture Solver Test Batt
   it('TEST-016: Detects tamper or unauthorized mutation of bound kinematics data', () => {
     const mockDoc: EngineeringDocument = {
       documentId: 'DOC_ASSEMBLY_002',
-      revision: 1
+      revision: 1,
+      derived: {},
+      evidence: []
     };
 
     const neutralPose = HumanForwardKinematicsEngine.createDefaultNeutralPose();

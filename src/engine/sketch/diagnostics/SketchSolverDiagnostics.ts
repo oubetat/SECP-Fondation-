@@ -114,8 +114,12 @@ export class SketchSolverDiagnostics {
       explanation = 'System is fully constrained (0 DOF). Geometric solution is unique and deterministic.';
     } else if (solverStatus === 'UNDER_CONSTRAINED') {
       explanation = `System has ${remainingDOF} degrees of freedom remaining. Free entities can be dragged or dimensioned.`;
+    } else if (solverStatus === 'REDUNDANT') {
+      explanation = `System is consistent but contains redundant constraints: [${redundantConstraints.join(', ')}].`;
     } else if (solverStatus === 'OVER_CONSTRAINED') {
       explanation = `System is over-constrained. Redundant or conflicting constraints detected: [${[...conflictingConstraints, ...redundantConstraints].join(', ')}].`;
+    } else if (solverStatus === 'CONFLICTING') {
+      explanation = `Conflicting constraints detected: [${conflictingConstraints.join(', ')}] contain contradictory geometric requirements and cannot be satisfied simultaneously.`;
     } else if (solverStatus === 'INCONSISTENT') {
       explanation = `System is mathematically inconsistent or unsolvable. Constraints [${conflictingConstraints.join(', ')}] cannot be satisfied simultaneously.`;
     } else {

@@ -38,6 +38,8 @@ describe('PATCH-039B: Hierarchical Assembly Constraints & Topological Entity Bin
       constraints: [],
       features: [],
       parameters: [],
+      derived: {},
+      evidence: [],
       evaluatedShape: {
         id: 'SHAPE_VALVE',
         shapeType: TopoShapeEnum.SOLID,
@@ -109,6 +111,8 @@ describe('PATCH-039B: Hierarchical Assembly Constraints & Topological Entity Bin
       constraints: [],
       features: [],
       parameters: [],
+      derived: {},
+      evidence: [],
       evaluatedShape: {
         id: 'SHAPE_HEAD',
         shapeType: TopoShapeEnum.SOLID,
@@ -156,6 +160,8 @@ describe('PATCH-039B: Hierarchical Assembly Constraints & Topological Entity Bin
       constraints: [],
       features: [],
       parameters: [],
+      derived: {},
+      evidence: [],
       assembly: {
         instances: [
           {
@@ -179,6 +185,8 @@ describe('PATCH-039B: Hierarchical Assembly Constraints & Topological Entity Bin
       constraints: [],
       features: [],
       parameters: [],
+      derived: {},
+      evidence: [],
       assembly: {
         instances: [
           {
@@ -551,6 +559,8 @@ describe('PATCH-039B: Hierarchical Assembly Constraints & Topological Entity Bin
       constraints: [],
       features: [],
       parameters: [],
+      derived: {},
+      evidence: [],
       assembly: {
         instances: [{ instanceId: 'INST_B', documentId: 'DOC_CYCLIC_B', position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }],
         mates: []
@@ -566,6 +576,8 @@ describe('PATCH-039B: Hierarchical Assembly Constraints & Topological Entity Bin
       constraints: [],
       features: [],
       parameters: [],
+      derived: {},
+      evidence: [],
       assembly: {
         instances: [{ instanceId: 'INST_A', documentId: 'DOC_CYCLIC_A', position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }],
         mates: []

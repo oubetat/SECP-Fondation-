@@ -141,28 +141,33 @@ export class EngineeringPolicyEngine {
     return this.executeOperator(condition.operator, value, targetValue);
   }
 
-  private executeOperator(operator: string, value: any, targetValue: any): boolean {
+  private executeOperator(operator: string, value: unknown, targetValue: unknown): boolean {
     switch (operator) {
       case 'EQUALS': return value === targetValue;
       case 'NOT_EQUALS': return value !== undefined && value !== targetValue;
       case 'IN': return Array.isArray(targetValue) && targetValue.includes(value);
       case 'NOT_IN': return Array.isArray(targetValue) && !targetValue.includes(value);
-      case 'MATCHES': return typeof value === 'string' && new RegExp(targetValue).test(value);
+      case 'MATCHES':
+        return (
+          typeof value === 'string' &&
+          (typeof targetValue === 'string' || targetValue instanceof RegExp) &&
+          new RegExp(targetValue).test(value)
+        );
       case 'EXISTS': return value !== undefined && value !== null;
-      case 'GT': return value > targetValue;
-      case 'LT': return value < targetValue;
+      case 'GT': return typeof value === 'number' && typeof targetValue === 'number' && value > targetValue;
+      case 'LT': return typeof value === 'number' && typeof targetValue === 'number' && value < targetValue;
       case 'CONTAINS': return Array.isArray(value) && value.includes(targetValue);
       case 'NOT_CONTAINS': return Array.isArray(value) && !value.includes(targetValue);
       default: return false;
     }
   }
 
-  private resolveFieldValue(path: string, context: PolicyContext): any {
+  private resolveFieldValue(path: string, context: PolicyContext): unknown {
     const parts = path.split('.');
-    let current: any = context;
+    let current: unknown = context;
     for (const part of parts) {
-      if (current === undefined || current === null) return undefined;
-      current = current[part];
+      if (current === undefined || current === null || typeof current !== 'object') return undefined;
+      current = (current as Record<string, unknown>)[part];
     }
     return current;
   }

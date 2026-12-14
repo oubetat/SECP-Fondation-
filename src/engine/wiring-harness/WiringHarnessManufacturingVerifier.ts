@@ -55,7 +55,7 @@ export class WiringHarnessManufacturingVerifier {
       throw new Error(`[AUTHORITY_GATE_REJECTION] Wiring Harness Manufacturing Verifier execution denied: ${validation.errors.join(', ')}`);
     }
 
-    const model = binding.payload;
+    const model: WiringHarnessCanonicalModel = binding.payload;
     const bom: HarnessBomItem[] = [];
     const wireList: WireListItem[] = [];
     const pinoutTable: ConnectorPinoutRow[] = [];

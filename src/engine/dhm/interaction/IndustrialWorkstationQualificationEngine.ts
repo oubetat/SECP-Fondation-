@@ -28,6 +28,8 @@ import { HumanReachabilityEngine } from '../reachability/HumanReachabilityEngine
 import { HumanLineOfSightEngine } from '../vision/HumanLineOfSightEngine';
 import { HumanErgonomicsEngine } from '../ergonomics/HumanErgonomicsEngine';
 import { NIOSHEngine } from '../ergonomics/NIOSHEngine';
+import { AnatomicalRegion } from '../types/SkeletalTopologyTypes';
+import { WorkstationAnalysisResult } from './WorkstationTypes';
 
 export class IndustrialWorkstationQualificationEngine {
   public static readonly ENGINE_VERSION = '1.0.0-PROD-TASK007-004';
@@ -346,10 +348,34 @@ export class IndustrialWorkstationQualificationEngine {
     ];
 
     // 2. Evaluate Task Sequence across Profiles
+    const buildProfileTasks = (): Record<TaskSequenceId, TaskEvaluationResult> => {
+      const emptyTask = (taskId: TaskSequenceId): TaskEvaluationResult => ({
+        taskId,
+        taskName: '',
+        profileId: 'ANSUR2_MALE_P50',
+        isReachable: false,
+        reachStatus: 'INDETERMINATE',
+        isCollisionFree: false,
+        collisionStatus: 'NOT_EVALUATED',
+        visibilityStatus: 'NOT_EVALUATED',
+        nioshStatus: 'NOT_APPLICABLE',
+        overallFeasibility: 'UNFEASIBLE',
+        rejectionReasons: []
+      });
+      return {
+        'TASK-A': emptyTask('TASK-A'),
+        'TASK-B': emptyTask('TASK-B'),
+        'TASK-C': emptyTask('TASK-C'),
+        'TASK-D': emptyTask('TASK-D'),
+        'TASK-E': emptyTask('TASK-E'),
+        'TASK-F': emptyTask('TASK-F')
+      };
+    };
+
     const taskSequenceResults: Record<AnthropometricProfileId, Record<TaskSequenceId, TaskEvaluationResult>> = {
-      'ANSUR2_FEMALE_P5': {} as any,
-      'ANSUR2_MALE_P50': {} as any,
-      'ANSUR2_MALE_P95': {} as any
+      'ANSUR2_FEMALE_P5': buildProfileTasks(),
+      'ANSUR2_MALE_P50': buildProfileTasks(),
+      'ANSUR2_MALE_P95': buildProfileTasks()
     };
 
     for (const profile of this.ANTHROPOMETRIC_PROFILES) {
@@ -362,7 +388,7 @@ export class IndustrialWorkstationQualificationEngine {
         const reachEval = HumanReachabilityEngine.evaluateReachability({
           dhmProfileId: pId,
           humanPlacement,
-          effectorRegion: task.requiresBilateralHand ? 'BOTH_HANDS' : 'RIGHT_HAND',
+          effectorRegion: task.requiresBilateralHand ? AnatomicalRegion.LEFT_HAND : AnatomicalRegion.RIGHT_HAND,
           targetPositionMm: task.targetLocationWCS,
           documentId,
           revision
@@ -432,11 +458,12 @@ export class IndustrialWorkstationQualificationEngine {
             couplingQuality: task.nioshInputs.couplingQuality
           });
 
-          nioshStatus = nioshRes.status === 'VALID' ? 'VALID' : (nioshRes.status === 'OUT_OF_DOMAIN' ? 'OUT_OF_DOMAIN' as any : 'INSUFFICIENT_DATA');
+          const rawNioshStatus = nioshRes.status;
+          nioshStatus = rawNioshStatus === 'VALID' ? 'VALID' : 'INSUFFICIENT_DATA';
           nioshLiftingIndex = nioshRes.liftingIndex;
 
           nioshBreakdown = {
-            status: nioshStatus as any,
+            status: rawNioshStatus,
             loadWeightKg: task.nioshInputs.loadWeightKg,
             recommendedWeightLimitKg: nioshRes.recommendedWeightLimitKg,
             liftingIndex: nioshRes.liftingIndex,
@@ -488,7 +515,7 @@ export class IndustrialWorkstationQualificationEngine {
           rebaScore,
           owasCategory,
           nioshLiftingIndex,
-          nioshStatus: nioshStatus === 'OUT_OF_DOMAIN' ? 'INSUFFICIENT_DATA' : nioshStatus as any,
+          nioshStatus,
           nioshBreakdown,
           overallFeasibility,
           rejectionReasons
@@ -497,7 +524,7 @@ export class IndustrialWorkstationQualificationEngine {
     }
 
     // 3. Spatial Field Heatmaps
-    const spatialHeatmapResults: Record<AnthropometricProfileId, any> = {
+    const spatialHeatmapResults: Record<AnthropometricProfileId, WorkstationAnalysisResult> = {
       'ANSUR2_FEMALE_P5': WorkstationAnalysisEngine.analyzeWorkstation({
         documentId,
         revision,
@@ -505,7 +532,7 @@ export class IndustrialWorkstationQualificationEngine {
         humanPlacement,
         workAreaBounds: { min: { x: -200, y: 0, z: 900 }, max: { x: 200, y: 200, z: 1100 } },
         samplingResolutionMm: 200,
-        selectedEffector: 'RIGHT_HAND',
+        selectedEffector: AnatomicalRegion.RIGHT_HAND,
         requiresVisibility: true
       }),
       'ANSUR2_MALE_P50': WorkstationAnalysisEngine.analyzeWorkstation({
@@ -515,7 +542,7 @@ export class IndustrialWorkstationQualificationEngine {
         humanPlacement,
         workAreaBounds: { min: { x: -200, y: 0, z: 900 }, max: { x: 200, y: 200, z: 1100 } },
         samplingResolutionMm: 200,
-        selectedEffector: 'RIGHT_HAND',
+        selectedEffector: AnatomicalRegion.RIGHT_HAND,
         requiresVisibility: true
       }),
       'ANSUR2_MALE_P95': WorkstationAnalysisEngine.analyzeWorkstation({
@@ -525,7 +552,7 @@ export class IndustrialWorkstationQualificationEngine {
         humanPlacement,
         workAreaBounds: { min: { x: -200, y: 0, z: 900 }, max: { x: 200, y: 200, z: 1100 } },
         samplingResolutionMm: 200,
-        selectedEffector: 'RIGHT_HAND',
+        selectedEffector: AnatomicalRegion.RIGHT_HAND,
         requiresVisibility: true
       })
     };
@@ -815,7 +842,10 @@ export class IndustrialWorkstationQualificationEngine {
 
     // 1. FINAL_REPORT.md
     const p50TaskF = result.taskSequenceResults['ANSUR2_MALE_P50']['TASK-F'];
-    const nb = p50TaskF.nioshBreakdown!;
+    const nb = p50TaskF.nioshBreakdown;
+    if (!nb) {
+      throw new Error('Missing NIOSH breakdown for ANSUR2_MALE_P50 TASK-F');
+    }
     
     artifacts['TASK007-004_FINAL_QUALIFICATION_REPORT.md'] = `# TASK007-004-I: Industrial Workstation Qualification — Evidence Integrity Audit Report
 
@@ -844,7 +874,7 @@ Verified the 1991/1993 Revised NIOSH Lifting Equation implementation for **TASK-
 | Coupling (C) | ${nb.inputs.couplingQuality} | CM = ${nb.cm.toFixed(3)} | **VALID** |
 
 **Calculated RWL**: \`${nb.recommendedWeightLimitKg?.toFixed(2)} kg\`
-**Lifting Index (LI)**: \`${nb.liftingIndex?.toFixed(2)}\` (${nb.liftingIndex! <= 1.0 ? 'Safe, LI ≤ 1.0' : 'Action Required'})
+**Lifting Index (LI)**: \`${nb.liftingIndex?.toFixed(2)}\` (${(nb.liftingIndex ?? Infinity) <= 1.0 ? 'Safe, LI ≤ 1.0' : 'Action Required'})
 
 ### 1.2 Domain Boundary Handling
 - **Missing Inputs**: Returns \`INSUFFICIENT_DATA\` (Verified).

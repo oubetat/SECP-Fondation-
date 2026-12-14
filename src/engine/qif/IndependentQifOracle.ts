@@ -29,7 +29,7 @@ export interface IndependentQifOracleAuditReport {
     readonly validCalibrations: number;
     readonly expiredCalibrations: readonly string[];
   };
-  readonly independentVerdicts: readonly Array<{
+  readonly independentVerdicts: ReadonlyArray<{
     readonly resultId: string;
     readonly characteristicId: string;
     readonly measuredValue: number;
@@ -58,7 +58,7 @@ export class IndependentQifOracle {
       lowerLimit: number;
       upperLimit: number;
       expandedUncertainty: number;
-      computedVerdict: 'PASS' | 'FAIL' | 'INDETERMINATE' | 'EXPIRED_CALIBRATION' | 'DESIGN_AUTHORITY_UNRESOLVED';
+      computedVerdict: IndependentQifOracleAuditReport['independentVerdicts'][number]['computedVerdict'];
     }> = [];
 
     // Helper regex extractors

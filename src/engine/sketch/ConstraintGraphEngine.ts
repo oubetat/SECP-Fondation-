@@ -189,7 +189,11 @@ export class ConstraintGraphEngine {
    */
   public analyzeConstraintCausality(): ConstraintCausalityReport {
     const dofReport = this.computeDOFReport();
-    if (dofReport.state !== 'OVER_CONSTRAINED' && dofReport.state !== 'INCONSISTENT') {
+    if (
+      dofReport.state !== 'CONFLICTING' &&
+      dofReport.state !== 'OVER_CONSTRAINED' &&
+      dofReport.state !== 'INCONSISTENT'
+    ) {
       return {
         isConflict: false,
         conflictSet: [],

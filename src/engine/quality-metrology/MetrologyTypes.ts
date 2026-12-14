@@ -158,5 +158,8 @@ export interface AuthenticatedAcquisitionEnvelope {
     pointId: string;
     measuredCoordinates: { x: number; y: number; z: number };
   }[];
+  rawMeasurementHash?: string;
+  evidenceGrade?: EvidenceGrade;
+  driverType?: string;
   signature: string;
 }

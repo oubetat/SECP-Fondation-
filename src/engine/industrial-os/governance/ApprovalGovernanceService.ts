@@ -61,7 +61,7 @@ export class ApprovalGovernanceService {
 
     this.approvals.set(obj.identity.identityId, records);
     
-    this.evidenceBus.publish({
+    this.evidenceBus.publishSync({
       evidenceType: 'WORKFLOW_EVIDENCE',
       sourceCapability: 'APPROVAL_SERVICE',
       sourceOperation: 'REQUEST_APPROVAL',
@@ -109,7 +109,7 @@ export class ApprovalGovernanceService {
     records[index] = updatedRecord;
     this.approvals.set(objIdentityId, records);
 
-    this.evidenceBus.publish({
+    this.evidenceBus.publishSync({
       evidenceType: 'WORKFLOW_EVIDENCE',
       sourceCapability: 'APPROVAL_SERVICE',
       sourceOperation: 'RECORD_APPROVAL',

@@ -35,7 +35,6 @@ import { FeatureDependencyGraph } from './FeatureDependencyGraph';
 import { SolidGeometryKernel } from './SolidGeometryKernel';
 import { EngineeringObjectOS } from '../industrial-os/EngineeringObjectOS';
 import { EngineeringEventStore } from '../industrial-os/event-model/EngineeringEventStore';
-import { EvidenceEnvelopeFactory } from '../industrial-os/evidence-bus/EvidenceEnvelopeFactory';
 import { EvidenceBus } from '../industrial-os/evidence-bus/EvidenceBus';
 import { ControlledEvidenceType } from '../industrial-os/evidence-bus/types';
 import { EngineeringObjectType } from '../identity/CanonicalEngineeringIdentity';
@@ -69,8 +68,11 @@ export class ParametricFeatureEngine {
         });
         this.objectOS.transitionState(this.activePartId, 'ACTIVE', this.author, { reason: 'System initialization' });
       }
-    } catch {
-      // Ignore if already registered
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!msg.includes('Duplicate Object ID error')) {
+        throw err;
+      }
     }
   }
 
@@ -115,8 +117,11 @@ export class ParametricFeatureEngine {
         if (payload.newState === 'ACTIVE') {
           this.objectOS.transitionState(featureId, 'ACTIVE', this.author, { reason: 'Feature Creation' });
         }
-      } catch {
-        // Ignore if already registered or governance denial
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!msg.includes('Duplicate Object ID error')) {
+          throw err;
+        }
       }
     }
 
@@ -539,11 +544,11 @@ export class ParametricFeatureEngine {
     const parentBody = parent.resultBody || parent.outputGeometry!;
     try {
       solid = SolidGeometryKernel.shellSolid(parentBody, params, name);
-    } catch (err: any) {
+    } catch (err: unknown) {
       diagnostics.push({
         code: 'ERR_SHELL_FAILURE',
         severity: 'ERROR',
-        message: err.message || 'Shell operation failed',
+        message: err instanceof Error ? err.message : 'Shell operation failed',
         failureType: 'SELF_INTERSECTION'
       });
       solid = { ...parentBody, name: `${name}_FAILED` };
@@ -939,15 +944,24 @@ export class ParametricFeatureEngine {
           }
         }
 
-        // Execute geometry operation
+        // Execute geometry operation (fail closed on missing authoritative sketch geometry)
         if (feature.type === 'EXTRUDE') {
-          const sk = feature.inputGeometry.sketch || ({ id: 'sk-default', name: 'default-sketch', plane: 'XY', revision: 1, entities: {}, constraints: {} } as any);
+          const sk = feature.inputGeometry.sketch;
+          if (!sk) {
+            throw new Error(`Cannot recompute EXTRUDE feature '${feature.id}': missing required inputGeometry.sketch.`);
+          }
           feature.resultBody = SolidGeometryKernel.extrudeSketch(sk, feature.parameters as ExtrudeParameters, feature.name);
         } else if (feature.type === 'REVOLVE') {
-          const sk = feature.inputGeometry.sketch || ({ id: 'sk-default', name: 'default-sketch', plane: 'XY', revision: 1, entities: {}, constraints: {} } as any);
+          const sk = feature.inputGeometry.sketch;
+          if (!sk) {
+            throw new Error(`Cannot recompute REVOLVE feature '${feature.id}': missing required inputGeometry.sketch.`);
+          }
           feature.resultBody = SolidGeometryKernel.revolveSketch(sk, feature.parameters as RevolveParameters, feature.name);
         } else if (feature.type === 'SWEEP') {
-          const sk = feature.inputGeometry.profileSketch || ({ id: 'sk-default', name: 'default-sketch', plane: 'XY', revision: 1, entities: {}, constraints: {} } as any);
+          const sk = feature.inputGeometry.profileSketch as IndustrialSketchDefinition | undefined;
+          if (!sk) {
+            throw new Error(`Cannot recompute SWEEP feature '${feature.id}': missing required inputGeometry.profileSketch.`);
+          }
           const path = feature.inputGeometry.pathPoints || [];
           feature.resultBody = SolidGeometryKernel.sweepProfile(sk, path, feature.parameters as SweepParameters, feature.name);
         } else if (feature.type === 'LOFT') {
@@ -960,7 +974,10 @@ export class ParametricFeatureEngine {
         } else if (feature.type === 'DRAFT' && parentSolid) {
           feature.resultBody = SolidGeometryKernel.applyDraft(parentSolid, feature.parameters as DraftParameters, feature.name);
         } else if (feature.type === 'RIB' && parentSolid) {
-          const sk = feature.inputGeometry.ribSketch || { id: 'sk-rib', entities: {} };
+          const sk = feature.inputGeometry.ribSketch as IndustrialSketchDefinition | undefined;
+          if (!sk) {
+            throw new Error(`Cannot recompute RIB feature '${feature.id}': missing required inputGeometry.ribSketch.`);
+          }
           feature.resultBody = SolidGeometryKernel.createRib(parentSolid, sk, feature.parameters as RibParameters, feature.name);
         }
 
@@ -983,7 +1000,7 @@ export class ParametricFeatureEngine {
           featureId: feature.id,
           newState: 'ACTIVE'
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
         feature.recomputeState = 'ERROR';
         feature.status = 'FAILED';
         feature.valid = false;
@@ -994,7 +1011,7 @@ export class ParametricFeatureEngine {
         const diag: FeatureDiagnostic = {
           code: 'ERR_RECOMPUTE_FAIL',
           severity: 'ERROR',
-          message: err.message || 'Recompute execution failure',
+          message: err instanceof Error ? err.message : 'Recompute execution failure',
           failureType: 'RECOMPUTE_FAILURE',
           relatedEntityId: feature.id
         };
@@ -1003,7 +1020,7 @@ export class ParametricFeatureEngine {
 
         this.recordEvent('FEATURE_REBUILD_FAILED', {
           featureId: feature.id,
-          error: err.message,
+          error: diag.message,
           newState: 'FAILED'
         });
       }
@@ -1049,21 +1066,16 @@ export class ParametricFeatureEngine {
       timestamp: new Date().toISOString()
     };
 
-    try {
-      const envelope = EvidenceEnvelopeFactory.createEnvelope({
-        evidenceType: 'GEOMETRY_EVIDENCE',
-        sourceCapability: 'GEOMETRY_KERNEL',
-        sourceOperation: 'FEATURE_REBUILD',
-        engineeringObjectId: this.activePartId,
-        runId: `RUN-195-${Date.now()}`,
-        producerId: 'ParametricFeatureEngine',
-        payload: evidenceData as any,
-        tags: ['PATCH-195', 'FEATURE_TREE', 'PARAMETRIC_HISTORY']
-      }, 1, 1);
-      this.evidenceBus.publish(envelope);
-    } catch {
-      // Evidence fallback
-    }
+    this.evidenceBus.publishSync({
+      evidenceType: 'GEOMETRY_EVIDENCE',
+      sourceCapability: 'GEOMETRY_KERNEL',
+      sourceOperation: 'FEATURE_REBUILD',
+      engineeringObjectId: this.activePartId,
+      runId: `RUN-195-${Date.now()}`,
+      producerId: 'ParametricFeatureEngine',
+      payload: { ...evidenceData },
+      tags: ['PATCH-195', 'FEATURE_TREE', 'PARAMETRIC_HISTORY']
+    });
 
     return evidenceData;
   }
@@ -1072,99 +1084,109 @@ export class ParametricFeatureEngine {
    * Deterministic Replay: Reconstructs an entire feature engine from raw event history
    */
   public static deterministicReplay(
-    events: any[],
+    events: ReadonlyArray<{ readonly eventType?: string; readonly payload?: Record<string, unknown> }>,
     targetPartId = 'PART-REPLAY-195'
   ): ParametricFeatureEngine {
     const engine = new ParametricFeatureEngine(targetPartId, 'replay-agent');
 
     for (const evt of events) {
       const p = evt.payload || {};
-      const action = p.featureEventType || p.featureAction || evt.eventType;
+      const action = (typeof p.featureEventType === 'string' && p.featureEventType) ||
+        (typeof p.featureAction === 'string' && p.featureAction) ||
+        evt.eventType;
+      const featureId = typeof p.featureId === 'string' ? p.featureId : undefined;
+      const parentFeatureId = typeof p.parentFeatureId === 'string' ? p.parentFeatureId : undefined;
+      const featureName = typeof p.name === 'string' ? p.name : undefined;
+
       try {
         if (action === 'CREATE_EXTRUDE' || action === 'FEATURE_CREATE_EXTRUDE' || (action === 'FEATURE_CREATED' && p.featureType === 'EXTRUDE')) {
-          const sk = p.sketch || {
-            id: p.sketchId || 'sk-replay',
+          const sk = (p.sketch as IndustrialSketchDefinition | undefined) || {
+            id: (typeof p.sketchId === 'string' ? p.sketchId : 'sk-replay'),
+            name: 'replay-extrude-sketch',
+            plane: 'XY' as const,
+            revision: 1,
+            constraints: {},
             entities: {
-              p1: { id: 'p1', type: 'POINT', x: -50, y: -50 },
-              p2: { id: 'p2', type: 'POINT', x: 50, y: -50 },
-              p3: { id: 'p3', type: 'POINT', x: 50, y: 50 },
-              p4: { id: 'p4', type: 'POINT', x: -50, y: 50 },
-              l1: { id: 'l1', type: 'LINE', startPointId: 'p1', endPointId: 'p2' },
-              l2: { id: 'l2', type: 'LINE', startPointId: 'p2', endPointId: 'p3' },
-              l3: { id: 'l3', type: 'LINE', startPointId: 'p3', endPointId: 'p4' },
-              l4: { id: 'l4', type: 'LINE', startPointId: 'p4', endPointId: 'p1' }
+              p1: { id: 'p1', type: 'POINT' as const, x: -50, y: -50 },
+              p2: { id: 'p2', type: 'POINT' as const, x: 50, y: -50 },
+              p3: { id: 'p3', type: 'POINT' as const, x: 50, y: 50 },
+              p4: { id: 'p4', type: 'POINT' as const, x: -50, y: 50 },
+              l1: { id: 'l1', type: 'LINE' as const, startPointId: 'p1', endPointId: 'p2' },
+              l2: { id: 'l2', type: 'LINE' as const, startPointId: 'p2', endPointId: 'p3' },
+              l3: { id: 'l3', type: 'LINE' as const, startPointId: 'p3', endPointId: 'p4' },
+              l4: { id: 'l4', type: 'LINE' as const, startPointId: 'p4', endPointId: 'p1' }
             }
           };
-          engine.createExtrude(sk, p.params || { depth: 20 }, p.name || 'Extrude', p.parentFeatureId, p.featureId);
+          engine.createExtrude(sk, (p.params as ExtrudeParameters | undefined) || { depth: 20 }, featureName || 'Extrude', parentFeatureId, featureId);
         } else if (action === 'CREATE_REVOLVE' || action === 'FEATURE_CREATE_REVOLVE' || (action === 'FEATURE_CREATED' && p.featureType === 'REVOLVE')) {
-          const sk = p.sketch || {
-            id: p.sketchId || 'sk-replay',
+          const sk = (p.sketch as IndustrialSketchDefinition | undefined) || {
+            id: (typeof p.sketchId === 'string' ? p.sketchId : 'sk-replay'),
+            name: 'replay-revolve-sketch',
+            plane: 'XY' as const,
+            revision: 1,
+            constraints: {},
             entities: {
-              p1: { id: 'p1', type: 'POINT', x: 10, y: 0 },
-              p2: { id: 'p2', type: 'POINT', x: 40, y: 0 },
-              p3: { id: 'p3', type: 'POINT', x: 40, y: 30 },
-              p4: { id: 'p4', type: 'POINT', x: 10, y: 30 },
-              l1: { id: 'l1', type: 'LINE', startPointId: 'p1', endPointId: 'p2' },
-              l2: { id: 'l2', type: 'LINE', startPointId: 'p2', endPointId: 'p3' },
-              l3: { id: 'l3', type: 'LINE', startPointId: 'p3', endPointId: 'p4' },
-              l4: { id: 'l4', type: 'LINE', startPointId: 'p4', endPointId: 'p1' }
+              p1: { id: 'p1', type: 'POINT' as const, x: 10, y: 0 },
+              p2: { id: 'p2', type: 'POINT' as const, x: 40, y: 0 },
+              p3: { id: 'p3', type: 'POINT' as const, x: 40, y: 30 },
+              p4: { id: 'p4', type: 'POINT' as const, x: 10, y: 30 },
+              l1: { id: 'l1', type: 'LINE' as const, startPointId: 'p1', endPointId: 'p2' },
+              l2: { id: 'l2', type: 'LINE' as const, startPointId: 'p2', endPointId: 'p3' },
+              l3: { id: 'l3', type: 'LINE' as const, startPointId: 'p3', endPointId: 'p4' },
+              l4: { id: 'l4', type: 'LINE' as const, startPointId: 'p4', endPointId: 'p1' }
             }
           };
-          engine.createRevolve(sk, p.params || { angle: 360 }, p.name || 'Revolve', p.parentFeatureId, p.featureId);
+          engine.createRevolve(sk, (p.params as RevolveParameters | undefined) || { angle: 360 }, featureName || 'Revolve', parentFeatureId, featureId);
         } else if (action === 'CREATE_HOLE' || (action === 'FEATURE_CREATED' && p.featureType === 'HOLE')) {
-          if (p.parentFeatureId && engine.getTree().getFeature(p.parentFeatureId)) {
-            engine.createHole(p.parentFeatureId, p.params || { holeType: 'SIMPLE', diameter: 10, depth: 20 }, p.name || 'Hole', p.featureId);
+          if (parentFeatureId && engine.getTree().getFeature(parentFeatureId)) {
+            engine.createHole(parentFeatureId, (p.params as HoleParameters | undefined) || { holeType: 'SIMPLE', diameter: 10, depth: 20 }, featureName || 'Hole', featureId);
           }
         } else if (action === 'CREATE_DRAFT' || (action === 'FEATURE_CREATED' && p.featureType === 'DRAFT')) {
-          if (p.parentFeatureId && engine.getTree().getFeature(p.parentFeatureId)) {
-            engine.createDraft(p.parentFeatureId, p.params || { draftAngle: 3 }, p.name || 'Draft', p.featureId);
+          if (parentFeatureId && engine.getTree().getFeature(parentFeatureId)) {
+            engine.createDraft(parentFeatureId, (p.params as DraftParameters | undefined) || { draftAngle: 3 }, featureName || 'Draft', featureId);
           }
         } else if (action === 'CREATE_SHELL' || (action === 'FEATURE_CREATED' && p.featureType === 'SHELL')) {
-          if (p.parentFeatureId && engine.getTree().getFeature(p.parentFeatureId)) {
-            engine.createShell(p.parentFeatureId, p.params || { thickness: 2 }, p.name || 'Shell', p.featureId);
+          if (parentFeatureId && engine.getTree().getFeature(parentFeatureId)) {
+            engine.createShell(parentFeatureId, (p.params as ShellParameters | undefined) || { thickness: 2 }, featureName || 'Shell', featureId);
           }
         } else if (action === 'CREATE_RIB' || (action === 'FEATURE_CREATED' && p.featureType === 'RIB')) {
-          if (p.parentFeatureId && engine.getTree().getFeature(p.parentFeatureId)) {
-            const sk = p.sketch || { id: 'sk-rib', entities: {} };
-            engine.createRib(p.parentFeatureId, sk, p.params || { thickness: 4 }, p.name || 'Rib', p.featureId);
+          if (parentFeatureId && engine.getTree().getFeature(parentFeatureId) && p.sketch) {
+            engine.createRib(parentFeatureId, p.sketch as IndustrialSketchDefinition, (p.params as RibParameters | undefined) || { thickness: 4 }, featureName || 'Rib', featureId);
           }
         } else if (action === 'EDIT_PARAMETERS' || action === 'FEATURE_EDITED') {
-          if (p.featureId && engine.getTree().getFeature(p.featureId)) {
-            engine.editFeatureParameters(p.featureId, p.newParams || p.params, p.reason);
+          if (featureId && engine.getTree().getFeature(featureId)) {
+            const nextParams = (p.newParams || p.params || {}) as Record<string, unknown>;
+            engine.editFeatureParameters(featureId, nextParams, typeof p.reason === 'string' ? p.reason : undefined);
           }
         } else if (action === 'SUPPRESS_FEATURE' || action === 'FEATURE_SUPPRESSED') {
-          if (p.featureId && engine.getTree().getFeature(p.featureId)) {
-            engine.suppressFeature(p.featureId);
+          if (featureId && engine.getTree().getFeature(featureId)) {
+            engine.suppressFeature(featureId);
           }
         } else if (action === 'UNSUPPRESS_FEATURE' || action === 'FEATURE_UNSUPPRESSED') {
-          if (p.featureId && engine.getTree().getFeature(p.featureId)) {
-            engine.unsuppressFeature(p.featureId);
+          if (featureId && engine.getTree().getFeature(featureId)) {
+            engine.unsuppressFeature(featureId);
           }
         } else if (action === 'FEATURE_REORDERED') {
-          if (p.featureId && engine.getTree().getFeature(p.featureId)) {
+          if (featureId && engine.getTree().getFeature(featureId) && typeof p.targetIndex === 'number') {
             try {
-              engine.reorderFeature(p.featureId, p.targetIndex);
+              engine.reorderFeature(featureId, p.targetIndex);
             } catch {
-              // Replay safe ignore
+              // Replay safe ignore for historical invalid reorder attempts
             }
           }
         } else if (action === 'FEATURE_ROLLBACK') {
-          engine.rollbackTo(p.featureId === 'CLEAR_ROLLBACK' || !p.featureId ? undefined : p.featureId);
+          engine.rollbackTo(featureId === 'CLEAR_ROLLBACK' || !featureId ? undefined : featureId);
         } else if (action === 'FEATURE_DELETED') {
-          if (p.featureId && engine.getTree().getFeature(p.featureId)) {
-            engine.deleteFeature(p.featureId);
+          if (featureId && engine.getTree().getFeature(featureId)) {
+            engine.deleteFeature(featureId);
           }
         }
       } catch {
-        // Gracefully ignore individual failed replay actions
+        // Ignore individual failed historical replay actions
       }
     }
 
-    try {
-      engine.recomputeAll();
-    } catch {
-      // Recompute fallback
-    }
+    engine.recomputeAll();
     return engine;
   }
 }

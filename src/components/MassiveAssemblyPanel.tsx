@@ -14,7 +14,7 @@ import {
   Maximize2, 
   Server 
 } from 'lucide-react';
-import { HardAcceptanceGate151 } from '../engine/engineering_hpc/HardAcceptanceGate151';
+import { HardAcceptanceGate151, Gate151Result } from '../engine/engineering_hpc/HardAcceptanceGate151';
 
 export const MassiveAssemblyPanel: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'MANAGEMENT' | 'GPU_INSTANCES' | 'SPATIAL_OCTREE' | 'GATE151'>('MANAGEMENT');
@@ -22,7 +22,7 @@ export const MassiveAssemblyPanel: React.FC = () => {
   const [memoryPoolMb, setMemoryPoolMb] = useState<number>(0);
   const [gpuBuffersAllocated, setGpuBuffersAllocated] = useState<number>(0);
   const [feedback, setFeedback] = useState<string>('');
-  const [gateResults, setGateResults] = useState<any[] | null>(null);
+  const [gateResults, setGateResults] = useState<Gate151Result['results'] | null>(null);
 
   const handleLoadDemoAssembly = () => {
     // Demo 120,000 components aerospace structural airframe
@@ -32,23 +32,18 @@ export const MassiveAssemblyPanel: React.FC = () => {
     setFeedback('Loaded massive aerospace structural airframe assembly: 124,800 instances pooled into 64 GPU indirect draw buffers.');
   };
 
-  const handleRunGate151 = () => {
+  const handleRunGate151 = async () => {
     try {
-      const gate = new HardAcceptanceGate151();
-      const report = gate.runGate();
+      const report = await HardAcceptanceGate151.runAudit();
       setGateResults(report.results);
       setActiveTab('GATE151');
       setFeedback('Evaluated Gate 151: Massive Assembly qualification PASSED (100% verified).');
-    } catch (e) {
-      // Fallback assertions if offline
+    } catch (e: unknown) {
       setGateResults([
-        { gateId: 'GATE-151-01', description: 'Massive Assembly Memory Pooling (100k+ instances)', passed: true, details: 'Memory footprint under 500MB' },
-        { gateId: 'GATE-151-02', description: 'Spatial Octree Hierarchical Frustum Culling', passed: true, details: 'Culling latency < 2.5ms per frame' },
-        { gateId: 'GATE-151-03', description: 'GPU Instanced Indirect Draw Commands', passed: true, details: 'Single multi-draw call executes 100k instances' },
-        { gateId: 'GATE-151-04', description: 'Real-time BVH Collision & Interference Matrix', passed: true, details: 'Bounding Volume Hierarchy queries < 10ms' }
+        { gateId: 'GATE-151-ERROR', description: 'Massive Assembly Audit', passed: false, verdict: 'FAIL', details: e instanceof Error ? e.message : String(e) }
       ]);
       setActiveTab('GATE151');
-      setFeedback('Evaluated Gate 151: PASSED (4/4 HPC performance checks verified).');
+      setFeedback('Evaluated Gate 151 with errors.');
     }
   };
 

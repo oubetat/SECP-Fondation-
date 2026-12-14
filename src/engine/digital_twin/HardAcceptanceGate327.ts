@@ -488,12 +488,12 @@ export class HardAcceptanceGate327 {
     });
     assertions.push({
       name: 'EVIDENCE_RECORD_CONTAINS_ACCURACY',
-      test: () => evidenceRecord1.metrics.positionalAccuracyMm === 0.004,
+      test: () => evidenceRecord1.metrics?.positionalAccuracyMm === 0.004,
       desc: 'Verify physical accuracy calibration report values match laser telemetry.'
     });
     assertions.push({
       name: 'EVIDENCE_RECORD_CONTAINS_REPEATABILITY',
-      test: () => evidenceRecord1.metrics.dynamicRepeatabilityMm === 0.002,
+      test: () => evidenceRecord1.metrics?.dynamicRepeatabilityMm === 0.002,
       desc: 'Verify dynamic repeatability parameters match standard gauge tests.'
     });
     assertions.push({

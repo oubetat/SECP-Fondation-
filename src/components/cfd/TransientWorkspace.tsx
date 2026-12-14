@@ -203,7 +203,7 @@ export const TransientWorkspace: React.FC = () => {
             <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Time Integration Scheme</label>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { id: TemporalScheme.BACKWARD_EULER, label: 'Backward Euler' },
+                { id: TemporalScheme.EULER_IMPLICIT, label: 'Backward Euler' },
                 { id: TemporalScheme.BDF2, label: 'BDF2 (2nd-Order)' },
                 { id: TemporalScheme.CRANK_NICOLSON, label: 'Crank-Nicolson' }
               ].map(s => (

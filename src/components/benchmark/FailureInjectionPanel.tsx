@@ -33,9 +33,12 @@ export const FailureInjectionPanel: React.FC = () => {
       try {
         const result = HardAcceptanceGate184.runGateVerification();
         setReport(result);
-        setFeedback(`Gate 184 evaluated: ${result.allCriteriaPassed ? 'PASSED (100%)' : 'FAILED'} across ${result.campaignSummaries.length} campaigns. Replay Determinism: ${result.deterministicReplayVerified ? 'VERIFIED' : 'UNVERIFIED'}.`);
-      } catch (err: any) {
-        setFeedback(`Error running Gate 184: ${err.message}`);
+        const replayCheck = result.criteria.find(c => c.id === 'CRIT-184-12' || c.description.toLowerCase().includes('determin'));
+        const replayVerified = replayCheck ? replayCheck.status === 'PASSED' : result.status === 'PASSED';
+        setFeedback(`Gate 184 evaluated: ${result.status === 'PASSED' ? 'PASSED (100%)' : 'FAILED'} across ${result.campaignSummaries.length} campaigns. Replay Determinism: ${replayVerified ? 'VERIFIED' : 'UNVERIFIED'}.`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setFeedback(`Error running Gate 184: ${msg}`);
       } finally {
         setIsRunning(false);
       }
@@ -105,12 +108,16 @@ export const FailureInjectionPanel: React.FC = () => {
       {/* Tab Panels */}
       {activeTab === 'OVERVIEW' && (
         <div className="space-y-6">
-          {report ? (
+          {report ? (() => {
+            const totalInjected = report.campaignSummaries.reduce((acc, c) => acc + c.injected, 0);
+            const totalDetected = report.campaignSummaries.reduce((acc, c) => acc + c.detected, 0);
+            const replayVerified = report.status === 'PASSED';
+            return (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
                 <span className="text-[10px] text-slate-400 uppercase font-bold">Total Faults Injected</span>
                 <div className="text-2xl font-mono font-bold text-rose-400 flex items-center gap-2">
-                  <Bug className="w-5 h-5" /> {report.totalFaultsInjected}
+                  <Bug className="w-5 h-5" /> {totalInjected}
                 </div>
                 <span className="text-[10px] text-slate-500">100% Contained & Isolated</span>
               </div>
@@ -118,15 +125,15 @@ export const FailureInjectionPanel: React.FC = () => {
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
                 <span className="text-[10px] text-slate-400 uppercase font-bold">Detection Ratio</span>
                 <div className="text-2xl font-mono font-bold text-emerald-400">
-                  {report.totalFaultsInjected > 0 ? ((report.totalFaultsDetected / report.totalFaultsInjected) * 100).toFixed(1) : 100}%
+                  {totalInjected > 0 ? ((totalDetected / totalInjected) * 100).toFixed(1) : '100.0'}%
                 </div>
-                <span className="text-[10px] text-slate-500">{report.totalFaultsDetected} Detected</span>
+                <span className="text-[10px] text-slate-500">{totalDetected} Detected</span>
               </div>
 
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
                 <span className="text-[10px] text-slate-400 uppercase font-bold">Replay Determinism</span>
                 <div className="text-lg font-mono font-bold text-sky-400 mt-1">
-                  {report.deterministicReplayVerified ? 'VERIFIED' : 'FAILED'}
+                  {replayVerified ? 'VERIFIED' : 'FAILED'}
                 </div>
                 <span className="text-[10px] text-slate-500">Bit-Exact Seed Playback</span>
               </div>
@@ -134,12 +141,13 @@ export const FailureInjectionPanel: React.FC = () => {
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
                 <span className="text-[10px] text-slate-400 uppercase font-bold">Hard Gate 184 Verdict</span>
                 <div className="text-lg font-mono font-bold text-emerald-400 mt-1">
-                  {report.overallVerdict}
+                  {report.status}
                 </div>
                 <span className="text-[10px] text-slate-500">SECP OS Resilience Seal</span>
               </div>
             </div>
-          ) : (
+            );
+          })() : (
             <div className="p-12 text-center bg-slate-950 border border-slate-800 rounded-xl text-slate-500 text-xs">
               Click 'RUN CHAOS GATE 184' to execute industrial chaos injection campaigns across CAD, CAM, CFD, and FEM.
             </div>

@@ -24,7 +24,7 @@ export const BoundaryConditionWorkspace: React.FC = () => {
     setFeedback('Validating Fixed Supports, Prescribed Displacements, Hydrostatic Loads & Conflict Resolution...');
 
     setTimeout(() => {
-      const res = HardAcceptanceGate235.runGate();
+      const res = HardAcceptanceGate235.evaluateGate();
       setGateReport(res);
       setIsRunning(false);
       setFeedback(`Gate 235 Evaluated: ${res.criteria.filter(c => c.passed).length}/${res.criteria.length} Criteria Passed (${res.totalScore.toFixed(1)}% Score).`);

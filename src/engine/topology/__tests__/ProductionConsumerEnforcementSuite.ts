@@ -15,11 +15,12 @@ import { TopologyLineageProofEngine, CanonicalTopologyReference } from '../Topol
 import { ProductionDFMDecisionEngine } from '../../manufacturing/ProductionDFMDecisionEngine';
 import { ProductionProcessPlanningEngine } from '../../manufacturing/ProductionProcessPlanningEngine';
 import { ProductionManufacturingFeature } from '../../manufacturing/ProductionManufacturingTypes';
+import { ProcessType } from '../../manufacturing/ManufacturingTypes';
 import { ToolpathVerificationEngine } from '../../cam/ToolpathVerificationEngine';
 import { CutterLocationDataEngine } from '../../cam/CutterLocationDataEngine';
 import { CAMProvenanceEngine } from '../../cam/CAMProvenanceEngine';
 import { CanonicalDerivedArtifactBinding, DerivedArtifactBindingResult } from '../CanonicalDerivedArtifactBinding';
-import { Solid, Face, Edge, Vertex, TopoShapeEnum } from '../../cad-kernel/topology/TopologyContracts';
+import { Solid, Face, Edge, Vertex, TopoShapeEnum, Orientation } from '../../cad-kernel/topology/TopologyContracts';
 import { EngineeringDocument } from '../../cad-kernel/document/CADDocument';
 import { CandidateToolpathTrajectory, StockModel, VerifiedToolpathTrajectory } from '../../cam/ToolpathTypes';
 
@@ -43,23 +44,30 @@ export class ProductionConsumerEnforcementSuite {
     const createSyntheticSolid = (tag: string, faceId: string): Solid => {
       const face: Face = {
         id: faceId,
-        type: TopoShapeEnum.FACE,
+        shapeType: TopoShapeEnum.FACE,
         persistentId: tag,
-        geometry: { normal: { x: 0, y: 0, z: 1 } },
+        geometry: {
+          type: 'PLANE',
+          normal: { x: 0, y: 0, z: 1 },
+          evaluate: (u: number, v: number) => ({ x: u, y: v, z: 0 }),
+          domain: () => ({ uMin: 0, uMax: 1, vMin: 0, vMax: 1 })
+        },
         outerLoop: {
           id: `loop_${faceId}`,
-          type: TopoShapeEnum.WIRE,
+          shapeType: TopoShapeEnum.LOOP,
           orientedEdges: []
-        }
+        },
+        innerLoops: []
       };
       return {
         id: `solid_${tag}`,
-        type: TopoShapeEnum.SOLID,
+        shapeType: TopoShapeEnum.SOLID,
         outerShell: {
           id: `shell_${tag}`,
-          type: TopoShapeEnum.SHELL,
-          orientedFaces: [{ face, orientation: 1 }]
-        }
+          shapeType: TopoShapeEnum.SHELL,
+          orientedFaces: [{ face, orientation: Orientation.FORWARD }]
+        },
+        innerShells: []
       };
     };
 
@@ -97,7 +105,7 @@ export class ProductionConsumerEnforcementSuite {
           maxToolDiameterMm: 12,
           minToolReachMm: 20
         },
-        processCandidates: ['MILLING_3AXIS'],
+        processCandidates: [ProcessType.MILLING_3AXIS],
         provenance: `prov_${featureId}`,
         cadRevisionHash: cadRevHash,
         canonicalGeometryHash: geomHash,
@@ -324,7 +332,6 @@ export class ProductionConsumerEnforcementSuite {
         cadRevisionHash: REV_A_HASH,
         canonicalGeometryHash: GEOM_1_HASH,
         artifactKind: 'TOPOLOGY',
-        derivationIdentity: 'forgedIdentity',
         payload: {
           cadRevisionHash: REV_A_HASH,
           canonicalGeometryHash: GEOM_1_HASH,
@@ -332,7 +339,7 @@ export class ProductionConsumerEnforcementSuite {
           derivationIdentity: 'forgedIdentity',
           artifactContentHash: 'fake_content'
         },
-        bindingTimestamp: new Date().toISOString()
+        isBound: true
       };
       const refFabricated = {
         persistentId: 'EXTRUDE_1:FACE:CapEnd',
@@ -358,7 +365,8 @@ export class ProductionConsumerEnforcementSuite {
         revision: 2,
         name: 'Part 1',
         features: [],
-        derived: { bRepHash: REV_B_HASH, geometryHash: GEOM_1_HASH }
+        derived: { bRepHash: REV_B_HASH, geometryHash: GEOM_1_HASH },
+        evidence: []
       };
       const bindingA = CanonicalDerivedArtifactBinding.createBinding({
         cadRevisionHash: REV_A_HASH,

@@ -2,8 +2,10 @@ import { Matrix } from '../../core/MathUtils';
 import { ContactPairDefinition, GlobalContactResult, SurfaceFacet2D } from '../types/NonlinearFEMTypes';
 
 export interface ContactNode2D {
+  id?: string;
   nodeIndex: number;
   currentCoord: [number, number];
+  previousCoord?: [number, number];
 }
 
 export class SurfaceContactEngine {

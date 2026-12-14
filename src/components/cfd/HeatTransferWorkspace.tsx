@@ -90,11 +90,28 @@ export const HeatTransferWorkspace: React.FC = () => {
   const [hardGateReport, setHardGateReport] = useState<GateResult251 | null>(null);
   const [copiedEvidence, setCopiedEvidence] = useState(false);
 
+  const [validationError, setValidationError] = useState<string | null>(null);
+
   useEffect(() => {
-    triggerExecution();
+    // Explicit user parameters required before solver execution (EMPTY_CANVAS compliance)
   }, []);
 
   const triggerExecution = () => {
+    if (
+      conductivity === null ||
+      density === null ||
+      specificHeat === null ||
+      volumetricSourceVal === null ||
+      inletTemp === null ||
+      outletFlux === null ||
+      wallHCoeff === null ||
+      ambientTemp === null
+    ) {
+      setValidationError('INCOMPLETE_PARAMETERS: Provide thermal conductivity, density, specific heat, heat source, and thermal boundary values.');
+      return;
+    }
+
+    setValidationError(null);
     setIsRunning(true);
     setTimeout(() => {
       try {
@@ -106,9 +123,9 @@ export const HeatTransferWorkspace: React.FC = () => {
           thermalConductivity: conductivity,
           specificHeat,
           thermalDiffusivity: conductivity / (density * specificHeat),
-          dynamicViscosity,
-          gravityVector: [0.0, gravity, 0.0],
-          thermalExpansionCoeff: beta
+          dynamicViscosity: dynamicViscosity ?? undefined,
+          gravityVector: gravity !== null ? [0.0, gravity, 0.0] : undefined,
+          thermalExpansionCoeff: beta ?? undefined
         };
 
         const bcs: ThermalBoundaryCondition[] = [
@@ -164,8 +181,9 @@ export const HeatTransferWorkspace: React.FC = () => {
         // Populate initial probe
         updateProbe(probeIndex, rawSolve.temperature, rawSolve.heatFlux, rawSolve.gradients);
 
-      } catch (err) {
-        console.error(err);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setValidationError(msg);
       } finally {
         setIsRunning(false);
       }
@@ -238,6 +256,13 @@ export const HeatTransferWorkspace: React.FC = () => {
         </div>
       </div>
 
+      {validationError && (
+        <div className="mb-6 bg-rose-950/40 border border-rose-800/60 rounded-lg p-3 text-xs text-rose-300 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+          <span>{validationError}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Config Panel */}
         <div className="lg:col-span-3 space-y-5">
@@ -266,8 +291,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                 <input
                   type="number"
                   step="0.001"
-                  value={conductivity}
-                  onChange={(e) => setConductivity(parseFloat(e.target.value))}
+                  value={conductivity ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setConductivity(e.target.value === '' ? null : parseFloat(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white font-mono"
                 />
               </div>
@@ -278,8 +304,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                   <input
                     type="number"
                     step="0.1"
-                    value={density}
-                    onChange={(e) => setDensity(parseFloat(e.target.value))}
+                    value={density ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={(e) => setDensity(e.target.value === '' ? null : parseFloat(e.target.value))}
                     className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white font-mono"
                   />
                 </div>
@@ -288,8 +315,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                   <input
                     type="number"
                     step="10"
-                    value={specificHeat}
-                    onChange={(e) => setSpecificHeat(parseFloat(e.target.value))}
+                    value={specificHeat ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={(e) => setSpecificHeat(e.target.value === '' ? null : parseFloat(e.target.value))}
                     className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white font-mono"
                   />
                 </div>
@@ -300,8 +328,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                 <input
                   type="number"
                   step="1e-6"
-                  value={dynamicViscosity}
-                  onChange={(e) => setDynamicViscosity(parseFloat(e.target.value))}
+                  value={dynamicViscosity ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setDynamicViscosity(e.target.value === '' ? null : parseFloat(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white font-mono"
                 />
               </div>
@@ -311,8 +340,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                 <input
                   type="number"
                   step="10"
-                  value={volumetricSourceVal}
-                  onChange={(e) => setVolumetricSourceVal(parseFloat(e.target.value))}
+                  value={volumetricSourceVal ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setVolumetricSourceVal(e.target.value === '' ? null : parseFloat(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white font-mono"
                 />
               </div>
@@ -331,8 +361,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                 <input
                   type="number"
                   step="5"
-                  value={inletTemp}
-                  onChange={(e) => setInletTemp(parseFloat(e.target.value))}
+                  value={inletTemp ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setInletTemp(e.target.value === '' ? null : parseFloat(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white font-mono"
                 />
               </div>
@@ -342,8 +373,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                 <input
                   type="number"
                   step="5"
-                  value={outletFlux}
-                  onChange={(e) => setOutletFlux(parseFloat(e.target.value))}
+                  value={outletFlux ?? ''}
+                  placeholder="UNASSIGNED"
+                  onChange={(e) => setOutletFlux(e.target.value === '' ? null : parseFloat(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white font-mono"
                 />
               </div>
@@ -354,8 +386,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                   <input
                     type="number"
                     step="1"
-                    value={wallHCoeff}
-                    onChange={(e) => setWallHCoeff(parseFloat(e.target.value))}
+                    value={wallHCoeff ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={(e) => setWallHCoeff(e.target.value === '' ? null : parseFloat(e.target.value))}
                     className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white font-mono"
                   />
                 </div>
@@ -364,8 +397,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                   <input
                     type="number"
                     step="5"
-                    value={ambientTemp}
-                    onChange={(e) => setAmbientTemp(parseFloat(e.target.value))}
+                    value={ambientTemp ?? ''}
+                    placeholder="UNASSIGNED"
+                    onChange={(e) => setAmbientTemp(e.target.value === '' ? null : parseFloat(e.target.value))}
                     className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white font-mono"
                   />
                 </div>
@@ -682,47 +716,32 @@ export const HeatTransferWorkspace: React.FC = () => {
               >
                 <div className="bg-slate-900 border border-slate-800 rounded-lg p-5">
                   <h3 className="text-sm font-bold text-slate-200 border-b border-slate-800 pb-2 mb-4">
-                    Industrial Thermal Validation Suite (6 Critical Benchmarks)
+                    Industrial Thermal Validation Suite
                   </h3>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {[
-                      { id: 'BENCHMARK_A', title: 'Benchmark A — 1D Steady Conduction', desc: 'Validates temperature slope against standard analytical Fourier conduction solution.' },
-                      { id: 'BENCHMARK_B', title: 'Benchmark B — 2D/3D Conduction', desc: 'Checks full two-dimensional laplacian temperature profile distribution on rectangular geometry.' },
-                      { id: 'BENCHMARK_C', title: 'Benchmark C — Forced Convection', desc: 'Compares Nusselt correlation values under high flow rate conditions inside heated pipes.' },
-                      { id: 'BENCHMARK_D', title: 'Benchmark D — Natural Convection', desc: 'Verifies thermal-momentum coupling driven strictly by volumetric density buoyancy term.' },
-                      { id: 'BENCHMARK_E', title: 'Benchmark E — Transient Conduction', desc: 'Evaluates spatial thermal propagation tracking over time-series intervals.' },
-                      { id: 'BENCHMARK_F', title: 'Benchmark F — Conjugate Heat Transfer (CHT)', desc: 'Validates fluid-solid temperature and heat flux continuity across boundary interface.' }
-                    ].map((b) => {
-                      const report = ThermalBenchmarkSuite.runBenchmark(b.id as any, gridSize);
-                      return (
-                        <div key={b.id} className="bg-slate-950 p-4 rounded-lg border border-slate-800 flex flex-col justify-between">
-                          <div>
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-slate-300">{b.title}</span>
-                              <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${report.passed ? 'bg-emerald-950 text-emerald-400' : 'bg-rose-950 text-rose-400'}`}>
-                                {report.passed ? 'PASSED' : 'FAILED'}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-slate-500 mt-1">{b.desc}</p>
-                          </div>
-                          <div className="mt-4 border-t border-slate-800/80 pt-2 flex justify-between text-[11px] font-mono">
-                            <div>
-                              <span className="text-slate-400">Ref: </span>
-                              <span className="text-slate-200">{report.referenceValue.toFixed(2)} K</span>
-                            </div>
-                            <div>
-                              <span className="text-slate-400">Sim: </span>
-                              <span className="text-orange-400">{report.simulatedValue.toFixed(2)} K</span>
-                            </div>
-                            <div>
-                              <span className="text-slate-400">Error: </span>
-                              <span className="text-emerald-400">{(report.relativeError * 100).toFixed(4)} %</span>
-                            </div>
+                    {ThermalBenchmarkSuite.runAll().map((report) => (
+                      <div key={report.id} className="bg-slate-950 p-4 rounded-lg border border-slate-800 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-300">{report.id} — {report.name}</span>
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${report.passed ? 'bg-emerald-950 text-emerald-400' : 'bg-rose-950 text-rose-400'}`}>
+                              {report.passed ? 'PASSED' : 'FAILED'}
+                            </span>
                           </div>
                         </div>
-                      );
-                    })}
+                        <div className="mt-4 border-t border-slate-800/80 pt-2 flex justify-between text-[11px] font-mono">
+                          <div>
+                            <span className="text-slate-400">Error: </span>
+                            <span className="text-emerald-400">{report.errorPercent.toFixed(3)} %</span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400">Threshold: </span>
+                            <span className="text-slate-200">≤ 5.0 %</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </motion.div>
@@ -839,9 +858,9 @@ export const HeatTransferWorkspace: React.FC = () => {
                       </span>
                     </div>
                     <div className="bg-slate-950 p-4 rounded-lg border border-slate-800">
-                      <span className="text-slate-400 block font-bold text-[10px]">Volumetric Source Generation Q'''</span>
+                      <span className="text-slate-400 block font-bold text-[10px]">Total Boundary Heat Loss</span>
                       <span className="text-xl font-mono font-bold text-blue-400 mt-1 block">
-                        {evidence?.energyBalance?.internalGeneration?.toFixed(3) ?? '0.000'} W
+                        {evidence?.totalHeatLossWatts?.toFixed(3) ?? '0.000'} W
                       </span>
                     </div>
                   </div>

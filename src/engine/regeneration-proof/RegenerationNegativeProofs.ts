@@ -9,6 +9,7 @@
 
 import { FeatureHistory } from '../cad-kernel/history/FeatureHistory';
 import { FeatureNode } from '../cad-kernel/history/FeatureNode';
+import { FeatureState } from '../cad-kernel/history/FeatureState';
 import { FeatureDependencyGraph } from '../cad-kernel/history/FeatureDependency';
 import { FeatureRegenerator } from '../cad-kernel/history/FeatureRegenerator';
 import { FeatureExecutor } from '../cad-kernel/history/FeatureExecution';
@@ -40,7 +41,7 @@ export class RegenerationNegativeProofs {
         type: 'HOLE',
         name: 'FEAT_B',
         parameters: { diameter: 10, depth: 20, center: { x: 25, y: 15 } },
-        inputReferences: [{ targetFeatureId: featA.id, targetEntityId: 'FACE_TOP', referenceType: 'FACE' }],
+        inputReferences: [{ targetFeatureId: featA.id, entityId: 'FACE_TOP', type: 'FACE' }],
         dependencyIds: [featA.id]
       }, [featA.id], featA.id);
 
@@ -264,7 +265,7 @@ export class RegenerationNegativeProofs {
         type: 'HOLE',
         name: 'FEAT_BROKEN',
         parameters: { diameter: 10, depth: 20 },
-        inputReferences: [{ targetFeatureId: 'NON_EXISTENT_FEAT', targetEntityId: 'FACE_TOP', referenceType: 'FACE' }],
+        inputReferences: [{ targetFeatureId: 'NON_EXISTENT_FEAT', entityId: 'FACE_TOP', type: 'FACE' }],
         dependencyIds: ['NON_EXISTENT_FEAT']
       }, ['NON_EXISTENT_FEAT']);
 
@@ -346,7 +347,9 @@ export class RegenerationNegativeProofs {
       nodeB.state = 'VALID'; // Illegal: child is valid while parent is stale!
 
       // Rule check
-      const isConsistent = nodeA.state === 'VALID' || nodeB.state !== 'VALID';
+      const stateA = nodeA.state as FeatureState;
+      const stateB = nodeB.state as FeatureState;
+      const isConsistent = stateA === 'VALID' || stateB !== 'VALID';
       const passed = !isConsistent;
       results.push({
         proofId: 'RG-NEG-009',
@@ -369,8 +372,8 @@ export class RegenerationNegativeProofs {
 
     // RG-NEG-010: Dependent feature uses previous revision -> MUST FAIL
     try {
-      const docRevision = 3;
-      const featInputRevision = 2; // Stale revision
+      const docRevision: number = 3;
+      const featInputRevision: number = 2; // Stale revision
       const isUpToDate = featInputRevision === docRevision;
       const passed = !isUpToDate;
       results.push({
@@ -749,7 +752,10 @@ export class RegenerationNegativeProofs {
       const regenRes = history.regenerate({ forceAll: true });
       const evidence = history.generateEvidence(regenRes);
 
-      const isCurrent = evidence.timestamp !== oldEvidenceTimestamp && evidence.timestamp.length > 10;
+      const isCurrent =
+        evidence.evidenceHash !== oldEvidenceTimestamp &&
+        evidence.evidenceHash.length > 10 &&
+        evidence.historyHash.length > 0;
       const passed = isCurrent;
       results.push({
         proofId: 'RG-NEG-020',

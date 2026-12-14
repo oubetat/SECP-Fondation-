@@ -61,7 +61,7 @@ export class SyncNegativeProofs {
         ...baseDoc,
         revision: 2,
         features: [
-          ...baseDoc.features,
+          ...(baseDoc.features ?? []),
           { id: 'FEAT-2', featureId: 'FEAT-2', name: 'Cutout1', type: 'CUT' }
         ]
       };
@@ -222,7 +222,7 @@ export class SyncNegativeProofs {
       const staleOutOrderDoc: EngineeringDocument = { ...baseDoc, revision: 2 };
       const res = syncEngine.applyMutation(staleOutOrderDoc);
 
-      const passed = !res.success && res.error?.includes('Out-of-Order event rejected');
+      const passed = Boolean(!res.success && res.error?.includes('Out-of-Order event rejected'));
       results.push({
         proofId: 'SYNC-NEG-008',
         name: 'Out-of-Order Event Rejection',

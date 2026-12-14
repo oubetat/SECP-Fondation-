@@ -101,7 +101,7 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
     // Obstacle placed strictly on right side, blocking right eye ray (+Y is left, -Y is right)
     const rightObstacle = {
       documentId: 'DOC_CAD_PILLAR_RIGHT',
-      revisionId: 1,
+      revisionId: '1',
       triangles: [
         [
           { x: eyeConfig.rightEyeOriginWCS.x + 300, y: eyeConfig.rightEyeOriginWCS.y - 100, z: eyeConfig.rightEyeOriginWCS.z - 100 },
@@ -134,7 +134,7 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
     // Obstacle placed strictly on left side, blocking left eye ray (+Y is left)
     const leftObstacle = {
       documentId: 'DOC_CAD_PILLAR_LEFT',
-      revisionId: 1,
+      revisionId: '1',
       triangles: [
         [
           { x: eyeConfig.leftEyeOriginWCS.x + 300, y: eyeConfig.leftEyeOriginWCS.y - 32, z: eyeConfig.leftEyeOriginWCS.z - 100 },
@@ -280,7 +280,7 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
     // Near obstacle at X = +400, Far obstacle at X = +900
     const multiObstacle = {
       documentId: 'DOC_CAD_MULTI_OBSTACLE',
-      revisionId: 1,
+      revisionId: '1',
       triangles: [
         // Near triangle
         [
@@ -320,7 +320,7 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
     // Small obstacle covering half the sample points
     const halfObstacle = {
       documentId: 'DOC_HALF_OBSTACLE',
-      revisionId: 1,
+      revisionId: '1',
       triangles: [
         [
           { x: eyeConfig.cyclopeanEyeOriginWCS.x + 500, y: -300, z: eyeConfig.cyclopeanEyeOriginWCS.z - 300 },
@@ -357,7 +357,7 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
 
     const fullObstacle = {
       documentId: 'DOC_FULL_OBSTACLE',
-      revisionId: 1,
+      revisionId: '1',
       triangles: [
         [
           { x: eyeConfig.cyclopeanEyeOriginWCS.x + 500, y: -1000, z: eyeConfig.cyclopeanEyeOriginWCS.z - 1000 },
@@ -456,7 +456,7 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
       targetPositionMm: { x: 500, y: 0, z: 1200 },
       obstacleGeometry: {
         documentId: 'INVALID_CAD_DOC',
-        revisionId: 1,
+        revisionId: '1',
         triangles: [] // Empty triangles
       }
     });
@@ -471,7 +471,9 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
   it('TEST-017: Rejects vision binding when EngineeringDocument revision mismatches', () => {
     const doc: EngineeringDocument = {
       documentId: 'DOC_CABIN_001',
-      revision: 'REV_1'
+      revision: 'REV_1',
+      derived: {},
+      evidence: []
     };
 
     const eyeConfig = HumanVisualModel.computeEyeConfiguration('ANSUR2_MALE_P50');
@@ -489,7 +491,7 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
 
     // Revision mismatch check
     const check = CanonicalVisionBridge.validateVisionBinding(
-      { documentId: 'DOC_CABIN_001', revision: 'REV_2' },
+      { documentId: 'DOC_CABIN_001', revision: 'REV_2', derived: {}, evidence: [] },
       boundDoc.derived?.humanVision
     );
 
@@ -512,7 +514,7 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
     });
 
     const check = CanonicalVisionBridge.validateVisionBinding(
-      { documentId: 'DOC_DIFFERENT', revision: 1 },
+      { documentId: 'DOC_DIFFERENT', revision: 1, derived: {}, evidence: [] },
       visRes
     );
 
@@ -538,7 +540,7 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
     visRes.status = 'FULLY_OCCLUDED';
 
     const check = CanonicalVisionBridge.validateVisionBinding(
-      { documentId: 'DOC_001', revision: 1 },
+      { documentId: 'DOC_001', revision: 1, derived: {}, evidence: [] },
       visRes
     );
 
@@ -552,7 +554,9 @@ describe('SECP-HFEE-001 TASK 005 — Human Vision & Line-of-Sight Test Battery',
   it('TEST-020: Persists structured vision evidence via canonical bridge evidence ledger', () => {
     const doc: EngineeringDocument = {
       documentId: 'DOC_VIS_EVIDENCE',
-      revision: 1
+      revision: 1,
+      derived: {},
+      evidence: []
     };
 
     const eyeConfig = HumanVisualModel.computeEyeConfiguration('ANSUR2_MALE_P50');

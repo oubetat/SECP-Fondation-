@@ -122,7 +122,7 @@ describe('SECP Collision Kernel — Direct Physical & Geometric Verification (P9
     payload2.canonicalGeometry.bounds = { min: { x: 0, y: 0, z: 0 }, max: { x: 100, y: 100, z: 30 } };
     
     // FORENSIC CLOSURE: Must re-tessellate to reflect boundary change
-    payload2.canonicalGeometry.tessellatedTriangles = undefined; 
+    delete (payload2.canonicalGeometry as { tessellatedTriangles?: unknown }).tessellatedTriangles;
     const result2 = await CollisionAuthority.evaluate(payload2);
     expect(result2.status).toBe(CollisionStatus.PENETRATION); // now intersects!
   });

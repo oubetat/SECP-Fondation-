@@ -99,11 +99,19 @@ describe('CadViewport3D Simulation Data Consumption', () => {
       id: 'TEST_SOLID',
       name: 'Heat Sink Solid',
       type: 'BOX' as const,
+      position: { x: 0, y: 0, z: 0 },
+      rotation: { x: 0, y: 0, z: 0 },
+      scale: { x: 1, y: 1, z: 1 },
+      colorHex: '#64748b',
+      volumeM3: 0.0005,
+      surfaceAreaM2: 0.04,
+      centerOfGravity: { x: 0, y: 0, z: 0 },
       dimensions: { dx: 0.1, dy: 0.1, dz: 0.05 },
       mesh: {
         vertices: [0, 0, 0, 1, 0, 0, 1, 1, 0],
         normals: [0, 0, 1, 0, 0, 1, 0, 0, 1],
         indices: [0, 1, 2],
+        facesCount: 1,
       },
     };
 
@@ -151,11 +159,19 @@ describe('CadViewport3D Simulation Data Consumption', () => {
       id: 'BRACKET_SOLID',
       name: 'Bracket Solid',
       type: 'BOX' as const,
+      position: { x: 0, y: 0, z: 0 },
+      rotation: { x: 0, y: 0, z: 0 },
+      scale: { x: 1, y: 1, z: 1 },
+      colorHex: '#64748b',
+      volumeM3: 0.001,
+      surfaceAreaM2: 0.07,
+      centerOfGravity: { x: 0, y: 0, z: 0 },
       dimensions: { dx: 0.2, dy: 0.1, dz: 0.05 },
       mesh: {
         vertices: [0, 0, 0, 1, 0, 0, 1, 1, 0],
         normals: [0, 0, 1, 0, 0, 1, 0, 0, 1],
         indices: [0, 1, 2],
+        facesCount: 1,
       },
     };
 

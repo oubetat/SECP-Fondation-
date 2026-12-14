@@ -12,6 +12,7 @@ import {
   Layers, Link2, AlertTriangle, CheckCircle, RefreshCw, BarChart2, Zap
 } from 'lucide-react';
 
+import { CoordinateFrame3D } from '../../engine/assembly/joints/MechanicalJointTypes';
 import {
   RigidBodyKinematicState,
   JointKinematicConstraint,
@@ -54,8 +55,8 @@ export const KinematicSolverWorkspace: React.FC = () => {
     requiredClearanceMm: 1.0
   };
 
-  // Helper helper to create frame
-  const makeFrame = (id: string, name: string): any => ({
+  // Helper to create coordinate frame
+  const makeFrame = (id: string, name: string): CoordinateFrame3D => ({
     id, name,
     origin: { x: 0, y: 0, z: 0 },
     xAxis: { x: 1, y: 0, z: 0 },
@@ -66,7 +67,10 @@ export const KinematicSolverWorkspace: React.FC = () => {
   });
 
   // Construct current mechanism bodies & joints based on preset
-  const buildMechanismState = (preset: MechanismPreset, tSec: number) => {
+  const buildMechanismState = (preset: MechanismPreset, tSec: number, rpm: number | null) => {
+    if (preset !== 'TWO_LINK_ARM' && rpm === null) {
+      return null;
+    }
     const bodies = new Map<string, RigidBodyKinematicState>();
     const joints: JointKinematicConstraint[] = [];
     const motionLinks: MotionLinkKinematicConstraint[] = [];
@@ -101,7 +105,7 @@ export const KinematicSolverWorkspace: React.FC = () => {
         { id: 'J4', name: 'Pin D (Rocker-Ground)', type: 'REVOLUTE', bodyAId: 'ROCKER', bodyBId: 'GROUND', frameA: makeFrame('F3', 'R'), frameB: makeFrame('F0', 'G'), dofCoordinates: [0], dofVelocities: [0], dofAccelerations: [0], limitsEnabled: false, constraintEquationCount: 5 }
       );
 
-      drivers.push(KinematicMotionDriverEngine.createDriver('D1', 'Main Crank Motor', 'J1', 'CONSTANT_VELOCITY', { targetRPM: motorRpm }));
+      drivers.push(KinematicMotionDriverEngine.createDriver('D1', 'Main Crank Motor', 'J1', 'CONSTANT_VELOCITY', { targetRPM: rpm! }));
     } else if (preset === 'CRANK_SLIDER') {
       bodies.set('CRANK', { id: 'CRANK', name: 'Crank Arm (70mm)', isGroundGround: false, isFixedGround: false, position: { x: 0, y: 0, z: 0 }, orientationQuaternion: [1, 0, 0, 0], rotationMatrix: { elements: [1, 0, 0, 0, 1, 0, 0, 0, 1] }, transform: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, linearVelocity: { x: 0, y: 0, z: 0 }, angularVelocity: { x: 0, y: 0, z: 0 }, linearAcceleration: { x: 0, y: 0, z: 0 }, angularAcceleration: { x: 0, y: 0, z: 0 }, localFrames: [] });
       bodies.set('ROD', { id: 'ROD', name: 'Connecting Rod (160mm)', isGroundGround: false, isFixedGround: false, position: { x: 0, y: 0, z: 0 }, orientationQuaternion: [1, 0, 0, 0], rotationMatrix: { elements: [1, 0, 0, 0, 1, 0, 0, 0, 1] }, transform: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, linearVelocity: { x: 0, y: 0, z: 0 }, angularVelocity: { x: 0, y: 0, z: 0 }, linearAcceleration: { x: 0, y: 0, z: 0 }, angularAcceleration: { x: 0, y: 0, z: 0 }, localFrames: [] });
@@ -114,7 +118,7 @@ export const KinematicSolverWorkspace: React.FC = () => {
         { id: 'J4', name: 'Piston Guide Track', type: 'PRISMATIC', bodyAId: 'GROUND', bodyBId: 'SLIDER', frameA: makeFrame('F0', 'G'), frameB: makeFrame('F3', 'S'), dofCoordinates: [0], dofVelocities: [0], dofAccelerations: [0], limitsEnabled: false, constraintEquationCount: 5 }
       );
 
-      drivers.push(KinematicMotionDriverEngine.createDriver('D1', 'Engine Shaft', 'J1', 'CONSTANT_VELOCITY', { targetRPM: motorRpm }));
+      drivers.push(KinematicMotionDriverEngine.createDriver('D1', 'Engine Shaft', 'J1', 'CONSTANT_VELOCITY', { targetRPM: rpm! }));
     } else if (preset === 'GEAR_PAIR') {
       bodies.set('GEAR1', { id: 'GEAR1', name: 'Pinion Gear (Z=20)', isGroundGround: false, isFixedGround: false, position: { x: 0, y: 0, z: 0 }, orientationQuaternion: [1, 0, 0, 0], rotationMatrix: { elements: [1, 0, 0, 0, 1, 0, 0, 0, 1] }, transform: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, linearVelocity: { x: 0, y: 0, z: 0 }, angularVelocity: { x: 0, y: 0, z: 0 }, linearAcceleration: { x: 0, y: 0, z: 0 }, angularAcceleration: { x: 0, y: 0, z: 0 }, localFrames: [] });
       bodies.set('GEAR2', { id: 'GEAR2', name: 'Driven Gear (Z=40)', isGroundGround: false, isFixedGround: false, position: { x: 120, y: 0, z: 0 }, orientationQuaternion: [1, 0, 0, 0], rotationMatrix: { elements: [1, 0, 0, 0, 1, 0, 0, 0, 1] }, transform: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, linearVelocity: { x: 0, y: 0, z: 0 }, angularVelocity: { x: 0, y: 0, z: 0 }, linearAcceleration: { x: 0, y: 0, z: 0 }, angularAcceleration: { x: 0, y: 0, z: 0 }, localFrames: [] });
@@ -128,7 +132,7 @@ export const KinematicSolverWorkspace: React.FC = () => {
         id: 'L1', name: 'Gear Mesh (2:1)', type: 'GEAR_RATIO', driverJointId: 'J1', followerJointId: 'J2', gearRatio: 0.5, directionInverted: true, constraintEquationCount: 1
       });
 
-      drivers.push(KinematicMotionDriverEngine.createDriver('D1', 'Drive Motor', 'J1', 'CONSTANT_VELOCITY', { targetRPM: motorRpm }));
+      drivers.push(KinematicMotionDriverEngine.createDriver('D1', 'Drive Motor', 'J1', 'CONSTANT_VELOCITY', { targetRPM: rpm! }));
     } else {
       // Two-Link Robotic Arm
       bodies.set('ARM1', { id: 'ARM1', name: 'Proximal Link (120mm)', isGroundGround: false, isFixedGround: false, position: { x: 0, y: 0, z: 0 }, orientationQuaternion: [1, 0, 0, 0], rotationMatrix: { elements: [1, 0, 0, 0, 1, 0, 0, 0, 1] }, transform: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, linearVelocity: { x: 0, y: 0, z: 0 }, angularVelocity: { x: 0, y: 0, z: 0 }, linearAcceleration: { x: 0, y: 0, z: 0 }, angularAcceleration: { x: 0, y: 0, z: 0 }, localFrames: [] });
@@ -149,8 +153,11 @@ export const KinematicSolverWorkspace: React.FC = () => {
   };
 
   // Run solve step
-  const executeSolve = (preset: MechanismPreset, tSec: number) => {
-    const { bodies, joints, motionLinks, drivers } = buildMechanismState(preset, tSec);
+  const executeSolve = (preset: MechanismPreset | null, tSec: number) => {
+    if (!preset) return;
+    const state = buildMechanismState(preset, tSec, motorRpm);
+    if (!state) return;
+    const { bodies, joints, motionLinks, drivers } = state;
 
     const posResult = KinematicPositionSolver.solvePosition(
       bodies, joints, motionLinks, drivers, tSec, defaultConfig
@@ -164,7 +171,7 @@ export const KinematicSolverWorkspace: React.FC = () => {
 
   // Animation Loop
   useEffect(() => {
-    if (isPlaying && activePreset && motorRpm !== null) {
+    if (isPlaying && activePreset && (activePreset === 'TWO_LINK_ARM' || motorRpm !== null)) {
       let lastTime = performance.now();
       const loop = (now: number) => {
         const delta = (now - lastTime) / 1000.0;
@@ -185,12 +192,12 @@ export const KinematicSolverWorkspace: React.FC = () => {
     };
   }, [isPlaying, activePreset, motorRpm]);
 
-  // Initial solve on mount or preset change
+  // Solve on preset or RPM update when ready
   useEffect(() => {
-    if (activePreset) {
+    if (activePreset && (activePreset === 'TWO_LINK_ARM' || motorRpm !== null)) {
       executeSolve(activePreset, currentTimeSec);
     }
-  }, [activePreset]);
+  }, [activePreset, motorRpm]);
 
   // Render 2D Kinematic Visualizer Canvas
   useEffect(() => {
@@ -229,8 +236,21 @@ export const KinematicSolverWorkspace: React.FC = () => {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
     }
 
+    if (!activePreset || (activePreset !== 'TWO_LINK_ARM' && motorRpm === null)) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        activePreset ? 'Assign Motor Speed (RPM) to initialize mechanism' : 'Select a mechanism preset to begin',
+        cx,
+        height / 2
+      );
+      ctx.textAlign = 'start';
+      return;
+    }
+
     // Kinematic Mechanism Rendering
-    const omega = (motorRpm * 2 * Math.PI) / 60;
+    const omega = ((motorRpm ?? 0) * 2 * Math.PI) / 60;
     const theta1 = omega * currentTimeSec;
 
     if (activePreset === 'FOUR_BAR') {
@@ -517,14 +537,14 @@ export const KinematicSolverWorkspace: React.FC = () => {
                 <div>
                   <div className="flex justify-between text-xs text-slate-400 mb-1">
                     <span>Motor Speed (RPM)</span>
-                    <span className="font-mono text-slate-200">{motorRpm} RPM</span>
+                    <span className="font-mono text-slate-200">{motorRpm !== null ? `${motorRpm} RPM` : 'UNASSIGNED'}</span>
                   </div>
                   <input
                     type="range"
                     min="5"
                     max="120"
-                    value={motorRpm}
-                    onChange={e => setMotorRpm(parseInt(e.target.value))}
+                    value={motorRpm ?? 5}
+                    onChange={e => setMotorRpm(parseInt(e.target.value, 10))}
                     className="w-full accent-amber-500"
                   />
                 </div>

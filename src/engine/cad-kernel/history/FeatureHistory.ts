@@ -19,6 +19,7 @@ import { ToleranceContext } from '../tolerance';
 
 export class FeatureHistory {
   public readonly documentId: string;
+  public revision: number = 1;
   private nodes: Map<FeatureId, FeatureNode> = new Map();
   private sequenceCounter: number = 0;
   private graph: FeatureDependencyGraph = new FeatureDependencyGraph();
@@ -62,6 +63,11 @@ export class FeatureHistory {
    * Adds an existing FeatureNode instance into the history tree.
    */
   public addNode(node: FeatureNode): void {
+    if (!node.documentId || node.documentId !== this.documentId) {
+      throw new Error(
+        `[FeatureHistory] Document provenance mismatch: node '${node.id}' belongs to '${node.documentId}', expected '${this.documentId}'`
+      );
+    }
     if (this.nodes.has(node.id)) {
       throw new Error(`[FeatureHistory] Duplicate feature ID detected: '${node.id}'`);
     }
@@ -86,19 +92,21 @@ export class FeatureHistory {
       throw new Error(`[FeatureHistory] Feature '${featureId}' not found in history`);
     }
 
-    // Update definition and recompute definition hash
-    node.updateDefinition(newDefinition);
-    node.state = 'STALE';
-    node.outputGeometry = undefined;
+    const previousRevision = this.revision;
+    this.revision++;
+
+    // Update definition, archive prior output, recompute definition hash, and mark STALE
+    node.updateDefinition(newDefinition, previousRevision);
 
     // Propagate invalidation to all downstream dependents
     const downstream = this.graph.getDownstreamDependents(featureId);
     for (const depId of downstream) {
       const depNode = this.nodes.get(depId);
       if (depNode) {
-        depNode.state = 'STALE';
-        depNode.regenerationStatus = 'PENDING';
-        depNode.outputGeometry = undefined;
+        depNode.invalidateOutput('DEPENDENCY_INVALIDATED', 'SUPERSEDED', previousRevision);
+        depNode.state = depNode.suppressed ? 'SUPPRESSED' : 'STALE';
+        depNode.status = 'DIRTY';
+        depNode.regenerationStatus = depNode.suppressed ? 'SKIPPED' : 'PENDING';
       }
     }
   }
@@ -112,12 +120,14 @@ export class FeatureHistory {
       throw new Error(`[FeatureHistory] Feature '${featureId}' not found in history`);
     }
 
+    node.invalidateOutput('SUPPRESSION_CHANGED', 'SUPERSEDED', this.revision);
     node.suppressed = suppressed;
     if (suppressed) {
       node.state = 'SUPPRESSED';
       node.regenerationStatus = 'SKIPPED';
     } else {
       node.state = 'STALE';
+      node.status = 'DIRTY';
       node.regenerationStatus = 'PENDING';
     }
 
@@ -126,8 +136,10 @@ export class FeatureHistory {
     for (const depId of downstream) {
       const depNode = this.nodes.get(depId);
       if (depNode) {
-        depNode.state = 'STALE';
-        depNode.regenerationStatus = 'PENDING';
+        depNode.invalidateOutput('SUPPRESSION_CHANGED', 'SUPERSEDED', this.revision);
+        depNode.state = depNode.suppressed ? 'SUPPRESSED' : 'STALE';
+        depNode.status = 'DIRTY';
+        depNode.regenerationStatus = depNode.suppressed ? 'SKIPPED' : 'PENDING';
       }
     }
   }
@@ -155,6 +167,7 @@ export class FeatureHistory {
   public regenerate(options: RegenerationOptions = {}): RegenerationResult {
     const opts: RegenerationOptions = {
       ...options,
+      revision: options.revision ?? this.revision,
       rollbackTargetId: options.rollbackTargetId || this.activeRollbackTargetId
     };
 
@@ -172,7 +185,8 @@ export class FeatureHistory {
   public validate(): HistoryValidationReport {
     return FeatureHistoryValidator.validateHistory(
       Array.from(this.nodes.values()),
-      this.graph
+      this.graph,
+      this.documentId
     );
   }
 
@@ -207,6 +221,17 @@ export class FeatureHistory {
     return this.nodes.get(id);
   }
 
+  /**
+   * Consumer guard: retrieves current valid geometry for a feature, or throws if stale/invalid/failed.
+   */
+  public getFeatureCurrentOutput(id: FeatureId): any {
+    const node = this.nodes.get(id);
+    if (!node) {
+      throw new Error(`[FeatureHistory] Feature '${id}' not found in history`);
+    }
+    return node.requireCurrentValidOutput();
+  }
+
   public getAllFeatures(): FeatureNode[] {
     return Array.from(this.nodes.values());
   }
@@ -224,6 +249,7 @@ export class FeatureHistory {
    */
   public clone(): FeatureHistory {
     const cloned = new FeatureHistory(this.documentId);
+    cloned.revision = this.revision;
     cloned.sequenceCounter = this.sequenceCounter;
     cloned.activeRollbackTargetId = this.activeRollbackTargetId;
 
@@ -240,9 +266,15 @@ export class FeatureHistory {
         suppressed: node.suppressed
       });
       clonedNode.state = node.state;
+      clonedNode.status = node.status;
       clonedNode.regenerationStatus = node.regenerationStatus;
       clonedNode.provenanceReference = node.provenanceReference;
       clonedNode.outputGeometry = node.outputGeometry ? JSON.parse(JSON.stringify(node.outputGeometry)) : undefined;
+      clonedNode.outputStatus = node.outputStatus;
+      clonedNode.resultSolidId = node.resultSolidId;
+      clonedNode.outputProvenance = node.outputProvenance ? { ...node.outputProvenance } : undefined;
+      clonedNode.historicalOutput = node.historicalOutput ? JSON.parse(JSON.stringify(node.historicalOutput)) : undefined;
+      clonedNode.historicalOutputs = node.historicalOutputs.map(h => JSON.parse(JSON.stringify(h)));
       clonedNode.outputReferences = [...node.outputReferences];
       
       cloned.addNode(clonedNode);

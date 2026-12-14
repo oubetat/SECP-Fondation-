@@ -26,7 +26,8 @@ import {
   Search,
   Check,
   X,
-  ExternalLink
+  ExternalLink,
+  Droplet
 } from 'lucide-react';
 
 // Engine imports
@@ -44,7 +45,28 @@ import { EvidenceIntegrityChecker } from '../engine/evidence/ledger/EvidenceInte
 import { EvidenceRegistrationParams, EvidenceLedgerEntry } from '../engine/evidence/ledger/types';
 import { StructuralStressQualificationBridge } from '../engine/qualification/StructuralStressQualificationBridge';
 import { QualificationRequirement } from '../engine/qualification/QualificationRequirement';
+import { CanonicalDomainBindingEngine } from '../engine/crossdomain/CanonicalDomainBindingEngine';
+import { ElectricalToCoreBinding, FemToCoreBinding } from '../engine/crossdomain/CanonicalDomainBinding';
+import { getAuthorityInitializationState, initializeAuthorityHandshake } from '../engine/simulation/SimulationAuthorityInternal';
+import { issueSealingCapability } from '../engine/simulation/SimulationSealingAuthorization';
+import { CadGeometryKernel } from '../engine/cadKernel';
 import { CadViewport3D, SimulationData } from './CadViewport3D';
+
+interface WorkbenchQualificationReport {
+  verdict: string;
+  totalRequired: number;
+  passed: number;
+  failed: number;
+  executionTimeMs: number;
+  artifactsGenerated: number;
+}
+
+const getWorkbenchSealingCapability = () => {
+  if (getAuthorityInitializationState() === 'UNINITIALIZED') {
+    initializeAuthorityHandshake();
+  }
+  return issueSealingCapability('INTERACTIVE_ENGINEERING_WORKBENCH', ['ELECTRICAL', 'FEM']);
+};
 
 export const InteractiveEngineeringWorkbench: React.FC = () => {
   // ---------------------------------------------------------------------------
@@ -80,7 +102,7 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
   // Qualification Campaign State
   const [isRunningQualification, setIsRunningQualification] = useState<boolean>(false);
   const [qualificationProgress, setQualificationProgress] = useState<number>(100);
-  const [qualificationReport, setQualificationReport] = useState<any>(null);
+  const [qualificationReport, setQualificationReport] = useState<WorkbenchQualificationReport | null>(null);
 
   // Upstream Mutation & Ledger Test State
   const [activeRevision, setActiveRevision] = useState<'REV-A' | 'REV-B' | 'REV-C' | 'REV-D'>('REV-A');
@@ -160,17 +182,19 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
       components: [
         {
           refDes: 'R1',
-          thermalComponentRefDes: 'R1',
           nominalResistanceOhms: nominalR1Ohms,
           tempCoefficientAlpha: alpha,
-          referenceTempC: 25.0
+          referenceTempC: 25.0,
+          feedbackTarget: 'JUNCTION'
         }
       ],
       options: {
+        ...DEFAULT_ELECTROTHERMAL_OPTIONS,
         maxIterations: 25,
         temperatureToleranceK: 1e-3,
-        resistanceToleranceRel: 1e-4,
-        relaxationFactor: failClosedMode === 'THERMAL_RUNAWAY' ? 1.0 : 0.5
+        resistanceToleranceRatio: 1e-4,
+        relaxationTheta: failClosedMode === 'THERMAL_RUNAWAY' ? 1.0 : 0.5,
+        energyConservationToleranceRatio: 1e-3
       }
     };
   }, [nominalR1Ohms, alphaTempCoeff, failClosedMode]);
@@ -178,8 +202,22 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
   // Live Electrothermal Co-Simulation Result
   const electrothermalResult: ElectrothermalSolveResult = useMemo(() => {
     try {
-      return ElectrothermalSolver.solve(circuitModel, thermalBoardConfig, couplingContract);
-    } catch (err: any) {
+      const cap = getWorkbenchSealingCapability();
+      const circuitBinding = CanonicalDomainBindingEngine.createBinding(
+        'ELECTRICAL',
+        circuitModel.id,
+        activeRevision,
+        circuitModel,
+        'geo-interactive-circuit',
+        'topo-interactive-circuit',
+        'mat-interactive-circuit',
+        'env-interactive-circuit',
+        'phys-interactive-circuit'
+      ) as ElectricalToCoreBinding;
+      CanonicalDomainBindingEngine.sealBinding(circuitBinding, cap, activeRevision);
+      return ElectrothermalSolver.solve(circuitBinding, thermalBoardConfig, couplingContract);
+    } catch (err: unknown) {
+      const errMessage = err instanceof Error ? err.message : String(err);
       return {
         status: 'INVALID_INPUT',
         success: false,
@@ -191,7 +229,7 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
         circuitResult: {
           status: 'INVALID_INPUT',
           success: false,
-          errorMessage: err.message,
+          errorMessage: errMessage,
           nodeVoltages: {},
           branchCurrents: [],
           kclResiduals: [],
@@ -203,17 +241,32 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
         thermalFieldResult: {
           gridResolutionX: 20,
           gridResolutionY: 20,
-          ambientTemperatureC: ambientTempC,
-          temperatureGridC: Array(20).fill(Array(20).fill(ambientTempC)),
+          cellWidthMm: 5,
+          cellHeightMm: 4,
+          temperaturesC: Array.from({ length: 20 }, () => Array.from({ length: 20 }, () => ambientTempC)),
           minTemperatureC: ambientTempC,
           maxTemperatureC: ambientTempC,
-          totalHeatInputWatts: 0,
-          totalConvectionOutputWatts: 0,
-          energyImbalanceRatio: 0,
-          isEnergyConserved: true,
-          componentTemperatures: [],
-          hotspotLocations: [],
-          canonicalDigest: 'ERROR'
+          avgTemperatureC: ambientTempC,
+          ambientTemperatureC: ambientTempC,
+          effectiveConductivity: {
+            totalThicknessMm: 1.6,
+            inPlaneConductivityWMK: 0,
+            throughPlaneConductivityWMK: 0,
+            layerContributions: []
+          },
+          componentResults: [],
+          energyBalance: {
+            totalHeatGeneratedWatts: 0,
+            totalConvectionHeatWatts: 0,
+            totalPrescribedSinkWatts: 0,
+            heatImbalanceWatts: 0,
+            relativeImbalanceRatio: 0,
+            isConserved: true
+          },
+          maxResidualWatts: 0,
+          canonicalHash: 'ERROR',
+          verdict: 'INVALID_INPUT',
+          diagnostics: [errMessage]
         },
         iterationHistory: [],
         componentCouplingResults: [
@@ -230,10 +283,10 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
           }
         ],
         canonicalHash: 'ERROR',
-        diagnostics: [err.message]
+        diagnostics: [errMessage]
       };
     }
-  }, [circuitModel, thermalBoardConfig, couplingContract, ambientTempC, nominalR1Ohms]);
+  }, [circuitModel, thermalBoardConfig, couplingContract, ambientTempC, nominalR1Ohms, activeRevision]);
 
   // Live Thermal-Structural FEA Solve
   const thermalStructuralResult = useMemo(() => {
@@ -275,13 +328,30 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
       };
 
       if (E_Pa > 0) {
+        const cap = getWorkbenchSealingCapability();
+        const femBinding = CanonicalDomainBindingEngine.createBinding(
+          'FEM',
+          'THERMAL-STRUCTURAL-BAR',
+          activeRevision,
+          femModel,
+          'geo-interactive-fem',
+          'topo-interactive-fem',
+          'mat-interactive-fem',
+          'env-interactive-fem',
+          'phys-interactive-fem'
+        ) as FemToCoreBinding;
+        CanonicalDomainBindingEngine.sealBinding(femBinding, cap, activeRevision);
+
         const femCore = new FEMCore();
-        const femRes = femCore.solve(femModel);
+        const femRes = femCore.solve(femBinding);
         uNode2_mm = (femRes.displacements.get('n2')?.[DOFComponent.UX] ?? 0) * 1000;
-        const dof1 = femCore.getDOFManager().getDOF('n1', DOFComponent.UX)!.globalId;
-        rxNode1_kN = femRes.reactions[dof1] / 1000;
-        eqErrorN = Math.abs(femRes.reactions[dof1] + reaction_calcN);
-        femSuccess = true;
+        const dof1Entry = femCore.getDOFManager().getDOF('n1', DOFComponent.UX);
+        if (dof1Entry) {
+          const dof1 = dof1Entry.globalId;
+          rxNode1_kN = femRes.reactions[dof1] / 1000;
+          eqErrorN = Math.abs(femRes.reactions[dof1] + reaction_calcN);
+          femSuccess = true;
+        }
       }
     } catch {
       femSuccess = false;
@@ -1218,10 +1288,8 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
                 <CadViewport3D 
                   activeProjectType="FLUID_SYSTEM"
                   activeSolid={{
+                    ...CadGeometryKernel.createBox(0.2, 0.1, 0.05, 'Fluid-Structure Interface'),
                     id: 'FSI_INTERFACE',
-                    name: 'Fluid-Structure Interface',
-                    type: 'BOX',
-                    dimensions: { dx: 0.2, dy: 0.1, dz: 0.05 },
                     colorHex: '#1e3a8a'
                   }}
                   simulationResults={{

@@ -35,8 +35,11 @@ export class WasmMemoryGuardHpcBridge {
     let heapSize = customHeapBytes || 0;
 
     // Inspect performance.memory if available in browser
-    if (!customHeapBytes && typeof window !== 'undefined' && (window.performance as any)?.memory) {
-      heapSize = (window.performance as any).memory.usedJSHeapSize || 0;
+    if (!customHeapBytes && typeof window !== 'undefined' && 'memory' in window.performance) {
+      const perf = window.performance as Performance & {
+        memory?: { usedJSHeapSize?: number; totalJSHeapSize?: number };
+      };
+      heapSize = perf.memory?.usedJSHeapSize ?? 0;
     }
 
     const utilization = (heapSize / limitBytes) * 100;

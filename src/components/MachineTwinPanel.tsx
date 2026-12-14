@@ -55,7 +55,8 @@ export const MachineTwinPanel: React.FC = () => {
     vibration: 0.12,
     lineNum: 412,
     feedrateOverride: 100,
-    spindleOverride: 100
+    spindleOverride: 100,
+    activeNCProgram: 'O327_TURBINE_BLADE.NC'
   });
 
   const [logs, setLogs] = useState<Array<{ time: string; msg: string; severity: 'INFO' | 'WARN' | 'ALARM' }>>([
@@ -128,7 +129,7 @@ export const MachineTwinPanel: React.FC = () => {
     if (anomaly === 'NONE') return;
 
     const timeStr = new Date().toLocaleTimeString();
-    let newLog = { time: timeStr, msg: '', severity: 'ALARM' as const };
+    const newLog: { time: string; msg: string; severity: 'INFO' | 'WARN' | 'ALARM' } = { time: timeStr, msg: '', severity: 'ALARM' };
 
     switch (anomaly) {
       case 'BACKLASH':
@@ -166,7 +167,7 @@ export const MachineTwinPanel: React.FC = () => {
       {
         time: timeStr,
         msg: `SUCCESS: Dynamic recalibration sequence executed. Registered laser evidence with ID ${token.evidenceId}. All axis limits cleared.`,
-        severity: 'INFO'
+        severity: 'INFO' as const
       },
       ...prev
     ].slice(0, 20));
@@ -646,7 +647,7 @@ export const MachineTwinPanel: React.FC = () => {
                 />
                 <select
                   value={filterPassed}
-                  onChange={e => setFilterPassed(e.target.value as any)}
+                  onChange={e => setFilterPassed(e.target.value as 'all' | 'pass' | 'fail')}
                   className="bg-slate-900 border border-slate-750 text-xs px-2 py-1 rounded text-slate-300 focus:outline-none focus:border-cyan-500 font-mono"
                 >
                   <option value="all">All Results</option>
