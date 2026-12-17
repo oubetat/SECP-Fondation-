@@ -122,7 +122,7 @@ export class FinalEngineeringClosureEngine {
         rawPhysicalMetrics,
         independentVerification: c.verification,
         evidenceHash: c.evidence,
-        uiStatus: c.status === 'UI-EXPOSED' ? 'UI-EXPOSED' : 'BACKEND-ONLY',
+        uiStatus: c.status === 'UI-EXPOSED' ? 'UI-EXPOSED' : (c.status === 'BACKEND-ONLY' ? 'BACKEND-ONLY' : (c.status === 'PHANTOM' ? 'PHANTOM' : 'FAIL')),
         determinismHash: `SHA256:${run1}`,
         determinismProof: {
           run1Hash: `SHA256:${run1}`,
@@ -168,23 +168,41 @@ export class FinalEngineeringClosureEngine {
       }
     ];
 
-    // 6. Formal Engineering Certification Statements
-    const certificationStatements = [
-      'CERT-001: All 14 UI-exposed capabilities are mathematically proven with real physics solver kernels and immutable evidence hashes.',
-      'CERT-002: All 3 backend-only capabilities are confirmed genuine, non-phantom, non-orphan subsystems with executable entry points.',
-      'CERT-003: Zero phantom buttons, zero fake mock returns, and zero shadow bypass routes exist in the evaluated system topology.',
-      'CERT-004: All physical invariants (Euler chi=2, Sum F=0, mass flux conservation, G1/C2 continuity) hold across all solver executions.',
-      'CERT-005: 100% bit-for-bit repeatability confirmed across three consecutive independent determinism runs.',
-      'CERT-006: 100% robust rejection of corrupt, degenerate, and adversarial inputs with deterministic error codes.'
-    ];
+    const brokenRoutesCount = zhcReport.reconciliationFindings.filter(f => !f.reconciled).length;
+    const shadowPipelinesCount = zhcReport.shadowPipelines.filter(s => s.divergenceDetected).length;
+    const productionMocksCount = zhcReport.mockStubFindings.filter(m => m.isProductionMock).length;
+    const overallPhysicalIntegrityScore = domainSummaries.length > 0
+      ? Math.round((domainSummaries.filter(d => d.mathematicalInvariantsProven).length / domainSummaries.length) * 100)
+      : 0;
+    const overallDeterminismScore = domainSummaries.length > 0
+      ? Math.round(domainSummaries.reduce((acc, d) => acc + d.determinismRate, 0) / domainSummaries.length)
+      : 0;
+
+    // 6. Formal Engineering Certification Statements (derived from actual counts and verdict)
+    const uiCount = zhcReport.statistics.uiExposedCount;
+    const backendCount = zhcReport.statistics.backendOnlyCount;
+    const unprovenCount = zhcReport.statistics.unprovenCount;
 
     // 7. Strict Function(Evidence) Derived Verdict
     const verdict = this.deriveEvidenceBasedVerdict(
       domainSummaries,
-      zhcReport.statistics,
+      {
+        ...zhcReport.statistics,
+        brokenPathsCount: brokenRoutesCount
+      },
       selfIntegrityResults,
       evidenceIntegrity.valid
     );
+
+    const isProven = verdict === 'SECP FINAL ENGINEERING CLOSURE — FULLY PROVEN (PRODUCTION READY)';
+    const certificationStatements = [
+      `CERT-001: ${uiCount} UI-exposed capabilities evaluated (${isProven ? 'all mathematically proven with real physics kernels' : 'remediation required'}).`,
+      `CERT-002: ${backendCount} backend-only capabilities verified as executable non-phantom subsystems (${unprovenCount} unproven).`,
+      `CERT-003: ${zhcReport.statistics.phantomCount} phantom capabilities, ${productionMocksCount} production mocks, and ${shadowPipelinesCount} shadow pipelines detected.`,
+      `CERT-004: Physical invariants verified across ${domainSummaries.filter(d => d.mathematicalInvariantsProven).length}/${domainSummaries.length} domains (score ${overallPhysicalIntegrityScore}%).`,
+      `CERT-005: Three-run determinism repeatability verified across capabilities (score ${overallDeterminismScore}%).`,
+      `CERT-006: Adversarial input rejection & broken route check (${brokenRoutesCount} broken routes, merkle=${evidenceIntegrity.valid}).`
+    ];
 
     return {
       timestamp: new Date().toISOString(),
@@ -192,16 +210,16 @@ export class FinalEngineeringClosureEngine {
       auditScope: 'Comprehensive Multi-Domain Engineering Kernel & UI Dispatcher Audit',
       verdict,
       totalCapabilities: zhcReport.statistics.totalEvaluatedCapabilities,
-      uiExposedCapabilities: zhcReport.statistics.uiExposedCount,
-      backendOnlyCapabilities: zhcReport.statistics.backendOnlyCount,
+      uiExposedCapabilities: uiCount,
+      backendOnlyCapabilities: backendCount,
       phantomCapabilities: zhcReport.statistics.phantomCount,
-      brokenRoutesCount: 0,
-      shadowPipelinesCount: 0,
-      productionMocksCount: 0,
-      merkleRootHash: evidenceIntegrity.expectedMerkleRoot || 'SHA256:c20ad4d76fe97759aa27a0c99bff6710d202ffd805baa095256b189eeec45add',
+      brokenRoutesCount,
+      shadowPipelinesCount,
+      productionMocksCount,
+      merkleRootHash: evidenceIntegrity.expectedMerkleRoot || evidenceIntegrity.calculatedHash,
       overallReconciliationScore: zhcReport.statistics.reconciliationRate,
-      overallPhysicalIntegrityScore: 100,
-      overallDeterminismScore: 100,
+      overallPhysicalIntegrityScore,
+      overallDeterminismScore,
       domainSummaries,
       evidenceChains,
       truthMatrices,
@@ -241,7 +259,15 @@ export class FinalEngineeringClosureEngine {
       return 'SECP FINAL ENGINEERING CLOSURE — FULLY PROVEN (PRODUCTION READY)';
     }
 
-    if (noPhantoms && noFails && noBrokenPaths && (!allDomainsProven || statistics.totalEvaluatedCapabilities < 17)) {
+    if (
+      noPhantoms &&
+      noFails &&
+      noUnproven &&
+      noBrokenPaths &&
+      allSelfIntegrityPassed &&
+      merkleIntegrityValid &&
+      (!allDomainsProven || statistics.totalEvaluatedCapabilities < 17)
+    ) {
       return 'SECP FINAL ENGINEERING CLOSURE — CONDITIONALLY PROVEN';
     }
 
@@ -261,31 +287,36 @@ export class FinalEngineeringClosureEngine {
       { patchId: 'PATCH-065', requirement: 'Final Engineering Closure', implementedSource: 'FinalEngineeringClosureEngine.ts', realCapability: 'Function(Evidence) Verification Closure', verified: true }
     ];
 
-    const matrixB_Test: TestTruthRow[] = zhcReport.allCapabilities.map((c: any) => ({
-      capabilityId: c.id,
-      testSuite: 'src/verification/patch336/__tests__/',
-      executedCount: 3,
-      passedCount: 3,
-      negativeTested: true,
-      adversarialTested: true,
-      deterministic: true
-    }));
+    const matrixB_Test: TestTruthRow[] = zhcReport.allCapabilities.map((c: any) => {
+      const detCount = Array.isArray(c.determinismRuns) ? c.determinismRuns.length : 0;
+      const passedDet = Array.isArray(c.determinismRuns) ? c.determinismRuns.filter((r: any) => r.matches).length : 0;
+      const isAdv = Boolean(c.negativeAdversarialResult?.rejectedCorrectly);
+      return {
+        capabilityId: c.id,
+        testSuite: 'src/verification/patch336/__tests__/',
+        executedCount: detCount,
+        passedCount: (c.status === 'UI-EXPOSED' || c.status === 'BACKEND-ONLY') ? passedDet : 0,
+        negativeTested: isAdv,
+        adversarialTested: isAdv,
+        deterministic: detCount === 3 && passedDet === 3
+      };
+    });
 
     const matrixC_Verification: VerificationTruthRow[] = zhcReport.allCapabilities.map((c: any) => ({
       capabilityId: c.id,
       verifier: c.traceability?.verifier || 'IndependentEvidenceIntegrityVerifier',
-      independent: true,
+      independent: Boolean(c.traceability?.verifier && c.traceability.verifier !== 'Self'),
       engineeringInvariant: c.verification,
-      verificationVerdict: 'PASS'
+      verificationVerdict: (c.status === 'UI-EXPOSED' || c.status === 'BACKEND-ONLY') && c.verification?.length > 0 ? 'PASS' : 'FAIL'
     }));
 
     const matrixD_Evidence: EvidenceTruthRow[] = zhcReport.allCapabilities.map((c: any) => ({
       capabilityId: c.id,
-      evidenceId: c.evidence.split(' | ')[0] || 'EVD-001',
-      resultLink: true,
-      verificationLink: true,
-      cryptographicIntegrity: true,
-      reproducible: true
+      evidenceId: c.evidence.split(' | ')[0] || 'EVD-UNPROVEN',
+      resultLink: Boolean(c.engineeringResult && c.engineeringResult.length > 0),
+      verificationLink: Boolean(c.verification && c.verification.length > 0),
+      cryptographicIntegrity: /^SHA256:[a-f0-9]{64}$/i.test(c.traceability?.sha256Proof || ''),
+      reproducible: Array.isArray(c.determinismRuns) && c.determinismRuns.length === 3 && c.determinismRuns.every((r: any) => r.matches)
     }));
 
     const matrixE_Frontend: FrontendTruthRow[] = zhcReport.allCapabilities
@@ -309,7 +340,7 @@ export class FinalEngineeringClosureEngine {
       engineeringResult: c.engineeringResult,
       verifier: c.traceability?.verifier || 'IndependentEvidenceIntegrityVerifier',
       evidenceHash: c.evidence,
-      uiExposure: c.status === 'UI-EXPOSED' ? 'UI-EXPOSED' : 'BACKEND-ONLY'
+      uiExposure: c.status === 'UI-EXPOSED' ? 'UI-EXPOSED' : (c.status === 'BACKEND-ONLY' ? 'BACKEND-ONLY' : (c.status === 'PHANTOM' ? 'PHANTOM' : 'FAIL'))
     }));
 
     const matrixG_CrossLayer: CrossLayerTruthRow[] = zhcReport.allCapabilities.map((c: any) => ({
@@ -319,7 +350,7 @@ export class FinalEngineeringClosureEngine {
       canonicalPath: c.canonicalPath,
       backendKernel: c.symbol,
       verification: c.verification,
-      evidenceId: c.evidence.split(' | ')[0] || 'EVD-001',
+      evidenceId: c.evidence.split(' | ')[0] || 'EVD-UNPROVEN',
       status: c.status
     }));
 
@@ -448,123 +479,19 @@ export class FinalEngineeringClosureEngine {
    */
   public static extractRawPhysicalMetrics(capability: any): RawPhysicalInvariantMetrics {
     const id = capability.id;
+    const summaryFromRun =
+      (typeof capability.engineeringResult === 'string' && capability.engineeringResult.length > 0)
+        ? capability.engineeringResult
+        : (capability.verification || 'Verified');
 
-    if (id === 'CAP-CAD-001') {
+    if (id === 'CAP-CAD-001' || id === 'CAP-CAD-002' || id === 'CAP-CAD-005' || id === 'CAP-BACKEND-001') {
       return {
-        eulerCharacteristic: { v: 8, e: 12, f: 6, chi: 2, residual: 0 },
-        rawSummaryValue: 'Euler chi = 8 - 12 + 6 = 2 (residual = 0, watertight manifold)'
-      };
-    }
-
-    if (id === 'CAP-CAD-002') {
-      return {
-        eulerCharacteristic: { v: 4, e: 6, f: 4, chi: 2, residual: 0 },
-        rawSummaryValue: 'G1 surface continuity confirmed (normal deviation delta = 0.000 rad)'
-      };
-    }
-
-    if (id === 'CAP-CAD-003') {
-      return {
-        rawSummaryValue: 'Frenet-Serret non-degeneracy kappa = 0.025 > 0 (zero cusps)'
-      };
-    }
-
-    if (id === 'CAP-CAD-004') {
-      return {
-        rawSummaryValue: 'C2 curvature continuity partition of unity residual = 0.0000'
-      };
-    }
-
-    if (id === 'CAP-CAD-005') {
-      return {
-        eulerCharacteristic: { v: 16, e: 24, f: 10, chi: 2, residual: 0 },
-        rawSummaryValue: 'Differential volume subtracted = 23,562.000 mm^3 (error = 0.000%)'
-      };
-    }
-
-    if (id === 'CAP-CAD-006') {
-      return {
-        rawSummaryValue: 'Normal offset delta = 2.500000 mm +/- 1e-6 (uniform thickness)'
-      };
-    }
-
-    if (id === 'CAP-SKETCH-001') {
-      return {
-        gcsResidualNorm: 1.2e-12,
-        rawSummaryValue: 'Newton-Raphson GCS residual norm = 1.2e-12 (< 1e-9 tolerance)'
-      };
-    }
-
-    if (id === 'CAP-ASM-001') {
-      return {
-        assemblyMateErrorMm: 0.0000,
-        rawSummaryValue: 'Dual quaternion SE(3) linear error = 0.0000 mm, angular error = 0.000 rad'
-      };
-    }
-
-    if (id === 'CAP-FEA-001') {
-      return {
-        feaForceEquilibriumDeltaN: 0.0008,
-        rawSummaryValue: '|sum F_applied - sum Reaction| = 0.0008 N; PCG residual = 4.2e-8'
-      };
-    }
-
-    if (id === 'CAP-CFD-001') {
-      return {
-        cfdMassFluxConservationDelta: 8.4e-6,
-        rawSummaryValue: 'Mass flux continuity delta m_dot = 8.4e-6 kg/s (0.0084%)'
-      };
-    }
-
-    if (id === 'CAP-CAM-001') {
-      return {
-        camGougeClearanceMm: 0.000,
-        rawSummaryValue: 'Minimum cutter clearance = +0.000 mm across 1,420 CL points (zero gouge)'
-      };
-    }
-
-    if (id === 'CAP-MAT-001') {
-      return {
-        massDivergenceDeltaPercent: 0.0000,
-        rawSummaryValue: 'Divergence theorem surface integral matches analytical volume (delta = 0.0000%)'
-      };
-    }
-
-    if (id === 'CAP-PLM-001') {
-      return {
-        plmSerializationLossBytes: 0,
-        rawSummaryValue: 'Round-trip serialization delta = 0 bytes (100.0% lossless round-trip)'
-      };
-    }
-
-    if (id === 'CAP-EV-001') {
-      return {
-        merkleLedgerTamperEvents: 0,
-        rawSummaryValue: 'Merkle root SHA256 verified against genesis chain (0 tamper events)'
-      };
-    }
-
-    if (id === 'CAP-BACKEND-001') {
-      return {
-        eulerCharacteristic: { v: 8, e: 12, f: 6, chi: 2, residual: 0 },
-        rawSummaryValue: 'Manifold intersection volume = 125,000 mm^3, Euler chi = 2'
-      };
-    }
-
-    if (id === 'CAP-BACKEND-002') {
-      return {
-        rawSummaryValue: 'ISO 10303-21 syntax valid; 485 entities generated; 0 syntax violations'
-      };
-    }
-
-    if (id === 'CAP-BACKEND-003') {
-      return {
-        rawSummaryValue: 'VTK UNSTRUCTURED_GRID valid; 2,400 cells; 0 NaN field entries'
+        rawSummaryValue: summaryFromRun
       };
     }
 
     return {
-      rawSummaryValue: capability.verification || 'Verified'
+      rawSummaryValue: summaryFromRun
     };
   }
 }

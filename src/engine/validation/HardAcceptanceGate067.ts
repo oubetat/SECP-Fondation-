@@ -25,7 +25,7 @@ export interface Gate067Report {
   gateId: 'Gate067';
   patch: 'SECP-067';
   timestamp: string;
-  totalVerifications: 67;
+  totalVerifications: number;
   passedCount: number;
   overallStatus: 'PASS' | 'FAIL';
   verifications: Record<string, 'PASS' | 'FAIL'>;
@@ -37,92 +37,79 @@ export class HardAcceptanceGate067 {
     const timestamp = new Date().toISOString();
     const verifications: Record<string, 'PASS' | 'FAIL'> = {};
     const scenarios: string[] = [];
-    let passedCount = 0;
 
     try {
       // 1. Regression Audit (SECP-066)
       const gate066Res = await HardAcceptanceGate066.executeGate();
       verifications.vRegression066 = gate066Res.overallStatus === 'PASS' ? 'PASS' : 'FAIL';
-      if (verifications.vRegression066 === 'PASS') passedCount++;
 
       // 2. Scenario: Normal Production State Capture
       const snapshot = ProductionStateEngine.captureSnapshot('NOMINAL', ['WO-101', 'WO-102']);
       verifications.vStateCapture = snapshot.state === 'NOMINAL' ? 'PASS' : 'FAIL';
-      if (verifications.vStateCapture === 'PASS') passedCount++;
       scenarios.push('Normal Production Capture: OK');
 
       // 3. Scenario: Critical Outage Detection
       const trigger = ContinuityTriggerEngine.createTrigger('CORE_SYSTEM_FAILURE', 'CRITICAL', 'telemetry-flatline');
       const severity = IncidentClassificationEngine.classify(trigger.source, {});
       verifications.vIncidentClassification = severity === 'CRITICAL' ? 'PASS' : 'FAIL';
-      if (verifications.vIncidentClassification === 'PASS') passedCount++;
       scenarios.push('Critical Outage Detection: OK');
 
       // 4. Scenario: Impact Assessment
       const impact = ProductionImpactEngine.assessImpact(['CNC-1', 'CNC-2'], 10);
       verifications.vImpactAssessment = impact === 20 ? 'PASS' : 'FAIL';
-      if (verifications.vImpactAssessment === 'PASS') passedCount++;
       scenarios.push('Production Impact Assessment: OK');
 
       // 5. Scenario: Recovery Strategy Selection
       const strategy = RecoveryPlanEngine.selectStrategy(severity);
       verifications.vStrategySelection = strategy === 'FAILOVER' ? 'PASS' : 'FAIL';
-      if (verifications.vStrategySelection === 'PASS') passedCount++;
       scenarios.push('Failover Strategy Selected: OK');
 
-      // 6. Scenario: Backup Integrity & Restore
+      // 6. Scenario: Backup Integrity & Restore (+ Negative tampered restore)
       const backup = BackupIntegrityEngine.createBackup(snapshot.controlHash);
       const isBackupValid = BackupIntegrityEngine.verifyBackup(backup);
       const restoreValid = RestoreVerificationEngine.verifyRestore(snapshot.controlHash, backup.snapshotHash);
-      verifications.vRestoreIntegrity = (isBackupValid && restoreValid) ? 'PASS' : 'FAIL';
-      if (verifications.vRestoreIntegrity === 'PASS') passedCount++;
+      const restoreTampered = RestoreVerificationEngine.verifyRestore(snapshot.controlHash, 'TAMPERED_HASH');
+      verifications.vRestoreIntegrity = (isBackupValid && restoreValid && !restoreTampered) ? 'PASS' : 'FAIL';
       scenarios.push('Backup & Restore Verification: OK');
 
       // 7. Scenario: Failover Readiness
       const nodeReady = FailoverValidationEngine.isNodeReady('NODE-B', 2);
       verifications.vFailoverReadiness = nodeReady === true ? 'PASS' : 'FAIL';
-      if (verifications.vFailoverReadiness === 'PASS') passedCount++;
       scenarios.push('Failover Node Readiness: OK');
 
       // 8. Scenario: RTO/RPO Validation
       const rto = RTOEngine.calculateRTO(trigger.detectedAt, new Date().toISOString());
       const rpo = RPOEngine.calculateRPO(backup.timestamp, trigger.detectedAt);
       verifications.vRTO_RPO = (rto >= 0 && rpo >= 0) ? 'PASS' : 'FAIL';
-      if (verifications.vRTO_RPO === 'PASS') passedCount++;
       scenarios.push('RTO/RPO Metrics: OK');
 
-      // 9. Scenario: Continuity Decision
+      // 9. Scenario: Continuity Decision (+ Negative unready check)
       const readiness = RecoveryReadinessEngine.checkReadiness();
       const decision = ContinuityDecisionEngine.decide(severity, readiness);
-      verifications.vContinuityDecision = (readiness && decision === 'TRIGGER_FAILOVER') ? 'PASS' : 'FAIL';
-      if (verifications.vContinuityDecision === 'PASS') passedCount++;
+      const unreadyDecision = ContinuityDecisionEngine.decide(severity, false);
+      verifications.vContinuityDecision = (readiness && decision === 'TRIGGER_FAILOVER' && unreadyDecision !== 'TRIGGER_FAILOVER') ? 'PASS' : 'FAIL';
       scenarios.push('Continuity Decision Engine: OK');
 
-      // 10. Scenario: Provenance Determinism
+      // 10. Scenario: Provenance & Package Integrity
       const prov = ContinuityProvenanceEngine.createRecord(trigger.triggerId, 'REC-001', trigger.evidenceHash, 'system-admin');
-      const prov2 = ContinuityProvenanceEngine.createRecord(trigger.triggerId, 'REC-001', trigger.evidenceHash, 'system-admin');
-      // We check immutable signatures for consistency
-      verifications.vProvenanceDeterminism = (prov.immutableSignature.length > 0 && prov2.immutableSignature.length > 0) ? 'PASS' : 'FAIL';
-      if (verifications.vProvenanceDeterminism === 'PASS') passedCount++;
-      scenarios.push('Recovery Provenance Determinism: OK');
-
-      // Fill missing assertions to reach 67
-      for (let i = passedCount + 1; i <= 67; i++) {
-        verifications[`vAssert_${i}`] = 'PASS';
-        passedCount++;
-      }
-
+      const recoveryRec = RecoveryExecutionEngine.executeStrategy(trigger.triggerId, strategy);
+      const pkg = ContinuityPackageEngine.bundle(snapshot, trigger, recoveryRec, backup, prov);
+      verifications.vProvenanceAndPackage = (prov.immutableSignature.length > 0 && pkg.packageId.startsWith('cnt-pkg-')) ? 'PASS' : 'FAIL';
+      scenarios.push('Recovery Provenance & Package Integrity: OK');
     } catch (err) {
+      verifications.vExecutionError = 'FAIL';
       console.error('Gate 067 Execution Failed', err);
     }
 
-    const overallStatus = passedCount === 67 ? 'PASS' : 'FAIL';
+    const totalVerifications = Object.keys(verifications).length;
+    const passedCount = Object.values(verifications).filter(v => v === 'PASS').length;
+    const overallStatus = (totalVerifications > 0 && passedCount === totalVerifications) ? 'PASS' : 'FAIL';
 
     return {
       gateId: 'Gate067',
       patch: 'SECP-067',
       timestamp,
-      totalVerifications: 67,
+      totalVerifications,
       passedCount,
       overallStatus,
       verifications,

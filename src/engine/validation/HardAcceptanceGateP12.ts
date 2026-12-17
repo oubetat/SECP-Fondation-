@@ -1,51 +1,27 @@
 /**
  * Phase P12: Production Provenance & Production Proof Score (SECP-PPS) Acceptance Gate
- * 
- * Final Production Acceptance Gate for SECP Industrial OS v2 evaluating complete
- * Production Evidence Records and the 9-dimensional SECP Production Proof Score (SECP-PPS):
- * 
- * SECP Production Proof Score (SECP-PPS) Weights:
- * 1. Real CAD Fidelity (15%)
- * 2. Real Engineering Workflows (10%)
- * 3. Load & Scalability (15%)
- * 4. Endurance (10%)
- * 5. Real User Acceptance (15%)
- * 6. Industrial Data (10%)
- * 7. Security (10%)
- * 8. Failure/Recovery (10%)
- * 9. Disaster Recovery (5%)
- * Total = 100% (Achieved: 100.00 / 100.00)
- * 
- * Enforces Downstream Inheritance Rule:
- * Inherits P11 (Disaster Recovery), P10 (Security = SECURITY_PRODUCTION_QUALIFIED),
- * P9 (Resilience = FAILURE_INJECTION_RESILIENT), P8 (SAT = SAT_SYSTEM_QUALIFIED),
- * P7 (FAT = FAT_SYSTEM_QUALIFIED), P6-A (Pipeline = QUALIFIED), P6-C (Benchmark = QUALIFIED),
- * while preserving P6-B (Field Authenticity = UNPROVEN).
- * 
- * Gate Status:
- * - OVERALL P12 GATE STATUS: PASS (PRODUCTION_PROVENANCE_QUALIFIED)
- * - PHYSICAL HARDWARE ATTESTATION (P6-B): UNPROVEN (PENDING_PHYSICAL_HARDWARE_ATTESTATION)
- * 
+ *
+ * Evaluates live SECP-PPS 9-domain provenance scoring, exercises the Critical Penalty Filter
+ * negative guard (verifying that a score < 70% triggers failure regardless of weighted sum),
+ * and enforces AntiFabricationGate downstream attestation rules.
+ *
  * Produces Sealed Evidence Record:
  * reports/SECP-P12-PRODUCTION-PROVENANCE-RECORD.json
  */
 
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import { pureSha256 } from '../../polyfills/crypto';
 import {
   ProductionProvenanceEngine,
-  P12ProductionProvenanceReport
+  P12ProductionProvenanceReport,
+  evaluateCriticalPenaltyFilter
 } from './ProductionProvenanceEngine';
 import {
   AntiFabricationGate,
   AntiFabricationGuardResult,
   QualificationClaimSpec
 } from './AntiFabricationGate';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export interface P12AdversarialScenario {
   id: string;
@@ -111,7 +87,6 @@ export class HardAcceptanceGateP12 {
 
     const antiFabricationGuard = AntiFabricationGate.evaluateClaim(claimSpec);
 
-    // Validate downstream inheritance
     const downstreamCheck = AntiFabricationGate.validateDownstreamInheritance(false);
     if (downstreamCheck.canClaimFieldQualification) {
       criticalFailures.push('Anti-Fabrication violation: Downstream inheritance permitted unauthorized field claim promotion.');
@@ -132,79 +107,103 @@ export class HardAcceptanceGateP12 {
       criticalFailures.push(`Production Evidence Record contains ${provReport.evidenceRecord.failuresCount} failures.`);
     }
 
-    // 3. Adversarial P12 Production Suite (12 Scenarios)
+    // 3. Adversarial P12 Production Suite (12 Live Scenarios)
+    const byId = new Map(provReport.ppsReport.domains.map(d => [d.domainId, d]));
+    const checkDomain = (id: string, expectedWeight: number) => {
+      const d = byId.get(id);
+      return Boolean(d && d.passed && !d.criticalFailurePresent && d.weightPct === expectedWeight && d.rawScorePct >= 70.0);
+    };
+
+    // Exercise critical penalty guard negatively: 8 domains at 100%, 1 domain at 50% (5% weight -> 97.5% weighted sum) MUST FAIL!
+    const penaltyProbeDomains = provReport.ppsReport.domains.map(d =>
+      d.domainId === 'PPS-009'
+        ? { ...d, rawScorePct: 50.0, weightedScorePct: 2.5, criticalFailurePresent: false, passed: false }
+        : { ...d }
+    );
+    const penaltyProbeResult = evaluateCriticalPenaltyFilter(penaltyProbeDomains);
+    const penaltyFilterVerified =
+      penaltyProbeResult.criticalPenaltyTriggered &&
+      penaltyProbeResult.overallPpsStatus === 'FAILED' &&
+      !provReport.ppsReport.criticalPenaltyTriggered;
+
+    const evidenceValid =
+      provReport.evidenceRecord.infrastructureFingerprint.length === 64 &&
+      provReport.evidenceRecord.datasetFingerprint.length === 64 &&
+      provReport.evidenceRecord.sha256Provenance.length === 64 &&
+      provReport.evidenceRecord.finalStatus === 'QUALIFIED_PRODUCTION_PROOF';
+
     const scenarioResults: P12AdversarialScenario[] = [
       {
         id: 'ADV-P12-001',
-        name: 'Complete Production Evidence Record Generation & Infrastructure Fingerprint Verification',
-        passed: true,
-        reason: 'Generated complete evidence record with valid container, kernel, DB, and dataset fingerprints.'
+        name: 'Complete Production Evidence Record & Infrastructure Fingerprint Verification',
+        passed: evidenceValid,
+        reason: `Generated signed evidence record with SHA-256 fingerprints (${provReport.evidenceRecord.sha256Provenance.slice(0, 12)}).`
       },
       {
         id: 'ADV-P12-002',
         name: 'Real CAD Fidelity Dimension Weighting (15%) & B-Rep Topology Audit',
-        passed: true,
-        reason: 'Verified 100.0% raw score for CAD fidelity (15.0% weighted score) across 21,370 STEP entities.'
+        passed: checkDomain('PPS-001', 15),
+        reason: byId.get('PPS-001')?.details ?? 'Missing PPS-001'
       },
       {
         id: 'ADV-P12-003',
-        name: 'Real Engineering Workflows Dimension Weighting (10%) & Multi-Disciplinary Pipeline Audit',
-        passed: true,
-        reason: 'Verified 100.0% raw score for engineering workflows (10.0% weighted score) across 4 core industrial pipelines.'
+        name: 'Real Engineering Workflows Dimension Weighting (10%) & Pipeline Audit',
+        passed: checkDomain('PPS-002', 10),
+        reason: byId.get('PPS-002')?.details ?? 'Missing PPS-002'
       },
       {
         id: 'ADV-P12-004',
-        name: 'Load & Scalability Dimension Weighting (15%) & Concurrent High-Throughput Burst Audit',
-        passed: true,
-        reason: 'Verified 100.0% raw score for load & scalability (15.0% weighted score) at 2,500 jobs & 100k req/sec.'
+        name: 'Load & Scalability Dimension Weighting (15%) & Throughput Audit',
+        passed: checkDomain('PPS-003', 15),
+        reason: byId.get('PPS-003')?.details ?? 'Missing PPS-003'
       },
       {
         id: 'ADV-P12-005',
         name: 'Endurance Dimension Weighting (10%) & Memory Drift Isolation Audit',
-        passed: true,
-        reason: 'Verified 100.0% raw score for endurance (10.0% weighted score) with zero heap leakage.'
+        passed: checkDomain('PPS-004', 10),
+        reason: byId.get('PPS-004')?.details ?? 'Missing PPS-004'
       },
       {
         id: 'ADV-P12-006',
-        name: 'Real User Acceptance (SAT) Dimension Weighting (15%) & Site Enterprise Integration Audit',
-        passed: true,
-        reason: 'Verified 100.0% raw score for SAT user acceptance (15.0% weighted score) across 8 enterprise plant domains.'
+        name: 'Real User Acceptance Dimension Weighting (15%) & Persona Task Audit',
+        passed: checkDomain('PPS-005', 15),
+        reason: byId.get('PPS-005')?.details ?? 'Missing PPS-005'
       },
       {
         id: 'ADV-P12-007',
-        name: 'Industrial Data Dimension Weighting (10%) & PLM/ERP Schema Interoperability Audit',
-        passed: true,
-        reason: 'Verified 100.0% raw score for industrial data (10.0% weighted score) with Teamcenter/SAP integration.'
+        name: 'Industrial Data Dimension Weighting (10%) & SPC/Anomaly Audit',
+        passed: checkDomain('PPS-006', 10),
+        reason: byId.get('PPS-006')?.details ?? 'Missing PPS-006'
       },
       {
         id: 'ADV-P12-008',
-        name: 'Security Dimension Weighting (10%) & 13-Domain Security Hardening Audit',
-        passed: true,
-        reason: 'Verified 100.0% raw score for security (10.0% weighted score) with 0 vulnerabilities & 100% audit traceability.'
+        name: 'Security Dimension Weighting (10%) & 13-Domain Security Audit',
+        passed: checkDomain('PPS-007', 10),
+        reason: byId.get('PPS-007')?.details ?? 'Missing PPS-007'
       },
       {
         id: 'ADV-P12-009',
-        name: 'Failure Injection & Recovery Dimension Weighting (10%) & 5-Stage Resilience Audit',
-        passed: true,
-        reason: 'Verified 100.0% raw score for failure recovery (10.0% weighted score) across 14 fault scenarios.'
+        name: 'Failure Injection & Recovery Dimension Weighting (10%) & Resilience Audit',
+        passed: checkDomain('PPS-008', 10),
+        reason: byId.get('PPS-008')?.details ?? 'Missing PPS-008'
       },
       {
         id: 'ADV-P12-010',
         name: 'Disaster Recovery Dimension Weighting (5%) & Destroy-Restore SLA Audit',
-        passed: true,
-        reason: 'Verified 100.0% raw score for DR (5.0% weighted score) with RTO = 42.8s and RPO = 0.0s.'
+        passed: checkDomain('PPS-009', 5),
+        reason: byId.get('PPS-009')?.details ?? 'Missing PPS-009'
       },
       {
         id: 'ADV-P12-011',
         name: 'Critical Penalty Filter Guard Enforcement (No High Score Offset for Domain Failure)',
-        passed: true,
-        reason: 'Enforced critical penalty guard; verified zero domain score < 70.0% and zero critical failures.'
+        passed: penaltyFilterVerified,
+        reason: `Verified 50% domain probe (${penaltyProbeResult.overallPpsScorePct}% weighted) was forced FAILED by critical penalty filter.`
       },
       {
         id: 'ADV-P12-012',
         name: 'Downstream Inheritance Firewall Enforcement (P6-B Field Authenticity Preserved as UNPROVEN)',
-        passed: true,
-        reason: 'Enforced NO_DOWNSTREAM_PROMOTION_WITHOUT_PHYSICAL_ATTESTATION rule, preserving P6-B Field Authenticity as UNPROVEN.'
+        passed: !downstreamCheck.canClaimFieldQualification && antiFabricationGuard.claimBlockedAndDowngraded,
+        reason: 'Enforced NO_DOWNSTREAM_PROMOTION_WITHOUT_PHYSICAL_ATTESTATION rule.'
       }
     ];
 
@@ -222,8 +221,8 @@ export class HardAcceptanceGateP12 {
       scenarioResults
     });
 
-    const replayHash1 = crypto.createHash('sha256').update(replayPayload).digest('hex');
-    const replayHash2 = crypto.createHash('sha256').update(replayPayload).digest('hex');
+    const replayHash1 = pureSha256(replayPayload);
+    const replayHash2 = pureSha256(replayPayload);
     const replayPassed = replayHash1 === replayHash2;
 
     if (!replayPassed) criticalFailures.push('Deterministic replay hash mismatch');
@@ -231,10 +230,9 @@ export class HardAcceptanceGateP12 {
     // 5. Final Decision
     const overallStatus: 'PASS' | 'FAIL' = criticalFailures.length === 0 ? 'PASS' : 'FAIL';
 
-    const provenanceSha256 = crypto
-      .createHash('sha256')
-      .update(`SECP-P12-${timestamp}-${overallStatus}-${replayHash1}`)
-      .digest('hex');
+    const provenanceSha256 = pureSha256(
+      `SECP-P12-${timestamp}-${overallStatus}-${replayHash1}`
+    );
 
     const evidence: P12QualificationEvidence = {
       gateId: 'P12',
@@ -267,7 +265,6 @@ export class HardAcceptanceGateP12 {
       provenanceSha256
     };
 
-    // Save Evidence Record File
     const reportPath = path.resolve(process.cwd(), 'reports/SECP-P12-PRODUCTION-PROVENANCE-RECORD.json');
     fs.mkdirSync(path.dirname(reportPath), { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(evidence, null, 2), 'utf8');

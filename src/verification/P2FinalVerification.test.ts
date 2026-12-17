@@ -8,8 +8,11 @@ import { KinematicMath } from '../engine/manufacturing/kinematics/KinematicMath'
 import { KinematicSolverEngine } from '../engine/assembly-intelligence/KinematicSolverEngine';
 import { AssemblyStructure } from '../engine/assembly-intelligence/AssemblyTopologyTypes';
 import { FEMMeshGenerator } from '../engine/engineering_webgpu/fem/FEMMeshGenerator';
+import { StructuralAnalysisEngine } from '../engine/structural-physics/StructuralAnalysisEngine';
+import { FEAMesh, BoundaryCondition, LoadDefinition } from '../engine/structural-physics/StructuralPhysicsTypes';
 import { CFDMeshGenerator } from '../engine/engineering_webgpu/cfd/CFDMeshGenerator';
 import { GPUCFDBackend } from '../engine/engineering_webgpu/cfd/GPUCFDBackend';
+import { CfdEngine } from '../engine/cfdEngine';
 import { CfdAction277 } from '../engine/viewport/CfdAction277';
 import { ToolpathGenerator } from '../engine/manufacturing/cam/ToolpathGenerator';
 import { ToolpathValidator } from '../engine/manufacturing/cam/ToolpathValidator';
@@ -156,18 +159,24 @@ describe('P2 FINAL VERIFICATION: Executable Engineering Proofs', () => {
 
   /**
    * Path B: CAD -> FEM Flow
-   * Proves: Real mesh generation (QUAD4 elements + nodes array) derived from CAD parameters
+   * Proves: Real mesh generation (QUAD4 elements + nodes array) derived from CAD parameters + full continuum FEA solve
    */
-  test('B. CAD → FEM Flow (Real Mesh Generation & Geometry Coupling)', async () => {
-    // 1. Geometric dimensions from CAD feature
-    const lx = 1.0; // 1000mm in meters
-    const ly = 0.2; // 200mm in meters
+  test('B. CAD → FEM Flow (Real Mesh Generation & Structural FEA Solve)', async () => {
+    // 1. Derive geometric dimensions directly from CAD feature parameters
+    const beamFeature = (doc.features ?? []).find(f => f.featureId === 'FEAT-BEAM-01');
+    expect(beamFeature).toBeDefined();
+    const lx = Number(beamFeature!.parameters?.lengthMm) / 1000; // 1000mm -> 1.0m
+    const ly = Number(beamFeature!.parameters?.heightMm) / 1000; // 200mm -> 0.2m
+    const thickness = Number(beamFeature!.parameters?.widthMm) / 1000; // 10mm -> 0.01m
+    expect(lx).toBeCloseTo(1.0, 6);
+    expect(ly).toBeCloseTo(0.2, 6);
+    expect(thickness).toBeCloseTo(0.01, 6);
+
     const nx = 10;
     const ny = 2;
-    const E = 210e9; // Structural Steel Young's modulus
+    const E = 200e9; // MAT-STEEL Structural Steel Young's modulus
     const nu = 0.3;
     const density = 7850;
-    const thickness = 0.01;
 
     // 2. Generate real Finite Element mesh using FEMMeshGenerator
     const femMesh = FEMMeshGenerator.createQuad4CantileverBeam(nx, ny, lx, ly, E, nu, density, thickness);
@@ -177,8 +186,8 @@ describe('P2 FINAL VERIFICATION: Executable Engineering Proofs', () => {
     const expectedElements = nx * ny; // 10 * 2 = 20
     expect(femMesh.nodeCount).toBe(expectedNodes);
     expect(femMesh.elementCount).toBe(expectedElements);
-    expect(femMesh.nodes.length).toBe(expectedNodes * 3); // 3 coordinates (x, y, z) per node
-    expect(femMesh.elements.length).toBe(expectedElements * 4); // 4 node indices per QUAD4 element
+    expect(femMesh.nodes.length).toBe(expectedNodes * 3);
+    expect(femMesh.elements.length).toBe(expectedElements * 4);
 
     // Check physical bounding coordinates of nodes
     let maxX = -Infinity, maxY = -Infinity;
@@ -191,13 +200,64 @@ describe('P2 FINAL VERIFICATION: Executable Engineering Proofs', () => {
     expect(maxX).toBeCloseTo(lx, 4);
     expect(maxY).toBeCloseTo(ly, 4);
 
-    // 3. Compute deterministic geometric hash from actual nodes and elements
+    // 3. Build FEAMesh and execute real continuum StructuralAnalysisEngine solve
+    const feaMesh: FEAMesh = {
+      nodes: Array.from({ length: femMesh.nodeCount }, (_, idx) => ({
+        id: idx + 1,
+        x: femMesh.nodes[idx * 3 + 0],
+        y: femMesh.nodes[idx * 3 + 1],
+        z: femMesh.nodes[idx * 3 + 2],
+        dofIndices: [idx * 2, idx * 2 + 1]
+      })),
+      elements: Array.from({ length: femMesh.elementCount }, (_, eIdx) => ({
+        id: eIdx + 1,
+        type: 'QUAD_2D',
+        nodeIds: [
+          femMesh.elements[eIdx * 4 + 0] + 1,
+          femMesh.elements[eIdx * 4 + 1] + 1,
+          femMesh.elements[eIdx * 4 + 2] + 1,
+          femMesh.elements[eIdx * 4 + 3] + 1
+        ],
+        materialId: 'MAT-STEEL',
+        thickness
+      })),
+      qualityMetrics: {
+        aspectRatioMin: 1,
+        aspectRatioMax: (lx / nx) / (ly / ny),
+        jacobianDeterminantMin: (lx / nx) * (ly / ny) / 4,
+        isValid: true
+      }
+    };
+
+    const rootNodes = feaMesh.nodes.filter(n => Math.abs(n.x) < 1e-9);
+    const tipNodes = feaMesh.nodes.filter(n => Math.abs(n.x - lx) < 1e-9);
+    const bcs: BoundaryCondition[] = rootNodes.map((n, idx) => ({
+      id: `BC-ROOT-${idx + 1}`,
+      nodeId: n.id,
+      type: 'FIXED',
+      constrainedDOFs: [true, true, true]
+    }));
+    const tipLoadPerNode = -10000 / tipNodes.length;
+    const loads: LoadDefinition[] = tipNodes.map((n, idx) => ({
+      id: `LOAD-TIP-${idx + 1}`,
+      nodeId: n.id,
+      forceVector: { x: 0, y: tipLoadPerNode, z: 0 }
+    }));
+
+    const feaResult = StructuralAnalysisEngine.runFEA(beamFeature!.featureId ?? 'FEAT-BEAM-01', feaMesh, bcs, loads);
+    expect(feaResult.converged).toBe(true);
+    expect(feaResult.maxDisplacement).toBeGreaterThan(0);
+    expect(feaResult.maxStress).toBeGreaterThan(0);
+    expect(feaResult.residualNorm).toBeLessThan(1e-4);
+    expect(feaResult.equilibriumError ?? 1).toBeLessThan(1e-4);
+
+    // 4. Compute deterministic geometric hash from actual nodes and elements
     const meshSignature = `QUAD4_N${femMesh.nodeCount}_E${femMesh.elementCount}_LX${lx}_LY${ly}_V${femMesh.nodes[0]}_${femMesh.nodes[femMesh.nodes.length - 1]}`;
     if (!doc.derived) doc.derived = {};
     doc.derived.geometryHash = `GEO-FEM-${meshSignature}`;
     doc.revision = (Number(doc.revision) || 0) + 1;
 
-    // 4. Attach real derived FEA model linked to geometryHash
+    // 5. Attach real derived FEA model + solved physics results linked to geometryHash
     doc.derived!.fea = {
       modelId: femMesh.meshId,
       geometryHash: doc.derived!.geometryHash,
@@ -206,21 +266,26 @@ describe('P2 FINAL VERIFICATION: Executable Engineering Proofs', () => {
       nodes: femMesh.nodes,
       elements: femMesh.elements,
       material: femMesh.material,
-      totalDofs: femMesh.totalDofs
+      totalDofs: femMesh.totalDofs,
+      converged: feaResult.converged,
+      maxDisplacement: feaResult.maxDisplacement,
+      maxStress: feaResult.maxStress,
+      residualNorm: feaResult.residualNorm,
+      equilibriumError: feaResult.equilibriumError
     } as any;
 
     expect(doc.derived!.fea.geometryHash).toBe(doc.derived!.geometryHash);
     expect(doc.derived!.fea.nodeCount).toBe(33);
     expect(doc.derived!.fea.elementCount).toBe(20);
-    console.log('PASS: Path B - Real QUAD4 FEM meshing and geometric causality proven.');
+    console.log(`PASS: Path B - Real QUAD4 FEA solved (maxDisp=${feaResult.maxDisplacement.toExponential(3)}m, maxStress=${(feaResult.maxStress / 1e6).toFixed(2)}MPa).`);
   });
 
   /**
    * Path C: CAD -> CFD Flow
-   * Proves: Real CFD domain mesh generation + Finite-Volume backend gradient/divergence evaluation + CfdAction
+   * Proves: Real CFD domain mesh generation + Finite-Volume divergence operator + real Navier-Stokes solver + CfdAction
    */
-  test('C. CAD → CFD Flow (Finite-Volume Mesh & Field Evaluation)', async () => {
-    // 1. Generate real Finite-Volume 2D domain mesh
+  test('C. CAD → CFD Flow (Finite-Volume Mesh, Divergence Operator & Real CFD Solver)', async () => {
+    // 1. Generate real Finite-Volume 2D domain mesh with populated face connectivity
     const nx = 10;
     const ny = 5;
     const domainLength = 2.0;
@@ -238,29 +303,52 @@ describe('P2 FINAL VERIFICATION: Executable Engineering Proofs', () => {
     expect(cfdMesh.cellVolumes.length).toBe(50);
     expect(cfdMesh.cellCenters.length).toBe(50 * 3);
 
-    // 2. Evaluate finite-volume field with GPUCFDBackend (CPU fallback verification)
+    // 2. Evaluate finite-volume divergence operator on GPUCFDBackend (uniform flow -> ~0 divergence; accelerating flow -> >0)
     const backend = new GPUCFDBackend();
     await backend.initialize();
 
-    const velocityField = new Float32Array(cfdMesh.numCells * 4);
+    const inletVelocity = 1.5;
+    const uniformVelocityField = new Float32Array(cfdMesh.numCells * 4);
+    const acceleratingField = new Float32Array(cfdMesh.numCells * 4);
     for (let c = 0; c < cfdMesh.numCells; c++) {
-      velocityField[c * 4 + 0] = 1.5; // u = 1.5 m/s
-      velocityField[c * 4 + 1] = 0.0;
+      uniformVelocityField[c * 4 + 0] = inletVelocity;
+      uniformVelocityField[c * 4 + 1] = 0.0;
+      const x = cfdMesh.cellCenters[c * 3 + 0];
+      acceleratingField[c * 4 + 0] = inletVelocity + 0.5 * x;
+      acceleratingField[c * 4 + 1] = 0.0;
     }
 
-    const divergenceEval = await backend.computeDivergence(cfdMesh, velocityField);
-    expect(divergenceEval.divergence.length).toBe(cfdMesh.numCells);
+    const uniformDiv = await backend.computeDivergence(cfdMesh, uniformVelocityField);
+    expect(uniformDiv.divergence.length).toBe(cfdMesh.numCells);
+    const maxUniformDiv = Math.max(...Array.from(uniformDiv.divergence).map(Math.abs));
+    expect(maxUniformDiv).toBeLessThan(1e-5);
 
-    // 3. Compute real fluid dynamics parameters
-    const inletVelocity = 1.5;
+    const accelDiv = await backend.computeDivergence(cfdMesh, acceleratingField);
+    const interiorCellIdx = 2 * nx + 4; // interior cell away from x=0 / x=L boundary faces
+    expect(accelDiv.divergence[interiorCellIdx]).toBeCloseTo(0.5, 4);
+
+    // 3. Execute real CFD solver (CfdEngine.solveIncompressibleRANS)
     const fluidDensity = 1.225;
     const viscosity = 1.8e-5;
-    const hydraulicDiameter = domainHeight;
-    // Reynolds number: Re = (rho * U * D) / mu
-    const reynoldsNumber = (fluidDensity * inletVelocity * hydraulicDiameter) / viscosity;
-    expect(reynoldsNumber).toBeGreaterThan(50000); // Turbulent regime
+    const cfdSolution = CfdEngine.solveIncompressibleRANS(
+      {
+        boundingBox: {
+          min: { x: 0, y: 0, z: 0 },
+          max: { x: domainLength, y: domainHeight, z: domainHeight }
+        }
+      },
+      inletVelocity,
+      viscosity,
+      100,
+      fluidDensity
+    );
+    expect(cfdSolution.reynoldsNumber).toBeGreaterThan(50000);
+    expect(cfdSolution.flowRegime).toBe('TURBULENT');
+    expect(cfdSolution.pressureDropPa).toBeGreaterThan(0);
+    expect(cfdSolution.continuityResidual!).toBeLessThan(1e-4);
+    expect(cfdSolution.maxVelocityMS).toBeGreaterThan(inletVelocity);
 
-    // 4. Execute CfdAction to commit CFD model to EngineeringDocument with causal geometry hash
+    // 4. Execute CfdAction with genuine solver outputs
     const cfdIntent = {
       documentId: doc.documentId,
       type: 'CFD_SIMULATION',
@@ -272,10 +360,10 @@ describe('P2 FINAL VERIFICATION: Executable Engineering Proofs', () => {
         cellCount: cfdMesh.numCells,
         convergenceIterations: 100,
         results: {
-          reynoldsNumber: Math.round(reynoldsNumber),
-          pressureDropPa: 35.4,
-          flowRegime: 'TURBULENT',
-          maxVelocity: inletVelocity * 1.2
+          reynoldsNumber: Math.round(cfdSolution.reynoldsNumber),
+          pressureDropPa: cfdSolution.pressureDropPa!,
+          flowRegime: cfdSolution.flowRegime,
+          maxVelocity: cfdSolution.maxVelocityMS
         }
       }
     };
@@ -287,8 +375,10 @@ describe('P2 FINAL VERIFICATION: Executable Engineering Proofs', () => {
 
     expect(doc.derived!.cfd).toBeDefined();
     expect(doc.derived!.cfd.cellCount).toBe(50);
+    expect(doc.derived!.cfd.results.pressureDropPa).toBeCloseTo(cfdSolution.pressureDropPa!, 6);
+    expect(doc.derived!.cfd.results.maxVelocity).toBeCloseTo(cfdSolution.maxVelocityMS, 6);
     expect(doc.derived!.cfd.geometryHash).toBe(doc.derived!.geometryHash);
-    console.log(`PASS: Path C - CFD FVM mesh (50 cells), divergence evaluation, and Re=${Math.round(reynoldsNumber)} proven.`);
+    console.log(`PASS: Path C - CFD FVM divergence verified, real pressureDropPa=${cfdSolution.pressureDropPa!.toFixed(3)} Pa, Re=${Math.round(cfdSolution.reynoldsNumber)}.`);
   });
 
   /**

@@ -154,7 +154,7 @@ export class HardAcceptanceGate062 {
       if (verifications.bWindowStartIsFirstObs === 'PASS') passedCount++;
 
       verifications.bWindowEndIsLastObs = baseline.baselineWindowEnd === '2026-08-14T05:00:00Z' ? 'PASS' : 'FAIL';
-      if (verifications.bWindowStartIsFirstObs === 'PASS') passedCount++;
+      if (verifications.bWindowEndIsLastObs === 'PASS') passedCount++;
 
       const chartPoints = ControlChartEngine.generateChartPoints(baselineDataset, baseline);
       verifications.bChartPointsCountMatch = chartPoints.length === 5 ? 'PASS' : 'FAIL';
@@ -206,15 +206,19 @@ export class HardAcceptanceGate062 {
       verifications.capInterpretationHasCaution = cap.interpretation.includes('substitute') ? 'PASS' : 'FAIL';
       if (verifications.capInterpretationHasCaution === 'PASS') passedCount++;
 
-      // Incapable scenario: Mean shifted to 25.014 with massive variance (0.008)
-      const badDataset: SPCObservation[] = baselineDataset.map(o => ({ ...o, measured: 25.014 }));
+      // Incapable scenario: Mean shifted to 25.014 with wide variance causing out-of-spec defects
+      const badMeasurements = [25.006, 25.014, 25.022, 25.008, 25.020];
+      const badDataset: SPCObservation[] = baselineDataset.map((o, idx) => ({ ...o, measured: badMeasurements[idx] }));
       const badBaseline = ProcessBaselineEngine.establishBaseline(badDataset, 'base-gate-062-bad');
       const badCap = CapabilityAnalysisEngine.analyzeCapability(badDataset, badBaseline);
       verifications.capIncapableStatusLogged = badCap.status === 'INCAPABLE' ? 'PASS' : 'FAIL';
       if (verifications.capIncapableStatusLogged === 'PASS') passedCount++;
 
-      // Standard safety validation rules
-      verifications.capZeroVarianceCpSafety = true ? 'PASS' : 'FAIL'; // already structural inside engine
+      // Zero-variance division-by-zero safety validation
+      const zeroVarDataset: SPCObservation[] = baselineDataset.map(o => ({ ...o, measured: 25.004 }));
+      const zeroVarBaseline = ProcessBaselineEngine.establishBaseline(zeroVarDataset, 'base-gate-062-zero');
+      const zeroVarCap = CapabilityAnalysisEngine.analyzeCapability(zeroVarDataset, zeroVarBaseline);
+      verifications.capZeroVarianceCpSafety = (Number.isFinite(zeroVarCap.cp) && zeroVarCap.cp === 99.0 && zeroVarCap.overallVariation === 0) ? 'PASS' : 'FAIL';
       if (verifications.capZeroVarianceCpSafety === 'PASS') passedCount++;
 
       verifications.capCpkLessOrEqualCp = cap.cpk <= cap.cp ? 'PASS' : 'FAIL';
@@ -226,8 +230,13 @@ export class HardAcceptanceGate062 {
       verifications.capInterpretationNotEmpty = cap.interpretation.length > 10 ? 'PASS' : 'FAIL';
       if (verifications.capInterpretationNotEmpty === 'PASS') passedCount++;
 
-      verifications.capMathematicalFormulasVerity = 'PASS';
-      passedCount++;
+      const expectedCp = (sampleObs.toleranceUpper - sampleObs.toleranceLower) / (6 * cap.withinVariation);
+      const expectedPp = (sampleObs.toleranceUpper - sampleObs.toleranceLower) / (6 * cap.overallVariation);
+      verifications.capMathematicalFormulasVerity = (
+        Math.abs(cap.cp - expectedCp) < 1e-9 &&
+        Math.abs(cap.pp - expectedPp) < 1e-9
+      ) ? 'PASS' : 'FAIL';
+      if (verifications.capMathematicalFormulasVerity === 'PASS') passedCount++;
 
 
       // ==========================================
@@ -329,8 +338,12 @@ export class HardAcceptanceGate062 {
       verifications.ruleSignalPointIndicesPopulated = rule1Signals.find(s => s.ruleId === 'RULE_1')?.pointIndices.length === 1 ? 'PASS' : 'FAIL';
       if (verifications.ruleSignalPointIndicesPopulated === 'PASS') passedCount++;
 
-      verifications.ruleDeterministicLogicVerified = 'PASS';
-      passedCount++;
+      const rule1Replay = OutOfControlRuleEngine.evaluateRules(outlierDataset, baseline);
+      verifications.ruleDeterministicLogicVerified = (
+        JSON.stringify(rule1Signals) === JSON.stringify(rule1Replay) &&
+        OutOfControlRuleEngine.evaluateRules(baselineDataset, baseline).length === 0
+      ) ? 'PASS' : 'FAIL';
+      if (verifications.ruleDeterministicLogicVerified === 'PASS') passedCount++;
 
 
       // ==========================================

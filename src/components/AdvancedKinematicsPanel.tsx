@@ -396,7 +396,7 @@ export const AdvancedKinematicsPanel: React.FC<AdvancedKinematicsPanelProps> = (
       const resultsList = Array.isArray(rep.results) ? rep.results : [];
       resultsList.forEach((item, idx) => {
         if (item && typeof item === 'object') {
-          const rec = item as Record<string, unknown>;
+          const rec = item as unknown as Record<string, unknown>;
           const key = typeof rec.testId === 'string' ? rec.testId : `TEST_${idx + 1}`;
           verifications[key] = rec.status === 'PASS' ? 'PASS' : 'FAIL';
         }

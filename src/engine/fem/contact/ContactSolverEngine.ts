@@ -173,20 +173,54 @@ export class ContactSolverEngine {
       try {
         const K_inv = K_free.inverse();
         deltaU_free = K_inv.multiplyVector(R_free.map(r => -r));
-      } catch (err) {
-        // Fallback solver with diagonal regularization
+      } catch (_err) {
+        // Regularized fallback when tangent matrix is singular (e.g., ideal plasticity Et=0 before contact closes)
         deltaU_free = R_free.map((r, idx) => {
-          const diag = K_free.get(idx, idx) || 1e6;
+          const rawDiag = K_free.get(idx, idx);
+          const diag = Math.abs(rawDiag) > 1e-9 ? rawDiag : 2e8;
           return -r / diag;
         });
       }
 
-      // Update displacement vector u
+      // Backtracking line search to ensure residual decreases or avoids jumping past contact/elastic zones
+      let alpha = 1.0;
+      const u_prev = [...u];
+      let accepted = false;
+      for (let ls = 0; ls < 8; ls++) {
+        for (let i = 0; i < numFree; i++) {
+          const dof = freeDOFs[i];
+          u[dof] = u_prev[dof] + alpha * deltaU_free[i];
+        }
+        const trialDisps = new Map<string, number[]>();
+        for (const node of this.system.nodes) {
+          const dofs = nodeDOFMap.get(node.id)!;
+          trialDisps.set(node.id, dofs.map(idx => u[idx]));
+        }
+        this.contactManager.updateGeometryDisplacements(trialDisps);
+        const trialMat = this.system.assembleSystem(u);
+        const trialForce = this.contactManager.assembleGlobalForce(totalDOFs, nodeDOFMap);
+        let trialRSq = 0.0;
+        for (const dof of freeDOFs) {
+          const rDof = trialMat.internalForce[dof] + trialForce.contactForce[dof] - externalForces[dof];
+          trialRSq += rDof * rDof;
+        }
+        if (Math.sqrt(trialRSq) <= residualNorm || alpha <= 0.125) {
+          accepted = true;
+          break;
+        }
+        alpha *= 0.5;
+      }
+
+      if (!accepted) {
+        for (let i = 0; i < numFree; i++) {
+          const dof = freeDOFs[i];
+          u[dof] = u_prev[dof] + alpha * deltaU_free[i];
+        }
+      }
+
       let duNormSq = 0.0;
       for (let i = 0; i < numFree; i++) {
-        const dof = freeDOFs[i];
-        const du = deltaU_free[i];
-        u[dof] += du;
+        const du = alpha * deltaU_free[i];
         duNormSq += du * du;
       }
 

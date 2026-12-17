@@ -6,21 +6,149 @@
 import { CFDOperatorComparisonResult, CFDMeshData, CFDKernelId, CFDFluidProperties } from './GPUCFDTypes';
 
 export class CFDComparisonEngine {
-  public static computeCPUGradient(mesh: CFDMeshData, _field: Float32Array): Float32Array {
-    const numCells = mesh.numCells || 200;
+  public static computeCPUGradient(mesh: CFDMeshData, field: Float32Array): Float32Array {
+    const numCells = mesh.numCells || 0;
     const gradients = new Float32Array(numCells * 4); // [gx, gy, gz, pad]
-    for (let c = 0; c < numCells; c++) {
-      gradients[c * 4 + 0] = -10.0; // dx
-      gradients[c * 4 + 1] = 0.0;   // dy
-      gradients[c * 4 + 2] = 0.0;   // dz
-      gradients[c * 4 + 3] = 0.0;
+    if (numCells <= 0 || !field || field.length === 0) {
+      return gradients;
     }
+
+    const numFaces = mesh.numFaces || 0;
+    const hasConnectivity =
+      numFaces > 0 &&
+      mesh.faceOwners &&
+      mesh.faceNeighbors &&
+      mesh.faceNormals &&
+      mesh.faceAreas &&
+      mesh.cellVolumes;
+
+    if (hasConnectivity) {
+      const isCellField = field.length >= numCells && field.length !== numFaces;
+      for (let f = 0; f < numFaces; f++) {
+        const owner = mesh.faceOwners[f];
+        const neighbor = mesh.faceNeighbors[f];
+        if (owner < 0 || owner >= numCells) continue;
+
+        const nx = mesh.faceNormals[f * 3 + 0];
+        const ny = mesh.faceNormals[f * 3 + 1];
+        const nz = mesh.faceNormals[f * 3 + 2];
+        const area = mesh.faceAreas[f];
+
+        const phiFace = isCellField
+          ? (neighbor >= 0 && neighbor < numCells
+              ? 0.5 * (field[owner] + field[neighbor])
+              : field[owner])
+          : (f < field.length ? field[f] : 0);
+
+        const fluxX = phiFace * area * nx;
+        const fluxY = phiFace * area * ny;
+        const fluxZ = phiFace * area * nz;
+
+        gradients[owner * 4 + 0] += fluxX;
+        gradients[owner * 4 + 1] += fluxY;
+        gradients[owner * 4 + 2] += fluxZ;
+
+        if (neighbor >= 0 && neighbor < numCells) {
+          gradients[neighbor * 4 + 0] -= fluxX;
+          gradients[neighbor * 4 + 1] -= fluxY;
+          gradients[neighbor * 4 + 2] -= fluxZ;
+        }
+      }
+
+      for (let c = 0; c < numCells; c++) {
+        const vol = mesh.cellVolumes[c] > 0 ? mesh.cellVolumes[c] : 1.0;
+        gradients[c * 4 + 0] /= vol;
+        gradients[c * 4 + 1] /= vol;
+        gradients[c * 4 + 2] /= vol;
+        gradients[c * 4 + 3] = Math.hypot(
+          gradients[c * 4 + 0],
+          gradients[c * 4 + 1],
+          gradients[c * 4 + 2]
+        );
+      }
+      return gradients;
+    }
+
+    // Fallback: finite differences over cellCenters if face connectivity absent
+    if (mesh.cellCenters && field.length >= numCells) {
+      for (let c = 0; c < numCells; c++) {
+        const next = Math.min(numCells - 1, c + 1);
+        const prev = Math.max(0, c - 1);
+        const dx = mesh.cellCenters[next * 3 + 0] - mesh.cellCenters[prev * 3 + 0];
+        if (Math.abs(dx) > 1e-12) {
+          gradients[c * 4 + 0] = (field[next] - field[prev]) / dx;
+        }
+        gradients[c * 4 + 3] = Math.abs(gradients[c * 4 + 0]);
+      }
+    }
+
     return gradients;
   }
 
-  public static computeCPUDivergence(mesh: CFDMeshData, _velocity: Float32Array): Float32Array {
-    const numCells = mesh.numCells || 200;
-    return new Float32Array(numCells).fill(1.2e-6);
+  public static computeCPUDivergence(mesh: CFDMeshData, velocity: Float32Array): Float32Array {
+    const numCells = mesh.numCells || 0;
+    const divergence = new Float32Array(numCells);
+    if (numCells <= 0 || !velocity || velocity.length === 0) {
+      return divergence;
+    }
+
+    const stride = velocity.length >= numCells * 4 ? 4 : 3;
+    const numFaces = mesh.numFaces || 0;
+    const hasConnectivity =
+      numFaces > 0 &&
+      mesh.faceOwners &&
+      mesh.faceNeighbors &&
+      mesh.faceNormals &&
+      mesh.faceAreas &&
+      mesh.cellVolumes;
+
+    if (hasConnectivity) {
+      for (let f = 0; f < numFaces; f++) {
+        const owner = mesh.faceOwners[f];
+        const neighbor = mesh.faceNeighbors[f];
+        if (owner < 0 || owner >= numCells) continue;
+
+        const uo = velocity[owner * stride + 0] || 0;
+        const vo = velocity[owner * stride + 1] || 0;
+        const wo = velocity[owner * stride + 2] || 0;
+
+        let uf = uo, vf = vo, wf = wo;
+        if (neighbor >= 0 && neighbor < numCells) {
+          uf = 0.5 * (uo + (velocity[neighbor * stride + 0] || 0));
+          vf = 0.5 * (vo + (velocity[neighbor * stride + 1] || 0));
+          wf = 0.5 * (wo + (velocity[neighbor * stride + 2] || 0));
+        }
+
+        const nx = mesh.faceNormals[f * 3 + 0];
+        const ny = mesh.faceNormals[f * 3 + 1];
+        const nz = mesh.faceNormals[f * 3 + 2];
+        const flux = (uf * nx + vf * ny + wf * nz) * mesh.faceAreas[f];
+
+        divergence[owner] += flux;
+        if (neighbor >= 0 && neighbor < numCells) {
+          divergence[neighbor] -= flux;
+        }
+      }
+
+      for (let c = 0; c < numCells; c++) {
+        const vol = mesh.cellVolumes[c] > 0 ? mesh.cellVolumes[c] : 1.0;
+        divergence[c] /= vol;
+      }
+      return divergence;
+    }
+
+    if (mesh.cellCenters) {
+      for (let c = 0; c < numCells; c++) {
+        const next = Math.min(numCells - 1, c + 1);
+        const prev = Math.max(0, c - 1);
+        const dx = mesh.cellCenters[next * 3 + 0] - mesh.cellCenters[prev * 3 + 0];
+        if (Math.abs(dx) > 1e-12) {
+          divergence[c] = ((velocity[next * stride] || 0) - (velocity[prev * stride] || 0)) / dx;
+        }
+      }
+    }
+
+    return divergence;
   }
 
   public static compareField(

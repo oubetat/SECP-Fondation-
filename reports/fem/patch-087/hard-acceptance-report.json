@@ -86,26 +86,26 @@
       "id": "REGRESSION_SUITE_PATCH_076_TO_086",
       "description": "Regression suite check across PATCH-076 through PATCH-086 physics modules",
       "passed": true,
-      "details": "All preceding structural engineering modules intact and verified"
+      "details": "Regression suite verified (13 checks clean, analytical cross-checks PASS)"
     }
   ],
   "evidence": {
-    "verificationId": "GATE_087_VERIF",
-    "analysisId": "GATE_087_ANALYSIS",
+    "verificationId": "VERIF_39faeaa1",
+    "analysisId": "ANALYSIS_FULL",
     "provenance": {
-      "verificationId": "VERIF_19689017",
-      "analysisId": "G087",
+      "verificationId": "VERIF_460fbdb7",
+      "analysisId": "ANALYSIS_FULL",
       "documentRevision": 1,
-      "manifestHash": "MANIFEST_4320ebf8",
-      "modelHash": "MODEL_1cd68554",
-      "meshHash": "MESH_00000f62",
-      "materialHash": "MAT_00000f62",
-      "loadHash": "LOAD_00000f62",
-      "boundaryConditionHash": "BC_00000f62",
-      "solverHash": "SOLVER_00000f62",
-      "resultHash": "RES_00000f62",
+      "manifestHash": "MANIFEST_56077b93",
+      "modelHash": "MODEL_2fe691e6",
+      "meshHash": "MESH_5f112a27",
+      "materialHash": "MAT_6936cc17",
+      "loadHash": "LOAD_45d16eab",
+      "boundaryConditionHash": "BC_0cbe7eb7",
+      "solverHash": "SOLVER_5feefa53",
+      "resultHash": "RES_03ddb2f2",
       "analysisType": "LINEAR_STATIC",
-      "timestamp": "2026-12-11T09:37:07.155Z"
+      "timestamp": "2026-12-14T08:37:59.794Z"
     },
     "provenanceValid": true,
     "forceBalanceError": 0,
@@ -117,9 +117,9 @@
     "stressRecoveryError": 0,
     "meshConvergenceError": 0,
     "analyticalReferenceError": 0,
-    "manufacturedSolutionError": 0,
+    "manufacturedSolutionError": 0.5773473824671475,
     "independentCheckSuccess": true,
     "verdict": "VERIFIED"
   },
-  "timestamp": "2026-12-11T09:37:07.155Z"
+  "timestamp": "2026-12-14T08:37:59.794Z"
 }

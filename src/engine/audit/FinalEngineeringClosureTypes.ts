@@ -47,7 +47,7 @@ export interface EngineeringClosureEvidenceChain {
   rawPhysicalMetrics: RawPhysicalInvariantMetrics;
   independentVerification: string;
   evidenceHash: string;
-  uiStatus: 'UI-EXPOSED' | 'BACKEND-ONLY';
+  uiStatus: 'UI-EXPOSED' | 'BACKEND-ONLY' | 'PHANTOM' | 'FAIL';
   determinismHash: string;
   determinismProof: DeterminismProofRun;
   provenanceChain: string;
@@ -121,7 +121,7 @@ export interface BackendTruthRow {
   engineeringResult: string;
   verifier: string;
   evidenceHash: string;
-  uiExposure: 'UI-EXPOSED' | 'BACKEND-ONLY';
+  uiExposure: 'UI-EXPOSED' | 'BACKEND-ONLY' | 'PHANTOM' | 'FAIL';
 }
 
 export interface CrossLayerTruthRow {

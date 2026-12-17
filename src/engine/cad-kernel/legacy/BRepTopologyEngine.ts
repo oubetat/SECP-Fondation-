@@ -45,7 +45,8 @@ export class BRepTopologyEngine {
     return {
       id: `solid-${sketchId}`,
       faceIds,
-      volume: authoritativeVolume
+      volume: authoritativeVolume,
+      brep: canonicalSolid
     };
   }
 

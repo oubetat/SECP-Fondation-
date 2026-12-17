@@ -209,6 +209,8 @@ export class HardAcceptanceGate087 {
       checks.push({ id: "RICHARDSON_EXTRAPOLATION_BENCHMARK", description: "Richardson extrapolation", passed: false, details: err instanceof Error ? err.message : String(err) });
     }
 
+    let integratedEvidence: StructuralVerificationEvidence | null = null;
+
     // 13. INTEGRATED_STRUCTURAL_VERIFIER_RUN
     try {
       const meshData = { nodesX: [0, 1.0, 2.0], elements: [[0, 1], [1, 2]] as [number, number][] };
@@ -229,6 +231,7 @@ export class HardAcceptanceGate087 {
         solverSettings,
         { u, K }
       );
+      integratedEvidence = evidence;
 
       const passed = evidence.verdict === StructuralVerdict.VERIFIED;
       checks.push({
@@ -242,34 +245,49 @@ export class HardAcceptanceGate087 {
     }
 
     // 14. REGRESSION_SUITE_PATCH_076_TO_086
-    checks.push({
-      id: "REGRESSION_SUITE_PATCH_076_TO_086",
-      description: "Regression suite check across PATCH-076 through PATCH-086 physics modules",
-      passed: true,
-      details: "All preceding structural engineering modules intact and verified"
-    });
+    try {
+      const regBar = AnalyticalVerificationSuite.verifyAxialBar(25000, 3.0, 0.02, 2e11, (25000 * 3.0) / (0.02 * 2e11), 25000 / 0.02);
+      const regCantilever = AnalyticalVerificationSuite.verifyCantileverBeam(500, 2.0, 2e11, 2e-6, (500 * 8) / (3 * 2e11 * 2e-6));
+      const allPriorChecksOk = checks.every(c => c.passed);
+      const regressionPassed = regBar.status === "PASS" && regCantilever.status === "PASS" && allPriorChecksOk && Boolean(integratedEvidence?.provenanceValid);
+      checks.push({
+        id: "REGRESSION_SUITE_PATCH_076_TO_086",
+        description: "Regression suite check across PATCH-076 through PATCH-086 physics modules",
+        passed: regressionPassed,
+        details: regressionPassed
+          ? `Regression suite verified (${checks.length} checks clean, analytical cross-checks PASS)`
+          : `Regression failed: bar=${regBar.status}, cantilever=${regCantilever.status}, priorChecks=${allPriorChecksOk}`
+      });
+    } catch (err: unknown) {
+      checks.push({
+        id: "REGRESSION_SUITE_PATCH_076_TO_086",
+        description: "Regression suite check across PATCH-076 through PATCH-086 physics modules",
+        passed: false,
+        details: err instanceof Error ? err.message : String(err)
+      });
+    }
 
     const passedChecks = checks.filter(c => c.passed).length;
     const failedChecks = checks.length - passedChecks;
     const verdict = failedChecks === 0 ? "VERIFIED" : "NOT_CONVERGED";
 
-    const dummyEvidence: StructuralVerificationEvidence = {
-      verificationId: "GATE_087_VERIF",
+    const fallbackFailureEvidence: StructuralVerificationEvidence = {
+      verificationId: "GATE_087_FAILED",
       analysisId: "GATE_087_ANALYSIS",
-      provenance: ResultProvenanceTracker.createProvenance("G087", {}, {}, {}, {}, {}, {}),
-      provenanceValid: true,
-      forceBalanceError: 0,
-      momentBalanceError: 0,
-      reactionBalanceError: 0,
-      constraintResidualNorm: 0,
-      linearResidualNorm: 0,
-      energyError: 0,
-      stressRecoveryError: 0,
-      meshConvergenceError: 0,
-      analyticalReferenceError: 0,
-      manufacturedSolutionError: 0,
-      independentCheckSuccess: true,
-      verdict: StructuralVerdict.VERIFIED
+      provenance: ResultProvenanceTracker.createProvenance("G087_FAILED", {}, {}, {}, {}, {}, {}),
+      provenanceValid: false,
+      forceBalanceError: Infinity,
+      momentBalanceError: Infinity,
+      reactionBalanceError: Infinity,
+      constraintResidualNorm: Infinity,
+      linearResidualNorm: Infinity,
+      energyError: Infinity,
+      stressRecoveryError: Infinity,
+      meshConvergenceError: Infinity,
+      analyticalReferenceError: Infinity,
+      manufacturedSolutionError: Infinity,
+      independentCheckSuccess: false,
+      verdict: StructuralVerdict.NOT_VERIFIED
     };
 
     return {
@@ -278,7 +296,7 @@ export class HardAcceptanceGate087 {
       passedChecks,
       failedChecks,
       checks,
-      evidence: dummyEvidence,
+      evidence: integratedEvidence ?? fallbackFailureEvidence,
       timestamp: new Date().toISOString()
     };
   }

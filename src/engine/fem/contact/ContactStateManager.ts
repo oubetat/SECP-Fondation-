@@ -58,11 +58,11 @@ export class ContactStateManager {
   }
 
   commitStep(step: number, iteration: number): void {
-    // Save rollback snapshot from committed before replacing
-    this.rollbackStates = new Map(this.committedStates);
-
-    // Commit trial states
+    // Commit trial states as the new converged state
     this.committedStates = new Map(this.trialStates);
+
+    // Update rollback snapshot to the newly committed step
+    this.rollbackStates = new Map(this.committedStates);
 
     this.historyStack.push({
       step,
@@ -72,7 +72,7 @@ export class ContactStateManager {
   }
 
   rollbackStep(): void {
-    // Restore committed states from rollbackStates snapshot
+    // Discard uncommitted trial states and restore last committed snapshot
     this.trialStates = new Map(this.rollbackStates);
     this.committedStates = new Map(this.rollbackStates);
   }

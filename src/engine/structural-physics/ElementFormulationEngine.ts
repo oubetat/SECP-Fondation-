@@ -122,6 +122,97 @@ export class ElementFormulationEngine {
       }
     }
 
+    if (elem.type === 'TRI_2D') {
+      const triNodes = elem.nodeIds.map(nid => nodes.find(n => n.id === nid)).filter(Boolean) as MeshNode[];
+      if (triNodes.length === 3) {
+        const mat = materials?.get(elem.materialId) || MaterialModelEngine.getMaterial(elem.materialId);
+        const D = ConstitutiveMatrixEngine.getPlaneStressMatrix(mat);
+        const thickness = elem.thickness || 1.0;
+        const [n1, n2, n3] = triNodes;
+        const doubleArea = (n2.x - n1.x) * (n3.y - n1.y) - (n3.x - n1.x) * (n2.y - n1.y);
+        const area = doubleArea / 2.0;
+        if (area <= 1e-15) {
+          throw new Error(`Invalid TRI_2D Element: area=${area} <= 0.`);
+        }
+        const b1 = n2.y - n3.y, b2 = n3.y - n1.y, b3 = n1.y - n2.y;
+        const c1 = n3.x - n2.x, c2 = n1.x - n3.x, c3 = n2.x - n1.x;
+        const B = [
+          [b1 / doubleArea, 0, b2 / doubleArea, 0, b3 / doubleArea, 0],
+          [0, c1 / doubleArea, 0, c2 / doubleArea, 0, c3 / doubleArea],
+          [c1 / doubleArea, b1 / doubleArea, c2 / doubleArea, b2 / doubleArea, c3 / doubleArea, b3 / doubleArea]
+        ];
+        const K = Array.from({ length: 6 }, () => Array(6).fill(0));
+        for (let i = 0; i < 6; i++) {
+          for (let j = 0; j < 6; j++) {
+            let s = 0;
+            for (let r = 0; r < 3; r++) {
+              for (let k = 0; k < 3; k++) {
+                s += B[r][i] * D[r][k] * B[k][j];
+              }
+            }
+            K[i][j] = s * area * thickness;
+          }
+        }
+        return K;
+      }
+    }
+
+    if (elem.type === 'TET_3D') {
+      const tetNodes = elem.nodeIds.map(nid => nodes.find(n => n.id === nid)).filter(Boolean) as MeshNode[];
+      if (tetNodes.length === 4) {
+        const mat = materials?.get(elem.materialId) || MaterialModelEngine.getMaterial(elem.materialId);
+        const D = ConstitutiveMatrixEngine.getIsotropic3DMatrix(mat);
+        const [p0, p1, p2, p3] = tetNodes;
+        const J = [
+          [p1.x - p0.x, p1.y - p0.y, p1.z - p0.z],
+          [p2.x - p0.x, p2.y - p0.y, p2.z - p0.z],
+          [p3.x - p0.x, p3.y - p0.y, p3.z - p0.z]
+        ];
+        const detJ =
+          J[0][0] * (J[1][1] * J[2][2] - J[1][2] * J[2][1]) -
+          J[0][1] * (J[1][0] * J[2][2] - J[1][2] * J[2][0]) +
+          J[0][2] * (J[1][0] * J[2][1] - J[1][1] * J[2][0]);
+        const vol = detJ / 6.0;
+        if (vol <= 1e-15) {
+          throw new Error(`Invalid TET_3D Element: volume=${vol} <= 0.`);
+        }
+        const invDet = 1.0 / detJ;
+        const invJ = [
+          [(J[1][1] * J[2][2] - J[1][2] * J[2][1]) * invDet, (J[0][2] * J[2][1] - J[0][1] * J[2][2]) * invDet, (J[0][1] * J[1][2] - J[0][2] * J[1][1]) * invDet],
+          [(J[1][2] * J[2][0] - J[1][0] * J[2][2]) * invDet, (J[0][0] * J[2][2] - J[0][2] * J[2][0]) * invDet, (J[0][2] * J[1][0] - J[0][0] * J[1][2]) * invDet],
+          [(J[1][0] * J[2][1] - J[1][1] * J[2][0]) * invDet, (J[0][1] * J[2][0] - J[0][0] * J[2][1]) * invDet, (J[0][0] * J[1][1] - J[0][1] * J[1][0]) * invDet]
+        ];
+        const dN = [
+          [-invJ[0][0] - invJ[0][1] - invJ[0][2], -invJ[1][0] - invJ[1][1] - invJ[1][2], -invJ[2][0] - invJ[2][1] - invJ[2][2]],
+          [invJ[0][0], invJ[1][0], invJ[2][0]],
+          [invJ[0][1], invJ[1][1], invJ[2][1]],
+          [invJ[0][2], invJ[1][2], invJ[2][2]]
+        ];
+        const B: number[][] = Array.from({ length: 6 }, () => Array(12).fill(0));
+        for (let i = 0; i < 4; i++) {
+          B[0][3 * i + 0] = dN[i][0];
+          B[1][3 * i + 1] = dN[i][1];
+          B[2][3 * i + 2] = dN[i][2];
+          B[3][3 * i + 0] = dN[i][1]; B[3][3 * i + 1] = dN[i][0];
+          B[4][3 * i + 1] = dN[i][2]; B[4][3 * i + 2] = dN[i][1];
+          B[5][3 * i + 0] = dN[i][2]; B[5][3 * i + 2] = dN[i][0];
+        }
+        const K = Array.from({ length: 12 }, () => Array(12).fill(0));
+        for (let i = 0; i < 12; i++) {
+          for (let j = 0; j < 12; j++) {
+            let s = 0;
+            for (let r = 0; r < 6; r++) {
+              for (let k = 0; k < 6; k++) {
+                s += B[r][i] * D[r][k] * B[k][j];
+              }
+            }
+            K[i][j] = s * vol;
+          }
+        }
+        return K;
+      }
+    }
+
     throw new Error(`Unsupported or malformed element '${elem.type}' (id=${elem.id})`);
   }
 }

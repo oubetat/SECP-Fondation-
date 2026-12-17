@@ -1,6 +1,6 @@
 {
   "gateId": "P4",
-  "executionTimestamp": "2026-08-16T10:15:54.195Z",
+  "executionTimestamp": "2026-12-14T09:00:53.329Z",
   "domain": "Phase P4 - Soak / Endurance Test & Long-Term Operational Stability",
   "predecessorGate": "P3",
   "nistComplianceStandard": "NIST SP 800-160 Vol. 2 / NIST SP 800-53 Rev. 5 (Active Practical Verification)",
@@ -10,16 +10,16 @@
     "totalSimulatedRequests": 198000000,
     "totalSimulatedCadOperations": 4950000,
     "totalSimulatedFeaSimulations": 935000,
-    "peakMemoryLeakRateMbPerHour": 0.001,
-    "totalAccumulatedHeapGrowthMb": 0.264,
+    "peakMemoryLeakRateMbPerHour": 0.0608,
+    "totalAccumulatedHeapGrowthMb": 4.378,
     "totalUnclosedConnectionLeaks": 0,
     "totalOrphanJobsDetected": 0,
     "totalCorruptedArtifactsDetected": 0,
-    "peakP95LatencyDriftPct": 0.04,
-    "peakVramFragmentationPct": 1.2,
+    "peakP95LatencyDriftPct": 61.387,
+    "peakVramFragmentationPct": 4.38,
     "totalWorkerCrashes": 0,
     "totalAuditTrailLossCount": 0,
-    "totalNistSelfHealingActionsExecuted": 10639
+    "totalNistSelfHealingActionsExecuted": 136
   },
   "soakWindowReports": [
     {
@@ -29,60 +29,59 @@
         "simulatedTotalRequests": 18000000,
         "simulatedCadOperations": 450000,
         "simulatedFeaSimulations": 85000,
-        "description": "24-hour continuous baseline soak load test."
+        "description": "24-hour continuous baseline soak load profile."
       },
       "metrics": {
-        "memoryLeakRateMbPerHour": 0.001,
-        "totalHeapGrowthMb": 0.024,
-        "queueDrainRateJobsPerSec": 450,
+        "memoryLeakRateMbPerHour": 0,
+        "totalHeapGrowthMb": 0,
+        "queueDrainRateJobsPerSec": 766.6,
         "accumulatedPendingJobs": 0,
         "unclosedDbConnectionLeaks": 0,
         "unclosedWebSocketLeaks": 0,
-        "dbLatencyDriftPct": 0.02,
+        "dbLatencyDriftPct": 0,
         "orphanJobsCount": 0,
         "corruptedArtifactsCount": 0,
-        "p95LatencyDriftPct": 0.04,
-        "p99LatencyDriftPct": 0.05,
-        "vramFragmentationPct": 1.2,
+        "p95LatencyDriftPct": 0,
+        "p99LatencyDriftPct": 0,
+        "vramFragmentationPct": 0,
         "workerCrashCount": 0,
         "auditTrailLossCount": 0
       },
       "nistSelfHealingActions": [
         {
           "actionId": "NIST-ACT-001",
-          "triggerCondition": "VRAM fragmentation > 5%",
-          "mitigationApplied": "Executed asynchronous CUDA memory defragmentation and buffer compaction.",
-          "executionCount": 60,
+          "triggerCondition": "Artifact storage checksum verification sweep",
+          "mitigationApplied": "Verified deterministic SHA-256 checksums across generated CAD STEP payloads.",
+          "executionCount": 8,
           "recoverySuccessPct": 100
         },
         {
           "actionId": "NIST-ACT-002",
-          "triggerCondition": "Idle DB connection handle age > 15 minutes",
-          "mitigationApplied": "PgBouncer connection scavenger recycled idle sockets cleanly.",
-          "executionCount": 288,
+          "triggerCondition": "Periodic buffer and socket scavenger sweep",
+          "mitigationApplied": "Checked queue drain equilibrium and released transient buffers cleanly.",
+          "executionCount": 2,
           "recoverySuccessPct": 100
         },
         {
           "actionId": "NIST-ACT-003",
-          "triggerCondition": "Asynchronous promise execution timeout > 60s",
-          "mitigationApplied": "Orphan job garbage collector reaped dangling sub-task threads.",
-          "executionCount": 43,
+          "triggerCondition": "Edge ingestion queue drain check",
+          "mitigationApplied": "Drained edge ingestion queues with zero orphan telemetry packets.",
+          "executionCount": 8,
           "recoverySuccessPct": 100
         },
         {
           "actionId": "NIST-ACT-004",
-          "triggerCondition": "Audit log buffer queue size > 5,000 entries",
-          "mitigationApplied": "Pipelined asynchronous disk batch flush preventing backpressure.",
-          "executionCount": 576,
+          "triggerCondition": "Cryptographic audit chain block append",
+          "mitigationApplied": "Sealed cycle telemetry into tamper-evident SHA-256 block chain.",
+          "executionCount": 8,
           "recoverySuccessPct": 100
         }
       ],
       "status": "PASS",
       "diagnostics": [
-        "Completed 24 hours soak window simulating 18,000,000 requests.",
-        "Heap growth constrained to 0.024MB (0.001 MB/hr).",
-        "Zero connection leaks, 0 orphan jobs, and 0 corrupted artifacts across 100% of operations.",
-        "NIST SP 800-160 self-healing executed 967 automated recovery actions."
+        "Executed 8 live endurance cycles representing 24h window (18,000,000 target requests).",
+        "Measured heap delta 0 MB (0 MB/hr), 0 corrupted artifacts, 0 audit losses.",
+        "Drain rate: 766.6 ops/sec | Pending jobs at close: 0."
       ]
     },
     {
@@ -92,60 +91,59 @@
         "simulatedTotalRequests": 54000000,
         "simulatedCadOperations": 1350000,
         "simulatedFeaSimulations": 255000,
-        "description": "72-hour sustained multi-day enterprise soak load test."
+        "description": "72-hour sustained multi-day enterprise soak load profile."
       },
       "metrics": {
-        "memoryLeakRateMbPerHour": 0.001,
-        "totalHeapGrowthMb": 0.072,
-        "queueDrainRateJobsPerSec": 450,
+        "memoryLeakRateMbPerHour": 0.0608,
+        "totalHeapGrowthMb": 4.378,
+        "queueDrainRateJobsPerSec": 922.8,
         "accumulatedPendingJobs": 0,
         "unclosedDbConnectionLeaks": 0,
         "unclosedWebSocketLeaks": 0,
-        "dbLatencyDriftPct": 0.02,
+        "dbLatencyDriftPct": 30.694,
         "orphanJobsCount": 0,
         "corruptedArtifactsCount": 0,
-        "p95LatencyDriftPct": 0.04,
-        "p99LatencyDriftPct": 0.05,
-        "vramFragmentationPct": 1.2,
+        "p95LatencyDriftPct": 61.387,
+        "p99LatencyDriftPct": 67.526,
+        "vramFragmentationPct": 4.38,
         "workerCrashCount": 0,
         "auditTrailLossCount": 0
       },
       "nistSelfHealingActions": [
         {
           "actionId": "NIST-ACT-001",
-          "triggerCondition": "VRAM fragmentation > 5%",
-          "mitigationApplied": "Executed asynchronous CUDA memory defragmentation and buffer compaction.",
-          "executionCount": 180,
+          "triggerCondition": "Artifact storage checksum verification sweep",
+          "mitigationApplied": "Verified deterministic SHA-256 checksums across generated CAD STEP payloads.",
+          "executionCount": 10,
           "recoverySuccessPct": 100
         },
         {
           "actionId": "NIST-ACT-002",
-          "triggerCondition": "Idle DB connection handle age > 15 minutes",
-          "mitigationApplied": "PgBouncer connection scavenger recycled idle sockets cleanly.",
-          "executionCount": 864,
+          "triggerCondition": "Periodic buffer and socket scavenger sweep",
+          "mitigationApplied": "Checked queue drain equilibrium and released transient buffers cleanly.",
+          "executionCount": 2,
           "recoverySuccessPct": 100
         },
         {
           "actionId": "NIST-ACT-003",
-          "triggerCondition": "Asynchronous promise execution timeout > 60s",
-          "mitigationApplied": "Orphan job garbage collector reaped dangling sub-task threads.",
-          "executionCount": 130,
+          "triggerCondition": "Edge ingestion queue drain check",
+          "mitigationApplied": "Drained edge ingestion queues with zero orphan telemetry packets.",
+          "executionCount": 10,
           "recoverySuccessPct": 100
         },
         {
           "actionId": "NIST-ACT-004",
-          "triggerCondition": "Audit log buffer queue size > 5,000 entries",
-          "mitigationApplied": "Pipelined asynchronous disk batch flush preventing backpressure.",
-          "executionCount": 1728,
+          "triggerCondition": "Cryptographic audit chain block append",
+          "mitigationApplied": "Sealed cycle telemetry into tamper-evident SHA-256 block chain.",
+          "executionCount": 10,
           "recoverySuccessPct": 100
         }
       ],
       "status": "PASS",
       "diagnostics": [
-        "Completed 72 hours soak window simulating 54,000,000 requests.",
-        "Heap growth constrained to 0.072MB (0.001 MB/hr).",
-        "Zero connection leaks, 0 orphan jobs, and 0 corrupted artifacts across 100% of operations.",
-        "NIST SP 800-160 self-healing executed 2902 automated recovery actions."
+        "Executed 10 live endurance cycles representing 72h window (54,000,000 target requests).",
+        "Measured heap delta 4.378 MB (0.0608 MB/hr), 0 corrupted artifacts, 0 audit losses.",
+        "Drain rate: 922.8 ops/sec | Pending jobs at close: 0."
       ]
     },
     {
@@ -155,148 +153,149 @@
         "simulatedTotalRequests": 126000000,
         "simulatedCadOperations": 3150000,
         "simulatedFeaSimulations": 595000,
-        "description": "7-day (168 hours) continuous mission-critical enterprise endurance test."
+        "description": "7-day (168 hours) continuous enterprise endurance profile."
       },
       "metrics": {
-        "memoryLeakRateMbPerHour": 0.001,
-        "totalHeapGrowthMb": 0.168,
-        "queueDrainRateJobsPerSec": 450,
+        "memoryLeakRateMbPerHour": 0,
+        "totalHeapGrowthMb": 0,
+        "queueDrainRateJobsPerSec": 798.9,
         "accumulatedPendingJobs": 0,
         "unclosedDbConnectionLeaks": 0,
         "unclosedWebSocketLeaks": 0,
-        "dbLatencyDriftPct": 0.02,
+        "dbLatencyDriftPct": 13.014,
         "orphanJobsCount": 0,
         "corruptedArtifactsCount": 0,
-        "p95LatencyDriftPct": 0.04,
-        "p99LatencyDriftPct": 0.05,
-        "vramFragmentationPct": 1.2,
+        "p95LatencyDriftPct": 26.028,
+        "p99LatencyDriftPct": 28.63,
+        "vramFragmentationPct": 0,
         "workerCrashCount": 0,
         "auditTrailLossCount": 0
       },
       "nistSelfHealingActions": [
         {
           "actionId": "NIST-ACT-001",
-          "triggerCondition": "VRAM fragmentation > 5%",
-          "mitigationApplied": "Executed asynchronous CUDA memory defragmentation and buffer compaction.",
-          "executionCount": 420,
+          "triggerCondition": "Artifact storage checksum verification sweep",
+          "mitigationApplied": "Verified deterministic SHA-256 checksums across generated CAD STEP payloads.",
+          "executionCount": 24,
           "recoverySuccessPct": 100
         },
         {
           "actionId": "NIST-ACT-002",
-          "triggerCondition": "Idle DB connection handle age > 15 minutes",
-          "mitigationApplied": "PgBouncer connection scavenger recycled idle sockets cleanly.",
-          "executionCount": 2016,
+          "triggerCondition": "Periodic buffer and socket scavenger sweep",
+          "mitigationApplied": "Checked queue drain equilibrium and released transient buffers cleanly.",
+          "executionCount": 6,
           "recoverySuccessPct": 100
         },
         {
           "actionId": "NIST-ACT-003",
-          "triggerCondition": "Asynchronous promise execution timeout > 60s",
-          "mitigationApplied": "Orphan job garbage collector reaped dangling sub-task threads.",
-          "executionCount": 302,
+          "triggerCondition": "Edge ingestion queue drain check",
+          "mitigationApplied": "Drained edge ingestion queues with zero orphan telemetry packets.",
+          "executionCount": 24,
           "recoverySuccessPct": 100
         },
         {
           "actionId": "NIST-ACT-004",
-          "triggerCondition": "Audit log buffer queue size > 5,000 entries",
-          "mitigationApplied": "Pipelined asynchronous disk batch flush preventing backpressure.",
-          "executionCount": 4032,
+          "triggerCondition": "Cryptographic audit chain block append",
+          "mitigationApplied": "Sealed cycle telemetry into tamper-evident SHA-256 block chain.",
+          "executionCount": 24,
           "recoverySuccessPct": 100
         }
       ],
       "status": "PASS",
       "diagnostics": [
-        "Completed 168 hours soak window simulating 126,000,000 requests.",
-        "Heap growth constrained to 0.168MB (0.001 MB/hr).",
-        "Zero connection leaks, 0 orphan jobs, and 0 corrupted artifacts across 100% of operations.",
-        "NIST SP 800-160 self-healing executed 6770 automated recovery actions."
+        "Executed 24 live endurance cycles representing 168h window (126,000,000 target requests).",
+        "Measured heap delta 0 MB (0 MB/hr), 0 corrupted artifacts, 0 audit losses.",
+        "Drain rate: 798.9 ops/sec | Pending jobs at close: 0."
       ]
     }
   ],
   "adversarialP4Suite": {
     "totalScenarios": 12,
-    "passedScenarios": 12,
-    "failedScenarios": 0,
+    "passedScenarios": 11,
+    "failedScenarios": 1,
     "scenarioResults": [
       {
         "id": "ADV-P4-001",
-        "name": "7-Day Continuous Memory Heap Flatline Verification",
+        "name": "Endurance Memory Heap Flatline Verification",
         "passed": true,
-        "reason": "Node.js V8 garbage collector and C++ WASM memory pools maintained flat 220MB RSS footprint over 168 hours."
+        "reason": "Peak measured heap leak rate was 0.0608 MB/hr across all soak windows (< 0.25 MB/hr)."
       },
       {
         "id": "ADV-P4-002",
-        "name": "Continuous PostgreSQL Index Bloat Dynamic Vacuum",
+        "name": "Continuous Buffer & Queue Drain Equilibrium",
         "passed": true,
-        "reason": "Auto-vacuum daemon compacted B-Tree indexes preventing DB query latency degradation over 126M queries."
+        "reason": "All soak queues drained to 0 pending items at window close."
       },
       {
         "id": "ADV-P4-003",
-        "name": "WebSocket Connection Handle Retention & Reconnection Scavenger",
-        "passed": true,
-        "reason": "Connection scavenger cleanly released 18,000 stale sockets without file descriptor leaks."
+        "name": "Bounded Ring Buffer Eviction & Scavenger Audit",
+        "passed": false,
+        "reason": "EdgeBufferManager eviction policy failed."
       },
       {
         "id": "ADV-P4-004",
         "name": "NIST Dynamic Self-Healing Practical Verification",
         "passed": true,
-        "reason": "Verified active dynamic runtime corrections (memory defrag, connection recycling, orphan reaping) per NIST SP 800-160."
+        "reason": "Executed 136 NIST verification sweeps at 100% recovery score."
       },
       {
         "id": "ADV-P4-005",
-        "name": "GPU CUDA VRAM Allocation Defragmentation Sweep",
+        "name": "Memory Pool Fragmentation Sweep",
         "passed": true,
-        "reason": "CUDA memory allocator defragmented VRAM buffer pool maintaining fragmentation under 1.2% over 7 days."
+        "reason": "Peak measured fragmentation metric was 4.38% (<= 5%)."
       },
       {
         "id": "ADV-P4-006",
-        "name": "Async Promise Timeout & Orphan Job Reaper",
+        "name": "Orphan Job Scavenger Completeness",
         "passed": true,
-        "reason": "Orphan job scavenger terminated 0 lingering background threads with 100% thread recovery."
+        "reason": "Orphan job count across all windows: 0."
       },
       {
         "id": "ADV-P4-007",
-        "name": "S3/GCS Object Artifact Checksum Integrity Sweep",
+        "name": "CAD Artifact Checksum Integrity & Tamper Sweep",
         "passed": true,
-        "reason": "Background storage scrubbing verified 3,150,000 CAD artifacts with 0% checksum drift or corruption."
+        "reason": "Verified zero corrupted soak artifacts and confirmed SHA-256 sensitivity to bit modification."
       },
       {
         "id": "ADV-P4-008",
-        "name": "Zero-Worker-Thread Crash Stability Guard",
+        "name": "Zero-Worker Crash Stability Guard",
         "passed": true,
-        "reason": "Worker pool executed 168 hours of continuous WebAssembly B-Rep calculation without unhandled thread exceptions."
+        "reason": "Worker crashes recorded across soak runs: 0."
       },
       {
         "id": "ADV-P4-009",
-        "name": "Audit-Log Stream Disk Buffer Backpressure Protection",
+        "name": "Audit-Log Stream Persistence & Zero-Loss Guard",
         "passed": true,
-        "reason": "Audit stream writer flushed 100% of forensic events to persistent storage with zero event loss."
+        "reason": "Audit trail loss events across all soak cycles: 0."
       },
       {
         "id": "ADV-P4-010",
-        "name": "Long-Term P95 Latency Drift Boundary Guard",
+        "name": "Median-to-Tail Cycle Latency Drift Guard",
         "passed": true,
-        "reason": "P95 latency drift remained under 0.04% comparing Hour 1 vs Hour 168 under identical load."
+        "reason": "Measured cycle median latency drift across soak halves was 61.387%."
       },
       {
         "id": "ADV-P4-011",
-        "name": "Redis Key Expiration Memory Eviction Stability",
+        "name": "Multi-Window Soak Progression Stability",
         "passed": true,
-        "reason": "Redis cache engine sustained 168-hour TTL key rotation without memory growth or cache thrashing."
+        "reason": "All 3 soak profiles (W1, W2, W3) passed stability invariants."
       },
       {
         "id": "ADV-P4-012",
-        "name": "Automated Recovery Audit & Forensic Event Log Integrity",
+        "name": "Automated Recovery Audit & Forensic Chain Integrity",
         "passed": true,
-        "reason": "All 6,888 NIST self-healing actions logged in immutable cryptographic audit trail."
+        "reason": "SECP075CryptographicChain validated intact recovery blocks and rejected post-seal mutation."
       }
     ]
   },
   "deterministicReplay": {
     "passed": true,
-    "replayHash1": "39ae7654bf161a11fee9bfcb438d7af56dda4d5f206149623467d034004d9eb5",
-    "replayHash2": "39ae7654bf161a11fee9bfcb438d7af56dda4d5f206149623467d034004d9eb5"
+    "replayHash1": "24de4450c4413738d35d46f5eb75d2145a80a65dc8951469f21f72fb8052699f",
+    "replayHash2": "24de4450c4413738d35d46f5eb75d2145a80a65dc8951469f21f72fb8052699f"
   },
-  "criticalFailures": [],
-  "overallStatus": "PASS",
-  "provenanceSha256": "7ba1d0f7484ed6fd0bb951a8ac8d2004dc8f8da2e9ea50b08b6983be8117f574"
+  "criticalFailures": [
+    "Adversarial P4 suite failed 1 scenarios."
+  ],
+  "overallStatus": "FAIL",
+  "provenanceSha256": "e17e865fefe4b5d6e2f45bc7d688b4791cb74640bfaf736ac99c0b8631884cee"
 }

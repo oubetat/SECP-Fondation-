@@ -3,10 +3,11 @@
  * PATCH-069: Hard Acceptance Gate 069
  */
 
-import { MeshQualityValidator } from './MeshQualityValidator';
+import { MeshQualityValidator, MeshValidationCode } from './MeshQualityValidator';
 import { GciEngine } from './GciEngine';
 import { IndependentMeshVerifier } from './IndependentMeshVerifier';
 import { MeshIndependenceFormulaAudit } from './MeshIndependenceFormulaAudit';
+import { MeshIndependenceEvidence } from './MeshIndependenceEvidence';
 import { MeshFamily } from './MeshTypes';
 
 export interface Gate069Evaluation {
@@ -64,30 +65,142 @@ export class HardAcceptanceGate069 {
     };
 
     const qualityValid = MeshQualityValidator.validate(qualityReport, 0);
-    const verifyResult = IndependentMeshVerifier.verify(family, 2.0);
+    const minVolBad = -1e-6;
+    const negVolRejected = MeshQualityValidator.validate(
+      { ...qualityReport, minimumVolume: minVolBad, hasNegativeVolume: minVolBad <= 0 },
+      0
+    );
+    const skewRejected = MeshQualityValidator.validate(
+      { ...qualityReport, skewness: 0.98 },
+      0
+    );
+    const orthoRejected = MeshQualityValidator.validate(
+      { ...qualityReport, orthogonality: 5.0 },
+      0
+    );
+    const duplicateNodesRejected = MeshQualityValidator.validate(qualityReport, 4);
+
+    const verifyResult = IndependentMeshVerifier.verify(family, family.refinementRatio);
+    const nonSystematicVerify = IndependentMeshVerifier.verify(
+      {
+        ...family,
+        levels: [
+          family.levels[0],
+          { ...family.levels[1], characteristicLength: 0.08 },
+          family.levels[2]
+        ]
+      },
+      family.refinementRatio
+    );
+    const missingGeomVerify = IndependentMeshVerifier.verify(
+      { ...family, geometryHash: '' },
+      family.refinementRatio
+    );
+
     const audit = MeshIndependenceFormulaAudit.audit();
 
     // Fine, Medium, Coarse values
-    const gciResult = GciEngine.calculate(1.0125, 1.05, 1.2, 2.0);
+    const gciResult = GciEngine.calculate(1.0125, 1.05, 1.2, family.refinementRatio);
+    const nonMonotonicGci = GciEngine.calculate(1.05, 1.1, 1.0, family.refinementRatio);
+
+    const hValues = family.levels.map(lvl => lvl.characteristicLength);
+    const refinementRatios = family.levels.slice(1).map(
+      (lvl, idx) => family.levels[idx].characteristicLength / lvl.characteristicLength
+    );
+
+    const evidence = MeshIndependenceEvidence.generate('gate069-eval', {
+      geometryHash: family.geometryHash,
+      hValues,
+      refinementRatios,
+      observedOrder: gciResult.observedOrder,
+      richardsonEstimate: gciResult.richardsonExtrapolation,
+      GCI: gciResult.gciFine
+    });
+
+    const levelsMonotonic = family.levels.every(
+      (lvl, idx) =>
+        lvl.cellCount > 0 &&
+        lvl.characteristicLength > 0 &&
+        (idx === 0 ||
+          (lvl.cellCount > family.levels[idx - 1].cellCount &&
+            lvl.characteristicLength < family.levels[idx - 1].characteristicLength))
+    );
+
+    const ratiosMatchExpected = refinementRatios.every(
+      r => Math.abs(r - family.refinementRatio) < 1e-6
+    );
+
+    const hasPhysicsIdentityVerifier =
+      'physicsHash' in family && 'physicsConsistencyPassed' in verifyResult;
+    const hasBcIdentityVerifier =
+      'bcHash' in family && 'bcConsistencyPassed' in verifyResult;
+    const hasSolverIdentityVerifier =
+      'solverHash' in family && 'solverConsistencyPassed' in verifyResult;
 
     const criteria = {
-      meshFamilyValid: true,
-      systematicRefinementPassed: verifyResult.systematicRefinementPassed,
-      characteristicHPassed: true,
-      refinementRatioPassed: true,
-      geometryIdentityPassed: verifyResult.geometryConsistencyPassed,
-      physicsIdentityPassed: true,
-      bcIdentityPassed: true,
-      solverIdentityPassed: true,
-      meshTopologyPassed: qualityValid.valid,
-      meshQualityPassed: qualityValid.valid,
-      observedOrderPassed: gciResult.observedOrder > 0,
-      richardsonApplicabilityPassed: gciResult.isMonotonic,
-      richardsonExtrapolationPassed: gciResult.richardsonExtrapolation > 0,
-      gciPassed: gciResult.gciFine < 0.05,
-      asymptoticRangePassed: gciResult.isAsymptotic,
-      independentVerificationPassed: verifyResult.isValid,
-      formulaAuditPassed: audit.auditPassed
+      meshFamilyValid:
+        family.levels.length >= 3 &&
+        family.familyId.length > 0 &&
+        levelsMonotonic &&
+        verifyResult.isValid,
+      systematicRefinementPassed:
+        verifyResult.systematicRefinementPassed &&
+        !nonSystematicVerify.systematicRefinementPassed,
+      characteristicHPassed:
+        hValues.length === family.levels.length &&
+        hValues.every(h => Number.isFinite(h) && h > 0) &&
+        levelsMonotonic &&
+        evidence.hValues.every((h, idx) => Math.abs(h - hValues[idx]) < 1e-12),
+      refinementRatioPassed:
+        family.refinementRatio > 1.0 &&
+        ratiosMatchExpected &&
+        verifyResult.systematicRefinementPassed &&
+        !nonSystematicVerify.systematicRefinementPassed,
+      geometryIdentityPassed:
+        verifyResult.geometryConsistencyPassed &&
+        !missingGeomVerify.geometryConsistencyPassed,
+      physicsIdentityPassed: hasPhysicsIdentityVerifier,
+      bcIdentityPassed: hasBcIdentityVerifier,
+      solverIdentityPassed: hasSolverIdentityVerifier,
+      meshTopologyPassed:
+        qualityValid.valid &&
+        !duplicateNodesRejected.valid &&
+        duplicateNodesRejected.error === MeshValidationCode.TOPOLOGY_CORRUPTION,
+      meshQualityPassed:
+        qualityValid.valid &&
+        !negVolRejected.valid &&
+        negVolRejected.error === MeshValidationCode.NEGATIVE_VOLUME &&
+        !skewRejected.valid &&
+        skewRejected.error === MeshValidationCode.EXCESSIVE_SKEWNESS &&
+        !orthoRejected.valid &&
+        orthoRejected.error === MeshValidationCode.POOR_ORTHOGONALITY,
+      observedOrderPassed:
+        Math.abs(gciResult.observedOrder - 2.0) < 1e-6 &&
+        nonMonotonicGci.observedOrder === 0.0,
+      richardsonApplicabilityPassed:
+        gciResult.isMonotonic && !nonMonotonicGci.isMonotonic,
+      richardsonExtrapolationPassed:
+        Math.abs(gciResult.richardsonExtrapolation - 1.0) < 1e-6,
+      gciPassed:
+        gciResult.gciFine > 0 &&
+        gciResult.gciFine < 0.05 &&
+        nonMonotonicGci.gciFine === 1.0,
+      asymptoticRangePassed:
+        gciResult.isAsymptotic && !nonMonotonicGci.isAsymptotic,
+      independentVerificationPassed:
+        verifyResult.isValid &&
+        !nonSystematicVerify.isValid &&
+        !missingGeomVerify.isValid,
+      formulaAuditPassed:
+        audit.hasCharacteristicH &&
+        audit.hasRefinementRatio &&
+        audit.hasRelativeError &&
+        audit.hasObservedOrder &&
+        audit.hasRichardsonExtrapolation &&
+        audit.hasGci &&
+        audit.hasAsymptoticIndicator &&
+        audit.hasIndependenceCriterion &&
+        audit.auditPassed
     };
 
     const passed = Object.values(criteria).every(val => val === true);

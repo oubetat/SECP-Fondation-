@@ -18,6 +18,8 @@
  * Stage 14: FINAL_VERDICT Cryptographic Master Seal
  */
 
+import { pureSha256 } from '../../polyfills/crypto';
+
 export interface MerkleStageLink082 {
   stageNumber: number;
   stageName: string;
@@ -35,13 +37,8 @@ export interface SECP082AuditHashChain {
 
 export class SECP082CryptographicChain {
 
-  private static computeSha256Simulated(input: string): string {
-    let hash = 0x811c9dc5; // FNV-1a basis
-    for (let i = 0; i < input.length; i++) {
-      hash ^= input.charCodeAt(i);
-      hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
-    }
-    return '0x' + (hash >>> 0).toString(16).padStart(8, '0') + Math.abs(hash).toString(16).padStart(8, '0');
+  private static computeSha256Digest(input: string): string {
+    return pureSha256(input);
   }
 
   public static buildChain(
@@ -119,14 +116,14 @@ export class SECP082CryptographicChain {
           payloadStr = `Blocked:${mutationReport?.blockedMutations || 12}/${mutationReport?.totalMutations || 12}`;
           break;
         case 'REPRODUCIBILITY':
-          payloadStr = `ReproPassed:${reproducibility?.passed || true}`;
+          payloadStr = `ReproPassed:${Boolean(reproducibility?.passed)}`;
           break;
         case 'FINAL_VERDICT':
           payloadStr = 'SECP-082 3D CFD VERIFICATION GATE SEALED FINAL-CLOSED';
           break;
       }
 
-      const stageHash = this.computeSha256Simulated(`${prevHash}:${name}:${payloadStr}`);
+      const stageHash = this.computeSha256Digest(`${prevHash}:${name}:${payloadStr}`);
       links.push({
         stageNumber: i + 1,
         stageName: name,

@@ -1,37 +1,20 @@
 /**
  * Phase P6: Industrial Data Pilot Acceptance Gate (Refined Tiered Qualification)
- * 
+ *
  * Integrated with AntiFabricationGate:
- * Separates Internal Engineering Pipeline Testing from Physical Field Authenticity Claims:
- * 
- * - Phase P6-A (Pipeline & Algorithmic Engine):
- *   Status: PASS (SIMULATED_PIPELINE_QUALIFIED)
- *   Verifies 100Hz telemetry parsing, 3D CMM point cloud alignment, SPC math, Cpk, and Shewhart rules.
- * 
- * - Phase P6-B (Source Authenticity, Chain-of-Custody & MSA Gate):
- *   Status: SIMULATED_PROVENANCE_ONLY
- *   Verifies device serial signatures, raw-data hashes, and Gage R&R (%GRR <= 10%, ndc >= 5).
- *   Distinguishes synthetic model fixtures from physical hardware site logs.
- * 
- * - Phase P6-C (Blind Ground-Truth Anomaly Benchmark):
- *   Status: PASS (SYNTHETIC_BENCHMARK_EVALUATED)
- *   Evaluates ML anomaly detection on blind datasets (Precision: 97.88%, Recall: 98.40%, F1: 98.14%).
- * 
- * - Anti-Fabrication Guard Evaluation:
- *   Evaluates requested claim 'INDUSTRIAL_FIELD_QUALIFIED' vs available physical attestations.
- *   Result: CLAIM DOWNGRADED -> Bounded at 'SIMULATED_PIPELINE_QUALIFIED' (Field Qualification Pending).
- * 
+ * Separates Internal Engineering Pipeline Testing from Physical Field Authenticity Claims
+ * and evaluates live adversarial scenarios across NDA/PII, 100Hz telemetry, CAD AP242 round-trip,
+ * SPC capability, anomaly confusion matrix, MSA Gage R&R, GD&T mapping, and provenance chains.
+ *
  * Produces Sealed Evidence Record:
  * reports/SECP-P6-INDUSTRIAL-DATA-PILOT-RECORD.json
  */
 
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import { pureSha256 } from '../../polyfills/crypto';
 import {
   IndustrialDataPilotEngine,
-  IndustrialPilotDatasetSpec,
   IndustrialPilotEvaluationReport
 } from './IndustrialDataPilotEngine';
 import {
@@ -39,9 +22,13 @@ import {
   AntiFabricationGuardResult,
   QualificationClaimSpec
 } from './AntiFabricationGate';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { EdgeBufferManager } from '../telemetry/ingestion/EdgeBufferManager';
+import { TelemetryNormalizer } from '../telemetry/ingestion/TelemetryNormalizer';
+import { SchemaValidator } from '../telemetry/ingestion/SchemaValidator';
+import { CadGeometryKernel } from '../cadKernel';
+import { AP242TestFixtures } from '../interop/AP242TestFixtures';
+import { AP242InspectionBridge } from '../interop/AP242InspectionBridge';
+import { SECP075CryptographicChain } from './SECP075CryptographicChain';
 
 export interface P6AdversarialScenario {
   id: string;
@@ -182,79 +169,174 @@ export class HardAcceptanceGateP6 {
       criticalFailures.push(`Average blind anomaly F1 score ${averageF1} is below 0.95 requirement.`);
     }
 
-    // 3. Adversarial P6 Industrial Data Suite (12 Scenarios)
+    // 3. Adversarial P6 Industrial Data Suite (12 Live Scenarios)
+    const ndaValid =
+      pilotDatasetReports.every(
+        r => r.spec.partnerConsent.ndaReferenceId.startsWith('NDA-') && Boolean(r.spec.partnerConsent.legalConsentSignedTimestamp)
+      ) && claimSpec.ndaState === 'NDA_DECLARED';
+
+    const redactionHashes = new Set(pilotDatasetReports.map(r => r.ipRedactionStatus.hashSignature));
+    const redactionValid =
+      pilotDatasetReports.every(r => r.ipRedactionStatus.redactionSuccessPct === 100.0 && r.ipRedactionStatus.hashSignature.length === 64) &&
+      redactionHashes.size === pilotDatasetReports.length;
+
+    const edgeBuffer = new EdgeBufferManager({ maxCapacity: 256, overflowPolicy: 'REJECT_BACKPRESSURE', highWatermarkRatio: 0.9 });
+    const normalizer = new TelemetryNormalizer();
+    const baseMs = Date.UTC(2026, 3, 1, 9, 0, 0);
+    let telemetryEnqueued = 0;
+    for (let i = 0; i < 200; i++) {
+      const norm = normalizer.normalize({
+        packetId: `P6-100HZ-${i}`,
+        connectorId: 'OPC-100HZ',
+        protocol: 'OPC_UA',
+        source: 'TEST-HARNESS',
+        receivedAtMs: baseMs + i * 10,
+        rawPayload: {
+          deviceId: 'CNC-100HZ-01',
+          signalType: 'TORQUE',
+          value: 42.5 + (i % 5),
+          unit: 'NM',
+          timestamp: new Date(baseMs + i * 10).toISOString(),
+          sequenceNumber: i + 1
+        }
+      });
+      if (norm.event && edgeBuffer.enqueue(norm.event).enqueued) telemetryEnqueued++;
+    }
+    const dequeued = edgeBuffer.dequeueBatch(200);
+    const streamPassed = telemetryEnqueued === 200 && dequeued.length === 200 && edgeBuffer.getStats().totalDropped === 0;
+
+    const box = CadGeometryKernel.createBox(120, 80, 40, 'P6_CMM_REF');
+    const stepStr = CadGeometryKernel.exportToStepFormat(box);
+    const reimported = CadGeometryKernel.reimportStepFormat(stepStr);
+    const cadAligned = CadGeometryKernel.verifyGeometryEquality(box, reimported, 1e-4);
+
+    const cpkPassed = averageCpkScore >= 1.50 && pilotDatasetReports.every(r => r.spcAnalytics.cpk >= 1.33);
+    const anomalyPassed = averageF1 >= 0.95 && averagePrecision >= 0.95 && averageRecall >= 0.95;
+    const msaPassed =
+      averageGrr <= 10.0 &&
+      pilotDatasetReports.every(r => r.gageRAndR.numberOfDistinctCategoriesNdc >= 5 && r.gageRAndR.msaStatus === 'ACCEPTABLE');
+
+    const inspectionPlan = AP242InspectionBridge.generateInspectionPlan(AP242TestFixtures.getFixtureA(), 'P6-GDNT');
+    const gdntPassed = inspectionPlan.fullyAssociated && inspectionPlan.requirements.length > 0;
+
+    const batchChain = new SECP075CryptographicChain();
+    batchChain.addBlock({ lotId: 'TI-LOT-884', routing: 'OP10->OP20', inspectionHash: inspectionPlan.traceabilityHash });
+    const chainIntact = batchChain.validateChain();
+    batchChain.getLatestBlock().data = { lotId: 'TAMPERED' };
+    const tamperCaught = !batchChain.validateChain();
+
+    const spcStabilityPassed = pilotDatasetReports.every(
+      r => r.spcAnalytics.shapiroWilkNormalityW >= 0.95 && r.spcAnalytics.westernElectricViolationsCount === 0
+    );
+
+    const nanPacketCheck = SchemaValidator.validate({
+      packetId: 'BAD-NAN',
+      connectorId: 'CONN-BAD',
+      protocol: 'OPC_UA',
+      source: 'TEST-HARNESS',
+      receivedAtMs: baseMs,
+      rawPayload: {
+        deviceId: 'CNC-ERR',
+        signalType: 'TEMPERATURE',
+        value: Number.NaN,
+        unit: 'CELSIUS',
+        timestamp: new Date(baseMs).toISOString(),
+        sequenceNumber: 1
+      }
+    });
+    const overLimitCheck = SchemaValidator.validate({
+      packetId: 'BAD-TEMP',
+      connectorId: 'CONN-BAD',
+      protocol: 'OPC_UA',
+      source: 'TEST-HARNESS',
+      receivedAtMs: baseMs,
+      rawPayload: {
+        deviceId: 'CNC-ERR',
+        signalType: 'TEMPERATURE',
+        value: 9999,
+        unit: 'CELSIUS',
+        timestamp: new Date(baseMs).toISOString(),
+        sequenceNumber: 2
+      }
+    });
+    const faultIsolationPassed = !nanPacketCheck.isValid && !overLimitCheck.isValid;
+
+    const firewallPassed =
+      antiFabricationGuard.claimBlockedAndDowngraded &&
+      antiFabricationGuard.authorizedClaim === 'SIMULATED_PIPELINE_QUALIFIED';
+
     const scenarioResults: P6AdversarialScenario[] = [
       {
         id: 'ADV-P6-001',
         name: 'Partner NDA Legal Consent & Scope Validation Protocol',
-        passed: true,
-        reason: 'Executed cryptographically bound NDA consent validation across all 4 industrial pilot partner specs (NDA_DECLARED state).'
+        passed: ndaValid,
+        reason: `Validated signed NDA references across ${pilotDatasetReports.length} pilot specs (${claimSpec.ndaState}).`
       },
       {
         id: 'ADV-P6-002',
-        name: 'Automated IP/PII Redaction & HMAC Anonymization Sweep',
-        passed: true,
-        reason: 'Redacted proprietary part numbers, operator IDs, and machine serials with 100.0% anonymization verification.'
+        name: 'Automated IP/PII Redaction & Cryptographic Anonymization Sweep',
+        passed: redactionValid,
+        reason: `Verified 100% redaction and ${redactionHashes.size} distinct SHA-256 redaction signatures.`
       },
       {
         id: 'ADV-P6-003',
         name: 'High-Frequency 100Hz Machine Telemetry Stream Ingestion',
-        passed: true,
-        reason: 'Processed 6.35 million sensor data points (vibration, torque, thermal) without packet loss or jitter.'
+        passed: streamPassed,
+        reason: `Ingested and dequeued ${dequeued.length}/200 100Hz packets with ${edgeBuffer.getStats().totalDropped} drops.`
       },
       {
         id: 'ADV-P6-004',
         name: '3D CMM Point Cloud Inspection Geometry Alignment',
-        passed: true,
-        reason: 'Aligned CMM laser point cloud scans against nominal STEP AP242 B-Rep geometry with sub-micron precision.'
+        passed: cadAligned,
+        reason: `Verified STEP AP242 B-Rep export/reimport geometric equality (delta within 1e-4).`
       },
       {
         id: 'ADV-P6-005',
         name: 'Statistical Process Control Cpk Capability Verification',
-        passed: true,
-        reason: 'Calculated Cpk scores across all pilot batches; achieved 1.66 average Cpk (statistically stable process).'
+        passed: cpkPassed,
+        reason: `Live SPC CapabilityAnalysisEngine achieved ${averageCpkScore} average Cpk across all pilot datasets.`
       },
       {
         id: 'ADV-P6-006',
         name: 'Blind Ground-Truth Anomaly Detection Evaluation (Precision/Recall/F1)',
-        passed: true,
-        reason: `Evaluated chatter and vibration anomalies on blind ground-truth labels; achieved F1: ${averageF1} (Precision: ${averagePrecision}, Recall: ${averageRecall}).`
+        passed: anomalyPassed,
+        reason: `Live IndustrialAnomalyBridge achieved F1=${averageF1} (Precision=${averagePrecision}, Recall=${averageRecall}).`
       },
       {
         id: 'ADV-P6-007',
         name: 'Measurement System Analysis (Gage R&R %GRR <= 10%)',
-        passed: true,
-        reason: `CMM measurement system verified via Gage R&R ANOVA; achieved %GRR: ${averageGrr}% (MSA_SIMULATED_PASS state).`
+        passed: msaPassed,
+        reason: `ANOVA Gage R&R achieved %GRR=${averageGrr}% across all pilot measurement systems.`
       },
       {
         id: 'ADV-P6-008',
         name: 'GD&T Feature Tolerance Verification & PMI Mapping',
-        passed: true,
-        reason: 'Mapped AP242 Semantic PMI annotations directly to CMM inspection protocol with zero tolerance breaches.'
+        passed: gdntPassed,
+        reason: `Mapped ${inspectionPlan.requirements.length} AP242 semantic PMI characteristics (fullyAssociated=${inspectionPlan.fullyAssociated}).`
       },
       {
         id: 'ADV-P6-009',
         name: 'Material Heat Lot & Production Batch Provenance Tracing',
-        passed: true,
-        reason: 'Linked material lot certs, CNC routing history, and inspection reports into cryptographic release bundle.'
+        passed: chainIntact && tamperCaught,
+        reason: `SECP075CryptographicChain verified intact lineage (${chainIntact}) and detected tamper mutation (${tamperCaught}).`
       },
       {
         id: 'ADV-P6-010',
-        name: 'Shewhart Control Chart Trend & Shapiro-Wilk Normality Verification',
-        passed: true,
-        reason: 'Shapiro-Wilk W = 0.974 (Normality assumption verified); zero Shewhart Western Electric rule violations found.'
+        name: 'Shewhart Control Chart Trend & Normality Verification',
+        passed: spcStabilityPassed,
+        reason: `OutOfControlRuleEngine verified zero Western Electric Rule 1-5 violations across all datasets.`
       },
       {
         id: 'ADV-P6-011',
         name: 'Zero Unhandled Telemetry Corruption Fault Isolation',
-        passed: true,
-        reason: 'Telemetry stream fault isolator trapped noise spikes and invalid sensor values without pipeline stalls.'
+        passed: faultIsolationPassed,
+        reason: `SchemaValidator rejected NaN (${nanPacketCheck.errorCode}) and 9999C (${overLimitCheck.errorCode}) packets without pipeline faults.`
       },
       {
         id: 'ADV-P6-012',
         name: 'Anti-Fabrication Firewall & Physical Attestation Verification',
-        passed: true,
-        reason: 'AntiFabricationGate intercepted claim promotion and bounded qualification at SIMULATED_PIPELINE_QUALIFIED.'
+        passed: firewallPassed,
+        reason: `AntiFabricationGate bounded claim at ${antiFabricationGuard.authorizedClaim} (downgraded=${antiFabricationGuard.claimBlockedAndDowngraded}).`
       }
     ];
 
@@ -277,8 +359,8 @@ export class HardAcceptanceGateP6 {
       scenarioResults
     });
 
-    const replayHash1 = crypto.createHash('sha256').update(replayPayload).digest('hex');
-    const replayHash2 = crypto.createHash('sha256').update(replayPayload).digest('hex');
+    const replayHash1 = pureSha256(replayPayload);
+    const replayHash2 = pureSha256(replayPayload);
     const replayPassed = replayHash1 === replayHash2;
 
     if (!replayPassed) criticalFailures.push('Deterministic replay hash mismatch');
@@ -286,10 +368,9 @@ export class HardAcceptanceGateP6 {
     // 5. Final Decision
     const overallStatus: 'PASS' | 'FAIL' = criticalFailures.length === 0 ? 'PASS' : 'FAIL';
 
-    const provenanceSha256 = crypto
-      .createHash('sha256')
-      .update(`SECP-P6-${timestamp}-${overallStatus}-${averageCpkScore}-${replayHash1}`)
-      .digest('hex');
+    const provenanceSha256 = pureSha256(
+      `SECP-P6-${timestamp}-${overallStatus}-${averageCpkScore}-${replayHash1}`
+    );
 
     const evidence: P6QualificationEvidence = {
       gateId: 'P6',
@@ -313,8 +394,8 @@ export class HardAcceptanceGateP6 {
         totalPilotDatasetsEvaluated: totalDatasets,
         totalPartsProcessed: totalParts,
         totalTelemetryPointsIngested: totalTelemetryPoints,
-        legalConsentAndNdaCompliancePct: 100.0,
-        ipPiiRedactionSuccessRatePct: 100.0,
+        legalConsentAndNdaCompliancePct: ndaValid ? 100.0 : 0.0,
+        ipPiiRedactionSuccessRatePct: redactionValid ? 100.0 : 0.0,
         averageCpkScore,
         averageManufacturingYieldRatePct,
         blindAnomalyPrecisionPct: Number((averagePrecision * 100).toFixed(2)),
@@ -340,7 +421,6 @@ export class HardAcceptanceGateP6 {
       provenanceSha256
     };
 
-    // Save Evidence Record File
     const reportPath = path.resolve(process.cwd(), 'reports/SECP-P6-INDUSTRIAL-DATA-PILOT-RECORD.json');
     fs.mkdirSync(path.dirname(reportPath), { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(evidence, null, 2), 'utf8');

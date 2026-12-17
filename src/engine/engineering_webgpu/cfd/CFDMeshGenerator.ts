@@ -34,10 +34,71 @@ export class CFDMeshGenerator {
       }
     }
 
-    const faceAreas = new Float32Array(numFaces).fill(dy);
+    const faceAreas = new Float32Array(numFaces);
     const faceNormals = new Float32Array(numFaces * 3);
     const faceOwners = new Int32Array(numFaces);
     const faceNeighbors = new Int32Array(numFaces).fill(-1);
+
+    let fIdx = 0;
+    // Vertical faces (x-normal), (nx + 1) * ny faces
+    for (let j = 0; j < ny; j++) {
+      for (let i = 0; i <= nx; i++) {
+        faceAreas[fIdx] = dy;
+        if (i === 0) {
+          // Inlet boundary: owner is cell (0, j), outward normal (-1, 0, 0)
+          faceOwners[fIdx] = j * nx;
+          faceNeighbors[fIdx] = -1;
+          faceNormals[fIdx * 3 + 0] = -1.0;
+          faceNormals[fIdx * 3 + 1] = 0.0;
+          faceNormals[fIdx * 3 + 2] = 0.0;
+        } else if (i === nx) {
+          // Outlet boundary: owner is cell (nx - 1, j), outward normal (+1, 0, 0)
+          faceOwners[fIdx] = j * nx + (nx - 1);
+          faceNeighbors[fIdx] = -1;
+          faceNormals[fIdx * 3 + 0] = 1.0;
+          faceNormals[fIdx * 3 + 1] = 0.0;
+          faceNormals[fIdx * 3 + 2] = 0.0;
+        } else {
+          // Internal face: owner is left cell (i - 1, j), neighbor is right cell (i, j), normal (+1, 0, 0)
+          faceOwners[fIdx] = j * nx + (i - 1);
+          faceNeighbors[fIdx] = j * nx + i;
+          faceNormals[fIdx * 3 + 0] = 1.0;
+          faceNormals[fIdx * 3 + 1] = 0.0;
+          faceNormals[fIdx * 3 + 2] = 0.0;
+        }
+        fIdx++;
+      }
+    }
+
+    // Horizontal faces (y-normal), nx * (ny + 1) faces
+    for (let j = 0; j <= ny; j++) {
+      for (let i = 0; i < nx; i++) {
+        faceAreas[fIdx] = dx;
+        if (j === 0) {
+          // Bottom wall boundary: owner is cell (i, 0), outward normal (0, -1, 0)
+          faceOwners[fIdx] = i;
+          faceNeighbors[fIdx] = -1;
+          faceNormals[fIdx * 3 + 0] = 0.0;
+          faceNormals[fIdx * 3 + 1] = -1.0;
+          faceNormals[fIdx * 3 + 2] = 0.0;
+        } else if (j === ny) {
+          // Top wall boundary: owner is cell (i, ny - 1), outward normal (0, +1, 0)
+          faceOwners[fIdx] = (ny - 1) * nx + i;
+          faceNeighbors[fIdx] = -1;
+          faceNormals[fIdx * 3 + 0] = 0.0;
+          faceNormals[fIdx * 3 + 1] = 1.0;
+          faceNormals[fIdx * 3 + 2] = 0.0;
+        } else {
+          // Internal face: owner is bottom cell (i, j - 1), neighbor is top cell (i, j), normal (0, +1, 0)
+          faceOwners[fIdx] = (j - 1) * nx + i;
+          faceNeighbors[fIdx] = j * nx + i;
+          faceNormals[fIdx * 3 + 0] = 0.0;
+          faceNormals[fIdx * 3 + 1] = 1.0;
+          faceNormals[fIdx * 3 + 2] = 0.0;
+        }
+        fIdx++;
+      }
+    }
 
     return {
       meshId: id,

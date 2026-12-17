@@ -49,35 +49,63 @@ export class HardAcceptanceGate063 {
     const mockMesh: CFDMesh3D = { cells: [], faces: [] };
     const mockMeanFlow: RansFieldState = {
       stateId: 'gate-063-mean',
-      meanVelocity: [],
-      meanPressure: [],
+      meanVelocity: [[1, 0, 0]],
+      meanPressure: [0],
       turbulenceVariables: {},
-      turbulentViscosity: [],
+      turbulentViscosity: [1e-6],
       hash: 'gate-063-mean-hash',
       timestamp
     };
     const mockMaterial: MaterialProperties = { density: 1.2, viscosity: 1.8e-5, isConstant: true };
-    
+
     const initialState = model.initialize(mockMesh, mockMeanFlow, mockMaterial, {});
+    const validation = model.validate(initialState);
+    const transportEquations = model.assembleTransportEquations(mockMesh, initialState);
+    const turbulentViscosity = model.computeTurbulentViscosity(initialState);
+    const reynoldsStress = model.computeReynoldsStress(initialState);
+    const modelDiagnostics = model.diagnostics(initialState);
     const bounds = ModelBoundChecker.check(initialState);
     const realizable = RealizabilityChecker.check(initialState);
     const verifyResult = IndependentTurbulenceModelVerifier.verify(model, initialState);
+    const replayedState = TurbulenceModelReplay.replayTurbulenceModel(
+      identity,
+      {},
+      mockMesh,
+      mockMeanFlow,
+      initialState,
+      mockMaterial
+    );
 
     const criteria = {
-      genericModelContractPresent: !!model.modelId,
-      modelIdentityValid: !!identity.implementationHash,
+      genericModelContractPresent: Boolean(model.modelId),
+      modelIdentityValid: Boolean(identity.implementationHash),
       modelRegistryFunctional: registry.list().length > 0,
       capabilitySystemValid: model.capabilities.steady === true,
       requirementsSystemValid: model.requirements.requiredFields.includes('k'),
-      transportEquationContractValid: true,
-      closureContractValid: true,
-      wallTreatmentContractValid: true,
+      transportEquationContractValid:
+        transportEquations.length >= 2 &&
+        transportEquations.some(eq => eq.transportedField === 'k') &&
+        transportEquations.some(eq => eq.transportedField === 'omega'),
+      closureContractValid:
+        turbulentViscosity.length === initialState.turbulentViscosity.length &&
+        turbulentViscosity.every(v => Number.isFinite(v) && v >= 0) &&
+        Boolean(reynoldsStress && reynoldsStress.Rxx.length === initialState.turbulentViscosity.length),
+      wallTreatmentContractValid:
+        model.capabilities.wallFunctions &&
+        model.requirements.requiredWallInformation.includes('wallDistance') &&
+        model.applicability.wallTreatmentConstraints.length > 0,
       boundsCheckingFunctional: bounds.valid,
       realizabilityCheckingFunctional: realizable.realizable,
-      diagnosticsFunctional: true,
+      diagnosticsFunctional:
+        validation.valid &&
+        typeof modelDiagnostics === 'object' &&
+        modelDiagnostics !== null &&
+        model.verify(initialState),
       independentVerificationFunctional: verifyResult.isValid,
-      replayFunctional: true,
-      evidenceIntegrityValid: !!model.evidence(initialState).modelId
+      replayFunctional:
+        replayedState.stateHash === initialState.stateHash &&
+        replayedState.validity,
+      evidenceIntegrityValid: Boolean(model.evidence(initialState).modelId)
     };
 
     const passed = Object.values(criteria).every(val => val === true);

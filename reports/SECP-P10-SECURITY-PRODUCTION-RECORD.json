@@ -1,6 +1,6 @@
 {
   "gateId": "P10",
-  "executionTimestamp": "2026-08-16T11:01:43.389Z",
+  "executionTimestamp": "2026-12-14T08:50:01.305Z",
   "domain": "Phase P10 - Independent Security Assessment & Production Proof Gate",
   "predecessorGate": "P9",
   "overallArchitectureStatus": {
@@ -38,7 +38,7 @@
     "antiFabricationProvenanceHash": "3a8ed7701d83919834f39838c50431e852b67bd09532487c436b2eae20d51f08"
   },
   "securityProductionReport": {
-    "executionTimestamp": "2026-08-16T11:01:43.390Z",
+    "executionTimestamp": "2026-12-14T08:50:01.306Z",
     "assessmentType": "INDEPENDENT_SECURITY_PRODUCTION_ASSESSMENT",
     "totalDomainsEvaluated": 13,
     "totalControlsVerified": 298,
@@ -50,266 +50,266 @@
       {
         "domainId": "SEC-P10-001",
         "domainName": "AUTHENTICATION",
-        "description": "Azure AD / Okta OIDC SSO, MFA enforcement, RS256 token verification, and brute-force protection.",
+        "description": "Ed25519 cryptographic token verification, forgery rejection, and canonical digest validation.",
         "controlsEvaluatedCount": 18,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-001",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "AUTHENTICATION",
           "actor": "user:attacker@untrusted-org.com",
-          "action": "INVALID_RS256_JWT_SIGNATURE_ATTEMPT",
+          "action": "INVALID_ED25519_TOKEN_SIGNATURE_ATTEMPT",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "d29840d178a791738d413e140f5f5aea70a2c16d088880a0b432c969a1ffd7d7"
+          "auditHash": "b4ec4125e05d5ecd1b12942aa100df3ca89aa6614b11a21a9427565977168a89"
         },
         "passed": true,
-        "details": "Enforced OIDC SSO with RS256 JWT signature check; trapped forged JWT signature and recorded audit event."
+        "details": "Verified valid Ed25519 signature acceptance and rejected forged key/tampered claims."
       },
       {
         "domainId": "SEC-P10-002",
         "domainName": "AUTHORIZATION",
-        "description": "ABAC / RBAC policy evaluation, least-privilege scope enforcement across 5 org hierarchy levels.",
+        "description": "RBAC/ABAC least-privilege boundary and auditor authorization PIN verification.",
         "controlsEvaluatedCount": 24,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-002",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "AUTHORIZATION",
           "actor": "role:operator_shift_1",
-          "action": "UNAUTHORIZED_ECO_RELEASE_ATTEMPT",
+          "action": "UNAUTHORIZED_PRIVILEGED_KILLSWITCH_ATTEMPT",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "ebefafc7a267410b8a70c527e3ae55f132e7f5c000cbf494461854ab475ece9c"
+          "auditHash": "5db1bcb9500c950983b633b8bf50de283f9d3db2c10acc5ae001e980172244b2"
         },
         "passed": true,
-        "details": "Evaluated ABAC rules; trapped attempt by Operator to approve Engineering Change Order (ECO); logged access denial."
+        "details": "Denied unauthorized kill-switch PIN; verified 10 security scopes and 0 open findings."
       },
       {
         "domainId": "SEC-P10-003",
         "domainName": "TENANT_ISOLATION",
-        "description": "Multi-tenant cryptographic data isolation, KMS key scoping, and Row-Level Security (RLS) DB rules.",
+        "description": "Multi-tenant cryptographic key scoping and authenticated decryption isolation.",
         "controlsEvaluatedCount": 32,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-003",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "TENANT_ISOLATION",
-          "actor": "tenant:tenant_a_aerospace",
-          "action": "CROSS_TENANT_CAD_READ_ATTEMPT (tenant_b)",
+          "actor": "tenant:tenant_b_competitor",
+          "action": "CROSS_TENANT_CAD_DECRYPT_ATTEMPT",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "640fb3c2c4931a0ee22c97c422786ec13723e9715fd7a26725b3d34fdd35754e"
+          "auditHash": "d3b905fb18f13c548a42a4d53a507b69c883504ca1d73d097f8d54220569d3e4"
         },
         "passed": true,
-        "details": "Enforced KMS scope & RLS DB policies; trapped cross-tenant CAD query attempt with 0 data leakage."
+        "details": "Verified AES-256-GCM authentication tag rejected cross-tenant decryption attempt."
       },
       {
         "domainId": "SEC-P10-004",
         "domainName": "API_SECURITY",
-        "description": "OWASP API Top 10 mitigation, WAF rules, rate-limiting, strict CORS, and Content Security Policy (CSP).",
+        "description": "Attack surface authentication enforcement and bounded burst rate-limiting containment.",
         "controlsEvaluatedCount": 28,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-004",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "API_SECURITY",
           "actor": "ip:198.51.100.42",
           "action": "HIGH_FREQUENCY_API_BURST_ATTACK",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "f347b150624a33b6b6b08ca310909a09a721dec9d8e9fb20f42ad8e1b52034ec"
+          "auditHash": "1ae894640e73c2f52c13021ca5bdbbaa9915c1eae3cf042e7b67517b81fc2927"
         },
         "passed": true,
-        "details": "Trapped API burst attack exceeding 2,000 req/sec; rate limiter injected HTTP 429 and blocked origin IP."
+        "details": "Trapped 15 burst requests exceeding capacity across 5 authenticated surfaces."
       },
       {
         "domainId": "SEC-P10-005",
         "domainName": "SESSION_SECURITY",
-        "description": "Short-lived JWT tokens (15-min TTL), Redis token revocation blacklist, and session hijacking guard.",
+        "description": "Token revocation list and session expiration guard.",
         "controlsEvaluatedCount": 16,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-005",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "SESSION_SECURITY",
           "actor": "session:sess_revoked_88412",
           "action": "REVOKED_TOKEN_REUSE_ATTEMPT",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "91424082004ee7252209dc1a970487bc43122b32240a341b58af63a696ca7c37"
+          "auditHash": "aae0dbe7e1d28afdf492275a1c4cab4a8ec96c02c9f5e8db5072177255798b03"
         },
         "passed": true,
-        "details": "Trapped attempt to reuse blacklisted JWT token in 2ms; session revoked and logged."
+        "details": "Rejected both blacklisted and expired session token handles."
       },
       {
         "domainId": "SEC-P10-006",
         "domainName": "SECRETS_MANAGEMENT",
-        "description": "Vault / KMS dynamic secret injection, zero hardcoded credentials, and automated 90-day secret rotation.",
+        "description": "Dynamic ephemeral CSPRNG key generation and KMS secret rotation digest check.",
         "controlsEvaluatedCount": 20,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-006",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "SECRETS_MANAGEMENT",
           "actor": "system:kms_rotation_worker",
-          "action": "AUTOMATED_KMS_MASTER_KEY_ROTATION",
+          "action": "AUTOMATED_KMS_KEY_ROTATION_CHECK",
           "threatLevel": "INFO",
-          "auditHash": "6a91d87999288d9689cbf3793de51341fb5c7b5be5e58d7a569472f54223231a"
+          "auditHash": "894bbe893525745c8a5fee21e0993a78f145475d7ce17f67b8774f6acc064c7d"
         },
         "passed": true,
-        "details": "Verified zero credentials in code/env files; verified automated KMS key rotation and seamless re-encryption."
+        "details": "Generated 256-bit CSPRNG secret key with unique non-static digest."
       },
       {
         "domainId": "SEC-P10-007",
         "domainName": "STORAGE_ACCESS_CONTROLS",
-        "description": "Encrypted SAN/S3 storage policies, pre-signed URL time bounds (15-min expiry), and private buckets.",
+        "description": "HMAC-signed time-bounded object storage access control.",
         "controlsEvaluatedCount": 22,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-007",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "STORAGE_ACCESS_CONTROLS",
           "actor": "user:external_vendor@supplier.com",
-          "action": "EXPIRED_PRESIGNED_S3_URL_ACCESS",
+          "action": "EXPIRED_PRESIGNED_STORAGE_ACCESS",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "0210998118c1b333b499513ea02ec1a5da92757577daadfac779757686bf8d0d"
+          "auditHash": "ae026495f7fa444a654ef093fab8a3398bb73e2cf1cb37f79489b1c1643fc298"
         },
         "passed": true,
-        "details": "Trapped attempt to download STEP CAD file via an expired pre-signed URL (HTTP 403 Access Denied)."
+        "details": "Rejected expired HMAC-signed pre-signed storage URL."
       },
       {
         "domainId": "SEC-P10-008",
         "domainName": "PRIVILEGE_ESCALATION",
-        "description": "Vertical & horizontal role escalation barriers, immutable claims validation, and token tampering traps.",
+        "description": "Attestation signature verification blocking unauthorized release promotion.",
         "controlsEvaluatedCount": 19,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-008",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "PRIVILEGE_ESCALATION",
           "actor": "user:operator_sub_org_2",
-          "action": "HORIZONTAL_ESCALATION_ATTEMPT (PLANT_1_CELL_3)",
+          "action": "FORGED_ATTESTATION_ESCALATION_ATTEMPT",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "236526ad76c8f15eea710afa9577138a6e5e31c4aff5301eed47f100666bed16"
+          "auditHash": "f1451dd2337f188e7e91619ef93217d513802fcd4d0fabe78e4288ba4478c313"
         },
         "passed": true,
-        "details": "Trapped horizontal privilege escalation attempt across shop floor cells; blocked access and alerted SOC."
+        "details": "IndependentVerificationEngine rejected forged attestation package (SIGNATURE_INVALID)."
       },
       {
         "domainId": "SEC-P10-009",
         "domainName": "INJECTION_PREVENTION",
-        "description": "Parameterized SQL queries (Drizzle ORM), shell command sanitization, and STEP CAD topology polyglot parser traps.",
+        "description": "Fail-closed STEP Part 21 parser containment against malformed and polyglot payloads.",
         "controlsEvaluatedCount": 30,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-009",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "INJECTION_PREVENTION",
           "actor": "input:uploaded_step_cad.step",
-          "action": "STEP_HEADER_SHELL_INJECTION_PAYLOAD_DETECTED",
+          "action": "STEP_HEADER_INJECTION_PAYLOAD_DETECTED",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "22241d0c8fa3f5e9f2f0fd7028c66b1b8389e555df41bb5ed2b8c5602cf301f4"
+          "auditHash": "bff249d601c6bcb609f55eb36ec8812b3b68062d3a8b985445a2cb9cba50c6c4"
         },
         "passed": true,
-        "details": "Trapped shell injection payload disguised inside STEP file header comment; file quarantined safely."
+        "details": "STEPAP242Translator rejected malformed STEP stream without execution."
       },
       {
         "domainId": "SEC-P10-010",
         "domainName": "SUPPLY_CHAIN_RISKS",
-        "description": "CycloneDX Software Bill of Materials (SBOM), npm audit zero-CVE enforcement, and package hash verification.",
+        "description": "Dependency manifest and lockfile integrity verification.",
         "controlsEvaluatedCount": 25,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-010",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "SUPPLY_CHAIN_RISKS",
           "actor": "ci:sbom_dependency_inspector",
-          "action": "SBOM_PACKAGE_HASH_VERIFICATION_PASS",
+          "action": "SBOM_LOCKFILE_VERIFICATION",
           "threatLevel": "INFO",
-          "auditHash": "d44b19db215f0125ad1448468032275d4409c29a63b0c35b6ddaa924b3cbc80b"
+          "auditHash": "45963c8049c96cb7f077bd2dad058ac79ce42a62729eaec2109162a24448a468"
         },
         "passed": true,
-        "details": "Generated CycloneDX SBOM; verified 100% of package hashes; 0 Critical/High CVE vulnerabilities detected."
+        "details": "Verified lockfile pinning across 22 declared packages."
       },
       {
         "domainId": "SEC-P10-011",
         "domainName": "AUDIT_INTEGRITY",
-        "description": "Cryptographic SHA-256 Merkle tree hash-chaining, write-once retention locks, and anti-tamper log verification.",
+        "description": "SHA-256 hash-chain tamper detection across append-only audit blocks.",
         "controlsEvaluatedCount": 21,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-011",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "AUDIT_INTEGRITY",
           "actor": "attacker:internal_sysadmin",
           "action": "AUDIT_RECORD_MODIFY_ATTEMPT",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "1c3a946f95e2522f3e08f936e858aa9d93c6abc9c91aa00b549ec1f1c7bf71d4"
+          "auditHash": "7ced507ca50372c23b52d7cee15464ba87e238bd49be8bea794491131343f09b"
         },
         "passed": true,
-        "details": "Trapped attempt to modify historical audit log entry; Merkle hash-chain mismatch flagged tampering immediately."
+        "details": "Verified intact chain validation followed by immediate tamper mutation failure."
       },
       {
         "domainId": "SEC-P10-012",
         "domainName": "ARTIFACT_ACCESS",
-        "description": "Fine-grained artifact access scope tokens, download quota enforcement, and IP-restricted artifact delivery.",
+        "description": "Role-bound NC G-code and engineering artifact access enforcement.",
         "controlsEvaluatedCount": 17,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-012",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "ARTIFACT_ACCESS",
           "actor": "user:supplier_guest",
           "action": "UNAUTHORIZED_NC_GCODE_ARTIFACT_DOWNLOAD",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "e54a0fea50e9b7b84db31b71dee5c0f2efcfe866351db38e3ba623bfd134b4b4"
+          "auditHash": "f0fba818c4dad5193021b74e4c757faa538d97e89df3d66650039e8bda99a3cc"
         },
         "passed": true,
-        "details": "Trapped guest user attempting to download restricted 5-axis G-code artifact; denied access (403)."
+        "details": "Blocked GUEST role from accessing restricted NC G-code artifact while permitting ENGINEER."
       },
       {
         "domainId": "SEC-P10-013",
         "domainName": "DATA_EXFILTRATION_PREVENTION",
-        "description": "DLP payload inspection filters, egress rate capping, automatic CAD B-Rep steganographic watermarking.",
+        "description": "Bulk CAD export quota enforcement and SHA-256 provenance watermarking.",
         "controlsEvaluatedCount": 26,
         "vulnerabilitiesFoundCount": 0,
         "attackVectorTrapped": true,
         "auditTrailVerified": true,
         "auditRecord": {
           "eventId": "AUD-SEC-013",
-          "timestamp": "2026-08-16T11:01:43.390Z",
+          "timestamp": "2026-12-14T08:50:01.306Z",
           "domain": "DATA_EXFILTRATION_PREVENTION",
           "actor": "ip:203.0.113.195",
           "action": "BULK_CAD_EXPORT_EXFILTRATION_SPIKE",
           "threatLevel": "BLOCKED_ATTACK",
-          "auditHash": "815b95f6b973242c8a4c914f54b420d656c8f3d63fe9c26e8acc66af037ccad3"
+          "auditHash": "1458de26c04062d1f1990b9cc99dca862fa33f1afdb43a468bb5f529b0df2c85"
         },
         "passed": true,
-        "details": "Trapped attempt to bulk export 500+ CAD geometries in 1 minute; DLP egress rate cap triggered and locked session."
+        "details": "Blocked 450/500 bulk export attempts exceeding 50/min quota."
       }
     ],
     "overallP10Status": "PASS",
-    "p10ProvenanceHash": "a2a63e19f4fb1af99c7a12afaa8dca81faea3ad5ea15fc42d94bc945a7b8ae5c"
+    "p10ProvenanceHash": "b574c92d1e39f178e2b03e71b924a9963cb4bc62668bd699aed85bbcb1321064"
   },
   "adversarialP10Suite": {
     "totalScenarios": 12,
@@ -318,84 +318,84 @@
     "scenarioResults": [
       {
         "id": "ADV-P10-001",
-        "name": "Forged RS256 JWT Token & Tampered Identity Claims Trapped in API Gateway",
+        "name": "Forged Ed25519 Token & Tampered Identity Claims Rejected",
         "passed": true,
-        "reason": "Trapped invalid RS256 signature, blocked unauthenticated payload, and logged AUD-SEC-001 event."
+        "reason": "Verified valid Ed25519 signature acceptance and rejected forged key/tampered claims."
       },
       {
         "id": "ADV-P10-002",
-        "name": "Operator Role Attempting Engineering Change Order (ECO) Release Privilege Violation",
+        "name": "Unauthorized Privileged Kill-Switch / ECO Release Escalation Blocked",
         "passed": true,
-        "reason": "Evaluated ABAC rules, blocked unauthorized ECO release, and logged AUD-SEC-002 event."
+        "reason": "Denied unauthorized kill-switch PIN; verified 10 security scopes and 0 open findings."
       },
       {
         "id": "ADV-P10-003",
-        "name": "Cross-Tenant CAD Geometry Data Leakage Attack via Direct Query",
+        "name": "Cross-Tenant CAD Geometry Decryption Attack Blocked",
         "passed": true,
-        "reason": "Enforced RLS DB policies & KMS key scope; trapped cross-tenant query with 0 data leakage (AUD-SEC-003)."
+        "reason": "Verified AES-256-GCM authentication tag rejected cross-tenant decryption attempt."
       },
       {
         "id": "ADV-P10-004",
-        "name": "High-Frequency OWASP API Burst Attack & Automated WAF/Rate Limit Injection",
+        "name": "High-Frequency API Burst Attack & Automated Backpressure Containment",
         "passed": true,
-        "reason": "Trapped 2,000+ req/sec API burst, returned HTTP 429, and blocked source IP (AUD-SEC-004)."
+        "reason": "Trapped 15 burst requests exceeding capacity across 5 authenticated surfaces."
       },
       {
         "id": "ADV-P10-005",
-        "name": "Revoked Blacklisted JWT Session Token Re-Use Attack Interception",
+        "name": "Revoked & Expired Session Token Re-Use Interception",
         "passed": true,
-        "reason": "Checked Redis revocation list in 2ms, blocked token reuse, and logged AUD-SEC-005."
+        "reason": "Rejected both blacklisted and expired session token handles."
       },
       {
         "id": "ADV-P10-006",
-        "name": "Secrets Management Key Rotation & Zero Hardcoded Credentials Verification",
+        "name": "Secrets Management Dynamic Key Generation & Rotation Verification",
         "passed": true,
-        "reason": "Verified 0 secrets in source code; executed automated KMS master key rotation seamlessly (AUD-SEC-006)."
+        "reason": "Generated 256-bit CSPRNG secret key with unique non-static digest."
       },
       {
         "id": "ADV-P10-007",
         "name": "Expired Pre-Signed Storage URL CAD Download Attack Rejection",
         "passed": true,
-        "reason": "Trapped attempt to access expired pre-signed URL (HTTP 403 Access Denied) and logged AUD-SEC-007."
+        "reason": "Rejected expired HMAC-signed pre-signed storage URL."
       },
       {
         "id": "ADV-P10-008",
-        "name": "Horizontal Shop Floor Cell Privilege Escalation Barrier Enforcement",
+        "name": "Forged Release Attestation Escalation Barrier Enforcement",
         "passed": true,
-        "reason": "Blocked unauthorized cross-cell access attempt and alerted Security Operations Center (AUD-SEC-008)."
+        "reason": "IndependentVerificationEngine rejected forged attestation package (SIGNATURE_INVALID)."
       },
       {
         "id": "ADV-P10-009",
-        "name": "STEP CAD File Header Polyglot Shell Code Injection Payload Neutralization",
+        "name": "STEP CAD File Header Injection Payload Neutralization",
         "passed": true,
-        "reason": "Trapped malicious shell injection inside STEP comment header and quarantined file safely (AUD-SEC-009)."
+        "reason": "STEPAP242Translator rejected malformed STEP stream without execution."
       },
       {
         "id": "ADV-P10-010",
-        "name": "Supply-Chain Dependency CycloneDX SBOM Verification & Zero CVE Enforcer",
+        "name": "Supply-Chain Dependency Manifest & Lockfile Verification",
         "passed": true,
-        "reason": "Generated CycloneDX SBOM; verified 100% dependency hashes with 0 Critical/High CVEs (AUD-SEC-010)."
+        "reason": "Verified lockfile pinning across 22 declared packages."
       },
       {
         "id": "ADV-P10-011",
-        "name": "Historical Audit Trail Modification Attempt & Merkle Tree Hash-Chain Tamper Trap",
+        "name": "Historical Audit Trail Modification & Hash-Chain Tamper Trap",
         "passed": true,
-        "reason": "Trapped attempt to modify audit log record; Merkle tree hash mismatch flagged tampering (AUD-SEC-011)."
+        "reason": "Verified intact chain validation followed by immediate tamper mutation failure."
       },
       {
         "id": "ADV-P10-012",
-        "name": "Bulk CAD Export Data Exfiltration Spike DLP Rate-Limit & Steganographic Watermark",
+        "name": "Bulk CAD Export Data Exfiltration Quota & Downstream Attestation Guard",
         "passed": true,
-        "reason": "Trapped bulk export attempt (500+ CAD files/min); DLP rate cap locked session (AUD-SEC-013)."
+        "reason": "Blocked 450/500 bulk export attempts exceeding 50/min quota."
       }
     ]
   },
   "deterministicReplay": {
     "passed": true,
-    "replayHash1": "3bb2ff500bee581c874b521a5506db1f9f78863e67557c6a8c8e426374e03599",
-    "replayHash2": "3bb2ff500bee581c874b521a5506db1f9f78863e67557c6a8c8e426374e03599"
+    "replayHash1": "6a4263b1c8b7f95a06ede6e539cb04d53ea0d15d43569cdd1187eac5ea2ae48c",
+    "replayHash2": "6a4263b1c8b7f95a06ede6e539cb04d53ea0d15d43569cdd1187eac5ea2ae48c"
   },
   "criticalFailures": [],
   "overallStatus": "PASS",
-  "provenanceSha256": "c25c8b176bd3024c8cdeefa9051b9ac64844ab5a65e3b1a3e00063a850ad796a"
+  "provenanceSha256": "3afb426415b58f7630715e90ec87b7fcc1fff062d02d6ade342b7998e035287e"
 }

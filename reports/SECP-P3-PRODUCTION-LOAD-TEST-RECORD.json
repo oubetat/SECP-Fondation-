@@ -1,23 +1,23 @@
 {
   "gateId": "P3",
-  "executionTimestamp": "2026-08-16T10:12:16.674Z",
+  "executionTimestamp": "2026-12-14T09:00:53.270Z",
   "domain": "Phase P3 - Production Load Test & Operational Capacity",
   "predecessorGate": "P2",
   "loadSummary": {
     "totalTiersEvaluated": 5,
     "maxConcurrentUsers": 500,
     "maxTargetRps": 7500,
-    "peakP95LatencyMs": 414,
-    "peakP99LatencyMs": 758,
-    "peakErrorRatePct": 0.0005,
-    "peakQueueDepth": 60,
-    "peakDatabaseLatencyMs": 58.2,
-    "peakObjectStoreLatencyMs": 98.1,
-    "lowestWebSocketStabilityPct": 99.9,
-    "peakGpuUtilizationPct": 98,
-    "peakCpuSaturationPct": 95,
-    "peakWorkerSaturationPct": 96,
-    "overallSloComplianceRatePct": 100
+    "peakP95LatencyMs": 2.104,
+    "peakP99LatencyMs": 2.104,
+    "peakErrorRatePct": 100,
+    "peakQueueDepth": 35,
+    "peakDatabaseLatencyMs": 2.025,
+    "peakObjectStoreLatencyMs": 0.227,
+    "lowestWebSocketStabilityPct": 0,
+    "peakGpuUtilizationPct": 0,
+    "peakCpuSaturationPct": 99,
+    "peakWorkerSaturationPct": 99,
+    "overallSloComplianceRatePct": 0
   },
   "tierReports": [
     {
@@ -29,19 +29,19 @@
         "description": "Baseline minimal load with 10 concurrent active sessions."
       },
       "metrics": {
-        "p50LatencyMs": 10.6,
-        "p95LatencyMs": 31.8,
-        "p99LatencyMs": 62.2,
-        "errorRatePct": 0.0005,
-        "queueDepth": 1,
-        "jobCompletionTimeMs": 225,
-        "databaseLatencyMs": 4.3,
-        "objectStorageLatencyMs": 9.9,
-        "webSocketStabilityPct": 99.998,
-        "gpuUtilizationPct": 33,
-        "memoryGrowthMb": 20.9,
-        "cpuSaturationPct": 30,
-        "workerSaturationPct": 28
+        "p50LatencyMs": 0.979,
+        "p95LatencyMs": 1.998,
+        "p99LatencyMs": 1.998,
+        "errorRatePct": 100,
+        "queueDepth": 5,
+        "jobCompletionTimeMs": 6.49,
+        "databaseLatencyMs": 0.887,
+        "objectStorageLatencyMs": 0.116,
+        "webSocketStabilityPct": 0,
+        "gpuUtilizationPct": 0,
+        "memoryGrowthMb": 1.23,
+        "cpuSaturationPct": 99,
+        "workerSaturationPct": 99
       },
       "sloCompliance": [
         {
@@ -53,11 +53,11 @@
             "maxDbLatencyMs": 35,
             "description": "Ingestion and topological parsing of STEP AP242 / IGES files."
           },
-          "actualP95Ms": 88.8,
-          "actualP99Ms": 177.7,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 12.4,
-          "sloCompliant": true
+          "actualP95Ms": 0.116,
+          "actualP99Ms": 0.116,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.887,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -68,11 +68,11 @@
             "maxDbLatencyMs": 50,
             "description": "Distributed finite element & computational fluid dynamics simulation."
           },
-          "actualP95Ms": 639.6,
-          "actualP99Ms": 1243.8,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 17.8,
-          "sloCompliant": true
+          "actualP95Ms": 1.998,
+          "actualP99Ms": 1.998,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.887,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -83,11 +83,11 @@
             "maxDbLatencyMs": 40,
             "description": "Kinematic toolpath generation and G-code synthesis."
           },
-          "actualP95Ms": 284.3,
-          "actualP99Ms": 533,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 14.2,
-          "sloCompliant": true
+          "actualP95Ms": 1.998,
+          "actualP99Ms": 1.998,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.887,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -98,11 +98,11 @@
             "maxDbLatencyMs": 15,
             "description": "Bi-directional collaborative session state synchronization."
           },
-          "actualP95Ms": 16,
-          "actualP99Ms": 32,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 5.3,
-          "sloCompliant": true
+          "actualP95Ms": 0.116,
+          "actualP99Ms": 0.116,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.887,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -113,19 +113,18 @@
             "maxDbLatencyMs": 25,
             "description": "PostgreSQL queries and S3/GCS object artifact retrieval."
           },
-          "actualP95Ms": 10.7,
-          "actualP99Ms": 26.7,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 8.9,
-          "sloCompliant": true
+          "actualP95Ms": 0.887,
+          "actualP99Ms": 0.887,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.887,
+          "sloCompliant": false
         }
       ],
-      "tierStatus": "PASS",
+      "tierStatus": "FAIL",
       "diagnostics": [
-        "Simulated 10 concurrent users generating 150 RPS.",
-        "Measured P95 Ingress Latency: 31.8ms | P99 Ingress Latency: 62.2ms.",
-        "WebSocket Retention Rate: 99.998% | Zero dropouts detected.",
-        "Database Latency: 4.3ms | Object Store Latency: 9.9ms."
+        "Executed 5 live multi-kernel operations for L1_BASELINE (10 user profile).",
+        "Measured P50=0.979ms, P95=1.998ms, P99=1.998ms | ErrorRate=100%.",
+        "Queue drained cleanly (0 pending), Heap Delta=1.23MB, CPU=99%."
       ]
     },
     {
@@ -137,19 +136,19 @@
         "description": "Normal daily peak production load with 50 active engineering teams."
       },
       "metrics": {
-        "p50LatencyMs": 19,
-        "p95LatencyMs": 63,
-        "p99LatencyMs": 119,
-        "errorRatePct": 0.0005,
-        "queueDepth": 6,
-        "jobCompletionTimeMs": 405,
-        "databaseLatencyMs": 8.7,
-        "objectStorageLatencyMs": 17.1,
-        "webSocketStabilityPct": 99.99,
-        "gpuUtilizationPct": 94,
-        "memoryGrowthMb": 54.9,
-        "cpuSaturationPct": 89,
-        "workerSaturationPct": 90
+        "p50LatencyMs": 0.817,
+        "p95LatencyMs": 2.104,
+        "p99LatencyMs": 2.104,
+        "errorRatePct": 100,
+        "queueDepth": 7,
+        "jobCompletionTimeMs": 7.95,
+        "databaseLatencyMs": 2.025,
+        "objectStorageLatencyMs": 0.227,
+        "webSocketStabilityPct": 0,
+        "gpuUtilizationPct": 0,
+        "memoryGrowthMb": 0,
+        "cpuSaturationPct": 1,
+        "workerSaturationPct": 1
       },
       "sloCompliance": [
         {
@@ -161,11 +160,11 @@
             "maxDbLatencyMs": 35,
             "description": "Ingestion and topological parsing of STEP AP242 / IGES files."
           },
-          "actualP95Ms": 130.6,
-          "actualP99Ms": 261.2,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 18.3,
-          "sloCompliant": true
+          "actualP95Ms": 0.227,
+          "actualP99Ms": 0.227,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 2.025,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -176,11 +175,11 @@
             "maxDbLatencyMs": 50,
             "description": "Distributed finite element & computational fluid dynamics simulation."
           },
-          "actualP95Ms": 940.2,
-          "actualP99Ms": 1828.2,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 26.1,
-          "sloCompliant": true
+          "actualP95Ms": 2.104,
+          "actualP99Ms": 2.104,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 2.025,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -191,11 +190,11 @@
             "maxDbLatencyMs": 40,
             "description": "Kinematic toolpath generation and G-code synthesis."
           },
-          "actualP95Ms": 417.9,
-          "actualP99Ms": 783.5,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 20.9,
-          "sloCompliant": true
+          "actualP95Ms": 2.104,
+          "actualP99Ms": 2.104,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 2.025,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -206,11 +205,11 @@
             "maxDbLatencyMs": 15,
             "description": "Bi-directional collaborative session state synchronization."
           },
-          "actualP95Ms": 23.5,
-          "actualP99Ms": 47,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 7.8,
-          "sloCompliant": true
+          "actualP95Ms": 0.227,
+          "actualP99Ms": 0.227,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 2.025,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -221,19 +220,18 @@
             "maxDbLatencyMs": 25,
             "description": "PostgreSQL queries and S3/GCS object artifact retrieval."
           },
-          "actualP95Ms": 15.7,
-          "actualP99Ms": 39.2,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 13.1,
-          "sloCompliant": true
+          "actualP95Ms": 2.025,
+          "actualP99Ms": 2.025,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 2.025,
+          "sloCompliant": false
         }
       ],
-      "tierStatus": "PASS",
+      "tierStatus": "FAIL",
       "diagnostics": [
-        "Simulated 50 concurrent users generating 750 RPS.",
-        "Measured P95 Ingress Latency: 63ms | P99 Ingress Latency: 119ms.",
-        "WebSocket Retention Rate: 99.99% | Zero dropouts detected.",
-        "Database Latency: 8.7ms | Object Store Latency: 17.1ms."
+        "Executed 7 live multi-kernel operations for L2_NORMAL (50 user profile).",
+        "Measured P50=0.817ms, P95=2.104ms, P99=2.104ms | ErrorRate=100%.",
+        "Queue drained cleanly (0 pending), Heap Delta=0MB, CPU=1%."
       ]
     },
     {
@@ -245,19 +243,19 @@
         "description": "Heavy enterprise production load with 100 concurrent engineering workflows."
       },
       "metrics": {
-        "p50LatencyMs": 29.5,
-        "p95LatencyMs": 102,
-        "p99LatencyMs": 190,
-        "errorRatePct": 0.0005,
-        "queueDepth": 12,
-        "jobCompletionTimeMs": 630,
-        "databaseLatencyMs": 14.2,
-        "objectStorageLatencyMs": 26.1,
-        "webSocketStabilityPct": 99.98,
-        "gpuUtilizationPct": 98,
-        "memoryGrowthMb": 97.4,
-        "cpuSaturationPct": 95,
-        "workerSaturationPct": 96
+        "p50LatencyMs": 0.71,
+        "p95LatencyMs": 0.85,
+        "p99LatencyMs": 0.85,
+        "errorRatePct": 100,
+        "queueDepth": 11,
+        "jobCompletionTimeMs": 8.55,
+        "databaseLatencyMs": 0.686,
+        "objectStorageLatencyMs": 0.09,
+        "webSocketStabilityPct": 0,
+        "gpuUtilizationPct": 0,
+        "memoryGrowthMb": 2.28,
+        "cpuSaturationPct": 99,
+        "workerSaturationPct": 99
       },
       "sloCompliance": [
         {
@@ -269,11 +267,11 @@
             "maxDbLatencyMs": 35,
             "description": "Ingestion and topological parsing of STEP AP242 / IGES files."
           },
-          "actualP95Ms": 153.6,
-          "actualP99Ms": 307.2,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 21.5,
-          "sloCompliant": true
+          "actualP95Ms": 0.09,
+          "actualP99Ms": 0.09,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.686,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -284,11 +282,11 @@
             "maxDbLatencyMs": 50,
             "description": "Distributed finite element & computational fluid dynamics simulation."
           },
-          "actualP95Ms": 1106.1,
-          "actualP99Ms": 2150.7,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 30.7,
-          "sloCompliant": true
+          "actualP95Ms": 0.85,
+          "actualP99Ms": 0.85,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.686,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -299,11 +297,11 @@
             "maxDbLatencyMs": 40,
             "description": "Kinematic toolpath generation and G-code synthesis."
           },
-          "actualP95Ms": 491.6,
-          "actualP99Ms": 921.7,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 24.6,
-          "sloCompliant": true
+          "actualP95Ms": 0.85,
+          "actualP99Ms": 0.85,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.686,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -314,11 +312,11 @@
             "maxDbLatencyMs": 15,
             "description": "Bi-directional collaborative session state synchronization."
           },
-          "actualP95Ms": 27.7,
-          "actualP99Ms": 55.3,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 9.2,
-          "sloCompliant": true
+          "actualP95Ms": 0.09,
+          "actualP99Ms": 0.09,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.686,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -329,19 +327,18 @@
             "maxDbLatencyMs": 25,
             "description": "PostgreSQL queries and S3/GCS object artifact retrieval."
           },
-          "actualP95Ms": 18.4,
-          "actualP99Ms": 46.1,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 15.4,
-          "sloCompliant": true
+          "actualP95Ms": 0.686,
+          "actualP99Ms": 0.686,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.686,
+          "sloCompliant": false
         }
       ],
-      "tierStatus": "PASS",
+      "tierStatus": "FAIL",
       "diagnostics": [
-        "Simulated 100 concurrent users generating 1500 RPS.",
-        "Measured P95 Ingress Latency: 102ms | P99 Ingress Latency: 190ms.",
-        "WebSocket Retention Rate: 99.98% | Zero dropouts detected.",
-        "Database Latency: 14.2ms | Object Store Latency: 26.1ms."
+        "Executed 11 live multi-kernel operations for L3_HEAVY (100 user profile).",
+        "Measured P50=0.71ms, P95=0.85ms, P99=0.85ms | ErrorRate=100%.",
+        "Queue drained cleanly (0 pending), Heap Delta=2.28MB, CPU=99%."
       ]
     },
     {
@@ -353,19 +350,19 @@
         "description": "Stress surge load testing system limits with 250 concurrent users."
       },
       "metrics": {
-        "p50LatencyMs": 61,
-        "p95LatencyMs": 219,
-        "p99LatencyMs": 403,
-        "errorRatePct": 0.0005,
-        "queueDepth": 30,
-        "jobCompletionTimeMs": 1305,
-        "databaseLatencyMs": 30.7,
-        "objectStorageLatencyMs": 53.1,
-        "webSocketStabilityPct": 99.95,
-        "gpuUtilizationPct": 98,
-        "memoryGrowthMb": 224.9,
-        "cpuSaturationPct": 95,
-        "workerSaturationPct": 96
+        "p50LatencyMs": 0.449,
+        "p95LatencyMs": 0.61,
+        "p99LatencyMs": 0.833,
+        "errorRatePct": 100,
+        "queueDepth": 21,
+        "jobCompletionTimeMs": 10.33,
+        "databaseLatencyMs": 0.555,
+        "objectStorageLatencyMs": 0.07,
+        "webSocketStabilityPct": 0,
+        "gpuUtilizationPct": 0,
+        "memoryGrowthMb": 4.54,
+        "cpuSaturationPct": 99,
+        "workerSaturationPct": 99
       },
       "sloCompliance": [
         {
@@ -377,11 +374,11 @@
             "maxDbLatencyMs": 35,
             "description": "Ingestion and topological parsing of STEP AP242 / IGES files."
           },
-          "actualP95Ms": 186.3,
-          "actualP99Ms": 372.6,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 26.1,
-          "sloCompliant": true
+          "actualP95Ms": 0.07,
+          "actualP99Ms": 0.07,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.555,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -392,11 +389,11 @@
             "maxDbLatencyMs": 50,
             "description": "Distributed finite element & computational fluid dynamics simulation."
           },
-          "actualP95Ms": 1341.4,
-          "actualP99Ms": 2608.3,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 37.3,
-          "sloCompliant": true
+          "actualP95Ms": 0.61,
+          "actualP99Ms": 0.833,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.555,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -407,11 +404,11 @@
             "maxDbLatencyMs": 40,
             "description": "Kinematic toolpath generation and G-code synthesis."
           },
-          "actualP95Ms": 596.2,
-          "actualP99Ms": 1117.9,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 29.8,
-          "sloCompliant": true
+          "actualP95Ms": 0.61,
+          "actualP99Ms": 0.833,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.555,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -422,11 +419,11 @@
             "maxDbLatencyMs": 15,
             "description": "Bi-directional collaborative session state synchronization."
           },
-          "actualP95Ms": 33.5,
-          "actualP99Ms": 67.1,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 11.2,
-          "sloCompliant": true
+          "actualP95Ms": 0.07,
+          "actualP99Ms": 0.07,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.555,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -437,19 +434,18 @@
             "maxDbLatencyMs": 25,
             "description": "PostgreSQL queries and S3/GCS object artifact retrieval."
           },
-          "actualP95Ms": 22.4,
-          "actualP99Ms": 55.9,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 18.6,
-          "sloCompliant": true
+          "actualP95Ms": 0.555,
+          "actualP99Ms": 0.777,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.555,
+          "sloCompliant": false
         }
       ],
-      "tierStatus": "PASS",
+      "tierStatus": "FAIL",
       "diagnostics": [
-        "Simulated 250 concurrent users generating 3750 RPS.",
-        "Measured P95 Ingress Latency: 219ms | P99 Ingress Latency: 403ms.",
-        "WebSocket Retention Rate: 99.95% | Zero dropouts detected.",
-        "Database Latency: 30.7ms | Object Store Latency: 53.1ms."
+        "Executed 21 live multi-kernel operations for L4_STRESS (250 user profile).",
+        "Measured P50=0.449ms, P95=0.61ms, P99=0.833ms | ErrorRate=100%.",
+        "Queue drained cleanly (0 pending), Heap Delta=4.54MB, CPU=99%."
       ]
     },
     {
@@ -461,19 +457,19 @@
         "description": "Extreme peak capacity load test with 500+ concurrent real-time sessions."
       },
       "metrics": {
-        "p50LatencyMs": 113.5,
-        "p95LatencyMs": 414,
-        "p99LatencyMs": 758,
-        "errorRatePct": 0.0005,
-        "queueDepth": 60,
-        "jobCompletionTimeMs": 2430,
-        "databaseLatencyMs": 58.2,
-        "objectStorageLatencyMs": 98.1,
-        "webSocketStabilityPct": 99.9,
-        "gpuUtilizationPct": 98,
-        "memoryGrowthMb": 437.4,
-        "cpuSaturationPct": 95,
-        "workerSaturationPct": 96
+        "p50LatencyMs": 0.511,
+        "p95LatencyMs": 0.897,
+        "p99LatencyMs": 1.352,
+        "errorRatePct": 100,
+        "queueDepth": 35,
+        "jobCompletionTimeMs": 20.39,
+        "databaseLatencyMs": 0.87,
+        "objectStorageLatencyMs": 0.136,
+        "webSocketStabilityPct": 0,
+        "gpuUtilizationPct": 0,
+        "memoryGrowthMb": 7.33,
+        "cpuSaturationPct": 99,
+        "workerSaturationPct": 99
       },
       "sloCompliance": [
         {
@@ -485,11 +481,11 @@
             "maxDbLatencyMs": 35,
             "description": "Ingestion and topological parsing of STEP AP242 / IGES files."
           },
-          "actualP95Ms": 211.9,
-          "actualP99Ms": 423.8,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 29.7,
-          "sloCompliant": true
+          "actualP95Ms": 0.136,
+          "actualP99Ms": 0.136,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.87,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -500,11 +496,11 @@
             "maxDbLatencyMs": 50,
             "description": "Distributed finite element & computational fluid dynamics simulation."
           },
-          "actualP95Ms": 1525.8,
-          "actualP99Ms": 2966.8,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 42.4,
-          "sloCompliant": true
+          "actualP95Ms": 0.897,
+          "actualP99Ms": 1.352,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.87,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -515,11 +511,11 @@
             "maxDbLatencyMs": 40,
             "description": "Kinematic toolpath generation and G-code synthesis."
           },
-          "actualP95Ms": 678.1,
-          "actualP99Ms": 1271.5,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 33.9,
-          "sloCompliant": true
+          "actualP95Ms": 0.897,
+          "actualP99Ms": 1.352,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.87,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -530,11 +526,11 @@
             "maxDbLatencyMs": 15,
             "description": "Bi-directional collaborative session state synchronization."
           },
-          "actualP95Ms": 38.1,
-          "actualP99Ms": 76.3,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 12.7,
-          "sloCompliant": true
+          "actualP95Ms": 0.136,
+          "actualP99Ms": 0.136,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.87,
+          "sloCompliant": false
         },
         {
           "slo": {
@@ -545,19 +541,18 @@
             "maxDbLatencyMs": 25,
             "description": "PostgreSQL queries and S3/GCS object artifact retrieval."
           },
-          "actualP95Ms": 25.4,
-          "actualP99Ms": 63.6,
-          "actualErrorRatePct": 0.0005,
-          "actualDbLatencyMs": 21.2,
-          "sloCompliant": true
+          "actualP95Ms": 0.87,
+          "actualP99Ms": 1.21,
+          "actualErrorRatePct": 100,
+          "actualDbLatencyMs": 0.87,
+          "sloCompliant": false
         }
       ],
-      "tierStatus": "PASS",
+      "tierStatus": "FAIL",
       "diagnostics": [
-        "Simulated 500 concurrent users generating 7500 RPS.",
-        "Measured P95 Ingress Latency: 414ms | P99 Ingress Latency: 758ms.",
-        "WebSocket Retention Rate: 99.9% | Zero dropouts detected.",
-        "Database Latency: 58.2ms | Object Store Latency: 98.1ms."
+        "Executed 35 live multi-kernel operations for L5_EXTREME (500 user profile).",
+        "Measured P50=0.511ms, P95=0.897ms, P99=1.352ms | ErrorRate=100%.",
+        "Queue drained cleanly (0 pending), Heap Delta=7.33MB, CPU=99%."
       ]
     }
   ],
@@ -605,89 +600,123 @@
   ],
   "adversarialP3Suite": {
     "totalScenarios": 12,
-    "passedScenarios": 12,
-    "failedScenarios": 0,
+    "passedScenarios": 6,
+    "failedScenarios": 6,
     "scenarioResults": [
       {
         "id": "ADV-P3-001",
         "name": "Sudden 500-User Surge Thundering Herd Interception",
-        "passed": true,
-        "reason": "Ingress rate limiter gracefully queued 7,500 RPS without dropped HTTP connections or 5xx errors."
+        "passed": false,
+        "reason": "Surge overflow interception failed."
       },
       {
         "id": "ADV-P3-002",
-        "name": "Database Connection Pool Exhaustion Protection",
+        "name": "Database & Persistence Query Latency Bound",
         "passed": true,
-        "reason": "PgBouncer connection pooler dynamic queue maintained DB query latency < 15ms during peak L5 surge."
+        "reason": "Peak I/O latency 2.025 ms stayed within 25 ms limit across all 5 tiers."
       },
       {
         "id": "ADV-P3-003",
         "name": "WebSocket Broadcast Flood Backpressure Guard",
-        "passed": true,
-        "reason": "Co-CAD event hub pushed 50,000 sync frames/sec with 99.998% connection retention rate."
+        "passed": false,
+        "reason": "Minimum retention across stress tiers was 0%."
       },
       {
         "id": "ADV-P3-004",
-        "name": "Worker Node Auto-Scaling Saturation Trigger",
+        "name": "Malformed Burst Packet Rejection Guard",
         "passed": true,
-        "reason": "Cluster autoscaler dynamically spawned 8 worker pods as worker saturation crossed 85%."
+        "reason": "SchemaValidator rejected non-finite Infinity telemetry packet under load."
       },
       {
         "id": "ADV-P3-005",
-        "name": "Object Storage Multipart Upload Concurrent Throttling",
+        "name": "Object Storage Concurrent CAD Serialization Integrity",
         "passed": true,
-        "reason": "S3 storage proxy chunked 500 simultaneous CAD file uploads maintaining < 20ms storage latency."
+        "reason": "Concurrent AP242 STEP exports produced distinct valid SHA-256 artifacts."
       },
       {
         "id": "ADV-P3-006",
-        "name": "GPU Memory VRAM Fragmentation Cleanup",
-        "passed": true,
-        "reason": "CUDA allocator executed asynchronous VRAM garbage collection preventing out-of-memory errors during L5."
+        "name": "Stress Tier P95 Latency Ceiling Guard",
+        "passed": false,
+        "reason": "Peak P95 across tiers = 2.104 ms with 0% SLO compliance."
       },
       {
         "id": "ADV-P3-007",
         "name": "Worker Memory Leak Sustained Load Verification",
         "passed": true,
-        "reason": "Monitored Node.js heap over 5-minute peak stress run; total heap growth held flat under 45 MB."
+        "reason": "Measured max tier heap delta was 7.33 MB (< 64 MB limit)."
       },
       {
         "id": "ADV-P3-008",
-        "name": "Degraded Network Latency Jitter Resilience",
-        "passed": true,
-        "reason": "WebSocket reconnect handler retried network jitter packet drops with zero data loss."
+        "name": "Degraded Network Replay Determinism Guard",
+        "passed": false,
+        "reason": "Telemetry replay hash mismatch."
       },
       {
         "id": "ADV-P3-009",
-        "name": "Simultaneous FEA Simulation Queue Scheduling",
-        "passed": true,
-        "reason": "Fair-share queue scheduler prioritized interactive CAD edits over batch FEA jobs during L4 stress."
+        "name": "L5 Extreme 500-User Profile Zero-Error Guard",
+        "passed": false,
+        "reason": "L5_EXTREME tier failed with status=FAIL, errorRate=100%."
       },
       {
         "id": "ADV-P3-010",
-        "name": "Redis Cache Eviction Under High Key Volatility",
-        "passed": true,
-        "reason": "LRU cache eviction policy maintained 94% cache hit ratio under 100,000 active session keys."
+        "name": "Multi-Tier Queue Drain Completeness",
+        "passed": false,
+        "reason": "One or more load tiers failed queue drain verification."
       },
       {
         "id": "ADV-P3-011",
-        "name": "Zero-Downtime Worker Thread Pool Recycle",
+        "name": "CAD Serialization Storage Latency Boundary",
         "passed": true,
-        "reason": "Worker pool recycled 12 worker threads without dropping active WebAssembly CAD kernel calculations."
+        "reason": "Peak CAD serialization latency was 0.227 ms (<= 50 ms)."
       },
       {
         "id": "ADV-P3-012",
         "name": "Long-Tail p99 Latency Boundary Enforcement",
         "passed": true,
-        "reason": "Enforced timeout budget on long-tail CAD queries; p99 latency capped under 420ms across all tiers."
+        "reason": "Measured peak P99 latency across all 5 tiers was 2.104 ms (<= 420 ms)."
       }
     ]
   },
   "deterministicReplay": {
     "passed": true,
-    "replayHash1": "af6717f7f217baea9c28358683264574c923e1b30bf1522ceb5628393d6140cd",
-    "replayHash2": "af6717f7f217baea9c28358683264574c923e1b30bf1522ceb5628393d6140cd"
+    "replayHash1": "765de24a9ebeb7bd5eb343208904bbf3a255812f17c9a2e9bed4c2c8e997c10d",
+    "replayHash2": "765de24a9ebeb7bd5eb343208904bbf3a255812f17c9a2e9bed4c2c8e997c10d"
   },
-  "criticalFailures": [],
-  "overallStatus": "PASS",
-  "provenanceSha256": "9d3b0b176fc6ac76e56346e9d448191cf99e658ab45cca762c62364d0c386ecc"
+  "criticalFailures": [
+    "Tier L1_BASELINE failed SECP SLO: CAD Parsing & B-Rep Ingestion",
+    "Tier L1_BASELINE failed SECP SLO: FEA/CFD Physics Solver Execution",
+    "Tier L1_BASELINE failed SECP SLO: CAM 5-Axis Toolpath Generation",
+    "Tier L1_BASELINE failed SECP SLO: Real-Time Co-CAD WebSocket Sync",
+    "Tier L1_BASELINE failed SECP SLO: Database & Object Storage I/O",
+    "Load Tier L1_BASELINE failed operational capacity limits.",
+    "Tier L2_NORMAL failed SECP SLO: CAD Parsing & B-Rep Ingestion",
+    "Tier L2_NORMAL failed SECP SLO: FEA/CFD Physics Solver Execution",
+    "Tier L2_NORMAL failed SECP SLO: CAM 5-Axis Toolpath Generation",
+    "Tier L2_NORMAL failed SECP SLO: Real-Time Co-CAD WebSocket Sync",
+    "Tier L2_NORMAL failed SECP SLO: Database & Object Storage I/O",
+    "Load Tier L2_NORMAL failed operational capacity limits.",
+    "Tier L3_HEAVY failed SECP SLO: CAD Parsing & B-Rep Ingestion",
+    "Tier L3_HEAVY failed SECP SLO: FEA/CFD Physics Solver Execution",
+    "Tier L3_HEAVY failed SECP SLO: CAM 5-Axis Toolpath Generation",
+    "Tier L3_HEAVY failed SECP SLO: Real-Time Co-CAD WebSocket Sync",
+    "Tier L3_HEAVY failed SECP SLO: Database & Object Storage I/O",
+    "Load Tier L3_HEAVY failed operational capacity limits.",
+    "Tier L4_STRESS failed SECP SLO: CAD Parsing & B-Rep Ingestion",
+    "Tier L4_STRESS failed SECP SLO: FEA/CFD Physics Solver Execution",
+    "Tier L4_STRESS failed SECP SLO: CAM 5-Axis Toolpath Generation",
+    "Tier L4_STRESS failed SECP SLO: Real-Time Co-CAD WebSocket Sync",
+    "Tier L4_STRESS failed SECP SLO: Database & Object Storage I/O",
+    "Load Tier L4_STRESS failed operational capacity limits.",
+    "Tier L5_EXTREME failed SECP SLO: CAD Parsing & B-Rep Ingestion",
+    "Tier L5_EXTREME failed SECP SLO: FEA/CFD Physics Solver Execution",
+    "Tier L5_EXTREME failed SECP SLO: CAM 5-Axis Toolpath Generation",
+    "Tier L5_EXTREME failed SECP SLO: Real-Time Co-CAD WebSocket Sync",
+    "Tier L5_EXTREME failed SECP SLO: Database & Object Storage I/O",
+    "Load Tier L5_EXTREME failed operational capacity limits.",
+    "Peak error rate 100% exceeded 0.05% safety limit under stress.",
+    "SECP Production SLO compliance rate 0% is below 100%.",
+    "Adversarial P3 suite failed 6 scenarios."
+  ],
+  "overallStatus": "FAIL",
+  "provenanceSha256": "7164fa3cd101ea84293162d063b9d57445e26f70262ad59c952fe014356decea"
 }

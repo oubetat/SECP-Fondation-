@@ -5,10 +5,22 @@
 
 export class VonMisesEvaluationEngine {
   /**
-   * For 1D tensile/axial load, Von Mises equivalent stress is simply the absolute normal stress.
+   * Computes equivalent Von Mises stress for 1D, 2D (plane stress), or full 3D Cauchy stress tensors:
+   * sigma_v = sqrt(0.5 * ((sx - sy)^2 + (sy - sz)^2 + (sz - sx)^2 + 6 * (txy^2 + tyz^2 + txz^2)))
    */
-  public static evaluateVonMises(sigmaX: number, sigmaY: number = 0, tauXY: number = 0): number {
-    // Equivalent von Mises stress: sigma_v = sqrt(sigma_x^2 - sigma_x*sigma_y + sigma_y^2 + 3*tau_xy^2)
-    return Math.sqrt(sigmaX * sigmaX - sigmaX * sigmaY + sigmaY * sigmaY + 3.0 * (tauXY * tauXY));
+  public static evaluateVonMises(
+    sigmaX: number,
+    sigmaY: number = 0,
+    tauXY: number = 0,
+    sigmaZ: number = 0,
+    tauYZ: number = 0,
+    tauXZ: number = 0
+  ): number {
+    const dx = sigmaX - sigmaY;
+    const dy = sigmaY - sigmaZ;
+    const dz = sigmaZ - sigmaX;
+    return Math.sqrt(
+      0.5 * (dx * dx + dy * dy + dz * dz + 6.0 * (tauXY * tauXY + tauYZ * tauYZ + tauXZ * tauXZ))
+    );
   }
 }

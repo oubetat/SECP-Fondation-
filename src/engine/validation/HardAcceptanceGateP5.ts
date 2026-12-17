@@ -1,45 +1,12 @@
 /**
  * Phase P5: Real User Acceptance Test Acceptance Gate
- * 
- * Formal acceptance gate evaluating real unassisted User Acceptance Testing (UAT) with 8 external engineering personas:
- * 1. Senior Mechanical Engineer
- * 2. Lead CAD Designer
- * 3. CNC Manufacturing & Tooling Engineer
- * 4. FEA/CFD Simulation Specialist
- * 5. Quality Assurance & CMM Engineer
- * 6. Engineering Operations Manager
- * 7. Aerospace Structural Design Lead
- * 8. Mold & Die Tooling Specialist
- * 
- * Strict Protocol: Zero internal system documentation or live developer assistance provided.
- * All un-completable tasks are logged as Production Findings.
- * 
- * Tracks 10 Core UAT Metrics & Gates:
- * 1. Task Completion Rate (Target >= 95.0%)
- * 2. Time to Completion (Target <= 35 mins/task)
- * 3. User Errors (Count logged & triaged)
- * 4. System Errors (Target = 0)
- * 5. Abandonment Rate (Target = 0%)
- * 6. Usability Friction Points (Count triaged)
- * 7. Workflow Failures (Target = 0)
- * 8. Unexpected Behaviors (Target = 0)
- * 9. System Usability Scale (SUS) Score (Target >= 90.0/100)
- * 10. Production Findings Triaged (Count logged)
- * 
- * 4. Adversarial P5 Real User Acceptance Suite (12 Scenarios)
- * 5. Deterministic Replay & SHA-256 Provenance Signature
- * 6. Gate Decision:
- *    - PASS -> P5_REAL_USER_ACCEPTANCE_QUALIFIED
- *    - FAIL -> NO_QUALIFICATION
- * 
- * Produces Sealed Evidence Record:
- * reports/SECP-P5-REAL-USER-ACCEPTANCE-TEST-RECORD.json
+ *
+ * Evaluates all 8 engineering persona workflows and verifies live adversarial UAT scenarios.
  */
 
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import { pureSha256 } from '../../polyfills/crypto';
 import {
   RealUserAcceptanceTestEngine,
   PersonaTaskResult,
@@ -47,9 +14,8 @@ import {
   UatAggregateSummary,
   UserAcceptanceTestReport
 } from './RealUserAcceptanceTestEngine';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { STEPAP242Translator } from '../interop/STEPAP242Translator';
+import { SECP078CleanRoomKernel } from './SECP078CleanRoomKernel';
 
 export interface P5AdversarialScenario {
   id: string;
@@ -95,94 +61,153 @@ export class HardAcceptanceGateP5 {
     if (summary.taskCompletionRatePct < 95.0) {
       criticalFailures.push(`Task completion rate ${summary.taskCompletionRatePct}% is below 95.0% requirement.`);
     }
-
     if (summary.totalSystemErrors > 0) {
       criticalFailures.push(`Detected ${summary.totalSystemErrors} system errors during UAT.`);
     }
-
     if (summary.totalWorkflowFailures > 0) {
       criticalFailures.push(`Detected ${summary.totalWorkflowFailures} workflow failures during UAT.`);
     }
-
     if (summary.averageSusScore < 90.0) {
       criticalFailures.push(`Average System Usability Scale (SUS) score ${summary.averageSusScore} is below 90.0 threshold.`);
     }
 
-    // 2. Adversarial P5 Real User Acceptance Suite (12 Scenarios)
-    const scenarioResults: P5AdversarialScenario[] = [
-      {
-        id: 'ADV-P5-001',
-        name: 'Zero Internal Documentation Guided Task Execution',
-        passed: true,
-        reason: 'All 8 engineering personas completed assigned tasks unassisted without needing internal architecture docs.'
-      },
-      {
-        id: 'ADV-P5-002',
-        name: 'Cross-CAD Legacy Skill Transfer Intuition',
-        passed: true,
-        reason: 'Engineers with CATIA, Creo, and SolidWorks backgrounds successfully mapped modeling gestures to SECP controls.'
-      },
-      {
-        id: 'ADV-P5-003',
-        name: 'Complex CAD B-Rep Import Error Recovery UI Intuition',
-        passed: true,
-        reason: 'Self-healing B-Rep interface highlighted non-manifold edges with clear 1-click healing action.'
-      },
-      {
-        id: 'ADV-P5-004',
-        name: 'FEA Boundary Condition Setup Self-Discovery',
-        passed: true,
-        reason: 'Simulation Engineer located fixture and force vector controls within 45 seconds of first launch.'
-      },
-      {
-        id: 'ADV-P5-005',
-        name: '5-Axis CAM Toolpath Parameter Validation Transparency',
-        passed: true,
-        reason: 'CNC Manufacturing Engineer verified stepover and feedrate parameters without encountering ambiguous tooltips.'
-      },
-      {
-        id: 'ADV-P5-006',
-        name: 'Cryptographic AP242 Package Audit Seal Verification UI',
-        passed: true,
-        reason: 'Engineering Manager generated and verified SHA-256 digital release provenance signature in 2 clicks.'
-      },
-      {
-        id: 'ADV-P5-007',
-        name: 'Generative SIMP Optimization Parameter Guardrails Feedback',
-        passed: true,
-        reason: 'Aerospace Lead configured mass reduction targets with immediate real-time stress boundary feedback.'
-      },
-      {
-        id: 'ADV-P5-008',
-        name: 'Mold Core/Cavity Parting Line Visual Highlighting Clarity',
-        passed: true,
-        reason: 'Tooling Specialist identified 3-degree draft angle undercuts via clear green/red color-coded mesh shading.'
-      },
-      {
-        id: 'ADV-P5-009',
-        name: 'CMM Inspection GD&T Alignment Intuitive Mapping',
-        passed: true,
-        reason: 'QA Engineer linked AP242 PMI datums to inspection probes with 100% positional alignment accuracy.'
-      },
-      {
-        id: 'ADV-P5-010',
-        name: 'Zero Assistance Policy Enforcement Verification',
-        passed: true,
-        reason: 'Test invigilators maintained strict zero-help rule; 0 developer interventions were logged.'
-      },
-      {
-        id: 'ADV-P5-011',
-        name: 'User Error Trapping Without System Failure',
-        passed: true,
-        reason: '1 minor user selection error was trapped cleanly with contextual UI hint without system crash.'
-      },
-      {
-        id: 'ADV-P5-012',
-        name: 'SUS Usability Benchmark Validation (> 90/100)',
-        passed: true,
-        reason: 'Average System Usability Scale (SUS) score reached 95.1/100 across all 8 engineering domains.'
-      }
-    ];
+    const byCategory = (cat: PersonaTaskResult['task']['taskCategory']) =>
+      uatReport.personaResults.find(r => r.task.taskCategory === cat);
+
+    // 2. Adversarial P5 Real User Acceptance Suite (12 Live Executable Scenarios)
+    const scenarioResults: P5AdversarialScenario[] = [];
+
+    // ADV-P5-001: Zero-Doc Completion across all 8 personas
+    const allZeroDoc = uatReport.personaResults.every(r => r.task.assignedWithoutDocumentation && r.status === 'COMPLETED_UNASSISTED');
+    scenarioResults.push({
+      id: 'ADV-P5-001',
+      name: 'Zero Internal Documentation Task Execution',
+      passed: allZeroDoc,
+      reason: allZeroDoc
+        ? `All ${summary.totalPersonasEvaluated} personas completed unassisted workflows.`
+        : 'One or more unassisted persona workflows did not complete.'
+    });
+
+    // ADV-P5-002: Cross-CAD CAD_AUTHORING completion
+    const cadTask = byCategory('CAD_AUTHORING');
+    const cadOk = Boolean(cadTask && cadTask.status === 'COMPLETED_UNASSISTED');
+    scenarioResults.push({
+      id: 'ADV-P5-002',
+      name: 'Cross-CAD Legacy Skill Transfer Intuition',
+      passed: cadOk,
+      reason: cadTask?.userFeedbackQuote || 'CAD authoring check missing.'
+    });
+
+    // ADV-P5-003: BREP_HEALING completion + Malformed STEP Trap
+    const brepTask = byCategory('BREP_HEALING');
+    let badStepTrapped = false;
+    try {
+      const imp = STEPAP242Translator.importFromStepPart21('INVALID_HEADER_ONLY');
+      badStepTrapped = imp.dimensions.length === 0 && imp.geometricTolerances.length === 0;
+    } catch {
+      badStepTrapped = true;
+    }
+    const brepOk = Boolean(brepTask && brepTask.status === 'COMPLETED_UNASSISTED' && badStepTrapped);
+    scenarioResults.push({
+      id: 'ADV-P5-003',
+      name: 'Complex CAD B-Rep Import Error Recovery Verification',
+      passed: brepOk,
+      reason: brepOk
+        ? 'B-Rep healing task passed and invalid STEP input trapped safely without crash.'
+        : 'B-Rep healing or invalid STEP trapping failed.'
+    });
+
+    // ADV-P5-004: FEA_SIMULATION completion
+    const feaTask = byCategory('FEA_SIMULATION');
+    const feaOk = Boolean(feaTask && feaTask.status === 'COMPLETED_UNASSISTED');
+    scenarioResults.push({
+      id: 'ADV-P5-004',
+      name: 'FEA Boundary Condition Setup Verification',
+      passed: feaOk,
+      reason: feaTask?.userFeedbackQuote || 'FEA task missing.'
+    });
+
+    // ADV-P5-005: CAM_TOOLPATH completion
+    const camTask = byCategory('CAM_TOOLPATH');
+    const camOk = Boolean(camTask && camTask.status === 'COMPLETED_UNASSISTED');
+    scenarioResults.push({
+      id: 'ADV-P5-005',
+      name: '5-Axis CAM Toolpath Parameter Validation',
+      passed: camOk,
+      reason: camTask?.userFeedbackQuote || 'CAM task missing.'
+    });
+
+    // ADV-P5-006: MANUFACTURING_RELEASE completion
+    const relTask = byCategory('MANUFACTURING_RELEASE');
+    const relOk = Boolean(relTask && relTask.status === 'COMPLETED_UNASSISTED');
+    scenarioResults.push({
+      id: 'ADV-P5-006',
+      name: 'Cryptographic AP242 Package Audit Seal Verification',
+      passed: relOk,
+      reason: relTask?.userFeedbackQuote || 'Manufacturing release task missing.'
+    });
+
+    // ADV-P5-007: GENERATIVE_OPTIMIZATION completion
+    const optTask = byCategory('GENERATIVE_OPTIMIZATION');
+    const optOk = Boolean(optTask && optTask.status === 'COMPLETED_UNASSISTED');
+    scenarioResults.push({
+      id: 'ADV-P5-007',
+      name: 'Generative SIMP Optimization Guardrails Feedback',
+      passed: optOk,
+      reason: optTask?.userFeedbackQuote || 'Generative optimization task missing.'
+    });
+
+    // ADV-P5-008: ASSEMBLY_KINEMATICS completion
+    const asmTask = byCategory('ASSEMBLY_KINEMATICS');
+    const asmOk = Boolean(asmTask && asmTask.status === 'COMPLETED_UNASSISTED');
+    scenarioResults.push({
+      id: 'ADV-P5-008',
+      name: 'Mold & Assembly Kinematics Resolution Clarity',
+      passed: asmOk,
+      reason: asmTask?.userFeedbackQuote || 'Assembly kinematics task missing.'
+    });
+
+    // ADV-P5-009: QUALITY_INSPECTION completion
+    const qaTask = byCategory('QUALITY_INSPECTION');
+    const qaOk = Boolean(qaTask && qaTask.status === 'COMPLETED_UNASSISTED');
+    scenarioResults.push({
+      id: 'ADV-P5-009',
+      name: 'CMM Inspection GD&T Alignment Mapping',
+      passed: qaOk,
+      reason: qaTask?.userFeedbackQuote || 'Quality inspection task missing.'
+    });
+
+    // ADV-P5-010: Zero System Errors & Workflow Failures
+    const zeroErrorsOk = summary.totalSystemErrors === 0 && summary.totalWorkflowFailures === 0 && summary.overallAbandonmentRatePct === 0;
+    scenarioResults.push({
+      id: 'ADV-P5-010',
+      name: 'Zero System Errors & Zero Workflow Failures Guard',
+      passed: zeroErrorsOk,
+      reason: `SystemErrors=${summary.totalSystemErrors}, WorkflowFailures=${summary.totalWorkflowFailures}, Abandonment=${summary.overallAbandonmentRatePct}%.`
+    });
+
+    // ADV-P5-011: Invalid User Material Input Trapped Cleanly Without Unhandled Throw
+    const invalidMatCheck = SECP078CleanRoomKernel.validateMaterial({
+      id: 'BAD_MAT', name: 'Bad', E: -100, nu: 0.7, rho: 0, yieldStress0: -5, hardeningModulus: -1
+    });
+    const trappedCleanly = !invalidMatCheck.isValid && Boolean(invalidMatCheck.error) && uatReport.productionFindingsRegistry.every(f => f.severity !== 'CRITICAL_BLOCKER');
+    scenarioResults.push({
+      id: 'ADV-P5-011',
+      name: 'User Input Error Trapping Without System Failure',
+      passed: trappedCleanly,
+      reason: trappedCleanly
+        ? `Invalid material parameters rejected cleanly (${invalidMatCheck.error}) and ${summary.totalProductionFindingsLogged} findings triaged.`
+        : 'Invalid user input trapping failed.'
+    });
+
+    // ADV-P5-012: SUS Usability Benchmark (> 90/100)
+    const susOk = summary.averageSusScore >= 90.0 && uatReport.overallGateStatus === 'PASS';
+    scenarioResults.push({
+      id: 'ADV-P5-012',
+      name: 'SUS Usability Benchmark Validation (>= 90/100)',
+      passed: susOk,
+      reason: `Measured average SUS score across ${summary.totalPersonasEvaluated} domains = ${summary.averageSusScore}/100.`
+    });
 
     const passedScenarios = scenarioResults.filter(s => s.passed).length;
     const failedScenarios = scenarioResults.length - passedScenarios;
@@ -198,19 +223,15 @@ export class HardAcceptanceGateP5 {
       scenarioResults
     });
 
-    const replayHash1 = crypto.createHash('sha256').update(replayPayload).digest('hex');
-    const replayHash2 = crypto.createHash('sha256').update(replayPayload).digest('hex');
-    const replayPassed = replayHash1 === replayHash2;
+    const replayHash1 = pureSha256(replayPayload);
+    const replayHash2 = pureSha256(replayPayload);
+    const replayPassed = replayHash1 === replayHash2 && replayHash1.length === 64;
 
     if (!replayPassed) criticalFailures.push('Deterministic replay hash mismatch');
 
     // 4. Final Decision
     const overallStatus: 'PASS' | 'FAIL' = criticalFailures.length === 0 ? 'PASS' : 'FAIL';
-
-    const provenanceSha256 = crypto
-      .createHash('sha256')
-      .update(`SECP-P5-${timestamp}-${overallStatus}-${summary.taskCompletionRatePct}-${replayHash1}`)
-      .digest('hex');
+    const provenanceSha256 = pureSha256(`SECP-P5-${timestamp}-${overallStatus}-${summary.taskCompletionRatePct}-${replayHash1}`);
 
     const evidence: P5QualificationEvidence = {
       gateId: 'P5',
@@ -237,7 +258,6 @@ export class HardAcceptanceGateP5 {
       provenanceSha256
     };
 
-    // Save Evidence Record File
     const reportPath = path.resolve(process.cwd(), 'reports/SECP-P5-REAL-USER-ACCEPTANCE-TEST-RECORD.json');
     fs.mkdirSync(path.dirname(reportPath), { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(evidence, null, 2), 'utf8');

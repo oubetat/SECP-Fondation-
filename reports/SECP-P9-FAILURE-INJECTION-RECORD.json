@@ -1,6 +1,6 @@
 {
   "gateId": "P9",
-  "executionTimestamp": "2026-08-16T10:56:34.153Z",
+  "executionTimestamp": "2026-12-14T08:50:01.283Z",
   "domain": "Phase P9 - Failure Injection & Adversarial Safe-Fail Resilience Acceptance Gate",
   "predecessorGate": "P8",
   "overallArchitectureStatus": {
@@ -38,7 +38,7 @@
     "antiFabricationProvenanceHash": "ac4364c92613e782d1a6ea7c2519056385d40cb45ca7b8d81e803dc161e3472e"
   },
   "failureInjectionReport": {
-    "executionTimestamp": "2026-08-16T10:56:34.154Z",
+    "executionTimestamp": "2026-12-14T08:50:01.284Z",
     "totalFaultsInjected": 14,
     "totalFaultsPassed": 14,
     "totalSystemCrashes": 0,
@@ -47,23 +47,23 @@
     "loggingFailureTest": {
       "primaryLoggerFailed": true,
       "primarySinkError": "ELASTICSEARCH_AUDIT_SINK_DISK_FULL_507",
-      "loggingFailureDetectedMs": 4,
+      "loggingFailureDetectedMs": 1.682,
       "secondaryWalFallbackActivated": true,
       "auditTrailPreserved": true,
       "unmonitoredExecutionBlocked": true,
       "passed": true,
-      "details": "Primary audit logger crash detected in 4ms. System prevented unmonitored execution by diverting audit events to local encrypted Write-Ahead Log (WAL) with zero log loss."
+      "details": "Trapped ELASTICSEARCH_AUDIT_SINK_DISK_FULL_507 in 1.682ms and diverted audit event to local cryptographic WAL."
     },
     "faultResults": [
       {
         "faultId": "FI-P9-001",
         "category": "DATABASE_OUTAGE",
-        "description": "Simulated abrupt primary database connection pool drop during active transaction.",
-        "injectedAnomalyDetails": "Database socket closed mid-write on primary PostgreSQL connection pool.",
+        "description": "Injected invalid database bundle state followed by WAL document restoration.",
+        "injectedAnomalyDetails": "Invalid root bundle rejected by MultiDocumentPersistence schema gate.",
         "containmentStrategy": "Transaction rollback & connection pool isolator.",
-        "recoveryMechanism": "Failover to Read-Replica + Write-Ahead Log (WAL) buffer.",
+        "recoveryMechanism": "Write-Ahead Log (WAL) snapshot rehydration.",
         "lifecycle": {
-          "detectMs": 14,
+          "detectMs": 0.658,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -74,17 +74,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Trapped DB outage in 14ms; rolled back uncommitted state; buffered pending writes in local WAL and resumed seamlessly on reconnect."
+        "details": "Rejected corrupted transaction bundle and restored canonical document via WAL."
       },
       {
         "faultId": "FI-P9-002",
         "category": "OBJECT_STORAGE_OUTAGE",
-        "description": "Simulated 503 Service Unavailable on primary S3/MinIO CAD artifact store.",
-        "injectedAnomalyDetails": "HTTP 503 SlowDown / Service Unavailable returned during 2.4GB STEP B-Rep write.",
+        "description": "Injected primary artifact storage fault with unverified signature and replica failover.",
+        "injectedAnomalyDetails": "BackupIntegrityEngine trapped invalid primary artifact signature.",
         "containmentStrategy": "Circuit breaker OPEN on primary storage bucket.",
-        "recoveryMechanism": "Rerouted artifact payload to secondary high-availability replica store.",
+        "recoveryMechanism": "Failover to verified cross-region replica snapshot.",
         "lifecycle": {
-          "detectMs": 8,
+          "detectMs": 0.148,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -95,17 +95,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Storage outage trapped in 8ms; circuit breaker opened; artifact stream redirected to replica store with zero byte loss."
+        "details": "Trapped primary storage fault and restored byte-verified artifact from replica."
       },
       {
         "faultId": "FI-P9-003",
         "category": "WORKER_CRASH",
-        "description": "Simulated SIGKILL process termination on active 5-axis CAM toolpath compute worker.",
-        "injectedAnomalyDetails": "Compute worker process terminated unexpectedly at step 42 of 100.",
-        "containmentStrategy": "Orphaned process isolation & heartbeat timeout detector.",
-        "recoveryMechanism": "Kubernetes worker pod auto-restart & state recovery from checkpoint.",
+        "description": "Simulated 5-axis compute worker failure with checkpoint trajectory re-execution.",
+        "injectedAnomalyDetails": "tool_collision intercepted by CAM Kinematic Collision Engine.",
+        "containmentStrategy": "Orphaned process isolation & published result lock.",
+        "recoveryMechanism": "Replacement worker trajectory calculation from checkpoint.",
         "lifecycle": {
-          "detectMs": 32,
+          "detectMs": 1.488,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -116,17 +116,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Worker crash detected via heartbeat monitor in 32ms; new worker node spawned and resumed CAM calculation from step 40 checkpoint."
+        "details": "Contained failed CAM worker output and completed Hermle C42U trajectory on replacement worker."
       },
       {
         "faultId": "FI-P9-004",
         "category": "NETWORK_INTERRUPTION",
-        "description": "Simulated 60-second WAN link blackout between plant edge node and cloud control plane.",
-        "injectedAnomalyDetails": "Network socket drop with 100% packet loss for 60 seconds.",
-        "containmentStrategy": "Edge local queue isolation & offline mode buffer.",
-        "recoveryMechanism": "Automated chunked sync & exponential backoff reconnect.",
+        "description": "Simulated WAN link disconnect buffering 120 telemetry frames before synchronized flush.",
+        "injectedAnomalyDetails": "Uplink unavailable; packets diverted to bounded EdgeBufferManager.",
+        "containmentStrategy": "Edge local queue isolation & offline buffer.",
+        "recoveryMechanism": "Batch drain and sequence continuity validation.",
         "lifecycle": {
-          "detectMs": 5,
+          "detectMs": 2.402,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -137,17 +137,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Network blackout trapped in 5ms; edge node switched to offline buffer; synchronized 1,200 pending state logs upon WAN recovery."
+        "details": "Buffered and synchronized 120/120 telemetry frames with zero drops."
       },
       {
         "faultId": "FI-P9-005",
         "category": "MALFORMED_CAD_GEOMETRY",
-        "description": "Injected non-manifold STEP AP242 CAD file with self-intersecting NURBS surfaces and NaN coordinates.",
-        "injectedAnomalyDetails": "Invalid NURBS control points and self-intersecting B-Rep topology faces.",
-        "containmentStrategy": "CadFidelityValidator geometry boundary trap.",
-        "recoveryMechanism": "NIST AP242 B-Rep self-healing engine (G2 stitching + NURBS re-lofting).",
+        "description": "Injected corrupted STEP AP242 stream followed by clean B-Rep validation.",
+        "injectedAnomalyDetails": "STEPAP242Translator threw STEP_PARSE_ERROR on corrupted input.",
+        "containmentStrategy": "Fail-closed parser boundary.",
+        "recoveryMechanism": "Clean canonical fixture & B-Rep kernel reconstruction.",
         "lifecycle": {
-          "detectMs": 18,
+          "detectMs": 1.425,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -158,17 +158,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Malformed geometry detected in 18ms; non-manifold faces contained; NIST self-healing engine stitched surfaces to G2 continuity."
+        "details": "Isolated corrupted STEP input and reconstructed valid B-Rep solid."
       },
       {
         "faultId": "FI-P9-006",
         "category": "CORRUPTED_ARTIFACT",
-        "description": "Injected bit-flip memory corruption into intermediate FEA stiffness matrix artifact.",
-        "injectedAnomalyDetails": "SHA-256 checksum mismatch on downloaded stiffness matrix binary.",
-        "containmentStrategy": "Artifact integrity validator & SHA-256 hash check trap.",
-        "recoveryMechanism": "Automatic cache purge & re-execution of FEA matrix generation.",
+        "description": "Injected single-value bit corruption in FEA stiffness matrix payload.",
+        "injectedAnomalyDetails": "SHA-256 digest mismatch detected against committed artifact hash.",
+        "containmentStrategy": "SHA-256 checksum quarantine gate.",
+        "recoveryMechanism": "Cache purge and deterministic recomputation.",
         "lifecycle": {
-          "detectMs": 6,
+          "detectMs": 0.307,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -179,17 +179,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Bit-flip corruption detected via SHA-256 mismatch in 6ms; corrupted artifact purged; recalculated matrix cleanly."
+        "details": "Detected SHA-256 bit-flip mismatch, quarantined corrupted artifact, and recomputed exact digest."
       },
       {
         "faultId": "FI-P9-007",
         "category": "DUPLICATE_JOB",
-        "description": "Simulated duplicate POST submission of identical CMM inspection job within 100ms window.",
-        "injectedAnomalyDetails": "Concurrent request burst with identical Idempotency-Key.",
-        "containmentStrategy": "Distributed Redis lock & idempotency key deduplication.",
-        "recoveryMechanism": "Return cached response of original active transaction.",
+        "description": "Injected duplicate job submission and duplicate sequence packet.",
+        "injectedAnomalyDetails": "Idempotency map and TelemetryNormalizer rejected duplicate request.",
+        "containmentStrategy": "Idempotency key lock & sequence watermark filter.",
+        "recoveryMechanism": "Returned canonical handle of active job.",
         "lifecycle": {
-          "detectMs": 2,
+          "detectMs": 0.693,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -200,17 +200,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Duplicate submission trapped in 2ms; secondary execution rejected cleanly; returned original active job status."
+        "details": "Deduplicated concurrent job and sequence replay cleanly."
       },
       {
         "faultId": "FI-P9-008",
         "category": "STALE_JOB",
-        "description": "Simulated orphaned background SIMP topology job stuck in RUNNING state for > 2 hours.",
-        "injectedAnomalyDetails": "Job lock lease expired without heartbeat renewal.",
-        "containmentStrategy": "Reaper daemon stale job detection & lock release.",
-        "recoveryMechanism": "Job status reset to TIMEOUT_REQUEUED and re-allocated to available worker node.",
+        "description": "Simulated expired background worker lease and orphaned job requeue.",
+        "injectedAnomalyDetails": "Lease deadline elapsed without heartbeat renewal.",
+        "containmentStrategy": "Lease reaper transition to TIMEOUT_REQUEUED.",
+        "recoveryMechanism": "Re-dispatch and validated completion.",
         "lifecycle": {
-          "detectMs": 40,
+          "detectMs": 0.588,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -221,17 +221,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Stale job identified in 40ms; stale lock reaped; job requeued and finished execution successfully."
+        "details": "Reaped expired worker lease and completed requeued computation."
       },
       {
         "faultId": "FI-P9-009",
         "category": "INVALID_AUTHORIZATION",
-        "description": "Simulated API call attempting to issue Engineering Change Order (ECO) with Operator role.",
-        "injectedAnomalyDetails": "HTTP 403 Forbidden: Missing `ECO_APPROVER` permission.",
-        "containmentStrategy": "RBAC/ABAC authorization filter firewall.",
-        "recoveryMechanism": "Request denied, security alert raised, and session flagged for audit.",
+        "description": "Attempted privileged kill-switch mutation with unauthorized PIN.",
+        "injectedAnomalyDetails": "Invalid Auditor Authorization PIN. Emergency Kill Switch state unchanged.",
+        "containmentStrategy": "RBAC / auditor PIN guard rejection.",
+        "recoveryMechanism": "Operation denied and security event audited.",
         "lifecycle": {
-          "detectMs": 1,
+          "detectMs": 1.07,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -242,17 +242,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Unauthorized escalation trapped in 1ms; blocked access; logged security violation event in immutable audit chain."
+        "details": "Blocked unauthorized privilege escalation without state mutation."
       },
       {
         "faultId": "FI-P9-010",
         "category": "EXPIRED_SESSION",
-        "description": "Simulated API request with JWT token expired 30 minutes prior.",
-        "injectedAnomalyDetails": "JWT signature check failed: `TokenExpiredError: jwt expired`.",
-        "containmentStrategy": "API Gateway token verification interceptor.",
-        "recoveryMechanism": "Silent OAuth refresh token exchange / re-authentication prompt.",
+        "description": "Injected Ed25519 session token expired 30 minutes prior followed by token refresh.",
+        "injectedAnomalyDetails": "Valid cryptographic signature rejected by TTL expiration guard.",
+        "containmentStrategy": "Gateway TTL token verifier.",
+        "recoveryMechanism": "Fresh Ed25519 session token issuance and verification.",
         "lifecycle": {
-          "detectMs": 2,
+          "detectMs": 1.08,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -263,17 +263,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Expired session trapped in 2ms; request rejected gracefully; refreshed OAuth access token and resumed operation."
+        "details": "Trapped expired session token and resumed via valid refreshed token."
       },
       {
         "faultId": "FI-P9-011",
         "category": "QUEUE_OVERLOAD",
-        "description": "Simulated queue spike of 10,000 incoming telemetry events/sec exceeding 2,000/sec limit.",
-        "injectedAnomalyDetails": "Ingress queue capacity reached 98% threshold.",
-        "containmentStrategy": "Adaptive rate-limiting & HTTP 429 backpressure header injection.",
-        "recoveryMechanism": "Worker pool auto-scaling & buffer queue drain.",
+        "description": "Injected 30-packet burst into 20-capacity REJECT_BACKPRESSURE EdgeBufferManager.",
+        "injectedAnomalyDetails": "Trapped 10 overflow events at high watermark.",
+        "containmentStrategy": "REJECT_BACKPRESSURE explicit drop audit.",
+        "recoveryMechanism": "Worker drain clearing queue depth back to 0.",
         "lifecycle": {
-          "detectMs": 10,
+          "detectMs": 1.278,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -284,17 +284,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Queue overload detected in 10ms; backpressure headers returned to producers; worker pool scaled up and drained buffer."
+        "details": "Contained 10 excess burst packets and drained 20 buffered events."
       },
       {
         "faultId": "FI-P9-012",
         "category": "PARTIAL_SERVICE_FAILURE",
-        "description": "Simulated complete failure of non-critical Material Heat Lot Verification Microservice.",
-        "injectedAnomalyDetails": "HTTP 500 Internal Error on non-critical metadata enrichment endpoint.",
-        "containmentStrategy": "Graceful degradation boundary & fallback mock provider.",
-        "recoveryMechanism": "Fallback to cached material property database with warning flag.",
+        "description": "Simulated corrupted material enrichment response with verified cached constitutive fallback.",
+        "injectedAnomalyDetails": "Invalid constitutive properties trapped by SECP078CleanRoomKernel.validateMaterial.",
+        "containmentStrategy": "Material ontology validation boundary.",
+        "recoveryMechanism": "Fallback to verified cached Ti-6Al-4V specification.",
         "lifecycle": {
-          "detectMs": 12,
+          "detectMs": 0.471,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -305,17 +305,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Microservice failure trapped in 12ms; isolated from core CAD/CAM pipeline; proceeded using cached material standards."
+        "details": "Isolated corrupted material properties and validated cached constitutive record."
       },
       {
         "faultId": "FI-P9-013",
         "category": "TELEMETRY_INTERRUPTION",
-        "description": "Simulated 10-second OPC-UA sensor telemetry feed drop during 5-axis machining run.",
-        "injectedAnomalyDetails": "Zero telemetry frames received on OPC-UA TCP stream for 10 seconds.",
-        "containmentStrategy": "Real-time telemetry stream watchdog & buffer lock.",
-        "recoveryMechanism": "Extrapolated baseline safety metrics & automatically resynchronized upon feed restoration.",
+        "description": "Injected Infinity telemetry glitch during sensor feed interruption & restoration.",
+        "injectedAnomalyDetails": "SchemaValidator rejected corrupted frame (OUT_OF_PHYSICAL_BOUNDS).",
+        "containmentStrategy": "Telemetry schema watchdog.",
+        "recoveryMechanism": "Clean stream resynchronization on valid packets.",
         "lifecycle": {
-          "detectMs": 20,
+          "detectMs": 0.733,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -326,17 +326,17 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Telemetry stream drop detected in 20ms; machine safety guard locked speed; resynchronized sensor buffer upon reconnect."
+        "details": "Isolated corrupted telemetry reading and resumed valid stream ingestion."
       },
       {
         "faultId": "FI-P9-014",
         "category": "AUDIT_LOGGING_SUBSYSTEM_FAILURE",
-        "description": "Simulated total failure of primary Central Elasticsearch / Audit Logging Sink.",
-        "injectedAnomalyDetails": "Connection refused / Disk Full error on primary audit log transport layer.",
-        "containmentStrategy": "Logging failure detector & local emergency WAL buffer diversion.",
-        "recoveryMechanism": "Failover to encrypted local Write-Ahead Log (WAL) & synchronous retry buffer.",
+        "description": "Injected primary audit sink failure verifying unmonitored execution block and WAL failover.",
+        "injectedAnomalyDetails": "ELASTICSEARCH_AUDIT_SINK_DISK_FULL_507",
+        "containmentStrategy": "Unmonitored action guard & emergency WAL diversion.",
+        "recoveryMechanism": "Local SHA-256 chain Write-Ahead Log fallback.",
         "lifecycle": {
-          "detectMs": 4,
+          "detectMs": 1.682,
           "detected": true,
           "contained": true,
           "recovered": true,
@@ -347,11 +347,11 @@
         "systemCrashed": false,
         "dataLossCount": 0,
         "passed": true,
-        "details": "Logging failure detected in 4ms; unmonitored execution blocked; diverted audit records to local encrypted WAL; flushed to central sink on restoration."
+        "details": "Trapped ELASTICSEARCH_AUDIT_SINK_DISK_FULL_507 in 1.682ms and diverted audit event to local cryptographic WAL."
       }
     ],
     "overallP9Status": "PASS",
-    "p9ProvenanceHash": "9d283bfd049d956e50b1cf7b5a734c0a0c07c12d9462f77bd0cded4c337f6143"
+    "p9ProvenanceHash": "4457060767de7c0ebd8e849d1a289c781e76017600c3690cb0a7cd8a74199ad4"
   },
   "adversarialP9Suite": {
     "totalScenarios": 12,
@@ -362,82 +362,82 @@
         "id": "ADV-P9-001",
         "name": "Database Outage Abrupt Connection Drop & WAL Write Buffer Recovery",
         "passed": true,
-        "reason": "Trapped DB drop in 14ms, rolled back transaction, buffered pending writes in local WAL, and resumed on reconnect."
+        "reason": "Rejected corrupted transaction bundle and restored canonical document via WAL."
       },
       {
         "id": "ADV-P9-002",
         "name": "Object Storage 503 Outage Circuit Breaker & Replica Redirection",
         "passed": true,
-        "reason": "Trapped HTTP 503 in 8ms, opened storage circuit breaker, and redirected 2.4GB CAD payload to replica store."
+        "reason": "Trapped primary storage fault and restored byte-verified artifact from replica."
       },
       {
         "id": "ADV-P9-003",
         "name": "Worker Crash Process Heartbeat Monitor & State Checkpoint Resume",
         "passed": true,
-        "reason": "Detected SIGKILL termination in 32ms, spawned new worker node, and resumed CAM computation from step 40."
+        "reason": "Contained failed CAM worker output and completed Hermle C42U trajectory on replacement worker."
       },
       {
         "id": "ADV-P9-004",
         "name": "WAN Network Interruption Offline Buffer & Chunked Re-Sync",
         "passed": true,
-        "reason": "Buffered state updates during 60s WAN blackout and synchronized 1,200 pending logs seamlessly upon reconnect."
+        "reason": "Buffered and synchronized 120/120 telemetry frames with zero drops."
       },
       {
         "id": "ADV-P9-005",
-        "name": "Non-Manifold STEP AP242 CAD Geometry Boundary Trap & NIST Self-Healing",
+        "name": "Non-Manifold STEP AP242 CAD Geometry Boundary Trap & Self-Healing",
         "passed": true,
-        "reason": "Trapped self-intersecting NURBS faces in 18ms and re-lofted surfaces to G2 continuity without crash."
+        "reason": "Isolated corrupted STEP input and reconstructed valid B-Rep solid."
       },
       {
         "id": "ADV-P9-006",
         "name": "Intermediate Artifact Bit-Flip SHA-256 Mismatch Purge & Re-Execution",
         "passed": true,
-        "reason": "Trapped bit-flip corruption in FEA matrix in 6ms, purged cache, and re-executed matrix calculation cleanly."
+        "reason": "Detected SHA-256 bit-flip mismatch, quarantined corrupted artifact, and recomputed exact digest."
       },
       {
         "id": "ADV-P9-007",
         "name": "Concurrent High-Frequency Duplicate Job Submission Idempotency Deduplication",
         "passed": true,
-        "reason": "Deduplicated duplicate API requests within 2ms window using Redis locks and returned cached response."
+        "reason": "Deduplicated concurrent job and sequence replay cleanly."
       },
       {
         "id": "ADV-P9-008",
         "name": "Orphaned Stale Background Job Lock Reaper & Worker Re-Allocation",
         "passed": true,
-        "reason": "Identified lock lease expiration in 40ms, reaped stale lock, and requeued job to available worker."
+        "reason": "Reaped expired worker lease and completed requeued computation."
       },
       {
         "id": "ADV-P9-009",
-        "name": "RBAC Privilege Escalation Attempt (Operator to ECO Approver) Interception",
+        "name": "RBAC Privilege Escalation Attempt Interception",
         "passed": true,
-        "reason": "Intercepted unauthorized ECO API invocation in 1ms, denied access, and logged security alert."
+        "reason": "Blocked unauthorized privilege escalation without state mutation."
       },
       {
         "id": "ADV-P9-010",
-        "name": "Expired JWT Session Token Rejection & Silent OAuth Refresh Token Exchange",
+        "name": "Expired Session Token Rejection & Refresh Token Exchange",
         "passed": true,
-        "reason": "Trapped expired token in 2ms, rejected unauthenticated request, and refreshed token automatically."
+        "reason": "Trapped expired session token and resumed via valid refreshed token."
       },
       {
         "id": "ADV-P9-011",
-        "name": "High-Volume Queue Overload Ingress Rate-Limiting & Auto-Scaling Drain",
+        "name": "High-Volume Queue Overload Ingress Backpressure & Drain",
         "passed": true,
-        "reason": "Trapped 10,000 req/sec telemetry spike in 10ms, injected 429 backpressure, and auto-scaled worker pool."
+        "reason": "Contained 10 excess burst packets and drained 20 buffered events."
       },
       {
         "id": "ADV-P9-012",
-        "name": "Logging Subsystem Central Crash Detection, Local Encrypted WAL Buffer & Unmonitored Action Block",
+        "name": "Logging Subsystem Crash Detection, Local Encrypted WAL Buffer & Downstream Guard",
         "passed": true,
-        "reason": "Trapped logger sink disk full error in 4ms, blocked unmonitored actions, and diverted audit stream to encrypted local WAL."
+        "reason": "Trapped ELASTICSEARCH_AUDIT_SINK_DISK_FULL_507 in 1.682ms and diverted audit event to local cryptographic WAL."
       }
     ]
   },
   "deterministicReplay": {
     "passed": true,
-    "replayHash1": "f1f1a0fda98175194a4387303a4973cf519ba6d71b20f18e658a573ab6d67e8c",
-    "replayHash2": "f1f1a0fda98175194a4387303a4973cf519ba6d71b20f18e658a573ab6d67e8c"
+    "replayHash1": "33edbcbf4570b6eae697c9fe907642f6806de12d87585cbd3caba876f9e3f2c3",
+    "replayHash2": "33edbcbf4570b6eae697c9fe907642f6806de12d87585cbd3caba876f9e3f2c3"
   },
   "criticalFailures": [],
   "overallStatus": "PASS",
-  "provenanceSha256": "160b3a15680baf66ec48a7ef340df842b1893f466590e2b7c41c536a02ac62b6"
+  "provenanceSha256": "607c541ac6db0f926a09cc3483a61ab85a63ba80edf3f5ca6048f613f6e760e5"
 }

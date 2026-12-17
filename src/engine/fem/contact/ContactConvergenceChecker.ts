@@ -12,12 +12,14 @@ export class ContactConvergenceChecker {
       forceTolerance?: number;
       complementarityTolerance?: number;
       frictionTolerance?: number;
+      enforcement?: 'PENALTY' | 'LAGRANGE_MULTIPLIER' | 'AUGMENTED_LAGRANGIAN';
     } = {}
   ): ContactConvergenceResult {
     const gapTol = tolerances.gapTolerance ?? parameters.penetrationTolerance ?? 1e-4;
     const forceTol = tolerances.forceTolerance ?? 1e-3;
     const compTol = tolerances.complementarityTolerance ?? 1e-4;
     const fricTol = tolerances.frictionTolerance ?? 1e-3;
+    const enforcement = tolerances.enforcement ?? 'LAGRANGE_MULTIPLIER';
 
     let maxPenetration = 0.0;
     let maxComplementarity = 0.0;
@@ -27,15 +29,31 @@ export class ContactConvergenceChecker {
     const violations: string[] = [];
 
     for (const state of pointStates) {
-      if (state.status === 'OPEN') continue;
+      if (state.status === 'OPEN') {
+        if (Math.abs(state.contactPressure) > forceTol) {
+          violations.push(`OPEN point ${state.pointId} has non-zero contact pressure (${state.contactPressure})`);
+        }
+        continue;
+      }
+
+      if (!Number.isFinite(state.gap) || !Number.isFinite(state.contactPressure)) {
+        violations.push(`Non-finite contact state at point ${state.pointId}`);
+        continue;
+      }
+
+      if (state.contactPressure < -forceTol) {
+        violations.push(`Tensile contact pressure (${state.contactPressure}) at point ${state.pointId}`);
+      }
 
       // 1. Penetration gap residual
       if (state.penetration > maxPenetration) {
         maxPenetration = state.penetration;
       }
 
-      // 2. Complementarity residual |g_n * lambda_n|
-      const compVal = Math.abs(state.gap * state.contactPressure);
+      // 2. Complementarity / constitutive penalty residual
+      const compVal = enforcement === 'PENALTY'
+        ? Math.abs(state.contactPressure - parameters.penaltyStiffness * Math.max(0, state.penetration))
+        : Math.abs(state.gap * state.contactPressure);
       if (compVal > maxComplementarity) {
         maxComplementarity = compVal;
       }
@@ -59,12 +77,15 @@ export class ContactConvergenceChecker {
 
     const forceResidual = Math.sqrt(totalForceNormSq);
 
-    if (maxPenetration > gapTol) {
-      violations.push(`Max penetration (${maxPenetration.toExponential(3)}) exceeds gap tolerance (${gapTol.toExponential(3)})`);
-    }
-
-    if (maxComplementarity > compTol) {
-      violations.push(`Complementarity violation (${maxComplementarity.toExponential(3)}) exceeds tolerance (${compTol.toExponential(3)})`);
+    if (enforcement !== 'PENALTY') {
+      if (maxPenetration > gapTol) {
+        violations.push(`Max penetration (${maxPenetration.toExponential(3)}) exceeds gap tolerance (${gapTol.toExponential(3)})`);
+      }
+      if (maxComplementarity > compTol) {
+        violations.push(`Complementarity violation (${maxComplementarity.toExponential(3)}) exceeds tolerance (${compTol.toExponential(3)})`);
+      }
+    } else if (maxComplementarity > Math.max(compTol, forceResidual * 1e-6)) {
+      violations.push(`Penalty constitutive residual (${maxComplementarity.toExponential(3)}) exceeds tolerance`);
     }
 
     if (maxFrictionViolation > fricTol) {

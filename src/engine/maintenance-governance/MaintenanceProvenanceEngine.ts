@@ -4,12 +4,18 @@
  */
 
 import { MaintenanceWorkOrder, MaintenanceProvenanceRecord } from './MaintenanceGovernanceTypes';
+import { pureSha256 } from '../../polyfills/crypto';
 
 export class MaintenanceProvenanceEngine {
   public static createProvenanceRecord(wo: MaintenanceWorkOrder, evidenceHash: string, signedBy: string): MaintenanceProvenanceRecord {
     const timestamp = new Date().toISOString();
-    const payload = `${wo.workOrderId}|${evidenceHash}|${signedBy}|${timestamp}`;
-    const sig = `sig-maint-${this.simpleHash(payload)}`;
+    const canonicalPayload = JSON.stringify({
+      workOrderId: wo.workOrderId,
+      evidenceHash,
+      signedBy
+    });
+    const digest = pureSha256(canonicalPayload);
+    const sig = `sig-maint-${digest.slice(0, 16).toUpperCase()}`;
 
     return {
       recordId: `maint-prov-${wo.workOrderId}`,
@@ -19,14 +25,5 @@ export class MaintenanceProvenanceEngine {
       immutableSignature: sig,
       timestamp
     };
-  }
-
-  private static simpleHash(input: string): string {
-    let hash = 0x87654321;
-    for (let i = 0; i < input.length; i++) {
-      hash = (hash << 5) - hash + input.charCodeAt(i);
-      hash &= hash;
-    }
-    return Math.abs(hash).toString(16).toUpperCase();
   }
 }

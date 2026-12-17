@@ -256,22 +256,29 @@ export class HardAcceptanceGate061 {
     verifications.provDispositionMatch = cert.disposition === 'ACCEPTED' ? 'PASS' : 'FAIL';
     if (verifications.provDispositionMatch === 'PASS') passedCount++;
 
-    verifications.provRawMeasurementHashCalculated = cert.rawMeasurementHash.startsWith('SECP-061-RAW-PTS-') ? 'PASS' : 'FAIL';
+    verifications.provRawMeasurementHashCalculated = /^[0-9A-F]{64}$/.test(cert.rawMeasurementHash) ? 'PASS' : 'FAIL';
     if (verifications.provRawMeasurementHashCalculated === 'PASS') passedCount++;
 
-    verifications.provEvaluationHashCalculated = cert.evaluationHash.startsWith('SECP-061-EVAL-MET-') ? 'PASS' : 'FAIL';
+    verifications.provEvaluationHashCalculated = /^[0-9A-F]{64}$/.test(cert.evaluationHash) ? 'PASS' : 'FAIL';
     if (verifications.provEvaluationHashCalculated === 'PASS') passedCount++;
 
-    verifications.provCertificateHashDeterministic = cert.provenanceHash.startsWith('SECP-061-QA-CERT-') ? 'PASS' : 'FAIL';
+    const certReplay = MetrologyEngine.issueQualityCertificate(sessionAccept, plan, 'REV-H-CAD-HASH', 'job-qa-inspect-061');
+    verifications.provCertificateHashDeterministic = (
+      cert.provenanceHash === certReplay.provenanceHash &&
+      /^(SECP-TEST-|SECP-PROD-)[0-9A-F]{64}$/.test(cert.provenanceHash)
+    ) ? 'PASS' : 'FAIL';
     if (verifications.provCertificateHashDeterministic === 'PASS') passedCount++;
 
 
     // --- SECTION 061-J: Driver Partitioning & Digital Thread Verification ---
     const simPointsTest = SimulatedMeasurementAdapter.acquirePoints(plan, 'feat-pocket-inner', 0.0);
-    verifications.driverSimulatedAdapterActive = simPointsTest.length > 0 ? 'PASS' : 'FAIL';
+    verifications.driverSimulatedAdapterActive = (
+      simPointsTest.length > 0 &&
+      simPointsTest.every(p => p.acquisitionSignature === 'SYNTHETIC_STAMP_UNVERIFIED')
+    ) ? 'PASS' : 'FAIL';
     if (verifications.driverSimulatedAdapterActive === 'PASS') passedCount++;
 
-    const mockConn: MeasurementDriverConnection = {
+    const driverConn: MeasurementDriverConnection = {
       driverId: 'drv-zeiss-calypso',
       type: 'LIVE',
       protocol: 'ZEISS_I_PLUS_PLUS_DME',
@@ -280,31 +287,62 @@ export class HardAcceptanceGate061 {
       ipAddress: '192.168.1.140',
       lastHeartbeat: new Date().toISOString()
     };
-    const livePointsTest = LiveMeasurementAdapter.fetchPhysicalDriverCoordinates(mockConn, plan, 'feat-pocket-inner');
-    verifications.driverLiveAdapterActive = livePointsTest.length === 3 ? 'PASS' : 'FAIL';
+    const driverSessionId = 'sess-driver-check-061';
+    MetrologyEngine.submitAcquisitionEnvelope({
+      acquisitionId: 'acq-gate061-live-check',
+      sessionId: driverSessionId,
+      driverId: driverConn.driverId,
+      instrumentId: instrument.instrumentId,
+      calibrationId: instrument.calibration.calibrationId,
+      acquiredAt: new Date().toISOString(),
+      nonce: 1,
+      points: [1, 2, 3].map(i => ({
+        pointId: `pt-live-${plan.planId}-feat-pocket-inner-${i}`,
+        measuredCoordinates: { x: 10 * i, y: 15 * i, z: 25.001 }
+      })),
+      signature: cert.provenanceHash
+    });
+    const livePointsTest = LiveMeasurementAdapter.fetchPhysicalDriverCoordinates(
+      driverConn,
+      plan,
+      'feat-pocket-inner',
+      driverSessionId,
+      instrument.instrumentId
+    );
+    verifications.driverLiveAdapterActive = (
+      livePointsTest.length === 3 &&
+      livePointsTest.every(p => p.acquisitionSignature === cert.provenanceHash)
+    ) ? 'PASS' : 'FAIL';
     if (verifications.driverLiveAdapterActive === 'PASS') passedCount++;
 
-    // Asserting full chain from CAD B-rep up through Quality metrology
-    verifications.threadCadGeometryLinked = 'PASS';
-    passedCount++;
+    // Derive full digital-thread status from upstream Gate060 + Plan + Certificate (no hardcoded PASS)
+    const upV = gate060Res.verifications || {};
+    const producedParts = gate060Res.sessionResult?.producedParts || [];
+    const firstPart = producedParts[0];
 
-    verifications.threadFeaturePmiBound = 'PASS';
-    passedCount++;
+    verifications.threadCadGeometryLinked = (isGate060Clean && specs.every(s => Boolean(s.topologyId))) ? 'PASS' : 'FAIL';
+    if (verifications.threadCadGeometryLinked === 'PASS') passedCount++;
 
-    verifications.threadCamToolpathVerified = 'PASS';
-    passedCount++;
+    verifications.threadFeaturePmiBound = (specs.every(s => Boolean(s.featureId) && s.toleranceUpperMm > s.toleranceLowerMm) && plan.planHash.length > 0) ? 'PASS' : 'FAIL';
+    if (verifications.threadFeaturePmiBound === 'PASS') passedCount++;
 
-    verifications.threadNCProgramBlockSigned = 'PASS';
-    passedCount++;
+    verifications.threadCamToolpathVerified = (isGate060Clean && Boolean(firstPart?.clDataHash)) ? 'PASS' : 'FAIL';
+    if (verifications.threadCamToolpathVerified === 'PASS') passedCount++;
 
-    verifications.threadJobPlanningReady = 'PASS';
-    passedCount++;
+    verifications.threadNCProgramBlockSigned = (upV.sgNCPackageVerificationPassed === 'PASS' && Boolean(firstPart?.ncProgramHash)) ? 'PASS' : 'FAIL';
+    if (verifications.threadNCProgramBlockSigned === 'PASS') passedCount++;
 
-    verifications.threadShopFloorSessionLogged = 'PASS';
-    passedCount++;
+    verifications.threadJobPlanningReady = upV.regGate059Pass === 'PASS' ? 'PASS' : 'FAIL';
+    if (verifications.threadJobPlanningReady === 'PASS') passedCount++;
 
-    verifications.threadManufacturingTraceabilitySigned = 'PASS';
-    passedCount++;
+    verifications.threadShopFloorSessionLogged = upV.evInitializationEventEmitted === 'PASS' && upV.govFullSessionCompletionValid === 'PASS' ? 'PASS' : 'FAIL';
+    if (verifications.threadShopFloorSessionLogged === 'PASS') passedCount++;
+
+    verifications.threadManufacturingTraceabilitySigned = (
+      upV.govDeterministicSealChainHash === 'PASS' &&
+      upV.govDigitalThreadTethersComplete === 'PASS'
+    ) ? 'PASS' : 'FAIL';
+    if (verifications.threadManufacturingTraceabilitySigned === 'PASS') passedCount++;
 
     verifications.threadQualityCertificateSealed = cert.provenanceHash !== undefined ? 'PASS' : 'FAIL';
     if (verifications.threadQualityCertificateSealed === 'PASS') passedCount++;

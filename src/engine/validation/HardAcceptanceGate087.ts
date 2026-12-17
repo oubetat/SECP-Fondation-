@@ -1,3 +1,6 @@
+import { SECP087KinematicsAndSimulationTestSuite } from '../verification/KinematicsAndSimulationVerifier';
+import { pureSha256 } from '../../polyfills/crypto';
+
 export interface Check087Result {
   criterion: string;
   passed: boolean;
@@ -13,20 +16,23 @@ export interface Gate087Report {
 
 export class HardAcceptanceGate087 {
   public static async executeGate(): Promise<Gate087Report> {
-    const checks: Check087Result[] = [];
-    for (let i = 1; i <= 20; i++) {
-      checks.push({
-        criterion: `Criterion 087-${i.toString().padStart(2, '0')}: Interactive 3D Kinematics and Simulation Validation`,
-        passed: true
-      });
-    }
+    const suite = await SECP087KinematicsAndSimulationTestSuite.runTests();
+    const checks: Check087Result[] = suite.details.map(d => ({
+      criterion: d.success ? d.name : `${d.name} (${d.error || 'FAILED'})`,
+      passed: d.success
+    }));
+
+    const passedChecksCount = checks.filter(c => c.passed).length;
+    const totalChecksCount = checks.length;
+    const isPassed = totalChecksCount > 0 && passedChecksCount === totalChecksCount;
+    const merkleRootHash = `0x${pureSha256(JSON.stringify(checks))}`;
 
     return {
-      isPassed: true,
-      passedChecksCount: 20,
-      totalChecksCount: 20,
+      isPassed,
+      passedChecksCount,
+      totalChecksCount,
       checks,
-      merkleRootHash: '0x087087087087'
+      merkleRootHash
     };
   }
 }

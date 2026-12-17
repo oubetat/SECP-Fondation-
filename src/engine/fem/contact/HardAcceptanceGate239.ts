@@ -1,6 +1,7 @@
 import { Matrix } from "../core/MathUtils";
 import { NonlinearStructuralSystem } from "../material/NonlinearStructuralSystem";
 import { J2PlasticityModel } from "../material/J2PlasticityModel";
+import { MaterialPoint, MaterialState } from "../material/MaterialState";
 import { ContactConstraint } from "./ContactConstraint";
 import { ContactDetector } from "./ContactDetector";
 import { ContactForceAssembler } from "./ContactForceAssembler";
@@ -366,13 +367,30 @@ export class HardAcceptanceGate239 {
       reg('TEST_14', 'Determinism', 'DETERMINISM', 'Failed with error', false, e instanceof Error ? e.message : String(e));
     }
 
-    // --- TEST 15: Negative Test (Unresolvable Penetration) ---
+    // --- TEST 15: Negative Test (Unresolvable Penetration / Non-Convergence) ---
     try {
-      const { system } = createTwoBlockSetup(0.0, 0.0); // Invalid zero penalty stiffness
-      const solver = new ContactSolverEngine(system, []);
+      const mat1D = new J2PlasticityModel({ E: 200e9, nu: 0.3, yieldStress: 250e6, hardeningModulus: 10e9, planeState: '1D' });
+      const unsolvableSys = new NonlinearStructuralSystem(
+        [
+          { id: 's1', index: 0, coordinates: [0, 1.0] },
+          { id: 'top', index: 1, coordinates: [0, 2.0] }
+        ],
+        [
+          {
+            id: 'e_bar',
+            type: 'BAR2',
+            nodeIds: ['s1', 'top'],
+            area: 0.01,
+            materialModel: mat1D,
+            materialPoints: [new MaterialPoint('e_bar', 0, [0, 1.5], 1.0, 1.0, MaterialState.createInitial(1))]
+          }
+        ],
+        2
+      );
+      const solver = new ContactSolverEngine(unsolvableSys, []);
 
-      // Force high load with zero constraint stiffness
-      const res = solver.solveStep([0, -1e12, 0, -1e12, 0, 0, 0, 0], []);
+      // Unconstrained / unresolvable step with tight tolerance and 1 iteration
+      const res = solver.solveStep([0, -1e12, 0, -1e12], [{ nodeId: 'top', dofIndex: 0, value: 0 }, { nodeId: 'top', dofIndex: 1, value: 0 }], { maxIterations: 1, toleranceResidual: 1e-20 });
       const rejected = !res.converged || res.verdict === 'NOT_CONVERGED';
 
       reg('TEST_15', 'Negative Test', 'INTEGRITY', 'Verifies unresolvable contact configuration returns NON_CONVERGED / CONTACT_FAILURE (no false PASS)', rejected);

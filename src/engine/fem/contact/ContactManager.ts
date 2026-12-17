@@ -82,7 +82,8 @@ export class ContactManager {
     );
 
     const trialStates = this.stateManager.getAllTrialStates();
-    return ContactConvergenceChecker.evaluateConvergence(trialStates, defaultParams);
+    const enforcement = this.pairs.length > 0 ? this.pairs[0].data.enforcement : 'LAGRANGE_MULTIPLIER';
+    return ContactConvergenceChecker.evaluateConvergence(trialStates, defaultParams, { enforcement });
   }
 
   commitStep(step: number, iteration: number): void {

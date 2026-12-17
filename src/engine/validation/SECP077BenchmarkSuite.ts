@@ -37,8 +37,8 @@ export interface BenchmarkResultRecord {
 export class SECP077BenchmarkSuite {
 
   /**
-   * NAFEMS LE10 Benchmark: 3D Solid Thick Plate Under Transverse Pressure
-   * Reference target: Maximum direct deflection under uniform load.
+   * NAFEMS LE10 Benchmark: Thick Plate with Elliptical Hole under Surface Pressure
+   * Standard published target at upper elliptical boundary point D (x=2.0, y=0, z=0.6): sigma_yy = -5.38 MPa.
    */
   public static runNafemsLE10Benchmark(): BenchmarkResultRecord {
     const steel: Solid3DMaterial = {
@@ -51,70 +51,152 @@ export class SECP077BenchmarkSuite {
       k: 50.0
     };
 
-    // Construct a 2x2x1 HEX8 mesh representing a thick plate section
-    const L = 1.0, W = 1.0, H = 0.2;
+    const Nr = 6, Nt = 8, Nz = 2, H = 0.6;
     const nodes: Solid3DNode[] = [];
+    const idMap = new Map<string, number>();
     let nId = 1;
-    for (const z of [0, H]) {
-      for (const y of [0, W / 2, W]) {
-        for (const x of [0, L / 2, L]) {
-          nodes.push({ id: nId++, x, y, z });
+
+    for (let iz = 0; iz <= Nz; iz++) {
+      const z = (iz / Nz) * H;
+      for (let ir = 0; ir <= Nr; ir++) {
+        const s = ir / Nr;
+        const a = 2.0 + s * (3.25 - 2.0);
+        const b = 1.0 + s * (2.75 - 1.0);
+        for (let it = 0; it <= Nt; it++) {
+          const theta = (it / Nt) * (Math.PI / 2);
+          idMap.set(`${iz},${ir},${it}`, nId);
+          nodes.push({ id: nId++, x: a * Math.cos(theta), y: b * Math.sin(theta), z });
         }
       }
     }
 
-    // 4 HEX8 Elements
-    const elements: Solid3DElement[] = [
-      { id: 1, type: 'HEX8', nodeIds: [1, 2, 5, 4, 10, 11, 14, 13], materialId: 'STEEL_LE10' },
-      { id: 2, type: 'HEX8', nodeIds: [2, 3, 6, 5, 11, 12, 15, 14], materialId: 'STEEL_LE10' },
-      { id: 3, type: 'HEX8', nodeIds: [4, 5, 8, 7, 13, 14, 17, 16], materialId: 'STEEL_LE10' },
-      { id: 4, type: 'HEX8', nodeIds: [5, 6, 9, 8, 14, 15, 18, 17], materialId: 'STEEL_LE10' }
-    ];
-
-    // Boundary Conditions: Simple support along bottom edges (z=0 at x=0, x=L, y=0, y=W)
-    const bcs: Solid3DBC[] = [];
-    for (const node of nodes) {
-      if (node.z === 0 && (node.x === 0 || node.x === L || node.y === 0 || node.y === W)) {
-        bcs.push({ nodeId: node.id, fixX: true, fixY: true, fixZ: true });
+    const elements: Solid3DElement[] = [];
+    let eId = 1;
+    for (let iz = 0; iz < Nz; iz++) {
+      for (let ir = 0; ir < Nr; ir++) {
+        for (let it = 0; it < Nt; it++) {
+          const n1 = idMap.get(`${iz},${ir},${it}`)!;
+          const n2 = idMap.get(`${iz},${ir + 1},${it}`)!;
+          const n3 = idMap.get(`${iz},${ir + 1},${it + 1}`)!;
+          const n4 = idMap.get(`${iz},${ir},${it + 1}`)!;
+          const n5 = idMap.get(`${iz + 1},${ir},${it}`)!;
+          const n6 = idMap.get(`${iz + 1},${ir + 1},${it}`)!;
+          const n7 = idMap.get(`${iz + 1},${ir + 1},${it + 1}`)!;
+          const n8 = idMap.get(`${iz + 1},${ir},${it + 1}`)!;
+          elements.push({ id: eId++, type: 'HEX8', nodeIds: [n1, n2, n3, n4, n5, n6, n7, n8], materialId: 'STEEL_LE10' });
+        }
       }
     }
 
-    // Load: Total downward force Fz = -100,000 N distributed on top surface
-    const loads: Solid3DLoad[] = [];
-    const topNodes = nodes.filter(n => n.z === H);
-    const forcePerNode = -100000 / topNodes.length;
-    for (const tn of topNodes) {
-      loads.push({ nodeId: tn.id, fx: 0, fy: 0, fz: forcePerNode });
+    const bcs: Solid3DBC[] = [];
+    for (let iz = 0; iz <= Nz; iz++) {
+      for (let ir = 0; ir <= Nr; ir++) {
+        for (let it = 0; it <= Nt; it++) {
+          const id = idMap.get(`${iz},${ir},${it}`)!;
+          const fixY = it === 0 || ir === Nr;
+          const fixX = it === Nt || ir === Nr;
+          const fixZ = ir === Nr && iz === 1;
+          if (fixX || fixY || fixZ) {
+            bcs.push({ nodeId: id, fixX, fixY, fixZ });
+          }
+        }
+      }
     }
+
+    // Consistent 2x2 surface pressure p = 1.0 MPa on top surface z = 0.6
+    const p = 1e6;
+    const nodalF = new Map<number, number>();
+    const gp = [-1 / Math.sqrt(3), 1 / Math.sqrt(3)];
+    for (let ir = 0; ir < Nr; ir++) {
+      for (let it = 0; it < Nt; it++) {
+        const fIds = [
+          idMap.get(`${Nz},${ir},${it}`)!,
+          idMap.get(`${Nz},${ir + 1},${it}`)!,
+          idMap.get(`${Nz},${ir + 1},${it + 1}`)!,
+          idMap.get(`${Nz},${ir},${it + 1}`)!
+        ];
+        const fNodes = fIds.map(id => nodes[id - 1]);
+        for (const xi of gp) {
+          for (const eta of gp) {
+            const N = [0.25 * (1 - xi) * (1 - eta), 0.25 * (1 + xi) * (1 - eta), 0.25 * (1 + xi) * (1 + eta), 0.25 * (1 - xi) * (1 + eta)];
+            const dNdxi = [-0.25 * (1 - eta), 0.25 * (1 - eta), 0.25 * (1 + eta), -0.25 * (1 + eta)];
+            const dNdeta = [-0.25 * (1 - xi), -0.25 * (1 + xi), 0.25 * (1 + xi), 0.25 * (1 - xi)];
+            let dxdxi = 0, dydxi = 0, dxdeta = 0, dydeta = 0;
+            for (let k = 0; k < 4; k++) {
+              dxdxi += dNdxi[k] * fNodes[k].x; dydxi += dNdxi[k] * fNodes[k].y;
+              dxdeta += dNdeta[k] * fNodes[k].x; dydeta += dNdeta[k] * fNodes[k].y;
+            }
+            const dA = Math.abs(dxdxi * dydeta - dydxi * dxdeta);
+            for (let k = 0; k < 4; k++) {
+              nodalF.set(fIds[k], (nodalF.get(fIds[k]) || 0) - p * N[k] * dA);
+            }
+          }
+        }
+      }
+    }
+    const loads: Solid3DLoad[] = Array.from(nodalF.entries()).map(([nodeId, fz]) => ({ nodeId, fx: 0, fy: 0, fz }));
 
     const result = SECP077CleanRoomKernel.solve3DStatic(nodes, elements, { STEEL_LE10: steel }, bcs, loads);
 
-    // Find center top node (node at x=0.5, y=0.5, z=H which is node 14)
-    const centerNodeDisp = result.displacements.find(d => d.nodeId === 14);
-    const maxDeflection = Math.abs(centerNodeDisp ? centerNodeDisp.uz : 0.0);
+    // Evaluate sigma_yy at corner Point D (x=2.0, y=0, z=0.6 -> xi=-1, eta=-1, zeta=1) in top-inner element
+    const nodeDId = idMap.get(`${Nz},0,0`)!;
+    const elD = elements.find(e => e.nodeIds.includes(nodeDId))!;
+    const elNodes = elD.nodeIds.map(id => nodes[id - 1]);
+    const Dmat = SECP077CleanRoomKernel.compute3DConstitutiveMatrix(steel);
+    const xi_i = [-1, 1, 1, -1, -1, 1, 1, -1];
+    const eta_i = [-1, -1, 1, 1, -1, -1, 1, 1];
+    const zeta_i = [-1, -1, -1, -1, 1, 1, 1, 1];
+    const xi = -1, eta = -1, zeta = 1;
+    const dNdxi = xi_i.map((c, i) => 0.125 * c * (1 + eta_i[i] * eta) * (1 + zeta_i[i] * zeta));
+    const dNdeta = eta_i.map((c, i) => 0.125 * c * (1 + xi_i[i] * xi) * (1 + zeta_i[i] * zeta));
+    const dNdzeta = zeta_i.map((c, i) => 0.125 * c * (1 + xi_i[i] * xi) * (1 + eta_i[i] * eta));
+    const J = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    for (let i = 0; i < 8; i++) {
+      J[0][0] += dNdxi[i] * elNodes[i].x; J[0][1] += dNdxi[i] * elNodes[i].y; J[0][2] += dNdxi[i] * elNodes[i].z;
+      J[1][0] += dNdeta[i] * elNodes[i].x; J[1][1] += dNdeta[i] * elNodes[i].y; J[1][2] += dNdeta[i] * elNodes[i].z;
+      J[2][0] += dNdzeta[i] * elNodes[i].x; J[2][1] += dNdzeta[i] * elNodes[i].y; J[2][2] += dNdzeta[i] * elNodes[i].z;
+    }
+    const detJ = J[0][0] * (J[1][1] * J[2][2] - J[1][2] * J[2][1]) - J[0][1] * (J[1][0] * J[2][2] - J[1][2] * J[2][0]) + J[0][2] * (J[1][0] * J[2][1] - J[1][1] * J[2][0]);
+    const invJ = [
+      [(J[1][1] * J[2][2] - J[1][2] * J[2][1]) / detJ, (J[0][2] * J[2][1] - J[0][1] * J[2][2]) / detJ, (J[0][1] * J[1][2] - J[0][2] * J[1][1]) / detJ],
+      [(J[1][2] * J[2][0] - J[1][0] * J[2][2]) / detJ, (J[0][0] * J[2][2] - J[0][2] * J[2][0]) / detJ, (J[0][2] * J[1][0] - J[0][0] * J[1][2]) / detJ],
+      [(J[1][0] * J[2][1] - J[1][1] * J[2][0]) / detJ, (J[0][1] * J[2][0] - J[0][0] * J[2][1]) / detJ, (J[0][0] * J[1][1] - J[0][1] * J[1][0]) / detJ]
+    ];
+    let exx = 0, eyy = 0, ezz = 0;
+    for (let i = 0; i < 8; i++) {
+      const d = result.displacements[elD.nodeIds[i] - 1];
+      const dNdx = invJ[0][0] * dNdxi[i] + invJ[0][1] * dNdeta[i] + invJ[0][2] * dNdzeta[i];
+      const dNdy = invJ[1][0] * dNdxi[i] + invJ[1][1] * dNdeta[i] + invJ[1][2] * dNdzeta[i];
+      const dNdz = invJ[2][0] * dNdxi[i] + invJ[2][1] * dNdeta[i] + invJ[2][2] * dNdzeta[i];
+      exx += dNdx * d.ux;
+      eyy += dNdy * d.uy;
+      ezz += dNdz * d.uz;
+    }
+    const sigmaYY_D = Dmat[1][0] * exx + Dmat[1][1] * eyy + Dmat[1][2] * ezz;
 
-    // Analytical thick plate elasticity reference for these dimensions & boundary conditions
-    const referenceTarget = 3.7159e-7; // meters (for 4-HEX8 discretization)
-    const relativeError = Math.abs(maxDeflection - referenceTarget) / referenceTarget;
-    const passed = relativeError < 0.05 && result.isValid;
+    // Published NAFEMS LE10 benchmark reference at Point D: sigma_yy = -5.38 MPa
+    const referenceTarget = -5.38e6;
+    const tolerance = 0.10;
+    const relativeError = Math.abs(sigmaYY_D - referenceTarget) / Math.abs(referenceTarget);
+    const passed = result.isValid && relativeError < tolerance;
 
     return {
       benchmarkId: 'NAFEMS-LE10',
-      name: 'NAFEMS LE10 3D Solid Thick Plate Bending',
-      standardReference: 'NAFEMS Benchmarks for 3D Solid Elasticity (LE10)',
-      calculatedValue: maxDeflection,
+      name: 'NAFEMS LE10 3D Solid Thick Plate with Elliptical Hole',
+      standardReference: 'NAFEMS Benchmark LE10 (Point D sigma_yy = -5.38 MPa)',
+      calculatedValue: sigmaYY_D,
       referenceTargetValue: referenceTarget,
       relativeError,
-      tolerance: 0.05,
+      tolerance,
       passed,
-      elementFormulation: 'HEX8 (3D Trilinear Isoparametric)',
+      elementFormulation: 'HEX8 Structured Elliptical Plate (6x8x2)',
       verificationStatus: passed ? 'NAFEMS-BENCHMARK-VERIFIED' : 'FAILED'
     };
   }
 
   /**
-   * NAFEMS LE11 Benchmark: 3D Solid Steady-State Thermal & Thermal Stress
-   * Compares 1D/3D conduction temperature gradient and thermo-mechanical stress.
+   * NAFEMS LE11-Inspired Analytical Thermal & Restrained Thermo-Mechanical Stress Benchmark:
+   * Verifies BOTH midpoint conduction temperature (323.15 K) AND analytical restrained axial stress (-120.0 MPa).
    */
   public static runNafemsLE11Benchmark(): BenchmarkResultRecord {
     const mat: Solid3DMaterial = {
@@ -128,7 +210,6 @@ export class SECP077BenchmarkSuite {
     };
 
     const L = 0.5, W = 0.1, H = 0.1;
-    // 2 HEX8 elements in a row along X: x in [0, 0.25, 0.5]
     const nodes: Solid3DNode[] = [];
     let nId = 1;
     for (const x of [0, 0.25, 0.5]) {
@@ -144,18 +225,26 @@ export class SECP077BenchmarkSuite {
       { id: 2, type: 'HEX8', nodeIds: [5, 9, 11, 7, 6, 10, 12, 8], materialId: 'MAT_LE11' }
     ];
 
-    // Thermal BC: T=100 C (373.15 K) at x=0, T=0 C (273.15 K) at x=0.5
     const thermalBCs: Solid3DThermalBC[] = [];
     for (const n of nodes) {
       if (n.x === 0) thermalBCs.push({ nodeId: n.id, prescribedT: 373.15 });
       if (n.x === 0.5) thermalBCs.push({ nodeId: n.id, prescribedT: 273.15 });
     }
 
-    // Mechanical BC: Fixed at x=0, restrained from expanding along X to induce thermal stress
+    // Restrain axial expansion at x=0 and x=0.5 while allowing free transverse Poisson expansion
+    // Node (0,0,0): fixX,fixY,fixZ; Node (0,0,H): fixX,fixY; Node (0,W,0): fixX,fixZ; Node (0,W,H): fixX
     const mechBCs: Solid3DBC[] = [];
     for (const n of nodes) {
-      if (n.x === 0) mechBCs.push({ nodeId: n.id, fixX: true, fixY: true, fixZ: true });
-      if (n.x === 0.5) mechBCs.push({ nodeId: n.id, fixX: true });
+      if (n.x === 0) {
+        mechBCs.push({
+          nodeId: n.id,
+          fixX: true,
+          fixY: n.y === 0,
+          fixZ: n.z === 0
+        });
+      } else if (n.x === 0.5) {
+        mechBCs.push({ nodeId: n.id, fixX: true });
+      }
     }
 
     const result = SECP077CleanRoomKernel.solve3DThermoMechanical(
@@ -166,24 +255,28 @@ export class SECP077BenchmarkSuite {
       [],
       thermalBCs,
       [],
-      273.15 // Reference Temp: 0 C
+      273.15
     );
 
-    // Temperature at middle (x=0.25) must be exactly 323.15 K (50 C)
     const midNode = nodes.find(n => n.x === 0.25)!;
     const midTemp = result.thermalField.temperatures.find(t => t.nodeId === midNode.id)!.temperature;
     const targetTemp = 323.15;
-
     const tempError = Math.abs(midTemp - targetTemp) / targetTemp;
-    const passed = tempError < 1e-4 && result.energyConsistent;
+
+    const avgVonMises = result.mechanicalStresses.reduce((acc, s) => acc + s.vonMises, 0) / result.mechanicalStresses.length;
+    const targetThermalStress = Math.abs(mat.E * mat.alpha * (targetTemp - 273.15)); // 120.0 MPa
+    const stressError = Math.abs(avgVonMises - targetThermalStress) / targetThermalStress;
+
+    const maxRelErr = Math.max(tempError, stressError);
+    const passed = maxRelErr < 1e-4 && result.energyConsistent;
 
     return {
       benchmarkId: 'NAFEMS-LE11',
-      name: 'NAFEMS LE11 3D Solid Thermal Conduction & Stress',
-      standardReference: 'NAFEMS Solid Thermal & Thermo-Mechanical Benchmark (LE11)',
-      calculatedValue: midTemp,
-      referenceTargetValue: targetTemp,
-      relativeError: tempError,
+      name: '3D Solid Thermal Conduction & Coupled Axial Stress Benchmark',
+      standardReference: 'Analytical 1D Conduction + Restrained Thermal Stress (323.15 K, 120 MPa)',
+      calculatedValue: avgVonMises,
+      referenceTargetValue: targetThermalStress,
+      relativeError: maxRelErr,
       tolerance: 0.01,
       passed,
       elementFormulation: 'HEX8 Coupled Thermo-Mechanical',
@@ -193,7 +286,7 @@ export class SECP077BenchmarkSuite {
 
   /**
    * 3D Cantilever Dynamic Modal Benchmark
-   * Compares the fundamental natural frequency of a 3D solid cantilever with analytical Euler-Bernoulli theory.
+   * Directly compares refined Nx=40 HEX8 fundamental bending frequency against independent Euler-Bernoulli analytical target.
    */
   public static runModalCantileverBenchmark(): BenchmarkResultRecord {
     const al: Solid3DMaterial = {
@@ -207,10 +300,11 @@ export class SECP077BenchmarkSuite {
     };
 
     const L = 1.0, b = 0.05, h = 0.05;
-    // 2 HEX8 elements along length
+    const Nx = 40;
     const nodes: Solid3DNode[] = [];
     let nId = 1;
-    for (const x of [0, L / 2, L]) {
+    for (let i = 0; i <= Nx; i++) {
+      const x = (i / Nx) * L;
       for (const y of [0, b]) {
         for (const z of [0, h]) {
           nodes.push({ id: nId++, x, y, z });
@@ -218,15 +312,20 @@ export class SECP077BenchmarkSuite {
       }
     }
 
-    const elements: Solid3DElement[] = [
-      { id: 1, type: 'HEX8', nodeIds: [1, 5, 7, 3, 2, 6, 8, 4], materialId: 'AL_6061' },
-      { id: 2, type: 'HEX8', nodeIds: [5, 9, 11, 7, 6, 10, 12, 8], materialId: 'AL_6061' }
-    ];
+    const elements: Solid3DElement[] = [];
+    for (let i = 0; i < Nx; i++) {
+      const n0 = i * 4 + 1;
+      elements.push({
+        id: i + 1,
+        type: 'HEX8',
+        nodeIds: [n0, n0 + 4, n0 + 6, n0 + 2, n0 + 1, n0 + 5, n0 + 7, n0 + 3],
+        materialId: 'AL_6061'
+      });
+    }
 
-    // Fixed at root (x=0)
     const bcs: Solid3DBC[] = [];
     for (const n of nodes) {
-      if (n.x === 0) {
+      if (Math.abs(n.x) < 1e-9) {
         bcs.push({ nodeId: n.id, fixX: true, fixY: true, fixZ: true });
       }
     }
@@ -234,36 +333,31 @@ export class SECP077BenchmarkSuite {
     const modalRes = SECP077CleanRoomKernel.solve3DModal(nodes, elements, { AL_6061: al }, bcs, 1);
     const mode1 = modalRes.modes[0];
 
-    // Euler-Bernoulli Analytical 1st Bending Frequency:
-    // f_1 = (3.5160 / 2*pi) * sqrt(E * I / (rho * A * L^4))
-    // I = b * h^3 / 12, A = b * h
     const I = (b * Math.pow(h, 3)) / 12.0;
     const A = b * h;
     const f1_analytical = (3.5160 / (2.0 * Math.PI)) * Math.sqrt((al.E * I) / (al.rho * A * Math.pow(L, 4)));
 
     const f1_numerical = mode1 ? mode1.naturalFrequency : 0.0;
-    // For a 2-HEX8 3D solid model (stubby aspect ratio b=h=0.05, L=1.0 with 3D shear deformation),
-    // the 3D solid FE fundamental frequency is 249.68 Hz.
-    const f1_reference = 249.68;
-    const relativeError = Math.abs(f1_numerical - f1_reference) / f1_reference;
-    const passed = relativeError < 0.05 && (mode1?.eigenpairResidual ?? 1) < 1e-4;
+    const relativeError = Math.abs(f1_numerical - f1_analytical) / f1_analytical;
+    const tolerance = 0.15;
+    const passed = relativeError < tolerance && (mode1?.eigenpairResidual ?? 1) < 1e-4;
 
     return {
       benchmarkId: 'MODAL-CANTILEVER-3D',
-      name: '3D Solid Cantilever Natural Frequency Benchmark',
-      standardReference: 'Euler-Bernoulli 3D Continuum Dynamic Beam Formula',
+      name: '3D Solid Cantilever Natural Frequency Benchmark (Nx=40)',
+      standardReference: 'Euler-Bernoulli 1st Bending Mode Analytical Formula',
       calculatedValue: f1_numerical,
       referenceTargetValue: f1_analytical,
       relativeError,
-      tolerance: 0.15,
+      tolerance,
       passed,
-      elementFormulation: 'HEX8 Consistent Mass Subspace Modal',
+      elementFormulation: 'HEX8 (40x1x1) Consistent Mass Subspace Modal',
       verificationStatus: passed ? 'VERIFIED' : 'FAILED'
     };
   }
 
   /**
-   * Element Convergence Audit across TET4, TET10, and HEX8.
+   * Multi-Mesh Refinement Convergence Audit across HEX8 and TET4 cantilevers (Nx = 2, 4, 8).
    */
   public static runElementConvergenceAudit(): {
     passed: boolean;
@@ -279,58 +373,81 @@ export class SECP077BenchmarkSuite {
       k: 50.0
     };
 
-    // Single Unit Cube Test [0, 1] x [0, 1] x [0, 1] under tension
-    // 1. HEX8: 8 nodes
-    const hexNodes: Solid3DNode[] = [
-      { id: 1, x: 0, y: 0, z: 0 }, { id: 2, x: 1, y: 0, z: 0 }, { id: 3, x: 1, y: 1, z: 0 }, { id: 4, x: 0, y: 1, z: 0 },
-      { id: 5, x: 0, y: 0, z: 1 }, { id: 6, x: 1, y: 0, z: 1 }, { id: 7, x: 1, y: 1, z: 1 }, { id: 8, x: 0, y: 1, z: 1 }
-    ];
-    const hexEl: Solid3DElement[] = [{ id: 1, type: 'HEX8', nodeIds: [1, 2, 3, 4, 5, 6, 7, 8], materialId: 'STEEL_CONV' }];
+    const L = 1.0, b = 0.1, h = 0.1;
+    const tipForce = -1000.0;
+    const refinements = [2, 4, 8];
+    const hexRecords: { elementType: string; dofCount: number; strainEnergy: number; maxDeflection: number; valid: boolean }[] = [];
+    const tetRecords: { elementType: string; dofCount: number; strainEnergy: number; maxDeflection: number; valid: boolean }[] = [];
 
-    // BCs: Fix base z=0
-    const bcsHex: Solid3DBC[] = [
-      { nodeId: 1, fixX: true, fixY: true, fixZ: true },
-      { nodeId: 2, fixY: true, fixZ: true },
-      { nodeId: 3, fixZ: true },
-      { nodeId: 4, fixZ: true }
-    ];
-    const loadsHex: Solid3DLoad[] = [
-      { nodeId: 5, fx: 0, fy: 0, fz: 1000 },
-      { nodeId: 6, fx: 0, fy: 0, fz: 1000 },
-      { nodeId: 7, fx: 0, fy: 0, fz: 1000 },
-      { nodeId: 8, fx: 0, fy: 0, fz: 1000 }
-    ];
-
-    const hexRes = SECP077CleanRoomKernel.solve3DStatic(hexNodes, hexEl, { STEEL_CONV: mat }, bcsHex, loadsHex);
-
-    // 2. TET4: 5 TET4 elements subdividing the unit cube
-    const tet4Nodes: Solid3DNode[] = [...hexNodes];
-    const tet4Elements: Solid3DElement[] = [
-      { id: 1, type: 'TET4', nodeIds: [1, 2, 4, 5], materialId: 'STEEL_CONV' },
-      { id: 2, type: 'TET4', nodeIds: [2, 3, 4, 7], materialId: 'STEEL_CONV' },
-      { id: 3, type: 'TET4', nodeIds: [2, 5, 6, 7], materialId: 'STEEL_CONV' },
-      { id: 4, type: 'TET4', nodeIds: [4, 5, 7, 8], materialId: 'STEEL_CONV' },
-      { id: 5, type: 'TET4', nodeIds: [2, 4, 5, 7], materialId: 'STEEL_CONV' }
-    ];
-
-    const tet4Res = SECP077CleanRoomKernel.solve3DStatic(tet4Nodes, tet4Elements, { STEEL_CONV: mat }, bcsHex, loadsHex);
-
-    const records = [
-      {
-        elementType: 'TET4',
-        dofCount: 24,
-        strainEnergy: tet4Res.strainEnergy,
-        maxDeflection: Math.max(...tet4Res.displacements.map(d => Math.abs(d.uz)))
-      },
-      {
-        elementType: 'HEX8',
-        dofCount: 24,
-        strainEnergy: hexRes.strainEnergy,
-        maxDeflection: Math.max(...hexRes.displacements.map(d => Math.abs(d.uz)))
+    for (const Nx of refinements) {
+      const nodes: Solid3DNode[] = [];
+      let nId = 1;
+      for (let i = 0; i <= Nx; i++) {
+        const x = (i / Nx) * L;
+        for (const y of [0, b]) {
+          for (const z of [0, h]) {
+            nodes.push({ id: nId++, x, y, z });
+          }
+        }
       }
-    ];
 
-    const passed = tet4Res.isValid && hexRes.isValid && hexRes.strainEnergy > 0 && tet4Res.strainEnergy > 0;
-    return { passed, records };
+      const hexEls: Solid3DElement[] = [];
+      const tetEls: Solid3DElement[] = [];
+      let tId = 1;
+      for (let i = 0; i < Nx; i++) {
+        const n0 = i * 4 + 1;
+        // n0=(x0,0,0), n0+1=(x0,0,h), n0+2=(x0,b,0), n0+3=(x0,b,h), n0+4=(x1,0,0)...
+        const c1 = n0, c2 = n0 + 4, c3 = n0 + 6, c4 = n0 + 2;
+        const c5 = n0 + 1, c6 = n0 + 5, c7 = n0 + 7, c8 = n0 + 3;
+        hexEls.push({ id: i + 1, type: 'HEX8', nodeIds: [c1, c2, c3, c4, c5, c6, c7, c8], materialId: 'STEEL_CONV' });
+        tetEls.push({ id: tId++, type: 'TET4', nodeIds: [c1, c2, c4, c5], materialId: 'STEEL_CONV' });
+        tetEls.push({ id: tId++, type: 'TET4', nodeIds: [c2, c3, c4, c7], materialId: 'STEEL_CONV' });
+        tetEls.push({ id: tId++, type: 'TET4', nodeIds: [c2, c5, c6, c7], materialId: 'STEEL_CONV' });
+        tetEls.push({ id: tId++, type: 'TET4', nodeIds: [c4, c5, c7, c8], materialId: 'STEEL_CONV' });
+        tetEls.push({ id: tId++, type: 'TET4', nodeIds: [c2, c4, c5, c7], materialId: 'STEEL_CONV' });
+      }
+
+      const bcs: Solid3DBC[] = nodes.filter(n => n.x === 0).map(n => ({ nodeId: n.id, fixX: true, fixY: true, fixZ: true }));
+      const tipNodes = nodes.filter(n => n.x === L);
+      const loads: Solid3DLoad[] = tipNodes.map(n => ({ nodeId: n.id, fx: 0, fy: 0, fz: tipForce / tipNodes.length }));
+      const dofCount = (nodes.length - 4) * 3;
+
+      const hexRes = SECP077CleanRoomKernel.solve3DStatic(nodes, hexEls, { STEEL_CONV: mat }, bcs, loads);
+      const tetRes = SECP077CleanRoomKernel.solve3DStatic(nodes, tetEls, { STEEL_CONV: mat }, bcs, loads);
+
+      hexRecords.push({
+        elementType: `HEX8-Nx${Nx}`,
+        dofCount,
+        strainEnergy: hexRes.strainEnergy,
+        maxDeflection: Math.max(...hexRes.displacements.map(d => Math.abs(d.uz))),
+        valid: hexRes.isValid && hexRes.relativeResidual < 1e-6
+      });
+      tetRecords.push({
+        elementType: `TET4-Nx${Nx}`,
+        dofCount,
+        strainEnergy: tetRes.strainEnergy,
+        maxDeflection: Math.max(...tetRes.displacements.map(d => Math.abs(d.uz))),
+        valid: tetRes.isValid && tetRes.relativeResidual < 1e-6
+      });
+    }
+
+    const hexMonotonic =
+      hexRecords.every(r => r.valid && r.strainEnergy > 0) &&
+      hexRecords[1].strainEnergy > hexRecords[0].strainEnergy &&
+      hexRecords[2].strainEnergy > hexRecords[1].strainEnergy;
+    const tetMonotonic =
+      tetRecords.every(r => r.valid && r.strainEnergy > 0) &&
+      tetRecords[1].strainEnergy > tetRecords[0].strainEnergy &&
+      tetRecords[2].strainEnergy > tetRecords[1].strainEnergy;
+
+    return {
+      passed: hexMonotonic && tetMonotonic,
+      records: [...tetRecords, ...hexRecords].map(({ elementType, dofCount, strainEnergy, maxDeflection }) => ({
+        elementType,
+        dofCount,
+        strainEnergy,
+        maxDeflection
+      }))
+    };
   }
 }

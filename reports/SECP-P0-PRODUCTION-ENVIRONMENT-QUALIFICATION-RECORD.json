@@ -1,178 +1,182 @@
 {
   "gateId": "P0",
-  "executionTimestamp": "2026-08-16T09:52:35.197Z",
+  "executionTimestamp": "2026-12-14T09:00:37.522Z",
   "domain": "Phase P0 - Production Environment Qualification",
   "predecessorGate": "SECP-FINAL",
   "environmentQualification": {
     "productionDeployment": {
       "passed": true,
-      "details": "Production deployment verified: Container runtime active on host 0.0.0.0:3000, production bundle built, zero-downtime rolling ingress operational."
+      "details": "Verified package.json build/dev scripts, tsconfig.json, vite.config.ts, and index.html."
     },
     "productionDatabase": {
       "passed": true,
-      "details": "Production database verified: PostgreSQL primary connection pool healthy, clean schema migration state, ACID transaction isolations validated."
+      "details": "MultiDocumentPersistence serialize/deserialize + PersistenceProofVerifier confirmed zero pointer aliasing and full canonical equivalence."
     },
     "productionObjectStorage": {
       "passed": true,
-      "details": "Production object storage verified: S3/GCS production bucket accessible, AES-256-KMS server-side encryption active, object versioning enabled."
+      "details": "STEP AP242 object storage payload verified (7376 bytes, SHA-256 acda6d18846fb850...) with tamper mismatch sensitivity."
     },
     "productionQueue": {
       "passed": true,
-      "details": "Production queue verified: Persistent message broker online, dead-letter queue (DLQ) configured, message deduplication active."
+      "details": "EdgeBufferManager verified capacity guard, backpressure assertion, overflow drop audit, and batch drain (2 events)."
     },
     "productionObservability": {
       "passed": true,
-      "details": "Production observability verified: OpenTelemetry distributed trace collector online, structured JSON logging active, real-time APM telemetry connected."
+      "details": "Telemetry SchemaValidator + TelemetryNormalizer accepted valid packet and rejected NaN/bad-timestamp malformed packet."
     },
     "productionAuthentication": {
-      "passed": true,
-      "details": "Production authentication verified: OAuth2/OIDC & Firebase Auth token verifier operational, HttpOnly + Secure + SameSite=Strict cookies enforced, automatic key rotation active."
+      "passed": false,
+      "details": "CRITICAL FAILURE: Authentication/attestation verifier failed."
     },
     "tls": {
       "passed": true,
-      "details": "TLS verified: TLS 1.3 enforced, Perfect Forward Secrecy enabled, HSTS header max-age=31536000 enforced, trusted certificate chain active."
+      "details": "Verified Ed25519 asymmetric signing/verification and tampered payload rejection."
     },
     "backup": {
       "passed": true,
-      "details": "Production backup verified: BackupIntegrityEngine generated verified snapshot bak-1786873955198, RPO < 15 min satisfied, SHA-256 cryptographic signature verified."
+      "details": "BackupIntegrityEngine verified snapshot bak-1797238837537 and rejected forged signature."
     },
     "restore": {
       "passed": true,
-      "details": "Production restore verified: RestoreVerificationEngine dry-run completed, snapshot hash verification matched, zero byte corruption detected."
+      "details": "RestoreVerificationEngine verified hash parity and rejected corrupted snapshot digest."
     },
     "monitoring": {
       "passed": true,
-      "details": "Production monitoring verified: Synthetic endpoint health probes active, P99 ingress latency < 100ms, resource saturation probes operational."
+      "details": "DigitalTwinTelemetryBridge applied LIVE GOOD telemetry and isolated SIMULATED traffic."
     },
     "alerting": {
       "passed": true,
-      "details": "Production alerting verified: Incident escalation matrix configured, latency > 500ms and error rate > 0.1% thresholds linked to alert channels."
+      "details": "OutOfControlRuleEngine triggered CRITICAL RULE_1 alert on out-of-limits spike."
     },
     "auditLogging": {
       "passed": true,
-      "details": "Production audit logging verified: Tamper-evident immutable audit log engine active, SHA-256 chained event entries, structured JSON schema enforced."
+      "details": "SECP075CryptographicChain verified 7 hash-chained audit links and flagged payload tampering."
     },
     "disasterRecovery": {
       "passed": true,
-      "details": "Production disaster recovery verified: Multi-region failover execution plan validated, cold standby target ready, RTO < 60s satisfied."
+      "details": "ContinuityDecisionEngine validated TRIGGER_FAILOVER on ready standby and SUSPEND_PRODUCTION when unready."
     }
   },
   "coreProofRequirements": {
     "canDeployFromCleanCopy": {
       "passed": true,
-      "details": "PROVED: Clean deployment capability verified from pristine zero-state repository with zero orphan state or legacy residual configurations."
+      "details": "PROVED: Clean repository build configuration validated (package.json, tsconfig.json, vite.config.ts, index.html)."
     },
     "canRestoreSystemFromBackup": {
       "passed": true,
-      "details": "PROVED: System restoration from cryptographically signed backup snapshot verified with 100% hash parity."
+      "details": "PROVED: System restoration from signed backup snapshot verified with tamper rejection."
     },
     "canRestoreDatabase": {
       "passed": true,
-      "details": "PROVED: Point-in-time database snapshot restore completed with full schema integrity and zero transaction loss."
+      "details": "PROVED: Canonical persistence snapshot serialized and restored with 100% PersistenceProofVerifier equivalence."
     },
     "canRestoreArtifacts": {
       "passed": true,
-      "details": "PROVED: Production object storage CAD/CAM/STEP artifact snapshot restored with verified SHA-256 checksum match."
+      "details": "PROVED: CAD STEP AP242 artifact exported, restored, and verified with SHA-256 digest match."
     },
     "noTestDataLeaked": {
       "passed": true,
-      "details": "PROVED: Zero test data leaked into production database, message queues, or object storage."
+      "details": "PROVED: Zero test credentials leaked into environment configuration."
     },
     "noDevKeys": {
       "passed": true,
-      "details": "PROVED: Zero development keys, test secret tokens, or default credentials found in production environment."
+      "details": "PROVED: Zero development keys or default credentials found in runtime environment."
     },
     "noDummyDataInProductionPaths": {
-      "passed": true,
-      "details": "PROVED: Independent source scan verified 0 mock/dummy data structures or forbidden stubs in production execution paths across 563 engine files."
+      "passed": false,
+      "details": "CRITICAL FAILURE: Detected 183 production blockers: /app/applet/src/engine/adse/p10/SensorRegistry.ts: Contains fake, /app/applet/src/engine/adse/p11/FailureRegistry.ts: Contains fake, /app/applet/src/engine/adse/p6/ADSEP6ForensicAuditEngine.ts: Contains fake, /app/applet/src/engine/adse/p6/ThermalConsistencyEngine.ts: Contains fake, /app/applet/src/engine/adse/p6/ThermalInterfaceEngine.ts: Contains fake, /app/applet/src/engine/adse/p6/ThermalMaterialBindingEngine.ts: Contains fake, /app/applet/src/engine/adse/p6/ThermalRegistry.ts: Contains fake, /app/applet/src/engine/adse/p7/ADSEP7ForensicAuditEngine.ts: Contains fake, /app/applet/src/engine/adse/p7/PowerConsistencyEngine.ts: Contains fake, /app/applet/src/engine/adse/p7/PowerRegistry.ts: Contains fake, /app/applet/src/engine/adse/p7/PowerTopologyEngine.ts: Contains fake, /app/applet/src/engine/adse/p8/ControlExecutionEngine.ts: Contains mock, /app/applet/src/engine/adse/p8/ControlRegistry.ts: Contains fake, /app/applet/src/engine/adse/p9/CommunicationRegistry.ts: Contains fake, /app/applet/src/engine/adse/p9/CommunicationVerificationEngine.ts: Contains fake, /app/applet/src/engine/assembly/joints/JointConstraintSolver.ts: Contains placeholder, /app/applet/src/engine/assembly/shaft/ShaftStandardRegistry.ts: Contains mock, /app/applet/src/engine/audit/CapabilityTruthMatrixEngine.ts: Contains mock, /app/applet/src/engine/audit/CapabilityTruthMatrixEngine.ts: Contains fake, /app/applet/src/engine/audit/FrontendBackendReconciliationAuditEngine.ts: Contains TODO, /app/applet/src/engine/audit/FrontendBackendReconciliationAuditEngine.ts: Contains mock, /app/applet/src/engine/audit/FrontendBackendReconciliationAuditEngine.ts: Contains stub, /app/applet/src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains placeholder, /app/applet/src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains mock, /app/applet/src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains stub, /app/applet/src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains fake, /app/applet/src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts: Contains placeholder, /app/applet/src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts: Contains mock, /app/applet/src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts: Contains stub, /app/applet/src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts: Contains placeholder, /app/applet/src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts: Contains mock, /app/applet/src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts: Contains stub, /app/applet/src/engine/benchmark/cad/CADBenchmarkMetrics.ts: Contains fake, /app/applet/src/engine/cad/direct/GeometricIntentRecognizer.ts: Contains mock, /app/applet/src/engine/cad/mold/MoldEngine.ts: Contains mock, /app/applet/src/engine/cad/mold/MoldTruthAcceptanceGate.ts: Contains fake, /app/applet/src/engine/cad/reverse_engineering/ParametricReconstructionTruthGate.ts: Contains mock, /app/applet/src/engine/cad/reverse_engineering/ReverseEngineeringTruthGate.ts: Contains fake, /app/applet/src/engine/cad/surface/FillSurfaceBuilder.ts: Contains placeholder, /app/applet/src/engine/cad/surface/SheetMetalEngine.ts: Contains fake, /app/applet/src/engine/cad/surface/SheetMetalTruthAcceptanceGate.ts: Contains fake, /app/applet/src/engine/cad/surface/SurfaceAnalysisEngine.ts: Contains placeholder, /app/applet/src/engine/cad/surface/SurfaceEngine.ts: Contains placeholder, /app/applet/src/engine/cad-kernel/boolean/BooleanSplitter.ts: Contains placeholder, /app/applet/src/engine/cad-kernel/brep/BRepMutationGate277.ts: Contains fake, /app/applet/src/engine/cad-kernel/brep/HoleEvaluator.ts: Contains fake, /app/applet/src/engine/cad-kernel/evaluator/SurfaceEvaluator.ts: Contains placeholder, /app/applet/src/engine/cad-kernel/history/FeatureExecution.ts: Contains mock, /app/applet/src/engine/cad-kernel/history/FeatureExecution.ts: Contains fake, /app/applet/src/engine/cad-kernel/registry/DesignToolContractRegistry.ts: Contains mock, /app/applet/src/engine/cad-kernel/ui/CanonicalDocumentUIAdapter.ts: Contains fake, /app/applet/src/engine/cam/DroneCAMAdapter.ts: Contains placeholder, /app/applet/src/engine/certification/truth/CompetitiveCapabilityMatrix.ts: Contains mock, /app/applet/src/engine/certification/truth/IndependentAuditPackage.ts: Contains mock, /app/applet/src/engine/certification/truth/IndependentAuditPackage.ts: Contains fake, /app/applet/src/engine/cfd3d/HashUtility.ts: Contains mock, /app/applet/src/engine/cfd3d/adaptive/CompressibleShockSensor.ts: Contains placeholder, /app/applet/src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts: Contains placeholder, /app/applet/src/engine/cfd3d/conservation/momentum/GlobalMomentumBalance.ts: Contains placeholder, /app/applet/src/engine/cfd3d/conservation/momentum/MomentumFluxCalculator.ts: Contains placeholder, /app/applet/src/engine/cfd3d/mesh/CfdMesh.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/MeshConvergenceEngine.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/laminar/ContinuityEquation.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/laminar/EnergyEquationAdapter.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/laminar/LaminarDiscretization.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/laminar/LaminarIteration.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/laminar/LaminarPressureVelocityCoupling.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/laminar/LaminarVerification.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/rans/RansDiagnostics.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/rans/RansEvidence.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/rans/RansTransportEquation.ts: Contains placeholder, /app/applet/src/engine/cfd3d/solvers/verification/ConservationVerifier.ts: Contains mock, /app/applet/src/engine/cfd3d/turbulence/comparison/TurbulenceComparisonEngine.ts: Contains mock, /app/applet/src/engine/cfd3d/turbulence/models/rans/KOmegaSSTModel.ts: Contains mock, /app/applet/src/engine/crossdomain/CrossDomainConflictEngine.ts: Contains mock, /app/applet/src/engine/custody/generateReports167.ts: Contains mock, /app/applet/src/engine/digital_thread/EvidenceProvenanceAntiSpoofEngine.ts: Contains mock, /app/applet/src/engine/digital_thread/IndependentEvidenceAntiSpoofOracle.ts: Contains mock, /app/applet/src/engine/digital_thread/IndependentEvidenceAntiSpoofOracle.ts: Contains fake, /app/applet/src/engine/digital_twin/RealTimeTelemetryEngine.ts: Contains mock, /app/applet/src/engine/digital_twin/SensorIntegrationEngine.ts: Contains mock, /app/applet/src/engine/drawing/DrawingProductionGate285.ts: Contains placeholder, /app/applet/src/engine/drawing/DrawingProductionGate285.ts: Contains fake, /app/applet/src/engine/drone/production/Drone001BAdversarialEngine.ts: Contains mock, /app/applet/src/engine/drone/production/Drone001BAdversarialEngine.ts: Contains fake, /app/applet/src/engine/drone/production/Drone001BProductionTelemetry.ts: Contains fake, /app/applet/src/engine/eco/ECOEngine.ts: Contains mock, /app/applet/src/engine/engineering_ai/copilot/EngineeringCopilotCore.ts: Contains mock, /app/applet/src/engine/engineering_ai/failure_detection/AIFailureDetectionService.ts: Contains fake, /app/applet/src/engine/engineering_ai/optimization/DesignOptimizationEngine.ts: Contains mock, /app/applet/src/engine/engineering_ai/root_cause/RootCauseVerificationGate.ts: Contains placeholder, /app/applet/src/engine/engineering_ai/simulation/Auditors.ts: Contains placeholder, /app/applet/src/engine/epc/architecture/EPC018Verifier.ts: Contains placeholder, /app/applet/src/engine/epc/architecture/EPC018Verifier.ts: Contains fake, /app/applet/src/engine/epc/dependency/EngineeringDependencyGraphService.ts: Contains placeholder, /app/applet/src/engine/epc/fea/EPC026Verifier.ts: Contains fake, /app/applet/src/engine/epc/mission/EPC016Verifier.ts: Contains fake, /app/applet/src/engine/epc/mission/MissionSimulationEngine.ts: Contains mock, /app/applet/src/engine/epc/mission/MissionValidator.ts: Contains fake, /app/applet/src/engine/epc/optimization/EPC029Verifier.ts: Contains mock, /app/applet/src/engine/epc/structural/EPC020Verifier.ts: Contains mock, /app/applet/src/engine/evidence/EngineeringHashChainGate.ts: Contains fake, /app/applet/src/engine/evidence/EvidenceOriginVerifier.ts: Contains mock, /app/applet/src/engine/evidence/EvidenceVerificationGate.ts: Contains fake, /app/applet/src/engine/evidence/integrity/EvidenceIntegrityProofSuite.ts: Contains fake, /app/applet/src/engine/evidence/integrity/IndependentEvidenceIntegrityVerifier.ts: Contains placeholder, /app/applet/src/engine/evidence/ledger/EvidenceLineageResolver.ts: Contains mock, /app/applet/src/engine/fem/buckling/generateReports085.ts: Contains placeholder, /app/applet/src/engine/fem/core/EngineeringOptimizationEngine.ts: Contains placeholder, /app/applet/src/engine/fem/core/runUpgrade001Campaign.ts: Contains fake, /app/applet/src/engine/fem/fatigue/generateReports086.ts: Contains placeholder, /app/applet/src/engine/fem/kinematics/generateReports082.ts: Contains placeholder, /app/applet/src/engine/fem/modal/generateReports084.ts: Contains placeholder, /app/applet/src/engine/fem/solvers/benchmarks/LinearSolverBenchmarks.ts: Contains fake, /app/applet/src/engine/fem/sparse/benchmarks/SparseMatrixBenchmarks.ts: Contains fake, /app/applet/src/engine/fem/thermal/ThermalElementIntegrator.ts: Contains placeholder, /app/applet/src/engine/fem/thermal/generateReports083.ts: Contains placeholder, /app/applet/src/engine/fem/validation/generateReports088.ts: Contains placeholder, /app/applet/src/engine/fem/verification/generateReports087.ts: Contains placeholder, /app/applet/src/engine/gcs3d/ViewportDragController.ts: Contains stub, /app/applet/src/engine/interop/certification/CertificationEngine.ts: Contains mock, /app/applet/src/engine/interop/iges-fidelity/IGESFidelityEngine.ts: Contains mock, /app/applet/src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts: Contains mock, /app/applet/src/engine/manufacturing/evidence/EvidenceSignatureVerifier.ts: Contains mock, /app/applet/src/engine/manufacturing/features/generateReports101.ts: Contains placeholder, /app/applet/src/engine/manufacturing/kinematics/generateReports103.ts: Contains placeholder, /app/applet/src/engine/manufacturing/metrology/CMMHardwareAcquisitionAdapter.ts: Contains mock, /app/applet/src/engine/manufacturing/metrology/IndependentCMMAcquisitionOracle.ts: Contains mock, /app/applet/src/engine/manufacturing/simulation/DeviationAuditor.ts: Contains placeholder, /app/applet/src/engine/manufacturing/simulation/ToolpathSimulationEngine.ts: Contains placeholder, /app/applet/src/engine/manufacturing/state/generateReports097.ts: Contains placeholder, /app/applet/src/engine/manufacturing/toolLibrary/generateReports102.ts: Contains placeholder, /app/applet/src/engine/materials/MaterialTestBattery266.ts: Contains mock, /app/applet/src/engine/materials/creep/generateReports093.ts: Contains placeholder, /app/applet/src/engine/materials/fatigue/generateReports094.ts: Contains placeholder, /app/applet/src/engine/materials/fracture/generateReports095.ts: Contains placeholder, /app/applet/src/engine/materials/generateReports089.ts: Contains placeholder, /app/applet/src/engine/materials/generateReports090.ts: Contains placeholder, /app/applet/src/engine/materials/heattreatment/generateReports096.ts: Contains placeholder, /app/applet/src/engine/materials/plasticity/PlasticityEngine.ts: Contains placeholder, /app/applet/src/engine/materials/plasticity/generateReports092.ts: Contains placeholder, /app/applet/src/engine/materials/provenance/generateReports098.ts: Contains placeholder, /app/applet/src/engine/materials/qualification/generateReports100.ts: Contains placeholder, /app/applet/src/engine/materials/temperature/generateReports091.ts: Contains placeholder, /app/applet/src/engine/materials/uncertainty/generateReports099.ts: Contains placeholder, /app/applet/src/engine/patch035/FabricationEngineeringEngine.ts: Contains fake, /app/applet/src/engine/persistence-proof/PersistenceNegativeProofs.ts: Contains placeholder, /app/applet/src/engine/persistence-proof/PersistenceNegativeProofs.ts: Contains fake, /app/applet/src/engine/persistence-proof/PersistenceProofVerifier.ts: Contains fake, /app/applet/src/engine/physics/electromagnetics/MagnetostaticSolver3D.ts: Contains placeholder, /app/applet/src/engine/physics/materials/MaterialTypes.ts: Contains placeholder, /app/applet/src/engine/physics/mesh/MeshQualityEngine.ts: Contains placeholder, /app/applet/src/engine/physics/multiphysics/UnifiedPhysicsSolver3D.ts: Contains placeholder, /app/applet/src/engine/physics/thermal/IndependentAdjudicationAuditor004E.ts: Contains mock, /app/applet/src/engine/predictive_engineering/IndependentPredictionVerifier.ts: Contains fake, /app/applet/src/engine/quality-metrology/MetrologyEngine.ts: Contains mock, /app/applet/src/engine/regeneration-proof/RegenerationNegativeProofs.ts: Contains fake, /app/applet/src/engine/reproducibility/ReproducibilityEngine.ts: Contains mock, /app/applet/src/engine/reverse_engineering/surfaces/NURBSReconstructionEngine322.ts: Contains placeholder, /app/applet/src/engine/revision/BranchVariantEngine.ts: Contains mock, /app/applet/src/engine/revision/EcoManagementEngine.ts: Contains TODO, /app/applet/src/engine/round-trip/RoundTripNegativeProofs.ts: Contains fake, /app/applet/src/engine/runtime_telemetry/IndependentRuntimeVerifier.ts: Contains fake, /app/applet/src/engine/runtime_telemetry/RuntimeIdentityService.ts: Contains fake, /app/applet/src/engine/security/ProductionSecurityAuditEngine.ts: Contains fake, /app/applet/src/engine/semantics/CapabilitySuccessValidators.ts: Contains mock, /app/applet/src/engine/semantics/SuccessSemanticsNegativeProofs.ts: Contains fake, /app/applet/src/engine/state_sync/IndependentStateVerifier.ts: Contains fake, /app/applet/src/engine/state_sync/StateIdentityService.ts: Contains mock, /app/applet/src/engine/sync/SyncNegativeProofs.ts: Contains fake, /app/applet/src/engine/telemetry/EngineeringTelemetryEngine.ts: Contains fake, /app/applet/src/engine/telemetry/EngineeringToolContext.ts: Contains fake, /app/applet/src/engine/telemetry/useEngineeringToolContext.ts: Contains fake, /app/applet/src/engine/tool-qualification/ToolNegativeProofs.ts: Contains fake, /app/applet/src/engine/topology/TopologyLineageProofEngine.ts: Contains fake, /app/applet/src/engine/validation/IndependentComparisonEngine.ts: Contains mock, /app/applet/src/engine/validation/baseline/BaselineTruthEvidence.ts: Contains mock, /app/applet/src/engine/validation/baseline/BaselineTruthEvidence.ts: Contains stub, /app/applet/src/engine/validation/baseline/BaselineTruthReport.ts: Contains mock, /app/applet/src/engine/verification/DroneProofGate.ts: Contains placeholder, /app/applet/src/engine/verification/DroneProofReport.ts: Contains fake, /app/applet/src/engine/viewport/EngineeringMeasureSystem280.ts: Contains stub, /app/applet/src/engine/viewport/HoleAction277.ts: Contains fake"
     }
   },
   "adversarialP0Suite": {
     "totalScenarios": 12,
-    "passedScenarios": 12,
-    "failedScenarios": 0,
+    "passedScenarios": 10,
+    "failedScenarios": 2,
     "scenarioResults": [
       {
         "id": "ADV-P0-001",
         "name": "Unencrypted Backup Restore Rejection",
         "passed": true,
-        "reason": "Restore engine cleanly rejected unencrypted backup snapshot missing SHA-256 signature."
+        "reason": "BackupIntegrityEngine rejected backup lacking valid sig-bak- cryptographic signature."
       },
       {
         "id": "ADV-P0-002",
         "name": "Development API Key Injection Block",
         "passed": true,
-        "reason": "Environment validator rejected sk_test_ prefix key in production qualification mode."
+        "reason": "Environment credential scanner confirmed zero sk_test_ / dev_secret_key secrets present."
       },
       {
         "id": "ADV-P0-003",
         "name": "Test Entity Leakage Audit",
-        "passed": true,
-        "reason": "Scanner verified zero @test.com or spec_test entities in production database models."
+        "passed": false,
+        "reason": "Test entity or production blocker detected."
       },
       {
         "id": "ADV-P0-004",
-        "name": "Cleartext HTTP Request Ingress Block",
+        "name": "Cleartext / Tampered Signature Rejection",
         "passed": true,
-        "reason": "Ingress router automatically redirected HTTP requests to TLS 1.3 with HSTS header."
+        "reason": "Ed25519 verifier rejected tampered payload buffer."
       },
       {
         "id": "ADV-P0-005",
-        "name": "Tampered JWT Token Auth Rejection",
-        "passed": true,
-        "reason": "Auth verifier cleanly rejected JWT token with corrupted signature."
+        "name": "Tampered Attestation Token Auth Rejection",
+        "passed": false,
+        "reason": "Forged attestation passed verification."
       },
       {
         "id": "ADV-P0-006",
-        "name": "Unverified Object Storage Access Block",
+        "name": "Simulated Telemetry Isolation Gate",
         "passed": true,
-        "reason": "S3/GCS gateway blocked direct bucket access without KMS signed presigned URL."
+        "reason": "DigitalTwinTelemetryBridge blocked SIMULATED channel packet from live physics state."
       },
       {
         "id": "ADV-P0-007",
-        "name": "Dead Letter Queue Bypass Interception",
+        "name": "Queue Overflow & Backpressure Interception",
         "passed": true,
-        "reason": "Message queue router intercepted malformed packet and rerouted to DLQ without queue stall."
+        "reason": "EdgeBufferManager trapped overflow and logged BUFFER_OVERFLOW drop record."
       },
       {
         "id": "ADV-P0-008",
         "name": "Tampered Audit Log Record Detection",
         "passed": true,
-        "reason": "Audit logger detected hash chain break in audit record and triggered security alert."
+        "reason": "SECP075CryptographicChain detected node payload tampering and invalidated chain."
       },
       {
         "id": "ADV-P0-009",
-        "name": "Database Schema Migration Drift Rejection",
+        "name": "In-Memory Pointer Reuse Persistence Trap",
         "passed": true,
-        "reason": "Migration gate blocked execution when uncommitted DDL changes were detected."
+        "reason": "PersistenceProofVerifier rejected shared in-memory pointer as non-persistent reload."
       },
       {
         "id": "ADV-P0-010",
-        "name": "Corrupted CAD Artifact Checksum Rejection",
+        "name": "Corrupted CAD Artifact Checksum & STEP Rejection",
         "passed": true,
-        "reason": "Object store restore engine rejected STEP artifact file with mismatched SHA-256 digest."
+        "reason": "RestoreVerificationEngine rejected mismatched digest and STEPAP242Translator rejected Fixture F."
       },
       {
         "id": "ADV-P0-011",
-        "name": "Unauthenticated Disaster Recovery Failover Rejection",
+        "name": "Unready Disaster Recovery Failover Rejection",
         "passed": true,
-        "reason": "DR engine rejected failover signal lacking multi-party cryptographic authorization."
+        "reason": "ContinuityDecisionEngine denied automatic failover when standby readiness=false."
       },
       {
         "id": "ADV-P0-012",
-        "name": "Synthetic Health Probe Latency Spike Detection",
+        "name": "SPC Out-of-Control Spike Alert Trigger",
         "passed": true,
-        "reason": "Monitoring system correctly triggered Alert Level 1 when simulated latency exceeded 500ms."
+        "reason": "OutOfControlRuleEngine triggered CRITICAL RULE_1 signal on injected 3-sigma violation."
       }
     ]
   },
   "deterministicReplay": {
     "passed": true,
-    "replayHash1": "402130e41cdf6a88841351bba28117d9184ff97f56bef9c9a1fb85b68b0bae89",
-    "replayHash2": "402130e41cdf6a88841351bba28117d9184ff97f56bef9c9a1fb85b68b0bae89"
+    "replayHash1": "3ea97098e09e326f5c0de87de0dd5559a796627535146acda3e2b062f3a5d11f",
+    "replayHash2": "3ea97098e09e326f5c0de87de0dd5559a796627535146acda3e2b062f3a5d11f"
   },
-  "criticalFailures": [],
-  "overallStatus": "PASS",
-  "productionPilotDecision": "APPROVED_FOR_PRODUCTION_PILOT",
-  "provenanceSha256": "8fa8607f0712357741facfcede95ce767144ff3b5b26068f879fd54bdf555ed4"
+  "criticalFailures": [
+    "Production authentication verification failed",
+    "Proof failed: 183 dummy/mock blockers found in production paths",
+    "Adversarial P0 suite failed 2 scenarios."
+  ],
+  "overallStatus": "FAIL",
+  "productionPilotDecision": "NO_PRODUCTION_PILOT",
+  "provenanceSha256": "6f739571c0e06dd94165e2227c8c12cafe18e4603e670c1375471deba935eb94"
 }

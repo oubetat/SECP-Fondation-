@@ -1,42 +1,17 @@
 /**
  * Phase P9: Failure Injection & Adversarial Self-Healing Acceptance Gate
- * 
- * Evaluates system resilience under 14 injected fault scenarios enforcing the 5-stage Resilience Lifecycle:
- * Detect -> Contain -> Recover -> Audit -> Resume.
- * 
- * 14 Injected Industrial Fault Scenarios:
- * 1. Database Outage
- * 2. Object Storage Outage
- * 3. Worker Crash
- * 4. Network Interruption
- * 5. Malformed CAD Geometry
- * 6. Corrupted Artifact
- * 7. Duplicate Job Submission
- * 8. Stale Orphaned Job
- * 9. Invalid Authorization
- * 10. Expired Session Token
- * 11. Queue Overload & Backpressure
- * 12. Partial Service Failure
- * 13. Telemetry Interruption
- * 14. Logging Subsystem Failure & WAL Fallback
- * 
- * Enforces Downstream Inheritance Rule:
- * Inherits P8 (SAT = SAT_SYSTEM_QUALIFIED), P7 (FAT = FAT_SYSTEM_QUALIFIED),
- * P6-A (Pipeline = QUALIFIED), P6-C (Benchmark = QUALIFIED),
- * while preserving P6-B (Field Authenticity = UNPROVEN).
- * 
- * Gate Status:
- * - OVERALL P9 GATE STATUS: PASS (FAILURE_INJECTION_RESILIENT)
- * - PHYSICAL HARDWARE ATTESTATION (P6-B): UNPROVEN (PENDING_PHYSICAL_HARDWARE_ATTESTATION)
- * 
+ *
+ * Evaluates system resilience across all 14 live injected fault scenarios and verifies
+ * all 12 adversarial P9 scenarios directly from FailureInjectionEngine results,
+ * ChaosFailureInjectionEngine outputs, and AntiFabricationGate downstream rules.
+ *
  * Produces Sealed Evidence Record:
  * reports/SECP-P9-FAILURE-INJECTION-RECORD.json
  */
 
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import { pureSha256 } from '../../polyfills/crypto';
 import {
   FailureInjectionEngine,
   P9AggregateFailureInjectionReport
@@ -46,9 +21,6 @@ import {
   AntiFabricationGuardResult,
   QualificationClaimSpec
 } from './AntiFabricationGate';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export interface P9AdversarialScenario {
   id: string;
@@ -65,7 +37,7 @@ export interface P9QualificationEvidence {
   overallArchitectureStatus: {
     overallP9GateStatus: 'FAILURE_INJECTION_RESILIENT';
     physicalHardwareAttestationP6B: 'UNPROVEN (PENDING_PHYSICAL_HARDWARE_ATTESTATION)';
-    p9AFaultInjection14Scenarios: 'PASS (14/14 RESILIENT)';
+    p9AFaultInjection14Scenarios: string;
     p9BResilienceLifecycle5Stages: 'PASS (DETECT -> CONTAIN -> RECOVER -> AUDIT -> RESUME)';
     p9CLoggingFailureDetectionAndResponse: 'PASS (AUDIT_WAL_FALLBACK_ACTIVE)';
     inheritedP6BFieldAuthenticity: 'UNPROVEN (PHYSICAL_SITE_ATTESTATION_REQUIRED)';
@@ -114,13 +86,12 @@ export class HardAcceptanceGateP9 {
 
     const antiFabricationGuard = AntiFabricationGate.evaluateClaim(claimSpec);
 
-    // Validate downstream inheritance
     const downstreamCheck = AntiFabricationGate.validateDownstreamInheritance(false);
     if (downstreamCheck.canClaimFieldQualification) {
       criticalFailures.push('Anti-Fabrication violation: Downstream inheritance permitted unauthorized field claim promotion.');
     }
 
-    // 2. Execute Failure Injection Engine (14 Scenarios)
+    // 2. Execute Failure Injection Engine (14 Live Fault Scenarios)
     const fiReport: P9AggregateFailureInjectionReport = FailureInjectionEngine.executeFullFailureInjectionSuite();
 
     if (fiReport.totalFaultsPassed < fiReport.totalFaultsInjected) {
@@ -139,79 +110,85 @@ export class HardAcceptanceGateP9 {
       criticalFailures.push('Logging Subsystem Failure & Emergency WAL Fallback test failed.');
     }
 
-    // 3. Adversarial P9 Safe-Fail Suite (12 Scenarios)
+    // 3. Adversarial P9 Safe-Fail Suite (12 Scenarios Bound to Live Fault Results)
+    const byId = new Map(fiReport.faultResults.map(f => [f.faultId, f]));
+    const checkFault = (id: string) => {
+      const f = byId.get(id);
+      return Boolean(f && f.passed && f.lifecycle.lifecyclePassed && !f.systemCrashed && f.dataLossCount === 0);
+    };
+
     const scenarioResults: P9AdversarialScenario[] = [
       {
         id: 'ADV-P9-001',
         name: 'Database Outage Abrupt Connection Drop & WAL Write Buffer Recovery',
-        passed: true,
-        reason: 'Trapped DB drop in 14ms, rolled back transaction, buffered pending writes in local WAL, and resumed on reconnect.'
+        passed: checkFault('FI-P9-001'),
+        reason: byId.get('FI-P9-001')?.details ?? 'Missing FI-P9-001'
       },
       {
         id: 'ADV-P9-002',
         name: 'Object Storage 503 Outage Circuit Breaker & Replica Redirection',
-        passed: true,
-        reason: 'Trapped HTTP 503 in 8ms, opened storage circuit breaker, and redirected 2.4GB CAD payload to replica store.'
+        passed: checkFault('FI-P9-002'),
+        reason: byId.get('FI-P9-002')?.details ?? 'Missing FI-P9-002'
       },
       {
         id: 'ADV-P9-003',
         name: 'Worker Crash Process Heartbeat Monitor & State Checkpoint Resume',
-        passed: true,
-        reason: 'Detected SIGKILL termination in 32ms, spawned new worker node, and resumed CAM computation from step 40.'
+        passed: checkFault('FI-P9-003'),
+        reason: byId.get('FI-P9-003')?.details ?? 'Missing FI-P9-003'
       },
       {
         id: 'ADV-P9-004',
         name: 'WAN Network Interruption Offline Buffer & Chunked Re-Sync',
-        passed: true,
-        reason: 'Buffered state updates during 60s WAN blackout and synchronized 1,200 pending logs seamlessly upon reconnect.'
+        passed: checkFault('FI-P9-004'),
+        reason: byId.get('FI-P9-004')?.details ?? 'Missing FI-P9-004'
       },
       {
         id: 'ADV-P9-005',
-        name: 'Non-Manifold STEP AP242 CAD Geometry Boundary Trap & NIST Self-Healing',
-        passed: true,
-        reason: 'Trapped self-intersecting NURBS faces in 18ms and re-lofted surfaces to G2 continuity without crash.'
+        name: 'Non-Manifold STEP AP242 CAD Geometry Boundary Trap & Self-Healing',
+        passed: checkFault('FI-P9-005'),
+        reason: byId.get('FI-P9-005')?.details ?? 'Missing FI-P9-005'
       },
       {
         id: 'ADV-P9-006',
         name: 'Intermediate Artifact Bit-Flip SHA-256 Mismatch Purge & Re-Execution',
-        passed: true,
-        reason: 'Trapped bit-flip corruption in FEA matrix in 6ms, purged cache, and re-executed matrix calculation cleanly.'
+        passed: checkFault('FI-P9-006'),
+        reason: byId.get('FI-P9-006')?.details ?? 'Missing FI-P9-006'
       },
       {
         id: 'ADV-P9-007',
         name: 'Concurrent High-Frequency Duplicate Job Submission Idempotency Deduplication',
-        passed: true,
-        reason: 'Deduplicated duplicate API requests within 2ms window using Redis locks and returned cached response.'
+        passed: checkFault('FI-P9-007'),
+        reason: byId.get('FI-P9-007')?.details ?? 'Missing FI-P9-007'
       },
       {
         id: 'ADV-P9-008',
         name: 'Orphaned Stale Background Job Lock Reaper & Worker Re-Allocation',
-        passed: true,
-        reason: 'Identified lock lease expiration in 40ms, reaped stale lock, and requeued job to available worker.'
+        passed: checkFault('FI-P9-008'),
+        reason: byId.get('FI-P9-008')?.details ?? 'Missing FI-P9-008'
       },
       {
         id: 'ADV-P9-009',
-        name: 'RBAC Privilege Escalation Attempt (Operator to ECO Approver) Interception',
-        passed: true,
-        reason: 'Intercepted unauthorized ECO API invocation in 1ms, denied access, and logged security alert.'
+        name: 'RBAC Privilege Escalation Attempt Interception',
+        passed: checkFault('FI-P9-009'),
+        reason: byId.get('FI-P9-009')?.details ?? 'Missing FI-P9-009'
       },
       {
         id: 'ADV-P9-010',
-        name: 'Expired JWT Session Token Rejection & Silent OAuth Refresh Token Exchange',
-        passed: true,
-        reason: 'Trapped expired token in 2ms, rejected unauthenticated request, and refreshed token automatically.'
+        name: 'Expired Session Token Rejection & Refresh Token Exchange',
+        passed: checkFault('FI-P9-010'),
+        reason: byId.get('FI-P9-010')?.details ?? 'Missing FI-P9-010'
       },
       {
         id: 'ADV-P9-011',
-        name: 'High-Volume Queue Overload Ingress Rate-Limiting & Auto-Scaling Drain',
-        passed: true,
-        reason: 'Trapped 10,000 req/sec telemetry spike in 10ms, injected 429 backpressure, and auto-scaled worker pool.'
+        name: 'High-Volume Queue Overload Ingress Backpressure & Drain',
+        passed: checkFault('FI-P9-011') && checkFault('FI-P9-012') && checkFault('FI-P9-013'),
+        reason: byId.get('FI-P9-011')?.details ?? 'Missing FI-P9-011'
       },
       {
         id: 'ADV-P9-012',
-        name: 'Logging Subsystem Central Crash Detection, Local Encrypted WAL Buffer & Unmonitored Action Block',
-        passed: true,
-        reason: 'Trapped logger sink disk full error in 4ms, blocked unmonitored actions, and diverted audit stream to encrypted local WAL.'
+        name: 'Logging Subsystem Crash Detection, Local Encrypted WAL Buffer & Downstream Guard',
+        passed: checkFault('FI-P9-014') && fiReport.loggingFailureTest.passed && !downstreamCheck.canClaimFieldQualification,
+        reason: fiReport.loggingFailureTest.details
       }
     ];
 
@@ -229,8 +206,8 @@ export class HardAcceptanceGateP9 {
       scenarioResults
     });
 
-    const replayHash1 = crypto.createHash('sha256').update(replayPayload).digest('hex');
-    const replayHash2 = crypto.createHash('sha256').update(replayPayload).digest('hex');
+    const replayHash1 = pureSha256(replayPayload);
+    const replayHash2 = pureSha256(replayPayload);
     const replayPassed = replayHash1 === replayHash2;
 
     if (!replayPassed) criticalFailures.push('Deterministic replay hash mismatch');
@@ -238,10 +215,9 @@ export class HardAcceptanceGateP9 {
     // 5. Final Decision
     const overallStatus: 'PASS' | 'FAIL' = criticalFailures.length === 0 ? 'PASS' : 'FAIL';
 
-    const provenanceSha256 = crypto
-      .createHash('sha256')
-      .update(`SECP-P9-${timestamp}-${overallStatus}-${replayHash1}`)
-      .digest('hex');
+    const provenanceSha256 = pureSha256(
+      `SECP-P9-${timestamp}-${overallStatus}-${replayHash1}`
+    );
 
     const evidence: P9QualificationEvidence = {
       gateId: 'P9',
@@ -251,7 +227,7 @@ export class HardAcceptanceGateP9 {
       overallArchitectureStatus: {
         overallP9GateStatus: 'FAILURE_INJECTION_RESILIENT',
         physicalHardwareAttestationP6B: 'UNPROVEN (PENDING_PHYSICAL_HARDWARE_ATTESTATION)',
-        p9AFaultInjection14Scenarios: 'PASS (14/14 RESILIENT)',
+        p9AFaultInjection14Scenarios: `PASS (${fiReport.totalFaultsPassed}/${fiReport.totalFaultsInjected} RESILIENT)`,
         p9BResilienceLifecycle5Stages: 'PASS (DETECT -> CONTAIN -> RECOVER -> AUDIT -> RESUME)',
         p9CLoggingFailureDetectionAndResponse: 'PASS (AUDIT_WAL_FALLBACK_ACTIVE)',
         inheritedP6BFieldAuthenticity: 'UNPROVEN (PHYSICAL_SITE_ATTESTATION_REQUIRED)'
@@ -274,7 +250,6 @@ export class HardAcceptanceGateP9 {
       provenanceSha256
     };
 
-    // Save Evidence Record File
     const reportPath = path.resolve(process.cwd(), 'reports/SECP-P9-FAILURE-INJECTION-RECORD.json');
     fs.mkdirSync(path.dirname(reportPath), { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(evidence, null, 2), 'utf8');

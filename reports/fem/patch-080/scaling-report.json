@@ -3,5 +3,5 @@
   "passed": true,
   "maxError": 0,
   "tolerance": 2000,
-  "details": "Evaluated 6,111 plastic constitutive points in 60.03 ms (~101804 points/sec)."
+  "details": "Evaluated 6,111 plastic constitutive points in 64.38 ms (~94915 points/sec)."
 }

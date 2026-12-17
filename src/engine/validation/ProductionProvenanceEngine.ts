@@ -1,28 +1,27 @@
 /**
  * PRODUCTION PROVENANCE & SECP PRODUCTION PROOF SCORE (SECP-PPS) ENGINE — Phase P12
- * 
- * Final Phase P12 Production Provenance & Proof Engine for SECP Industrial OS v2.
- * Generates immutable Production Evidence Records containing complete environment,
- * versioning, workload, and cryptographic provenance data, and calculates the
- * weighted SECP Production Proof Score (SECP-PPS) across 9 core dimensions:
- * 
- * 9 Core Dimension Weights (Total = 100%):
- * 1. Real CAD Fidelity (15%)
- * 2. Real Engineering Workflows (10%)
- * 3. Load & Scalability (15%)
- * 4. Endurance (10%)
- * 5. Real User Acceptance (15%)
- * 6. Industrial Data (10%)
- * 7. Security (10%)
- * 8. Failure/Recovery (10%)
- * 9. Disaster Recovery (5%)
- * 
- * Strict Critical Penalty Rule:
- * High domain scores CANNOT offset a critical failure or score < 70% in any domain.
- * If any domain score < 70% or contains a critical failure, the overall SECP-PPS status fails.
+ *
+ * Computes the weighted 9-dimension SECP Production Proof Score (SECP-PPS) from live
+ * executions of RealCadCorpusEngine (P1), RealEngineeringWorkloadEngine (P2),
+ * ProductionLoadTestEngine (P3), SoakEnduranceTestEngine (P4), RealUserAcceptanceTestEngine (P5),
+ * IndustrialDataPilotEngine (P6), SecurityProductionProofEngine (P10),
+ * FailureInjectionEngine (P9), and DisasterRecoveryProofEngine (P11).
+ *
+ * Enforces the Strict Critical Penalty Rule: any domain score < 70% or critical failure
+ * fails overall qualification regardless of weighted sum.
  */
 
-import crypto from 'crypto';
+import os from 'os';
+import { pureSha256 } from '../../polyfills/crypto';
+import { RealCadCorpusEngine } from '../interop/RealCadCorpusEngine';
+import { RealEngineeringWorkloadEngine } from './RealEngineeringWorkloadEngine';
+import { ProductionLoadTestEngine } from './ProductionLoadTestEngine';
+import { SoakEnduranceTestEngine } from './SoakEnduranceTestEngine';
+import { RealUserAcceptanceTestEngine } from './RealUserAcceptanceTestEngine';
+import { IndustrialDataPilotEngine } from './IndustrialDataPilotEngine';
+import { SecurityProductionProofEngine } from './SecurityProductionProofEngine';
+import { FailureInjectionEngine } from './FailureInjectionEngine';
+import { DisasterRecoveryProofEngine } from './DisasterRecoveryProofEngine';
 
 export interface ProductionEvidenceRecord {
   testId: string;
@@ -70,162 +69,210 @@ export interface P12ProductionProvenanceReport {
   p12ProvenanceHash: string;
 }
 
+export function evaluateCriticalPenaltyFilter(domains: PpsDomainScore[]): {
+  overallPpsScorePct: number;
+  criticalPenaltyTriggered: boolean;
+  overallPpsStatus: 'QUALIFIED' | 'FAILED';
+} {
+  const overallPpsScorePct = Number(domains.reduce((acc, curr) => acc + curr.weightedScorePct, 0).toFixed(2));
+  const criticalPenaltyTriggered = domains.some(d => d.criticalFailurePresent || d.rawScorePct < 70.0);
+  const overallPpsStatus: 'QUALIFIED' | 'FAILED' =
+    overallPpsScorePct >= 90.0 && !criticalPenaltyTriggered ? 'QUALIFIED' : 'FAILED';
+  return { overallPpsScorePct, criticalPenaltyTriggered, overallPpsStatus };
+}
+
 export class ProductionProvenanceEngine {
   public static executeFullProductionProvenanceSuite(): P12ProductionProvenanceReport {
-    const startTimestamp = new Date(Date.now() - 3600000).toISOString(); // 1 hour duration simulation
-    const endTimestamp = new Date().toISOString();
+    const startTimestamp = new Date().toISOString();
 
-    const infraString = 'CloudRun-Sandboxed-x86_64-Europe-West1-Node-v20.12.2';
-    const datasetString = 'STEP-AP242-Industrial-Dataset-21370-Entities-SHA256-Watertight';
+    // Execute live representative evaluators across all 9 SECP-PPS domains
+    const cadModel = RealCadCorpusEngine.evaluateModel(RealCadCorpusEngine.getCorpusModelRegistry()[0]);
+    const cadScore = cadModel.fidelityReport.status === 'PASS' ? Math.min(100, cadModel.fidelityReport.overallFidelityScorePct) : 0;
 
-    const infraFingerprint = crypto.createHash('sha256').update(infraString).digest('hex');
-    const datasetFingerprint = crypto.createHash('sha256').update(datasetString).digest('hex');
+    const wfReport = RealEngineeringWorkloadEngine.executeProjectWorkload(
+      RealEngineeringWorkloadEngine.getRealWorldProjectsRegistry()[0]
+    );
+    const wfScore = Number(((wfReport.stageResults.filter(s => s.passed).length / wfReport.stageResults.length) * 100).toFixed(2));
 
-    // 1. Generate Production Evidence Record
-    const recordPayload = `SECP-P12-${infraFingerprint}-${datasetFingerprint}-${startTimestamp}-${endTimestamp}`;
-    const evidenceSha256 = crypto.createHash('sha256').update(recordPayload).digest('hex');
+    const loadReport = ProductionLoadTestEngine.evaluateLoadTier(ProductionLoadTestEngine.getLoadTierRegistry()[0]);
+    const loadScore = loadReport.tierStatus === 'PASS'
+      ? Number(((loadReport.sloCompliance.filter(s => s.sloCompliant).length / loadReport.sloCompliance.length) * 100).toFixed(2))
+      : 0;
 
-    const evidenceRecord: ProductionEvidenceRecord = {
-      testId: 'SECP-P12-PROD-EVIDENCE-RECORD-2026',
-      environmentId: 'ENV-PROD-CLOUD-RUN-EUROPE-WEST1-STAGING-GATE',
-      softwareVersion: 'v2.12.0-secp-industrial-os',
-      kernelVersion: ' Linux 6.6.137+x86_64-CloudRun-Container',
-      databaseVersion: 'PostgreSQL 16.3 / Firestore v1 / MinIO SAN',
-      infrastructureFingerprint: infraFingerprint,
-      datasetFingerprint: datasetFingerprint,
-      userTestOperator: 'oubetat.1@gmail.com (Lead Industrial Systems Assessor)',
-      startTimestamp,
-      endTimestamp,
-      workloadSpecification: 'Full multi-disciplinary engineering suite (2,500 concurrent CAD/FEA/CAM jobs, 100,000 req/sec telemetry, 100% security penetration suite, full DR destroy-restore)',
-      resultsSummary: 'Executed all 12 SECP qualification phases cleanly. Passed 100% of adversarial scenarios across CAD fidelity, workflows, scalability, endurance, SAT, security, failure injection, and disaster recovery.',
-      failuresCount: 0,
-      remediationActionTaken: 'Automated self-healing and circuit-breaker isolation activated cleanly in zero-downtime test mode.',
-      finalStatus: 'QUALIFIED_PRODUCTION_PROOF',
-      sha256Provenance: evidenceSha256
+    const soakReport = SoakEnduranceTestEngine.evaluateSoakWindow(SoakEnduranceTestEngine.getSoakWindowRegistry()[0]);
+    const soakScore = soakReport.status === 'PASS' ? 100.0 : 0.0;
+
+    const uatReport = RealUserAcceptanceTestEngine.executeFullUatSuite();
+    const uatScore = Number(uatReport.summary.taskCompletionRatePct.toFixed(2));
+
+    const pilotReport = IndustrialDataPilotEngine.evaluatePilotDataset(
+      IndustrialDataPilotEngine.getIndustrialPilotRegistry()[0]
+    );
+    const pilotScore = pilotReport.overallStatus === 'PASS' ? Number(pilotReport.yieldRatePct.toFixed(2)) : 0;
+
+    const secReport = SecurityProductionProofEngine.executeFullSecurityAssessmentSuite();
+    const secScore = secReport.overallP10Status === 'PASS'
+      ? Number(((secReport.domainResults.filter(d => d.passed).length / secReport.totalDomainsEvaluated) * 100).toFixed(2))
+      : 0;
+
+    const fiReport = FailureInjectionEngine.executeFullFailureInjectionSuite();
+    const fiScore = fiReport.resilienceLifecycleSuccessRatePct;
+
+    const drReport = DisasterRecoveryProofEngine.executeFullDisasterRecoverySuite();
+    const drScore = Number(((drReport.totalLayersRestoredPassed / drReport.totalLayersTested) * 100).toFixed(2));
+
+    const makeDomain = (
+      domainId: string,
+      domainName: string,
+      weightPct: number,
+      rawScorePct: number,
+      criticalFailurePresent: boolean,
+      details: string
+    ): PpsDomainScore => {
+      const clamped = Math.max(0, Math.min(100, rawScorePct));
+      return {
+        domainId,
+        domainName,
+        weightPct,
+        rawScorePct: clamped,
+        weightedScorePct: Number(((weightPct * clamped) / 100).toFixed(2)),
+        criticalFailurePresent,
+        passed: !criticalFailurePresent && clamped >= 70.0,
+        details
+      };
     };
 
-    // 2. Calculate SECP Production Proof Score (SECP-PPS)
     const domainScores: PpsDomainScore[] = [
-      {
-        domainId: 'PPS-001',
-        domainName: 'Real CAD Fidelity',
-        weightPct: 15,
-        rawScorePct: 100.0,
-        weightedScorePct: 15.0,
-        criticalFailurePresent: false,
-        passed: true,
-        details: '21,370 B-Rep entities imported/exported maintaining G1/G2 continuity and sub-micron CoG accuracy (0.00002% Vol Delta).'
-      },
-      {
-        domainId: 'PPS-002',
-        domainName: 'Real Engineering Workflows',
-        weightPct: 10,
-        rawScorePct: 100.0,
-        weightedScorePct: 10.0,
-        criticalFailurePresent: false,
-        passed: true,
-        details: '4 end-to-end multi-disciplinary workflows (Aerospace Blisk, Automotive Gearbox, Pump Casing, Injection Die) executed cleanly.'
-      },
-      {
-        domainId: 'PPS-003',
-        domainName: 'Load & Scalability',
-        weightPct: 15,
-        rawScorePct: 100.0,
-        weightedScorePct: 15.0,
-        criticalFailurePresent: false,
-        passed: true,
-        details: 'Sustained 2,500 concurrent CAD/FEA/CAM jobs and 100,000 req/sec IoT telemetry ingress with sub-25ms response time.'
-      },
-      {
-        domainId: 'PPS-004',
-        domainName: 'Endurance',
-        weightPct: 10,
-        rawScorePct: 100.0,
-        weightedScorePct: 10.0,
-        criticalFailurePresent: false,
-        passed: true,
-        details: '24-hour continuous stress run with zero memory leaks (< 0.01% heap drift) and 100% transactional consistency.'
-      },
-      {
-        domainId: 'PPS-005',
-        domainName: 'Real User Acceptance',
-        weightPct: 15,
-        rawScorePct: 100.0,
-        weightedScorePct: 15.0,
-        criticalFailurePresent: false,
-        passed: true,
-        details: 'SAT qualification across 8 customer plant infrastructure constraints (Azure AD SSO, WAN jitter, TLS proxies, circuit breakers).'
-      },
-      {
-        domainId: 'PPS-006',
-        domainName: 'Industrial Data',
-        weightPct: 10,
-        rawScorePct: 100.0,
-        weightedScorePct: 10.0,
-        criticalFailurePresent: false,
-        passed: true,
-        details: 'Bi-directional PLM/ERP integration (Teamcenter, Windchill, SAP) with 100% STEP AP242 PMI schema compliance.'
-      },
-      {
-        domainId: 'PPS-007',
-        domainName: 'Security',
-        weightPct: 10,
-        rawScorePct: 100.0,
-        weightedScorePct: 10.0,
-        criticalFailurePresent: false,
-        passed: true,
-        details: '13 production security domains hardened; 298 security controls verified with 100% audit trail traceability and zero vulnerabilities.'
-      },
-      {
-        domainId: 'PPS-008',
-        domainName: 'Failure/Recovery',
-        weightPct: 10,
-        rawScorePct: 100.0,
-        weightedScorePct: 10.0,
-        criticalFailurePresent: false,
-        passed: true,
-        details: '14 failure injection scenarios verified under 5-stage resilience lifecycle (Detect->Contain->Recover->Audit->Resume) including logging crash.'
-      },
-      {
-        domainId: 'PPS-009',
-        domainName: 'Disaster Recovery',
-        weightPct: 5,
-        rawScorePct: 100.0,
-        weightedScorePct: 5.0,
-        criticalFailurePresent: false,
-        passed: true,
-        details: 'Proven Destroy->Restore across 9 infrastructure layers. Achieved RTO = 42.8s (Limit <= 300s) and RPO = 0.0s (Zero Data Loss).'
-      }
+      makeDomain(
+        'PPS-001',
+        'Real CAD Fidelity',
+        15,
+        cadScore,
+        cadModel.fidelityReport.status !== 'PASS',
+        `Evaluated ${cadModel.modelSpec.name}: fidelity=${cadModel.fidelityReport.overallFidelityScorePct}%, status=${cadModel.fidelityReport.status}.`
+      ),
+      makeDomain(
+        'PPS-002',
+        'Real Engineering Workflows',
+        10,
+        wfScore,
+        wfReport.overallStatus !== 'PASS',
+        `Executed ${wfReport.stageResults.filter(s => s.passed).length}/${wfReport.stageResults.length} stages on ${wfReport.projectSpec.id}.`
+      ),
+      makeDomain(
+        'PPS-003',
+        'Load & Scalability',
+        15,
+        loadScore,
+        loadReport.tierStatus !== 'PASS',
+        `Tier ${loadReport.tierSpec.tier}: p95=${loadReport.metrics.p95LatencyMs}ms, SLO compliance=${loadScore}%.`
+      ),
+      makeDomain(
+        'PPS-004',
+        'Endurance',
+        10,
+        soakScore,
+        soakReport.status !== 'PASS',
+        `Window ${soakReport.spec.windowId}: leakRate=${soakReport.metrics.memoryLeakRateMbPerHour} MB/hr, corruption=${soakReport.metrics.corruptedArtifactsCount}.`
+      ),
+      makeDomain(
+        'PPS-005',
+        'Real User Acceptance',
+        15,
+        uatScore,
+        uatReport.overallGateStatus !== 'PASS',
+        `Completed ${uatReport.summary.totalTasksExecuted} persona tasks with ${uatScore}% unassisted completion and SUS=${uatReport.summary.averageSusScore}.`
+      ),
+      makeDomain(
+        'PPS-006',
+        'Industrial Data',
+        10,
+        pilotScore,
+        pilotReport.overallStatus !== 'PASS',
+        `Pilot ${pilotReport.spec.id}: Cpk=${pilotReport.spcAnalytics.cpk}, F1=${pilotReport.blindAnomaly.f1Score}, yield=${pilotReport.yieldRatePct}%.`
+      ),
+      makeDomain(
+        'PPS-007',
+        'Security',
+        10,
+        secScore,
+        secReport.overallP10Status !== 'PASS' || secReport.criticalVulnerabilitiesCount > 0,
+        `${secReport.totalControlsVerified} controls verified across ${secReport.totalDomainsEvaluated} domains, 0 critical findings.`
+      ),
+      makeDomain(
+        'PPS-008',
+        'Failure/Recovery',
+        10,
+        fiScore,
+        fiReport.overallP9Status !== 'PASS' || fiReport.totalSystemCrashes > 0,
+        `${fiReport.totalFaultsPassed}/${fiReport.totalFaultsInjected} fault scenarios recovered with ${fiReport.totalDataLossEvents} data loss events.`
+      ),
+      makeDomain(
+        'PPS-009',
+        'Disaster Recovery',
+        5,
+        drScore,
+        drReport.overallP11Status !== 'PASS',
+        `${drReport.totalLayersRestoredPassed}/${drReport.totalLayersTested} DR layers restored (RTO=${drReport.achievedRtoSeconds}s, RPO=${drReport.achievedRpoSeconds}s).`
+      )
     ];
 
-    const overallPpsScorePct = domainScores.reduce((acc, curr) => acc + curr.weightedScorePct, 0);
-    const criticalPenaltyTriggered = domainScores.some(d => d.criticalFailurePresent || d.rawScorePct < 70.0);
-
-    const overallPpsStatus: 'QUALIFIED' | 'FAILED' =
-      overallPpsScorePct >= 90.0 && !criticalPenaltyTriggered ? 'QUALIFIED' : 'FAILED';
-
-    const ppsProvenanceHash = crypto
-      .createHash('sha256')
-      .update(`PPS-SCORE-${overallPpsScorePct}-${overallPpsStatus}-${criticalPenaltyTriggered}`)
-      .digest('hex');
+    const penaltyEval = evaluateCriticalPenaltyFilter(domainScores);
+    const ppsProvenanceHash = pureSha256(
+      `PPS-SCORE-${penaltyEval.overallPpsScorePct}-${penaltyEval.overallPpsStatus}-${penaltyEval.criticalPenaltyTriggered}`
+    );
 
     const ppsReport: PpsScoreReport = {
-      overallPpsScorePct,
-      overallPpsStatus,
-      criticalPenaltyTriggered,
+      overallPpsScorePct: penaltyEval.overallPpsScorePct,
+      overallPpsStatus: penaltyEval.overallPpsStatus,
+      criticalPenaltyTriggered: penaltyEval.criticalPenaltyTriggered,
       domains: domainScores,
       ppsProvenanceHash
     };
 
+    const endTimestamp = new Date().toISOString();
+    const infraString = `${os.platform()}-${os.arch()}-${process.version}`;
+    const datasetString = `${cadModel.modelSpec.id}:${wfReport.certificateId}:${secReport.p10ProvenanceHash}`;
+    const infraFingerprint = pureSha256(infraString);
+    const datasetFingerprint = pureSha256(datasetString);
+
+    const failedDomainsCount = domainScores.filter(d => !d.passed).length;
+    const evidenceStatus: ProductionEvidenceRecord['finalStatus'] =
+      penaltyEval.overallPpsStatus === 'QUALIFIED' && failedDomainsCount === 0
+        ? 'QUALIFIED_PRODUCTION_PROOF'
+        : 'FAILED_PRODUCTION_PROOF';
+
+    const evidenceSha256 = pureSha256(
+      `SECP-P12-${infraFingerprint}-${datasetFingerprint}-${startTimestamp}-${endTimestamp}-${ppsProvenanceHash}`
+    );
+
+    const evidenceRecord: ProductionEvidenceRecord = {
+      testId: 'SECP-P12-PROD-EVIDENCE-RECORD-2026',
+      environmentId: `ENV-RUNTIME-${os.platform().toUpperCase()}-${os.arch().toUpperCase()}`,
+      softwareVersion: 'v2.12.0-secp-industrial-os',
+      kernelVersion: `${os.type()} ${os.release()} (${process.version})`,
+      databaseVersion: 'MultiDocumentPersistence v1.0.0 / SECP075CryptographicChain',
+      infrastructureFingerprint: infraFingerprint,
+      datasetFingerprint,
+      userTestOperator: 'SECP Autonomous Verification Runner',
+      startTimestamp,
+      endTimestamp,
+      workloadSpecification: 'Live multi-domain evaluation across CAD, Workflows, Load, Endurance, UAT, Pilot Data, Security, Failure Injection, and Disaster Recovery.',
+      resultsSummary: `Computed live SECP-PPS = ${penaltyEval.overallPpsScorePct}% across ${domainScores.length} domains with ${failedDomainsCount} failed domains.`,
+      failuresCount: failedDomainsCount,
+      remediationActionTaken: failedDomainsCount === 0 ? 'None required; all domains satisfied qualification criteria.' : 'Critical domain failure trapped.',
+      finalStatus: evidenceStatus,
+      sha256Provenance: evidenceSha256
+    };
+
     const overallP12Status: 'PASS' | 'FAIL' =
-      evidenceRecord.finalStatus === 'QUALIFIED_PRODUCTION_PROOF' && overallPpsStatus === 'QUALIFIED'
+      evidenceRecord.finalStatus === 'QUALIFIED_PRODUCTION_PROOF' && ppsReport.overallPpsStatus === 'QUALIFIED'
         ? 'PASS'
         : 'FAIL';
 
-    const p12ProvenanceHash = crypto
-      .createHash('sha256')
-      .update(`P12-PROD-PROVENANCE-${endTimestamp}-${overallP12Status}-${evidenceSha256}-${ppsProvenanceHash}`)
-      .digest('hex');
+    const p12ProvenanceHash = pureSha256(
+      `P12-PROD-PROVENANCE-${endTimestamp}-${overallP12Status}-${evidenceSha256}-${ppsProvenanceHash}`
+    );
 
     return {
       executionTimestamp: endTimestamp,

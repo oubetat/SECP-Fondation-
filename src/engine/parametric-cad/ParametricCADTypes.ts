@@ -31,6 +31,7 @@ export interface BRepSolid {
   id: string;
   faceIds: string[];
   volume?: number;
+  brep?: any;
 }
 
 export interface AssemblyMate {

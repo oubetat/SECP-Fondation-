@@ -2172,7 +2172,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-063 GATE {gate063Result.overallStatus} ({gate063Result.passedCount}/63)</div>
+                    <div className="font-bold">SECP-063 GATE {gate063Result.overallStatus} ({gate063Result.passedCount}/{gate063Result.totalVerifications ?? Object.keys(gate063Result.verifications || {}).length})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate063Result.overallStatus === 'PASS'
                         ? 'Deterministic Nonconformance logging, material containment hold, root-cause confirmation, disposition approvals, and closed-loop requalification verified successfully.'
@@ -2390,7 +2390,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-065 GATE {gate065Result.overallStatus} ({gate065Result.passedCount}/65)</div>
+                    <div className="font-bold">SECP-065 GATE {gate065Result.overallStatus} ({gate065Result.passedCount}/{gate065Result.totalVerifications})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate065Result.overallStatus === 'PASS'
                         ? 'Deterministic asset health monitoring, telemetry integrity, and reliability digital thread successfully verified.'
@@ -2498,7 +2498,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-066 GATE {gate066Result.overallStatus} ({gate066Result.passedCount}/66)</div>
+                    <div className="font-bold">SECP-066 GATE {gate066Result.overallStatus} ({gate066Result.passedCount}/{gate066Result.totalVerifications})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate066Result.overallStatus === 'PASS'
                         ? 'Deterministic maintenance governance, technician competency, and part traceability successfully verified.'
@@ -2592,7 +2592,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-067 GATE {gate067Result.overallStatus} ({gate067Result.passedCount}/67)</div>
+                    <div className="font-bold">SECP-067 GATE {gate067Result.overallStatus} ({gate067Result.passedCount}/{gate067Result.totalVerifications})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate067Result.overallStatus === 'PASS'
                         ? 'Deterministic industrial state recovery, continuity orchestration, and recovery provenance successfully verified.'
@@ -2686,7 +2686,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-068 GATE {gate068Result.overallStatus} ({gate068Result.passedCount}/68)</div>
+                    <div className="font-bold">SECP-068 GATE {gate068Result.overallStatus} ({gate068Result.passedCount}/{gate068Result.totalVerifications ?? Object.keys(gate068Result.verifications || {}).length})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate068Result.overallStatus === 'PASS'
                         ? 'Deterministic engineering task distribution, worker orchestration, and compute provenance successfully verified.'
@@ -2780,7 +2780,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-069 GATE {gate069Result.overallStatus} ({gate069Result.passedCount}/69)</div>
+                    <div className="font-bold">SECP-069 GATE {gate069Result.overallStatus} ({gate069Result.passedCount}/{gate069Result.totalVerifications ?? Object.keys(gate069Result.verifications || {}).length})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate069Result.overallStatus === 'PASS'
                         ? 'Deterministic data governance, lineage tracking, and digital thread integrity successfully verified.'
@@ -2874,7 +2874,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-070 GATE {gate070Result.overallStatus} ({gate070Result.passedCount}/70)</div>
+                    <div className="font-bold">SECP-070 GATE {gate070Result.overallStatus} ({gate070Result.passedCount}/{gate070Result.totalVerifications ?? Object.keys(gate070Result.verifications || {}).length})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate070Result.overallStatus === 'PASS'
                         ? 'Deterministic engineering trust identity, artifact integrity, and immutable system provenance successfully verified.'
@@ -2968,7 +2968,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-071 GATE {gate071Result.overallStatus} ({gate071Result.passedCount}/71)</div>
+                    <div className="font-bold">SECP-071 GATE {gate071Result.overallStatus} ({gate071Result.passedCount}/{gate071Result.totalVerifications})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate071Result.overallStatus === 'PASS'
                         ? 'Parametric CAD solvers, B-Rep topology constraints, and design intent propagation successfully verified.'
@@ -3062,7 +3062,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-072 GATE {gate072Result.overallStatus} ({gate072Result.passedCount}/72)</div>
+                    <div className="font-bold">SECP-072 GATE {gate072Result.overallStatus} ({gate072Result.passedCount}/{gate072Result.totalVerifications})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate072Result.overallStatus === 'PASS'
                         ? 'Assembly topology hierarchy, DOF validation, gear-ratio propagation, and swept-path collision analysis successfully verified.'
@@ -3156,7 +3156,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-073 GATE {gate073Result.overallStatus} ({gate073Result.passedCount}/73)</div>
+                    <div className="font-bold">SECP-073 GATE {gate073Result.overallStatus} ({gate073Result.passedCount}/{gate073Result.totalVerifications})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate073Result.overallStatus === 'PASS'
                         ? '1D Axial beam analytical comparisons, Gaussian elimination stiffness solver, and material yield margins verified.'
@@ -3250,7 +3250,7 @@ export const TestRunnerPanel: React.FC = () => {
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">SECP-074 GATE {gate074Result.overallStatus} ({gate074Result.passedCount}/74)</div>
+                    <div className="font-bold">SECP-074 GATE {gate074Result.overallStatus} ({gate074Result.passedCount}/{gate074Result.totalVerifications})</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
                       {gate074Result.overallStatus === 'PASS'
                         ? 'Geometric coincidence tolerances, basis function evaluators, healing kernels, and direct CAD-FEA couplings successfully verified.'

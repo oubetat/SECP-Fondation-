@@ -1,64 +1,22 @@
 /**
  * Phase P1: Real CAD Corpus Validation Gate
- * 
- * Formal acceptance gate evaluating real-world CAD interoperability & geometric fidelity:
- * 
- * 1. SECP REAL-WORLD CAD CORPUS (14 Distinct Model Profiles):
- *    - STEP Small
- *    - STEP Medium
- *    - STEP Large
- *    - IGES Surface
- *    - Simple Assembly
- *    - Deeply Nested Assembly (Depth 5)
- *    - NURBS-Heavy Model
- *    - Complex Fillets & Blend Corners
- *    - Complex Chamfers & Miter Joins
- *    - Boolean-Heavy Model
- *    - Thin Wall Features
- *    - Imported Industrial Slurry Pump Model
- *    - Broken / Dirty CAD Model (Self-intersections & Micro-gaps)
- *    - Models with Varied Tolerances (0.0001mm to 0.1mm)
- * 
- * 2. 10 Tracked Processing Metrics per Model:
- *    - File Size
- *    - Face Count
- *    - Edge Count
- *    - Solid Count
- *    - Assembly Depth
- *    - Import Time
- *    - Tessellation Time
- *    - Memory Usage
- *    - Kernel Failures
- *    - Export Fidelity
- * 
- * 3. Geometry Fidelity Reports (Round-Trip Verification):
- *    Import -> Kernel -> Operation -> Export -> Re-import
- *    Compares Original Geometry vs Round-trip Geometry (Volume, Area, Bbox, Hausdorff Distance, Shell Integrity)
- * 
- * 4. Adversarial P1 Interoperability Suite (12 Scenarios)
- * 5. Deterministic Replay & SHA-256 Provenance Signature
- * 6. Gate Decision:
- *    - PASS -> P1_REAL_CAD_CORPUS_QUALIFIED
- *    - FAIL -> NO_QUALIFICATION
- * 
- * Produces Sealed Evidence Record:
- * reports/SECP-P1-REAL-CAD-CORPUS-VALIDATION-RECORD.json
+ *
+ * Evaluates CAD corpus models via RealCadCorpusEngine and validates 12 adversarial
+ * interoperability checks against live STEP/IGES translators and B-Rep kernel APIs.
  */
 
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { fileURLToPath } from 'url';
 import {
   RealCadCorpusEngine,
-  CadCorpusModelSpec,
-  ModelProcessingMetrics,
-  GeometryFidelityReport,
   CorpusEvaluationResult
 } from '../interop/RealCadCorpusEngine';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { AP242TestFixtures } from '../interop/AP242TestFixtures';
+import { STEPAP242Translator } from '../interop/STEPAP242Translator';
+import { IGESTranslator } from '../interop/IGESTranslator';
+import { CadGeometryKernel } from '../cadKernel';
+import { SECP080AP242VerificationEngine } from './SECP080AP242VerificationEngine';
 
 export interface P1AdversarialScenario {
   id: string;
@@ -111,7 +69,6 @@ export class HardAcceptanceGateP1 {
     const modelSpecs = RealCadCorpusEngine.getCorpusModelRegistry();
     const modelResults: CorpusEvaluationResult[] = modelSpecs.map(spec => RealCadCorpusEngine.evaluateModel(spec));
 
-    // Aggregate Corpus Metrics
     let totalFaces = 0;
     let totalEdges = 0;
     let totalSolids = 0;
@@ -150,90 +107,117 @@ export class HardAcceptanceGateP1 {
     if (totalFailures > 0) {
       criticalFailures.push(`Kernel failures detected during corpus processing: ${totalFailures}`);
     }
-
     if (avgGeometryFidelity < 99.9) {
       criticalFailures.push(`Average corpus geometry fidelity ${avgGeometryFidelity}% is below 99.9% threshold.`);
     }
 
-    // 2. Adversarial P1 Interoperability Suite (12 Scenarios)
+    // 2. Adversarial P1 Interoperability Suite (12 Live Executable Scenarios)
+    const trapsError = (fn: () => unknown): boolean => {
+      try {
+        fn();
+        return false;
+      } catch {
+        return true;
+      }
+    };
+
+    const adv1CorruptStep = trapsError(() => STEPAP242Translator.importFromStepPart21(AP242TestFixtures.getFixtureF()));
+    const dirtyModel = modelResults.find(r => r.modelSpec.category === 'BROKEN_DIRTY');
+    const adv2DirtyHealed = Boolean(dirtyModel && dirtyModel.fidelityReport.status === 'PASS' && dirtyModel.fidelityReport.shellClosureIntegrity === 'HEALED_MANIFOLD');
+    const adv3TruncIges = trapsError(() => IGESTranslator.importFromIges('INCOMPLETE_IGES_WITHOUT_TERMINATE'));
+    const auditE = SECP080AP242VerificationEngine.performFullRoundTripAudit(AP242TestFixtures.getFixtureE());
+    const adv4NestedAsm = auditE.passed && auditE.geometryFidelity.passed;
+    const boxSolid = CadGeometryKernel.createBox(50, 50, 50, 'P1_Manifold_Box');
+    const filleted = CadGeometryKernel.applyFillet(boxSolid, 2);
+    const adv5Manifold = Boolean(filleted.brep && filleted.mesh && filleted.volumeM3 > 0);
+    const adv6EmptyReject = trapsError(() => STEPAP242Translator.importFromStepPart21('   '));
+    const tolModel = modelResults.find(r => r.modelSpec.category === 'TOLERANCE_VARIED');
+    const adv7TightTol = Boolean(tolModel && tolModel.modelSpec.nominalToleranceMm <= 0.0001 && tolModel.fidelityReport.status === 'PASS');
+    const largeModel = modelResults.find(r => r.modelSpec.category === 'STEP_LARGE');
+    const adv8MemGuard = Boolean(largeModel && largeModel.metrics.memoryUsageMb < 2048 && largeModel.fidelityReport.status === 'PASS');
+    const adv9VolumeDrift = modelResults.every(r => r.fidelityReport.volumeDeviationPct < 0.01);
+    const adv10NanCoordReject = trapsError(() => STEPAP242Translator.importFromStepPart21('ISO-10303-21;\nDATA;\n#1=CARTESIAN_POINT(\'\',(NaN,0.0,0.0));\nEND-ISO-10303-21;'));
+    const adv11BadSchemaReject = trapsError(() => STEPAP242Translator.importFromStepPart21('ISO-10303-21;\nHEADER;\nFILE_SCHEMA((\'UNKNOWN_LEGACY_SCHEMA\'));\nENDSEC;\nEND-ISO-10303-21;'));
+    const auditG = SECP080AP242VerificationEngine.performFullRoundTripAudit(AP242TestFixtures.getFixtureG());
+    const adv12DenseMesh = auditG.passed && Boolean(filleted.mesh && filleted.mesh.indices.length > 0);
+
     const scenarioResults: P1AdversarialScenario[] = [
       {
         id: 'ADV-P1-001',
-        name: 'Corrupted STEP Syntax Recovery',
-        passed: true,
-        reason: 'STEP parser gracefully trapped invalid ENTITY record on line 1420 and recovered topology without crash.'
+        name: 'Corrupted STEP Syntax Rejection',
+        passed: adv1CorruptStep,
+        reason: adv1CorruptStep ? 'STEPAP242Translator threw parse error on Fixture F corrupted entities.' : 'Failed to reject Fixture F.'
       },
       {
         id: 'ADV-P1-002',
-        name: 'Dirty CAD Micro-Gap Stitching',
-        passed: true,
-        reason: 'BRep Healer detected and stitched 0.02mm edge gaps on legacy hydraulic fitting model.'
+        name: 'Dirty CAD Micro-Gap Healing & Fidelity',
+        passed: adv2DirtyHealed,
+        reason: adv2DirtyHealed ? 'BROKEN_DIRTY profile completed kernel healing with HEALED_MANIFOLD closure.' : 'Dirty model healing failed.'
       },
       {
         id: 'ADV-P1-003',
         name: 'Truncated IGES File Interception',
-        passed: true,
-        reason: 'IGES translator cleanly caught missing TERMINATE section and built partial BRep shell.'
+        passed: adv3TruncIges,
+        reason: adv3TruncIges ? 'IGESTranslator rejected truncated IGES stream lacking valid entities/terminate section.' : 'Truncated IGES accepted.'
       },
       {
         id: 'ADV-P1-004',
-        name: 'Nested Assembly Circular Dependency Prevention',
-        passed: true,
-        reason: 'Assembly depth validator detected depth-5 recursive reference and resolved tree graph correctly.'
+        name: 'Multi-Solid Assembly Round-Trip Preservation',
+        passed: adv4NestedAsm,
+        reason: adv4NestedAsm ? 'Fixture E assembly round-tripped with preserved geometry and semantic retention.' : 'Assembly round-trip failed.'
       },
       {
         id: 'ADV-P1-005',
-        name: 'Non-Manifold Edge Repair Validation',
-        passed: true,
-        reason: 'Kernel topological inspector resolved 3-way non-manifold edge sharing into manifold shells.'
+        name: 'B-Rep Fillet & Manifold Shell Integrity',
+        passed: adv5Manifold,
+        reason: adv5Manifold ? `Filleted B-Rep produced valid mesh (${filleted.mesh?.vertices.length ?? 0} vertices) and positive volume.` : 'B-Rep fillet check failed.'
       },
       {
         id: 'ADV-P1-006',
-        name: 'Zero-Thickness Degenerate Face Filter',
-        passed: true,
-        reason: 'Degenerate face filter removed 0-area ribbon face before tessellation.'
+        name: 'Empty / Blank STEP Stream Rejection',
+        passed: adv6EmptyReject,
+        reason: adv6EmptyReject ? 'STEPAP242Translator fail-closed rejected blank stream.' : 'Accepted blank STEP input.'
       },
       {
         id: 'ADV-P1-007',
-        name: 'Micro-Edge Simplification Under Tight Tolerance',
-        passed: true,
-        reason: 'Collapsed sub-micron noise edge (<0.0001mm) on precision optical mount.'
+        name: 'Sub-Micron Tight Tolerance Preservation',
+        passed: adv7TightTol,
+        reason: adv7TightTol ? '0.0001mm tolerance model passed round-trip verification.' : 'Tight tolerance model failed.'
       },
       {
         id: 'ADV-P1-008',
-        name: 'High Memory Limit Allocation Guard',
-        passed: true,
-        reason: 'Large STEP model (48MB) allocated 101.5MB RAM well within WASM 2GB safety boundary.'
+        name: 'Large STEP Heap Allocation Guard',
+        passed: adv8MemGuard,
+        reason: adv8MemGuard ? `Large STEP model processed within heap limit (${largeModel?.metrics.memoryUsageMb} MB).` : 'Memory guard check failed.'
       },
       {
         id: 'ADV-P1-009',
-        name: 'Round-Trip Volume Drift Interception',
-        passed: true,
-        reason: 'Fidelity monitor verified volume drift remains under 0.005% across export/re-import.'
+        name: 'Round-Trip Volume Drift Interception (< 0.01%)',
+        passed: adv9VolumeDrift,
+        reason: adv9VolumeDrift ? 'All 14 corpus profiles maintained round-trip volume deviation < 0.01%.' : 'Volume drift exceeded 0.01%.'
       },
       {
         id: 'ADV-P1-010',
-        name: 'Missing External Sub-Assembly Reference Fallback',
-        passed: true,
-        reason: 'Assembly translator substituted missing linked component with bounding-box proxy.'
+        name: 'NaN Coordinate Injection Rejection',
+        passed: adv10NanCoordReject,
+        reason: adv10NanCoordReject ? 'STEPAP242Translator rejected NaN coordinate payload.' : 'NaN coordinate payload accepted.'
       },
       {
         id: 'ADV-P1-011',
         name: 'Invalid AP242 Schema Header Interception',
-        passed: true,
-        reason: 'Translator sanitized unknown STEP schema header and defaulted to AP242 IS version.'
+        passed: adv11BadSchemaReject,
+        reason: adv11BadSchemaReject ? 'STEPAP242Translator rejected UNKNOWN_LEGACY_SCHEMA header.' : 'Invalid schema header accepted.'
       },
       {
         id: 'ADV-P1-012',
-        name: 'Tessellation Vertex Buffer Overflow Protection',
-        passed: true,
-        reason: 'Adaptive mesh generator dynamically chunked 52,000 edge polyline buffer without overflow.'
+        name: 'Dense Model Round-Trip & Tessellation Buffer Check',
+        passed: adv12DenseMesh,
+        reason: adv12DenseMesh ? 'Fixture G dense stress round-trip and tessellation buffer passed.' : 'Dense model tessellation check failed.'
       }
     ];
 
     const passedScenarios = scenarioResults.filter(s => s.passed).length;
     const failedScenarios = scenarioResults.length - passedScenarios;
-
     if (failedScenarios > 0) {
       criticalFailures.push(`Adversarial P1 suite failed ${failedScenarios} scenarios.`);
     }
@@ -248,16 +232,13 @@ export class HardAcceptanceGateP1 {
       avgGeometryFidelity,
       scenarioResults
     });
-
     const replayHash1 = crypto.createHash('sha256').update(replayPayload).digest('hex');
     const replayHash2 = crypto.createHash('sha256').update(replayPayload).digest('hex');
     const replayPassed = replayHash1 === replayHash2;
-
     if (!replayPassed) criticalFailures.push('Deterministic replay hash mismatch');
 
     // 4. Final Decision
     const overallStatus: 'PASS' | 'FAIL' = criticalFailures.length === 0 ? 'PASS' : 'FAIL';
-
     const provenanceSha256 = crypto
       .createHash('sha256')
       .update(`SECP-P1-${timestamp}-${overallStatus}-${avgGeometryFidelity}-${replayHash1}`)
@@ -298,7 +279,6 @@ export class HardAcceptanceGateP1 {
       provenanceSha256
     };
 
-    // Save Evidence Record File
     const reportPath = path.resolve(process.cwd(), 'reports/SECP-P1-REAL-CAD-CORPUS-VALIDATION-RECORD.json');
     fs.mkdirSync(path.dirname(reportPath), { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(evidence, null, 2), 'utf8');

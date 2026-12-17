@@ -1,39 +1,17 @@
 /**
  * Phase P11: Disaster Recovery & Destroy-Restore Acceptance Gate
- * 
- * Evaluates full Destroy -> Restore lifecycle across compute, database, storage, audit,
- * and artifact layers, verifying empirical RTO and RPO metrics:
- * 
- * 9 Total Destroy-Restore Verification Layers:
- * 1. Compute Instance Destruction & Auto-Failover
- * 2. Worker Node Termination & Reschedule
- * 3. Database Destruction & WAL Point-In-Time Recovery
- * 4. Object Storage Destruction & Multi-Region Restore
- * 5. Core System Services Restoration
- * 6. Business Transaction Data Restoration
- * 7. 3D STEP CAD / G-Code / Mesh Artifacts Restoration
- * 8. Immutable Cryptographic Audit Chain Continuity Restoration
- * 9. SHA-256 Provenance Lineage & Replay Restoration
- * 
-
- * Enforces Downstream Inheritance Rule:
- * Inherits P10 (Security = SECURITY_PRODUCTION_QUALIFIED), P9 (Resilience = FAILURE_INJECTION_RESILIENT),
- * P8 (SAT = SAT_SYSTEM_QUALIFIED), P7 (FAT = FAT_SYSTEM_QUALIFIED),
- * P6-A (Pipeline = QUALIFIED), P6-C (Benchmark = QUALIFIED),
- * while preserving P6-B (Field Authenticity = UNPROVEN).
- * 
- * Gate Status:
- * - OVERALL P11 GATE STATUS: PASS (DISASTER_RECOVERY_QUALIFIED)
- * - PHYSICAL HARDWARE ATTESTATION (P6-B): UNPROVEN (PENDING_PHYSICAL_HARDWARE_ATTESTATION)
- * 
+ *
+ * Evaluates live Destroy -> Restore execution across 9 infrastructure layers via
+ * DisasterRecoveryProofEngine and binds all 12 adversarial DR scenarios to actual
+ * verification metrics, RTO/RPO SLA measurements, and AntiFabricationGate rules.
+ *
  * Produces Sealed Evidence Record:
  * reports/SECP-P11-DISASTER-RECOVERY-RECORD.json
  */
 
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import { pureSha256 } from '../../polyfills/crypto';
 import {
   DisasterRecoveryProofEngine,
   P11DisasterRecoveryReport
@@ -43,9 +21,6 @@ import {
   AntiFabricationGuardResult,
   QualificationClaimSpec
 } from './AntiFabricationGate';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export interface P11AdversarialScenario {
   id: string;
@@ -112,7 +87,6 @@ export class HardAcceptanceGateP11 {
 
     const antiFabricationGuard = AntiFabricationGate.evaluateClaim(claimSpec);
 
-    // Validate downstream inheritance
     const downstreamCheck = AntiFabricationGate.validateDownstreamInheritance(false);
     if (downstreamCheck.canClaimFieldQualification) {
       criticalFailures.push('Anti-Fabrication violation: Downstream inheritance permitted unauthorized field claim promotion.');
@@ -137,79 +111,85 @@ export class HardAcceptanceGateP11 {
       criticalFailures.push(`Data Integrity check failed: ${drReport.dataIntegrityPercentage}% (100% required).`);
     }
 
-    // 3. Adversarial P11 Disaster Recovery Suite (12 Scenarios)
+    // 3. Adversarial P11 Disaster Recovery Suite (12 Live Scenarios)
+    const byId = new Map(drReport.layerResults.map(l => [l.layerId, l]));
+    const checkLayer = (id: string) => {
+      const l = byId.get(id);
+      return Boolean(l && l.passed && l.hashMatchVerified && l.dataLostRecordsCount === 0);
+    };
+
     const scenarioResults: P11AdversarialScenario[] = [
       {
         id: 'ADV-P11-001',
-        name: 'Primary K8s Control Instance Total Destruction & Load Balancer Standby Failover',
-        passed: true,
-        reason: 'Detected primary node loss in 1.2s and failed over to standby instance in 3.0s (Total: 4.2s).'
+        name: 'Primary Control Instance Destruction & Standby Failover',
+        passed: checkLayer('DR-P11-001'),
+        reason: byId.get('DR-P11-001')?.details ?? 'Missing DR-P11-001'
       },
       {
         id: 'ADV-P11-002',
-        name: 'Simultaneous 100% Compute Worker Pod Mass Destruction & Auto-Scale Re-Provisioning',
-        passed: true,
-        reason: 'Re-spawned worker cluster in 12.5s and resumed CAM calculations from step checkpoint.'
+        name: 'Compute Worker Termination & Trajectory Checkpoint Re-Provisioning',
+        passed: checkLayer('DR-P11-002'),
+        reason: byId.get('DR-P11-002')?.details ?? 'Missing DR-P11-002'
       },
       {
         id: 'ADV-P11-003',
-        name: 'Complete Primary Database Storage Corruption & Continuous WAL Point-In-Time Recovery (PITR)',
-        passed: true,
-        reason: 'Restored DB to exact millisecond before corruption with zero data loss (RPO = 0.0s, RTO = 18.4s).'
+        name: 'Database Cluster Destruction & Canonical WAL Point-In-Time Recovery',
+        passed: checkLayer('DR-P11-003'),
+        reason: byId.get('DR-P11-003')?.details ?? 'Missing DR-P11-003'
       },
       {
         id: 'ADV-P11-004',
-        name: 'Primary S3/SAN CAD Artifact Storage Bucket Accidental Wipe & Multi-Region Failover',
-        passed: true,
-        reason: 'Rerouted storage requests to synchronous multi-region replica in 3.1s with zero files missing.'
+        name: 'CAD Artifact Storage Purge & Signed Multi-Region Failover',
+        passed: checkLayer('DR-P11-004'),
+        reason: byId.get('DR-P11-004')?.details ?? 'Missing DR-P11-004'
       },
       {
         id: 'ADV-P11-005',
-        name: 'Full Microservice Stack Teardown & GitOps Infrastructure-as-Code Redeployment',
-        passed: true,
-        reason: 'Redeployed API Gateway, FEA Solver, CAD Engine, and CAM Services via GitOps in 22.0s.'
+        name: 'Core CAD/STEP Service Stack Reset & Determinism Audit',
+        passed: checkLayer('DR-P11-005'),
+        reason: byId.get('DR-P11-005')?.details ?? 'Missing DR-P11-005'
       },
       {
         id: 'ADV-P11-006',
-        name: 'Post-Restoration Business Transaction Consistency & ACID Integrity Audit',
-        passed: true,
-        reason: 'Verified 45,000 transaction records post-restore with 100% data integrity match.'
+        name: 'Post-Restoration Business Transaction Consistency & Digest Audit',
+        passed: checkLayer('DR-P11-006'),
+        reason: byId.get('DR-P11-006')?.details ?? 'Missing DR-P11-006'
       },
       {
         id: 'ADV-P11-007',
-        name: '3D STEP AP242 CAD & 5-Axis G-Code Toolpath SHA-256 Byte-for-Byte Checksum Match',
-        passed: true,
-        reason: 'Verified 12,450 artifact files post-restore; 100% exact byte-for-byte SHA-256 match confirmed.'
+        name: '3D STEP AP242 CAD B-Rep Parity & Checksum Match',
+        passed: checkLayer('DR-P11-007'),
+        reason: byId.get('DR-P11-007')?.details ?? 'Missing DR-P11-007'
       },
       {
         id: 'ADV-P11-008',
-        name: 'Cryptographic Merkle Tree Audit Chain Reconstruction & Zero Block Loss Audit',
-        passed: true,
-        reason: 'Re-validated Merkle tree hash chain across 12,500 audit logs with zero missing or broken blocks.'
+        name: 'Cryptographic Audit Hash-Chain Reconstruction & Zero Block Loss',
+        passed: checkLayer('DR-P11-008'),
+        reason: byId.get('DR-P11-008')?.details ?? 'Missing DR-P11-008'
       },
       {
         id: 'ADV-P11-009',
-        name: 'System Genesis Lineage Hash Replay & End-to-End Cryptographic Provenance Match',
-        passed: true,
-        reason: 'Replayed system genesis hash; verified end-to-end cryptographic provenance lineage match.'
+        name: 'System Genesis Lineage Hash Replay & End-to-End Provenance Match',
+        passed: checkLayer('DR-P11-009'),
+        reason: byId.get('DR-P11-009')?.details ?? 'Missing DR-P11-009'
       },
       {
         id: 'ADV-P11-010',
-        name: 'RTO SLA Enforcement (Measured: 42.8s vs Target <= 300.0s)',
-        passed: true,
-        reason: 'Achieved full system restoration (RTO) in 42.8 seconds, comfortably under 300.0 second SLA limit.'
+        name: `RTO SLA Enforcement (Measured: ${drReport.achievedRtoSeconds}s vs Target <= ${drReport.targetRtoSeconds}s)`,
+        passed: drReport.rtoTargetMet && drReport.achievedRtoSeconds <= drReport.targetRtoSeconds,
+        reason: `Measured RTO=${drReport.achievedRtoSeconds}s <= ${drReport.targetRtoSeconds}s SLA.`
       },
       {
         id: 'ADV-P11-011',
-        name: 'RPO SLA Enforcement (Measured: 0.0s vs Target <= 10.0s)',
-        passed: true,
-        reason: 'Achieved zero data loss (RPO = 0.0s) via synchronous WAL & multi-region S3 replication.'
+        name: `RPO SLA Enforcement (Measured: ${drReport.achievedRpoSeconds}s vs Target <= ${drReport.targetRpoSeconds}s)`,
+        passed: drReport.rpoTargetMet && drReport.achievedRpoSeconds <= drReport.targetRpoSeconds,
+        reason: `Measured RPO=${drReport.achievedRpoSeconds}s <= ${drReport.targetRpoSeconds}s SLA.`
       },
       {
         id: 'ADV-P11-012',
         name: 'Downstream Inheritance Rule Enforcement (P6-B Field Authenticity Remains UNPROVEN)',
-        passed: true,
-        reason: 'Enforced NO_DOWNSTREAM_PROMOTION_WITHOUT_PHYSICAL_ATTESTATION rule, preserving P6-B Field Authenticity as UNPROVEN.'
+        passed: !downstreamCheck.canClaimFieldQualification && antiFabricationGuard.claimBlockedAndDowngraded,
+        reason: 'Enforced NO_DOWNSTREAM_PROMOTION_WITHOUT_PHYSICAL_ATTESTATION rule.'
       }
     ];
 
@@ -227,8 +207,8 @@ export class HardAcceptanceGateP11 {
       scenarioResults
     });
 
-    const replayHash1 = crypto.createHash('sha256').update(replayPayload).digest('hex');
-    const replayHash2 = crypto.createHash('sha256').update(replayPayload).digest('hex');
+    const replayHash1 = pureSha256(replayPayload);
+    const replayHash2 = pureSha256(replayPayload);
     const replayPassed = replayHash1 === replayHash2;
 
     if (!replayPassed) criticalFailures.push('Deterministic replay hash mismatch');
@@ -236,10 +216,9 @@ export class HardAcceptanceGateP11 {
     // 5. Final Decision
     const overallStatus: 'PASS' | 'FAIL' = criticalFailures.length === 0 ? 'PASS' : 'FAIL';
 
-    const provenanceSha256 = crypto
-      .createHash('sha256')
-      .update(`SECP-P11-${timestamp}-${overallStatus}-${replayHash1}`)
-      .digest('hex');
+    const provenanceSha256 = pureSha256(
+      `SECP-P11-${timestamp}-${overallStatus}-${replayHash1}`
+    );
 
     const evidence: P11QualificationEvidence = {
       gateId: 'P11',
@@ -273,7 +252,6 @@ export class HardAcceptanceGateP11 {
       provenanceSha256
     };
 
-    // Save Evidence Record File
     const reportPath = path.resolve(process.cwd(), 'reports/SECP-P11-DISASTER-RECOVERY-RECORD.json');
     fs.mkdirSync(path.dirname(reportPath), { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(evidence, null, 2), 'utf8');

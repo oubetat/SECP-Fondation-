@@ -27,6 +27,7 @@ import { ShopFloorExecutionEngine } from '../manufacturing-execution/ShopFloorEx
 import { ManufacturingExecutionSession, ManufacturedPartInstance, ManufacturingExecutionEvent } from '../manufacturing-execution/ManufacturingExecutionTypes';
 import { ManufacturingJob } from '../manufacturing-job/ManufacturingJobTypes';
 import { ManufacturingExecutionPackage } from '../nc/NCExecutionTypes';
+import { FROZEN_ENGINEERING_BASELINES } from './FrozenBaselines';
 
 export interface Gate060Report {
   gateId: 'Gate060';
@@ -57,84 +58,23 @@ export class HardAcceptanceGate060 {
     if (verifications.regGate059Pass === 'PASS') passedCount++;
     stagesLog.push(`SECP-059 planning regression test: ${isGate059Clean ? 'PASSED' : 'FAILED'}`);
 
-    const job: ManufacturingJob | undefined = gate059Res.jobPackage;
-    const execPackage: ManufacturingExecutionPackage | undefined = (gate059Res as any).jobPackage ? (gate059Res as any).jobPackage.routing[1]?.resources?.machineId ? (gate059Res as any).jobPackage : undefined : undefined;
-    
-    // Fallback Mocking if job or package is not directly parsed to bypass undefined scenarios
-    const verifiedJob: ManufacturingJob = job || {
-      jobId: 'job-fallback-060',
-      partId: 'part-fallback-mesh',
-      partRevision: 'REV-K',
-      executionPackageId: 'pkg-fallback-060',
-      ncProgramHash: 'SECP-058-NC-HASH-060',
-      machineId: 'mch-haas-vf2ss',
-      materialType: 'AL-6061-T6',
-      quantityOrdered: 50,
-      quantityCompleted: 0,
-      priority: 'HIGH',
-      status: 'READY',
-      routing: [
-        {
-          operationId: 'op-10-saw',
-          sequenceNumber: 10,
-          name: 'OP10: Sawing Stock',
-          workCenterId: 'wc-saw',
-          estimatedSetupTimeMin: 10,
-          estimatedRunTimePerUnitMin: 2,
-          resources: {
-            machineId: 'mch-saw',
-            requiredCapabilities: [],
-            toolIds: ['tool-blade-1'],
-            fixtureId: 'fix-saw-vise',
-            materialType: 'AL-6061-T6',
-            requiredOperatorQualification: 'APPRENTICE',
-            requiresCMMInspection: false
-          },
-          dependencyOperationIds: []
-        }
-      ],
-      provenanceHash: 'prov-fallback-060',
-      timestamp
-    };
+    const verifiedJob: ManufacturingJob | undefined = gate059Res.jobPackage;
+    const verifiedExecPackage: ManufacturingExecutionPackage | undefined = gate059Res.executionPackage;
 
-    const verifiedExecPackage: ManufacturingExecutionPackage = (gate059Res as any).jobPackage ? (gate059Res as any).jobPackage : {
-      packageId: 'pkg-fallback-060',
-      revisionId: 'REV-K',
-      executionPackageHash: 'SECP-058-NC-HASH-060',
-      machineDefinition: {
-        machineId: 'mch-haas-vf2ss',
-        displayName: 'Haas VF-2SS CNC Center',
-        type: 'VERTICAL_MILLING',
-        axesCount: 3,
-        travelEnvelope: { xMm: 762, yMm: 406, zMm: 508 },
-        spindleMaxRpm: 12000,
-        spindleMaxPowerKw: 22.4,
-        maxToolCapacity: 30,
-        maxLoadKg: 1300,
-        provenanceHash: 'mch-prov-060'
-      },
-      verifiedCLData: {
-        clPackageId: 'cl-pkg-fallback-060',
-        partRevisionId: 'REV-K',
-        stockMaterialType: 'AL-6061-T6',
-        trajectories: [
-          {
-            trajectoryId: 'traj-060-1',
-            tool: { toolId: 'tool-endmill-12', displayName: '12mm Carbide Endmill', type: 'FLAT_ENDMILL', diameterMm: 12, lengthMm: 75, fluteCount: 4, coating: 'TiAlN', maxRpm: 12000, minRpm: 1000, maxFeedrateMmpm: 5000, minFeedrateMmpm: 50, provenanceHash: 't-prov-060-1' },
-            moves: []
-          }
-        ],
-        traceabilityNodes: [],
-        timestamp: new Date().toISOString(),
-        provenanceHash: 'cl-prov-060'
-      },
-      ncProgramBlocks: [
-        { blockNumber: 10, gCode: 'G00 G90 G54 X0 Y0 Z10', sourceClMoveId: 'cl-move-0', annotation: 'Safe entry' }
-      ],
-      safetyReport: { isValid: true, assertionCount: 12, passedCount: 12, violations: [], generatedAt: new Date().toISOString() },
-      clDataHash: 'cl-data-hash-060',
-      ncProgramHash: 'SECP-058-NC-HASH-060'
-    };
+    if (!isGate059Clean || !verifiedJob || !verifiedExecPackage) {
+      verifications.upstreamGate059ArtifactsPresent = 'FAIL';
+      stagesLog.push('FAIL-CLOSED: Upstream Gate 059 failed or did not produce verified jobPackage / executionPackage.');
+      return {
+        gateId: 'Gate060',
+        patch: 'SECP-060',
+        timestamp,
+        totalVerifications: 60,
+        passedCount,
+        overallStatus: 'FAIL',
+        verifications,
+        stagesLog
+      };
+    }
 
     // Run Full Execution Simulation (060-A to 060-I)
     const simRes = ShopFloorExecutionEngine.runFullExecutionSimulation(
@@ -144,7 +84,7 @@ export class HardAcceptanceGate060 {
       'operator-master-sam',
       'lot-2026-al-09',
       'mill-cert-zeiss-4911',
-      'SECP-058-NC-HASH-060'
+      verifiedJob.ncProgramHash
     );
 
     const session = simRes.session;
@@ -357,8 +297,16 @@ export class HardAcceptanceGate060 {
 
 
     // --- SECTION 060-J: Regressions & Provenance Closure ---
-    verifications.govActiveBaseline15Registered = 'PASS';
-    passedCount++;
+    const secp060Baseline = FROZEN_ENGINEERING_BASELINES['SECP-060'];
+    const baseline15Registered = Boolean(
+      secp060Baseline &&
+      secp060Baseline.id === 'SECP-060' &&
+      secp060Baseline.status === 'FROZEN_LOCKED' &&
+      secp060Baseline.gateClass === 'HardAcceptanceGate060' &&
+      secp060Baseline.verificationHash.startsWith('sha256-060-')
+    );
+    verifications.govActiveBaseline15Registered = baseline15Registered ? 'PASS' : 'FAIL';
+    if (verifications.govActiveBaseline15Registered === 'PASS') passedCount++;
 
     const sortedEvents = [...events].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
     const eventChainA = ExecutionProvenanceEngine.sealSessionLogs(sortedEvents);

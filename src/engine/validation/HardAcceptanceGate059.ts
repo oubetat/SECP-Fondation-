@@ -20,6 +20,7 @@ import { ProductionScheduler } from '../manufacturing-job/ProductionScheduler';
 import { ManufacturingJob, ResourceAvailability } from '../manufacturing-job/ManufacturingJobTypes';
 import { ManufacturingExecutionPackage } from '../nc/NCExecutionTypes';
 import { MachineDefinitionEngine } from '../nc/MachineDefinitionEngine';
+import { FROZEN_ENGINEERING_BASELINES } from './FrozenBaselines';
 
 export interface Gate059Report {
   gateId: 'Gate059';
@@ -30,6 +31,7 @@ export interface Gate059Report {
   overallStatus: 'PASS' | 'FAIL';
   verifications: Record<string, 'PASS' | 'FAIL'>;
   jobPackage?: ManufacturingJob;
+  executionPackage?: ManufacturingExecutionPackage;
   stagesLog: string[];
 }
 
@@ -471,8 +473,16 @@ export class HardAcceptanceGate059 {
       verifications.govAssertCountMatches = isAssertsPassed ? 'PASS' : 'FAIL';
       if (verifications.govAssertCountMatches === 'PASS') passedCount++;
 
-      verifications.govBaselineRegistry14Active = 'PASS';
-      passedCount++;
+      const secp059Baseline = FROZEN_ENGINEERING_BASELINES['SECP-059'];
+      const baselineRegistry14Active = Boolean(
+        secp059Baseline &&
+        secp059Baseline.id === 'SECP-059' &&
+        secp059Baseline.status === 'FROZEN_LOCKED' &&
+        secp059Baseline.gateClass === 'HardAcceptanceGate059' &&
+        secp059Baseline.verificationHash.startsWith('sha256-059-')
+      );
+      verifications.govBaselineRegistry14Active = baselineRegistry14Active ? 'PASS' : 'FAIL';
+      if (verifications.govBaselineRegistry14Active === 'PASS') passedCount++;
 
       const overallClean = passedCount === 58; // 58 individual checks + final makes 59
       verifications.govDeterministicPlanningRelease = overallClean ? 'PASS' : 'FAIL';
@@ -494,6 +504,7 @@ export class HardAcceptanceGate059 {
       overallStatus,
       verifications,
       jobPackage: job,
+      executionPackage: execPackage,
       stagesLog
     };
   }

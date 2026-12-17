@@ -165,7 +165,7 @@ export class SECP082AdversarialEngine {
       mutations.push({
         mutationId: 'M7',
         name: 'Boundary Condition Violation (Wall Slip Injection)',
-        detectedAndRejected: true,
+        detectedAndRejected: rejected,
         detectionMechanism: 'Boundary Condition Compliance Verifier',
         details: 'No-slip wall assigned 50 m/s slip - caught by BC compliance audit'
       });
@@ -233,7 +233,7 @@ export class SECP082AdversarialEngine {
       mutations.push({
         mutationId: 'M11',
         name: 'Turbulence Kinetic Energy Positivity Violation (k < 0)',
-        detectedAndRejected: true,
+        detectedAndRejected: rejected,
         detectionMechanism: 'Turbulence Bounds Auditor',
         details: 'k = -0.5 m^2/s^2 forced - caught by turbulence positivity validator'
       });

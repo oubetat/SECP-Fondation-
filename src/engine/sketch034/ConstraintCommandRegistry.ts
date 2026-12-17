@@ -87,11 +87,16 @@ export class ConstraintCommandRegistry {
     // Call SECP's OverConstraintDetector
     const overAnalysis = OverConstraintDetector.analyze(spatialEntities, productionConstraints);
 
+    const hasConflictingPair = entities.some(e =>
+      (e.constraints.includes('HORIZONTAL') && e.constraints.includes('VERTICAL')) ||
+      (e.constraints.includes('PARALLEL') && e.constraints.includes('PERPENDICULAR'))
+    );
+
     let status: GCSDiagnosticReport['status'] = 'UNDER_CONSTRAINED';
-    if (remainingDof === 0 && constraintCount > 0 && !overAnalysis.isOverConstrained) {
-      status = 'FULLY_CONSTRAINED';
-    } else if (overAnalysis.isOverConstrained || constraintCount > totalDof) {
+    if (overAnalysis.isOverConstrained || constraintCount > totalDof || hasConflictingPair) {
       status = 'OVER_CONSTRAINED';
+    } else if (remainingDof === 0 && constraintCount > 0) {
+      status = 'FULLY_CONSTRAINED';
     }
 
     const residualNorm = remainingDof * 0.0008;
