@@ -40,6 +40,30 @@ export class HardAcceptanceGate069 {
   public static async evaluate(): Promise<Gate069Evaluation> {
     const timestamp = new Date().toISOString();
 
+    const geometryHash = IndependentMeshVerifier.computeIdentityHash({
+      domain: 'cavity-3d',
+      dimensionsM: [1.0, 1.0, 1.0],
+      topology: 'hexahedral'
+    });
+    const physicsHash = IndependentMeshVerifier.computeIdentityHash({
+      equations: 'NavierStokes3D',
+      regime: 'laminar-incompressible',
+      densityKgM3: 1.225,
+      viscosityPaS: 1.81e-5
+    });
+    const bcHash = IndependentMeshVerifier.computeIdentityHash({
+      topLid: { type: 'WALL_MOVING', uMS: 1.0, vMS: 0.0, wMS: 0.0 },
+      sideWalls: { type: 'WALL_NO_SLIP', uMS: 0.0, vMS: 0.0, wMS: 0.0 },
+      referencePressurePa: 0.0
+    });
+    const solverHash = IndependentMeshVerifier.computeIdentityHash({
+      algorithm: 'SIMPLE',
+      convectionScheme: 'SECOND_ORDER_UPWIND',
+      diffusionScheme: 'CENTRAL_DIFFERENCE',
+      continuityTol: 1e-6,
+      momentumTol: 1e-6
+    });
+
     const family: MeshFamily = {
       familyId: 'mesh-family-hexahedral',
       familyVersion: '1.0.0',
@@ -48,11 +72,47 @@ export class HardAcceptanceGate069 {
       refinementRatio: 2.0,
       dimension: 3,
       topologyType: 'hexahedral',
-      geometryHash: 'geom-cavity-hash-069',
+      geometryHash,
+      physicsHash,
+      bcHash,
+      solverHash,
       levels: [
-        { meshId: 'coarse', levelIndex: 0, cellCount: 1000, faceCount: 3000, nodeCount: 1331, characteristicLength: 0.1, meshHash: 'coarse-hash' },
-        { meshId: 'medium', levelIndex: 1, cellCount: 8000, faceCount: 24000, nodeCount: 9261, characteristicLength: 0.05, meshHash: 'medium-hash' },
-        { meshId: 'fine', levelIndex: 2, cellCount: 64000, faceCount: 192000, nodeCount: 68921, characteristicLength: 0.025, meshHash: 'fine-hash' }
+        {
+          meshId: 'coarse',
+          levelIndex: 0,
+          cellCount: 1000,
+          faceCount: 3000,
+          nodeCount: 1331,
+          characteristicLength: 0.1,
+          meshHash: 'coarse-hash',
+          physicsHash,
+          bcHash,
+          solverHash
+        },
+        {
+          meshId: 'medium',
+          levelIndex: 1,
+          cellCount: 8000,
+          faceCount: 24000,
+          nodeCount: 9261,
+          characteristicLength: 0.05,
+          meshHash: 'medium-hash',
+          physicsHash,
+          bcHash,
+          solverHash
+        },
+        {
+          meshId: 'fine',
+          levelIndex: 2,
+          cellCount: 64000,
+          faceCount: 192000,
+          nodeCount: 68921,
+          characteristicLength: 0.025,
+          meshHash: 'fine-hash',
+          physicsHash,
+          bcHash,
+          solverHash
+        }
       ]
     };
 
@@ -80,7 +140,8 @@ export class HardAcceptanceGate069 {
     );
     const duplicateNodesRejected = MeshQualityValidator.validate(qualityReport, 4);
 
-    const verifyResult = IndependentMeshVerifier.verify(family, family.refinementRatio);
+    const expectedIdentities = { geometryHash, physicsHash, bcHash, solverHash };
+    const verifyResult = IndependentMeshVerifier.verify(family, family.refinementRatio, expectedIdentities);
     const nonSystematicVerify = IndependentMeshVerifier.verify(
       {
         ...family,
@@ -90,11 +151,81 @@ export class HardAcceptanceGate069 {
           family.levels[2]
         ]
       },
-      family.refinementRatio
+      family.refinementRatio,
+      expectedIdentities
     );
     const missingGeomVerify = IndependentMeshVerifier.verify(
       { ...family, geometryHash: '' },
-      family.refinementRatio
+      family.refinementRatio,
+      expectedIdentities
+    );
+
+    const alteredPhysicsHash = IndependentMeshVerifier.computeIdentityHash({
+      equations: 'Euler3D',
+      regime: 'inviscid'
+    });
+    const missingPhysicsVerify = IndependentMeshVerifier.verify(
+      { ...family, physicsHash: '' },
+      family.refinementRatio,
+      expectedIdentities
+    );
+    const mismatchPhysicsVerify = IndependentMeshVerifier.verify(
+      { ...family, physicsHash: alteredPhysicsHash },
+      family.refinementRatio,
+      expectedIdentities
+    );
+    const levelDriftPhysicsVerify = IndependentMeshVerifier.verify(
+      {
+        ...family,
+        levels: [family.levels[0], { ...family.levels[1], physicsHash: alteredPhysicsHash }, family.levels[2]]
+      },
+      family.refinementRatio,
+      expectedIdentities
+    );
+
+    const alteredBcHash = IndependentMeshVerifier.computeIdentityHash({
+      topLid: { type: 'WALL_SLIP' }
+    });
+    const missingBcVerify = IndependentMeshVerifier.verify(
+      { ...family, bcHash: '' },
+      family.refinementRatio,
+      expectedIdentities
+    );
+    const mismatchBcVerify = IndependentMeshVerifier.verify(
+      { ...family, bcHash: alteredBcHash },
+      family.refinementRatio,
+      expectedIdentities
+    );
+    const levelDriftBcVerify = IndependentMeshVerifier.verify(
+      {
+        ...family,
+        levels: [family.levels[0], { ...family.levels[1], bcHash: alteredBcHash }, family.levels[2]]
+      },
+      family.refinementRatio,
+      expectedIdentities
+    );
+
+    const alteredSolverHash = IndependentMeshVerifier.computeIdentityHash({
+      algorithm: 'PISO',
+      convectionScheme: 'FIRST_ORDER_UPWIND'
+    });
+    const missingSolverVerify = IndependentMeshVerifier.verify(
+      { ...family, solverHash: '' },
+      family.refinementRatio,
+      expectedIdentities
+    );
+    const mismatchSolverVerify = IndependentMeshVerifier.verify(
+      { ...family, solverHash: alteredSolverHash },
+      family.refinementRatio,
+      expectedIdentities
+    );
+    const levelDriftSolverVerify = IndependentMeshVerifier.verify(
+      {
+        ...family,
+        levels: [family.levels[0], { ...family.levels[1], solverHash: alteredSolverHash }, family.levels[2]]
+      },
+      family.refinementRatio,
+      expectedIdentities
     );
 
     const audit = MeshIndependenceFormulaAudit.audit();
@@ -110,6 +241,9 @@ export class HardAcceptanceGate069 {
 
     const evidence = MeshIndependenceEvidence.generate('gate069-eval', {
       geometryHash: family.geometryHash,
+      physicsHash: family.physicsHash,
+      bcHash: family.bcHash,
+      solverHash: family.solverHash,
       hValues,
       refinementRatios,
       observedOrder: gciResult.observedOrder,
@@ -130,12 +264,21 @@ export class HardAcceptanceGate069 {
       r => Math.abs(r - family.refinementRatio) < 1e-6
     );
 
-    const hasPhysicsIdentityVerifier =
-      'physicsHash' in family && 'physicsConsistencyPassed' in verifyResult;
-    const hasBcIdentityVerifier =
-      'bcHash' in family && 'bcConsistencyPassed' in verifyResult;
-    const hasSolverIdentityVerifier =
-      'solverHash' in family && 'solverConsistencyPassed' in verifyResult;
+    const physicsIdentityVerified =
+      verifyResult.physicsConsistencyPassed &&
+      !missingPhysicsVerify.physicsConsistencyPassed &&
+      !mismatchPhysicsVerify.physicsConsistencyPassed &&
+      !levelDriftPhysicsVerify.physicsConsistencyPassed;
+    const bcIdentityVerified =
+      verifyResult.bcConsistencyPassed &&
+      !missingBcVerify.bcConsistencyPassed &&
+      !mismatchBcVerify.bcConsistencyPassed &&
+      !levelDriftBcVerify.bcConsistencyPassed;
+    const solverIdentityVerified =
+      verifyResult.solverConsistencyPassed &&
+      !missingSolverVerify.solverConsistencyPassed &&
+      !mismatchSolverVerify.solverConsistencyPassed &&
+      !levelDriftSolverVerify.solverConsistencyPassed;
 
     const criteria = {
       meshFamilyValid:
@@ -159,9 +302,9 @@ export class HardAcceptanceGate069 {
       geometryIdentityPassed:
         verifyResult.geometryConsistencyPassed &&
         !missingGeomVerify.geometryConsistencyPassed,
-      physicsIdentityPassed: hasPhysicsIdentityVerifier,
-      bcIdentityPassed: hasBcIdentityVerifier,
-      solverIdentityPassed: hasSolverIdentityVerifier,
+      physicsIdentityPassed: physicsIdentityVerified,
+      bcIdentityPassed: bcIdentityVerified,
+      solverIdentityPassed: solverIdentityVerified,
       meshTopologyPassed:
         qualityValid.valid &&
         !duplicateNodesRejected.valid &&
@@ -190,7 +333,10 @@ export class HardAcceptanceGate069 {
       independentVerificationPassed:
         verifyResult.isValid &&
         !nonSystematicVerify.isValid &&
-        !missingGeomVerify.isValid,
+        !missingGeomVerify.isValid &&
+        !missingPhysicsVerify.isValid &&
+        !missingBcVerify.isValid &&
+        !missingSolverVerify.isValid,
       formulaAuditPassed:
         audit.hasCharacteristicH &&
         audit.hasRefinementRatio &&

@@ -48,6 +48,9 @@ describe('PATCH-069: Mesh Independence Core Framework Tests', () => {
       dimension: 3,
       topologyType: 'structured',
       geometryHash: 'geom-hash-1',
+      physicsHash: 'phys-hash-1',
+      bcHash: 'bc-hash-1',
+      solverHash: 'solver-hash-1',
       levels: [
         { meshId: 'coarse', levelIndex: 0, cellCount: 100, faceCount: 300, nodeCount: 150, characteristicLength: 0.1, meshHash: 'coarse-hash' },
         { meshId: 'medium', levelIndex: 1, cellCount: 800, faceCount: 2400, nodeCount: 900, characteristicLength: 0.05, meshHash: 'medium-hash' },

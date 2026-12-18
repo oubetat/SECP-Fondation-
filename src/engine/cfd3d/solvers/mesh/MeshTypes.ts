@@ -11,6 +11,9 @@ export interface MeshLevel {
   readonly nodeCount: number;
   readonly characteristicLength: number;
   readonly meshHash: string;
+  readonly physicsHash?: string;
+  readonly bcHash?: string;
+  readonly solverHash?: string;
 }
 
 export interface MeshFamily {
@@ -22,6 +25,9 @@ export interface MeshFamily {
   readonly dimension: number;
   readonly topologyType: string;
   readonly geometryHash: string;
+  readonly physicsHash: string;
+  readonly bcHash: string;
+  readonly solverHash: string;
   readonly levels: readonly MeshLevel[];
 }
 

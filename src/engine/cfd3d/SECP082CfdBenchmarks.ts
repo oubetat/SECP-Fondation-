@@ -44,6 +44,33 @@ export interface GridConvergenceReport3D {
 }
 
 export class SECP082CfdBenchmarks {
+  /**
+   * Applies the exact analytical fully-developed plane Poiseuille parabolic velocity profile
+   * u(y) = 6 * Uavg * (y/h) * (1 - y/h) on INLET faces, normalized by face area so the
+   * discrete inlet mass flux matches Uavg * A_inlet exactly on any Cartesian grid resolution.
+   */
+  private static applyParabolicInletProfile(mesh: FvmMesh3D, heightLy: number, uAvg: number): void {
+    const inletFaces = mesh.faces.filter((f) => f.boundaryType === 'INLET');
+    if (inletFaces.length === 0) return;
+
+    let areaSum = 0.0;
+    let weightedProfileSum = 0.0;
+    for (const face of inletFaces) {
+      const yNorm = face.centroid.y / heightLy;
+      const shape = 6.0 * yNorm * (1.0 - yNorm);
+      weightedProfileSum += shape * face.area;
+      areaSum += face.area;
+    }
+
+    const meanShape = areaSum > 0 ? weightedProfileSum / areaSum : 1.0;
+    for (const face of inletFaces) {
+      const yNorm = face.centroid.y / heightLy;
+      const shape = 6.0 * yNorm * (1.0 - yNorm);
+      face.u_bc = (shape / Math.max(meanShape, 1e-12)) * uAvg;
+      face.v_bc = 0.0;
+      face.w_bc = 0.0;
+    }
+  }
 
   /**
    * Benchmark 1: 3D Poiseuille Channel Flow vs Exact Analytical Solution
@@ -52,15 +79,15 @@ export class SECP082CfdBenchmarks {
     const Lx = 1.0;   // Length 1.0 m
     const Ly = 0.1;   // Height h = 0.1 m
     const Lz = 0.1;   // Width  w = 0.1 m
-    const Uavg = 0.5; // Lower velocity for better development
+    const Uavg = 0.5; // Mean channel velocity (m/s)
     const rho = 1.225; // Air density kg/m^3
-    const mu = 5.0e-4; // Higher viscosity for lower Re (~12)
+    const mu = 5.0e-4; // Dynamic viscosity Pa.s (Re_h = 122.5, laminar)
 
     const fluid: FluidProperties3D = { densityKgM3: rho, viscosityPaS: mu };
     const config: SolverConfig3D = {
       maxIterations: 200,
-      continuityTol: 1e-4,
-      momentumTol: 2e-4,
+      continuityTol: 1e-5,
+      momentumTol: 1e-4,
       underRelaxationVelocity: 0.7,
       underRelaxationPressure: 0.3,
       useTurbulenceModel: false,
@@ -77,6 +104,7 @@ export class SECP082CfdBenchmarks {
       { x: Uavg, y: 0, z: 0 },
       0.0
     );
+    this.applyParabolicInletProfile(mesh, Ly, Uavg);
 
     const solution = Fvm3DNavierStokesSolver.solve(mesh, fluid, config, Ly * Lz, Uavg);
 
@@ -218,8 +246,8 @@ export class SECP082CfdBenchmarks {
     const fluid: FluidProperties3D = { densityKgM3: 1.225, viscosityPaS: 5.0e-4 };
     const config: SolverConfig3D = {
       maxIterations: 200,
-      continuityTol: 1e-4,
-      momentumTol: 2e-4,
+      continuityTol: 1e-5,
+      momentumTol: 1e-4,
       underRelaxationVelocity: 0.7,
       underRelaxationPressure: 0.3,
       useTurbulenceModel: false,
@@ -229,14 +257,17 @@ export class SECP082CfdBenchmarks {
 
     // Coarse Mesh (8 x 4 x 2 = 64 cells)
     const meshCoarse = Fvm3DMeshGenerator.generate3DBlockMesh('coarse', Lx, Ly, Lz, 8, 4, 2, 'INLET', 'OUTLET', 'WALL', 'SYMMETRY', { x: Uavg, y: 0, z: 0 });
+    this.applyParabolicInletProfile(meshCoarse, Ly, Uavg);
     const solCoarse = Fvm3DNavierStokesSolver.solve(meshCoarse, fluid, config, Ly * Lz, Uavg);
 
     // Medium Mesh (12 x 6 x 3 = 216 cells)
     const meshMedium = Fvm3DMeshGenerator.generate3DBlockMesh('medium', Lx, Ly, Lz, 12, 6, 3, 'INLET', 'OUTLET', 'WALL', 'SYMMETRY', { x: Uavg, y: 0, z: 0 });
+    this.applyParabolicInletProfile(meshMedium, Ly, Uavg);
     const solMedium = Fvm3DNavierStokesSolver.solve(meshMedium, fluid, config, Ly * Lz, Uavg);
 
     // Fine Mesh (16 x 8 x 4 = 512 cells)
     const meshFine = Fvm3DMeshGenerator.generate3DBlockMesh('fine', Lx, Ly, Lz, 16, 8, 4, 'INLET', 'OUTLET', 'WALL', 'SYMMETRY', { x: Uavg, y: 0, z: 0 });
+    this.applyParabolicInletProfile(meshFine, Ly, Uavg);
     const solFine = Fvm3DNavierStokesSolver.solve(meshFine, fluid, config, Ly * Lz, Uavg);
 
     const outCoarse = solCoarse.monitors.pressureDropPa;

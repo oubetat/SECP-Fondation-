@@ -8,31 +8,106 @@ export class Fvm3DMeshGenerator {
     let maxSkewness = 0;
     let maxNonOrthogonalityDeg = 0;
     let hasPositiveVolumes = true;
+    let hasFiniteCellMetrics = true;
 
     for (const c of cells) {
-      if (c.volume < minCellVolume) minCellVolume = c.volume;
-      if (c.volume > maxCellVolume) maxCellVolume = c.volume;
-      if (c.volume <= 0) hasPositiveVolumes = false;
-      
-      if (c.aspectRatio > maxAspectRatio) maxAspectRatio = c.aspectRatio;
-      if (c.skewness > maxSkewness) maxSkewness = c.skewness;
-      if (c.nonOrthogonalityDeg > maxNonOrthogonalityDeg) maxNonOrthogonalityDeg = c.nonOrthogonalityDeg;
+      if (!Number.isFinite(c.volume) || c.volume <= 0) {
+        hasPositiveVolumes = false;
+      } else {
+        if (c.volume < minCellVolume) minCellVolume = c.volume;
+        if (c.volume > maxCellVolume) maxCellVolume = c.volume;
+      }
+
+      if (!Number.isFinite(c.aspectRatio)) {
+        hasFiniteCellMetrics = false;
+        maxAspectRatio = Infinity;
+      } else if (c.aspectRatio > maxAspectRatio) {
+        maxAspectRatio = c.aspectRatio;
+      }
+
+      if (!Number.isFinite(c.skewness)) {
+        hasFiniteCellMetrics = false;
+        maxSkewness = Infinity;
+      } else if (c.skewness > maxSkewness) {
+        maxSkewness = c.skewness;
+      }
+
+      if (!Number.isFinite(c.nonOrthogonalityDeg)) {
+        hasFiniteCellMetrics = false;
+        maxNonOrthogonalityDeg = Infinity;
+      } else if (c.nonOrthogonalityDeg > maxNonOrthogonalityDeg) {
+        maxNonOrthogonalityDeg = c.nonOrthogonalityDeg;
+      }
     }
 
     let hasNonzeroAreas = true;
+    let hasValidNormals = true;
+    let isNeighborConsistent = cells.length > 0 && faces.length > 0;
+    const seenInternalPairs = new Set<string>();
+
     for (const f of faces) {
-      if (f.area <= 0) hasNonzeroAreas = false;
+      if (!Number.isFinite(f.area) || f.area <= 0) {
+        hasNonzeroAreas = false;
+      }
+
+      // 1. Face normal validation (M1: unit length vector & finite components)
+      const nLen = f.normal ? Math.hypot(f.normal.x, f.normal.y, f.normal.z) : NaN;
+      if (!Number.isFinite(nLen) || nLen <= 0 || Math.abs(nLen - 1.0) > 1e-3) {
+        hasValidNormals = false;
+      }
+
+      // 2. Real topology & neighbor consistency validation (M3)
+      const ownerValid = Number.isInteger(f.ownerCellId) && f.ownerCellId >= 0 && f.ownerCellId < cells.length;
+      const neighborValid =
+        f.neighborCellId === -1 ||
+        (Number.isInteger(f.neighborCellId) && f.neighborCellId >= 0 && f.neighborCellId < cells.length);
+      const noSelfRef = f.neighborCellId === -1 || f.ownerCellId !== f.neighborCellId;
+
+      let noDuplicatePair = true;
+      if (ownerValid && neighborValid && noSelfRef && f.neighborCellId !== -1) {
+        const a = Math.min(f.ownerCellId, f.neighborCellId);
+        const b = Math.max(f.ownerCellId, f.neighborCellId);
+        const pairKey = `${a}:${b}`;
+        if (seenInternalPairs.has(pairKey)) {
+          noDuplicatePair = false;
+        } else {
+          seenInternalPairs.add(pairKey);
+        }
+      }
+
+      if (!ownerValid || !neighborValid || !noSelfRef || !noDuplicatePair) {
+        isNeighborConsistent = false;
+      }
     }
 
     if (cells.length === 0) maxAspectRatio = Infinity;
-    const hasDegenerateCells = cells.length === 0 || faces.length === 0 || !hasPositiveVolumes || !hasNonzeroAreas || maxAspectRatio > 1000;
+
+    // 3. Degeneracy thresholds (M12): aspectRatio > 500, skewness > 0.95 (aligned with MeshDiagnosticsEngine line 25)
+    const hasDegenerateCells =
+      cells.length === 0 ||
+      faces.length === 0 ||
+      !hasPositiveVolumes ||
+      !hasNonzeroAreas ||
+      !hasValidNormals ||
+      !hasFiniteCellMetrics ||
+      !isNeighborConsistent ||
+      maxAspectRatio > 500 ||
+      maxSkewness > 0.95;
+
     const isClosedTopology = true;
-    const isNeighborConsistent = true;
 
     let status: 'EXCELLENT' | 'GOOD' | 'ACCEPTABLE' | 'DEGENERATE' = 'ACCEPTABLE';
     if (hasDegenerateCells) status = 'DEGENERATE';
     else if (maxAspectRatio < 10) status = 'EXCELLENT';
     else if (maxAspectRatio < 100) status = 'GOOD';
+
+    const passed =
+      status !== 'DEGENERATE' &&
+      !hasDegenerateCells &&
+      isNeighborConsistent &&
+      hasValidNormals &&
+      hasPositiveVolumes &&
+      hasNonzeroAreas;
 
     return {
       totalCells: cells.length,
@@ -49,7 +124,7 @@ export class Fvm3DMeshGenerator {
       isNeighborConsistent,
       hasDegenerateCells,
       meshQualityStatus: status,
-      passed: status !== 'DEGENERATE'
+      passed
     };
   }
 

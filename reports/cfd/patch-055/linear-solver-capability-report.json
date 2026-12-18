@@ -1,7 +1,7 @@
 {
   "patch": "PATCH-055",
   "title": "SECP Industrial OS v2 — Linear Solvers Capability Report",
-  "timestamp": "2026-12-17T10:26:25.143Z",
+  "timestamp": "2026-12-18T10:08:31.235Z",
   "verdict": "PASS",
   "supportedSolvers": [
     "direct-lu-solver",

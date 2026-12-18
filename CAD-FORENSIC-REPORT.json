@@ -1,6 +1,6 @@
 {
   "kernelVersion": "2.0.0-PATCH-033",
-  "timestamp": "2026-12-17T10:27:33.106Z",
+  "timestamp": "2026-12-18T10:09:42.830Z",
   "matrix": [
     {
       "capability": "Geometry",
@@ -294,7 +294,7 @@
       "caseId": "TEST-INT-001",
       "verdict": "PROVEN",
       "metrics": {
-        "executionTimeMs": 1
+        "executionTimeMs": 2
       },
       "observations": [
         "STEP AP242 Part 21 physical export conforms to ISO-10303-21 standard",

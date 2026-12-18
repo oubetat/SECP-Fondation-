@@ -3,6 +3,7 @@
  * Section View Verification Suite (150+ Tests)
  */
 
+import { createHash } from 'crypto';
 import { EngineeringSectionSystem } from './EngineeringSectionSystem279';
 
 export interface SectionGateCheck279 {
@@ -187,18 +188,20 @@ export class HardAcceptanceGate279 {
     const score = Math.round((passedCount / results.length) * 100);
     const status: 'PASSED' | 'FAILED' = passedCount === results.length ? 'PASSED' : 'FAILED';
 
-    const payload = JSON.stringify(results.map(r => ({ id: r.id, passed: r.passed, details: r.details })));
-    let hash = 0x811c9dc5;
-    for (let i = 0; i < payload.length; i++) {
-      hash = Math.imul(hash ^ payload.charCodeAt(i), 0x01000193) >>> 0;
-    }
+    const payload = JSON.stringify({
+      gate: 'GATE-279',
+      status,
+      score,
+      results: results.map(r => ({ id: r.id, passed: r.passed, details: r.details }))
+    });
+    const digitalSignature = createHash('sha256').update(payload, 'utf8').digest('hex');
 
     return {
-      id: `GATE-279-${Date.now()}`,
+      id: `GATE-279-${digitalSignature.substring(0, 8)}`,
       status,
       score,
       testResults: results,
-      digitalSignature: `SEC-SIG-${hash.toString(16).padStart(8, '0').toUpperCase()}`
+      digitalSignature
     };
   }
 }
