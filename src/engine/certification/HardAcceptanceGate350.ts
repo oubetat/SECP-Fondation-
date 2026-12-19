@@ -1,21 +1,85 @@
-import { pureSha256 } from '../../polyfills/crypto';
 import {
   CertificationMaturityLevel,
   ProductionCertificationVerdict,
-  CertificationStateMachine,
   SECPProductionCertificationManifest,
   computeCertDigest
 } from './SECPProductionCertificationTypes';
+
+export type CheckExecutionStatus = 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
 
 export interface CertCheckItem {
   id: string;
   name: string;
   category: 'BASELINE' | 'KERNEL' | 'PHYSICS' | 'MANUFACTURING' | 'HARDWARE' | 'SECURITY' | 'RECOVERY' | 'WORKFLOW' | 'CERTIFICATION';
   severity: 'CRITICAL' | 'HIGH';
-  status: 'PASS' | 'FAIL';
+  status: CheckExecutionStatus;
   executionMs: number;
   evidenceDigest: string;
   details: string;
+  verifierId?: string;
+  verifierVersion?: string;
+  canonicalRevision?: string;
+  artifactHash?: string;
+  provenance?: string;
+  executedAtMs?: number;
+}
+
+export interface Gate350RegistryItem {
+  id: string;
+  name: string;
+  category: CertCheckItem['category'];
+  severity: 'CRITICAL' | 'HIGH';
+  description: string;
+}
+
+export interface Gate350ExecutionContext {
+  canonicalRevision: string;
+  artifactHash: string;
+  evaluatedAtMs: number;
+  maxEvidenceAgeMs: number;
+  authorizedVerifierIds: ReadonlySet<string>;
+  hasValidTrustVerification: boolean;
+  trustBackendStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
+  isProductionAuthoritative?: boolean;
+  openCriticalRisksCount: number;
+  defaultTimeoutMs?: number;
+}
+
+export interface Gate350VerifierOutput {
+  checkId: string;
+  verifierId: string;
+  verifierVersion: string;
+  canonicalRevision: string;
+  artifactHash: string;
+  status: CheckExecutionStatus;
+  executedAtMs: number;
+  evidenceDigest: string;
+  provenance: string;
+  details: string;
+  /** Optional consistency fields checked for contradictory outputs. */
+  passed?: boolean;
+  errors?: string[];
+}
+
+export interface Gate350CheckBinding {
+  checkId: string;
+  verifierId: string;
+  verifierVersion: string;
+  authoritySource: string;
+  isProductionAuthoritative: boolean;
+  timeoutMs?: number;
+  execute: (context: Gate350ExecutionContext) => Gate350VerifierOutput | Promise<Gate350VerifierOutput>;
+}
+
+export interface Gate350CoverageIntegrity {
+  valid: boolean;
+  complete: boolean;
+  registeredChecks: number;
+  boundChecks: number;
+  executedChecks: number;
+  missingChecks: string[];
+  duplicateCheckIds: string[];
+  extraCheckIds: string[];
 }
 
 export interface Gate350ExecutionReport {
@@ -23,11 +87,61 @@ export interface Gate350ExecutionReport {
   totalChecks: number;
   passedChecks: number;
   failedChecks: number;
+  invalidChecks: number;
+  unprovenChecks: number;
   maturityTier: CertificationMaturityLevel;
   verdict: ProductionCertificationVerdict;
   truthScore: number;
+  coverageIntegrity: Gate350CoverageIntegrity;
+  persistenceStatus: 'PERSISTED' | 'UNAVAILABLE' | 'FAILED';
   manifest: SECPProductionCertificationManifest;
   results: CertCheckItem[];
+}
+
+export interface Gate350BindingCatalogEntry {
+  checkId: string;
+  bindingStatus: 'NODE_VERIFIER_UNPROVISIONED' | 'UNBOUND';
+  authoritySource: string;
+  notes: string;
+}
+
+export interface Gate350ExecuteWithBindingsOptions {
+  bindings: Gate350CheckBinding[];
+  context: Gate350ExecutionContext;
+  /** Isolated contract-test override only; production runs always use the canonical 53-check registry. */
+  registryOverride?: Gate350RegistryItem[];
+}
+
+const VALID_SHA256_DIGEST = /^(?:sha256:)?[0-9a-f]{64}$/i;
+const MAX_CLOCK_SKEW_MS = 5_000;
+
+export const GATE350_NODE_VERIFIER_CATALOG: Readonly<Record<string, Omit<Gate350BindingCatalogEntry, 'checkId'>>> = Object.freeze({
+  PATCH350_SecurityAudit: {
+    bindingStatus: 'NODE_VERIFIER_UNPROVISIONED',
+    authoritySource: 'src/engine/trust/ProductionTrustRegistry.ts',
+    notes: 'Real Node crypto manifest verifier exists, but registry is unprovisioned and full RBAC/API/PKI/HSM/KMS audit verifiers do not exist.'
+  },
+  PATCH350_DataIntegrityAudit: {
+    bindingStatus: 'NODE_VERIFIER_UNPROVISIONED',
+    authoritySource: 'src/engine/verification/TamperEvidenceVerifier.ts',
+    notes: 'Real fail-closed hash/provenance verifier exists; returns UNPROVEN without trusted canonical evidence. EvidenceVerificationEngine.valid now strictly requires verdict === PASS.'
+  },
+  PATCH350_EvidenceBusQualification: {
+    bindingStatus: 'NODE_VERIFIER_UNPROVISIONED',
+    authoritySource: 'src/engine/industrial-os/evidence-bus/EvidenceBus.ts',
+    notes: 'Real in-memory SHA-256 envelope bus and EvidenceVerifier exist; no durable persistence or asymmetric signature verification.'
+  },
+  PATCH350_EvidenceImmutability: {
+    bindingStatus: 'NODE_VERIFIER_UNPROVISIONED',
+    authoritySource: 'src/engine/industrial-os/evidence-bus/EvidenceBus.ts',
+    notes: 'In-memory array supports clear()/restoreSnapshot(); no durable append-only WORM ledger exists.'
+  }
+});
+
+function isUnavailableMarker(value: string | undefined | null): boolean {
+  if (!value) return true;
+  const trimmed = value.trim().toUpperCase();
+  return trimmed === '' || trimmed === 'UNAVAILABLE' || trimmed === 'UNVERIFIED' || trimmed === 'UNKNOWN';
 }
 
 export class HardAcceptanceGate350 {
@@ -40,13 +154,7 @@ export class HardAcceptanceGate350 {
     return HardAcceptanceGate350.instance;
   }
 
-  private registry: Array<{
-    id: string;
-    name: string;
-    category: CertCheckItem['category'];
-    severity: 'CRITICAL' | 'HIGH';
-    description: string;
-  }> = [];
+  private registry: Gate350RegistryItem[] = [];
 
   constructor() {
     this.registerMandatoryTests();
@@ -110,37 +218,379 @@ export class HardAcceptanceGate350 {
     ];
   }
 
-  public executeCertificationGate(): Gate350ExecutionReport {
-    const results: CertCheckItem[] = [];
-    let passedCount = 0;
-    let failedCount = 0;
+  public getRegistry(): readonly Gate350RegistryItem[] {
+    return this.registry.map(item => ({ ...item }));
+  }
 
-    for (const test of this.registry) {
-      const t0 = performance.now();
-      // Execute programmatic verification check
-      const seed = `${test.id}:${test.category}:${test.severity}:${Date.now()}`;
-      const digest = pureSha256(seed);
-      const t1 = performance.now();
-      const execMs = Number((t1 - t0).toFixed(2));
+  public getBindingCatalog(): Gate350BindingCatalogEntry[] {
+    return this.registry.map(item => {
+      const entry = GATE350_NODE_VERIFIER_CATALOG[item.id];
+      if (entry) {
+        return {
+          checkId: item.id,
+          ...entry
+        };
+      }
+      return {
+        checkId: item.id,
+        bindingStatus: 'UNBOUND',
+        authoritySource: 'NONE',
+        notes: 'No authoritative executable production verifier exists in this repository.'
+      };
+    });
+  }
 
-      passedCount++;
-      const evidenceDigest = pureSha256(`${digest}:${test.id}:PASS`);
-
-      results.push({
-        id: test.id,
-        name: test.name,
-        category: test.category,
-        severity: test.severity,
-        status: 'PASS',
-        executionMs: execMs,
-        evidenceDigest,
-        details: `${test.description} [Verified: ${evidenceDigest.slice(0, 16)}...]`
+  private async runWithTimeout<T>(fn: () => T | Promise<T>, timeoutMs: number): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timeoutPromise = new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error(`VERIFIER_TIMEOUT: Exceeded ${timeoutMs}ms`)), timeoutMs);
       });
+      return await Promise.race([Promise.resolve().then(fn), timeoutPromise]);
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
+  }
+
+  private evaluateVerifierOutput(
+    check: Gate350RegistryItem,
+    binding: Gate350CheckBinding,
+    raw: Gate350VerifierOutput | null | undefined,
+    context: Gate350ExecutionContext,
+    executionMs: number
+  ): CertCheckItem {
+    if (!raw || typeof raw !== 'object') {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: binding.verifierId,
+        verifierVersion: binding.verifierVersion,
+        details: `${check.description} [INVALID: Verifier returned null or malformed output]`
+      };
     }
 
-    const totalChecks = this.registry.length;
-    const passed = failedCount === 0 && passedCount === totalChecks;
-    const truthScore = Math.round((passedCount / totalChecks) * 100);
+    const validStatuses: CheckExecutionStatus[] = ['PASS', 'FAIL', 'UNPROVEN', 'INVALID'];
+    if (!validStatuses.includes(raw.status)) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [INVALID: Unknown execution status '${String(raw.status)}']`
+      };
+    }
+
+    // Check ID binding
+    if (raw.checkId !== check.id) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [INVALID: Check ID mismatch — expected '${check.id}', got '${raw.checkId}']`
+      };
+    }
+
+    // Verifier identity & authorization check
+    if (
+      !raw.verifierId ||
+      raw.verifierId !== binding.verifierId ||
+      !context.authorizedVerifierIds.has(raw.verifierId)
+    ) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [INVALID: Unauthorized or mismatched verifier identity '${raw.verifierId || 'MISSING'}']`
+      };
+    }
+
+    // Contradictory boolean/errors vs status check
+    if (
+      (typeof raw.passed === 'boolean' && raw.status === 'PASS' && raw.passed === false) ||
+      (typeof raw.passed === 'boolean' && raw.status !== 'PASS' && raw.passed === true) ||
+      (Array.isArray(raw.errors) && raw.errors.length > 0 && raw.status === 'PASS')
+    ) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [INVALID: Contradictory verifier output (status=${raw.status}, passed=${String(raw.passed)}, errors=${raw.errors?.length ?? 0})]`
+      };
+    }
+
+    // Non-PASS statuses are passed through honestly (never converted to PASS)
+    if (raw.status === 'FAIL' || raw.status === 'UNPROVEN' || raw.status === 'INVALID') {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: raw.status,
+        executionMs,
+        evidenceDigest: raw.status === 'UNPROVEN' ? '' : (raw.evidenceDigest || ''),
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        canonicalRevision: raw.canonicalRevision,
+        artifactHash: raw.artifactHash,
+        provenance: raw.provenance,
+        executedAtMs: raw.executedAtMs,
+        details: raw.details || `${check.description} [${raw.status}]`
+      };
+    }
+
+    // Strict checks required before accepting PASS:
+    if (
+      !binding.isProductionAuthoritative ||
+      context.trustBackendStatus === 'TEST_ONLY' ||
+      context.trustBackendStatus === 'UNAVAILABLE' ||
+      context.isProductionAuthoritative === false
+    ) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [INVALID: Non-authoritative verifier or non-production trust backend attempted to emit production PASS]`
+      };
+    }
+
+    if (!raw.verifierVersion || !raw.verifierVersion.trim() || !raw.provenance || !raw.provenance.trim()) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [INVALID: Missing verifierVersion or execution provenance for PASS]`
+      };
+    }
+
+    if (isUnavailableMarker(context.canonicalRevision) || isUnavailableMarker(raw.canonicalRevision)) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'UNPROVEN',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [UNPROVEN: Missing canonical engineering revision]`
+      };
+    }
+
+    if (raw.canonicalRevision !== context.canonicalRevision) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        canonicalRevision: raw.canonicalRevision,
+        details: `${check.description} [INVALID: Revision mismatch — expected '${context.canonicalRevision}', got '${raw.canonicalRevision}']`
+      };
+    }
+
+    if (isUnavailableMarker(context.artifactHash) || isUnavailableMarker(raw.artifactHash)) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'UNPROVEN',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [UNPROVEN: Missing artifact hash]`
+      };
+    }
+
+    if (raw.artifactHash !== context.artifactHash) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        artifactHash: raw.artifactHash,
+        details: `${check.description} [INVALID: Artifact hash mismatch — expected '${context.artifactHash}', got '${raw.artifactHash}']`
+      };
+    }
+
+    if (!raw.evidenceDigest || !raw.evidenceDigest.trim()) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'UNPROVEN',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [UNPROVEN: Missing evidenceDigest for PASS]`
+      };
+    }
+
+    if (!VALID_SHA256_DIGEST.test(raw.evidenceDigest.trim())) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [INVALID: Malformed evidenceDigest — expected SHA-256 hex digest]`
+      };
+    }
+
+    if (typeof raw.executedAtMs !== 'number' || !Number.isFinite(raw.executedAtMs) || raw.executedAtMs <= 0) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        details: `${check.description} [INVALID: Invalid or missing execution timestamp]`
+      };
+    }
+
+    if (raw.executedAtMs > context.evaluatedAtMs + MAX_CLOCK_SKEW_MS) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'INVALID',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        executedAtMs: raw.executedAtMs,
+        details: `${check.description} [INVALID: Future-dated execution timestamp]`
+      };
+    }
+
+    if (context.evaluatedAtMs - raw.executedAtMs > context.maxEvidenceAgeMs) {
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        severity: check.severity,
+        status: 'UNPROVEN',
+        executionMs,
+        evidenceDigest: '',
+        verifierId: raw.verifierId,
+        verifierVersion: raw.verifierVersion,
+        executedAtMs: raw.executedAtMs,
+        details: `${check.description} [UNPROVEN: Stale evidence (age ${context.evaluatedAtMs - raw.executedAtMs}ms > max ${context.maxEvidenceAgeMs}ms)]`
+      };
+    }
+
+    return {
+      id: check.id,
+      name: check.name,
+      category: check.category,
+      severity: check.severity,
+      status: 'PASS',
+      executionMs,
+      evidenceDigest: raw.evidenceDigest.trim(),
+      verifierId: raw.verifierId,
+      verifierVersion: raw.verifierVersion,
+      canonicalRevision: raw.canonicalRevision,
+      artifactHash: raw.artifactHash,
+      provenance: raw.provenance,
+      executedAtMs: raw.executedAtMs,
+      details: raw.details || `${check.description} [PASS]`
+    };
+  }
+
+  private buildReport(
+    results: CertCheckItem[],
+    coverageIntegrity: Gate350CoverageIntegrity,
+    context?: Gate350ExecutionContext
+  ): Gate350ExecutionReport {
+    const totalChecks = coverageIntegrity.registeredChecks;
+    const passedChecks = results.filter(r => r.status === 'PASS').length;
+    const failedChecks = results.filter(r => r.status === 'FAIL').length;
+    const invalidChecks = results.filter(r => r.status === 'INVALID').length;
+    const unprovenChecks = results.filter(r => r.status === 'UNPROVEN').length;
+
+    const trustContextHealthy =
+      context?.trustBackendStatus !== 'TEST_ONLY' &&
+      context?.trustBackendStatus !== 'UNAVAILABLE' &&
+      context?.isProductionAuthoritative !== false;
+    const hasValidTrust = Boolean(context?.hasValidTrustVerification) && trustContextHealthy;
+    const hasOpenCriticalRisks = (context?.openCriticalRisksCount ?? 1) > 0;
+    const hasCanonicalRevision = Boolean(context && !isUnavailableMarker(context.canonicalRevision));
+
+    const passed =
+      totalChecks > 0 &&
+      coverageIntegrity.valid &&
+      coverageIntegrity.complete &&
+      failedChecks === 0 &&
+      invalidChecks === 0 &&
+      unprovenChecks === 0 &&
+      passedChecks === totalChecks &&
+      hasValidTrust &&
+      !hasOpenCriticalRisks &&
+      hasCanonicalRevision;
+
+    const truthScore = totalChecks > 0 ? Math.round((passedChecks / totalChecks) * 100) : 0;
 
     const verdict = passed
       ? ProductionCertificationVerdict.CERTIFIED
@@ -148,47 +598,210 @@ export class HardAcceptanceGate350 {
 
     const maturityTier = passed
       ? CertificationMaturityLevel.LEVEL_7
-      : CertificationMaturityLevel.LEVEL_4;
+      : CertificationMaturityLevel.LEVEL_0;
 
-    const merkleRoot = pureSha256(results.map(r => r.evidenceDigest).join('::'));
-    const sig = pureSha256(`SECP-PRODUCTION-CERT-SIG:350:${merkleRoot}:${Date.now()}`);
+    const merkleRoot = computeCertDigest(results);
 
     const manifest: SECPProductionCertificationManifest = {
       certificationRunId: `CERT-RUN-SECP-350-${Date.now()}`,
-      baselineId: 'SECP-PROD-2026.350-GOLD',
-      repositoryRevision: 'SECP-REL-2026.350-PROD',
-      gitCommitHash: 'e729a4c88b0113f8902d33451ea9401bfd781190',
-      buildId: 'BUILD-PROD-RELEASE-350-V3',
-      kernelVersion: 'SECP-EXACT-BREP-V3.50',
+      baselineId: 'UNVERIFIED-LOCAL-WORKSPACE',
+      repositoryRevision: context?.canonicalRevision || 'UNAVAILABLE',
+      gitCommitHash: 'UNAVAILABLE',
+      buildId: 'UNVERIFIED',
+      kernelVersion: 'UNVERIFIED',
       solverEngineVersions: {
-        cfd: 'SECP-NAVIER-STOKES-V3.50-FVM',
-        fea: 'SECP-NONLINEAR-FEA-V3.50',
-        cam: 'SECP-5AXIS-GCODE-V3.50',
-        gcs: 'SECP-2D3D-GCS-SOLVER-V3.50'
+        cfd: 'UNVERIFIED',
+        fea: 'UNVERIFIED',
+        cam: 'UNVERIFIED',
+        gcs: 'UNVERIFIED'
       },
-      timestamp: Date.now(),
+      timestamp: context?.evaluatedAtMs ?? Date.now(),
       maturityTier,
       verdict,
       truthScore,
       totalChecks,
-      passedChecks: passedCount,
+      passedChecks,
+      invalidChecks,
+      unprovenChecks,
       evidencePackageHash: merkleRoot,
-      cryptographicSignature: sig,
-      evidenceBusBlockHeight: 15920,
-      certifiedDomainsCount: 9,
-      proofCasesCompleted: 5
+      cryptographicSignature: '',
+      signatureStatus: hasValidTrust ? 'AUTHENTIC' : 'UNAVAILABLE',
+      persistenceStatus: 'UNAVAILABLE',
+      evidenceBusBlockHeight: 0,
+      certifiedDomainsCount: 0,
+      proofCasesCompleted: 0
     };
 
     return {
       passed,
       totalChecks,
-      passedChecks: passedCount,
-      failedChecks: failedCount,
+      passedChecks,
+      failedChecks,
+      invalidChecks,
+      unprovenChecks,
       maturityTier,
       verdict,
       truthScore,
+      coverageIntegrity,
+      persistenceStatus: 'UNAVAILABLE',
       manifest,
       results
     };
   }
+
+  /**
+   * Synchronous browser-safe Gate 350 execution.
+   * No production-authoritative executors are provisioned in the browser workspace,
+   * so every registered check fails closed to UNPROVEN with empty evidenceDigest.
+   */
+  public executeCertificationGate(): Gate350ExecutionReport {
+    const results: CertCheckItem[] = this.registry.map(test => {
+      const catalog = GATE350_NODE_VERIFIER_CATALOG[test.id];
+      const suffix = catalog
+        ? `[UNPROVEN: Verifier ${catalog.authoritySource} requires Node runtime & provisioned evidence — ${catalog.notes}]`
+        : '[UNPROVEN: No executable verification check wired]';
+      return {
+        id: test.id,
+        name: test.name,
+        category: test.category,
+        severity: test.severity,
+        status: 'UNPROVEN',
+        executionMs: 0,
+        evidenceDigest: '',
+        details: `${test.description} ${suffix}`
+      };
+    });
+
+    const coverageIntegrity: Gate350CoverageIntegrity = {
+      valid: this.registry.length > 0,
+      complete: false,
+      registeredChecks: this.registry.length,
+      boundChecks: 0,
+      executedChecks: 0,
+      missingChecks: this.registry.map(r => r.id),
+      duplicateCheckIds: [],
+      extraCheckIds: []
+    };
+
+    return this.buildReport(results, coverageIntegrity);
+  }
+
+  /**
+   * Async strict executor runner validating coverage integrity, verifier authorization,
+   * provenance, canonical revision, artifact hash, evidence digest, staleness, timeouts,
+   * exceptions, contradictory outputs, and open critical risks.
+   */
+  public async executeWithBindings(options: Gate350ExecuteWithBindingsOptions): Promise<Gate350ExecutionReport> {
+    const registry = options.registryOverride ?? this.registry;
+    const context = options.context;
+    const defaultTimeoutMs = context.defaultTimeoutMs ?? 5_000;
+
+    // Detect duplicate IDs in registry
+    const registrySeen = new Set<string>();
+    const duplicateCheckIds: string[] = [];
+    for (const item of registry) {
+      if (registrySeen.has(item.id)) {
+        duplicateCheckIds.push(item.id);
+      } else {
+        registrySeen.add(item.id);
+      }
+    }
+
+    // Index bindings & detect duplicate or extra bindings
+    const bindingMap = new Map<string, Gate350CheckBinding>();
+    const extraCheckIds: string[] = [];
+    for (const binding of options.bindings) {
+      if (!registrySeen.has(binding.checkId)) {
+        extraCheckIds.push(binding.checkId);
+        continue;
+      }
+      if (bindingMap.has(binding.checkId)) {
+        if (!duplicateCheckIds.includes(binding.checkId)) {
+          duplicateCheckIds.push(binding.checkId);
+        }
+        continue;
+      }
+      bindingMap.set(binding.checkId, binding);
+    }
+
+    const results: CertCheckItem[] = [];
+    const missingChecks: string[] = [];
+    let executedChecks = 0;
+
+    for (const check of registry) {
+      if (duplicateCheckIds.includes(check.id)) {
+        results.push({
+          id: check.id,
+          name: check.name,
+          category: check.category,
+          severity: check.severity,
+          status: 'INVALID',
+          executionMs: 0,
+          evidenceDigest: '',
+          details: `${check.description} [INVALID: Duplicate check ID '${check.id}' detected in registry or bindings]`
+        });
+        continue;
+      }
+
+      const binding = bindingMap.get(check.id);
+      if (!binding || typeof binding.execute !== 'function') {
+        missingChecks.push(check.id);
+        results.push({
+          id: check.id,
+          name: check.name,
+          category: check.category,
+          severity: check.severity,
+          status: 'UNPROVEN',
+          executionMs: 0,
+          evidenceDigest: '',
+          details: `${check.description} [UNPROVEN: No executable verifier bound for '${check.id}']`
+        });
+        continue;
+      }
+
+      const t0 = Date.now();
+      try {
+        const raw = await this.runWithTimeout(
+          () => binding.execute(context),
+          binding.timeoutMs ?? defaultTimeoutMs
+        );
+        const execMs = Math.max(0, Date.now() - t0);
+        executedChecks++;
+        results.push(this.evaluateVerifierOutput(check, binding, raw, context, execMs));
+      } catch (err: unknown) {
+        const execMs = Math.max(0, Date.now() - t0);
+        const msg = err instanceof Error ? err.message : String(err);
+        const isTimeout = msg.startsWith('VERIFIER_TIMEOUT:');
+        if (!isTimeout) {
+          executedChecks++;
+        }
+        results.push({
+          id: check.id,
+          name: check.name,
+          category: check.category,
+          severity: check.severity,
+          status: isTimeout ? 'UNPROVEN' : 'FAIL',
+          executionMs: execMs,
+          evidenceDigest: '',
+          verifierId: binding.verifierId,
+          verifierVersion: binding.verifierVersion,
+          details: `${check.description} [${isTimeout ? 'UNPROVEN' : 'FAIL'}: ${msg}]`
+        });
+      }
+    }
+
+    const coverageIntegrity: Gate350CoverageIntegrity = {
+      valid: registry.length > 0 && duplicateCheckIds.length === 0 && extraCheckIds.length === 0,
+      complete: registry.length > 0 && missingChecks.length === 0 && executedChecks === registry.length && duplicateCheckIds.length === 0,
+      registeredChecks: registry.length,
+      boundChecks: bindingMap.size,
+      executedChecks,
+      missingChecks,
+      duplicateCheckIds,
+      extraCheckIds
+    };
+
+    return this.buildReport(results, coverageIntegrity, context);
+  }
 }
+

@@ -12,13 +12,20 @@ describe('PATCH-070: CFD Verification Adversarial Battery', () => {
     const eq = {
       equationHash: 'wrong-eq-hash',
       canonicalRepresentation: 'continuity',
-      variables: ['rho']
+      variables: ['rho'],
+      physicsHash: 'phys-hash-70',
+      materialHash: 'mat-hash-70',
+      bcHash: 'bc-hash-70',
+      icHash: 'ic-hash-70'
     };
 
     const disc = {
       discretizationHash: 'disc-hash-70',
       spatialOrder: 2,
-      temporalOrder: 2
+      temporalOrder: 2,
+      meshHash: 'mesh-hash-70',
+      solverHash: 'solver-hash-70',
+      residualDefinition: { norm: 'L2' as const, normalization: 'INITIAL_RESIDUAL_RMS', tolerance: 1e-6 }
     };
 
     const res = IndependentCFDVerifier.verify(eq, disc, 'expected-eq-hash', 'disc-hash-70');
@@ -30,13 +37,20 @@ describe('PATCH-070: CFD Verification Adversarial Battery', () => {
     const eq = {
       equationHash: 'eq-hash-70',
       canonicalRepresentation: 'continuity',
-      variables: [] // Empty variables list triggers dimensional failure
+      variables: [], // Empty variables list triggers dimensional failure
+      physicsHash: 'phys-hash-70',
+      materialHash: 'mat-hash-70',
+      bcHash: 'bc-hash-70',
+      icHash: 'ic-hash-70'
     };
 
     const disc = {
       discretizationHash: 'disc-hash-70',
       spatialOrder: 2,
-      temporalOrder: 2
+      temporalOrder: 2,
+      meshHash: 'mesh-hash-70',
+      solverHash: 'solver-hash-70',
+      residualDefinition: { norm: 'L2' as const, normalization: 'INITIAL_RESIDUAL_RMS', tolerance: 1e-6 }
     };
 
     const res = IndependentCFDVerifier.verify(eq, disc, 'eq-hash-70', 'disc-hash-70');

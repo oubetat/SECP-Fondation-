@@ -1,0 +1,70 @@
+{
+  "manufacturing": {
+    "createWithoutKeyPair": {
+      "success": false,
+      "status": "UNPROVEN",
+      "level": 0,
+      "signingKeyId": ""
+    },
+    "verifySignedWithoutTrustedKeys": {
+      "verdict": "UNPROVEN",
+      "signatureVerified": "UNPROVEN",
+      "integrityVerified": false,
+      "level": 0
+    },
+    "verifySignedWithEmptyTrustedKeys": {
+      "verdict": "UNPROVEN",
+      "signatureVerified": "UNPROVEN",
+      "integrityVerified": false
+    },
+    "verifySignedWithValidTrustedKeys": {
+      "verdict": "CERTIFIED",
+      "signatureVerified": true,
+      "integrityVerified": true,
+      "level": 6
+    }
+  },
+  "simulation": {
+    "createWithoutKeyPair": {
+      "success": false,
+      "status": "UNPROVEN",
+      "level": 0,
+      "signingKeyId": ""
+    },
+    "verifySignedWithoutTrustedKeys": {
+      "verdict": "UNPROVEN",
+      "signatureVerified": "UNPROVEN",
+      "integrityVerified": false,
+      "level": 0
+    },
+    "verifyKeyInternalWithTrustedKeys": {
+      "verdict": "INVALID",
+      "signatureVerified": false,
+      "integrityVerified": false,
+      "level": 0
+    },
+    "verifySignedWithWrongKey": {
+      "verdict": "INVALID",
+      "signatureVerified": false,
+      "integrityVerified": false
+    },
+    "verifySignedWithValidTrustedKeys": {
+      "verdict": "CERTIFIED",
+      "signatureVerified": true,
+      "integrityVerified": true,
+      "level": 5
+    }
+  },
+  "gates": {
+    "HardAcceptanceGate164": {
+      "verdict": "PASS",
+      "passed": 18,
+      "total": 18
+    },
+    "HardAcceptanceGate165": {
+      "verdict": "PASS",
+      "passed": 26,
+      "total": 26
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-MISSION-INTEG-REC-001",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATION-001",
+  "canonicalArtifactHash": "d625f297b50e63bfa04b94bdd7d5d7615003fc3122b47b963f0a9225db4d10cc",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "recordIntegrationRecoveryReport",
+    "producerType": "SYSTEM",
+    "producerId": "secp-mission-runner",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "a613ac88d833f0bceedfa7de1ccfadb984b88cf594cae03773716fe4e7f5ae47",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "73d367590c71afbf8dd5fdef0014c437d8ef61016fba430e46a508500cf3f3a8",
+  "persistedAtIso": "2026-12-19T10:41:14.405Z",
+  "envelope": {
+    "evidenceId": "EVID-MISSION-INTEG-REC-001",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-MISSION-INTEG-REC-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-19T10:41:14.401Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "recordIntegrationRecoveryReport",
+      "producerType": "SYSTEM",
+      "producerId": "secp-mission-runner",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATION-001"
+    },
+    "payload": {
+      "missionId": "SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATION-001",
+      "status": "VERIFIED_WITHIN_INTEGRATION_SCOPE_PROD_BLOCKED",
+      "certificationVerdict": "NOT_CERTIFIED",
+      "maturityTier": "LEVEL_0",
+      "localBackendPersistenceStatus": "PERSISTED",
+      "productionCertificationPersistenceStatus": "UNAVAILABLE",
+      "changedFiles": [
+        "src/engine/industrial-os/evidence-bus/CanonicalPersistentEvidenceAuthority.ts",
+        "src/engine/evidence/__tests__/PersistentEvidenceAuthorityIntegrationRecovery.test.ts"
+      ],
+      "hardeningApplied": [
+        "Tightened SAFE_EVIDENCE_ID_REGEX to reject '..' segments",
+        "Added resolved-path containment assertion inside recordsDir in recordPathFor()",
+        "Added symlink and non-regular file rejection via lstatSync in getById()",
+        "Added bounded synchronous retry (2000ms) with Atomics.wait in acquireLock() for safe multi-process serialization"
+      ],
+      "verification": {
+        "vitestExitCode": 1,
+        "filesTotal": 19,
+        "filesPassed": 16,
+        "filesFailed": 3,
+        "testsTotal": 142,
+        "testsPassed": 132,
+        "testsFailed": 10,
+        "newIntegrationRecoverySuitePassed": "10/10",
+        "canonicalAuthoritySuitePassed": "13/13",
+        "fullExpressServerRestartTest": "PASS",
+        "multiProcessDistinctConcurrencyTest": "PASS (4/4 processes serialized, chain valid)",
+        "multiProcessSameIdRaceTest": "PASS (1 winner, 3 DUPLICATE_EVIDENCE_ID)",
+        "tscNoEmit": "PASS (0 errors via lint_applet: timeout 120 tsc --noEmit)",
+        "viteBuild": "PASS (via compile_applet)"
+      },
+      "honestLimitations": [
+        "Overall Vitest suite exit code is 1 because 10 legacy unsigned-evidence tests remain intentionally untouched and failing (TamperEvidenceVerifier.test.ts: 8, EngineeringEvidence.test.ts: 1, EngineeringEvidence.gate.test.ts: 1).",
+        "Local Node.js filesystem storage with fsync and SHA-256 hash chaining detects tampering and survives restarts, but is NOT enterprise WORM storage (a privileged OS administrator can still delete or alter files).",
+        "Container runs as root (uid 0), which bypasses POSIX 0o500 directory read-only checks; non-root deployments enforce POSIX permission rejection.",
+        "No external cloud WORM database or PKI/KMS/HSM authority is configured; trustStatus remains UNPROVEN and Gate 350 remains NOT_CERTIFIED / LEVEL_0 / UNAVAILABLE."
+      ]
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "cf5076a5e8998357f13890af71b40f2667073e1d00a34b80d3df664a3874895a",
+      "envelopeHash": "370d40487ee02be4f238f4fff6a0a431f50efa7cc88f1e565bf0c39c69d4d7db",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

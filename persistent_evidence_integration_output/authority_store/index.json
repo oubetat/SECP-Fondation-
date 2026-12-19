@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "73d367590c71afbf8dd5fdef0014c437d8ef61016fba430e46a508500cf3f3a8",
+  "updatedAtIso": "2026-12-19T10:41:14.405Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-MISSION-INTEG-REC-001",
+      "evidenceType": "VERIFICATION_EVIDENCE",
+      "canonicalRevision": "SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATION-001",
+      "canonicalArtifactHash": "d625f297b50e63bfa04b94bdd7d5d7615003fc3122b47b963f0a9225db4d10cc",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "a613ac88d833f0bceedfa7de1ccfadb984b88cf594cae03773716fe4e7f5ae47",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "73d367590c71afbf8dd5fdef0014c437d8ef61016fba430e46a508500cf3f3a8",
+      "persistedAtIso": "2026-12-19T10:41:14.405Z"
+    }
+  ]
+}

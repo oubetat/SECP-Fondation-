@@ -1,0 +1,552 @@
+{
+  "methodology": "Only the 34 engines listed in individuallyAuditedEngines (30 Tier 1 + 4 Tier 2) have verified individual forensic evidence records in this corrected audit. All remaining modules were assigned candidate tiers strictly by deterministic path-based heuristic rules and are explicitly NOT claimed as audited.",
+  "tierSummary": {
+    "TIER_1": {
+      "total": 1021,
+      "audited": 30,
+      "unaudited": 991,
+      "unauditedStatus": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    "TIER_2": {
+      "total": 811,
+      "audited": 4,
+      "unaudited": 807,
+      "unauditedStatus": "NOT_PROVEN"
+    },
+    "TIER_3": {
+      "total": 1618,
+      "audited": 0,
+      "unaudited": 1618,
+      "unauditedStatus": "INVENTORY_ONLY_NOT_AUDITED"
+    }
+  },
+  "integrityCheckSumEqualsRuntimeModules": true,
+  "correctionVsOriginalReport": "Original report fabricated counts (142 Tier 1 / 100 audited / 42 deferred, 410 Tier 2 / 50 audited / 360 unaudited, 2915 Tier 3) with zero underlying engine list. This corrected file reports exact disk-derived counts and strictly separates the 34 individually inspected engines from unaudited candidates.",
+  "individuallyAuditedEngines": [
+    {
+      "engineId": "T1-001",
+      "name": "ConservationVerifier",
+      "filePath": "src/engine/cfd3d/solvers/verification/ConservationVerifier.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "SYNTHETIC_COMPUTATION"
+    },
+    {
+      "engineId": "T1-002",
+      "name": "DeterministicSolverRuntime",
+      "filePath": "src/engine/determinism/DeterministicSolverRuntime.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "SYNTHETIC_COMPUTATION"
+    },
+    {
+      "engineId": "T1-003",
+      "name": "IndependentDeterminismOracle",
+      "filePath": "src/engine/determinism/IndependentDeterminismOracle.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT"
+    },
+    {
+      "engineId": "T1-004",
+      "name": "TopologicalNamingEngine",
+      "filePath": "src/engine/topology/TopologicalNamingEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "SYNTHETIC_COMPUTATION"
+    },
+    {
+      "engineId": "T1-005",
+      "name": "ResultCertificationEngine",
+      "filePath": "src/engine/certification/ResultCertificationEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT"
+    },
+    {
+      "engineId": "T1-006",
+      "name": "SECPProductionCertificationEngine",
+      "filePath": "src/engine/certification/SECPProductionCertificationEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT"
+    },
+    {
+      "engineId": "T1-007",
+      "name": "EngineeringTruthCertificateEngine",
+      "filePath": "src/engine/certification/truth/EngineeringTruthCertificateEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT"
+    },
+    {
+      "engineId": "T1-008",
+      "name": "ADSEEngine",
+      "filePath": "src/engine/adse/p0/ADSEEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT"
+    },
+    {
+      "engineId": "T1-009",
+      "name": "IndependentBRepValidator",
+      "filePath": "src/engine/cad-kernel/brep/IndependentBRepValidator.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT"
+    },
+    {
+      "engineId": "T1-010",
+      "name": "ExactNarrowPhaseProvider",
+      "filePath": "src/engine/collision-authority/narrow-phase/ExactNarrowPhaseProvider.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT"
+    },
+    {
+      "engineId": "T1-011",
+      "name": "NonlinearSpatialSolver",
+      "filePath": "src/engine/gcs3d/NonlinearSpatialSolver.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "STUB"
+    },
+    {
+      "engineId": "T1-012",
+      "name": "RansIteration",
+      "filePath": "src/engine/cfd3d/solvers/rans/RansIteration.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "STUB"
+    },
+    {
+      "engineId": "T1-013",
+      "name": "CoreExecutionAuthorityInternal",
+      "filePath": "src/engine/execution/CoreExecutionAuthorityInternal.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT"
+    },
+    {
+      "engineId": "T1-014",
+      "name": "RevisionEngine",
+      "filePath": "src/engine/revision/RevisionEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT"
+    },
+    {
+      "engineId": "T1-015",
+      "name": "EvidenceIntegrityEngine",
+      "filePath": "src/engine/evidence/integrity/EvidenceIntegrityEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT"
+    },
+    {
+      "engineId": "T1-016",
+      "name": "PCGSolverEngine",
+      "filePath": "src/engine/structural-physics/PCGSolverEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT"
+    },
+    {
+      "engineId": "T1-017",
+      "name": "SparsePCGSolver",
+      "filePath": "src/engine/fem/core/SparsePCGSolver.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFIED_IMPLEMENTATION"
+    },
+    {
+      "engineId": "T1-018",
+      "name": "ContactSolverEngine",
+      "filePath": "src/engine/fem/contact/ContactSolverEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT"
+    },
+    {
+      "engineId": "T1-019",
+      "name": "StructuralPlateSolver",
+      "filePath": "src/engine/engineeringCore/StructuralPlateSolver.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "NOT_PROVEN"
+    },
+    {
+      "engineId": "T1-020",
+      "name": "StructuralFemEngine",
+      "filePath": "src/engine/structuralFem.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFICATION_GAP"
+    },
+    {
+      "engineId": "T1-021",
+      "name": "NodalCircuitSolver",
+      "filePath": "src/engine/engineeringCore/NodalCircuitSolver.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "NOT_PROVEN"
+    },
+    {
+      "engineId": "T1-022",
+      "name": "SECP082IndependentCFDVerifier",
+      "filePath": "src/engine/cfd3d/SECP082IndependentCFDVerifier.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFIED_IMPLEMENTATION"
+    },
+    {
+      "engineId": "T1-023",
+      "name": "CoreExecutionAuthority",
+      "filePath": "src/engine/execution/CoreExecutionAuthority.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT"
+    },
+    {
+      "engineId": "T1-024",
+      "name": "CollisionAuthority",
+      "filePath": "src/engine/collision-authority/CollisionAuthority.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFIED_IMPLEMENTATION"
+    },
+    {
+      "engineId": "T1-025",
+      "name": "CollisionPersistenceEngine",
+      "filePath": "src/engine/collision-authority/persistence/CollisionPersistenceEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "CONTRACT_MISMATCH"
+    },
+    {
+      "engineId": "T1-026",
+      "name": "CanonicalDerivedArtifactBinding",
+      "filePath": "src/engine/topology/CanonicalDerivedArtifactBinding.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFIED_IMPLEMENTATION"
+    },
+    {
+      "engineId": "T1-027",
+      "name": "OcctLoader",
+      "filePath": "src/engine/kernels/occt/loader.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "MOCK"
+    },
+    {
+      "engineId": "T1-028",
+      "name": "BRepKernel",
+      "filePath": "src/engine/cad-kernel/brep/BRepKernel.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "NOT_PROVEN"
+    },
+    {
+      "engineId": "T1-029",
+      "name": "SpatialMaterialField",
+      "filePath": "src/engine/fem/core/SpatialMaterialField.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "CONTRACT_MISMATCH"
+    },
+    {
+      "engineId": "T1-030",
+      "name": "SecpDatabaseConnection",
+      "filePath": "secp/database/connection.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "MOCK"
+    },
+    {
+      "engineId": "T2-001",
+      "name": "AiCopilotEngine",
+      "filePath": "src/engine/aiCopilotEngine.ts",
+      "tier": "TIER_2",
+      "auditDepth": "MEDIUM",
+      "classification": "HARDCODED_RESULT"
+    },
+    {
+      "engineId": "T2-002",
+      "name": "ComputeShaderManager",
+      "filePath": "src/engine/engineering_webgpu/ComputeShaderManager.ts",
+      "tier": "TIER_2",
+      "auditDepth": "MEDIUM",
+      "classification": "VERIFICATION_GAP"
+    },
+    {
+      "engineId": "T2-003",
+      "name": "WasmComputeRuntime",
+      "filePath": "src/engine/engineering_wasm/WasmComputeRuntime.ts",
+      "tier": "TIER_2",
+      "auditDepth": "MEDIUM",
+      "classification": "NOT_PROVEN"
+    },
+    {
+      "engineId": "T2-004",
+      "name": "SecpAssetService",
+      "filePath": "secp/services/asset-service/src/server.ts",
+      "tier": "TIER_2",
+      "auditDepth": "MEDIUM",
+      "classification": "STUB"
+    }
+  ],
+  "unauditedTier1CandidatePathsCount": 991,
+  "unauditedTier1CandidatePathsSampleFirst50": [
+    {
+      "inventoryId": "MOD-0002",
+      "filePath": "secp/packages/geometry-api/src/index.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0003",
+      "filePath": "secp/packages/shared/src/index.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0004",
+      "filePath": "secp/packages/ui/src/index.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0006",
+      "filePath": "secp/services/project-service/src/server.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0007",
+      "filePath": "secp/services/provenance-service/src/server.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0008",
+      "filePath": "server.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0244",
+      "filePath": "src/engine/adse/p0/ADSEForensicClosureAuditEngine.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0245",
+      "filePath": "src/engine/adse/p0/ADSERepresentativePath.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0537",
+      "filePath": "src/engine/attestation/AttestationCanonicalizer.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0538",
+      "filePath": "src/engine/attestation/AttestationRegistry.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0539",
+      "filePath": "src/engine/attestation/AttestationSigner.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0540",
+      "filePath": "src/engine/attestation/CryptographicAttestationEngine.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0622",
+      "filePath": "src/engine/cad-kernel/analysis/GeometryAnalysisEngine.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0623",
+      "filePath": "src/engine/cad-kernel/boolean/AdvancedBooleanEngine.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0624",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanAssembler.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0625",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanClassifier.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0626",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanDiagnostics.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0627",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanEngine.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0628",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanIntersector.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0629",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanRegistries.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0630",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanSplitter.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0631",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanTolerance.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0632",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanValidator.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0633",
+      "filePath": "src/engine/cad-kernel/boolean/BoxFactory.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0634",
+      "filePath": "src/engine/cad-kernel/brep/BRepEulerOps.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0636",
+      "filePath": "src/engine/cad-kernel/brep/BRepMutationGate277.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0637",
+      "filePath": "src/engine/cad-kernel/brep/BRepValidator.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0638",
+      "filePath": "src/engine/cad-kernel/brep/CanonicalBRepFixtures.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0639",
+      "filePath": "src/engine/cad-kernel/brep/HoleEvaluator.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0641",
+      "filePath": "src/engine/cad-kernel/cfd/CFDAdapter.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0642",
+      "filePath": "src/engine/cad-kernel/constraints/ConstraintPropagationEngine.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0643",
+      "filePath": "src/engine/cad-kernel/core/NumericalPolicy.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0644",
+      "filePath": "src/engine/cad-kernel/core/RevisionUtils.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0645",
+      "filePath": "src/engine/cad-kernel/core/Units.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0646",
+      "filePath": "src/engine/cad-kernel/document/AssemblyIntentMutator.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0647",
+      "filePath": "src/engine/cad-kernel/document/AssemblyInterferenceAnalyzer.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0648",
+      "filePath": "src/engine/cad-kernel/document/AssemblyMateSolver.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0649",
+      "filePath": "src/engine/cad-kernel/document/CADDocument.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0650",
+      "filePath": "src/engine/cad-kernel/document/DocumentEvaluator.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0651",
+      "filePath": "src/engine/cad-kernel/document/DocumentResolver.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0652",
+      "filePath": "src/engine/cad-kernel/document/HierarchicalConstraintBinder.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0653",
+      "filePath": "src/engine/cad-kernel/document/HierarchicalKinematicSolver.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0654",
+      "filePath": "src/engine/cad-kernel/document/ImportProvenanceAuthority.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0655",
+      "filePath": "src/engine/cad-kernel/document/JointLimitEvaluator.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0656",
+      "filePath": "src/engine/cad-kernel/document/KinematicDriverResolver.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0657",
+      "filePath": "src/engine/cad-kernel/document/KinematicEvidenceBuilder.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0658",
+      "filePath": "src/engine/cad-kernel/document/KinematicSnapshot.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0659",
+      "filePath": "src/engine/cad-kernel/document/MultiDocumentPersistence.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0660",
+      "filePath": "src/engine/cad-kernel/document/RecursiveAssemblyEvaluator.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    },
+    {
+      "inventoryId": "MOD-0661",
+      "filePath": "src/engine/cad-kernel/document/UnitContract.ts",
+      "status": "OUT_OF_SCOPE_PENDING_PHASE_2"
+    }
+  ]
+}

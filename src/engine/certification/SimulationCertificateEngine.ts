@@ -337,15 +337,23 @@ export class SimulationCertificateEngine {
     const fingerprint = AttestationCanonicalizer.hashObject(certFingerprintPayload);
     const certificateId = `CERT-SIM-${fingerprint.substring(0, 16).toUpperCase()}`;
 
-    let signature = `SIG-${fingerprint.substring(0, 32)}`;
-    let signingKeyId = 'KEY-INTERNAL';
+    const hasPolicyOrRegistryErrors = !success;
+    let signature = '';
+    let signingKeyId = '';
     let signatureAlgorithm: string | undefined;
-    if (params.keyPair) {
+    let signingMissing = false;
+    let signingFailed = false;
+    if (!params.keyPair) {
+      signingMissing = true;
+      errors.push('CRYPTOGRAPHIC_SIGNING_REQUIRED: Signing key pair is required to issue a certified simulation certificate.');
+      success = false;
+    } else {
       signingKeyId = params.keyPair.keyId;
       const sigRes = AttestationSigner.sign(fingerprint, params.keyPair);
       signature = sigRes.signature;
       signatureAlgorithm = sigRes.algorithm;
-      if (sigRes.status !== 'AVAILABLE' || !sigRes.signature) {
+      if (sigRes.status !== 'AVAILABLE' || !sigRes.signature || !sigRes.signingKeyId) {
+        signingFailed = true;
         errors.push(`CRYPTOGRAPHIC_SIGNING_FAILED: Signing failed with status '${sigRes.status}' for key '${params.keyPair.keyId}'.`);
         success = false;
       }
@@ -373,7 +381,13 @@ export class SimulationCertificateEngine {
         ? 'VALIDATED'
         : 'VALIDATION_UNPROVEN';
 
-    const certStatus: SimulationCertificationStatus = success ? 'CERTIFIED' : 'REJECTED';
+    const certStatus: SimulationCertificationStatus = success
+      ? 'CERTIFIED'
+      : hasPolicyOrRegistryErrors || signingFailed
+        ? 'REJECTED'
+        : signingMissing
+          ? 'UNPROVEN'
+          : 'REJECTED';
     const certLevel: SimulationCertificationLevel = success ? 5 : 0;
 
     const issuedAt = '2026-08-22T00:16:00.000Z';
@@ -554,12 +568,8 @@ export class SimulationCertificateEngine {
       signatureVerified = false;
       details.push('Missing certificate signature.');
     } else if (cert.signingKeyId === 'KEY-INTERNAL') {
-      if (cert.signature !== `SIG-${expectedFingerprint.substring(0, 32)}`) {
-        signatureVerified = false;
-        details.push('Internal certificate fingerprint mismatch.');
-      } else {
-        signatureVerified = 'UNPROVEN';
-      }
+      signatureVerified = false;
+      details.push('KEY-INTERNAL identifier is not a valid cryptographic signature.');
     } else if (context.trustedPublicKeys && Object.keys(context.trustedPublicKeys).length > 0) {
       const sigResult = AttestationSigner.verifySignature(
         expectedFingerprint,
@@ -576,18 +586,24 @@ export class SimulationCertificateEngine {
       }
     } else {
       signatureVerified = 'UNPROVEN';
+      details.push('Trusted public keys are missing; signature cannot be verified.');
     }
 
-    const allVerified =
+    const nonSignatureVerified =
       inputVerified &&
       executionVerified &&
       resultVerified &&
       evidenceVerified &&
       attestationVerified &&
-      policyVerified &&
-      signatureVerified !== false;
+      policyVerified;
 
-    const verdict: SimulationCertificationStatus = allVerified ? 'CERTIFIED' : 'INVALID';
+    const allVerified = nonSignatureVerified && signatureVerified === true;
+
+    const verdict: SimulationCertificationStatus = allVerified
+      ? 'CERTIFIED'
+      : !nonSignatureVerified || signatureVerified === false
+        ? 'INVALID'
+        : 'UNPROVEN';
     const certificationLevel: SimulationCertificationLevel = allVerified ? cert.certificationLevel : 0;
 
     return {

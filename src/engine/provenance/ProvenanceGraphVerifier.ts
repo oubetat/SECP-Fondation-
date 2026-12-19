@@ -14,6 +14,7 @@ import { ProvenanceGraphSerializer } from './ProvenanceGraphSerializer';
 import { EngineeringIdentityFactory } from '../identity/EngineeringIdentityFactory';
 import { EngineeringEvidence } from '../evidence/EngineeringEvidenceTypes';
 import { EvidenceVerificationEngine } from '../evidence/EvidenceVerificationEngine';
+import type { EvidenceTrustVerificationOptions } from '../trust/TrustedProducerAuthorityTypes';
 
 export class ProvenanceGraphVerifier {
   public static readonly VERIFIER_VERSION = '1.0.0';
@@ -25,8 +26,13 @@ export class ProvenanceGraphVerifier {
    */
   public static verifyGraph(
     graph: ProvenanceGraph,
-    evidenceStore?: Map<string, EngineeringEvidence>
+    evidenceStore?: Map<string, EngineeringEvidence>,
+    trustVerificationOptions?: EvidenceTrustVerificationOptions
   ): ProvenanceVerificationResult {
+    const resolvedTrustOptions: EvidenceTrustVerificationOptions = {
+      ...trustVerificationOptions,
+      requireProductionAuthority: trustVerificationOptions?.requireProductionAuthority ?? true
+    };
     const nodes = graph.getNodes();
     const edges = graph.getEdges();
     const graphHash = graph.getGraphHash();
@@ -62,9 +68,11 @@ export class ProvenanceGraphVerifier {
               missingEvidence.push(evRef);
             } else {
               // Defer to EvidenceVerificationEngine (PATCH-012)
-              const evResult = EvidenceVerificationEngine.verifyEvidence(evObj);
-              if (!evResult.valid || evResult.verdict === 'FAIL' || evResult.verdict === 'INVALID') {
+              const evResult = EvidenceVerificationEngine.verifyEvidence(evObj, resolvedTrustOptions);
+              if (evResult.verdict === 'FAIL' || evResult.verdict === 'INVALID') {
                 violations.push(`Node '${node.id}' evidence '${evRef}' failed verification: ${evResult.verdict}`);
+              } else if (!evResult.valid || evResult.verdict !== 'PASS') {
+                missingEvidence.push(`${evRef} (${evResult.verdict})`);
               }
             }
           }
@@ -91,9 +99,11 @@ export class ProvenanceGraphVerifier {
             if (!evObj) {
               missingEvidence.push(evRef);
             } else {
-              const evResult = EvidenceVerificationEngine.verifyEvidence(evObj);
-              if (!evResult.valid || evResult.verdict === 'FAIL' || evResult.verdict === 'INVALID') {
+              const evResult = EvidenceVerificationEngine.verifyEvidence(evObj, resolvedTrustOptions);
+              if (evResult.verdict === 'FAIL' || evResult.verdict === 'INVALID') {
                 violations.push(`Edge '${edge.id}' evidence '${evRef}' failed verification: ${evResult.verdict}`);
+              } else if (!evResult.valid || evResult.verdict !== 'PASS') {
+                missingEvidence.push(`${evRef} (${evResult.verdict})`);
               }
             }
           }

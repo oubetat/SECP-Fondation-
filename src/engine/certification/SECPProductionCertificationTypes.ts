@@ -35,7 +35,7 @@ export interface CertifiedDomainScope {
   certifiedScope: string;
   outOfScopeBoundary: string;
   verificationEvidenceId: string;
-  validationStatus: 'CERTIFIED' | 'CONDITIONALLY_CERTIFIED';
+  validationStatus: 'CERTIFIED' | 'CONDITIONALLY_CERTIFIED' | 'UNPROVEN';
   numericalTolerance: string;
 }
 
@@ -43,7 +43,7 @@ export interface ProofCaseCertificationRecord {
   caseId: string;
   name: string;
   industryCategory: 'Aerospace' | 'Robotics' | 'Automotive' | 'Turbomachinery' | 'Industrial Systems';
-  workflowStatus: 'Completed & Certified' | 'In Progress';
+  workflowStatus: 'Completed & Certified' | 'In Progress' | 'UNPROVEN';
   partsCount: number;
   physicsCoupled: string;
   evidenceMerkle: string;
@@ -78,8 +78,12 @@ export interface SECPProductionCertificationManifest {
   truthScore: number;
   totalChecks: number;
   passedChecks: number;
+  invalidChecks?: number;
+  unprovenChecks?: number;
   evidencePackageHash: string;
   cryptographicSignature: string;
+  signatureStatus?: 'AUTHENTIC' | 'UNPROVEN' | 'UNAVAILABLE';
+  persistenceStatus?: 'PERSISTED' | 'UNAVAILABLE' | 'FAILED';
   evidenceBusBlockHeight: number;
   certifiedDomainsCount: number;
   proofCasesCompleted: number;

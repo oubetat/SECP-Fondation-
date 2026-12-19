@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "8ff4489601cff0dc5df1dafbcb97d4b0e4ebac3e379e5b2d3eeabd7dccd6b567",
+  "updatedAtIso": "2026-12-19T11:13:42.172Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-BYPASS-AUDIT-REPORT-001",
+      "evidenceType": "SECURITY_EVIDENCE",
+      "canonicalRevision": "SECP-TRUST-BYPASS-AUDIT-001",
+      "canonicalArtifactHash": "924851d9982de4cd3c68aea72505dd5c54a1f027510859b70752fcc47e69d37c",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "d6dadaf8d701c3b2fd5abc954c2d77695d816443e0c72096981fefded4b03b3e",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "8ff4489601cff0dc5df1dafbcb97d4b0e4ebac3e379e5b2d3eeabd7dccd6b567",
+      "persistedAtIso": "2026-12-19T11:13:42.172Z"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import {
   EvidenceCheck,
   EngineeringEvidence
 } from './EngineeringEvidenceTypes';
+import type { TrustBackendStatus } from '../trust/TrustedProducerAuthorityTypes';
 
 export interface VerificationCheck {
   readonly status: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INCONCLUSIVE' | 'INVALID';
@@ -35,6 +36,9 @@ export interface DetailedVerificationResult {
   readonly errors: readonly string[];
   readonly warnings: readonly string[];
   readonly evidenceFingerprint?: string;
+  readonly trustBackendStatus?: TrustBackendStatus;
+  readonly isProductionAuthoritative?: boolean;
+  readonly trustAuthorityId?: string;
 }
 
 export interface EvidenceSignature {

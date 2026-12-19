@@ -1,0 +1,67 @@
+{
+  "missionId": "SECP-EVIDENCE-VERIFICATION-UNPROVEN-FAIL-CLOSED-REMEDIATION-001",
+  "status": "BLOCKED",
+  "certificationVerdict": "NOT_CERTIFIED",
+  "maturityTier": "LEVEL_0",
+  "reason": "Fail-open defect in EvidenceVerificationEngine.ts (UNPROVEN/INCONCLUSIVE -> valid=true) is closed in production code and verified by 10/10 new adversarial tests. However, because EvidenceSignatureVerifier and EvidenceOriginVerifier always return UNPROVEN in this runtime (no PKI/producer registry), 10 legacy tests across 3 files that previously relied on UNPROVEN->valid=true fail honestly without assertion weakening.",
+  "changedFiles": [
+    "src/engine/evidence/EvidenceVerificationEngine.ts",
+    "src/engine/verification/TamperEvidenceVerifier.ts",
+    "src/engine/provenance/ProvenanceGraphVerifier.ts",
+    "src/engine/certification/HardAcceptanceGate350.ts",
+    "src/engine/evidence/__tests__/EvidenceVerificationUnprovenFailClosed.test.ts"
+  ],
+  "verification": {
+    "vitestExitCode": 1,
+    "filesTotal": 15,
+    "filesPassed": 12,
+    "filesFailed": 3,
+    "testsTotal": 120,
+    "testsPassed": 110,
+    "testsFailed": 10,
+    "newAdversarialSuitePassed": "10/10",
+    "failedLegacyFiles": [
+      {
+        "file": "src/engine/verification/__tests__/TamperEvidenceVerifier.test.ts",
+        "passed": 4,
+        "total": 12,
+        "failedTests": [
+          "TEST-01: Untouched artifact evaluates to PASS with tamperDetected = false",
+          "TEST-02: Single-field canonical mutation is detected as FAIL with tamperDetected = true",
+          "TEST-03: Multiple-field mutation is detected as FAIL with tamperDetected = true",
+          "TEST-04: Restoring original artifact clears tamper state and returns PASS",
+          "TEST-07: Mutation behavior follows canonicalization contract (undefined properties omitted vs unsupported functions rejected)",
+          "TEST-08: Hash recomputation is independent from stored expected hash",
+          "TEST-10: HardAcceptanceGate014 evaluates dynamic scenarios without hardcoded PASS",
+          "INTEGRATION TEST: Verifies artifact with both Evidence and Provenance Graph linkage"
+        ]
+      },
+      {
+        "file": "src/engine/evidence/__tests__/EngineeringEvidence.test.ts",
+        "passed": 6,
+        "total": 7,
+        "failedTests": [
+          "TEST 1: Create a valid Design Evidence object"
+        ]
+      },
+      {
+        "file": "src/engine/evidence/__tests__/EngineeringEvidence.gate.test.ts",
+        "passed": 0,
+        "total": 1,
+        "failedTests": [
+          "evaluates EngineeringEvidenceGate to PASS"
+        ]
+      }
+    ],
+    "tscNoEmit": "PASS (0 errors via lint_applet: timeout 120 tsc --noEmit)",
+    "viteBuild": "PASS (via compile_applet)"
+  },
+  "residualRisks": [
+    "src/engine/industrial-os/evidence-bus/EvidenceVerifier.ts:153 sets parentEvidenceValid=true when verifyParentExistence is disabled (syntactic check only).",
+    "src/engine/enterprise-trust/EvidenceVerificationEngine.ts is a separate legacy class that does not reject empty expectedHash or invalid dates.",
+    "EvidenceSignatureVerifier and EvidenceOriginVerifier always return UNPROVEN without PKI/KMS/HSM and an authenticated producer registry.",
+    "Historical manifest gate350_executor_binding_output/SHA256_MANIFEST.txt predates the comment/notes update on line 125 of HardAcceptanceGate350.ts and was left untouched."
+  ],
+  "persistenceStatus": "UNAVAILABLE",
+  "manifestNote": "SHA-256 manifest verifies artifact identity only, not cryptographic trust, authenticity, or production certification."
+}

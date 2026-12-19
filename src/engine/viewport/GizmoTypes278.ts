@@ -16,6 +16,35 @@ export interface SnapConfiguration {
   snapToEntities: boolean;
 }
 
+export interface DofConstraints278 {
+  lockedAxes: Array<'X' | 'Y' | 'Z'>;
+  lockRotation: boolean;
+}
+
+export interface ClearanceWarning278 {
+  obstacleId: string;
+  distanceMm: number;
+  minClearanceMm: number;
+  penetrating: boolean;
+}
+
+export interface GizmoAABB278 {
+  id: string;
+  min: [number, number, number];
+  max: [number, number, number];
+}
+
+export interface NumericTransformInput278 {
+  translation?: [number, number, number];
+  rotation?: [number, number, number, number]; // quaternion [x, y, z, w]
+  mode?: 'ABSOLUTE' | 'RELATIVE'; // default: 'ABSOLUTE'
+}
+
+export interface TopologyValidationResult278 {
+  valid: boolean;
+  issues: string[];
+}
+
 export interface GizmoState278 {
   activeEntity: PersistentEntityId | null;
   mode: TransformMode;
@@ -30,6 +59,8 @@ export interface GizmoState278 {
     scale: [number, number, number];
   };
   isDragging: boolean;
+  constraints?: DofConstraints278;
+  clearanceWarnings?: ClearanceWarning278[];
 }
 
 export interface TransformTransaction {

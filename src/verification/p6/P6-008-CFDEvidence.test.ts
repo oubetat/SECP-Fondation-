@@ -12,9 +12,11 @@ import { SimulationExecutionRegistry } from '../../engine/simulation/SimulationE
 import { initializeAuthorityHandshake, sealEnvelope } from '../../engine/simulation/SimulationAuthorityInternal';
 import { issueSealingCapability } from '../../engine/simulation/SimulationSealingAuthorization';
 import { CanonicalDerivedArtifactBinding } from '../../engine/topology/CanonicalDerivedArtifactBinding';
+import { AttestationSigner } from '../../engine/attestation/AttestationSigner';
 
 describe('P6-008 — CFD EVIDENCE', () => {
   const engine = SimulationCertificateEngine.getInstance();
+  const testKeyPair = AttestationSigner.generateTestKeyPair('ECDSA-P256-SHA256', 'KEY-P6-008-CFD');
   
   beforeEach(() => {
     engine.resetRegistry();
@@ -133,7 +135,7 @@ describe('P6-008 — CFD EVIDENCE', () => {
     const { input, execution, result, matrix } = buildManifests();
     
     const certOutcome = engine.createSimulationCertificate({
-      input, execution, result, matrix, policy: basePolicy
+      input, execution, result, matrix, policy: basePolicy, keyPair: testKeyPair
     });
     
     if (!certOutcome.success) {

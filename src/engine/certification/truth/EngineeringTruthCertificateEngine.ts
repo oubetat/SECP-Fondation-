@@ -17,6 +17,8 @@ import {
 import { CertificateCanonicalizer } from './CertificateCanonicalizer';
 import { CertificateCompletenessChecker } from './CertificateCompletenessChecker';
 import { EvidenceMerkleTree } from './EvidenceMerkleTree';
+import { AttestationSigner } from '../../attestation/AttestationSigner';
+import { SigningKeyPair } from '../../attestation/types';
 import { EngineeringEvidenceRecord } from '../../evidence/ledger/types';
 import { VerificationStatus } from '../../verification/portal/types';
 
@@ -39,6 +41,7 @@ export class EngineeringTruthCertificateEngine {
     scope: CertificationScope[];
     issuer: string;
     executionIdentity?: string;
+    keyPair?: SigningKeyPair;
   }): EngineeringTruthCertificate {
     
     const cadRevision = params.cadRevisionHash || params.artifactHash;
@@ -147,14 +150,85 @@ export class EngineeringTruthCertificateEngine {
       status: verdict === TruthVerdict.PASS ? 'ISSUED' : 'UNPROVEN'
     };
 
-    // 7. Canonicalize & Sign
-    const certificateHash = CertificateCanonicalizer.computeHash(partialCert);
-    const certificateSignature = `SIG_CERT_${certificateHash}`;
+    // 7. Canonicalize & Cryptographically Sign (no synthetic SIG_CERT_* fallback)
+    const keyPair = params.keyPair;
+    if (!keyPair || !keyPair.privateKey || !keyPair.keyId || !keyPair.algorithm) {
+      const nextVerdict = verdict === TruthVerdict.PASS ? TruthVerdict.UNPROVEN : verdict;
+      const nextStatus = nextVerdict === TruthVerdict.FAIL ? 'FAIL' : 'UNPROVEN';
+      const nextReason = verdict === TruthVerdict.PASS
+        ? 'Cryptographic signing key is missing; certificate authenticity is UNPROVEN.'
+        : verdictReason;
+      const unsignedCert: Partial<EngineeringTruthCertificate> = {
+        ...partialCert,
+        verdict: nextVerdict,
+        verdictReason: nextReason,
+        status: nextStatus,
+        limitations: [...(partialCert.limitations || []), 'Missing cryptographic signing key']
+      };
+      const certificateHash = CertificateCanonicalizer.computeHash(unsignedCert);
+      return {
+        ...unsignedCert,
+        certificateHash,
+        certificateSignature: ''
+      } as EngineeringTruthCertificate;
+    }
+
+    if (keyPair.keyId === 'KEY-INTERNAL') {
+      const invalidCert: Partial<EngineeringTruthCertificate> = {
+        ...partialCert,
+        verdict: TruthVerdict.INVALID,
+        verdictReason: 'KEY-INTERNAL identifier is not a valid cryptographic signing key.',
+        status: 'INVALID',
+        limitations: [...(partialCert.limitations || []), 'Invalid synthetic signing key identifier']
+      };
+      const certificateHash = CertificateCanonicalizer.computeHash(invalidCert);
+      return {
+        ...invalidCert,
+        certificateHash,
+        certificateSignature: ''
+      } as EngineeringTruthCertificate;
+    }
+
+    const signableCert: Partial<EngineeringTruthCertificate> = {
+      ...partialCert,
+      signingKeyId: keyPair.keyId,
+      signatureAlgorithm: keyPair.algorithm
+    };
+
+    const certificateHash = CertificateCanonicalizer.computeHash(signableCert);
+    const signedPayload = CertificateCanonicalizer.buildSignedPayload(signableCert, certificateHash);
+    const sigResult = AttestationSigner.sign(signedPayload, keyPair);
+
+    if (
+      sigResult.status !== 'AVAILABLE' ||
+      !sigResult.signature ||
+      sigResult.signingKeyId !== keyPair.keyId ||
+      sigResult.algorithm !== keyPair.algorithm
+    ) {
+      const nextVerdict = verdict === TruthVerdict.PASS ? TruthVerdict.UNPROVEN : verdict;
+      const nextStatus = nextVerdict === TruthVerdict.FAIL ? 'FAIL' : 'UNPROVEN';
+      const nextReason = verdict === TruthVerdict.PASS
+        ? 'Cryptographic signing failed; certificate authenticity is UNPROVEN.'
+        : verdictReason;
+      const failedSignCert: Partial<EngineeringTruthCertificate> = {
+        ...partialCert,
+        verdict: nextVerdict,
+        verdictReason: nextReason,
+        status: nextStatus,
+        limitations: [...(partialCert.limitations || []), 'Cryptographic signing failed']
+      };
+      const unsignedHash = CertificateCanonicalizer.computeHash(failedSignCert);
+      return {
+        ...failedSignCert,
+        certificateHash: unsignedHash,
+        certificateSignature: ''
+      } as EngineeringTruthCertificate;
+    }
 
     return {
-      ...partialCert,
+      ...signableCert,
       certificateHash,
-      certificateSignature
+      certificateSignature: sigResult.signature
     } as EngineeringTruthCertificate;
   }
 }

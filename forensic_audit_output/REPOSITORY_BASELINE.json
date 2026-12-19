@@ -1,0 +1,22 @@
+{
+  "workspacePath": "/app/applet",
+  "nodeVersion": "v22.24.0",
+  "typescriptVersion": "7.0.2",
+  "packageManager": "bun",
+  "lockfilePresent": true,
+  "gitMetadataPresent": false,
+  "tsconfig": {
+    "include": [
+      "src"
+    ],
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "allowJs": true,
+    "noEmit": true,
+    "strictUnset": true
+  },
+  "compilerExitCode": 0,
+  "timestamp": "2026-12-18T11:00:12.062Z"
+}

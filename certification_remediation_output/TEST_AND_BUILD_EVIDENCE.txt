@@ -1,0 +1,46 @@
+SECP-CERTIFICATION-FAIL-CLOSED-REMEDIATION-001 — TEST & BUILD EVIDENCE
+======================================================================
+
+1. Pre-Patch Baseline Vitest Run (Unmodified existing tests)
+   Command: npx vitest run src/engine/certification/__tests__/ResultCertification.test.ts src/engine/certification/__tests__/AdversarialCertification.test.ts
+   Exit Code: 0
+   Result: Test Files 2 passed (2) | Tests 21 passed (21)
+     - AdversarialCertification.test.ts: 15 passed (25ms)
+     - ResultCertification.test.ts: 6 passed (24ms)
+
+2. Post-Patch Targeted ResultCertificationEngine Vitest Run
+   Command: npx vitest run src/engine/certification/__tests__/ResultCertification.test.ts src/engine/certification/__tests__/AdversarialCertification.test.ts src/engine/certification/__tests__/ResultCertificationFailClosed.test.ts
+   Exit Code: 0
+   Result: Test Files 3 passed (3) | Tests 36 passed (36)
+     - ResultCertificationFailClosed.test.ts: 15 passed (38ms)
+     - AdversarialCertification.test.ts: 15 passed (32ms)
+     - ResultCertification.test.ts: 6 passed (78ms)
+
+3. Post-Patch Certification Integration Vitest Run
+   Command: npx vitest run src/engine/certification src/verification/p6/P6-001-EvidenceAuthority.test.ts src/verification/p6/P6-002-CanonicalEvidenceIdentity.test.ts src/verification/p6/P6-021-CompliancePolicyBinding.test.ts src/verification/p6/P6-026-ProductionCertification.test.ts
+   Exit Code: 0
+   Result: Test Files 14 passed (14) | Tests 128 passed (128)
+     - src/engine/certification/__tests__/AdversarialCertification.test.ts: 15 passed
+     - src/engine/certification/__tests__/ResultCertificationFailClosed.test.ts: 13 passed
+     - src/engine/certification/__tests__/ResultCertification.test.ts: 6 passed
+     - src/engine/certification/__tests__/CertificationFramework.test.ts: 22 passed
+     - src/engine/certification/__tests__/SimulationCertificate.test.ts: 7 passed
+     - src/engine/certification/__tests__/DesignCertificate.test.ts: 8 passed
+     - src/engine/certification/__tests__/HardAcceptanceGate170.test.ts: 5 passed
+     - src/engine/certification/truth/__tests__/HydraulicPumpTruthThread.test.ts: 10 passed
+     - src/engine/certification/truth/__tests__/IndependentAuditPackage.test.ts: 10 passed
+     - src/engine/certification/truth/__tests__/CompetitiveCapabilityMatrix.test.ts: 14 passed
+     - src/verification/p6/P6-001-EvidenceAuthority.test.ts: 8 passed (stderr: pre-existing ECDSA key decoder error from SimulationCertificateEngine test fixtures)
+     - src/verification/p6/P6-002-CanonicalEvidenceIdentity.test.ts: 7 passed (stderr: pre-existing ECDSA key decoder error from SimulationCertificateEngine test fixtures)
+     - src/verification/p6/P6-021-CompliancePolicyBinding.test.ts: 2 passed
+     - src/verification/p6/P6-026-ProductionCertification.test.ts: 1 passed
+
+4. Scoped TypeScript Verification (lint_applet)
+   Command: timeout 120 tsc --noEmit
+   Exit Code: 0
+   Result: Linting completed successfully (0 errors)
+
+5. Production Build Verification (compile_applet)
+   Command: vite build
+   Exit Code: 0
+   Result: Build succeeded - the applet is compiled

@@ -1,0 +1,133 @@
+{
+  "EXP01_PCGSolverEngine_ZeroMatrix": {
+    "x": [
+      0,
+      0
+    ],
+    "iterations": 0,
+    "converged": true,
+    "residualNorm": 0
+  },
+  "EXP02_SparsePCGSolver_ZeroMatrix": {
+    "threw": true,
+    "message": "[PCG_NON_SPD_DIAGONAL] Matrix is not strictly positive-definite. Diagonal entry at index 0 is non-positive or non-finite: 0"
+  },
+  "EXP03_ConservationVerifier_Equal": {
+    "massImbalance": 0,
+    "momentumImbalance": 0,
+    "energyImbalance": 0,
+    "isConservative": true
+  },
+  "EXP03_ConservationVerifier_Scaled": {
+    "massImbalance": 0.023809523809523725,
+    "momentumImbalance": 0,
+    "energyImbalance": 0.023809523809523725,
+    "isConservative": false
+  },
+  "EXP04_ExactNarrowPhaseProvider_Static": {
+    "status": "NO_COLLISION",
+    "minClearanceMm": 10,
+    "maxPenetrationDepthMm": 0,
+    "volumetricInterferenceMm3": 0
+  },
+  "EXP05_IndependentBRepValidator_Box20x30x40": {
+    "trueVolume": 24000,
+    "trueSurfaceArea": 5200,
+    "reportedVolume": 1000,
+    "reportedSurfaceArea": 600,
+    "isValid": true
+  },
+  "EXP06_OCCT_Loader": {
+    "loaderCapabilities": [
+      "BRep",
+      "STEP",
+      "IGES",
+      "Boolean",
+      "Fillet",
+      "Chamfer",
+      "Sketch"
+    ],
+    "sampleKeys": [
+      "loaderCapabilities",
+      "gp_Pnt_3",
+      "gp_Dir_4",
+      "gp_Ax2_3",
+      "gp_Circ_2",
+      "gp_Ax1_2",
+      "gp_Vec_4",
+      "gp_Trsf_1"
+    ],
+    "hasOpenCascadeWasmPackage": false
+  },
+  "EXP07_DeterministicSolverRuntime": {
+    "requestedMaxIterations": 500,
+    "actualIterations": 10,
+    "residuals": [
+      0.42,
+      0.1764,
+      0.074088,
+      0.031117,
+      0.013069,
+      0.005489,
+      0.002305,
+      0.000968,
+      0.000407,
+      0.000171
+    ],
+    "topologyHash": "TOP-12345678",
+    "quantizedFields": {
+      "maxStressMPa": 124.770262690791,
+      "minStressMPa": 25.636649879537,
+      "maxDisplacementMM": 0.03098545852,
+      "strainEnergyJ": 0.188143988091
+    }
+  },
+  "EXP08_TopologicalNamingEngine": {
+    "entityCountWithShape": 26,
+    "entityCountWithNullShape": 26,
+    "outputsIdentical": true
+  },
+  "EXP09_AiCopilotEngine": {
+    "identicalForOppositeInputs": true,
+    "recommendedCandidate": {
+      "name": "Lightweight Engineered Truss SECP-T90",
+      "massKg": 31.4,
+      "safetyFactor": 1.55
+    }
+  },
+  "EXP10_SECPProductionCertificationEngine": {
+    "state": "CERTIFIED",
+    "certifiedScopeCount": 9,
+    "baseline": {
+      "revision": "SECP-PROD-2026.350-GOLD",
+      "commit": "e729a4c88b0113f8902d33451ea9401bfd781190",
+      "certifiedTimestamp": 1797622037158
+    }
+  },
+  "EXP11_EvidenceIntegrityEngine_NoArgs": {
+    "valid": true,
+    "calculatedHash": "SHA256:405c63b7b7f054073170f4456672e4356bb49faf50fbfa258477d22ebc351ee7",
+    "expectedMerkleRoot": "SHA256:c20ad4d76fe97759aa27a0c99bff6710d202ffd805baa095256b189eeec45add"
+  },
+  "EXP12_ResultCertificationEngine_Defects": {
+    "createStatusWithMissingValidationRef": "CERTIFIED",
+    "verifyVerdictWithSkipSigAndWrongKey": "CERTIFIED",
+    "signatureStatus": "UNPROVEN"
+  },
+  "EXP13_StructuralFemEngine_Sensitivity": {
+    "case1": {
+      "E_GPa": 200,
+      "F_N": 10000,
+      "maxDispMm": 142.05404803550937,
+      "maxStressMPa": 20710.227272727276
+    },
+    "case2": {
+      "E_GPa": 100,
+      "F_N": 20000,
+      "maxDispMm": 568.2161921420375,
+      "maxStressMPa": 41420.45454545455
+    },
+    "displacementRatio": 4,
+    "stressRatio": 2
+  }
+}

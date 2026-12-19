@@ -24,6 +24,7 @@ import { EngineeringTessellationEngine } from './EngineeringTessellationEngine27
 import { LODManager } from './LODManager276';
 import { EngineeringCamera } from './EngineeringCamera276';
 import { EngineeringContourMapper } from './EngineeringContourMapper276';
+import { pureSha256 } from '../../polyfills/crypto';
 
 export class Professional3DViewportEngine {
   private currentRevision: string = 'REV-276.1';
@@ -257,14 +258,25 @@ export class Professional3DViewportEngine {
   // Evidence Snapshot API
   public createEvidenceSnapshot(): EvidenceSnapshot {
     const snapshotId = `EVID-SNAP-${Date.now().toString().slice(-6)}`;
+    const cameraState = this.camera.getState();
+    const resultOverlay = this.activeSimulationOverlay
+      ? { ...this.activeSimulationOverlay }
+      : undefined;
+    const timestamp = new Date().toISOString();
+    const canonicalPayload = JSON.stringify({
+      modelRevision: this.currentRevision,
+      cameraState,
+      displayMode: this.activeDisplayMode,
+      resultOverlay: resultOverlay ?? null,
+    });
     const snapshot: EvidenceSnapshot = {
       snapshotId,
       modelRevision: this.currentRevision,
-      cameraState: this.camera.getState(),
+      cameraState,
       displayMode: this.activeDisplayMode,
-      resultOverlay: this.activeSimulationOverlay ? { ...this.activeSimulationOverlay } : undefined,
-      timestamp: new Date().toISOString(),
-      digitalSignatureSHA256: `sha256-evid-${Math.random().toString(16).substring(2, 10)}${Math.random().toString(16).substring(2, 10)}`,
+      resultOverlay,
+      timestamp,
+      digitalSignatureSHA256: pureSha256(canonicalPayload),
     };
     this.evidenceSnapshots.push(snapshot);
     return snapshot;

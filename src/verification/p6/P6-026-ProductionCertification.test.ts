@@ -2,9 +2,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { SimulationCertificateEngine } from '../../engine/certification/SimulationCertificateEngine';
 import { SimulationCertificationPolicy } from '../../engine/certification/simulationTypes';
 import { EngineeringPLMEngine } from '../../engine/plm/EngineeringPLMEngine';
+import { AttestationSigner } from '../../engine/attestation/AttestationSigner';
 
 describe('P6-026 — PRODUCTION CERTIFICATION', () => {
   const engine = SimulationCertificateEngine.getInstance();
+  const testKeyPair = AttestationSigner.generateTestKeyPair('ECDSA-P256-SHA256', 'KEY-P6-026-PROD');
   
   beforeEach(() => {
     engine.resetRegistry();
@@ -68,7 +70,7 @@ describe('P6-026 — PRODUCTION CERTIFICATION', () => {
       ]
     };
     
-    const certOutcome = engine.createSimulationCertificate({ input, execution, result, matrix, policy: level6Policy });
+    const certOutcome = engine.createSimulationCertificate({ input, execution, result, matrix, policy: level6Policy, keyPair: testKeyPair });
     
     expect(certOutcome.success).toBe(true);
     expect(certOutcome.certificate?.certificationStatus).toBe('CERTIFIED');

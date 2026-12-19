@@ -1,0 +1,35 @@
+{
+  "scope": "server.ts & src/",
+  "totalDiagnostics": 189,
+  "breakdown": {
+    "serverTs": 11,
+    "testsWithEnv": 178
+  },
+  "categories": [
+    {
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "count": 75,
+      "description": "Return type mismatches in storage engines (e.g. CollisionPersistenceEngine.reload wrapper)"
+    },
+    {
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "count": 35,
+      "description": "Missing property accesses on CAD and collision records"
+    },
+    {
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "count": 28,
+      "description": "Missing required interface members in test mocks"
+    },
+    {
+      "category": "PARAMETER_COUNT_MISMATCH",
+      "count": 19,
+      "description": "Overload and parameter count mismatches in spatial field constructors"
+    },
+    {
+      "category": "OTHER_TYPE_DEFECTS",
+      "count": 32,
+      "description": "Nullability and module dependency defects masked by ambient declarations"
+    }
+  ]
+}

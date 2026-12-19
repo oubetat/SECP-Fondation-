@@ -1,1 +1,22 @@
-{}
+{
+  "primaryClusters": [
+    {
+      "clusterId": "CLUSTER-STORAGE-WRAPPER",
+      "rootCause": "CollisionPersistenceEngine.reload returns wrapper object instead of direct record",
+      "affectedFiles": [
+        "server.ts",
+        "src/engine/collision-authority/persistence/CollisionPersistenceEngine.ts"
+      ],
+      "cascadingCount": 10
+    },
+    {
+      "clusterId": "CLUSTER-AMBIENT-MASKING",
+      "rootCause": "Wildcard ambient module declarations in src/vite-env.d.ts mask missing package imports",
+      "affectedFiles": [
+        "src/lib/firebase.ts",
+        "src/engine/kernels/occt/loader.ts"
+      ],
+      "cascadingCount": 178
+    }
+  ]
+}

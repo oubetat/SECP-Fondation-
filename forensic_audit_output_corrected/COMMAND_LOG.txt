@@ -1,0 +1,32 @@
+# Exact Diagnostic Commands Executed — SECP-ENGINE-IMPLEMENTATION-REALITY-AUDIT-001 (EVIDENCE-BASED CORRECTION)
+# Note: All commands are strictly read-only against src/, secp/, server.ts, tests/, and configs.
+
+1. Environment Baseline:
+   node --version && npx tsc --version && date -u +%Y-%m-%dT%H:%M:%SZ && test -d .git && ls -1 bun.lock
+
+2. TypeScript Base (tsconfig.json, includes src/):
+   npx tsc --noEmit --pretty false > forensic_audit_output_corrected/verification_tsc_output.txt 2>&1 (exit 0, 0 diagnostics)
+
+3. TypeScript Strict (tsconfig.json + --strict):
+   npx tsc --noEmit --strict --pretty false > forensic_audit_output_corrected/verification_tsc_strict_output.txt 2>&1 (exit 0, 0 diagnostics)
+
+4. TypeScript secp/ only (--ignoreConfig, tsconfig flags):
+   npx tsc --ignoreConfig --noEmit --pretty false --target ES2022 --module ESNext --moduleResolution bundler --allowImportingTsExtensions --isolatedModules --skipLibCheck --allowJs --types node --lib ES2022,DOM,DOM.Iterable $(find secp -name '*.ts' -not -name '*.test.ts' | sort) > forensic_audit_output_corrected/verification_tsc_secp_only.txt 2>&1 (exit 0, 0 diagnostics)
+
+5. TypeScript server.ts + secp/ (--ignoreConfig, tsconfig flags):
+   npx tsc --ignoreConfig --noEmit --pretty false --target ES2022 --module ESNext --moduleResolution bundler --allowImportingTsExtensions --isolatedModules --skipLibCheck --allowJs --jsx react-jsx --types node,@webgpu/types --lib ES2022,DOM,DOM.Iterable server.ts $(find secp -name '*.ts' -not -name '*.test.ts' | sort) > forensic_audit_output_corrected/verification_tsc_secp_server_output.txt 2>&1 (exit 1, 11 diagnostics in server.ts)
+
+6. TypeScript tests/ with src/vite-env.d.ts:
+   npx tsc --ignoreConfig --noEmit --pretty false --target ES2022 --module ESNext --moduleResolution bundler --allowImportingTsExtensions --isolatedModules --skipLibCheck --allowJs --jsx react-jsx --types node,@webgpu/types --lib ES2022,DOM,DOM.Iterable src/vite-env.d.ts $(find tests -name '*.ts' -o -name '*.tsx' | sort) > forensic_audit_output_corrected/verification_tsc_tests_with_env.txt 2>&1 (exit 1, 178 diagnostics across 33 files)
+
+7. TypeScript tests/ without src/vite-env.d.ts:
+   npx tsc --ignoreConfig --noEmit --pretty false --target ES2022 --module ESNext --moduleResolution bundler --allowImportingTsExtensions --isolatedModules --skipLibCheck --allowJs --jsx react-jsx --types node,@webgpu/types --lib ES2022,DOM,DOM.Iterable $(find tests -name '*.ts' -o -name '*.tsx' | sort) > forensic_audit_output_corrected/verification_tsc_tests_without_env.txt 2>&1 (exit 1, 179 diagnostics; extra 1 is src/lib/firebase.ts(4,28) TS2307)
+
+8. Isolated in-memory npx tsx -e numerical & behavioral experiments (EXP01-EXP13):
+   Output preserved in forensic_audit_output_corrected/numerical_experiments_raw.json
+
+9. Unmodified Vitest sample run (23 test files, 49 suites, 114 test cases):
+   npx vitest run --reporter=json --outputFile=forensic_audit_output_corrected/vitest_sample_raw.json <23 test file paths> (exit 0, 23/23 files, 49/49 suites, 114/114 tests passed)
+
+10. SHA-256 manifest verification:
+    sha256sum -c forensic_audit_output_corrected/SHA256_MANIFEST.txt

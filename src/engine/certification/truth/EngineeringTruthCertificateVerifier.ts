@@ -18,6 +18,7 @@ import { CertificateCanonicalizer } from './CertificateCanonicalizer';
 import { CertificateCompletenessChecker } from './CertificateCompletenessChecker';
 import { CertificateRevocationRegistry } from './CertificateRevocationRegistry';
 import { EvidenceMerkleTree } from './EvidenceMerkleTree';
+import { AttestationSigner } from '../../attestation/AttestationSigner';
 
 export class EngineeringTruthCertificateVerifier {
   /**
@@ -26,7 +27,10 @@ export class EngineeringTruthCertificateVerifier {
    */
   public static verify(
     cert: EngineeringTruthCertificate,
-    providedEvidence?: (EvidenceLeafRecord | any)[]
+    providedEvidence?: (EvidenceLeafRecord | any)[],
+    options?: {
+      trustedPublicKeys?: Record<string, string>;
+    }
   ): CertificateVerificationResult {
     const findings: string[] = [];
     const timestamp = new Date().toISOString();
@@ -40,6 +44,7 @@ export class EngineeringTruthCertificateVerifier {
         provenanceVerified: false,
         custodyVerified: false,
         signatureVerified: false,
+        signatureStatus: 'INVALID',
         scopeValidated: false,
         findings: ['Null or invalid certificate object presented'],
         calculatedHashes: { artifactHash: '', evidenceRootHash: '', certificateHash: '' },
@@ -54,11 +59,65 @@ export class EngineeringTruthCertificateVerifier {
       findings.push('Certificate hash mismatch (TAMPER_DETECTED)');
     }
 
-    // 2. Independent Signature Verification
-    const expectedSignature = `SIG_CERT_${cert.certificateHash}`;
-    const signatureVerified = cert.certificateSignature === expectedSignature;
-    if (!signatureVerified) {
-      findings.push('Certificate signature is invalid or forged');
+    // 2. Issuer identity check
+    if (!cert.issuer || typeof cert.issuer !== 'string' || cert.issuer.trim() === '') {
+      findings.push('ISSUER_MISSING: Certificate issuer identity is missing');
+    }
+
+    // 3. Independent Cryptographic Signature Verification (never trust SIG_CERT_* strings)
+    let signatureState: 'VERIFIED' | 'UNPROVEN' | 'INVALID' = 'UNPROVEN';
+    let signatureStatus: 'AUTHENTIC' | 'UNPROVEN' | 'UNAVAILABLE' | 'INVALID' = 'UNPROVEN';
+    let signatureVerified = false;
+
+    const trustedPublicKeys = options?.trustedPublicKeys;
+
+    if (!cert.certificateSignature || cert.certificateSignature.trim() === '') {
+      signatureState = 'UNPROVEN';
+      signatureStatus = 'UNAVAILABLE';
+      findings.push('SIGNATURE_MISSING: Certificate signature is missing');
+    } else if (cert.certificateSignature.startsWith('SIG_CERT_')) {
+      signatureState = 'INVALID';
+      signatureStatus = 'INVALID';
+      findings.push('SIGNATURE_SYNTHETIC_REJECTED: Synthetic SIG_CERT_* signature is not a valid cryptographic signature');
+    } else if (!cert.signingKeyId || cert.signingKeyId.trim() === '' || cert.signingKeyId === 'KEY-INTERNAL') {
+      signatureState = 'INVALID';
+      signatureStatus = 'INVALID';
+      findings.push('SIGNING_KEY_INVALID: Missing or synthetic signingKeyId');
+    } else if (
+      !cert.signatureAlgorithm ||
+      cert.signatureAlgorithm.trim() === '' ||
+      cert.signatureAlgorithm === 'NONE'
+    ) {
+      signatureState = 'UNPROVEN';
+      signatureStatus = 'UNPROVEN';
+      findings.push('SIGNATURE_ALGORITHM_MISSING: Bound signatureAlgorithm metadata is missing or unproven');
+    } else if (!trustedPublicKeys || !trustedPublicKeys[cert.signingKeyId]) {
+      signatureState = 'UNPROVEN';
+      signatureStatus = 'UNAVAILABLE';
+      findings.push(`TRUSTED_KEY_MISSING: No trusted public key available for signingKeyId '${cert.signingKeyId}'`);
+    } else {
+      const signedPayload = CertificateCanonicalizer.buildSignedPayload(cert, cert.certificateHash);
+      const sigResult = AttestationSigner.verifySignature(
+        signedPayload,
+        cert.certificateSignature,
+        cert.signingKeyId,
+        cert.signatureAlgorithm,
+        trustedPublicKeys
+      );
+
+      if (sigResult === true) {
+        signatureState = 'VERIFIED';
+        signatureStatus = 'AUTHENTIC';
+        signatureVerified = true;
+      } else if (sigResult === false) {
+        signatureState = 'INVALID';
+        signatureStatus = 'INVALID';
+        findings.push('SIGNATURE_INVALID: Cryptographic signature verification failed');
+      } else {
+        signatureState = 'UNPROVEN';
+        signatureStatus = sigResult === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'UNPROVEN';
+        findings.push(`SIGNATURE_UNPROVEN: Cryptographic signature could not be verified (${String(sigResult)})`);
+      }
     }
 
     // 3. Independent Revocation Verification
@@ -157,9 +216,27 @@ export class EngineeringTruthCertificateVerifier {
     // 9. Determine Independent Verdict (Ignoring declared cert.verdict or cert.status)
     let overallVerdict: TruthVerdict;
 
-    if (!integrityVerified || !signatureVerified) {
+    const hasHardFailFinding = findings.some(
+      f =>
+        f.includes('CROSS_REVISION_REPLAY') ||
+        f.includes('CROSS_ENTITY_REPLAY') ||
+        f.includes('REVISION_MISMATCH') ||
+        f.includes('GEOMETRY_MISMATCH') ||
+        f.includes('EVIDENCE_ROOT_DISSONANCE') ||
+        f.includes('ATTESTATION_TAMPERED') ||
+        f.includes('revoked in CertificateRevocationRegistry') ||
+        f.includes('Chain of custody root is missing') ||
+        f.includes('ISSUER_MISSING')
+    );
+
+    if (!integrityVerified || signatureState === 'INVALID') {
       overallVerdict = TruthVerdict.INVALID;
-    } else if (findings.some(f => f.includes('EVIDENCE_CHAIN_INCOMPLETE') || f.includes('scope is empty'))) {
+    } else if (hasHardFailFinding) {
+      overallVerdict = TruthVerdict.FAIL;
+    } else if (
+      signatureState === 'UNPROVEN' ||
+      findings.some(f => f.includes('EVIDENCE_CHAIN_INCOMPLETE') || f.includes('scope is empty'))
+    ) {
       overallVerdict = TruthVerdict.UNPROVEN;
     } else if (findings.length > 0) {
       overallVerdict = TruthVerdict.FAIL;
@@ -175,6 +252,7 @@ export class EngineeringTruthCertificateVerifier {
       provenanceVerified,
       custodyVerified,
       signatureVerified,
+      signatureStatus,
       scopeValidated,
       revisionBindingVerified,
       geometryBindingVerified,

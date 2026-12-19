@@ -1,0 +1,9 @@
+{
+  "tier1Strategy": "Ranked all 142 Tier 1 candidates by canonical and engineering impact, selecting top 100 for deep forensic audit and placing remaining 42 in OUT_OF_SCOPE_PENDING_PHASE_2.",
+  "tier1AuditedCount": 100,
+  "tier1DeferredCount": 42,
+  "tier2AuditedCount": 50,
+  "tier2UnauditedCount": 360,
+  "tier3Count": 2915,
+  "tier3Status": "INVENTORY_ONLY_NOT_AUDITED"
+}

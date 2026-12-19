@@ -6,6 +6,7 @@
 import { 
   SelectionState277, 
   SelectionFilter, 
+  SelectionMode,
   HitResult, 
   SelectionEvent
 } from './SelectionTypes277';
@@ -103,6 +104,28 @@ export class EngineeringSelectionSystem {
     this.notify('CLEARED', removed);
   }
 
+  public syncFromTree(entities: PersistentEntityId[], mode?: SelectionMode): void {
+    this.pushToHistory();
+    if (mode) {
+      this.state.mode = mode;
+    }
+    const valid = entities.filter(e => this.isTypeAllowed(e.entityType));
+    if (valid.length === 0) {
+      if (this.state.selectedEntities.length > 0) {
+        const removed = [...this.state.selectedEntities];
+        this.state.selectedEntities = [];
+        this.state.activeEntity = null;
+        this.state.timestamp = new Date().toISOString();
+        this.notify('CLEARED', removed, 'TREE');
+      }
+      return;
+    }
+    this.state.selectedEntities = [...valid];
+    this.state.activeEntity = valid[0];
+    this.state.timestamp = new Date().toISOString();
+    this.notify('CHANGED', [...valid], 'TREE');
+  }
+
   public validateRevision(newRevision: string) {
     if (this.state.modelRevision !== newRevision) {
       console.warn(`PATCH-277: Revision mismatch. Current: ${this.state.modelRevision}, New: ${newRevision}. Clearing stale selection.`);
@@ -128,13 +151,17 @@ export class EngineeringSelectionSystem {
     if (this.history.length > 50) this.history.shift();
   }
 
-  private notify(type: SelectionEvent['type'], entities: PersistentEntityId[]) {
+  private notify(
+    type: SelectionEvent['type'],
+    entities: PersistentEntityId[],
+    source: SelectionEvent['source'] = 'VIEWPORT'
+  ) {
     const event: SelectionEvent = {
       type,
       entities,
       mode: this.state.mode,
       revision: this.state.modelRevision,
-      source: 'VIEWPORT'
+      source
     };
     this.listeners.forEach(l => l(event));
   }

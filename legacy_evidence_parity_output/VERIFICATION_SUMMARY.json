@@ -1,0 +1,52 @@
+{
+  "missionId": "SECP-LEGACY-EVIDENCE-VERIFICATION-FAIL-CLOSED-PARITY-001",
+  "status": "BLOCKED",
+  "certificationVerdict": "NOT_CERTIFIED",
+  "maturityTier": "LEVEL_0",
+  "reason": "Eliminated skipped-parent fail-open behavior in src/engine/industrial-os/evidence-bus/EvidenceVerifier.ts (replaced parentEvidenceValid=true with explicit 4-state parentLinkStatus and UNVERIFIED/UNPROVEN fail-closed result) and hardened src/engine/enterprise-trust/EvidenceVerificationEngine.ts to strict fail-closed verification (SHA-256 format, non-empty hash, timestamp/freshness/future rejection, non-PASS status rejection, contradictory response rejection, authoritative trust verifier requirement). All 11/11 new parity adversarial tests and ForensicTruthHardeningProofSuite (14/14) PASS. However, 10 legacy tests across 3 files remain honestly failing due to absent PKI/signature/producer-registry infrastructure and legacy contracts assuming unsigned UNPROVEN evidence is accepted as valid.",
+  "noteOnPath": "src/engine/evidence/EvidenceVerifier.ts does not exist; the EvidenceVerifier in scope is src/engine/industrial-os/evidence-bus/EvidenceVerifier.ts.",
+  "changedFiles": [
+    "src/engine/industrial-os/evidence-bus/types.ts",
+    "src/engine/industrial-os/evidence-bus/EvidenceVerifier.ts",
+    "src/engine/industrial-os/evidence-bus/EvidenceBus.ts",
+    "src/engine/industrial-os/evidence-bus/HardAcceptanceGate157.ts",
+    "src/engine/enterprise-trust/EvidenceVerificationEngine.ts",
+    "src/engine/evidence/__tests__/LegacyEvidenceFailClosedParity.test.ts"
+  ],
+  "legacyFailureClassification": [
+    {
+      "file": "src/engine/verification/__tests__/TamperEvidenceVerifier.test.ts",
+      "count": 8,
+      "classification": "A (Missing genuine trust infrastructure) + B (Legacy contract incompatible with fail-closed policy)",
+      "rootCause": "Test fixtures create unsigned EngineeringEvidence objects where EvidenceSignatureVerifier and EvidenceOriginVerifier always return UNPROVEN. Under strict fail-closed policy, TamperEvidenceVerifier rejects UNPROVEN evidence before hash comparison, causing TEST-01/04/07/INTEGRATION (expect PASS), TEST-02/03/08 (expect tamperDetected=true/FAIL), and TEST-10 HardAcceptanceGate014 (expect PASS) to fail."
+    },
+    {
+      "file": "src/engine/evidence/__tests__/EngineeringEvidence.test.ts",
+      "count": 1,
+      "classification": "A + B",
+      "rootCause": "TEST 1 asserts verifyEngineeringEvidence(ev).valid === true on an unsigned, unregistered evidence object that previously passed only via UNPROVEN->valid=true."
+    },
+    {
+      "file": "src/engine/evidence/__tests__/EngineeringEvidence.gate.test.ts",
+      "count": 1,
+      "classification": "A + B",
+      "rootCause": "EngineeringEvidenceGate.evaluate() asserts verif.valid === true on a self-constructed unsigned evidence object."
+    }
+  ],
+  "verification": {
+    "vitestExitCode": 1,
+    "filesTotal": 14,
+    "filesPassed": 11,
+    "filesFailed": 3,
+    "testsTotal": 108,
+    "testsPassed": 98,
+    "testsFailed": 10,
+    "newParitySuitePassed": "11/11",
+    "forensicSuitePassed": "14/14",
+    "tscNoEmit": "PASS (0 errors via lint_applet: timeout 120 tsc --noEmit)",
+    "viteBuild": "PASS (via compile_applet)"
+  },
+  "persistenceStatus": "UNAVAILABLE",
+  "testTrustNote": "Ephemeral ECDSA key pairs in LegacyEvidenceFailClosedParity.test.ts are strictly test-only and do NOT represent production PKI/KMS/HSM.",
+  "manifestNote": "SHA-256 manifest verifies artifact identity only, not cryptographic trust, authenticity, or production certification."
+}

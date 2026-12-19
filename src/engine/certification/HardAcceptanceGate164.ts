@@ -284,6 +284,7 @@ export class HardAcceptanceGate164 {
       currentMatrix: matrix,
       currentAttestation: attestation,
       currentPolicy: policy,
+      trustedPublicKeys: { [this.keyPair.keyId]: this.keyPair.publicKey },
     });
 
     checks.push({

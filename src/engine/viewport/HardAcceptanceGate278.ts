@@ -105,11 +105,12 @@ export class HardAcceptanceGate278 {
     gizmo.stopDragging(false);
 
     // Unimplemented capabilities (fail-closed)
+    const gizmoState = gizmo.getState();
     const hasDofConstraints =
-      'applyDofConstraints' in gizmo || 'constraints' in gizmo.getState();
+      'applyDofConstraints' in gizmo || 'constraints' in gizmoState;
     const hasNumericInput = 'applyNumericInput' in gizmo;
     const hasCollisionCheck =
-      'checkInterference' in gizmo || 'clearanceWarnings' in gizmo.getState();
+      'checkInterference' in gizmo || 'clearanceWarnings' in gizmoState;
     const hasUndoRedo = 'undo' in gizmo && 'redo' in gizmo;
     const hasTopoIntegrity = 'validateTopology' in gizmo;
 

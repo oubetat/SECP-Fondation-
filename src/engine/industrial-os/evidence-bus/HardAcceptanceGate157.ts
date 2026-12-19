@@ -127,7 +127,10 @@ export class HardAcceptanceGate157 {
       const env2 = res2;
 
       const v1 = testBus.verify(env1);
-      const v2 = testBus.verify(env2);
+      const v2 = testBus.verify(env2, {
+        verifyParentExistence: true,
+        parentResolver: (id: string) => testBus.getStorage().find(e => e.evidenceId === id)
+      });
 
       cryptographicIntegrityValid = v1.valid && v2.valid && v1.payloadHashMatch && v2.payloadHashMatch;
       hashChainingValid = env2.integrity.previousEvidenceHash === env1.integrity.envelopeHash;

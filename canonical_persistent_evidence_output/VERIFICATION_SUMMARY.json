@@ -1,0 +1,39 @@
+{
+  "missionId": "SECP-CANONICAL-PERSISTENT-EVIDENCE-AUTHORITY-001",
+  "status": "BLOCKED",
+  "localBackendPersistenceStatus": "PERSISTED",
+  "productionCertificationPersistenceStatus": "UNAVAILABLE",
+  "certificationVerdict": "NOT_CERTIFIED",
+  "maturityTier": "LEVEL_0",
+  "reason": "Implemented a real, atomic, append-only, SHA-256 hash-chained Node.js filesystem CanonicalPersistentEvidenceAuthority with Express backend routes (/api/evidence/*) and strict zero-fallback write-through integration in EvidenceBus. All 13/13 new adversarial tests (including real OS child-process restart survival and partial-commit rollback) PASS. However, production certification remains BLOCKED — NOT_CERTIFIED / LEVEL_0 because: (1) no external durable WORM database/cloud backend (Firestore firebase-applet-config.json is absent, no Postgres/Cloud SQL is provisioned), (2) no production PKI/KMS/HSM or authenticated producer registry exists (trustStatus remains UNPROVEN), and (3) 10 legacy unsigned-evidence tests remain honestly failing without assertion weakening.",
+  "changedFiles": [
+    "src/engine/industrial-os/evidence-bus/CanonicalPersistentEvidenceAuthority.ts",
+    "src/engine/industrial-os/evidence-bus/EvidenceBus.ts",
+    "server.ts",
+    ".env.example",
+    "src/engine/evidence/__tests__/CanonicalPersistentEvidenceAuthority.test.ts"
+  ],
+  "discoveryFindings": {
+    "firebaseAppletConfigExists": false,
+    "firestoreRulesScope": "Only /products/{productId} (no evidence collection)",
+    "sqlDatabaseConfigured": false,
+    "priorEvidenceBusPersistence": "In-memory array only",
+    "priorEvidenceStorageAdapterPersistence": "In-memory + silent localStorage/debounced JSON catch blocks",
+    "priorCollisionPersistenceEngine": "Ad-hoc .collision_records/*.json with silent inMemoryStore fallback",
+    "priorEngineeringEvidenceLedger": "In-memory only, 32-bit simpleHash helper"
+  },
+  "verification": {
+    "vitestExitCode": 1,
+    "filesTotal": 18,
+    "filesPassed": 15,
+    "filesFailed": 3,
+    "testsTotal": 132,
+    "testsPassed": 122,
+    "testsFailed": 10,
+    "newPersistentAuthoritySuitePassed": "13/13",
+    "realOsChildProcessRestartTest": "PASS",
+    "tscNoEmit": "PASS (0 errors via lint_applet: timeout 120 tsc --noEmit)",
+    "viteBuild": "PASS (via compile_applet)"
+  },
+  "manifestNote": "SHA-256 manifest verifies artifact identity only, not PKI trust, authenticity, or production certification."
+}

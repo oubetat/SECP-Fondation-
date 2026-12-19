@@ -1,54 +1,54 @@
 {
   "gateId": "PATCH-014",
-  "verdict": "PASS",
+  "verdict": "FAIL",
   "tamperDetected": false,
   "artifactsChecked": 6,
-  "artifactsPassed": 2,
-  "artifactsFailed": 1,
+  "artifactsPassed": 0,
+  "artifactsFailed": 0,
   "verificationResults": [
     {
       "artifactId": "SECP:BRACKET-GATE-014",
-      "expectedHash": "170ea870a22fc09fa7323dfcc1582c611438aa876f4fb56b7d1b95430daa8aa8",
+      "expectedHash": "",
       "actualHash": "170ea870a22fc09fa7323dfcc1582c611438aa876f4fb56b7d1b95430daa8aa8",
-      "hashMatch": true,
+      "hashMatch": false,
       "evidencePresent": true,
-      "evidenceValid": true,
+      "evidenceValid": false,
       "provenancePresent": false,
       "provenanceValid": true,
       "tamperDetected": false,
-      "verdict": "PASS",
+      "verdict": "UNPROVEN",
       "reasons": [
-        "Artifact matches trusted expected hash, evidence verified, and provenance intact"
+        "Trusted evidence verification failed (UNPROVEN): "
       ]
     },
     {
       "artifactId": "SECP:BRACKET-GATE-014",
-      "expectedHash": "170ea870a22fc09fa7323dfcc1582c611438aa876f4fb56b7d1b95430daa8aa8",
+      "expectedHash": "",
       "actualHash": "6d7b7e186ee6adcc678fb11c502f3ef9b7599c9e2cd7f3339b80e574aaeab18b",
       "hashMatch": false,
       "evidencePresent": true,
-      "evidenceValid": true,
+      "evidenceValid": false,
       "provenancePresent": false,
       "provenanceValid": true,
-      "tamperDetected": true,
-      "verdict": "FAIL",
+      "tamperDetected": false,
+      "verdict": "UNPROVEN",
       "reasons": [
-        "Tamper Detected: Recomputed artifact canonical hash '6d7b7e186ee6adcc678fb11c502f3ef9b7599c9e2cd7f3339b80e574aaeab18b' differs from trusted expected hash '170ea870a22fc09fa7323dfcc1582c611438aa876f4fb56b7d1b95430daa8aa8'"
+        "Trusted evidence verification failed (UNPROVEN): "
       ]
     },
     {
       "artifactId": "SECP:BRACKET-GATE-014",
-      "expectedHash": "170ea870a22fc09fa7323dfcc1582c611438aa876f4fb56b7d1b95430daa8aa8",
+      "expectedHash": "",
       "actualHash": "170ea870a22fc09fa7323dfcc1582c611438aa876f4fb56b7d1b95430daa8aa8",
-      "hashMatch": true,
+      "hashMatch": false,
       "evidencePresent": true,
-      "evidenceValid": true,
+      "evidenceValid": false,
       "provenancePresent": false,
       "provenanceValid": true,
       "tamperDetected": false,
-      "verdict": "PASS",
+      "verdict": "UNPROVEN",
       "reasons": [
-        "Artifact matches trusted expected hash, evidence verified, and provenance intact"
+        "Trusted evidence verification failed (UNPROVEN): "
       ]
     },
     {
@@ -93,12 +93,14 @@
       "tamperDetected": false,
       "verdict": "UNPROVEN",
       "reasons": [
-        "Unauthenticated caller-supplied hash rejected: Expected hash must originate from a verified Evidence Object or Hash Chain"
+        "Unauthenticated caller-supplied hash rejected: Expected hash must originate from a verified Evidence Object authenticated by TrustedProducerAuthority"
       ]
     }
   ],
   "reasons": [
-    "All tamper-evidence verification scenarios passed successfully"
+    "Scenario 1 failed: Expected PASS for untouched artifact, got UNPROVEN",
+    "Scenario 2 failed: Expected FAIL with tamperDetected=true for mutated artifact, got UNPROVEN",
+    "Scenario 3 failed: Expected PASS for restored artifact, got UNPROVEN"
   ],
-  "timestamp": "2026-12-10T09:05:46.810Z"
+  "timestamp": "2026-12-19T11:12:58.010Z"
 }

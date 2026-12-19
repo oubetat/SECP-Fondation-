@@ -50,4 +50,21 @@ export class CertificateCanonicalizer {
     const jsonString = JSON.stringify(normalized);
     return crypto.createHash('sha256').update(jsonString, 'utf8').digest('hex');
   }
+
+  /**
+   * Builds the canonical payload that is cryptographically signed and verified,
+   * explicitly binding certificateHash, issuer identity, signingKeyId, signatureAlgorithm,
+   * and the full normalized certificate content.
+   */
+  public static buildSignedPayload(cert: any, certificateHash: string): string {
+    const canonicalCertificate = this.normalize(cert);
+    const envelope = {
+      certificateHash,
+      issuer: typeof cert?.issuer === 'string' ? cert.issuer.normalize('NFC').trim() : '',
+      signingKeyId: typeof cert?.signingKeyId === 'string' ? cert.signingKeyId.normalize('NFC').trim() : '',
+      signatureAlgorithm: typeof cert?.signatureAlgorithm === 'string' ? cert.signatureAlgorithm.normalize('NFC').trim() : '',
+      canonicalCertificate,
+    };
+    return JSON.stringify(envelope);
+  }
 }

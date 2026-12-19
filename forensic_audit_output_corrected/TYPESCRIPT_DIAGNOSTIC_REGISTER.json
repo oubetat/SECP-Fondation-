@@ -1,0 +1,1824 @@
+{
+  "methodology": "Parsed directly from fresh tsc --noEmit --pretty false outputs captured in forensic_audit_output_corrected/. Diagnostic codes are distinguished from inferred root-cause clusters.",
+  "scopeBreakdown": {
+    "srcUnderTsconfig": {
+      "diagnosticCount": 0,
+      "strictDiagnosticCount": 0
+    },
+    "secpOnly": {
+      "diagnosticCount": 0
+    },
+    "serverTs": {
+      "diagnosticCount": 11,
+      "uniqueFiles": 1,
+      "countsByCode": {
+        "TS2339": 6,
+        "TS2551": 4,
+        "TS2554": 1
+      },
+      "countsByCategory": {
+        "MISSING_SYMBOL_OR_PROPERTY": 10,
+        "API_INCOMPATIBILITY": 1
+      }
+    },
+    "testsWithViteEnv": {
+      "diagnosticCount": 178,
+      "uniqueFiles": 33,
+      "countsByCode": {
+        "TS2322": 69,
+        "TS2353": 27,
+        "TS2739": 11,
+        "TS2339": 7,
+        "TS18048": 11,
+        "TS2741": 19,
+        "TS2341": 1,
+        "TS2820": 5,
+        "TS2554": 18,
+        "TS2345": 9,
+        "TS2769": 1
+      },
+      "countsByCategory": {
+        "TYPE_CONTRACT_MISMATCH": 79,
+        "MISSING_SYMBOL_OR_PROPERTY": 39,
+        "INVALID_INTERFACE_IMPLEMENTATION": 30,
+        "NULLABILITY_DEFECT": 11,
+        "ARCHITECTURAL_BOUNDARY_VIOLATION": 1,
+        "API_INCOMPATIBILITY": 18
+      }
+    },
+    "testsWithoutViteEnv": {
+      "diagnosticCount": 179,
+      "uniqueFiles": 34,
+      "countsByCode": {
+        "TS2307": 1,
+        "TS2322": 69,
+        "TS2353": 27,
+        "TS2739": 11,
+        "TS2339": 7,
+        "TS18048": 11,
+        "TS2741": 19,
+        "TS2341": 1,
+        "TS2820": 5,
+        "TS2554": 18,
+        "TS2345": 9,
+        "TS2769": 1
+      },
+      "countsByCategory": {
+        "MODULE_DEPENDENCY_DEFECT": 1,
+        "TYPE_CONTRACT_MISMATCH": 79,
+        "MISSING_SYMBOL_OR_PROPERTY": 39,
+        "INVALID_INTERFACE_IMPLEMENTATION": 30,
+        "NULLABILITY_DEFECT": 11,
+        "ARCHITECTURAL_BOUNDARY_VIOLATION": 1,
+        "API_INCOMPATIBILITY": 18
+      }
+    }
+  },
+  "reconciledCombinedTotals_ServerPlusTestsWithEnv": {
+    "totalDiagnostics": 189,
+    "countsByCode": {
+      "TS2322": 69,
+      "TS2353": 27,
+      "TS2739": 11,
+      "TS2339": 13,
+      "TS18048": 11,
+      "TS2741": 19,
+      "TS2341": 1,
+      "TS2820": 5,
+      "TS2554": 19,
+      "TS2345": 9,
+      "TS2769": 1,
+      "TS2551": 4
+    },
+    "countsByCategory": {
+      "TYPE_CONTRACT_MISMATCH": 79,
+      "MISSING_SYMBOL_OR_PROPERTY": 49,
+      "INVALID_INTERFACE_IMPLEMENTATION": 30,
+      "NULLABILITY_DEFECT": 11,
+      "ARCHITECTURAL_BOUNDARY_VIOLATION": 1,
+      "API_INCOMPATIBILITY": 19
+    }
+  },
+  "viteEnvMaskingVerifiedEffect": "Comparing testsWithViteEnv (178) vs testsWithoutViteEnv (179) proves src/vite-env.d.ts masks exactly 1 diagnostic: src/lib/firebase.ts(4,28) error TS2307 (Cannot find module ../../firebase-applet-config.json). It does NOT cause the 178 tests/ diagnostics.",
+  "correctionsAgainstOriginalReport": [
+    "Original report claimed scope was \"server.ts & src/\" — FALSE: the 178 diagnostics are in tests/, while src/ has 0 diagnostics under tsconfig.json.",
+    "Original report used fabricated category counts (75/35/28/19/32) and non-mandated labels (PARAMETER_COUNT_MISMATCH, OTHER_TYPE_DEFECTS).",
+    "Original report failed to include the single TS2307 difference revealed when src/vite-env.d.ts is excluded."
+  ],
+  "serverTsDiagnostics": [
+    {
+      "filePath": "server.ts",
+      "line": 167,
+      "column": 65,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'input' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 168,
+      "column": 58,
+      "code": "TS2551",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'provenanceHash' does not exist on type 'CanonicalCollisionResult'. Did you mean 'provenance'?",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 168,
+      "column": 84,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'result' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 173,
+      "column": 30,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'result' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 174,
+      "column": 32,
+      "code": "TS2551",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'provenanceHash' does not exist on type 'CanonicalCollisionResult'. Did you mean 'provenance'?",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 186,
+      "column": 65,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'input' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 187,
+      "column": 58,
+      "code": "TS2551",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'provenanceHash' does not exist on type 'CanonicalCollisionResult'. Did you mean 'provenance'?",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 187,
+      "column": 84,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'result' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 192,
+      "column": 30,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'result' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 193,
+      "column": 32,
+      "code": "TS2551",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'provenanceHash' does not exist on type 'CanonicalCollisionResult'. Did you mean 'provenance'?",
+      "rootCauseCluster": "RC-SRV-001"
+    },
+    {
+      "filePath": "server.ts",
+      "line": 299,
+      "column": 178,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 5-7 arguments, but got 8.",
+      "rootCauseCluster": "RC-SRV-002"
+    }
+  ],
+  "testsWithEnvDiagnostics": [
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 149,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PHYSICAL\"' is not assignable to type 'ArchitecturalLayer'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 232,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'systemId' does not exist in type '{ thermalId: string; canonicalId: string; p5StructuralId?: string | undefined; p4NodeId: string; displayName: string; domain: ThermalDomainType; configurationId: string; revisionId?: string | undefined; authority: string; lifecycleState?: ADSELifecycleState | undefined; metadata?: Record<...> | undefined; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 412,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'canonicalId' does not exist in type '{ id: string; systemId: string; p3ArchitectureId: string; p4NodeId: string; displayName: string; configurationId: string; revisionId?: string | undefined; p5StructuralContextId?: string | undefined; ... 5 more ...; provenance?: any; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 423,
+      "column": 52,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; nodeName: string; configurationId: string; revisionId: string; }' is missing the following properties from type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; p5StructuralId?: string | undefined; p6ThermalContextId?: string | undefined; p7PowerLoadId?: string | undefined; ... 4 more ...; revisionId: string; }': processingDelayMs, bufferCapacityBytes",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 440,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"FIBER_OPTIC\"' is not assignable to type 'MediumType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 518,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"FLIGHT_CRITICAL\"' is not assignable to type 'PowerLoadCriticality'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 545,
+      "column": 37,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; nodeName: string; configurationId: string; revisionId: string; }' is missing the following properties from type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; p5StructuralId?: string | undefined; p6ThermalContextId?: string | undefined; p7PowerLoadId?: string | undefined; ... 4 more ...; revisionId: string; }': processingDelayMs, bufferCapacityBytes",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 568,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SATISFIED_BY\"' is not assignable to type 'ThreadEdgeType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 605,
+      "column": 38,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'SYSTEM' does not exist on type 'typeof RevisionEntityType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 629,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'executionId' does not exist in type 'CommunicationExecution'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 738,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SYSTEMS_ENGINEER\"' is not assignable to type '\"CHIEF_COMMUNICATIONS_ARCHITECT\" | \"HUMAN_SYSTEMS_ENGINEER\" | \"SAFETY_AUTHORITY\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 747,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SYSTEMS_ENGINEER\"' is not assignable to type '\"CHIEF_COMMUNICATIONS_ARCHITECT\" | \"HUMAN_SYSTEMS_ENGINEER\" | \"SAFETY_AUTHORITY\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 756,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SYSTEMS_ENGINEER\"' is not assignable to type '\"CHIEF_COMMUNICATIONS_ARCHITECT\" | \"HUMAN_SYSTEMS_ENGINEER\" | \"SAFETY_AUTHORITY\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 807,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SYSTEMS_ENGINEER\"' is not assignable to type '\"CHIEF_COMMUNICATIONS_ARCHITECT\" | \"HUMAN_SYSTEMS_ENGINEER\" | \"SAFETY_AUTHORITY\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 854,
+      "column": 9,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'executionId' does not exist in type 'CommunicationExecution'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 866,
+      "column": 9,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'communicationSystemId' does not exist in type 'CommunicationEvidence'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "line": 873,
+      "column": 79,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'communicationSystemId' does not exist on type 'CommunicationEvidence'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEP11ReliabilityFailureTruth.test.ts",
+      "line": 29,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3_ARCHITECTURE_ENGINE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEP11ReliabilityFailureTruth.test.ts",
+      "line": 99,
+      "column": 5,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'registeredFM' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEP11ReliabilityFailureTruth.test.ts",
+      "line": 108,
+      "column": 12,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'registeredFM' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEP11ReliabilityFailureTruth.test.ts",
+      "line": 249,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3_ARCHITECTURE_ENGINE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEP12SafetyTruthBenchmark.test.ts",
+      "line": 47,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3_ARCHITECTURE_ENGINE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEP12SafetyTruthBenchmark.test.ts",
+      "line": 57,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P10_SENSOR_REGISTRY\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEP12SafetyTruthBenchmark.test.ts",
+      "line": 305,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3_ARCHITECTURE_ENGINE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEP13ConfigurationTruthBenchmark.test.ts",
+      "line": 46,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type 'null' is not assignable to type 'string | undefined'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/ADSEP13ConfigurationTruthBenchmark.test.ts",
+      "line": 338,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type 'null' is not assignable to type 'string | undefined'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 84,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PHYSICAL\"' is not assignable to type 'ArchitecturalLayer'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 167,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'systemId' does not exist in type '{ thermalId: string; canonicalId: string; p5StructuralId?: string | undefined; p4NodeId: string; displayName: string; domain: ThermalDomainType; configurationId: string; revisionId?: string | undefined; authority: string; lifecycleState?: ADSELifecycleState | undefined; metadata?: Record<...> | undefined; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 236,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"FLIGHT_CRITICAL\"' is not assignable to type 'PowerLoadCriticality'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 272,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'canonicalId' does not exist in type '{ id: string; systemId: string; p3ArchitectureId: string; p4NodeId: string; displayName: string; configurationId: string; revisionId?: string | undefined; p5StructuralContextId?: string | undefined; ... 5 more ...; provenance?: any; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 280,
+      "column": 37,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; nodeName: string; configurationId: string; revisionId: string; }' is missing the following properties from type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; p5StructuralId?: string | undefined; p6ThermalContextId?: string | undefined; p7PowerLoadId?: string | undefined; ... 4 more ...; revisionId: string; }': processingDelayMs, bufferCapacityBytes",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 306,
+      "column": 37,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'canonicalComponentId' does not exist on type 'PowerBus | PowerLoad | PowerSource | PowerSystem'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 380,
+      "column": 38,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'SYSTEM' does not exist on type 'typeof RevisionEntityType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 404,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'executionId' does not exist in type 'CommunicationExecution'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 507,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SYSTEMS_ENGINEER\"' is not assignable to type '\"CHIEF_COMMUNICATIONS_ARCHITECT\" | \"HUMAN_SYSTEMS_ENGINEER\" | \"SAFETY_AUTHORITY\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 516,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SYSTEMS_ENGINEER\"' is not assignable to type '\"CHIEF_COMMUNICATIONS_ARCHITECT\" | \"HUMAN_SYSTEMS_ENGINEER\" | \"SAFETY_AUTHORITY\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 525,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SYSTEMS_ENGINEER\"' is not assignable to type '\"CHIEF_COMMUNICATIONS_ARCHITECT\" | \"HUMAN_SYSTEMS_ENGINEER\" | \"SAFETY_AUTHORITY\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 540,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SATISFIED_BY\"' is not assignable to type 'ThreadEdgeType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 558,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'executionId' does not exist in type 'CommunicationExecution'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 629,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SYSTEMS_ENGINEER\"' is not assignable to type '\"CHIEF_COMMUNICATIONS_ARCHITECT\" | \"HUMAN_SYSTEMS_ENGINEER\" | \"SAFETY_AUTHORITY\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 644,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'communicationSystemId' does not exist in type 'CommunicationEvidence'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "line": 659,
+      "column": 9,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'communicationSystemId' does not exist in type 'CommunicationEvidence'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP11ForensicValidation.test.ts",
+      "line": 87,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3_ARCHITECTURE_ENGINE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP11ForensicValidation.test.ts",
+      "line": 158,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P10_SENSOR_REGISTRY\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP11ForensicValidation.test.ts",
+      "line": 210,
+      "column": 132,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P10\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP11ForensicValidation.test.ts",
+      "line": 248,
+      "column": 131,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP11ForensicValidation.test.ts",
+      "line": 277,
+      "column": 131,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP11ForensicValidation.test.ts",
+      "line": 311,
+      "column": 132,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P10\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP11ForensicValidation.test.ts",
+      "line": 400,
+      "column": 131,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP13ForensicValidation.test.ts",
+      "line": 37,
+      "column": 121,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"CORE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP13ForensicValidation.test.ts",
+      "line": 249,
+      "column": 144,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"ACTIVE\"' is not assignable to type 'SafetyGovernanceState'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP13ForensicValidation.test.ts",
+      "line": 250,
+      "column": 110,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"VERIFIED\"' is not assignable to type 'SafetyGovernanceState'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/forensics/ADSEP13ForensicValidation.test.ts",
+      "line": 251,
+      "column": 117,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"VERIFIED\"' is not assignable to type 'SafetyGovernanceState'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p0/authority/ADSEAuthority.test.ts",
+      "line": 14,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PART\"' is not assignable to type 'RevisionEntityType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p0/authority/ADSEAuthority.test.ts",
+      "line": 31,
+      "column": 19,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ geometryHash: string; }' is missing the following properties from type '{ parameters: Record<string, any>; features: string[]; topologyHash: string; geometryHash: string; }': parameters, features, topologyHash",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p0/authority/ADSEAuthority.test.ts",
+      "line": 34,
+      "column": 59,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'requestId' is missing in type '{ pluginId: string; pluginVersion: string; engineeringObjectId: string; revisionId: string; executionKind: string; parameters: { altitudeM: number; velocityMs: number; }; }' but required in type 'CoreExecutionRequest'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p0/authority/ADSEAuthority.test.ts",
+      "line": 49,
+      "column": 49,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'requestId' is missing in type '{ pluginId: string; pluginVersion: string; engineeringObjectId: string; executionKind: string; parameters: {}; }' but required in type 'CoreExecutionRequest'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p1/adversarial/ADSEP1Adversarial.test.ts",
+      "line": 42,
+      "column": 5,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type 'Map<string, { executionId: string; state: string; verificationResult: { overallVerdict: string; }; }>' is not assignable to type 'Map<string, GenericExecutionEnvelope>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p1/adversarial/ADSEP1Adversarial.test.ts",
+      "line": 42,
+      "column": 30,
+      "code": "TS2341",
+      "category": "ARCHITECTURAL_BOUNDARY_VIOLATION",
+      "message": "Property 'authenticExecutions' is private and only accessible within class 'GenericExecutionRegistry'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p1/verification-intent/ADSEVerificationIntent.test.ts",
+      "line": 21,
+      "column": 59,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'requestId' is missing in type '{ pluginId: string; pluginVersion: string; engineeringObjectId: string; executionKind: string; parameters: { altitudeM: number; velocityMs: number; }; }' but required in type 'CoreExecutionRequest'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p3/ADSEP3ReconciliationAndForensics.test.ts",
+      "line": 175,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"THERMAL\"' is not assignable to type '\"CONTROL\" | \"DATA\" | \"LOGICAL\" | \"MECHANICAL\" | \"POWER\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p3/ADSEP3ReconciliationAndForensics.test.ts",
+      "line": 206,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'allocationType' does not exist in type '{ sourceArchId: string; targetArchId: string; configurationId: string; allocationKind?: \"FUNCTION_TO_COMPONENT\" | \"LOGICAL_TO_PHYSICAL\" | \"SOFTWARE_TO_HARDWARE\" | undefined; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p3/ADSEP3ReconciliationAndForensics.test.ts",
+      "line": 501,
+      "column": 11,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SIMULATION_VALIDATED\"' is not assignable to type '\"ABSENT\" | \"PROVISIONAL\" | \"SEALED\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p3/ADSEP3ReconciliationAndForensics.test.ts",
+      "line": 511,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"SPECULATIVE\"' is not assignable to type 'FutureScenarioType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p3/ADSEP3ReconciliationAndForensics.test.ts",
+      "line": 517,
+      "column": 9,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ candidateId: string; name: string; architectureSpaceId: string; requirements: [string]; parameters: { specificImpulseSec: number; }; assumptions: [string]; dependencies: []; simulationReferences: []; verificationState: \"UNVERIFIED\"; evidenceState: \"ABSENT\"; confidence: number; configurationId: string; }' is missing the following properties from type 'CandidateArchitecture': provenanceId, isPromotedToCanonical",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 28,
+      "column": 7,
+      "code": "TS2820",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Type '\"REQUIREMENT_NODE\"' is not assignable to type 'ThreadNodeType'. Did you mean '\"Requirement\"'?",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 29,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P1_REQUIREMENTS\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 37,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"MBSE_NODE\"' is not assignable to type 'ThreadNodeType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 38,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P2_MBSE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 46,
+      "column": 7,
+      "code": "TS2820",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Type '\"ARCHITECTURE_NODE\"' is not assignable to type 'ThreadNodeType'. Did you mean '\"Architecture\"'?",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 47,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3_ARCHITECTURE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 55,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PHYSICAL_NODE\"' is not assignable to type 'ThreadNodeType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 56,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P5_PHYSICAL_INTEGRATION\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 64,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"DOMAIN_EXTENSION_NODE\"' is not assignable to type 'ThreadNodeType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 65,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P0_CORE_ENGINEERING\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 76,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P2_MBSE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 85,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P3_ARCHITECTURE\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 94,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P5_PHYSICAL_INTEGRATION\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+      "line": 103,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"P0_CORE_ENGINEERING\"' is not assignable to type 'ThreadAuthoritySource'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7StructuralCoupling.test.ts",
+      "line": 29,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PHYSICAL_ASSEMBLY\"' is not assignable to type 'StructuralLayer'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7StructuralCoupling.test.ts",
+      "line": 38,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"DETAIL_PART\"' is not assignable to type 'StructuralLayer'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7ThermalCoupling.test.ts",
+      "line": 40,
+      "column": 52,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'domain' is missing in type '{ thermalId: string; canonicalId: string; p5StructuralId: string; p4NodeId: string; displayName: string; configurationId: string; revisionId: string; authority: string; }' but required in type '{ thermalId: string; canonicalId: string; p5StructuralId?: string | undefined; p4NodeId: string; displayName: string; domain: ThermalDomainType; configurationId: string; revisionId?: string | undefined; authority: string; lifecycleState?: ADSELifecycleState | undefined; metadata?: Record<...> | undefined; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7ThermalCoupling.test.ts",
+      "line": 58,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'characteristicLengthM' does not exist in type '{ regionId: string; thermalId: string; canonicalGeometryId: string; p5ElementId?: string | undefined; materialId: string; materialRevision: number; configurationId: string; revisionId?: string | undefined; volumeM3?: number | undefined; surfaceAreaM2?: number | undefined; initialTemperatureK: number; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8AdversarialBattery.test.ts",
+      "line": 27,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8AdversarialBattery.test.ts",
+      "line": 33,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"Component\"' is not assignable to type 'RevisionEntityType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+      "line": 19,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+      "line": 26,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+      "line": 37,
+      "column": 49,
+      "code": "TS2345",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Argument of type '{ revisionId: string; entityId: string; entityType: RevisionEntityType.CAD_MODEL; revisionCode: string; revisionNumber: number; createdBy: string; changeReason: string; content: { massKg: number; maxPowerWatts: number; bandwidthHz: number; }; snapshot: any; lifecycleState: RevisionLifecycleState.RELEASED; dependenci...' is not assignable to parameter of type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+      "line": 129,
+      "column": 22,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '{ entityId: string; revisionId: string; }' is not assignable to type 'string'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+      "line": 130,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PASSED\"' is not assignable to type '\"FAILED\" | \"PENDING\" | \"UNVERIFIED\" | \"VERIFIED\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+      "line": 154,
+      "column": 35,
+      "code": "TS2345",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Argument of type '{ revisionId: string; entityId: string; entityType: RevisionEntityType.EVIDENCE; revisionCode: string; revisionNumber: number; createdBy: string; changeReason: string; content: { controlSystemId: string; }; snapshot: any; lifecycleState: RevisionLifecycleState.RELEASED; dependencies: { ...; }[]; }' is not assignable to parameter of type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+      "line": 221,
+      "column": 22,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '{ entityId: string; revisionId: string; }' is not assignable to type 'string'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+      "line": 222,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PASSED\"' is not assignable to type '\"FAILED\" | \"PENDING\" | \"UNVERIFIED\" | \"VERIFIED\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+      "line": 277,
+      "column": 49,
+      "code": "TS2345",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Argument of type '{ revisionId: string; entityId: string; entityType: RevisionEntityType.CAD_MODEL; revisionCode: string; revisionNumber: number; createdBy: string; content: { voltage: number; }; lifecycleState: RevisionLifecycleState.RELEASED; dependencies: never[]; }' is not assignable to parameter of type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8GapClosure.test.ts",
+      "line": 16,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p8/ADSEP8GapClosure.test.ts",
+      "line": 175,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PASSED\"' is not assignable to type '\"FAILED\" | \"PENDING\" | \"UNVERIFIED\" | \"VERIFIED\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9AIGovernanceActionLevel.test.ts",
+      "line": 95,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9AIGovernanceActionLevel.test.ts",
+      "line": 102,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9AIGovernanceActionLevel.test.ts",
+      "line": 111,
+      "column": 38,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'TOPOLOGY' does not exist on type 'typeof RevisionEntityType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9AIGovernanceActionLevel.test.ts",
+      "line": 112,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'author' does not exist in type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9AIGovernanceProof.test.ts",
+      "line": 17,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9AdversarialBattery.test.ts",
+      "line": 26,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9AdversarialBattery.test.ts",
+      "line": 33,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9CoreProvenanceRegression.test.ts",
+      "line": 18,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9CoreProvenanceRegression.test.ts",
+      "line": 29,
+      "column": 49,
+      "code": "TS2345",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Argument of type '{ revisionId: string; entityId: string; entityType: RevisionEntityType.CAD_MODEL; revisionCode: string; revisionNumber: number; createdBy: string; changeReason: string; content: { busBandwidthMbps: number; maxNodes: number; }; snapshot: any; lifecycleState: RevisionLifecycleState.RELEASED; dependencies: never[]; }' is not assignable to parameter of type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9GapClosure.test.ts",
+      "line": 28,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9GapClosure.test.ts",
+      "line": 35,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9GapClosure.test.ts",
+      "line": 230,
+      "column": 49,
+      "code": "TS2345",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Argument of type '{ revisionId: string; entityId: string; entityType: RevisionEntityType.CAD_MODEL; revisionCode: string; revisionNumber: number; createdBy: string; changeReason: string; content: { busBandwidthMbps: number; maxNodes: number; }; snapshot: any; lifecycleState: RevisionLifecycleState.RELEASED; dependencies: never[]; }' is not assignable to parameter of type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9MasterForensicTruthChain.test.ts",
+      "line": 32,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9MasterForensicTruthChain.test.ts",
+      "line": 39,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9MasterForensicTruthChain.test.ts",
+      "line": 50,
+      "column": 49,
+      "code": "TS2345",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Argument of type '{ revisionId: string; entityId: string; entityType: RevisionEntityType.CAD_MODEL; revisionCode: string; revisionNumber: number; createdBy: string; changeReason: string; content: { busBandwidthMbps: number; maxNodes: number; }; snapshot: any; lifecycleState: RevisionLifecycleState.RELEASED; dependencies: never[]; }' is not assignable to parameter of type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9MasterForensicTruthChain.test.ts",
+      "line": 76,
+      "column": 35,
+      "code": "TS2345",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Argument of type '{ revisionId: string; entityId: string; entityType: RevisionEntityType.EVIDENCE; revisionCode: string; revisionNumber: number; createdBy: string; changeReason: string; content: { communicationSystemId: string; }; snapshot: any; lifecycleState: RevisionLifecycleState.RELEASED; dependencies: { ...; }[]; }' is not assignable to parameter of type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9NegativeGateBattery.test.ts",
+      "line": 18,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9NegativeGateBattery.test.ts",
+      "line": 71,
+      "column": 49,
+      "code": "TS2345",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Argument of type '{ revisionId: string; entityId: string; entityType: RevisionEntityType.CAD_MODEL; revisionCode: string; revisionNumber: number; createdBy: string; changeReason: string; content: { busBandwidthMbps: number; }; snapshot: any; lifecycleState: RevisionLifecycleState.RELEASED; dependencies: never[]; }' is not assignable to parameter of type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9NegativeGateBattery.test.ts",
+      "line": 239,
+      "column": 49,
+      "code": "TS2345",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Argument of type '{ revisionId: string; entityId: string; entityType: RevisionEntityType.CAD_MODEL; revisionCode: string; revisionNumber: number; createdBy: string; changeReason: string; content: { busBandwidthMbps: number; }; snapshot: any; lifecycleState: RevisionLifecycleState.RELEASED; dependencies: never[]; }' is not assignable to parameter of type 'Omit<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\"> & Partial<Pick<Revision, \"contentHash\" | \"dependencyHash\" | \"revisionHash\">>'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9PersistenceProof.test.ts",
+      "line": 18,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9VerificationCascadeInvariant.test.ts",
+      "line": 24,
+      "column": 49,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1 arguments, but got 0.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9VerificationCascadeInvariant.test.ts",
+      "line": 66,
+      "column": 38,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'SYSTEM' does not exist on type 'typeof RevisionEntityType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/p9/ADSEP9VerificationCascadeInvariant.test.ts",
+      "line": 91,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'executionId' does not exist in type 'CommunicationExecution'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchCrossDomainAndTruth.test.ts",
+      "line": 72,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'executionId' does not exist in type 'CommunicationExecution'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 79,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'canonicalId' does not exist in type '{ id: string; systemId: string; p3ArchitectureId: string; p4NodeId: string; displayName: string; configurationId: string; revisionId?: string | undefined; p5StructuralContextId?: string | undefined; ... 5 more ...; provenance?: any; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 90,
+      "column": 52,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; nodeName: string; configurationId: string; revisionId: string; }' is missing the following properties from type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; p5StructuralId?: string | undefined; p6ThermalContextId?: string | undefined; p7PowerLoadId?: string | undefined; ... 4 more ...; revisionId: string; }': processingDelayMs, bufferCapacityBytes",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 101,
+      "column": 57,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; nodeName: string; configurationId: string; revisionId: string; }' is missing the following properties from type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; p5StructuralId?: string | undefined; p6ThermalContextId?: string | undefined; p7PowerLoadId?: string | undefined; ... 4 more ...; revisionId: string; }': processingDelayMs, bufferCapacityBytes",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 118,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"COPPER\"' is not assignable to type 'MediumType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 130,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"COPPER\"' is not assignable to type 'MediumType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 190,
+      "column": 37,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'configurationId' is missing in type '{ edgeId: string; edgeType: \"CONNECTED_TO\"; sourceNodeId: string; targetNodeId: string; authoritySource: \"P3_ARCHITECTURE_AUTHORITY\"; }' but required in type '{ edgeId?: string | undefined; edgeType: ThreadEdgeType; sourceNodeId: string; targetNodeId: string; authoritySource: ThreadAuthoritySource; configurationId: string; revisionId?: string | undefined; metadata?: Record<...> | undefined; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 213,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'executionId' does not exist in type 'CommunicationExecution'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 245,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'communicationSystemId' does not exist in type 'CommunicationEvidence'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 251,
+      "column": 77,
+      "code": "TS2339",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Property 'communicationSystemId' does not exist on type 'CommunicationEvidence'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 336,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'canonicalId' does not exist in type '{ id: string; systemId: string; p3ArchitectureId: string; p4NodeId: string; displayName: string; configurationId: string; revisionId?: string | undefined; p5StructuralContextId?: string | undefined; ... 5 more ...; provenance?: any; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+      "line": 367,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'executionId' does not exist in type 'CommunicationExecution'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 79,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'category' does not exist in type 'Omit<ADSERequirement, \"provenanceId\" | \"revisionId\" | \"status\" | \"version\">'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 95,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PHYSICAL\"' is not assignable to type 'ArchitecturalLayer'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 103,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PHYSICAL\"' is not assignable to type 'ArchitecturalLayer'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 152,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"StructuralComponentDefinition\"' is not assignable to type 'StructuralElementType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 154,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"PRIMARY_STRUCTURE\"' is not assignable to type 'StructuralLayer'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 210,
+      "column": 51,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; nodeName: string; configurationId: string; revisionId: string; }' is missing the following properties from type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; p5StructuralId?: string | undefined; p6ThermalContextId?: string | undefined; p7PowerLoadId?: string | undefined; ... 4 more ...; revisionId: string; }': processingDelayMs, bufferCapacityBytes",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 221,
+      "column": 51,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; nodeName: string; configurationId: string; revisionId: string; }' is missing the following properties from type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; p5StructuralId?: string | undefined; p6ThermalContextId?: string | undefined; p7PowerLoadId?: string | undefined; ... 4 more ...; revisionId: string; }': processingDelayMs, bufferCapacityBytes",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 237,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"ETHERNET\"' is not assignable to type 'MediumType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 248,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"ETHERNET\"' is not assignable to type 'MediumType'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 277,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"ETHERNET\"' is not assignable to type 'CommunicationProtocol'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 281,
+      "column": 7,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type 'number' is not assignable to type 'FlowPriority'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 324,
+      "column": 50,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; nodeName: string; configurationId: string; revisionId: string; }' is missing the following properties from type '{ id: string; systemId: string; communicationSystemId: string; p3ComponentId: string; p4NodeId: string; p5StructuralId?: string | undefined; p6ThermalContextId?: string | undefined; p7PowerLoadId?: string | undefined; ... 4 more ...; revisionId: string; }': processingDelayMs, bufferCapacityBytes",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 337,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'executionId' does not exist in type 'CommunicationExecution'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 388,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'category' does not exist in type 'Omit<ADSERequirement, \"provenanceId\" | \"revisionId\" | \"status\" | \"version\">'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 395,
+      "column": 7,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'gateId' does not exist in type 'Omit<ADSEVerificationIntent, \"evidenceLeafHash\" | \"status\">'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 446,
+      "column": 9,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'rationale' does not exist in type '{ proposalId: string; action: ADSEP9GovernanceAction; actor: string; systemId: string; configurationId: string; revisionId: string; proposedData: any; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 489,
+      "column": 9,
+      "code": "TS2322",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "Type '\"AI_AGENT\"' is not assignable to type '\"CHIEF_COMMUNICATIONS_ARCHITECT\" | \"HUMAN_SYSTEMS_ENGINEER\" | \"SAFETY_AUTHORITY\"'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 510,
+      "column": 37,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'configurationId' is missing in type '{ nodeId: string; nodeType: \"ArchitectureElement\"; canonicalId: string; authoritySource: \"P3_ARCHITECTURE_AUTHORITY\"; displayName: string; }' but required in type '{ nodeId?: string | undefined; nodeType: ThreadNodeType; canonicalId: string; authoritySource: ThreadAuthoritySource; displayName: string; configurationId: string; revisionId?: string | undefined; revisionHash?: string | undefined; metadata?: Record<...> | undefined; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 518,
+      "column": 37,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'configurationId' is missing in type '{ nodeId: string; nodeType: \"ArchitectureElement\"; canonicalId: string; authoritySource: \"P3_ARCHITECTURE_AUTHORITY\"; displayName: string; }' but required in type '{ nodeId?: string | undefined; nodeType: ThreadNodeType; canonicalId: string; authoritySource: ThreadAuthoritySource; displayName: string; configurationId: string; revisionId?: string | undefined; revisionHash?: string | undefined; metadata?: Record<...> | undefined; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+      "line": 526,
+      "column": 37,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'configurationId' is missing in type '{ edgeId: string; edgeType: \"CONNECTED_TO\"; sourceNodeId: string; targetNodeId: string; authoritySource: \"P3_ARCHITECTURE_AUTHORITY\"; }' but required in type '{ edgeId?: string | undefined; edgeType: ThreadEdgeType; sourceNodeId: string; targetNodeId: string; authoritySource: ThreadAuthoritySource; configurationId: string; revisionId?: string | undefined; metadata?: Record<...> | undefined; }'.",
+      "rootCauseCluster": "RC-TST-ADSE-DRIFT"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 536,
+      "column": 24,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'doc.parameters' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 873,
+      "column": 5,
+      "code": "TS2353",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Object literal may only specify known properties, and 'name' does not exist in type 'KinematicBody'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 1044,
+      "column": 40,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'cfdResult.pressureDropPa' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 1053,
+      "column": 16,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'cfdResult.continuityResidual' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 1348,
+      "column": 7,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'minimumToolReachMm' is missing in type '{ isAccessible3Axis: true; isAccessible5Axis: true; primaryAccessVector: { x: number; y: number; z: number; }; }' but required in type 'FeatureAccessibility'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 1354,
+      "column": 9,
+      "code": "TS2820",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Type '\"ENDMILL\"' is not assignable to type '\"BALL_MILL\" | \"CHAMFER_MILL\" | \"COUNTERBORE_DRILL\" | \"COUNTERSINK_BIT\" | \"DRILL\" | \"END_MILL\" | \"TAP\" | \"THREAD_MILL\"'. Did you mean '\"END_MILL\"'?",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 1381,
+      "column": 7,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'minimumToolReachMm' is missing in type '{ isAccessible3Axis: false; isAccessible5Axis: true; primaryAccessVector: { x: number; y: number; z: number; }; }' but required in type 'FeatureAccessibility'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 1387,
+      "column": 9,
+      "code": "TS2820",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Type '\"ENDMILL\"' is not assignable to type '\"BALL_MILL\" | \"CHAMFER_MILL\" | \"COUNTERBORE_DRILL\" | \"COUNTERSINK_BIT\" | \"DRILL\" | \"END_MILL\" | \"TAP\" | \"THREAD_MILL\"'. Did you mean '\"END_MILL\"'?",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 2129,
+      "column": 7,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'minimumToolReachMm' is missing in type '{ isAccessible3Axis: true; isAccessible5Axis: true; primaryAccessVector: { x: number; y: number; z: number; }; }' but required in type 'FeatureAccessibility'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 2135,
+      "column": 9,
+      "code": "TS2820",
+      "category": "MISSING_SYMBOL_OR_PROPERTY",
+      "message": "Type '\"ENDMILL\"' is not assignable to type '\"BALL_MILL\" | \"CHAMFER_MILL\" | \"COUNTERBORE_DRILL\" | \"COUNTERSINK_BIT\" | \"DRILL\" | \"END_MILL\" | \"TAP\" | \"THREAD_MILL\"'. Did you mean '\"END_MILL\"'?",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 2182,
+      "column": 93,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'origCamJob.clDataHash' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+      "line": 2182,
+      "column": 151,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'mutCamJob.clDataHash' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/forensic/SECPCFD083ForensicBattery.test.ts",
+      "line": 196,
+      "column": 18,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'sol.faceFluxes' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/forensic/SECPCFD083ForensicBattery.test.ts",
+      "line": 216,
+      "column": 30,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'sol.faceFluxes' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/forensic/SECPCFD083ForensicBattery.test.ts",
+      "line": 225,
+      "column": 28,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'sol.faceFluxes' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/forensic/SECPCFD083ForensicBattery.test.ts",
+      "line": 250,
+      "column": 7,
+      "code": "TS2554",
+      "category": "API_INCOMPATIBILITY",
+      "message": "Expected 1-6 arguments, but got 7.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/forensic/SECPCFD083ForensicBattery.test.ts",
+      "line": 255,
+      "column": 24,
+      "code": "TS18048",
+      "category": "NULLABILITY_DEFECT",
+      "message": "'sol.faceFluxes' is possibly 'undefined'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/revision/RevisionImpactGeneric.test.ts",
+      "line": 122,
+      "column": 26,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'code' is missing in type '{ id: string; entity: string; }' but required in type '{ id: string; entity: string; code: string; parent?: string | undefined; deps?: any[] | undefined; type?: RevisionEntityType | undefined; }'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/revision/RevisionImpactGeneric.test.ts",
+      "line": 123,
+      "column": 26,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'code' is missing in type '{ id: string; entity: string; parent: string; }' but required in type '{ id: string; entity: string; code: string; parent?: string | undefined; deps?: any[] | undefined; type?: RevisionEntityType | undefined; }'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/revision/RevisionImpactGeneric.test.ts",
+      "line": 124,
+      "column": 28,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'code' is missing in type '{ id: string; entity: string; deps: { entityId: string; revisionId: string; }[]; }' but required in type '{ id: string; entity: string; code: string; parent?: string | undefined; deps?: any[] | undefined; type?: RevisionEntityType | undefined; }'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/revision/RevisionImpactGeneric.test.ts",
+      "line": 125,
+      "column": 28,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'code' is missing in type '{ id: string; entity: string; deps: { entityId: string; revisionId: string; }[]; }' but required in type '{ id: string; entity: string; code: string; parent?: string | undefined; deps?: any[] | undefined; type?: RevisionEntityType | undefined; }'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/revision/RevisionImpactGeneric.test.ts",
+      "line": 126,
+      "column": 29,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'code' is missing in type '{ id: string; entity: string; deps: { entityId: string; revisionId: string; }[]; }' but required in type '{ id: string; entity: string; code: string; parent?: string | undefined; deps?: any[] | undefined; type?: RevisionEntityType | undefined; }'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/revision/RevisionImpactGeneric.test.ts",
+      "line": 138,
+      "column": 26,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'code' is missing in type '{ id: string; entity: string; }' but required in type '{ id: string; entity: string; code: string; parent?: string | undefined; deps?: any[] | undefined; type?: RevisionEntityType | undefined; }'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/revision/RevisionImpactGeneric.test.ts",
+      "line": 139,
+      "column": 26,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'code' is missing in type '{ id: string; entity: string; parent: string; }' but required in type '{ id: string; entity: string; code: string; parent?: string | undefined; deps?: any[] | undefined; type?: RevisionEntityType | undefined; }'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/revision/RevisionImpactGeneric.test.ts",
+      "line": 140,
+      "column": 34,
+      "code": "TS2741",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Property 'code' is missing in type '{ id: string; entity: string; deps: { entityId: string; revisionId: string; }[]; }' but required in type '{ id: string; entity: string; code: string; parent?: string | undefined; deps?: any[] | undefined; type?: RevisionEntityType | undefined; }'.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/verification/CfdForceStabilityClosure.test.ts",
+      "line": 18,
+      "column": 11,
+      "code": "TS2739",
+      "category": "INVALID_INTERFACE_IMPLEMENTATION",
+      "message": "Type '{ maxIterations: number; continuityTol: number; momentumTol: number; }' is missing the following properties from type 'SolverConfig3D': underRelaxationVelocity, underRelaxationPressure, useTurbulenceModel, turbulenceScheme, upwindScheme",
+      "rootCauseCluster": "RC-TST-OTHER"
+    },
+    {
+      "filePath": "tests/verification/CfdForceStabilityClosure.test.ts",
+      "line": 25,
+      "column": 67,
+      "code": "TS2769",
+      "category": "TYPE_CONTRACT_MISMATCH",
+      "message": "No overload matches this call.",
+      "rootCauseCluster": "RC-TST-OTHER"
+    }
+  ],
+  "testsWithoutEnvExtraDiagnostics": [
+    {
+      "filePath": "src/lib/firebase.ts",
+      "line": 4,
+      "column": 28,
+      "code": "TS2307",
+      "category": "MODULE_DEPENDENCY_DEFECT",
+      "message": "Cannot find module '../../firebase-applet-config.json' or its corresponding type declarations.",
+      "rootCauseCluster": "RC-CFG-001"
+    }
+  ]
+}

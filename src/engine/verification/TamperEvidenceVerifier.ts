@@ -21,6 +21,7 @@ import { EvidenceVerificationEngine } from '../evidence/EvidenceVerificationEngi
 import { ProvenanceGraph } from '../provenance/ProvenanceGraph';
 import { ProvenanceGraphVerifier } from '../provenance/ProvenanceGraphVerifier';
 import { EngineeringClock, WallClock } from '../core/clock';
+import type { EvidenceTrustVerificationOptions } from '../trust/TrustedProducerAuthorityTypes';
 
 export interface TamperEvidenceResult {
   artifactId: string;
@@ -65,8 +66,12 @@ export interface TamperEvidenceVerifyOptions {
   clock?: EngineeringClock;
 
   /**
-   * Explicit expected hash from an authenticated, trusted source (e.g., protected Hash Chain).
-   * MUST have isTrustedSourceVerified = true to be accepted.
+   * Optional canonical trust verification options (defaults requireProductionAuthority: true).
+   */
+  trustVerificationOptions?: EvidenceTrustVerificationOptions;
+
+  /**
+   * Deprecated/rejected caller-supplied expected hash without canonical trustedEvidence.
    */
   trustedExpectedHash?: string;
   isTrustedSourceVerified?: boolean;
@@ -138,17 +143,27 @@ export class TamperEvidenceVerifier {
     let evidenceValid = false;
     let evidenceVerdict: string = 'UNPROVEN';
 
+    const resolvedTrustOptions: EvidenceTrustVerificationOptions = {
+      ...options?.trustVerificationOptions,
+      requireProductionAuthority: options?.trustVerificationOptions?.requireProductionAuthority ?? true
+    };
+
     if (options?.trustedEvidence) {
       evidencePresent = true;
-      const evResult = EvidenceVerificationEngine.verifyEvidence(options.trustedEvidence);
+      const evResult = EvidenceVerificationEngine.verifyEvidence(options.trustedEvidence, resolvedTrustOptions);
       evidenceVerdict = evResult.verdict;
 
-      if (evResult.valid) {
+      if (evResult.valid && evResult.verdict === 'PASS') {
         evidenceValid = true;
-        // Extract expected artifact hash from trusted evidence object
         expectedHash =
           options.trustedEvidence.artifact?.canonicalHash ||
           '';
+      } else if (evResult.valid && evResult.verdict !== 'PASS') {
+        evidenceValid = false;
+        evidenceVerdict = 'INVALID';
+        reasons.push(
+          `Contradictory evidence verification result: valid=true with verdict='${evResult.verdict}'`
+        );
       } else {
         evidenceValid = false;
         reasons.push(
@@ -156,17 +171,11 @@ export class TamperEvidenceVerifier {
         );
       }
     } else if (options?.trustedExpectedHash) {
-      if (options.isTrustedSourceVerified === true) {
-        evidencePresent = true;
-        evidenceValid = true;
-        expectedHash = options.trustedExpectedHash;
-      } else {
-        evidencePresent = false;
-        evidenceValid = false;
-        reasons.push(
-          'Unauthenticated caller-supplied hash rejected: Expected hash must originate from a verified Evidence Object or Hash Chain'
-        );
-      }
+      evidencePresent = false;
+      evidenceValid = false;
+      reasons.push(
+        'Unauthenticated caller-supplied hash rejected: Expected hash must originate from a verified Evidence Object authenticated by TrustedProducerAuthority'
+      );
     } else {
       evidencePresent = false;
       evidenceValid = false;
@@ -179,7 +188,11 @@ export class TamperEvidenceVerifier {
 
     if (options?.provenanceGraph) {
       provenancePresent = true;
-      const provResult = ProvenanceGraphVerifier.verifyGraph(options.provenanceGraph);
+      const provResult = ProvenanceGraphVerifier.verifyGraph(
+        options.provenanceGraph,
+        undefined,
+        resolvedTrustOptions
+      );
       if (provResult.status !== 'PASS') {
         provenanceValid = false;
         reasons.push(
@@ -209,7 +222,11 @@ export class TamperEvidenceVerifier {
     // CASE B: Evidence Present but Invalid / Malformed Evidence Structure
     if (!evidenceValid) {
       const verdict =
-        evidenceVerdict === 'INVALID' || evidenceVerdict === 'FAIL' ? 'INVALID' : 'INCONCLUSIVE';
+        evidenceVerdict === 'INVALID' || evidenceVerdict === 'FAIL'
+          ? 'INVALID'
+          : evidenceVerdict === 'UNPROVEN'
+            ? 'UNPROVEN'
+            : 'INCONCLUSIVE';
       return {
         artifactId,
         expectedHash: '',

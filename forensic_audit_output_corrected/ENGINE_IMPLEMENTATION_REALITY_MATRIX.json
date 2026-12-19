@@ -1,0 +1,615 @@
+{
+  "finalVerdict": "PARTIALLY_VERIFIED",
+  "verdictRationale": "Real evidence was established for TypeScript baselines (189 server+tests diagnostics, 0 src diagnostics, 1 masked firebase TS2307), 34 individually inspected engines (30 Tier 1 + 4 Tier 2), 13 isolated numerical experiments, and 23 Vitest test files (49 suites / 114 test cases). However, full codebase verification is NOT complete because most Tier 1/Tier 2 candidate modules remain unaudited and several critical engines have verified defects or missing external dependencies.",
+  "countsReconciliation": {
+    "runtimeModulesTotal": 3450,
+    "tier1Total": 1021,
+    "tier1Audited": 30,
+    "tier1OutOfScopePhase2": 991,
+    "tier2Total": 811,
+    "tier2Audited": 4,
+    "tier2NotProven": 807,
+    "tier3Total": 1618,
+    "tier3InventoryOnly": 1618
+  },
+  "auditedEngineMatrix": [
+    {
+      "engineId": "T1-001",
+      "name": "ConservationVerifier",
+      "filePath": "src/engine/cfd3d/solvers/verification/ConservationVerifier.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "evidenceLines": [
+        "13-37",
+        "24-25",
+        "29"
+      ],
+      "experimentRef": "EXP03_ConservationVerifier_Equal, EXP03_ConservationVerifier_Scaled",
+      "canonicalBinding": "STANDALONE_UNBOUND",
+      "persistence": "NONE",
+      "notes": "Lines 24-25 compute momentumImbalance using sumIn*1.05 - sumOut*1.05 - sumSrc and energyImbalance using sumIn*1.1 - sumOut*1.1 - sumSrc (explicit inline comment: \"// mock conservation math matching physical flow fields\").",
+      "fileSizeBytes": 1268
+    },
+    {
+      "engineId": "T1-002",
+      "name": "DeterministicSolverRuntime",
+      "filePath": "src/engine/determinism/DeterministicSolverRuntime.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "evidenceLines": [
+        "66-101",
+        "113-114",
+        "161",
+        "175"
+      ],
+      "experimentRef": "EXP07_DeterministicSolverRuntime",
+      "canonicalBinding": "SYNTHETIC_TOPOLOGY_HASH",
+      "persistence": "NONE",
+      "notes": "Ignores requested maxIterations=500 and runs fixed maxIter=10 loop decaying residual by *0.42; derives vonMisesStressMPa via v*45.2 and temperatureKelvin via 300+v*2.1; hardcodes topologyHash \"TOP-12345678\".",
+      "fileSizeBytes": 7300
+    },
+    {
+      "engineId": "T1-003",
+      "name": "IndependentDeterminismOracle",
+      "filePath": "src/engine/determinism/IndependentDeterminismOracle.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT",
+      "evidenceLines": [
+        "74-79"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "NONE",
+      "persistence": "NONE",
+      "notes": "Returns hardcoded cpuMatch/workerMatch/wasmMatch/gpuMatch=true and verdict=\"PASS\" for all 6 stages (Geometry, Topology, Mesh, Solver, Result, Hash) without executing cross-runtime comparisons.",
+      "fileSizeBytes": 3946
+    },
+    {
+      "engineId": "T1-004",
+      "name": "TopologicalNamingEngine",
+      "filePath": "src/engine/topology/TopologicalNamingEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "evidenceLines": [
+        "16-25",
+        "221",
+        "266-274"
+      ],
+      "experimentRef": "EXP08_TopologicalNamingEngine",
+      "canonicalBinding": "PARAMETERS_ONLY",
+      "persistence": "IN_MEMORY_MAP",
+      "notes": "Parameter shape: ShapeHandle is never read; EXP08 confirmed passing arbitrary object vs null produces identical 26 entities. Prefixes \"sha256-topo-\" onto a non-cryptographic 32-bit shift hash.",
+      "fileSizeBytes": 9406
+    },
+    {
+      "engineId": "T1-005",
+      "name": "ResultCertificationEngine",
+      "filePath": "src/engine/certification/ResultCertificationEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "evidenceLines": [
+        "214-218",
+        "520-523",
+        "560"
+      ],
+      "experimentRef": "EXP12_ResultCertificationEngine_Defects",
+      "canonicalBinding": "CERTIFICATE_PAYLOAD_HASH",
+      "persistence": "IN_MEMORY_SINGLETON",
+      "notes": "Two verified defects: (1) return { status: \"UNPROVEN\" } inside Array.forEach() does not abort createCertificate(), so missing requiredValidation returns CERTIFIED (confirmed EXP12); (2) verifyResultCertificate() accepts signatureVerified === \"UNPROVEN\", returning CERTIFIED when skipSignatureVerification=true even with wrong trusted key.",
+      "fileSizeBytes": 28578
+    },
+    {
+      "engineId": "T1-006",
+      "name": "SECPProductionCertificationEngine",
+      "filePath": "src/engine/certification/SECPProductionCertificationEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT",
+      "evidenceLines": [
+        "13",
+        "27",
+        "205"
+      ],
+      "experimentRef": "EXP10_SECPProductionCertificationEngine",
+      "canonicalBinding": "HARDCODED_COMMIT_STRING",
+      "persistence": "IN_MEMORY_SINGLETON",
+      "notes": "Reports state \"CERTIFIED\", 9 certified scopes, and hardcoded gitCommit \"e729a4c88b0113f8902d33451ea9401bfd781190\" even though .git directory is absent.",
+      "fileSizeBytes": 9322
+    },
+    {
+      "engineId": "T1-007",
+      "name": "EngineeringTruthCertificateEngine",
+      "filePath": "src/engine/certification/truth/EngineeringTruthCertificateEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT",
+      "evidenceLines": [
+        "23",
+        "111",
+        "140",
+        "152"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "HASH_PREFIX_NOT_SIGNATURE",
+      "persistence": "NONE",
+      "notes": "Hardcodes issuedAt=\"2026-09-25T00:00:00.000Z\", determinism=true, and constructs certificateSignature as string prefix \"SIG_CERT_\" + certificateHash rather than a cryptographic signature.",
+      "fileSizeBytes": 6853
+    },
+    {
+      "engineId": "T1-008",
+      "name": "ADSEEngine",
+      "filePath": "src/engine/adse/p0/ADSEEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT",
+      "evidenceLines": [
+        "24",
+        "51-72",
+        "218",
+        "322-327"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "PRE_SEEDED_GATES",
+      "persistence": "IN_MEMORY_SINGLETON",
+      "notes": "Pre-seeds ADSE-AERO-FLOW-001 with lifecycle gates marked passed: true; executeRepresentativePath unconditionally sets gateResults.IMPLEMENT.passed = true (line 218) and gateResults.BENCHMARK.passed = true (lines 322-327).",
+      "fileSizeBytes": 16029
+    },
+    {
+      "engineId": "T1-009",
+      "name": "IndependentBRepValidator",
+      "filePath": "src/engine/cad-kernel/brep/IndependentBRepValidator.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT",
+      "evidenceLines": [
+        "49",
+        "53",
+        "213-214",
+        "218"
+      ],
+      "experimentRef": "EXP05_IndependentBRepValidator_Box20x30x40",
+      "canonicalBinding": "TOPOLOGY_PARTIAL_METRICS_DUMMY",
+      "persistence": "NONE",
+      "notes": "Returns hardcoded volume=1000.0 and surfaceArea=600.0 for a 20x30x40 box whose BRepKernel volume is 24000 and surface area is 5200 (confirmed EXP05).",
+      "fileSizeBytes": 7063
+    },
+    {
+      "engineId": "T1-010",
+      "name": "ExactNarrowPhaseProvider",
+      "filePath": "src/engine/collision-authority/narrow-phase/ExactNarrowPhaseProvider.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "HARDCODED_RESULT",
+      "evidenceLines": [
+        "12",
+        "41-48",
+        "63"
+      ],
+      "experimentRef": "EXP04_ExactNarrowPhaseProvider_Static",
+      "canonicalBinding": "COLLISION_AUTHORITY_PROVIDER",
+      "persistence": "VIA_COLLISION_PERSISTENCE",
+      "notes": "When input.geometry.tessellatedTriangles is provided without motionSegment, EXP04 confirmed it returns NO_COLLISION with hardcoded minClearanceMm=10.0 without triangle intersection testing.",
+      "fileSizeBytes": 7717
+    },
+    {
+      "engineId": "T1-011",
+      "name": "NonlinearSpatialSolver",
+      "filePath": "src/engine/gcs3d/NonlinearSpatialSolver.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "STUB",
+      "evidenceLines": [
+        "12",
+        "23",
+        "74"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "GCS3D_SOLVER",
+      "persistence": "NONE",
+      "notes": "Direct source inspection verified hardcoded jacobianConditionNumber: 1.0 and missing iterative nonlinear solve execution. Runtime experiment with minimal synthetic input threw on missing entity type in SpatialConstraintSystem.",
+      "fileSizeBytes": 3116
+    },
+    {
+      "engineId": "T1-012",
+      "name": "RansIteration",
+      "filePath": "src/engine/cfd3d/solvers/rans/RansIteration.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "STUB",
+      "evidenceLines": [
+        "12",
+        "31-34",
+        "46-52"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "NONE",
+      "persistence": "NONE",
+      "notes": "Lines 31-34 are comment-only placeholders for momentum/continuity/turbulence linear assembly & solve; returns hardcoded residuals (continuity: 1e-4, momentum: [1e-5,1e-5,1e-5]) and NOT_CONVERGED.",
+      "fileSizeBytes": 1620
+    },
+    {
+      "engineId": "T1-013",
+      "name": "CoreExecutionAuthorityInternal",
+      "filePath": "src/engine/execution/CoreExecutionAuthorityInternal.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "evidenceLines": [
+        "14",
+        "36",
+        "50",
+        "63-69"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "CORE_ENVELOPE_SEALER",
+      "persistence": "NONE",
+      "notes": "Uses hardcoded SECRET_SALT=\"CORE_SECRET_SALT_2026\" and exports mintCompromisedGenericEnvelope() from a production module.",
+      "fileSizeBytes": 2638
+    },
+    {
+      "engineId": "T1-014",
+      "name": "RevisionEngine",
+      "filePath": "src/engine/revision/RevisionEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "evidenceLines": [
+        "29",
+        "501-506",
+        "570"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "CORE_REVISION_STORE",
+      "persistence": "IN_MEMORY_WITH_EXPORT",
+      "notes": "unlockEntity() permits hardcoded \"BYPASS_ADMIN\" actor bypass (line 570); exportRevisionPackage hashes payload before setting packageChecksum (lines 501-506).",
+      "fileSizeBytes": 21560
+    },
+    {
+      "engineId": "T1-015",
+      "name": "EvidenceIntegrityEngine",
+      "filePath": "src/engine/evidence/integrity/EvidenceIntegrityEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "evidenceLines": [
+        "19",
+        "286"
+      ],
+      "experimentRef": "EXP11_EvidenceIntegrityEngine_NoArgs",
+      "canonicalBinding": "EVIDENCE_REGISTRY",
+      "persistence": "IN_MEMORY_MAP",
+      "notes": "EXP11 confirmed verifyDeterministicHash() called with NO arguments returns valid: true with mismatched calculatedHash and expectedMerkleRoot.",
+      "fileSizeBytes": 12347
+    },
+    {
+      "engineId": "T1-016",
+      "name": "PCGSolverEngine",
+      "filePath": "src/engine/structural-physics/PCGSolverEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "evidenceLines": [
+        "10",
+        "25-44"
+      ],
+      "experimentRef": "EXP01_PCGSolverEngine_ZeroMatrix",
+      "canonicalBinding": "STRUCTURAL_PHYSICS",
+      "persistence": "NONE",
+      "notes": "CORRECTED from original audit false VERIFIED_IMPLEMENTATION claim: for a zero matrix with nonzero RHS [10,20], EXP01 confirmed PCGSolverEngine.solve() returns { x: [0,0], iterations: 0, converged: true, residualNorm: 0 } because M_inv defaults to 1.0 when diag<=1e-12 and lacks SPD/zero-matrix rejection.",
+      "fileSizeBytes": 2289
+    },
+    {
+      "engineId": "T1-017",
+      "name": "SparsePCGSolver",
+      "filePath": "src/engine/fem/core/SparsePCGSolver.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFIED_IMPLEMENTATION",
+      "evidenceLines": [
+        "43"
+      ],
+      "experimentRef": "EXP02_SparsePCGSolver_ZeroMatrix",
+      "canonicalBinding": "FEM_CORE_SOLVER",
+      "persistence": "NONE",
+      "notes": "Verified zero-matrix fail-closed behavior in EXP02: throws [PCG_NON_SPD_DIAGONAL] when diagonal entry is non-positive/non-finite. Scoped to SPD rejection check and FEM verification tests.",
+      "fileSizeBytes": 6880
+    },
+    {
+      "engineId": "T1-018",
+      "name": "ContactSolverEngine",
+      "filePath": "src/engine/fem/contact/ContactSolverEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "evidenceLines": [
+        "33",
+        "48",
+        "176-181",
+        "269"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "FEM_CONTACT",
+      "persistence": "NONE",
+      "notes": "Contains real active-set Newton-Raphson loop, but catch block (lines 176-181) silently falls back to diagonal scaling (-r / diag, defaulting diag=2e8) when the linear solve throws. Not independently benchmarked in this audit.",
+      "fileSizeBytes": 9630
+    },
+    {
+      "engineId": "T1-019",
+      "name": "StructuralPlateSolver",
+      "filePath": "src/engine/engineeringCore/StructuralPlateSolver.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "NOT_PROVEN",
+      "evidenceLines": [
+        "79",
+        "111",
+        "384"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "ENGINEERING_CORE",
+      "persistence": "NONE",
+      "notes": "Contains explicit rigid-body motion / zero-pivot guards (lines 111, 384). Independent analytical Navier plate benchmark was NOT completed in this corrected run, so status is NOT_PROVEN rather than VERIFIED_IMPLEMENTATION.",
+      "fileSizeBytes": 29724
+    },
+    {
+      "engineId": "T1-020",
+      "name": "StructuralFemEngine",
+      "filePath": "src/engine/structuralFem.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFICATION_GAP",
+      "evidenceLines": [
+        "30"
+      ],
+      "experimentRef": "EXP13_StructuralFemEngine_Sensitivity",
+      "canonicalBinding": "LEGACY_FEM_FACADE",
+      "persistence": "NONE",
+      "notes": "EXP13 confirmed exact physical scaling (E halved and F doubled -> maxDisplacementMm ratio = 4.0, maxStressMPa ratio = 2.0). Magnitude on sample 100x20x10mm mesh under 10kN was 142.05mm / 20710 MPa, indicating missing analytical reference validation in this run.",
+      "fileSizeBytes": 4639
+    },
+    {
+      "engineId": "T1-021",
+      "name": "NodalCircuitSolver",
+      "filePath": "src/engine/engineeringCore/NodalCircuitSolver.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "NOT_PROVEN",
+      "evidenceLines": [
+        "65",
+        "88-100"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "CANONICAL_DOMAIN_BINDING_GATED",
+      "persistence": "NONE",
+      "notes": "Enforces fail-closed executionAuthority check (lines 88-100). Standalone verify_nodal_solver_phase4.ts script failed without setup handshake, and isolated binding call failed on missing array; direct independent analytical run remains pending.",
+      "fileSizeBytes": 28302
+    },
+    {
+      "engineId": "T1-022",
+      "name": "SECP082IndependentCFDVerifier",
+      "filePath": "src/engine/cfd3d/SECP082IndependentCFDVerifier.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFIED_IMPLEMENTATION",
+      "evidenceLines": [
+        "121",
+        "138-150"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "CFD3D_VERIFIER",
+      "persistence": "NONE",
+      "notes": "Distinguished explicitly from synthetic ConservationVerifier (T1-001). All 18 test cases in src/engine/cfd3d/__tests__/SECP082IndependentCFDVerifier.test.ts passed in vitest_sample_raw.json; checks boundary fluxes, internal flux reconstruction, global mass imbalance, and forged residual claims.",
+      "fileSizeBytes": 30266
+    },
+    {
+      "engineId": "T1-023",
+      "name": "CoreExecutionAuthority",
+      "filePath": "src/engine/execution/CoreExecutionAuthority.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "evidenceLines": [
+        "25",
+        "35-669",
+        "706-709"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "CORE_AUTHORITY_HUB",
+      "persistence": "VIA_GENERIC_EXECUTION_REGISTRY",
+      "notes": "Genuinely wires RevisionEngine -> CanonicalDerivedArtifactBinding -> EvidenceMerkleTree -> ProvenanceGraph -> GenericExecutionRegistry, but lines 606-613 hardcode evaluation gate results to PASS inside execute() and lines 706-709 contain an empty conflict-node branch.",
+      "fileSizeBytes": 36175
+    },
+    {
+      "engineId": "T1-024",
+      "name": "CollisionAuthority",
+      "filePath": "src/engine/collision-authority/CollisionAuthority.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFIED_IMPLEMENTATION",
+      "evidenceLines": [
+        "24"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "COLLISION_HUB",
+      "persistence": "VIA_COLLISION_PERSISTENCE",
+      "notes": "Contract & fail-closed behavior verified by 10 passing test cases in CollisionAuthorityP0.test.ts (plus 1 in P10_EndToEndKinematicChain.test.ts). Note: underlying ExactNarrowPhaseProvider (T1-010) has a hardcoded static clearance defect.",
+      "fileSizeBytes": 25034
+    },
+    {
+      "engineId": "T1-025",
+      "name": "CollisionPersistenceEngine",
+      "filePath": "src/engine/collision-authority/persistence/CollisionPersistenceEngine.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "CONTRACT_MISMATCH",
+      "evidenceLines": [
+        "38",
+        "285-289"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "REVISION_BINDING_METADATA",
+      "persistence": "DISK_JSON_WITH_MEMORY_FALLBACK",
+      "notes": "reload() returns { record, verificationStatus, errors }, causing 10 TypeScript diagnostics in server.ts lines 167-193 which expect direct record properties.",
+      "fileSizeBytes": 15031
+    },
+    {
+      "engineId": "T1-026",
+      "name": "CanonicalDerivedArtifactBinding",
+      "filePath": "src/engine/topology/CanonicalDerivedArtifactBinding.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "VERIFIED_IMPLEMENTATION",
+      "evidenceLines": [
+        "65"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "CORE_DERIVED_BINDING",
+      "persistence": "EMBEDDED_IN_ENVELOPE",
+      "notes": "Invoked directly by CoreExecutionAuthority.execute() to bind derived artifact digests to cadRevisionHash and canonicalGeometryHash.",
+      "fileSizeBytes": 7975
+    },
+    {
+      "engineId": "T1-027",
+      "name": "OcctLoader",
+      "filePath": "src/engine/kernels/occt/loader.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "MOCK",
+      "evidenceLines": [
+        "17-50",
+        "52"
+      ],
+      "experimentRef": "EXP06_OCCT_Loader",
+      "canonicalBinding": "CAD_KERNEL_ADAPTER",
+      "persistence": "NONE",
+      "notes": "node_modules/opencascade.js is NOT installed in this workspace, so loadOcct() falls back to createBrowserMockOcInstance() in both browser and Node runtimes (confirmed EXP06).",
+      "fileSizeBytes": 26133
+    },
+    {
+      "engineId": "T1-028",
+      "name": "BRepKernel",
+      "filePath": "src/engine/cad-kernel/brep/BRepKernel.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "NOT_PROVEN",
+      "evidenceLines": [
+        "147"
+      ],
+      "experimentRef": "EXP05_IndependentBRepValidator_Box20x30x40",
+      "canonicalBinding": "INTERNAL_BREP",
+      "persistence": "NONE",
+      "notes": "createBox(20,30,40) yielded exact analytical volume 24000 and surface area 5200 in EXP05. Full B-Rep suite (Boolean/Fillet/Chamfer/Euler ops) was not exhaustively audited in this run.",
+      "fileSizeBytes": 58380
+    },
+    {
+      "engineId": "T1-029",
+      "name": "SpatialMaterialField",
+      "filePath": "src/engine/fem/core/SpatialMaterialField.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "CONTRACT_MISMATCH",
+      "evidenceLines": [
+        "36-44"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "FEM_MATERIAL_FIELD",
+      "persistence": "NONE",
+      "notes": "Constructor accepts 5-7 arguments, but server.ts line 299 calls it with 8 arguments (TS2554).",
+      "fileSizeBytes": 5279
+    },
+    {
+      "engineId": "T1-030",
+      "name": "SecpDatabaseConnection",
+      "filePath": "secp/database/connection.ts",
+      "tier": "TIER_1",
+      "auditDepth": "DEEP",
+      "classification": "MOCK",
+      "evidenceLines": [
+        "20",
+        "24"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "SECP_MICROSERVICE",
+      "persistence": "NONE_MOCK",
+      "notes": "Sleeps 80ms and returns hardcoded { connected: true } without connecting to a database.",
+      "fileSizeBytes": 994
+    },
+    {
+      "engineId": "T2-001",
+      "name": "AiCopilotEngine",
+      "filePath": "src/engine/aiCopilotEngine.ts",
+      "tier": "TIER_2",
+      "auditDepth": "MEDIUM",
+      "classification": "HARDCODED_RESULT",
+      "evidenceLines": [
+        "20-26"
+      ],
+      "experimentRef": "EXP09_AiCopilotEngine",
+      "canonicalBinding": "NONE",
+      "persistence": "NONE",
+      "notes": "Returns identical static truss recommendation (SECP-T90, 31.4kg, SF 1.55) for completely opposite inputs (confirmed EXP09).",
+      "fileSizeBytes": 1084
+    },
+    {
+      "engineId": "T2-002",
+      "name": "ComputeShaderManager",
+      "filePath": "src/engine/engineering_webgpu/ComputeShaderManager.ts",
+      "tier": "TIER_2",
+      "auditDepth": "MEDIUM",
+      "classification": "VERIFICATION_GAP",
+      "evidenceLines": [
+        "20",
+        "32",
+        "53",
+        "86",
+        "120",
+        "155",
+        "211",
+        "252"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "WEBGPU_RUNTIME",
+      "persistence": "NONE",
+      "notes": "Contains 20 WGSL @compute shader entry points (corrected from prior report claim of 18). Hardware WebGPU execution cannot be proven in headless Node environment.",
+      "fileSizeBytes": 24960
+    },
+    {
+      "engineId": "T2-003",
+      "name": "WasmComputeRuntime",
+      "filePath": "src/engine/engineering_wasm/WasmComputeRuntime.ts",
+      "tier": "TIER_2",
+      "auditDepth": "MEDIUM",
+      "classification": "NOT_PROVEN",
+      "evidenceLines": [
+        "10",
+        "131",
+        "166-188"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "WASM_RUNTIME",
+      "persistence": "NONE",
+      "notes": "4 .wasm binaries exist under public/wasm/ (total 21K), and runtime includes executeJsFallback() path via WasmNativeKernels. Parity between WASM binaries and JS fallback not benchmarked here.",
+      "fileSizeBytes": 9612
+    },
+    {
+      "engineId": "T2-004",
+      "name": "SecpAssetService",
+      "filePath": "secp/services/asset-service/src/server.ts",
+      "tier": "TIER_2",
+      "auditDepth": "MEDIUM",
+      "classification": "STUB",
+      "evidenceLines": [
+        "1-13"
+      ],
+      "experimentRef": null,
+      "canonicalBinding": "SECP_MICROSERVICE",
+      "persistence": "NONE",
+      "notes": "Returns static health JSON claiming ONLINE and S3_COMPATIBLE_CAD_VAULT storage driver.",
+      "fileSizeBytes": 326
+    }
+  ]
+}

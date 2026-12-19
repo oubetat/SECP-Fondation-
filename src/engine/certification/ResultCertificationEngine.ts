@@ -133,23 +133,23 @@ export class ResultCertificationEngine {
     }
 
     // 8. Evidence Binding
-    certificationPolicy.requiredEvidence.forEach(req => {
+    for (const req of certificationPolicy.requiredEvidence) {
       criteria.push(`EVIDENCE_COMPLETENESS_${req.toUpperCase()}`);
-      const hasEvidence = verificationEvidence.verificationChecks.includes(req) || 
+      const hasEvidence = verificationEvidence.verificationChecks.includes(req) ||
                           verificationEvidence.evidencePayload[req] !== undefined ||
                           verificationEvidence.evidenceId === req;
       if (!hasEvidence) {
         errors.push(`Required evidence '${req}' specified by policy is missing from verification trace.`);
       }
-    });
+    }
 
     // 9. Verification list matching
-    certificationPolicy.requiredVerifications.forEach(req => {
+    for (const req of certificationPolicy.requiredVerifications) {
       criteria.push(`VERIFICATION_RULE_${req.toUpperCase()}`);
       if (!verificationEvidence.verificationChecks.includes(req)) {
         errors.push(`Required verification check '${req}' was not executed during verification phase.`);
       }
-    });
+    }
 
     // --- Numerical Qualification Checks (CFD / FEM / CAE) ---
 
@@ -210,12 +210,17 @@ export class ResultCertificationEngine {
     // 14. Validation References
     if (certificationPolicy.requiredValidation && certificationPolicy.requiredValidation.length > 0) {
       criteria.push('STANDARDS_VALIDATION_MATCH');
-      const refs = result.numericalQualification?.validationReferences || [];
-      certificationPolicy.requiredValidation.forEach(vRef => {
+      const refs = Array.isArray(result.numericalQualification?.validationReferences)
+        ? result.numericalQualification!.validationReferences
+        : [];
+      for (const vRef of certificationPolicy.requiredValidation) {
         if (!refs.includes(vRef)) {
-          return { status: 'UNPROVEN', errors: [`Standard validation reference '${vRef}' required by policy is missing.`] };
+          return {
+            status: 'UNPROVEN',
+            errors: [...errors, `Standard validation reference '${vRef}' required by policy is missing.`],
+          };
         }
-      });
+      }
     }
 
     // 15. Numerical tolerances
@@ -254,7 +259,32 @@ export class ResultCertificationEngine {
     });
     const computedResultHash = AttestationCanonicalizer.sha256(resultCanonicalStr);
 
-    // Build the deterministic payload for the certificate itself
+    // Fail closed before signing when any mandatory policy check failed
+    if (errors.length > 0) {
+      return {
+        status: 'INVALID',
+        certificate: undefined,
+        errors,
+      };
+    }
+
+    // Validate signing key and algorithm before binding into canonical signed payload
+    if (!keyPair || !keyPair.privateKey || !keyPair.keyId || !keyPair.algorithm) {
+      return {
+        status: 'UNPROVEN',
+        certificate: undefined,
+        errors: ['Cryptographic signing failed or no signing key was provided; certificate cannot be certified.'],
+      };
+    }
+    if (keyPair.keyId === 'KEY-INTERNAL') {
+      return {
+        status: 'INVALID',
+        certificate: undefined,
+        errors: ['KEY-INTERNAL identifier is not a valid cryptographic signing key.'],
+      };
+    }
+
+    // Build the deterministic payload for the certificate itself (including bound signing algorithm)
     const certificatePayload = {
       resultId: result.resultId,
       subjectId: result.subjectId,
@@ -275,6 +305,7 @@ export class ResultCertificationEngine {
       verificationStatus: verificationEvidence.isVerified,
       certificateVersion: '1.0.0',
       issuer: issuer || 'SECP-CERTIFICATION-AUTHORITY',
+      signatureAlgorithm: keyPair.algorithm,
     };
 
     const canonicalCertificateStr = AttestationCanonicalizer.canonicalize(certificatePayload);
@@ -285,8 +316,21 @@ export class ResultCertificationEngine {
     const signature = sigResult.signature || '';
     const signingKeyId = sigResult.signingKeyId || '';
 
+    if (
+      sigResult.status !== 'AVAILABLE' ||
+      !signature ||
+      !signingKeyId ||
+      sigResult.algorithm !== keyPair.algorithm
+    ) {
+      return {
+        status: 'UNPROVEN',
+        certificate: undefined,
+        errors: ['Cryptographic signing failed or signing algorithm did not match bound algorithm; certificate cannot be certified.'],
+      };
+    }
+
     // Final Status Selection
-    const finalStatus: CertificationStatus = errors.length > 0 ? 'INVALID' : 'CERTIFIED';
+    const finalStatus: CertificationStatus = 'CERTIFIED';
 
     const certificateId = `CERT-${computedPayloadHash.substring(0, 16).toUpperCase()}`;
 
@@ -314,6 +358,9 @@ export class ResultCertificationEngine {
       issuer: issuer || 'SECP-CERTIFICATION-AUTHORITY',
       signature,
       signingKeyId,
+      signatureAlgorithm: sigResult.algorithm,
+      attestationHash: attestation ? attestation.canonicalPayloadHash : 'NONE',
+      policyVersion: certificationPolicy.policyVersion,
       canonicalPayloadHash: computedPayloadHash,
       numericalQualification: result.numericalQualification,
       expirationDate,
@@ -435,7 +482,11 @@ export class ResultCertificationEngine {
         details.push('Subject ID mismatch on active result state.');
       }
     } else {
-      details.push('Verification Warning: currentResult state is missing.');
+      resultVerified = false;
+      inputVerified = false;
+      solverVerified = false;
+      executionVerified = false;
+      details.push('Verification failed: currentResult state is missing.');
     }
 
     // 4. Input Hash Check
@@ -444,20 +495,29 @@ export class ResultCertificationEngine {
       details.push('Input parameters modified: Input hash mismatch.');
     }
 
-    // 5. Evidence Hash Verification
+    // 5. Evidence Hash Verification (fail closed when missing)
     if (currentVerification) {
       if (currentVerification.evidenceId !== certificate.evidenceId || currentVerification.evidenceHash !== certificate.evidenceHash) {
         evidenceVerified = false;
         details.push('Verification evidence modified or replaced.');
       }
+    } else {
+      evidenceVerified = false;
+      details.push('Verification failed: currentVerification evidence is missing.');
     }
 
-    // 6. Attestation Binding Verification
-    if (currentAttestation) {
-      if (certificate.attestationId !== 'NONE' && currentAttestation.attestationId !== certificate.attestationId) {
+    // 6. Attestation Binding Verification (fail closed when certificate is attested and missing)
+    if (certificate.attestationId !== 'NONE') {
+      if (!currentAttestation) {
+        attestationVerified = false;
+        details.push('Verification failed: currentAttestation is missing for an attested certificate.');
+      } else if (currentAttestation.attestationId !== certificate.attestationId) {
         attestationVerified = false;
         details.push('Cryptographic Attestation ID mismatch with active state.');
       }
+    } else if (currentAttestation) {
+      attestationVerified = false;
+      details.push('Unexpected currentAttestation provided for an unattested certificate.');
     }
 
     // 7. Solver & Execution Verification
@@ -476,12 +536,19 @@ export class ResultCertificationEngine {
       }
     }
 
-    // 8. Policy compliance check
+    // 8. Policy compliance check (fail closed when missing)
     if (currentPolicy) {
       if (currentPolicy.policyId !== certificate.policyId) {
         policyVerified = false;
         details.push('Policy mismatch: current policy differs from certificate policy.');
       }
+      if (certificate.policyVersion !== undefined && currentPolicy.policyVersion !== certificate.policyVersion) {
+        policyVerified = false;
+        details.push('Policy version mismatch: current policy version differs from certificate policy version.');
+      }
+    } else {
+      policyVerified = false;
+      details.push('Verification failed: currentPolicy is missing.');
     }
 
     // Reconstruct the certificate payload to check integrity (Rule 8)
@@ -496,15 +563,16 @@ export class ResultCertificationEngine {
       executionId: certificate.executionId,
       verificationId: certificate.verificationId,
       evidenceId: certificate.evidenceId,
-      evidenceHash: currentVerification ? currentVerification.evidenceHash : certificate.evidenceId,
+      evidenceHash: currentVerification ? currentVerification.evidenceHash : certificate.evidenceHash,
       attestationId: certificate.attestationId,
-      attestationHash: currentAttestation ? currentAttestation.canonicalPayloadHash : 'NONE',
+      attestationHash: currentAttestation ? currentAttestation.canonicalPayloadHash : certificate.attestationHash ?? 'NONE',
       policyId: certificate.policyId,
-      policyVersion: currentPolicy ? currentPolicy.policyVersion : '1.0.0',
+      policyVersion: currentPolicy ? currentPolicy.policyVersion : certificate.policyVersion ?? '',
       criteria: certificate.criteria,
       verificationStatus: certificate.verificationStatus,
       certificateVersion: certificate.certificateVersion,
       issuer: certificate.issuer,
+      signatureAlgorithm: certificate.signatureAlgorithm,
     };
 
     const canonicalCertificateStr = AttestationCanonicalizer.canonicalize(certificatePayload);
@@ -515,39 +583,52 @@ export class ResultCertificationEngine {
       details.push('Certificate payload tampered with: Payload hash mismatch.');
     }
 
-    // 9. Verify Signature
+    // 9. Verify Signature using the cryptographically bound signing algorithm (no implicit HMAC fallback)
     if (certificate.signature) {
       if (currentState.skipSignatureVerification) {
         signatureVerified = 'UNPROVEN';
         signatureStatus = 'UNPROVEN';
+        details.push('Signature verification was skipped; cryptographic signature authenticity is UNPROVEN.');
+      } else if (certificate.signingKeyId === 'KEY-INTERNAL') {
+        signatureVerified = false;
+        signatureStatus = 'UNAVAILABLE';
+        details.push('KEY-INTERNAL identifier is not a valid cryptographic signature.');
       } else {
-        const verifyResult = AttestationSigner.verifySignature(
-          canonicalCertificateStr,
-          certificate.signature,
-          certificate.signingKeyId,
-          'HMAC-SHA256', // Default algorithm in SECP
-          trustedPublicKeys
-        );
-
-        if (verifyResult === true) {
-          signatureVerified = true;
-          signatureStatus = 'AUTHENTIC';
-        } else if (verifyResult === false) {
-          signatureVerified = false;
-          signatureStatus = 'UNAVAILABLE'; // Invalid signature means untrusted
-          details.push('Cryptographic Signature verification failed: Signature is invalid.');
-        } else {
+        const algorithm = certificate.signatureAlgorithm;
+        if (!algorithm || algorithm.trim() === '' || algorithm === 'NONE') {
           signatureVerified = 'UNPROVEN';
-          signatureStatus = verifyResult === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'UNPROVEN';
-          details.push('Cryptographic signature status: UNAVAILABLE or UNPROVEN.');
+          signatureStatus = 'UNPROVEN';
+          details.push('Certificate signing algorithm metadata is missing or unproven; refusing implicit fallback.');
+        } else {
+          const verifyResult = AttestationSigner.verifySignature(
+            canonicalCertificateStr,
+            certificate.signature,
+            certificate.signingKeyId,
+            algorithm,
+            trustedPublicKeys
+          );
+
+          if (verifyResult === true) {
+            signatureVerified = true;
+            signatureStatus = 'AUTHENTIC';
+          } else if (verifyResult === false) {
+            signatureVerified = false;
+            signatureStatus = 'UNAVAILABLE'; // Invalid signature means untrusted
+            details.push('Cryptographic Signature verification failed: Signature is invalid.');
+          } else {
+            signatureVerified = 'UNPROVEN';
+            signatureStatus = verifyResult === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'UNPROVEN';
+            details.push('Cryptographic signature status: UNAVAILABLE or UNPROVEN.');
+          }
         }
       }
     } else {
       signatureVerified = 'UNPROVEN';
       signatureStatus = 'UNAVAILABLE';
+      details.push('Certificate signature is missing; cryptographic signature authenticity is UNPROVEN.');
     }
 
-    const allVerified =
+    const nonSignatureVerified =
       integrityVerified &&
       resultVerified &&
       inputVerified &&
@@ -556,10 +637,15 @@ export class ResultCertificationEngine {
       solverVerified &&
       executionVerified &&
       policyVerified &&
-      criteriaVerified &&
-      (signatureVerified === true || signatureVerified === 'UNPROVEN');
+      criteriaVerified;
 
-    const finalVerdict: CertificationStatus = allVerified ? 'CERTIFIED' : 'INVALID';
+    const allVerified = nonSignatureVerified && signatureVerified === true;
+
+    const finalVerdict: CertificationStatus = allVerified
+      ? 'CERTIFIED'
+      : !nonSignatureVerified || signatureVerified === false
+        ? 'INVALID'
+        : 'UNPROVEN';
 
     return {
       certificateId: certificate.certificateId,
@@ -577,11 +663,11 @@ export class ResultCertificationEngine {
       signatureStatus,
       recalculatedHashes: {
         expectedResultHash: certificate.resultHash,
-        calculatedResultHash: calculatedResHash || certificate.resultHash,
+        calculatedResultHash: currentResult ? calculatedResHash : '',
         expectedInputHash: certificate.inputHash,
-        calculatedInputHash: currentResult ? currentResult.inputHash : certificate.inputHash,
-        expectedEvidenceHash: certificate.evidenceId,
-        calculatedEvidenceHash: currentVerification ? currentVerification.evidenceHash : certificate.evidenceId,
+        calculatedInputHash: currentResult ? currentResult.inputHash : '',
+        expectedEvidenceHash: certificate.evidenceHash,
+        calculatedEvidenceHash: currentVerification ? currentVerification.evidenceHash : '',
         expectedCanonicalPayloadHash: certificate.canonicalPayloadHash,
         calculatedCanonicalPayloadHash: calculatedPayloadHash,
       },
@@ -625,8 +711,8 @@ export class ResultCertificationEngine {
         calculatedResultHash: cert.resultHash,
         expectedInputHash: cert.inputHash,
         calculatedInputHash: cert.inputHash,
-        expectedEvidenceHash: cert.evidenceId,
-        calculatedEvidenceHash: cert.evidenceId,
+        expectedEvidenceHash: cert.evidenceHash,
+        calculatedEvidenceHash: cert.evidenceHash,
         expectedCanonicalPayloadHash: cert.canonicalPayloadHash,
         calculatedCanonicalPayloadHash: cert.canonicalPayloadHash,
       },
@@ -686,8 +772,8 @@ export class ResultCertificationEngine {
       hashes: {
         resultHash: cert.resultHash,
         inputHash: cert.inputHash,
-        evidenceHash: cert.evidenceId,
-        attestationHash: cert.attestationId,
+        evidenceHash: cert.evidenceHash,
+        attestationHash: cert.attestationHash || (cert.attestationId === 'NONE' ? 'NONE' : 'UNAVAILABLE'),
         canonicalPayloadHash: cert.canonicalPayloadHash,
       },
       executionInformation: {
@@ -711,14 +797,19 @@ export class ResultCertificationEngine {
         signingKeyId: cert.signingKeyId || 'NONE',
       },
       signatureStatus: {
-        status: cert.signature ? 'AUTHENTIC' : 'UNAVAILABLE',
+        status:
+          cert.certificationStatus === 'REVOKED'
+            ? 'REVOKED'
+            : !cert.signature
+              ? 'UNAVAILABLE'
+              : 'UNPROVEN',
         signature: cert.signature,
         signingKeyId: cert.signingKeyId,
       },
       verdict: cert.certificationStatus,
       auditReferences: {
         policyId: cert.policyId,
-        policyVersion: '1.0.0',
+        policyVersion: cert.policyVersion || 'UNKNOWN',
       },
     };
   }

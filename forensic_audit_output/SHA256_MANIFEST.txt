@@ -1,0 +1,3 @@
+# SECP Forensic Audit SHA-256 Manifest
+# NOTE: SHA256_MANIFEST.txt is excluded from its own checksum calculation to avoid circular self-reference.
+

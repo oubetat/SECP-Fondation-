@@ -1,1 +1,40 @@
-{}
+{
+  "entries": [
+    {
+      "engineId": "ConservationVerifier",
+      "filePath": "src/engine/cfd3d/solvers/verification/ConservationVerifier.ts",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "evidence": "Multiplies mass flow by 1.05 and 1.1 to mock momentum and energy conservation."
+    },
+    {
+      "engineId": "DeterministicSolverRuntime",
+      "filePath": "src/engine/determinism/DeterministicSolverRuntime.ts",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "evidence": "Uses fixed 10-iteration loop with noise multiplier and hardcoded topology hash instead of solving real FEM/PDE matrices."
+    },
+    {
+      "engineId": "TopologicalNamingEngine",
+      "filePath": "src/engine/topology/TopologicalNamingEngine.ts",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "evidence": "Ignores input shape handle and generates faces from default width/height/depth parameters."
+    },
+    {
+      "engineId": "ADSEEngine",
+      "filePath": "src/engine/adse/p0/ADSEEngine.ts",
+      "classification": "HARDCODED_RESULT",
+      "evidence": "Pre-seeds all lifecycle gates with hardcoded passed: true."
+    },
+    {
+      "engineId": "SECPProductionCertificationEngine",
+      "filePath": "src/engine/certification/SECPProductionCertificationEngine.ts",
+      "classification": "HARDCODED_RESULT",
+      "evidence": "Hardcodes certified domains and fake git commit hash without Git metadata."
+    },
+    {
+      "engineId": "ResultCertificationEngine",
+      "filePath": "src/engine/certification/ResultCertificationEngine.ts",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "evidence": "forEach callback return statement fails to fail certification on missing validation references; signature skip accepts UNPROVEN."
+    }
+  ]
+}

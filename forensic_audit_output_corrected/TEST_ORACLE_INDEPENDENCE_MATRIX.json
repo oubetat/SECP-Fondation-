@@ -1,0 +1,228 @@
+{
+  "terminologyClarification": "Original report conflated \"test cases\" with \"test suites\". This corrected report strictly separates: (1) testFiles (distinct .test.ts/.tsx files), (2) testSuites (Vitest describe blocks), and (3) testCases (individual it/test assertions).",
+  "vitestSampleRunSummary": {
+    "sourceLog": "forensic_audit_output_corrected/vitest_sample_raw.json",
+    "sourceLogSha256": "10aa0b713151ee29c87bd0d3adc3e074258713638dd4ad3c624fca321bfdb83e",
+    "exitCode": 0,
+    "testFilesTotal": 23,
+    "testFilesPassed": 23,
+    "testSuitesTotal": 49,
+    "testSuitesPassed": 49,
+    "testCasesTotal": 114,
+    "testCasesPassed": 114,
+    "repositoryWideTestFilesNotExecuted": {
+      "srcTestFilesTotal": 704,
+      "testsDirFilesTotal": 86,
+      "secpTestFilesTotal": 1
+    }
+  },
+  "executedTestFiles": [
+    {
+      "filePath": "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "WORKFLOW_INTEGRATION",
+      "independence": "WEAK_ORACLE",
+      "note": "Many tests/adse files carry TypeScript schema drift diagnostics (178 errors under tsc) yet still pass under Vitest esbuild transform."
+    },
+    {
+      "filePath": "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "NOT_CLASSIFIED_INDIVIDUALLY",
+      "independence": "NOT_PROVEN",
+      "note": "Executed in sample Vitest run; source assertions not individually audited."
+    },
+    {
+      "filePath": "tests/adse/p4/ADSEP4AdversarialBattery.test.ts",
+      "status": "passed",
+      "testCaseCount": 5,
+      "passedTestCases": 5,
+      "oracleType": "WORKFLOW_INTEGRATION",
+      "independence": "WEAK_ORACLE",
+      "note": "Many tests/adse files carry TypeScript schema drift diagnostics (178 errors under tsc) yet still pass under Vitest esbuild transform."
+    },
+    {
+      "filePath": "tests/adse/p5/ADSEP5Constraints.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "WORKFLOW_INTEGRATION",
+      "independence": "WEAK_ORACLE",
+      "note": "Many tests/adse files carry TypeScript schema drift diagnostics (178 errors under tsc) yet still pass under Vitest esbuild transform."
+    },
+    {
+      "filePath": "tests/adse/p7/ADSEP7PhysicsVerification.test.ts",
+      "status": "passed",
+      "testCaseCount": 7,
+      "passedTestCases": 7,
+      "oracleType": "WORKFLOW_INTEGRATION",
+      "independence": "WEAK_ORACLE",
+      "note": "Many tests/adse files carry TypeScript schema drift diagnostics (178 errors under tsc) yet still pass under Vitest esbuild transform."
+    },
+    {
+      "filePath": "src/engine/cad-kernel/__tests__/BRepValidator.test.ts",
+      "status": "passed",
+      "testCaseCount": 12,
+      "passedTestCases": 12,
+      "oracleType": "NOT_CLASSIFIED_INDIVIDUALLY",
+      "independence": "NOT_PROVEN",
+      "note": "Executed in sample Vitest run; source assertions not individually audited."
+    },
+    {
+      "filePath": "src/engine/cad-kernel/__tests__/BooleanEngine.test.ts",
+      "status": "passed",
+      "testCaseCount": 20,
+      "passedTestCases": 20,
+      "oracleType": "NOT_CLASSIFIED_INDIVIDUALLY",
+      "independence": "NOT_PROVEN",
+      "note": "Executed in sample Vitest run; source assertions not individually audited."
+    },
+    {
+      "filePath": "src/engine/cad-kernel/__tests__/NurbsDeterminism.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "NOT_CLASSIFIED_INDIVIDUALLY",
+      "independence": "NOT_PROVEN",
+      "note": "Executed in sample Vitest run; source assertions not individually audited."
+    },
+    {
+      "filePath": "src/engine/certification/__tests__/ResultCertification.test.ts",
+      "status": "passed",
+      "testCaseCount": 6,
+      "passedTestCases": 6,
+      "oracleType": "CONTRACT_TEST",
+      "independence": "WEAK_ORACLE",
+      "note": "Passed 6/6 tests yet failed to catch both the .forEach missing-validation bug and the skipSignatureVerification UNPROVEN bypass."
+    },
+    {
+      "filePath": "src/engine/cfd3d/__tests__/Gap011ClosureGate.test.ts",
+      "status": "passed",
+      "testCaseCount": 4,
+      "passedTestCases": 4,
+      "oracleType": "NOT_CLASSIFIED_INDIVIDUALLY",
+      "independence": "NOT_PROVEN",
+      "note": "Executed in sample Vitest run; source assertions not individually audited."
+    },
+    {
+      "filePath": "src/engine/cfd3d/__tests__/SECP082IndependentCFDVerifier.test.ts",
+      "status": "passed",
+      "testCaseCount": 18,
+      "passedTestCases": 18,
+      "oracleType": "CONSERVATION_AND_ADVERSARIAL",
+      "independence": "INDEPENDENT_UNIT_VERIFIER",
+      "note": "Checks mass conservation, sign cancellation, residual forgery, and plausibility against hand-constructed flow states."
+    },
+    {
+      "filePath": "src/engine/collision-authority/__tests__/CollisionAuthorityP0.test.ts",
+      "status": "passed",
+      "testCaseCount": 10,
+      "passedTestCases": 10,
+      "oracleType": "CONTRACT_AND_FAIL_CLOSED",
+      "independence": "CONTRACT_ONLY",
+      "note": "Verifies authority contract, immutability, fail-closed error handling using mock/throwing providers (does not verify narrow-phase geometry accuracy)."
+    },
+    {
+      "filePath": "src/engine/collision-authority/__tests__/P10_EndToEndKinematicChain.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "CONTRACT_AND_FAIL_CLOSED",
+      "independence": "CONTRACT_ONLY",
+      "note": "Verifies authority contract, immutability, fail-closed error handling using mock/throwing providers (does not verify narrow-phase geometry accuracy)."
+    },
+    {
+      "filePath": "src/engine/closure-audit/__tests__/FinalEngineeringClosureForensicAuditEngine.test.ts",
+      "status": "passed",
+      "testCaseCount": 4,
+      "passedTestCases": 4,
+      "oracleType": "SELF_REFERENTIAL",
+      "independence": "TAUTOLOGICAL",
+      "note": "Asserts internal hardcoded 13-stage pass counts and simulated fault flags."
+    },
+    {
+      "filePath": "src/engine/pcb/tests/signal_integrity_verification.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "NOT_CLASSIFIED_INDIVIDUALLY",
+      "independence": "NOT_PROVEN",
+      "note": "Executed in sample Vitest run; source assertions not individually audited."
+    },
+    {
+      "filePath": "tests/adse/p2/audit/MBSEConsistencyAudit.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "NOT_CLASSIFIED_INDIVIDUALLY",
+      "independence": "NOT_PROVEN",
+      "note": "Executed in sample Vitest run; source assertions not individually audited."
+    },
+    {
+      "filePath": "tests/adse/p0/canonical/ADSECanonical.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "WORKFLOW_INTEGRATION",
+      "independence": "WEAK_ORACLE",
+      "note": "Many tests/adse files carry TypeScript schema drift diagnostics (178 errors under tsc) yet still pass under Vitest esbuild transform."
+    },
+    {
+      "filePath": "tests/adse/p0/authority/ADSEAuthority.test.ts",
+      "status": "passed",
+      "testCaseCount": 2,
+      "passedTestCases": 2,
+      "oracleType": "WORKFLOW_INTEGRATION",
+      "independence": "WEAK_ORACLE",
+      "note": "Many tests/adse files carry TypeScript schema drift diagnostics (178 errors under tsc) yet still pass under Vitest esbuild transform."
+    },
+    {
+      "filePath": "tests/adse/p0/core-binding/ADSECoreBinding.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "WORKFLOW_INTEGRATION",
+      "independence": "WEAK_ORACLE",
+      "note": "Many tests/adse files carry TypeScript schema drift diagnostics (178 errors under tsc) yet still pass under Vitest esbuild transform."
+    },
+    {
+      "filePath": "tests/adse/p0/verification/ADSEVerification.test.ts",
+      "status": "passed",
+      "testCaseCount": 1,
+      "passedTestCases": 1,
+      "oracleType": "WORKFLOW_INTEGRATION",
+      "independence": "WEAK_ORACLE",
+      "note": "Many tests/adse files carry TypeScript schema drift diagnostics (178 errors under tsc) yet still pass under Vitest esbuild transform."
+    },
+    {
+      "filePath": "src/engine/fem/buckling/tests/EulerColumnBenchmark.test.ts",
+      "status": "passed",
+      "testCaseCount": 6,
+      "passedTestCases": 6,
+      "oracleType": "ANALYTICAL_REFERENCE",
+      "independence": "INDEPENDENT",
+      "note": "Compares FEM outputs against closed-form analytical Euler buckling / modal equations."
+    },
+    {
+      "filePath": "src/engine/fem/dynamics/tests/AxialBarModalBenchmark.test.ts",
+      "status": "passed",
+      "testCaseCount": 2,
+      "passedTestCases": 2,
+      "oracleType": "ANALYTICAL_REFERENCE",
+      "independence": "INDEPENDENT",
+      "note": "Compares FEM outputs against closed-form analytical Euler buckling / modal equations."
+    },
+    {
+      "filePath": "src/engine/fem/verification/__tests__/StructuralVerification.test.ts",
+      "status": "passed",
+      "testCaseCount": 8,
+      "passedTestCases": 8,
+      "oracleType": "NOT_CLASSIFIED_INDIVIDUALLY",
+      "independence": "NOT_PROVEN",
+      "note": "Executed in sample Vitest run; source assertions not individually audited."
+    }
+  ]
+}

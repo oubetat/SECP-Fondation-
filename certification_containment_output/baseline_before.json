@@ -1,0 +1,51 @@
+{
+  "manufacturing": {
+    "createWithoutKeyPair": {
+      "success": true,
+      "status": "CERTIFIED",
+      "level": 6,
+      "signingKeyId": "KEY-INTERNAL"
+    },
+    "verifySignedWithoutTrustedKeys": {
+      "verdict": "CERTIFIED",
+      "signatureVerified": true,
+      "integrityVerified": true,
+      "level": 6
+    },
+    "verifySignedWithEmptyTrustedKeys": {
+      "verdict": "INVALID",
+      "signatureVerified": "UNPROVEN",
+      "integrityVerified": false
+    },
+    "verifyInternalUnsignedWithoutKeys": {
+      "verdict": "CERTIFIED",
+      "signatureVerified": true,
+      "integrityVerified": true
+    }
+  },
+  "simulation": {
+    "createWithoutKeyPair": {
+      "success": true,
+      "status": "CERTIFIED",
+      "level": 5,
+      "signingKeyId": "KEY-INTERNAL"
+    },
+    "verifySignedWithoutTrustedKeys": {
+      "verdict": "CERTIFIED",
+      "signatureVerified": "UNPROVEN",
+      "integrityVerified": true,
+      "level": 5
+    },
+    "verifyKeyInternalWithTrustedKeys": {
+      "verdict": "CERTIFIED",
+      "signatureVerified": "UNPROVEN",
+      "integrityVerified": true,
+      "level": 5
+    },
+    "verifySignedWithWrongKey": {
+      "verdict": "INVALID",
+      "signatureVerified": false,
+      "integrityVerified": false
+    }
+  }
+}

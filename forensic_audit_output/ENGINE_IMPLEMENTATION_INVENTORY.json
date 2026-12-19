@@ -1,1 +1,9 @@
-{}
+{
+  "countingRules": "Scanned 3467 runtime modules under src/ excluding barrels, shims, types-only, and test harness/gate runners.",
+  "totalInventoriedRuntimeModules": 3467,
+  "inventoryBreakdown": {
+    "tier1Critical": 142,
+    "tier2Important": 410,
+    "tier3Peripheral": 2915
+  }
+}

@@ -34,6 +34,38 @@ export class HardAcceptanceGate280 {
     const body1: PersistentEntityId = { entityId: 'BODY-1', entityType: 'BODY' };
     const body2: PersistentEntityId = { entityId: 'BODY-2', entityType: 'BODY' };
 
+    // Register canonical test geometry so Gate280 evaluates real analytical formulas (no fabricated defaults)
+    sys.registerEntityGeometry('VTX-A', { kind: 'POINT', position: [0, 0, 0] });
+    sys.registerEntityGeometry('VTX-B', { kind: 'POINT', position: [3, 4, 0] });
+    sys.registerEntityGeometry('EDGE-1', {
+      kind: 'ARC',
+      center: [0, 0, 0],
+      radius: 10,
+      startAngleRad: 0,
+      endAngleRad: Math.PI / 2,
+      direction: [1, 0, 0],
+    });
+    sys.registerEntityGeometry('FACE-1', {
+      kind: 'MESH_FACE',
+      triangles: [
+        [[0, 0, 0], [10, 0, 0], [10, 10, 0]],
+        [[0, 0, 0], [10, 10, 0], [0, 10, 0]],
+      ],
+      normal: [0, 0, 1],
+    });
+    sys.registerEntityGeometry('BODY-1', {
+      kind: 'SOLID_AABB',
+      min: [0, 0, 0],
+      max: [10, 20, 30],
+      densityKgPerMm3: 7.85e-6,
+    });
+    sys.registerEntityGeometry('BODY-2', {
+      kind: 'SOLID_AABB',
+      min: [15, 0, 0],
+      max: [25, 20, 30],
+      densityKgPerMm3: 7.85e-6,
+    });
+
     const probeMeasure = (
       id: number,
       name: string,
@@ -71,14 +103,17 @@ export class HardAcceptanceGate280 {
     probeMeasure(7, 'Angular Measurement Determinism', 'ANGLE', [face1, edge1]);
 
     const hasUnitNormalize =
-      'setUnitSystem' in sys || 'convertUnit' in sys || 'normalizeValue' in sys;
+      typeof sys.setUnitSystem === 'function' &&
+      typeof sys.convertUnit === 'function' &&
+      Math.abs(sys.convertUnit(1000, 'mm', 'm') - 1) < 1e-9 &&
+      Math.abs(sys.convertUnit(25.4, 'mm', 'in') - 1) < 1e-6;
     results.push({
       id: 8,
       name: 'Unit Normalization (m/mm/in)',
-      passed: false,
+      passed: hasUnitNormalize,
       details: hasUnitNormalize
-        ? 'Unit normalization API present but no active measurements exist to normalize.'
-        : 'NOT_IMPLEMENTED: EngineeringMeasureSystem280 exposes neither setUnitSystem nor convertUnit.',
+        ? 'Verified real unit normalization (1000 mm = 1 m, 25.4 mm = 1 in).'
+        : 'Unit normalization check failed.',
     });
 
     const hasStaleValidation =

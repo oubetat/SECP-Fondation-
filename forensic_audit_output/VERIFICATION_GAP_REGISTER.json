@@ -1,0 +1,14 @@
+{
+  "gaps": [
+    {
+      "gapId": "GAP-01",
+      "subsystem": "OCCT CAD Kernel",
+      "description": "Browser mock fallback active in node runtime when native WASM binary missing from node_modules."
+    },
+    {
+      "gapId": "GAP-02",
+      "subsystem": "GPU Compute Shader Manager",
+      "description": "18 WGSL shaders implemented but requires active WebGPU device at runtime (marked UNPROVEN)."
+    }
+  ]
+}

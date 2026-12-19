@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-MISSION-PERSIST-AUTH-001",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-CANONICAL-PERSISTENT-EVIDENCE-AUTHORITY-001",
+  "canonicalArtifactHash": "983d12b4240d69d54cf8df6465bcbbff96cb3917376c42bf0e86373cdde4e509",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "recordMissionExecutionReport",
+    "producerType": "SYSTEM",
+    "producerId": "secp-mission-runner",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "def100c69b822a6715a9371d4fc8cf7419549b0f91218eaea20e887306e1f200",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "c1d6d24df4cfc3ddda57bb83f6f662f120c13b9f0be4a2428f09e4afae289351",
+  "persistedAtIso": "2026-12-19T10:32:40.771Z",
+  "envelope": {
+    "evidenceId": "EVID-MISSION-PERSIST-AUTH-001",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-MISSION-PERSIST-AUTH-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-19T10:32:40.766Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "recordMissionExecutionReport",
+      "producerType": "SYSTEM",
+      "producerId": "secp-mission-runner",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "SECP-CANONICAL-PERSISTENT-EVIDENCE-AUTHORITY-001"
+    },
+    "payload": {
+      "missionId": "SECP-CANONICAL-PERSISTENT-EVIDENCE-AUTHORITY-001",
+      "status": "BLOCKED",
+      "localBackendPersistenceStatus": "PERSISTED",
+      "productionCertificationPersistenceStatus": "UNAVAILABLE",
+      "certificationVerdict": "NOT_CERTIFIED",
+      "maturityTier": "LEVEL_0",
+      "reason": "Implemented a real, atomic, append-only, SHA-256 hash-chained Node.js filesystem CanonicalPersistentEvidenceAuthority with Express backend routes (/api/evidence/*) and strict zero-fallback write-through integration in EvidenceBus. All 13/13 new adversarial tests (including real OS child-process restart survival and partial-commit rollback) PASS. However, production certification remains BLOCKED — NOT_CERTIFIED / LEVEL_0 because: (1) no external durable WORM database/cloud backend (Firestore firebase-applet-config.json is absent, no Postgres/Cloud SQL is provisioned), (2) no production PKI/KMS/HSM or authenticated producer registry exists (trustStatus remains UNPROVEN), and (3) 10 legacy unsigned-evidence tests remain honestly failing without assertion weakening.",
+      "changedFiles": [
+        "src/engine/industrial-os/evidence-bus/CanonicalPersistentEvidenceAuthority.ts",
+        "src/engine/industrial-os/evidence-bus/EvidenceBus.ts",
+        "server.ts",
+        ".env.example",
+        "src/engine/evidence/__tests__/CanonicalPersistentEvidenceAuthority.test.ts"
+      ],
+      "discoveryFindings": {
+        "firebaseAppletConfigExists": false,
+        "firestoreRulesScope": "Only /products/{productId} (no evidence collection)",
+        "sqlDatabaseConfigured": false,
+        "priorEvidenceBusPersistence": "In-memory array only",
+        "priorEvidenceStorageAdapterPersistence": "In-memory + silent localStorage/debounced JSON catch blocks",
+        "priorCollisionPersistenceEngine": "Ad-hoc .collision_records/*.json with silent inMemoryStore fallback",
+        "priorEngineeringEvidenceLedger": "In-memory only, 32-bit simpleHash helper"
+      },
+      "verification": {
+        "vitestExitCode": 1,
+        "filesTotal": 18,
+        "filesPassed": 15,
+        "filesFailed": 3,
+        "testsTotal": 132,
+        "testsPassed": 122,
+        "testsFailed": 10,
+        "newPersistentAuthoritySuitePassed": "13/13",
+        "realOsChildProcessRestartTest": "PASS",
+        "tscNoEmit": "PASS (0 errors via lint_applet: timeout 120 tsc --noEmit)",
+        "viteBuild": "PASS (via compile_applet)"
+      },
+      "manifestNote": "SHA-256 manifest verifies artifact identity only, not PKI trust, authenticity, or production certification."
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "ab9e3603a79caad9da89c37d5f04ee80f8ff7206722ea520adad35014efe87e6",
+      "envelopeHash": "b51cbfa082554b251d9652afe7f628c4e33f007274ba5461e53740b58fe8759f",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

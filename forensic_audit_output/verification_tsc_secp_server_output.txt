@@ -1,0 +1,11 @@
+server.ts(167,65): error TS2339: Property 'input' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.
+server.ts(168,58): error TS2551: Property 'provenanceHash' does not exist on type 'CanonicalCollisionResult'. Did you mean 'provenance'?
+server.ts(168,84): error TS2339: Property 'result' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.
+server.ts(173,30): error TS2339: Property 'result' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.
+server.ts(174,32): error TS2551: Property 'provenanceHash' does not exist on type 'CanonicalCollisionResult'. Did you mean 'provenance'?
+server.ts(186,65): error TS2339: Property 'input' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.
+server.ts(187,58): error TS2551: Property 'provenanceHash' does not exist on type 'CanonicalCollisionResult'. Did you mean 'provenance'?
+server.ts(187,84): error TS2339: Property 'result' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.
+server.ts(192,30): error TS2339: Property 'result' does not exist on type '{ record: CollisionPersistedRecord | null; verificationStatus: VerificationStatus; errors: string[]; }'.
+server.ts(193,32): error TS2551: Property 'provenanceHash' does not exist on type 'CanonicalCollisionResult'. Did you mean 'provenance'?
+server.ts(299,178): error TS2554: Expected 5-7 arguments, but got 8.

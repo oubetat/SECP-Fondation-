@@ -1,0 +1,204 @@
+{
+  "defects": [
+    {
+      "defectId": "DEF-001",
+      "severity": "CRITICAL",
+      "engine": "ConservationVerifier",
+      "filePath": "src/engine/cfd3d/solvers/verification/ConservationVerifier.ts",
+      "lines": "24-25",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "description": "Momentum and energy imbalance computed by multiplying mass inflows/outflows by 1.05 and 1.1.",
+      "evidenceRef": "EXP03"
+    },
+    {
+      "defectId": "DEF-002",
+      "severity": "CRITICAL",
+      "engine": "ResultCertificationEngine",
+      "filePath": "src/engine/certification/ResultCertificationEngine.ts",
+      "lines": "214-218, 520-523, 560",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "description": ".forEach return fails to abort certification on missing requiredValidation; verifyResultCertificate returns CERTIFIED when signature verification is skipped/UNPROVEN.",
+      "evidenceRef": "EXP12"
+    },
+    {
+      "defectId": "DEF-003",
+      "severity": "CRITICAL",
+      "engine": "PCGSolverEngine",
+      "filePath": "src/engine/structural-physics/PCGSolverEngine.ts",
+      "lines": "25-44",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "description": "Returns { x:[0,0], iterations:0, converged:true, residualNorm:0 } for a zero matrix with nonzero RHS [10,20].",
+      "evidenceRef": "EXP01"
+    },
+    {
+      "defectId": "DEF-004",
+      "severity": "CRITICAL",
+      "engine": "IndependentBRepValidator",
+      "filePath": "src/engine/cad-kernel/brep/IndependentBRepValidator.ts",
+      "lines": "213-214, 218",
+      "classification": "HARDCODED_RESULT",
+      "description": "Returns hardcoded volume=1000.0 and surfaceArea=600.0 regardless of solid dimensions (20x30x40 box is V=24000, A=5200).",
+      "evidenceRef": "EXP05"
+    },
+    {
+      "defectId": "DEF-005",
+      "severity": "CRITICAL",
+      "engine": "ExactNarrowPhaseProvider",
+      "filePath": "src/engine/collision-authority/narrow-phase/ExactNarrowPhaseProvider.ts",
+      "lines": "41-48",
+      "classification": "HARDCODED_RESULT",
+      "description": "Returns NO_COLLISION and minClearanceMm=10.0 when static tessellatedTriangles are supplied without motionSegment.",
+      "evidenceRef": "EXP04"
+    },
+    {
+      "defectId": "DEF-006",
+      "severity": "CRITICAL",
+      "engine": "CoreExecutionAuthorityInternal",
+      "filePath": "src/engine/execution/CoreExecutionAuthorityInternal.ts",
+      "lines": "14, 63-69",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "description": "Hardcoded SECRET_SALT=\"CORE_SECRET_SALT_2026\" and exported mintCompromisedGenericEnvelope() in production module.",
+      "evidenceRef": "Direct source inspection"
+    },
+    {
+      "defectId": "DEF-007",
+      "severity": "HIGH",
+      "engine": "DeterministicSolverRuntime",
+      "filePath": "src/engine/determinism/DeterministicSolverRuntime.ts",
+      "lines": "66-101, 113-114, 161",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "description": "Fixed 10-iteration loop with 0.42 residual decay, synthetic stress/temperature formulas, and hardcoded topologyHash TOP-12345678.",
+      "evidenceRef": "EXP07"
+    },
+    {
+      "defectId": "DEF-008",
+      "severity": "HIGH",
+      "engine": "TopologicalNamingEngine",
+      "filePath": "src/engine/topology/TopologicalNamingEngine.ts",
+      "lines": "16-25, 221, 266-274",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "description": "Ignores input ShapeHandle parameter and prefixes \"sha256-topo-\" onto a 32-bit shift hash.",
+      "evidenceRef": "EXP08"
+    },
+    {
+      "defectId": "DEF-009",
+      "severity": "HIGH",
+      "engine": "RevisionEngine",
+      "filePath": "src/engine/revision/RevisionEngine.ts",
+      "lines": "501-506, 570",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "description": "unlockEntity() permits hardcoded \"BYPASS_ADMIN\" bypass; exportRevisionPackage hashes payload before populating packageChecksum.",
+      "evidenceRef": "Direct source inspection"
+    },
+    {
+      "defectId": "DEF-010",
+      "severity": "HIGH",
+      "engine": "EvidenceIntegrityEngine",
+      "filePath": "src/engine/evidence/integrity/EvidenceIntegrityEngine.ts",
+      "lines": "286",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "description": "verifyDeterministicHash() with no arguments returns valid: true despite mismatched calculatedHash and expectedMerkleRoot.",
+      "evidenceRef": "EXP11"
+    },
+    {
+      "defectId": "DEF-011",
+      "severity": "HIGH",
+      "engine": "SECPProductionCertificationEngine",
+      "filePath": "src/engine/certification/SECPProductionCertificationEngine.ts",
+      "lines": "27, 205",
+      "classification": "HARDCODED_RESULT",
+      "description": "Hardcodes gitCommit \"e729a4c88b0113f8902d33451ea9401bfd781190\" while .git is absent, and self-reports CERTIFIED.",
+      "evidenceRef": "EXP10"
+    },
+    {
+      "defectId": "DEF-012",
+      "severity": "HIGH",
+      "engine": "ADSEEngine",
+      "filePath": "src/engine/adse/p0/ADSEEngine.ts",
+      "lines": "51-72, 218, 322-327",
+      "classification": "HARDCODED_RESULT",
+      "description": "Pre-seeds lifecycle gates as passed: true and hardcodes IMPLEMENT/BENCHMARK gates to passed: true.",
+      "evidenceRef": "Direct source inspection"
+    },
+    {
+      "defectId": "DEF-013",
+      "severity": "HIGH",
+      "engine": "EngineeringTruthCertificateEngine",
+      "filePath": "src/engine/certification/truth/EngineeringTruthCertificateEngine.ts",
+      "lines": "111, 140, 152",
+      "classification": "HARDCODED_RESULT",
+      "description": "Hardcodes issuedAt, determinism: true, and pseudo-signature \"SIG_CERT_\" + certificateHash.",
+      "evidenceRef": "Direct source inspection"
+    },
+    {
+      "defectId": "DEF-014",
+      "severity": "HIGH",
+      "engine": "CollisionPersistenceEngine / server.ts",
+      "filePath": "server.ts",
+      "lines": "167-193",
+      "classification": "CONTRACT_MISMATCH",
+      "description": "10 TypeScript errors caused by replay endpoints treating wrapper return as record and accessing nonexistent .provenanceHash.",
+      "evidenceRef": "verification_tsc_secp_server_output.txt"
+    },
+    {
+      "defectId": "DEF-015",
+      "severity": "MEDIUM",
+      "engine": "SpatialMaterialField / server.ts",
+      "filePath": "server.ts",
+      "lines": "299",
+      "classification": "CONTRACT_MISMATCH",
+      "description": "Calls SpatialMaterialField constructor with 8 arguments vs 5-7 expected (TS2554).",
+      "evidenceRef": "verification_tsc_secp_server_output.txt"
+    },
+    {
+      "defectId": "DEF-016",
+      "severity": "MEDIUM",
+      "engine": "ContactSolverEngine",
+      "filePath": "src/engine/fem/contact/ContactSolverEngine.ts",
+      "lines": "176-181",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "description": "Catch block silently falls back to diagonal scaling (-r/diag, defaulting diag=2e8) on linear solver failure.",
+      "evidenceRef": "Direct source inspection"
+    },
+    {
+      "defectId": "DEF-017",
+      "severity": "MEDIUM",
+      "engine": "IndependentDeterminismOracle",
+      "filePath": "src/engine/determinism/IndependentDeterminismOracle.ts",
+      "lines": "74-79",
+      "classification": "HARDCODED_RESULT",
+      "description": "Hardcodes cpuMatch/workerMatch/wasmMatch/gpuMatch=true and PASS for all 6 stages.",
+      "evidenceRef": "Direct source inspection"
+    },
+    {
+      "defectId": "DEF-018",
+      "severity": "MEDIUM",
+      "engine": "RansIteration",
+      "filePath": "src/engine/cfd3d/solvers/rans/RansIteration.ts",
+      "lines": "31-34, 46-52",
+      "classification": "STUB",
+      "description": "Momentum/continuity/turbulence linear assembly and solve are comments only; returns fixed residuals.",
+      "evidenceRef": "Direct source inspection"
+    },
+    {
+      "defectId": "DEF-019",
+      "severity": "MEDIUM",
+      "engine": "NonlinearSpatialSolver",
+      "filePath": "src/engine/gcs3d/NonlinearSpatialSolver.ts",
+      "lines": "74",
+      "classification": "STUB",
+      "description": "Hardcodes jacobianConditionNumber: 1.0 without nonlinear iteration.",
+      "evidenceRef": "Direct source inspection"
+    },
+    {
+      "defectId": "DEF-020",
+      "severity": "MEDIUM",
+      "engine": "AiCopilotEngine",
+      "filePath": "src/engine/aiCopilotEngine.ts",
+      "lines": "20-26",
+      "classification": "HARDCODED_RESULT",
+      "description": "Returns identical hardcoded truss recommendation regardless of prompt or load.",
+      "evidenceRef": "EXP09"
+    }
+  ]
+}

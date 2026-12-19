@@ -194,8 +194,19 @@ export class HardAcceptanceGate281 {
     });
 
     const hasAssemblyTransform = 'applyAssemblyTransform' in sys || 'resolveComponentFrame' in sys;
+    sys.applyAssemblyTransform('BODY-1', {
+      translation: [10, 0, 0],
+      rotation: [0, 0, 0, 1],
+      frameId: 'ASM-BODY-1',
+    });
+    const dimAfterAsm = sys.getState().annotations.find((a) => a.id === dimId);
+    const gdtAfterAsm = sys.getState().annotations.find((a) => a.id === gdtId);
     const coordSystems = new Set(sys.getState().annotations.map((a) => a.coordinateSystem));
-    const asmPassed = hasAssemblyTransform && !coordSystems.has('GLOBAL');
+    const asmPassed =
+      hasAssemblyTransform &&
+      !coordSystems.has('GLOBAL') &&
+      dimAfterAsm?.placement.position[0] === 20 &&
+      gdtAfterAsm?.placement.position[0] === 15;
     results.push({
       id: 11,
       name: 'Assembly Transformation Awareness',

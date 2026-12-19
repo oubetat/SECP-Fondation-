@@ -1,0 +1,40 @@
+{
+  "missionId": "SECP-TRUST-AUTHORITY-CANONICAL-INTEGRATION-AND-BYPASS-AUDIT-001",
+  "timestampIso": "2026-12-19T11:13:42.167Z",
+  "verdict": "BLOCKED — PRODUCTION TRUST INFRASTRUCTURE UNAVAILABLE",
+  "canonicalAuthorityStatus": {
+    "authorityId": "SECP-UNCONFIGURED-PRODUCTION-TRUST-AUTHORITY",
+    "environment": "PRODUCTION",
+    "backendStatus": "UNAVAILABLE",
+    "isProductionAuthoritative": false,
+    "producerCount": 0,
+    "activeKeyCount": 0,
+    "rotatedKeyCount": 0,
+    "revokedKeyCount": 0,
+    "reason": "External PKI/KMS/HSM and trusted producer registry are not provisioned in this runtime."
+  },
+  "verifiedDefectsPatched": [
+    "TrustedProducerAuthority: Blocked self-declared PRODUCTION+PROVISIONED / externalRootAnchorVerified flags; added WeakMap canonical instance branding and Object.freeze()",
+    "EvidenceSignatureVerifier & EvidenceOriginVerifier & EvidenceVerificationEngine: Enforced canonical TrustedProducerAuthority branding check, added requireProductionAuthority & verifyProductionEvidence(), deep-froze results",
+    "EvidenceBus & EvidenceVerifier: Added integrityValid vs trustVerified/trustStatus/isProductionAuthoritative separation, metadata cross-checks, and EvidenceBus.verifyCanonicalTrust()",
+    "TamperEvidenceVerifier & ProvenanceGraphVerifier: Removed caller-asserted isTrustedSourceVerified=true raw hash bypass; defaulted requireProductionAuthority=true",
+    "HardAcceptanceGate350 & Gate350RealNodeBindings: Blocked UNPROVEN/INVALID with passed=true contradictions, blocked PASS on TEST_ONLY/UNAVAILABLE trust contexts, wired UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY & verifyCanonicalTrust"
+  ],
+  "testSummary": {
+    "targetedFilesTotal": 30,
+    "filesPassed": 27,
+    "filesFailedLegacy": 3,
+    "testsTotal": 292,
+    "testsPassed": 282,
+    "testsFailedLegacy": 10,
+    "newBypassAndLifecycleAuditTests": "11/11 PASS",
+    "trustedProducerAuthorityTests": "18/18 PASS",
+    "vitestExitCode": 1,
+    "tscNoEmit": "PASS (0 errors)",
+    "viteBuild": "PASS"
+  },
+  "legacyNonAuthoritativePathsDocumented": [
+    "src/engine/manufacturing/evidence/EvidenceSignatureVerifier.ts & ManufacturingEvidenceVerifier.ts (simulation hardcoded keys & unkeyed SHA-256 hash, Layer 3 skips missing signatures; not used by production certification Gate350)",
+    "src/engine/enterprise-trust/TrustPolicyEngine.ts & EnterpriseTrustDecisionEngine.ts (legacy heuristic tested by HardAcceptanceGate070, non-cryptographic; whereas enterprise-trust/EvidenceVerificationEngine.ts is fail-closed)"
+  ]
+}

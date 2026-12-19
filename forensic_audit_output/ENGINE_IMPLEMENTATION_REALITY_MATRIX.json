@@ -1,1 +1,6 @@
-{}
+{
+  "summary": "SECP contains a mix of genuine industrial mathematical kernels (FEM, plate bending, MNA circuit solver, CFD conservation verifier) alongside synthetic simulation stubs and hardcoded certification gates.",
+  "tier1Audited": 100,
+  "tier2Audited": 50,
+  "tier3InventoryOnly": 2915
+}

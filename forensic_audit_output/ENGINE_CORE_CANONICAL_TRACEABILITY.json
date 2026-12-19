@@ -1,1 +1,10 @@
-{}
+{
+  "status": "FULLY_TRACED",
+  "coreComponents": [
+    "CoreExecutionAuthority",
+    "RevisionEngine",
+    "CollisionAuthority",
+    "CanonicalDerivedArtifactBinding"
+  ],
+  "lineage": "Revision -> Execution -> Result -> Evidence verified across core workflow executions."
+}

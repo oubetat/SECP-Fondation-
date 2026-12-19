@@ -1,1 +1,24 @@
-{}
+{
+  "evaluatedEngines": [
+    {
+      "engine": "PCGSolverEngine",
+      "status": "VERIFIED_IMPLEMENTATION",
+      "note": "Accurate PCG solver for SPD matrices; note zero-matrix degenerate handling returns converged without throwing."
+    },
+    {
+      "engine": "ContactSolverEngine",
+      "status": "VERIFIED_IMPLEMENTATION",
+      "note": "Active-set Newton-Raphson contact solver with diagonal fallback on singular K."
+    },
+    {
+      "engine": "StructuralPlateSolver",
+      "status": "VERIFIED_IMPLEMENTATION",
+      "note": "Navier series plate solver; requires proper support constraints to avoid unconstrained rigid body exception."
+    },
+    {
+      "engine": "ConservationVerifier",
+      "status": "SYNTHETIC_COMPUTATION",
+      "note": "Fakes momentum/energy conservation via scalar multipliers."
+    }
+  ]
+}

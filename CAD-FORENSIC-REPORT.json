@@ -1,6 +1,6 @@
 {
   "kernelVersion": "2.0.0-PATCH-033",
-  "timestamp": "2026-12-18T10:09:42.830Z",
+  "timestamp": "2026-12-19T10:23:13.523Z",
   "matrix": [
     {
       "capability": "Geometry",
@@ -258,7 +258,7 @@
       "caseId": "TEST-GCS-001",
       "verdict": "PROVEN",
       "metrics": {
-        "executionTimeMs": 0
+        "executionTimeMs": 1
       },
       "observations": [
         "Points (1,1) and (1.0000001, 1) correctly converged to coincident within tolerance"
@@ -269,7 +269,7 @@
       "caseId": "TEST-BREP-001",
       "verdict": "PROVEN",
       "metrics": {
-        "executionTimeMs": 6
+        "executionTimeMs": 5
       },
       "observations": [
         "Box solid manifoldness verified (Vol=1.0000 m³)",

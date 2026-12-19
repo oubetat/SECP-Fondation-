@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-MISSION-TRUST-AUTH-001",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "MISSION-TRUST-AUTH-001",
+  "canonicalArtifactHash": "4c5f017e541f1a3951cba081c630ddee15adf46729d5102d16c2f13a738dc429",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "MISSION_REPORT_PERSIST",
+    "producerType": "ENGINE",
+    "producerId": "capability:security.auditor",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "168ca15bd48e4eac5e9969cc7be6298efa6df627d4be9b42c8f90180f8412631",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "4819306a361dfb35857b1718a164a5b1b7bc8042ad0cc69357d5f40efea9f9dc",
+  "persistedAtIso": "2026-12-19T10:51:19.527Z",
+  "envelope": {
+    "evidenceId": "EVID-MISSION-TRUST-AUTH-001",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-MISSION-TRUST-AUTH-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-19T10:51:19.523Z",
+      "schemaVersion": "1.0.0",
+      "targetObjectId": "SECP-TRUST-AUTHORITY"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "MISSION_REPORT_PERSIST",
+      "producerType": "ENGINE",
+      "producerId": "capability:security.auditor",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "CORR-e131ebc379f9cef20d6a084c6ccd2952",
+      "engineeringObjectId": "SECP-TRUST-AUTHORITY"
+    },
+    "payload": {
+      "missionId": "SECP-TRUSTED-PRODUCER-AND-CRYPTOGRAPHIC-TRUST-AUTHORITY-IMPLEMENTATION-001",
+      "generatedAtIso": "2026-12-19T10:51:18.273Z",
+      "finalVerdict": "BLOCKED — NOT_CERTIFIED / LEVEL_0",
+      "trustBackendStatus": "UNAVAILABLE",
+      "isProductionAuthoritative": false,
+      "localBackendPersistenceStatus": "PERSISTED",
+      "productionCertificationPersistenceStatus": "UNAVAILABLE",
+      "externalPKIProvisioned": false,
+      "externalKMSOrHSMProvisioned": false,
+      "hardcodedProductionKeys": 0,
+      "testSuiteSummary": {
+        "vitestExitCode": 1,
+        "totalTestFiles": 21,
+        "passedTestFiles": 18,
+        "failedTestFiles": 3,
+        "totalTests": 191,
+        "passedTests": 181,
+        "failedTests": 10,
+        "newSuite": {
+          "file": "src/engine/trust/__tests__/TrustedProducerAuthority.test.ts",
+          "passed": 18,
+          "total": 18
+        },
+        "legacyFailuresUntouched": [
+          {
+            "file": "src/engine/evidence/__tests__/EngineeringEvidence.gate.test.ts",
+            "passed": 0,
+            "failed": [
+              "evaluates EngineeringEvidenceGate to PASS"
+            ]
+          },
+          {
+            "file": "src/engine/evidence/__tests__/EngineeringEvidence.test.ts",
+            "passed": 6,
+            "failed": [
+              "TEST 1: Create a valid Design Evidence object"
+            ]
+          },
+          {
+            "file": "src/engine/verification/__tests__/TamperEvidenceVerifier.test.ts",
+            "passed": 4,
+            "failed": [
+              "TEST-01: Untouched artifact evaluates to PASS with tamperDetected = false",
+              "TEST-02: Single-field canonical mutation is detected as FAIL with tamperDetected = true",
+              "TEST-03: Multiple-field mutation is detected as FAIL with tamperDetected = true",
+              "TEST-04: Restoring original artifact clears tamper state and returns PASS",
+              "TEST-07: Mutation behavior follows canonicalization contract (undefined properties omitted vs unsupported functions rejected)",
+              "TEST-08: Hash recomputation is independent from stored expected hash",
+              "TEST-10: HardAcceptanceGate014 evaluates dynamic scenarios without hardcoded PASS",
+              "INTEGRATION TEST: Verifies artifact with both Evidence and Provenance Graph linkage"
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "tscNoEmit": "PASS (0 errors via lint_applet)",
+        "viteBuild": "PASS (via compile_applet)"
+      },
+      "modifiedOrCreatedFiles": [
+        "src/engine/trust/TrustedProducerAuthorityTypes.ts",
+        "src/engine/trust/TrustedProducerAuthority.ts",
+        "src/engine/trust/__tests__/TrustedProducerAuthority.test.ts",
+        "src/engine/evidence/EvidenceVerificationTypes.ts",
+        "src/engine/evidence/EvidenceSignatureVerifier.ts",
+        "src/engine/evidence/EvidenceOriginVerifier.ts",
+        "src/engine/evidence/EvidenceVerificationEngine.ts",
+        "src/engine/evidence/EngineeringEvidence.ts",
+        "server.ts"
+      ],
+      "productionBlockers": [
+        "No external PKI / CA root anchor configured",
+        "No KMS / HSM private key custody or rotation infrastructure provisioned",
+        "No production-authoritative signed trusted producer registry provisioned",
+        "No enterprise WORM / immutable distributed database provisioned (local Node filesystem append-only store only)",
+        "Gate 350 remains 0/53 PASS, 53/53 UNPROVEN, NOT_CERTIFIED / LEVEL_0",
+        "10 legacy unsigned-evidence tests remain honestly failing (VITEST_EXIT=1)"
+      ]
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "cdbdc358821a6a35eb5374b8d281fa5471f6b4f973a2e7306150d53c67341f54",
+      "envelopeHash": "1231530d317d375607e31da192529218d5eb1b229ce79ddc3907c8743c3a52b4",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

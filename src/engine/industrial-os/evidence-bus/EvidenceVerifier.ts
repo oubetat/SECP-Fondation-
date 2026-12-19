@@ -16,11 +16,22 @@ import {
   EvidenceEnvelope,
   EvidenceEnvelopeCheck,
   EvidenceVerificationResult,
-  EvidenceVerificationState
+  EvidenceVerificationState,
+  ParentLinkVerificationStatus
 } from './types';
 import { EvidenceEnvelopeFactory } from './EvidenceEnvelopeFactory';
 import { EngineeringEventStore } from '../event-model/EngineeringEventStore';
 import { CapabilityRegistry } from '../capabilities/CapabilityRegistry';
+import type { EngineeringEvidence } from '../../evidence/EngineeringEvidenceTypes';
+import { EvidenceVerificationEngine } from '../../evidence/EvidenceVerificationEngine';
+import type {
+  EvidenceTrustAuthorityPort,
+  TrustBackendStatus
+} from '../../trust/TrustedProducerAuthorityTypes';
+import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority
+} from '../../trust/TrustedProducerAuthority';
 
 export interface EvidenceVerificationOptions {
   readonly verifyParentExistence?: boolean;
@@ -29,6 +40,11 @@ export interface EvidenceVerificationOptions {
   readonly capabilityRegistry?: CapabilityRegistry;
   readonly verifyEventCorrelation?: boolean;
   readonly eventStore?: EngineeringEventStore;
+  readonly trustAuthority?: EvidenceTrustAuthorityPort;
+  readonly requireTrustedProducer?: boolean;
+  readonly requireProductionAuthority?: boolean;
+  readonly evaluationTimeMs?: number;
+  readonly allowHistoricalRotatedKey?: boolean;
 }
 
 export class EvidenceVerifier {
@@ -43,6 +59,28 @@ export class EvidenceVerifier {
     const errors: string[] = [];
     const warnings: string[] = [];
     const timestamp = new Date().toISOString();
+
+    if (!envelope || typeof envelope !== 'object') {
+      errors.push('Evidence envelope is missing or malformed.');
+      return Object.freeze({
+        valid: false,
+        verificationState: 'REJECTED',
+        evidenceId: '',
+        payloadHashMatch: false,
+        envelopeHashMatch: false,
+        integrityValid: false,
+        trustVerified: false,
+        trustStatus: 'INVALID',
+        isProductionAuthoritative: false,
+        trustBackendStatus: 'UNAVAILABLE',
+        trustDetails: 'Evidence envelope is missing or malformed.',
+        parentEvidenceValid: undefined,
+        parentLinkStatus: 'NOT_APPLICABLE',
+        checks: Object.freeze([]),
+        errors: Object.freeze(errors),
+        warnings: Object.freeze(warnings)
+      });
+    }
 
     // 1. Schema & Structural Integrity Check
     let schemaValid = true;
@@ -142,26 +180,53 @@ export class EvidenceVerifier {
 
     // 4. Parent Evidence Linkage Check (if applicable)
     let parentEvidenceValid: boolean | undefined = undefined;
+    let parentLinkStatus: ParentLinkVerificationStatus = 'NOT_APPLICABLE';
     if (envelope.correlation?.parentEvidenceId) {
-      if (options.verifyParentExistence && options.parentResolver) {
-        const parent = options.parentResolver(envelope.correlation.parentEvidenceId);
-        parentEvidenceValid = parent !== undefined;
-        if (!parentEvidenceValid) {
-          errors.push(`Referenced parent evidence '${envelope.correlation.parentEvidenceId}' was not found.`);
+      if (options.verifyParentExistence === true && typeof options.parentResolver === 'function') {
+        try {
+          const parent = options.parentResolver(envelope.correlation.parentEvidenceId);
+          if (parent !== undefined) {
+            parentEvidenceValid = true;
+            parentLinkStatus = 'VERIFIED';
+          } else {
+            parentEvidenceValid = false;
+            parentLinkStatus = 'INVALID';
+            errors.push(`Referenced parent evidence '${envelope.correlation.parentEvidenceId}' was not found.`);
+          }
+        } catch (err: unknown) {
+          parentEvidenceValid = false;
+          parentLinkStatus = 'INVALID';
+          errors.push(
+            `Parent evidence resolver error for '${envelope.correlation.parentEvidenceId}': ${err instanceof Error ? err.message : String(err)}`
+          );
         }
-      } else {
-        parentEvidenceValid = true; // Syntactically present
-      }
 
-      checks.push({
-        checkId: 'CHK-PARENT-LINK',
-        name: 'Parent Evidence Causation Linkage',
-        status: parentEvidenceValid ? 'PASS' : 'FAIL',
-        details: parentEvidenceValid
-          ? `Parent evidence '${envelope.correlation.parentEvidenceId}' verified.`
-          : `Broken parent evidence linkage.`,
-        timestamp
-      });
+        checks.push({
+          checkId: 'CHK-PARENT-LINK',
+          name: 'Parent Evidence Causation Linkage',
+          status: parentLinkStatus === 'VERIFIED' ? 'PASS' : 'FAIL',
+          details:
+            parentLinkStatus === 'VERIFIED'
+              ? `Parent evidence '${envelope.correlation.parentEvidenceId}' verified.`
+              : `Broken parent evidence linkage.`,
+          timestamp
+        });
+      } else {
+        // Skipped check must NEVER be represented as verified PASS.
+        parentEvidenceValid = undefined;
+        parentLinkStatus = 'UNVERIFIED';
+        warnings.push(
+          `Parent evidence '${envelope.correlation.parentEvidenceId}' existence check was skipped (verifyParentExistence disabled or parentResolver missing); linkage is UNVERIFIED.`
+        );
+
+        checks.push({
+          checkId: 'CHK-PARENT-LINK',
+          name: 'Parent Evidence Causation Linkage',
+          status: 'UNPROVEN',
+          details: `Parent evidence '${envelope.correlation.parentEvidenceId}' existence check skipped; linkage is UNVERIFIED.`,
+          timestamp
+        });
+      }
     }
 
     // 5. Capability Source Validation (if applicable)
@@ -204,34 +269,163 @@ export class EvidenceVerifier {
       });
     }
 
-    const allPassed =
+    const parentCheckSatisfied =
+      parentLinkStatus === 'NOT_APPLICABLE' ||
+      (parentLinkStatus === 'VERIFIED' && parentEvidenceValid === true);
+
+    const integrityValid =
       schemaValid &&
       payloadHashMatch &&
       envelopeHashMatch &&
-      (parentEvidenceValid === undefined || parentEvidenceValid) &&
+      parentCheckSatisfied &&
       (capabilityValid === undefined || capabilityValid) &&
       (eventCorrelationValid === undefined || eventCorrelationValid);
+
+    // 7. Canonical Trusted Producer & Asymmetric Signature Verification
+    let trustVerified = false;
+    let trustStatus: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID' = 'UNPROVEN';
+    let trustAuthorityId: string | undefined = undefined;
+    let trustBackendStatus: TrustBackendStatus = 'UNAVAILABLE';
+    let isProductionAuthoritative = false;
+    let trustDetails = 'Integrity-only envelope check; canonical producer trust was not verified.';
+
+    const enforceTrust = options.requireTrustedProducer === true || options.trustAuthority !== undefined;
+    if (enforceTrust) {
+      const candidateEvidence =
+        envelope.payload &&
+        typeof envelope.payload === 'object' &&
+        (envelope.payload as Record<string, unknown>).engineeringEvidence &&
+        typeof (envelope.payload as Record<string, unknown>).engineeringEvidence === 'object'
+          ? ((envelope.payload as Record<string, unknown>).engineeringEvidence as EngineeringEvidence)
+          : undefined;
+
+      if (!options.trustAuthority) {
+        trustStatus = 'UNPROVEN';
+        trustVerified = false;
+        trustDetails = 'No canonical TrustedProducerAuthority configured for envelope trust verification.';
+        if (options.requireTrustedProducer) {
+          warnings.push(trustDetails);
+        }
+      } else if (!isCanonicalTrustedProducerAuthority(options.trustAuthority)) {
+        trustStatus = 'INVALID';
+        trustVerified = false;
+        trustDetails = 'Rejected non-canonical or spoofed trustAuthority on EvidenceVerifier.';
+        errors.push(trustDetails);
+      } else {
+        const brand = getCanonicalAuthorityBrand(options.trustAuthority);
+        trustAuthorityId = brand?.authorityId;
+        trustBackendStatus = brand?.backendStatus ?? 'UNAVAILABLE';
+
+        if (!candidateEvidence || typeof candidateEvidence.evidenceId !== 'string') {
+          trustStatus = 'UNPROVEN';
+          trustVerified = false;
+          trustDetails = 'Envelope payload does not embed a signed EngineeringEvidence record (`payload.engineeringEvidence`).';
+          if (options.requireTrustedProducer) {
+            warnings.push(trustDetails);
+          }
+        } else {
+          const evVerification = EvidenceVerificationEngine.verifyEvidence(candidateEvidence, {
+            trustAuthority: options.trustAuthority,
+            requireProductionAuthority: options.requireProductionAuthority,
+            evaluationTimeMs: options.evaluationTimeMs,
+            allowHistoricalRotatedKey: options.allowHistoricalRotatedKey
+          });
+          trustBackendStatus = evVerification.trustBackendStatus ?? trustBackendStatus;
+          trustAuthorityId = evVerification.trustAuthorityId ?? trustAuthorityId;
+          isProductionAuthoritative = Boolean(evVerification.isProductionAuthoritative);
+
+          // Cross-check envelope provenance/metadata against embedded canonical EngineeringEvidence
+          const embeddedProducerId = candidateEvidence.provenance?.producer?.id;
+          const envelopeMetaProducer =
+            typeof envelope.metadata?.producerId === 'string' ? envelope.metadata.producerId : undefined;
+          const corrProducer = envelope.correlation?.producerIdentityId;
+          const corrSubject = envelope.correlation?.engineeringObjectId;
+          const provenanceProducer = envelope.provenance?.producerId;
+          const explicitProducerConflict =
+            (envelopeMetaProducer && envelopeMetaProducer !== embeddedProducerId) ||
+            (corrProducer && corrProducer !== embeddedProducerId) ||
+            (corrSubject && candidateEvidence.subject?.identityId && corrSubject !== candidateEvidence.subject.identityId) ||
+            (provenanceProducer &&
+              provenanceProducer !== envelope.provenance?.sourceCapability &&
+              provenanceProducer !== embeddedProducerId);
+
+          if (explicitProducerConflict) {
+            trustStatus = 'INVALID';
+            trustVerified = false;
+            isProductionAuthoritative = false;
+            trustDetails = `Envelope trust metadata mismatch with embedded EngineeringEvidence producer/subject ('${embeddedProducerId}').`;
+            errors.push(trustDetails);
+          } else if (evVerification.valid && evVerification.verdict === 'PASS') {
+            trustStatus = 'PASS';
+            trustVerified = true;
+            trustDetails = `Canonical trust verified via '${trustAuthorityId}' (backendStatus=${trustBackendStatus}).`;
+          } else {
+            trustStatus =
+              evVerification.verdict === 'FAIL'
+                ? 'FAIL'
+                : evVerification.verdict === 'INVALID'
+                  ? 'INVALID'
+                  : 'UNPROVEN';
+            trustVerified = false;
+            trustDetails =
+              evVerification.errors[0] ||
+              evVerification.warnings[0] ||
+              `Canonical trust verification returned ${evVerification.verdict}.`;
+            if (trustStatus === 'FAIL' || trustStatus === 'INVALID') {
+              errors.push(...evVerification.errors);
+            } else if (options.requireTrustedProducer) {
+              warnings.push(...evVerification.warnings);
+            }
+          }
+        }
+      }
+
+      checks.push(
+        Object.freeze({
+          checkId: 'CHK-CANONICAL-TRUST',
+          name: 'Canonical Trusted Producer & Cryptographic Signature Check',
+          status: trustStatus,
+          details: trustDetails,
+          timestamp
+        })
+      );
+    }
+
+    const trustSatisfied = !options.requireTrustedProducer || trustVerified;
+    const allPassed = integrityValid && trustSatisfied;
 
     const verificationState: EvidenceVerificationState = allPassed
       ? 'VERIFIED'
       : !schemaValid
-      ? 'REJECTED'
-      : (payloadHashMatch === false || envelopeHashMatch === false)
-      ? 'QUARANTINED'
-      : 'REJECTED';
+        ? 'REJECTED'
+        : payloadHashMatch === false || envelopeHashMatch === false
+          ? 'QUARANTINED'
+          : trustStatus === 'FAIL' || trustStatus === 'INVALID'
+            ? 'REJECTED'
+            : parentLinkStatus === 'UNVERIFIED' || !trustSatisfied
+              ? 'UNVERIFIED'
+              : 'REJECTED';
 
-    return {
+    return Object.freeze({
       valid: allPassed,
       verificationState,
       evidenceId: envelope.evidenceId,
       payloadHashMatch,
       envelopeHashMatch,
+      integrityValid,
+      trustVerified,
+      trustStatus,
+      trustAuthorityId,
+      trustBackendStatus,
+      isProductionAuthoritative,
+      trustDetails,
       parentEvidenceValid,
+      parentLinkStatus,
       capabilityValid,
       eventCorrelationValid,
-      checks: Object.freeze(checks),
+      checks: Object.freeze(checks.map(c => Object.freeze({ ...c }))),
       errors: Object.freeze(errors),
       warnings: Object.freeze(warnings)
-    };
+    });
   }
 }

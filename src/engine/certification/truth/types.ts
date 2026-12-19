@@ -53,6 +53,7 @@ export interface CertificateVerificationResult {
   provenanceVerified: boolean;
   custodyVerified: boolean;
   signatureVerified: boolean;
+  signatureStatus?: 'AUTHENTIC' | 'UNPROVEN' | 'UNAVAILABLE' | 'INVALID';
   scopeValidated: boolean;
   revisionBindingVerified?: boolean;
   geometryBindingVerified?: boolean;
@@ -101,6 +102,8 @@ export interface EngineeringTruthCertificate {
   status: string;
   certificateHash: string;
   certificateSignature: string;
+  signingKeyId?: string;
+  signatureAlgorithm?: string;
   revocationReason?: string;
   revokedAt?: string;
   revokedBy?: string;

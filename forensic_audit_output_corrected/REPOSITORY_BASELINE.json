@@ -1,0 +1,228 @@
+{
+  "auditMission": "SECP-ENGINE-IMPLEMENTATION-REALITY-AUDIT-001 (EVIDENCE-BASED CORRECTION)",
+  "generatedAtUtc": "2026-12-18T19:29:32.356Z",
+  "workspacePath": "/app/applet",
+  "nodeVersion": "v22.24.0",
+  "typescriptVersion": "7.0.2",
+  "packageManager": "bun (inferred from presence of bun.lock; no package-lock.json, yarn.lock, or pnpm-lock.yaml)",
+  "lockfilesPresent": [
+    "bun.lock"
+  ],
+  "gitMetadataPresent": false,
+  "gitProvenanceNote": ".git directory is ABSENT; historical commit provenance cannot be established from the workspace.",
+  "missingExpectedFiles": [
+    "firebase-applet-config.json (imported by src/lib/firebase.ts:4)",
+    "node_modules/opencascade.js (required by src/engine/kernels/occt/loader.ts:34)"
+  ],
+  "wasmBinariesUnderPublicWasm": [
+    {
+      "file": "public/wasm/cfd_kernels.wasm",
+      "sizeBytes": 1421
+    },
+    {
+      "file": "public/wasm/engineering_kernels.wasm",
+      "sizeBytes": 14965
+    },
+    {
+      "file": "public/wasm/fea_kernels.wasm",
+      "sizeBytes": 3036
+    },
+    {
+      "file": "public/wasm/proof_of_life.wasm",
+      "sizeBytes": 908
+    }
+  ],
+  "tsconfig": {
+    "compilerOptions": {
+      "target": "ES2022",
+      "experimentalDecorators": true,
+      "useDefineForClassFields": false,
+      "module": "ESNext",
+      "types": [
+        "node",
+        "@webgpu/types"
+      ],
+      "lib": [
+        "ES2022",
+        "DOM",
+        "DOM.Iterable"
+      ],
+      "skipLibCheck": true,
+      "moduleResolution": "bundler",
+      "isolatedModules": true,
+      "moduleDetection": "force",
+      "allowJs": true,
+      "jsx": "react-jsx",
+      "paths": {
+        "@/*": [
+          "./*"
+        ]
+      },
+      "allowImportingTsExtensions": true,
+      "noEmit": true
+    },
+    "include": [
+      "src"
+    ]
+  },
+  "vitestConfigPath": "vitest.config.ts",
+  "sourceFileCounts": {
+    "srcTotalTsTsx": 5086,
+    "srcTestTsTsx": 704,
+    "secpTotalTsTsx": 9,
+    "secpTestTsTsx": 1,
+    "testsDirTotalTsTsx": 86,
+    "serverTsPresent": true
+  },
+  "compilerRuns": {
+    "baseTsconfig": {
+      "exitCode": 0,
+      "diagnostics": 0,
+      "log": "forensic_audit_output_corrected/verification_tsc_output.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "strictTsconfig": {
+      "exitCode": 0,
+      "diagnostics": 0,
+      "log": "forensic_audit_output_corrected/verification_tsc_strict_output.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "secpOnly": {
+      "exitCode": 0,
+      "diagnostics": 0,
+      "log": "forensic_audit_output_corrected/verification_tsc_secp_only.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "secpPlusServerTs": {
+      "exitCode": 1,
+      "diagnostics": 11,
+      "log": "forensic_audit_output_corrected/verification_tsc_secp_server_output.txt",
+      "sha256": "a5de391daf0d5dd0bc6efcfe74f85c934e5d83d2701c9730a140401e4eae9beb"
+    },
+    "testsWithViteEnv": {
+      "exitCode": 1,
+      "diagnostics": 178,
+      "log": "forensic_audit_output_corrected/verification_tsc_tests_with_env.txt",
+      "sha256": "f09a81e9edbaf9768b12a7a4e607cc796b6b608786ddbf921841c1bf318a58f8"
+    },
+    "testsWithoutViteEnv": {
+      "exitCode": 1,
+      "diagnostics": 179,
+      "log": "forensic_audit_output_corrected/verification_tsc_tests_without_env.txt",
+      "sha256": "6aa421f228567db2ee9f50b24ce3c13b15abac1983d11881f76c78b5676d568b"
+    }
+  },
+  "originalAuditIntegrityFailurePreservedAt": "forensic_audit_output/",
+  "originalArtifactsSnapshot": [
+    {
+      "fileName": "ENGINE_CORE_CANONICAL_TRACEABILITY.json",
+      "sizeBytes": 275,
+      "sha256": "2889eab1bbd95403c0eb1fd9c495e1a4727443bb35ae86e2d08ff812320be9a5"
+    },
+    {
+      "fileName": "ENGINE_IMPLEMENTATION_DEFECT_REGISTER.json",
+      "sizeBytes": 670,
+      "sha256": "5262f5ed2ba445f09371eda81a6bd471ae9e00b7ca464da3902bbc4ad9396a31"
+    },
+    {
+      "fileName": "ENGINE_IMPLEMENTATION_INVENTORY.json",
+      "sizeBytes": 287,
+      "sha256": "ebe071a5b581a41d4e29f8737601cd7b923a0b54a2d9a736485060efa6c3e597"
+    },
+    {
+      "fileName": "ENGINE_IMPLEMENTATION_REALITY_MATRIX.json",
+      "sizeBytes": 296,
+      "sha256": "0678d85f652347404fe9b29215b0f5d5793dcaba5726d98857a6950e452fd05d"
+    },
+    {
+      "fileName": "ENGINE_TIER_STRATIFICATION.json",
+      "sizeBytes": 376,
+      "sha256": "5165cdfca6bd2a5bbf333411102379084170d4fb569f5a3e5307873e199550ea"
+    },
+    {
+      "fileName": "NUMERICAL_COMPUTATION_EVIDENCE_MATRIX.json",
+      "sizeBytes": 829,
+      "sha256": "58dcb22ae495454a8618d86299457cb72d8475e7a30519c6a5ad0acd6bce7998"
+    },
+    {
+      "fileName": "PLACEHOLDER_STUB_MOCK_REGISTER.json",
+      "sizeBytes": 1763,
+      "sha256": "1ddbfc3719ea94e25ad5696c679bd952dbc097007839c9223e0aba36ee721a23"
+    },
+    {
+      "fileName": "REPOSITORY_BASELINE.json",
+      "sizeBytes": 481,
+      "sha256": "379449cc93444a5bc737db263d4a0fb7217a5e7bb5b6f718c62198803c0e96b2"
+    },
+    {
+      "fileName": "SECP_ENGINE_IMPLEMENTATION_REALITY_AUDIT_001.md",
+      "sizeBytes": 2592,
+      "sha256": "d53c0ae1d690a92d8d36e9e57e29d10304bae941ecdc88f9ece122bf4205b8c5"
+    },
+    {
+      "fileName": "SHA256_MANIFEST.txt",
+      "sizeBytes": 148,
+      "sha256": "2e6c286f59b5cd9085ffbd516c6be128f2dbac8c822d5d83014b9abf88cc9dfa"
+    },
+    {
+      "fileName": "TEST_ORACLE_INDEPENDENCE_MATRIX.json",
+      "sizeBytes": 492,
+      "sha256": "9d283c6bec2150d96bbb4b77ecbebc28b49c4db7af9dbb312191379d11b535a8"
+    },
+    {
+      "fileName": "TYPESCRIPT_DIAGNOSTIC_REGISTER.json",
+      "sizeBytes": 993,
+      "sha256": "69deccaf0320291d12df9583a93c0f5bb1c118694fa6cd3ff14ae6c338ee328f"
+    },
+    {
+      "fileName": "TYPESCRIPT_ROOT_CAUSE_CORRELATION.json",
+      "sizeBytes": 662,
+      "sha256": "7012a8a0192f574a0043b8f024faed85db855747d8bb5368552b02ac3b7bbee7"
+    },
+    {
+      "fileName": "VERIFICATION_GAP_REGISTER.json",
+      "sizeBytes": 415,
+      "sha256": "79a98dce034c192a852976dfdc6775a85c759546a99e339d5883b23bd4a1804c"
+    },
+    {
+      "fileName": "_secp_files.txt",
+      "sizeBytes": 339,
+      "sha256": "d6c0c8392f2db70b529e4a7a20e0ea6405b3b48f35e649bff5d44a91950e98e2"
+    },
+    {
+      "fileName": "_src_engine_files.txt",
+      "sizeBytes": 202601,
+      "sha256": "7245e034dc5643d80c0f64d2eebaa8a2bd6c8fdd6580da81f1ee29ff00c3c563"
+    },
+    {
+      "fileName": "_src_other_files.txt",
+      "sizeBytes": 88011,
+      "sha256": "55445795ca17f8717270afa62b7abc53b625be9c6b3202e6ba037643643928a0"
+    },
+    {
+      "fileName": "verification_tsc_secp_only.txt",
+      "sizeBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "fileName": "verification_tsc_secp_server_output.txt",
+      "sizeBytes": 1695,
+      "sha256": "a5de391daf0d5dd0bc6efcfe74f85c934e5d83d2701c9730a140401e4eae9beb"
+    },
+    {
+      "fileName": "verification_tsc_strict_output.txt",
+      "sizeBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "fileName": "verification_tsc_tests_output.txt",
+      "sizeBytes": 47137,
+      "sha256": "6aa421f228567db2ee9f50b24ce3c13b15abac1983d11881f76c78b5676d568b"
+    },
+    {
+      "fileName": "verification_tsc_tests_with_env.txt",
+      "sizeBytes": 47001,
+      "sha256": "f09a81e9edbaf9768b12a7a4e607cc796b6b608786ddbf921841c1bf318a58f8"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+secp/database/connection.ts
+secp/packages/engineering-types/src/index.ts
+secp/packages/geometry-api/src/index.ts
+secp/packages/shared/src/index.ts
+secp/packages/ui/src/index.ts
+secp/services/asset-service/src/server.ts
+secp/services/project-service/src/server.ts
+secp/services/provenance-service/src/server.ts
+secp/tests/ci_runner.test.ts

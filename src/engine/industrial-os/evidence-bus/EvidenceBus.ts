@@ -9,12 +9,28 @@ import {
 import { EvidenceVerifier } from "./EvidenceVerifier";
 import { EvidenceEnvelopeFactory } from "./EvidenceEnvelopeFactory";
 import { CapabilityRegistry } from "../capabilities/CapabilityRegistry";
+import { UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY } from "../../trust/TrustedProducerAuthority";
 
 interface InternalSubscription {
   subscriptionId: string;
   filter?: Partial<EvidenceEnvelope> & Record<string, unknown>;
   handler: (envelope: EvidenceEnvelope) => Promise<void> | void;
   createdAt: string;
+}
+
+export interface PersistentEvidenceAuthorityPort {
+  persist(request: {
+    envelope: EvidenceEnvelope;
+    binding: { canonicalRevision: string; canonicalArtifactHash: string };
+  }): {
+    ok: boolean;
+    persistenceStatus: 'PERSISTED' | 'UNAVAILABLE' | 'FAILED';
+    errorCode?: string;
+    errorMessage?: string;
+  };
+  getStatus(): {
+    persistenceStatus: 'PERSISTED' | 'UNAVAILABLE' | 'FAILED';
+  };
 }
 
 export class EvidenceBus {
@@ -26,6 +42,11 @@ export class EvidenceBus {
   private strictDelivery = false;
   private routingResults = new Map<string, EvidenceRoutingResult>();
   private lastRoutingResult?: EvidenceRoutingResult;
+  private persistentAuthority?: PersistentEvidenceAuthorityPort;
+  private bindingResolver?: (request: EvidencePublishRequest, envelope: EvidenceEnvelope) => {
+    canonicalRevision: string;
+    canonicalArtifactHash: string;
+  };
 
   public constructor() {}
 
@@ -46,6 +67,29 @@ export class EvidenceBus {
 
   public setStrictDelivery(enabled: boolean): void {
     this.strictDelivery = enabled;
+  }
+
+  public attachPersistentAuthority(
+    authority: PersistentEvidenceAuthorityPort,
+    bindingResolver?: (request: EvidencePublishRequest, envelope: EvidenceEnvelope) => {
+      canonicalRevision: string;
+      canonicalArtifactHash: string;
+    }
+  ): void {
+    this.persistentAuthority = authority;
+    this.bindingResolver = bindingResolver;
+  }
+
+  public detachPersistentAuthority(): void {
+    this.persistentAuthority = undefined;
+    this.bindingResolver = undefined;
+  }
+
+  public getPersistenceStatus(): 'PERSISTED' | 'UNAVAILABLE' | 'FAILED' {
+    if (!this.persistentAuthority) {
+      return 'UNAVAILABLE';
+    }
+    return this.persistentAuthority.getStatus().persistenceStatus;
   }
 
   public getLastRoutingResult(): EvidenceRoutingResult | undefined {
@@ -219,8 +263,23 @@ export class EvidenceBus {
     return this.query(filter);
   }
 
-  public verify(envelope: EvidenceEnvelope): EvidenceVerificationResult {
-    return EvidenceVerifier.verify(envelope);
+  public verify(
+    envelope: EvidenceEnvelope,
+    options?: import('./EvidenceVerifier').EvidenceVerificationOptions
+  ): EvidenceVerificationResult {
+    return EvidenceVerifier.verify(envelope, options);
+  }
+
+  public verifyCanonicalTrust(
+    envelope: EvidenceEnvelope,
+    options?: Omit<import('./EvidenceVerifier').EvidenceVerificationOptions, 'requireTrustedProducer'>
+  ): EvidenceVerificationResult {
+    return EvidenceVerifier.verify(envelope, {
+      ...options,
+      trustAuthority: options?.trustAuthority ?? UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY,
+      requireTrustedProducer: true,
+      requireProductionAuthority: options?.requireProductionAuthority ?? true
+    });
   }
 
   public publishSync(
@@ -264,6 +323,33 @@ export class EvidenceBus {
         return Reflect.has(target, prop);
       }
     });
+
+    // Fail-closed write-through when a canonical persistent authority is attached.
+    // Never append to in-memory transport storage if durable persistence fails or is UNAVAILABLE.
+    if (this.persistentAuthority) {
+      const binding = this.bindingResolver
+        ? this.bindingResolver(request, fullEnvelope)
+        : {
+            canonicalRevision:
+              typeof request.metadata?.canonicalRevision === 'string'
+                ? request.metadata.canonicalRevision
+                : '',
+            canonicalArtifactHash:
+              typeof request.metadata?.canonicalArtifactHash === 'string'
+                ? request.metadata.canonicalArtifactHash
+                : ''
+          };
+
+      const persistResult = this.persistentAuthority.persist({
+        envelope: fullEnvelope,
+        binding
+      });
+      if (!persistResult.ok || persistResult.persistenceStatus !== 'PERSISTED') {
+        throw new Error(
+          `[EvidenceBus] Canonical persistent commit rejected (${persistResult.persistenceStatus}${persistResult.errorCode ? `:${persistResult.errorCode}` : ''}): ${persistResult.errorMessage || 'Unknown persistence failure'}`
+        );
+      }
+    }
 
     this.storage.push(proxyEnvelope);
     this.route(proxyEnvelope);

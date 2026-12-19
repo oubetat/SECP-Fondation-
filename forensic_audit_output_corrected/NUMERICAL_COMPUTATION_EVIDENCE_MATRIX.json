@@ -1,0 +1,169 @@
+{
+  "sourceExperimentLog": "forensic_audit_output_corrected/numerical_experiments_raw.json",
+  "sourceExperimentLogSha256": "cbcfaac8ea2eb6e9bc6ee6ca532ead99634e9ee0330711a5425b653291804231",
+  "entries": [
+    {
+      "engineId": "T1-016",
+      "engine": "PCGSolverEngine",
+      "filePath": "src/engine/structural-physics/PCGSolverEngine.ts",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "experimentRef": "EXP01_PCGSolverEngine_ZeroMatrix",
+      "observedOutput": {
+        "x": [
+          0,
+          0
+        ],
+        "iterations": 0,
+        "converged": true,
+        "residualNorm": 0
+      },
+      "independentBasis": "Mathematically, A=0 with b=[10,20] has no solution and is non-SPD; returning converged: true with x=[0,0] and residualNorm=0 is invalid.",
+      "correctionFromOriginalReport": "Downgraded from original false VERIFIED_IMPLEMENTATION to IMPLEMENTATION_DEFECT."
+    },
+    {
+      "engineId": "T1-017",
+      "engine": "SparsePCGSolver",
+      "filePath": "src/engine/fem/core/SparsePCGSolver.ts",
+      "classification": "VERIFIED_IMPLEMENTATION",
+      "scopeLimitation": "Verified for SPD zero-diagonal rejection only; full large-scale iterative convergence accuracy not benchmarked in this run.",
+      "experimentRef": "EXP02_SparsePCGSolver_ZeroMatrix",
+      "observedOutput": {
+        "threw": true,
+        "message": "[PCG_NON_SPD_DIAGONAL] Matrix is not strictly positive-definite. Diagonal entry at index 0 is non-positive or non-finite: 0"
+      }
+    },
+    {
+      "engineId": "T1-001",
+      "engine": "ConservationVerifier",
+      "filePath": "src/engine/cfd3d/solvers/verification/ConservationVerifier.ts",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "experimentRef": "EXP03_ConservationVerifier_Equal, EXP03_ConservationVerifier_Scaled",
+      "observedOutput": {
+        "equal": {
+          "massImbalance": 0,
+          "momentumImbalance": 0,
+          "energyImbalance": 0,
+          "isConservative": true
+        },
+        "scaled": {
+          "massImbalance": 0.023809523809523725,
+          "momentumImbalance": 0,
+          "energyImbalance": 0.023809523809523725,
+          "isConservative": false
+        }
+      },
+      "independentBasis": "Mass conservation cannot imply momentum/energy conservation via arbitrary factors 1.05 and 1.1; EXP03 confirms momentumImbalance=0 specifically when inflows=10, outflows=9.523809523809524, sources=0.5 (10*1.05 - 9.5238*1.05 - 0.5 = 0)."
+    },
+    {
+      "engineId": "T1-010",
+      "engine": "ExactNarrowPhaseProvider",
+      "filePath": "src/engine/collision-authority/narrow-phase/ExactNarrowPhaseProvider.ts",
+      "classification": "HARDCODED_RESULT",
+      "experimentRef": "EXP04_ExactNarrowPhaseProvider_Static",
+      "observedOutput": {
+        "status": "NO_COLLISION",
+        "minClearanceMm": 10,
+        "maxPenetrationDepthMm": 0,
+        "volumetricInterferenceMm3": 0
+      },
+      "independentBasis": "Returns hardcoded minClearanceMm: 10 and NO_COLLISION for static tessellatedTriangles without motionSegment."
+    },
+    {
+      "engineId": "T1-009",
+      "engine": "IndependentBRepValidator",
+      "filePath": "src/engine/cad-kernel/brep/IndependentBRepValidator.ts",
+      "classification": "HARDCODED_RESULT",
+      "experimentRef": "EXP05_IndependentBRepValidator_Box20x30x40",
+      "observedOutput": {
+        "trueVolume": 24000,
+        "trueSurfaceArea": 5200,
+        "reportedVolume": 1000,
+        "reportedSurfaceArea": 600,
+        "isValid": true
+      },
+      "independentBasis": "Analytical 20x30x40 box has V=24000, A=5200. Validator reports V=1000, A=600 and isValid=true."
+    },
+    {
+      "engineId": "T1-002",
+      "engine": "DeterministicSolverRuntime",
+      "filePath": "src/engine/determinism/DeterministicSolverRuntime.ts",
+      "classification": "SYNTHETIC_COMPUTATION",
+      "experimentRef": "EXP07_DeterministicSolverRuntime",
+      "observedOutput": {
+        "requestedMaxIterations": 500,
+        "actualIterations": 10,
+        "residuals": [
+          0.42,
+          0.1764,
+          0.074088,
+          0.031117,
+          0.013069,
+          0.005489,
+          0.002305,
+          0.000968,
+          0.000407,
+          0.000171
+        ],
+        "topologyHash": "TOP-12345678",
+        "quantizedFields": {
+          "maxStressMPa": 124.770262690791,
+          "minStressMPa": 25.636649879537,
+          "maxDisplacementMM": 0.03098545852,
+          "strainEnergyJ": 0.188143988091
+        }
+      },
+      "independentBasis": "No PDE/stiffness matrix assembly; residuals decay identically by factor 0.42 over fixed 10 iterations regardless of requested maxIterations=500."
+    },
+    {
+      "engineId": "T1-020",
+      "engine": "StructuralFemEngine",
+      "filePath": "src/engine/structuralFem.ts",
+      "classification": "VERIFICATION_GAP",
+      "experimentRef": "EXP13_StructuralFemEngine_Sensitivity",
+      "observedOutput": {
+        "case1": {
+          "E_GPa": 200,
+          "F_N": 10000,
+          "maxDispMm": 142.05404803550937,
+          "maxStressMPa": 20710.227272727276
+        },
+        "case2": {
+          "E_GPa": 100,
+          "F_N": 20000,
+          "maxDispMm": 568.2161921420375,
+          "maxStressMPa": 41420.45454545455
+        },
+        "displacementRatio": 4,
+        "stressRatio": 2
+      },
+      "independentBasis": "Exhibits exact linear elasticity scaling (disp ratio=4.0, stress ratio=2.0 when E halved & F doubled), but not checked against an independent analytical benchmark solution in this run."
+    },
+    {
+      "engineId": "T1-019",
+      "engine": "StructuralPlateSolver",
+      "filePath": "src/engine/engineeringCore/StructuralPlateSolver.ts",
+      "classification": "NOT_PROVEN",
+      "experimentRef": null,
+      "observedOutput": null,
+      "independentBasis": "Downgraded from original VERIFIED_IMPLEMENTATION because no isolated analytical Navier plate benchmark output was captured in this audit."
+    },
+    {
+      "engineId": "T1-018",
+      "engine": "ContactSolverEngine",
+      "filePath": "src/engine/fem/contact/ContactSolverEngine.ts",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "experimentRef": null,
+      "observedOutput": null,
+      "independentBasis": "Downgraded from original VERIFIED_IMPLEMENTATION due to silent diagonal fallback (-r/diag, default 2e8) in catch block (lines 176-181) and lack of independent contact benchmark run."
+    },
+    {
+      "engineId": "T1-022",
+      "engine": "SECP082IndependentCFDVerifier",
+      "filePath": "src/engine/cfd3d/SECP082IndependentCFDVerifier.ts",
+      "classification": "VERIFIED_IMPLEMENTATION",
+      "experimentRef": "vitest_sample_raw.json (18/18 tests passed)",
+      "observedOutput": null,
+      "independentBasis": "Explicitly distinguished from fake ConservationVerifier (T1-001). Test suite covers prescribed inlet, wall normal flux, internal face sign cancellation, residual forgery detection, and physical plausibility."
+    }
+  ]
+}

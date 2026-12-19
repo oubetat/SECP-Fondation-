@@ -13,6 +13,9 @@ import { HardAcceptanceGateP8 } from './src/engine/collision-authority/HardAccep
 import { AIMaterialExplorationEngine } from './src/engine/fem/core/AIMaterialExplorationEngine';
 import { FEMModel } from './src/engine/fem/core/FEMTypes';
 import { SpatialMaterialField } from './src/engine/fem/core/SpatialMaterialField';
+import { CanonicalPersistentEvidenceAuthority } from './src/engine/industrial-os/evidence-bus/CanonicalPersistentEvidenceAuthority';
+import { EvidenceBus } from './src/engine/industrial-os/evidence-bus/EvidenceBus';
+import { UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY } from './src/engine/trust/TrustedProducerAuthority';
 
 async function startServer() {
   const app = express();
@@ -28,8 +31,13 @@ async function startServer() {
     console.error('[STARTUP_PROVIDER_INIT_WARN]', err);
   }
 
+  // Initialize Single Authoritative Persistent Evidence Backend
+  const evidenceAuthority = new CanonicalPersistentEvidenceAuthority();
+  EvidenceBus.getInstance().attachPersistentAuthority(evidenceAuthority);
+
   // Health and System Status
   app.get('/api/health', (_req, res) => {
+    const evStatus = evidenceAuthority.getStatus();
     res.json({
       status: 'OK',
       system: 'SECP Industrial OS v3 — Spatial Safety & Collision Authority Platform',
@@ -38,8 +46,66 @@ async function startServer() {
       defaultProvider: 'EXACT_NARROW_PHASE_PROVIDER_P1',
       supportedDomains: ['ASSEMBLY', 'CAM_MULTI_AXIS', 'KINEMATIC_MECHANISM', 'NC_SIMULATION'],
       truthThreadEvents: CollisionTruthThread.getEvents().length,
+      evidencePersistenceStatus: evStatus.persistenceStatus,
+      evidenceRecordCount: evStatus.recordCount,
       timestampIso: new Date().toISOString()
     });
+  });
+
+  // Canonical Persistent Evidence Authority Endpoints
+  app.get('/api/evidence/status', (_req, res) => {
+    const status = evidenceAuthority.getStatus();
+    const httpCode = status.persistenceStatus === 'UNAVAILABLE' ? 503 : status.persistenceStatus === 'FAILED' ? 500 : 200;
+    res.status(httpCode).json({
+      ...status,
+      trustAuthority: UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY.getStatus()
+    });
+  });
+
+  app.get('/api/evidence', (_req, res) => {
+    const listed = evidenceAuthority.listEntries();
+    if (!listed.ok) {
+      return res.status(listed.persistenceStatus === 'UNAVAILABLE' ? 503 : 500).json(listed);
+    }
+    return res.json(listed);
+  });
+
+  app.get('/api/evidence/:evidenceId', (req, res) => {
+    const expectedRevision = typeof req.query.canonicalRevision === 'string' ? req.query.canonicalRevision : undefined;
+    const expectedArtifactHash = typeof req.query.canonicalArtifactHash === 'string' ? req.query.canonicalArtifactHash : undefined;
+    const result = evidenceAuthority.getById(req.params.evidenceId, {
+      canonicalRevision: expectedRevision,
+      canonicalArtifactHash: expectedArtifactHash
+    });
+    if (result.ok) {
+      return res.json(result);
+    }
+    if (result.status === 'UNAVAILABLE') {
+      return res.status(503).json(result);
+    }
+    if (result.status === 'MISSING') {
+      return res.status(404).json(result);
+    }
+    return res.status(409).json(result);
+  });
+
+  app.post('/api/evidence', (req, res) => {
+    const { envelope, binding } = req.body || {};
+    const result = evidenceAuthority.persist({ envelope, binding });
+    if (result.ok) {
+      return res.status(201).json(result);
+    }
+    if (result.persistenceStatus === 'UNAVAILABLE') {
+      return res.status(503).json(result);
+    }
+    if (
+      result.errorCode === 'DUPLICATE_EVIDENCE_ID' ||
+      result.errorCode === 'REVISION_CONFLICT' ||
+      result.errorCode === 'ARTIFACT_HASH_CONFLICT'
+    ) {
+      return res.status(409).json(result);
+    }
+    return res.status(422).json(result);
   });
 
   // 1. Unified Collision Authority Evaluation Endpoint

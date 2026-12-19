@@ -127,7 +127,7 @@ export interface EvidenceEnvelopeCorrelation {
 export interface EvidenceEnvelopeCheck {
   readonly checkId: string;
   readonly name: string;
-  readonly status: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INCONCLUSIVE';
+  readonly status: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INCONCLUSIVE' | 'INVALID';
   readonly details?: string;
   readonly timestamp: string;
 }
@@ -237,13 +237,27 @@ export interface EvidenceRoutingResult {
   readonly errors: readonly { readonly subscriptionId: string; readonly error: string }[];
 }
 
+export type ParentLinkVerificationStatus =
+  | 'VERIFIED'
+  | 'UNVERIFIED'
+  | 'INVALID'
+  | 'NOT_APPLICABLE';
+
 export interface EvidenceVerificationResult {
   readonly valid: boolean;
   readonly verificationState: EvidenceVerificationState;
   readonly evidenceId: string;
   readonly payloadHashMatch: boolean;
   readonly envelopeHashMatch: boolean;
+  readonly integrityValid: boolean;
+  readonly trustVerified: boolean;
+  readonly trustStatus: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+  readonly trustAuthorityId?: string;
+  readonly trustBackendStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
+  readonly isProductionAuthoritative: boolean;
+  readonly trustDetails?: string;
   readonly parentEvidenceValid?: boolean;
+  readonly parentLinkStatus?: ParentLinkVerificationStatus;
   readonly capabilityValid?: boolean;
   readonly eventCorrelationValid?: boolean;
   readonly checks: readonly EvidenceEnvelopeCheck[];

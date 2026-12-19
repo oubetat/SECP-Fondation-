@@ -1,0 +1,80 @@
+{
+  "missionId": "SECP-CERTIFICATION-FAIL-CLOSED-REMEDIATION-001",
+  "capturedAtUtc": "2026-12-18T19:36:00Z",
+  "before": {
+    "missingRequiredValidation": {
+      "status": "CERTIFIED",
+      "hasCertificate": true,
+      "errors": []
+    },
+    "missingSigningKey": {
+      "status": "CERTIFIED",
+      "hasCertificate": true,
+      "signatureLen": 0
+    },
+    "skipSignatureVerification": {
+      "verdict": "CERTIFIED",
+      "signatureVerified": "UNPROVEN",
+      "signatureStatus": "UNPROVEN"
+    },
+    "wrongTrustedKey": {
+      "verdict": "CERTIFIED",
+      "signatureVerified": "UNPROVEN",
+      "signatureStatus": "UNAVAILABLE"
+    },
+    "missingCurrentResult": {
+      "verdict": "CERTIFIED",
+      "resultVerified": true,
+      "inputVerified": true,
+      "solverVerified": true,
+      "executionVerified": true,
+      "calculatedResultHash": "ECHOED_CERT_HASH",
+      "details": [
+        "Verification Warning: currentResult state is missing."
+      ]
+    }
+  },
+  "after": {
+    "missingRequiredValidation": {
+      "status": "UNPROVEN",
+      "hasCertificate": false,
+      "errors": [
+        "Standard validation reference 'ISO-99999-MISSING' required by policy is missing."
+      ]
+    },
+    "missingSigningKey": {
+      "status": "UNPROVEN",
+      "hasCertificate": false,
+      "errors": [
+        "Cryptographic signing failed or no signing key was provided; certificate cannot be certified."
+      ]
+    },
+    "skipSignatureVerification": {
+      "verdict": "UNPROVEN",
+      "signatureVerified": "UNPROVEN",
+      "signatureStatus": "UNPROVEN"
+    },
+    "wrongTrustedKey": {
+      "verdict": "UNPROVEN",
+      "signatureVerified": "UNPROVEN",
+      "signatureStatus": "UNAVAILABLE"
+    },
+    "validSignatureAndCompleteEvidence": {
+      "verdict": "CERTIFIED",
+      "signatureVerified": true,
+      "signatureStatus": "AUTHENTIC"
+    },
+    "missingCurrentResult": {
+      "verdict": "INVALID",
+      "resultVerified": false,
+      "inputVerified": false,
+      "solverVerified": false,
+      "executionVerified": false,
+      "calculatedResultHash": "",
+      "calculatedInputHash": "",
+      "details": [
+        "Verification failed: currentResult state is missing."
+      ]
+    }
+  }
+}

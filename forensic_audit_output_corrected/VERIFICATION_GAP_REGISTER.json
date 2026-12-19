@@ -1,0 +1,64 @@
+{
+  "gaps": [
+    {
+      "gapId": "GAP-001",
+      "severity": "HIGH",
+      "subsystem": "OCCT CAD Kernel",
+      "description": "opencascade.js package is not installed; loadOcct() falls back to mock instance."
+    },
+    {
+      "gapId": "GAP-002",
+      "severity": "HIGH",
+      "subsystem": "Firebase Config / Persistence",
+      "description": "firebase-applet-config.json is absent; masked by src/vite-env.d.ts wildcard declaration."
+    },
+    {
+      "gapId": "GAP-003",
+      "severity": "HIGH",
+      "subsystem": "Git Provenance",
+      "description": ".git directory is absent; historical commit provenance cannot be established."
+    },
+    {
+      "gapId": "GAP-004",
+      "severity": "HIGH",
+      "subsystem": "Unaudited Tier 1 Candidates",
+      "description": "991 of 1021 Tier 1 candidate runtime modules were not individually inspected (OUT_OF_SCOPE_PENDING_PHASE_2)."
+    },
+    {
+      "gapId": "GAP-005",
+      "severity": "MEDIUM",
+      "subsystem": "Unaudited Tier 2 Candidates",
+      "description": "807 of 811 Tier 2 candidate runtime modules were not individually inspected (NOT_PROVEN)."
+    },
+    {
+      "gapId": "GAP-006",
+      "severity": "MEDIUM",
+      "subsystem": "WebGPU Compute Shaders",
+      "description": "ComputeShaderManager.ts contains 20 @compute WGSL shaders; headless Node environment cannot execute/verify WebGPU hardware runs."
+    },
+    {
+      "gapId": "GAP-007",
+      "severity": "MEDIUM",
+      "subsystem": "WASM Binaries",
+      "description": "4 .wasm files exist in public/wasm/ (21 KB total), but runtime parity vs executeJsFallback() was not benchmarked."
+    },
+    {
+      "gapId": "GAP-008",
+      "severity": "MEDIUM",
+      "subsystem": "Full Vitest Suite Not Executed",
+      "description": "Executed 23 test files out of 791 total test files across src/, tests/, and secp/."
+    },
+    {
+      "gapId": "GAP-009",
+      "severity": "MEDIUM",
+      "subsystem": "Missing Independent Analytical Runs",
+      "description": "StructuralPlateSolver, NodalCircuitSolver, and full StructuralFemEngine analytical benchmarks were not executed to completion in this corrected pass."
+    },
+    {
+      "gapId": "GAP-010",
+      "severity": "HIGH",
+      "subsystem": "Original Audit Integrity Failure",
+      "description": "Initial forensic_audit_output/ contains an empty SHA256_MANIFEST.txt, missing verification_tsc_output.txt, unbacked 142/100/42/410/2915 counts, wrong TS root-cause attribution, and premature VERIFIED_IMPLEMENTATION ratings."
+    }
+  ]
+}

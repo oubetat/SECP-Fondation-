@@ -10,6 +10,7 @@ import { EngineeringTruthCertificateVerifier } from '../EngineeringTruthCertific
 import { TruthVerdict, CertificationScope } from '../types';
 import { RevisionLifecycleState } from '../../../revision/types';
 import { CanonicalDerivedArtifactBinding } from '../../../topology/CanonicalDerivedArtifactBinding';
+import { AttestationSigner } from '../../../attestation/AttestationSigner';
 import * as crypto from 'crypto';
 
 /**
@@ -20,6 +21,8 @@ import * as crypto from 'crypto';
  * across all six Gates.
  */
 describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
+  const truthKeyPair = AttestationSigner.generateTestKeyPair('ECDSA-P256-SHA256', 'KEY-TRUTH-TEST-01');
+  const trustedKeys = { [truthKeyPair.keyId]: truthKeyPair.publicKey };
   let revisionEngine: RevisionEngine;
   let revA: any;
   let revB: any;
@@ -184,11 +187,12 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
             { status: 'SUCCESS', details: 'Manufacturing verified' }
         ],
         scope: [CertificationScope.GEOMETRY, CertificationScope.SIMULATION_RESULT, CertificationScope.MANUFACTURING, CertificationScope.PHYSICAL_METROLOGY],
-        issuer: 'SECP-AUTHORITY'
+        issuer: 'SECP-AUTHORITY',
+        keyPair: truthKeyPair
     });
 
     // Verify Certificate
-    const verification = EngineeringTruthCertificateVerifier.verify(certificate);
+    const verification = EngineeringTruthCertificateVerifier.verify(certificate, undefined, { trustedPublicKeys: trustedKeys });
     expect(verification.overallVerdict).toBe(TruthVerdict.PASS);
   });
 
@@ -381,10 +385,11 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
             ],
             verificationSummaries: [{ status: 'SUCCESS', details: 'Partial verification' }],
             scope: [CertificationScope.GEOMETRY, CertificationScope.SIMULATION_RESULT, CertificationScope.MANUFACTURING, CertificationScope.PHYSICAL_METROLOGY],
-            issuer: 'SECP-AUTHORITY'
+            issuer: 'SECP-AUTHORITY',
+            keyPair: truthKeyPair
         });
 
-        const verification = EngineeringTruthCertificateVerifier.verify(certificate);
+        const verification = EngineeringTruthCertificateVerifier.verify(certificate, undefined, { trustedPublicKeys: trustedKeys });
         expect(verification.overallVerdict).toBe(TruthVerdict.UNPROVEN);
         expect(verification.findings.some(f => f.includes('EVIDENCE_CHAIN_INCOMPLETE'))).toBe(true);
     });
@@ -406,13 +411,14 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
             ],
             verificationSummaries: [{ status: 'SUCCESS', details: 'Verified' }],
             scope: [CertificationScope.GEOMETRY, CertificationScope.SIMULATION_RESULT, CertificationScope.MANUFACTURING, CertificationScope.PHYSICAL_METROLOGY],
-            issuer: 'SECP-AUTHORITY'
+            issuer: 'SECP-AUTHORITY',
+            keyPair: truthKeyPair
         });
 
         // TAMPER: Manually change the declared evidenceRootHash in the certificate
         const tamperedCert = { ...certificate, evidenceRootHash: 'FORGED_ROOT_HASH' };
 
-        const verification = EngineeringTruthCertificateVerifier.verify(tamperedCert);
+        const verification = EngineeringTruthCertificateVerifier.verify(tamperedCert, undefined, { trustedPublicKeys: trustedKeys });
         expect(verification.overallVerdict).toBe(TruthVerdict.INVALID); // because signature check fails when hash changes, or root dissonance
         expect(verification.findings.some(f => f.includes('EVIDENCE_ROOT_DISSONANCE') || f.includes('TAMPER_DETECTED'))).toBe(true);
     });
@@ -442,7 +448,8 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
             ],
             verificationSummaries: [{ status: 'SUCCESS', details: 'Verified' }],
             scope: [CertificationScope.GEOMETRY, CertificationScope.SIMULATION_RESULT, CertificationScope.MANUFACTURING, CertificationScope.PHYSICAL_METROLOGY],
-            issuer: 'SECP-AUTHORITY'
+            issuer: 'SECP-AUTHORITY',
+            keyPair: truthKeyPair
         });
 
         // TAMPER: Change the content hash of one evidence leaf without updating the Merkle root
@@ -450,7 +457,7 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
             certificate.evidenceLeaves[1].artifactContentHash = 'MALICIOUS_SUBSTITUTION';
         }
 
-        const verification = EngineeringTruthCertificateVerifier.verify(certificate);
+        const verification = EngineeringTruthCertificateVerifier.verify(certificate, undefined, { trustedPublicKeys: trustedKeys });
         // Either integrity check fails (if leaf is part of cert hash) or evidence root check fails
         expect(verification.overallVerdict).not.toBe(TruthVerdict.PASS);
         expect(verification.findings.some(f => f.includes('EVIDENCE_ROOT_DISSONANCE') || f.includes('TAMPER_DETECTED'))).toBe(true);
@@ -481,13 +488,14 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
             ],
             verificationSummaries: [{ status: 'SUCCESS', details: 'Verified' }],
             scope: [CertificationScope.GEOMETRY, CertificationScope.SIMULATION_RESULT, CertificationScope.MANUFACTURING, CertificationScope.PHYSICAL_METROLOGY],
-            issuer: 'SECP-AUTHORITY'
+            issuer: 'SECP-AUTHORITY',
+            keyPair: truthKeyPair
         });
 
         // TAMPER: Replace attestation root
         const tamperedCert = { ...certificate, attestationRoot: 'FORGED_ATTESTATION_ROOT' };
 
-        const verification = EngineeringTruthCertificateVerifier.verify(tamperedCert);
+        const verification = EngineeringTruthCertificateVerifier.verify(tamperedCert, undefined, { trustedPublicKeys: trustedKeys });
         expect(verification.overallVerdict).not.toBe(TruthVerdict.PASS);
         expect(verification.findings.some(f => f.includes('ATTESTATION_TAMPERED') || f.includes('TAMPER_DETECTED'))).toBe(true);
     });

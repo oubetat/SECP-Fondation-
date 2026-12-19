@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "4819306a361dfb35857b1718a164a5b1b7bc8042ad0cc69357d5f40efea9f9dc",
+  "updatedAtIso": "2026-12-19T10:51:19.527Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-MISSION-TRUST-AUTH-001",
+      "evidenceType": "VERIFICATION_EVIDENCE",
+      "canonicalRevision": "MISSION-TRUST-AUTH-001",
+      "canonicalArtifactHash": "4c5f017e541f1a3951cba081c630ddee15adf46729d5102d16c2f13a738dc429",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "168ca15bd48e4eac5e9969cc7be6298efa6df627d4be9b42c8f90180f8412631",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "4819306a361dfb35857b1718a164a5b1b7bc8042ad0cc69357d5f40efea9f9dc",
+      "persistedAtIso": "2026-12-19T10:51:19.527Z"
+    }
+  ]
+}

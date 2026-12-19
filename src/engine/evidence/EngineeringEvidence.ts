@@ -62,6 +62,7 @@ export class EngineeringEvidenceFactory {
       }),
       claims: Object.freeze([...input.claims!]),
       lineage: input.lineage ? Object.freeze({ ...input.lineage }) : undefined,
+      signature: input.signature ? Object.freeze({ ...input.signature }) : undefined,
       createdAt: input.createdAt!,
       metadata: input.metadata ? Object.freeze({ ...input.metadata }) : undefined
     };
@@ -79,8 +80,11 @@ export class EngineeringEvidenceFactory {
    * Independently verify the structural and cryptographic integrity of an Evidence object.
    * Replaces legacy verification with the PATCH-012 Verification Engine.
    */
-  public static verifyEngineeringEvidence(evidence: EngineeringEvidence): DetailedVerificationResult {
-    return EvidenceVerificationEngine.verifyEvidence(evidence);
+  public static verifyEngineeringEvidence(
+    evidence: EngineeringEvidence,
+    options?: import('../trust/TrustedProducerAuthorityTypes').EvidenceTrustVerificationOptions
+  ): DetailedVerificationResult {
+    return EvidenceVerificationEngine.verifyEvidence(evidence, options);
   }
 
   /**

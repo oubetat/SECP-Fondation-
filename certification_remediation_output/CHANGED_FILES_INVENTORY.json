@@ -1,0 +1,24 @@
+{
+  "missionId": "SECP-CERTIFICATION-FAIL-CLOSED-REMEDIATION-001",
+  "productionFilesModified": [
+    {
+      "path": "src/engine/certification/ResultCertificationEngine.ts",
+      "action": "MODIFIED",
+      "sizeBytes": 29593,
+      "sha256": "bed444dcf9a1275a5828c54d29d600fe9d48d0ad5bf1878b5ccb23b64bd478cf",
+      "summary": "Replaced .forEach() policy callbacks with for...of loops so missing requiredValidation fails closed as UNPROVEN (preserving prior errors); returned INVALID before signing if mandatory policy errors exist; returned UNPROVEN if signing fails or no signing key is supplied; required signatureVerified === true for CERTIFIED in verifyResultCertificate; returned UNPROVEN when non-signature checks pass but signatureVerified is UNPROVEN; added explicit detail strings for skipped/missing signatures; failed closed when currentResult is missing (resultVerified/inputVerified/solverVerified/executionVerified = false, recalculated result/input hashes cleared instead of echoing certificate hashes)."
+    }
+  ],
+  "testFilesCreated": [
+    {
+      "path": "src/engine/certification/__tests__/ResultCertificationFailClosed.test.ts",
+      "action": "CREATED",
+      "sizeBytes": 18083,
+      "sha256": "9454ee3fb226752d48cb1979f6d8cccecff7c1b5700be92456314d5177bc96f3",
+      "summary": "15 regression and adversarial tests verifying fail-closed behavior (including omitted currentResult) without modifying or weakening any pre-existing tests."
+    }
+  ],
+  "existingTestFilesModified": [],
+  "unrelatedProductionFilesModified": [],
+  "evidenceArtifactsDirectory": "certification_remediation_output/"
+}

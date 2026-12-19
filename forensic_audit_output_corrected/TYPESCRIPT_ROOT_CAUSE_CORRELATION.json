@@ -1,0 +1,121 @@
+{
+  "note": "Distinguishes exact compiler diagnostic codes from inferred root-cause clusters. Cascading errors are separated from independent root defects.",
+  "clusters": [
+    {
+      "clusterId": "RC-SRV-001",
+      "independentRootDefect": true,
+      "diagnosticCodes": [
+        "TS2339",
+        "TS2551"
+      ],
+      "diagnosticCount": 10,
+      "affectedFiles": [
+        "server.ts",
+        "src/engine/collision-authority/persistence/CollisionPersistenceEngine.ts"
+      ],
+      "lines": [
+        167,
+        168,
+        173,
+        174,
+        186,
+        187,
+        192,
+        193
+      ],
+      "rootCause": "Two contract mismatches in server.ts collision replay endpoints: (a) CollisionPersistenceEngine.reload() returns wrapper { record, verificationStatus, errors }, not CollisionPersistedRecord; (b) CanonicalCollisionResult defines .provenance, not .provenanceHash.",
+      "runtimeImpact": "High — /api/collision/replay and /api/collision/replay/:id pass undefined into CollisionAuthority.evaluate() and compare undefined === undefined for provenanceHash."
+    },
+    {
+      "clusterId": "RC-SRV-002",
+      "independentRootDefect": true,
+      "diagnosticCodes": [
+        "TS2554"
+      ],
+      "diagnosticCount": 1,
+      "affectedFiles": [
+        "server.ts",
+        "src/engine/fem/core/SpatialMaterialField.ts"
+      ],
+      "lines": [
+        299
+      ],
+      "rootCause": "server.ts calls new SpatialMaterialField(...) with 8 arguments, whereas constructor (SpatialMaterialField.ts:36-44) accepts 5-7 arguments.",
+      "runtimeImpact": "Medium — extra 8th argument (v.coordinateSystem) is silently ignored at runtime in JS."
+    },
+    {
+      "clusterId": "RC-CFG-001",
+      "independentRootDefect": true,
+      "diagnosticCodes": [
+        "TS2307"
+      ],
+      "diagnosticCount": 1,
+      "affectedFiles": [
+        "src/lib/firebase.ts",
+        "src/vite-env.d.ts"
+      ],
+      "lines": [
+        4
+      ],
+      "rootCause": "firebase-applet-config.json is absent from repo root; masked under tsconfig.json by wildcard declare module \"*/firebase-applet-config.json\" in src/vite-env.d.ts. Also note opencascade.js is not installed in node_modules and is similarly declared ambient in src/vite-env.d.ts.",
+      "runtimeImpact": "High — Firebase config missing at build/runtime unless provisioned externally; OCCT loader falls back to mock."
+    },
+    {
+      "clusterId": "RC-TST-ADSE-DRIFT",
+      "independentRootDefect": false,
+      "diagnosticCodes": [
+        "TS18048",
+        "TS2322",
+        "TS2339",
+        "TS2341",
+        "TS2345",
+        "TS2353",
+        "TS2554",
+        "TS2739",
+        "TS2741",
+        "TS2769",
+        "TS2820"
+      ],
+      "diagnosticCount": 178,
+      "uniqueFilesCount": 33,
+      "affectedFiles": [
+        "tests/adse/benchmark/ADSEBenchmarkASEB01.test.ts",
+        "tests/adse/benchmark/ADSEP11ReliabilityFailureTruth.test.ts",
+        "tests/adse/benchmark/ADSEP12SafetyTruthBenchmark.test.ts",
+        "tests/adse/benchmark/ADSEP13ConfigurationTruthBenchmark.test.ts",
+        "tests/adse/benchmark/SECPRealWorkbenchTruthE2E.test.ts",
+        "tests/adse/forensics/ADSEP11ForensicValidation.test.ts",
+        "tests/adse/forensics/ADSEP13ForensicValidation.test.ts",
+        "tests/adse/p0/authority/ADSEAuthority.test.ts",
+        "tests/adse/p1/adversarial/ADSEP1Adversarial.test.ts",
+        "tests/adse/p1/verification-intent/ADSEVerificationIntent.test.ts",
+        "tests/adse/p3/ADSEP3ReconciliationAndForensics.test.ts",
+        "tests/adse/p7/ADSEP7DigitalThread.test.ts",
+        "tests/adse/p7/ADSEP7StructuralCoupling.test.ts",
+        "tests/adse/p7/ADSEP7ThermalCoupling.test.ts",
+        "tests/adse/p8/ADSEP8AdversarialBattery.test.ts",
+        "tests/adse/p8/ADSEP8CanonicalRevisionInvalidation.test.ts",
+        "tests/adse/p8/ADSEP8GapClosure.test.ts",
+        "tests/adse/p9/ADSEP9AIGovernanceActionLevel.test.ts",
+        "tests/adse/p9/ADSEP9AIGovernanceProof.test.ts",
+        "tests/adse/p9/ADSEP9AdversarialBattery.test.ts",
+        "tests/adse/p9/ADSEP9CoreProvenanceRegression.test.ts",
+        "tests/adse/p9/ADSEP9GapClosure.test.ts",
+        "tests/adse/p9/ADSEP9MasterForensicTruthChain.test.ts",
+        "tests/adse/p9/ADSEP9NegativeGateBattery.test.ts",
+        "tests/adse/p9/ADSEP9PersistenceProof.test.ts",
+        "tests/adse/p9/ADSEP9VerificationCascadeInvariant.test.ts",
+        "tests/adse/workbench/ADSEWorkbenchCrossDomainAndTruth.test.ts",
+        "tests/adse/workbench/ADSEWorkbenchFullPipelineEndToEnd.test.tsx",
+        "tests/adse/workbench/ADSEWorkbenchVerification.test.ts",
+        "tests/e2e/SECP_TURBINE_INDUSTRIAL_TRUTH.ts",
+        "tests/forensic/SECPCFD083ForensicBattery.test.ts",
+        "tests/revision/RevisionImpactGeneric.test.ts",
+        "tests/verification/CfdForceStabilityClosure.test.ts"
+      ],
+      "rootCause": "Schema, enum literal, and API drift between tests/adse/ suite fixtures and current production TypeScript interfaces (e.g., ArchitecturalLayer, PowerLoadCriticality, ThreadEdgeType, RevisionEntityType, CommunicationExecution). NOT caused by src/vite-env.d.ts.",
+      "runtimeImpact": "Verification risk — vitest executes tests via esbuild/transform without full tsc typechecking, allowing stale test payloads to pass or execute against mismatched shapes."
+    }
+  ],
+  "originalReportErrorRebuttal": "The original report falsely attributed all 178 test diagnostics to CLUSTER-AMBIENT-MASKING (src/vite-env.d.ts). Actual raw output proves 0 of 178 test diagnostics involve firebase, opencascade, vite-env, or TS2307."
+}

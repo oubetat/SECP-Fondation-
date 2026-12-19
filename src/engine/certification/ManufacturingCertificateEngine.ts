@@ -291,10 +291,7 @@ export class ManufacturingCertificateEngine {
       );
     }
 
-    const success = errors.length === 0;
-    const certificationStatus: ManufacturingCertificationStatus = success ? 'CERTIFIED' : 'INVALID';
-    const certificateLevel: ManufacturingCertificationLevel = success ? 6 : stageLevel;
-
+    const hasPolicyErrors = errors.length > 0;
     const toolpathHash =
       toolpath.operations[0]?.toolpathHash || toolpath.manifestHash;
 
@@ -314,15 +311,33 @@ export class ManufacturingCertificateEngine {
     });
     const certificateId = `CERT-MFG-${fingerprintPayload.substring(0, 16).toUpperCase()}`;
 
-    let signature = `SIG-${fingerprintPayload.substring(0, 32)}`;
-    let signingKeyId = 'KEY-INTERNAL';
-    let signingAlgorithm = 'HMAC-SHA256';
-    if (keyPair) {
+    let signature = '';
+    let signingKeyId = '';
+    let signingAlgorithm = '';
+    let signingMissingOrUnproven = false;
+    if (!keyPair) {
+      signingMissingOrUnproven = true;
+      errors.push('Cryptographic signing key pair is required to issue a certified manufacturing certificate.');
+    } else {
       const sigRes = AttestationSigner.sign(fingerprintPayload, keyPair);
       signature = sigRes.signature;
       signingKeyId = sigRes.signingKeyId;
       signingAlgorithm = sigRes.algorithm;
+      if (sigRes.status !== 'AVAILABLE' || !sigRes.signature || !sigRes.signingKeyId) {
+        signingMissingOrUnproven = true;
+        errors.push(`Cryptographic signing failed with status '${sigRes.status}' for key '${keyPair.keyId}'.`);
+      }
     }
+
+    const success = errors.length === 0;
+    const certificationStatus: ManufacturingCertificationStatus = success
+      ? 'CERTIFIED'
+      : hasPolicyErrors
+        ? 'INVALID'
+        : signingMissingOrUnproven
+          ? 'UNPROVEN'
+          : 'INVALID';
+    const certificateLevel: ManufacturingCertificationLevel = success ? 6 : 0;
 
     const certificate: ManufacturingCertificate = {
       certificateId,
@@ -369,11 +384,11 @@ export class ManufacturingCertificateEngine {
 
     if (success) {
       this.certificates.set(certificateId, certificate);
+      this.signedMetadata.set(certificateId, {
+        payload: fingerprintPayload,
+        algorithm: signingAlgorithm,
+      });
     }
-    this.signedMetadata.set(certificateId, {
-      payload: fingerprintPayload,
-      algorithm: signingAlgorithm,
-    });
 
     return {
       success,
@@ -506,11 +521,21 @@ export class ManufacturingCertificateEngine {
       details.push('Certification policy ID mismatch');
     }
 
-    let signatureVerified: boolean | 'UNPROVEN' = true;
-    if (context.trustedPublicKeys) {
+    let signatureVerified: boolean | 'UNPROVEN' = 'UNPROVEN';
+    if (!cert.signature || cert.signature.trim() === '') {
+      signatureVerified = false;
+      details.push('Missing certificate signature.');
+    } else if (cert.signingKeyId === 'KEY-INTERNAL') {
+      signatureVerified = false;
+      details.push('KEY-INTERNAL identifier is not a valid cryptographic signature.');
+    } else if (!context.trustedPublicKeys || Object.keys(context.trustedPublicKeys).length === 0) {
+      signatureVerified = 'UNPROVEN';
+      details.push('Trusted public keys are missing; signature cannot be verified.');
+    } else {
       const meta = this.signedMetadata.get(cert.certificateId);
       if (!meta) {
         signatureVerified = 'UNPROVEN';
+        details.push('Signed metadata unavailable for signature verification.');
       } else {
         const sigCheck = AttestationSigner.verifySignature(
           meta.payload,
@@ -526,11 +551,12 @@ export class ManufacturingCertificateEngine {
           details.push('Cryptographic certificate signature verification failed');
         } else {
           signatureVerified = 'UNPROVEN';
+          details.push(`Cryptographic certificate signature verification status: ${String(sigCheck)}.`);
         }
       }
     }
 
-    const integrityVerified =
+    const nonSignatureVerified =
       inputVerified &&
       toolpathVerified &&
       collisionVerified &&
@@ -538,10 +564,15 @@ export class ManufacturingCertificateEngine {
       executionVerified &&
       inspectionVerified &&
       attestationVerified &&
-      policyVerified &&
-      signatureVerified === true;
+      policyVerified;
 
-    const verdict: ManufacturingCertificationStatus = integrityVerified ? 'CERTIFIED' : 'INVALID';
+    const integrityVerified = nonSignatureVerified && signatureVerified === true;
+
+    const verdict: ManufacturingCertificationStatus = integrityVerified
+      ? 'CERTIFIED'
+      : !nonSignatureVerified || signatureVerified === false
+        ? 'INVALID'
+        : 'UNPROVEN';
 
     return {
       certificateId: cert.certificateId,

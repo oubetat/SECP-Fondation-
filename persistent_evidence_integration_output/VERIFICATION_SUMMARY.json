@@ -1,0 +1,40 @@
+{
+  "missionId": "SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATION-001",
+  "status": "VERIFIED_WITHIN_INTEGRATION_SCOPE_PROD_BLOCKED",
+  "certificationVerdict": "NOT_CERTIFIED",
+  "maturityTier": "LEVEL_0",
+  "localBackendPersistenceStatus": "PERSISTED",
+  "productionCertificationPersistenceStatus": "UNAVAILABLE",
+  "changedFiles": [
+    "src/engine/industrial-os/evidence-bus/CanonicalPersistentEvidenceAuthority.ts",
+    "src/engine/evidence/__tests__/PersistentEvidenceAuthorityIntegrationRecovery.test.ts"
+  ],
+  "hardeningApplied": [
+    "Tightened SAFE_EVIDENCE_ID_REGEX to reject '..' segments",
+    "Added resolved-path containment assertion inside recordsDir in recordPathFor()",
+    "Added symlink and non-regular file rejection via lstatSync in getById()",
+    "Added bounded synchronous retry (2000ms) with Atomics.wait in acquireLock() for safe multi-process serialization"
+  ],
+  "verification": {
+    "vitestExitCode": 1,
+    "filesTotal": 19,
+    "filesPassed": 16,
+    "filesFailed": 3,
+    "testsTotal": 142,
+    "testsPassed": 132,
+    "testsFailed": 10,
+    "newIntegrationRecoverySuitePassed": "10/10",
+    "canonicalAuthoritySuitePassed": "13/13",
+    "fullExpressServerRestartTest": "PASS",
+    "multiProcessDistinctConcurrencyTest": "PASS (4/4 processes serialized, chain valid)",
+    "multiProcessSameIdRaceTest": "PASS (1 winner, 3 DUPLICATE_EVIDENCE_ID)",
+    "tscNoEmit": "PASS (0 errors via lint_applet: timeout 120 tsc --noEmit)",
+    "viteBuild": "PASS (via compile_applet)"
+  },
+  "honestLimitations": [
+    "Overall Vitest suite exit code is 1 because 10 legacy unsigned-evidence tests remain intentionally untouched and failing (TamperEvidenceVerifier.test.ts: 8, EngineeringEvidence.test.ts: 1, EngineeringEvidence.gate.test.ts: 1).",
+    "Local Node.js filesystem storage with fsync and SHA-256 hash chaining detects tampering and survives restarts, but is NOT enterprise WORM storage (a privileged OS administrator can still delete or alter files).",
+    "Container runs as root (uid 0), which bypasses POSIX 0o500 directory read-only checks; non-root deployments enforce POSIX permission rejection.",
+    "No external cloud WORM database or PKI/KMS/HSM authority is configured; trustStatus remains UNPROVEN and Gate 350 remains NOT_CERTIFIED / LEVEL_0 / UNAVAILABLE."
+  ]
+}

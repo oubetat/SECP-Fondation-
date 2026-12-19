@@ -1,0 +1,22 @@
+{
+  "defects": [
+    {
+      "defectId": "DEF-01",
+      "engine": "ResultCertificationEngine",
+      "severity": "CRITICAL",
+      "description": ".forEach return in validation check fails to abort certification loop."
+    },
+    {
+      "defectId": "DEF-02",
+      "engine": "ConservationVerifier",
+      "severity": "CRITICAL",
+      "description": "Momentum and energy imbalance calculated via arbitrary 1.05/1.1 scalar multipliers."
+    },
+    {
+      "defectId": "DEF-03",
+      "engine": "DeterministicSolverRuntime",
+      "severity": "HIGH",
+      "description": "PDE physics replaced with pseudo-random number decay and fixed 10-iteration formula."
+    }
+  ]
+}

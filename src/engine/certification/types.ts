@@ -107,6 +107,9 @@ export interface EngineeringResultCertificate {
   readonly issuer: string;
   readonly signature: string;
   readonly signingKeyId: string;
+  readonly signatureAlgorithm?: string;
+  readonly attestationHash?: string;
+  readonly policyVersion?: string;
   readonly canonicalPayloadHash: string;
   
   // Revocation fields

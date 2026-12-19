@@ -8,9 +8,11 @@ import {
   SimulationCertificationPolicy
 } from '../../engine/certification/simulationTypes';
 import { EngineeringPLMEngine } from '../../engine/plm/EngineeringPLMEngine';
+import { AttestationSigner } from '../../engine/attestation/AttestationSigner';
 
 describe('P6-007 — FEM EVIDENCE', () => {
   const engine = SimulationCertificateEngine.getInstance();
+  const testKeyPair = AttestationSigner.generateTestKeyPair('ECDSA-P256-SHA256', 'KEY-P6-007-FEM');
   
   beforeEach(() => {
     engine.resetRegistry();
@@ -96,7 +98,7 @@ describe('P6-007 — FEM EVIDENCE', () => {
     const { input, execution, result, matrix } = buildManifests();
     
     const certOutcome = engine.createSimulationCertificate({
-      input, execution, result, matrix, policy: basePolicy
+      input, execution, result, matrix, policy: basePolicy, keyPair: testKeyPair
     });
     
     expect(certOutcome.success).toBe(true);
@@ -132,7 +134,7 @@ describe('P6-007 — FEM EVIDENCE', () => {
   it('P6-007-D — Changed input generates new hash and old evidence is invalid for it', () => {
     const { input: inputA, execution, result, matrix } = buildManifests();
     const certOutcomeA = engine.createSimulationCertificate({
-      input: inputA, execution, result, matrix, policy: basePolicy
+      input: inputA, execution, result, matrix, policy: basePolicy, keyPair: testKeyPair
     });
     expect(certOutcomeA.success).toBe(true);
 

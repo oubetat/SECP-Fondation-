@@ -1,0 +1,49 @@
+SECP-CERTIFICATION-FAIL-OPEN-CONTAINMENT-001 — TEST & BUILD EVIDENCE
+====================================================================
+
+1. Pre-Patch Baseline P6 + Simulation Suite Run (unmodified)
+   Command: npx vitest run src/engine/certification/__tests__/SimulationCertificate.test.ts src/verification/p6/P6-001-EvidenceAuthority.test.ts src/verification/p6/P6-002-CanonicalEvidenceIdentity.test.ts src/verification/p6/P6-007-FEMEvidence.test.ts src/verification/p6/P6-008-CFDEvidence.test.ts src/verification/p6/P6-021-CompliancePolicyBinding.test.ts src/verification/p6/P6-026-ProductionCertification.test.ts
+   Exit Code: 0
+   Result: Test Files 7 passed (7) | Tests 33 passed (33)
+   Note: Passed prior to patch only because SimulationCertificateEngine silently synthesized KEY-INTERNAL/SIG- signatures when keyPair was omitted.
+
+2. Post-Patch Targeted Certification Vitest Run
+   Command: npx vitest run src/engine/certification/__tests__/CertificationFailOpenContainment.test.ts src/engine/certification/__tests__/SimulationCertificate.test.ts src/engine/certification/__tests__/ResultCertification.test.ts src/engine/certification/__tests__/AdversarialCertification.test.ts src/engine/certification/__tests__/ResultCertificationFailClosed.test.ts
+   Exit Code: 0
+   Result: Test Files 5 passed (5) | Tests 57 passed (57)
+     - CertificationFailOpenContainment.test.ts: 14 passed (54ms)
+     - ResultCertificationFailClosed.test.ts: 15 passed (39ms)
+     - AdversarialCertification.test.ts: 15 passed (30ms)
+     - ResultCertification.test.ts: 6 passed (25ms)
+     - SimulationCertificate.test.ts: 7 passed (22ms)
+   Note: Two expected OpenSSL ERR_OSSL_UNSUPPORTED stderr logs appear in CertificationFailOpenContainment.test.ts where invalid PEM ECDSA keys are intentionally passed to prove signing failures fail closed.
+
+3. Post-Patch Hard Acceptance Gates Evaluation (npx tsx -e)
+   Exit Code: 0
+   Result:
+     - HardAcceptanceGate164: PASS (18/18)
+     - HardAcceptanceGate165: PASS (26/26)
+
+4. Post-Patch P6 Integration Suite Run (pre-existing test files UNMODIFIED)
+   Command: npx vitest run src/verification/p6/P6-001-EvidenceAuthority.test.ts src/verification/p6/P6-002-CanonicalEvidenceIdentity.test.ts src/verification/p6/P6-007-FEMEvidence.test.ts src/verification/p6/P6-008-CFDEvidence.test.ts src/verification/p6/P6-021-CompliancePolicyBinding.test.ts src/verification/p6/P6-026-ProductionCertification.test.ts
+   Vitest Exit Code: 1 (VITEST_P6_EXIT=1)
+   Result: Test Files 3 passed | 3 failed (6) | Tests 22 passed | 4 failed (26)
+   Passing:
+     - P6-001-EvidenceAuthority.test.ts: 8/8 passed (includes pre-existing ECDSA fixture stderr warning)
+     - P6-002-CanonicalEvidenceIdentity.test.ts: 7/7 passed (includes pre-existing ECDSA fixture stderr warning)
+     - P6-021-CompliancePolicyBinding.test.ts: 2/2 passed
+   Failing (all 4 assertions fail closed solely because pre-existing test fixtures call createSimulationCertificate WITHOUT keyPair and expect success: true / CERTIFIED):
+     - P6-007-FEMEvidence.test.ts:102 (P6-007-A) — expected false to be true
+     - P6-007-FEMEvidence.test.ts:137 (P6-007-D) — expected false to be true
+     - P6-008-CFDEvidence.test.ts:143 (P6-008-A) — expected false to be true (CERT_ERRORS: ['CRYPTOGRAPHIC_SIGNING_REQUIRED: Signing key pair is required to issue a certified simulation certificate.'])
+     - P6-026-ProductionCertification.test.ts:73 (P6-026-A) — expected false to be true
+
+5. TypeScript Verification (lint_applet)
+   Command: timeout 120 tsc --noEmit
+   Exit Code: 0
+   Result: Linting completed successfully (0 errors)
+
+6. Production Build Verification (compile_applet)
+   Command: vite build
+   Exit Code: 0
+   Result: Build succeeded - the applet is compiled

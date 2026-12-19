@@ -1,0 +1,68 @@
+{
+  "status": "PARTIALLY_TRACED",
+  "correctionFromOriginalReport": "Downgraded from original false \"FULLY_TRACED\". Traceability is confirmed only along specific paths inspected directly, with explicit broken or missing links documented below.",
+  "verifiedLinks": [
+    {
+      "from": "src/engine/execution/CoreExecutionAuthority.ts",
+      "to": "src/engine/revision/RevisionEngine.ts",
+      "linkType": "REVISION_RESOLUTION",
+      "evidence": "CoreExecutionAuthority.ts imports RevisionEngine and queries getRevision()/getLatestReleasedRevision()."
+    },
+    {
+      "from": "src/engine/execution/CoreExecutionAuthority.ts",
+      "to": "src/engine/topology/CanonicalDerivedArtifactBinding.ts",
+      "linkType": "DERIVED_ARTIFACT_BINDING",
+      "evidence": "Calls CanonicalDerivedArtifactBinding.createBinding() during execute()."
+    },
+    {
+      "from": "src/engine/execution/CoreExecutionAuthority.ts",
+      "to": "src/engine/execution/GenericExecutionRegistry.ts",
+      "linkType": "REGISTRY_PERSISTENCE_TRIGGER",
+      "evidence": "Calls GenericExecutionRegistry.registerExecution(), which documents IndexedDB persistence/rehydration."
+    },
+    {
+      "from": "server.ts",
+      "to": "src/engine/collision-authority/CollisionAuthority.ts",
+      "linkType": "HTTP_API_ROUTE",
+      "evidence": "POST /api/collision/evaluate and /api/collision/replay."
+    },
+    {
+      "from": "server.ts",
+      "to": "src/engine/collision-authority/persistence/CollisionPersistenceEngine.ts",
+      "linkType": "HTTP_API_PERSISTENCE",
+      "evidence": "Calls CollisionPersistenceEngine.reload() — BROKEN CONTRACT (see RC-SRV-001)."
+    },
+    {
+      "from": "server.ts",
+      "to": "src/engine/fem/core/SpatialMaterialField.ts",
+      "linkType": "HTTP_API_MATERIAL_EXPLORE",
+      "evidence": "POST /api/material/explore constructs SpatialMaterialField with 8 args vs 5-7 expected (see RC-SRV-002)."
+    }
+  ],
+  "brokenOrMissingLinks": [
+    {
+      "component": "src/engine/execution/CoreExecutionAuthority.ts:606-613",
+      "issue": "Hardcodes CORE-BINDING-INTEGRITY-GATE and CORE-PRECISION-TOLERANCE-GATE to PASS instead of invoking domain verifiers."
+    },
+    {
+      "component": "src/engine/execution/CoreExecutionAuthority.ts:706-709",
+      "issue": "registerConflict() has an empty if-block where conflict provenance node wiring is unimplemented."
+    },
+    {
+      "component": "server.ts:167-193",
+      "issue": "Collision replay routes access .input/.result on wrapper object and .provenanceHash on CanonicalCollisionResult."
+    },
+    {
+      "component": "src/engine/kernels/occt/loader.ts",
+      "issue": "Missing opencascade.js dependency forces mock fallback; real OCCT geometry binding is broken."
+    },
+    {
+      "component": "src/lib/firebase.ts:4",
+      "issue": "Missing firebase-applet-config.json prevents verified Firebase persistence binding."
+    },
+    {
+      "component": "secp/database/connection.ts",
+      "issue": "No real database driver connected; mock sleep returns connected: true."
+    }
+  ]
+}

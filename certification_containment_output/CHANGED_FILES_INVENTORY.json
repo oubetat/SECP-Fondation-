@@ -1,0 +1,38 @@
+{
+  "missionId": "SECP-CERTIFICATION-FAIL-OPEN-CONTAINMENT-001",
+  "productionFilesModified": [
+    {
+      "path": "src/engine/certification/ManufacturingCertificateEngine.ts",
+      "action": "MODIFIED",
+      "sizeBytes": 21268,
+      "sha256": "dd163af2579bdcaf0e5ee134d84b51eb0d3f646d6ea8b1900167e304ae32e7e7",
+      "summary": "Removed synthetic SIG-/KEY-INTERNAL issuance fallback; required real cryptographic signing (missing/failed signing returns UNPROVEN unless policy errors failed -> INVALID, level 0, not stored in registry/signedMetadata); changed verifyManufacturingCertificate default signatureVerified from true to 'UNPROVEN'; rejected empty signature and KEY-INTERNAL as false; rejected missing/empty trustedPublicKeys and missing signedMetadata as 'UNPROVEN'; distinguished INVALID vs UNPROVEN verdict with integrityVerified/provenanceVerified=false and level=0 on non-CERTIFIED."
+    },
+    {
+      "path": "src/engine/certification/SimulationCertificateEngine.ts",
+      "action": "MODIFIED",
+      "sizeBytes": 23807,
+      "sha256": "f6abf4c721aa276be5a7325c6ebeecbda0bab271202c1972da2b37a72ca7bbd2",
+      "summary": "Removed synthetic SIG-/KEY-INTERNAL issuance fallback; required real cryptographic signing (missing keyPair -> UNPROVEN, failed signing or policy/registry error -> REJECTED, level 0); rejected KEY-INTERNAL in verifySimulationCertificate as false (never 'UNPROVEN'); rejected missing/empty trustedPublicKeys as 'UNPROVEN'; replaced signatureVerified !== false with signatureVerified === true; distinguished INVALID vs UNPROVEN verdict with integrityVerified=false and level=0 on non-CERTIFIED."
+    },
+    {
+      "path": "src/engine/certification/HardAcceptanceGate164.ts",
+      "action": "MODIFIED_DIRECT_DEPENDENCY",
+      "sizeBytes": 23423,
+      "sha256": "4ab264c8e79794b247db1bf66225f815f50f88190d093c556f64cabfc9a05ddf",
+      "summary": "Single-line update in SEC-164-02 (line 287): passed trustedPublicKeys: { [this.keyPair.keyId]: this.keyPair.publicKey } to verifySimulationCertificate using the gate's own existing signing keyPair so legitimate verification exercises real cryptographic verification under fail-closed rules. No assertions weakened."
+    }
+  ],
+  "testFilesCreated": [
+    {
+      "path": "src/engine/certification/__tests__/CertificationFailOpenContainment.test.ts",
+      "action": "CREATED",
+      "sizeBytes": 21695,
+      "sha256": "af8d09c3d68f258a55d06e8820c2ce272e83bfd6c60c75d8f5e28f6eb6013e6c",
+      "summary": "14 adversarial and regression tests directly executing ManufacturingCertificateEngine and SimulationCertificateEngine across missing/empty trusted keys, missing/invalid signatures, KEY-INTERNAL identifiers, failed signing, policy failures, tampered inputs, and legitimate certification paths."
+    }
+  ],
+  "existingTestFilesModified": [],
+  "unrelatedProductionFilesModified": [],
+  "evidenceArtifactsDirectory": "certification_containment_output/"
+}

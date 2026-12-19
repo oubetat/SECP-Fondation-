@@ -219,11 +219,18 @@ export class HardAcceptanceGate277 {
     featActive.status = 'SUPPRESSED';
     const featSuppressedRes = SelectionContractEvaluator.validate(featRef, evalDoc);
 
-    // Unimplemented GPU picking buffer readback & bidirectional Tree->Viewport sync
+    // Exercise bidirectional Tree -> Viewport synchronization before checking check #11
+    selectionSys.syncFromTree([
+      { entityId: 'TREE-FACE-001', entityType: 'FACE', parentPartId: 'PART-P001', parentBodyId: 'BODY-B001' }
+    ]);
+    const treeSyncApplied = selectionSys.getState().activeEntity?.entityId === 'TREE-FACE-001';
+    selectionSys.syncFromTree([]);
+
+    // GPU picking buffer readback & bidirectional Tree->Viewport sync
     const hasGpuPickingBuffer =
       'readGpuPickingBuffer' in hitTester && 'decodePickingColor' in hitTester;
     const hasTreeToViewportSync =
-      'syncFromTree' in selectionSys && emittedEvents.some(e => e.source === 'TREE');
+      'syncFromTree' in selectionSys && treeSyncApplied && emittedEvents.some(e => e.source === 'TREE');
 
     const results: SelectionGateCheck277[] = [
       {
