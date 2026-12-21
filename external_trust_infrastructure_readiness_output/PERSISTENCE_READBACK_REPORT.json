@@ -1,0 +1,18 @@
+{
+  "missionId": "SECP-EXTERNAL-TRUST-INFRASTRUCTURE-READINESS-AND-ACTIVATION-001",
+  "evidenceId": "EVID-INFRA-READINESS-001",
+  "bundleDigest": "023b12e3c76f81e675c55a04ee80f41841709b766b65cf9af7f246ba9f00385e",
+  "persistResult": {
+    "ok": true,
+    "persistenceStatus": "PERSISTED",
+    "trustStatus": "UNPROVEN"
+  },
+  "childProcessReadback": {
+    "ok": true,
+    "persistenceStatus": "PERSISTED",
+    "trustStatus": "UNPROVEN",
+    "chainValid": true,
+    "recordCount": 1,
+    "recordDigest": "cac41e9c366f908644d4704706623d688cc4d4b8d4cda1b2c9fbded116601aaf"
+  }
+}

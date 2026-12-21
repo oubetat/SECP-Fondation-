@@ -4,8 +4,8 @@
     "machineProfileId": "MACHINE_TRUNNION_5AXIS_01",
     "controllerProfileId": "FANUC_31i_B5",
     "sourceToolpathId": "TP_REPORT_107",
-    "startedAt": "2026-12-17T08:23:42.801Z",
-    "completedAt": "2026-12-17T08:23:42.801Z",
+    "startedAt": "2026-12-19T11:37:29.918Z",
+    "completedAt": "2026-12-19T11:37:29.918Z",
     "entries": [
       {
         "step": "INITIALIZATION",

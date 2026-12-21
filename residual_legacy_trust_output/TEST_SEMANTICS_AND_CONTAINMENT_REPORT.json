@@ -1,0 +1,52 @@
+{
+  "missionId": "SECP-RESIDUAL-LEGACY-TRUST-PATHS-AND-TEST-SEMANTICS-REMEDIATION-001",
+  "verdict": "BLOCKED — PRODUCTION TRUST INFRASTRUCTURE UNAVAILABLE",
+  "timestampIso": "2026-12-20T08:56:16.697Z",
+  "bundleDigestSha256": "dcfcdf91ff2c6758bd47fda33e3d962774ee37e359a4ed8f00648186092b6b84",
+  "typecheck": {
+    "command": "npx tsc --noEmit",
+    "exitCode": 0,
+    "errors": 0
+  },
+  "build": {
+    "command": "compile_applet",
+    "status": "PASS"
+  },
+  "vitestUnique": {
+    "filesTotal": 20,
+    "filesPassed": 18,
+    "filesFailed": 2,
+    "testsTotal": 198,
+    "testsPassed": 196,
+    "testsFailed": 2,
+    "failedDetails": [
+      {
+        "file": "src/engine/evidence/__tests__/EngineeringEvidence.gate.test.ts",
+        "failedTests": [
+          "PATCH-011 — Engineering Evidence Gate Suite evaluates EngineeringEvidenceGate to PASS"
+        ]
+      },
+      {
+        "file": "src/engine/evidence/__tests__/EngineeringEvidence.test.ts",
+        "failedTests": [
+          "PATCH-011 — Engineering Evidence Object Model Unit Tests TEST 1: Create a valid Design Evidence object"
+        ]
+      }
+    ]
+  },
+  "fourOriginalFailuresResolution": {
+    "truth/HydraulicPumpTruthThread.test.ts": "FIXED_FIXTURE_EXPLICIT_VERIFIED_FROM_EXECUTED_STEPS (10/10 PASS)",
+    "simulation/HydraulicPumpTruthThread.test.ts": "FIXED_FIXTURE_EXPLICIT_VERIFIED_FROM_EXECUTED_STEPS (17/17 PASS)",
+    "EngineeringEvidence.gate.test.ts": "KEPT_HONESTLY_FAILING (unsigned, no canonical TrustedProducerAuthority)",
+    "EngineeringEvidence.test.ts": "KEPT_HONESTLY_FAILING (TEST 1 unsigned, no canonical TrustedProducerAuthority)"
+  },
+  "legacyPathsContained": {
+    "EnterpriseEvidenceEngine": "INTEGRITY_ONLY_NON_AUTHORITATIVE (verifyEvidenceDetailed added)",
+    "IndependentEnterpriseEvidenceVerifier": "INTEGRITY_ONLY_NON_AUTHORITATIVE",
+    "HardAcceptanceGate121": "INTEGRITY_ONLY_NON_AUTHORITATIVE",
+    "HardAcceptanceGate163": "TEST_ONLY_HMAC / trustStatus=FAIL / BLOCKED_TEST_ONLY / signatureAuthenticity=UNPROVEN",
+    "HardAcceptanceGate164": "TEST_ONLY_HMAC / trustStatus=FAIL / BLOCKED_TEST_ONLY / UI amber warning",
+    "HardAcceptanceGate165": "TEST_ONLY_HMAC / trustStatus=FAIL / BLOCKED_TEST_ONLY / fake signature removed from UI",
+    "HardAcceptanceGate166": "NO_AUTHORITY / verdict=FAIL / trustStatus=FAIL / INELIGIBLE (CHECK-166-EVIDENCE-COMPLETENESS)"
+  }
+}

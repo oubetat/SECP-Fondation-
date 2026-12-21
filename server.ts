@@ -16,6 +16,7 @@ import { SpatialMaterialField } from './src/engine/fem/core/SpatialMaterialField
 import { CanonicalPersistentEvidenceAuthority } from './src/engine/industrial-os/evidence-bus/CanonicalPersistentEvidenceAuthority';
 import { EvidenceBus } from './src/engine/industrial-os/evidence-bus/EvidenceBus';
 import { UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY } from './src/engine/trust/TrustedProducerAuthority';
+import { detectCallerTrustOverrideAttempt } from './src/engine/trust/CanonicalTrustConsumptionContract';
 
 async function startServer() {
   const app = express();
@@ -90,7 +91,24 @@ async function startServer() {
   });
 
   app.post('/api/evidence', (req, res) => {
-    const { envelope, binding } = req.body || {};
+    const body = req.body || {};
+    const { envelope, binding } = body;
+    const overrideViolations = [
+      ...detectCallerTrustOverrideAttempt(body),
+      ...detectCallerTrustOverrideAttempt(envelope),
+      ...detectCallerTrustOverrideAttempt((envelope as Record<string, unknown> | undefined)?.metadata)
+    ];
+    if (overrideViolations.length > 0) {
+      return res.status(422).json({
+        ok: false,
+        persistenceStatus: 'FAILED',
+        errorCode: 'CALLER_TRUST_OVERRIDE_REJECTED',
+        errorMessage: overrideViolations.join('; '),
+        trustStatus: 'INVALID',
+        isProductionAuthoritative: false,
+        violations: overrideViolations
+      });
+    }
     const result = evidenceAuthority.persist({ envelope, binding });
     if (result.ok) {
       return res.status(201).json(result);

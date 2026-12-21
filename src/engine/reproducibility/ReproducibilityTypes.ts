@@ -237,11 +237,223 @@ export interface ResultPackage {
   resultHash: string;
 }
 
+export type ReproductionTrustScope =
+  | 'PRODUCTION_TRUSTED'
+  | 'TEST_ONLY'
+  | 'UNPROVEN'
+  | 'UNAVAILABLE'
+  | 'REJECTED';
+
+export type ReproductionExecutionScope = 'IN_PROCESS_SIMULATED' | 'EXTERNAL_CLEAN_CONTAINER';
+
+export interface ExternalContainerAttestation {
+  readonly schemaVersion: 'SECP-EXT-CONTAINER-ATTEST-V1';
+  readonly attestationId: string;
+  readonly executionSessionId: string;
+  readonly runnerId: string;
+  readonly producerId: string;
+  readonly containerRuntime: string;
+  readonly containerId: string;
+  readonly imageName: string;
+  readonly imageDigestSha256: string;
+  readonly dependencyLockHash: string;
+  readonly environmentFingerprintHash: string;
+  readonly executedPackageId: string;
+  readonly executedCaseId: string;
+  readonly executedPackageVersion: string;
+  readonly executedInputHash: string;
+  readonly executedPackageHash: string;
+  readonly reproducedResultHash: string;
+  readonly reproducedPackageHash: string;
+  readonly reproducedEvidenceHash: string;
+  readonly reproducedRuntimeHash: string;
+  readonly executedAt: string;
+  readonly expiresAt?: string;
+  readonly isSimulated: false;
+  readonly trustStatus: Extract<ReproductionTrustScope, 'PRODUCTION_TRUSTED' | 'TEST_ONLY'>;
+  readonly isProductionAuthoritative: boolean;
+  readonly signatureAlgorithm: ReproductionSignatureAlgorithm;
+  readonly publicKeyId: string;
+  readonly signedAt: string;
+  readonly canonicalPayloadDigestSha256: string;
+  readonly signatureBase64: string;
+}
+
+export interface ExternalRunnerVerifierPort {
+  readonly verifierId: string;
+  readonly environment: 'PRODUCTION' | 'TEST_ONLY';
+  readonly backendStatus: 'PROVISIONED' | 'TEST_ONLY' | 'UNAVAILABLE';
+  readonly isProductionAuthoritative: boolean;
+  verifyCanonicalSignature(input: {
+    readonly canonicalString: string;
+    readonly payloadDigestSha256: string;
+    readonly signatureBase64: string;
+    readonly algorithm: ReproductionSignatureAlgorithm;
+    readonly publicKeyId: string;
+    readonly producerId: string;
+    readonly signedAt: string;
+    readonly evaluationTimeMs?: number;
+  }): { readonly valid: boolean; readonly reason: string; readonly errorCode?: string };
+}
+
+export type ExternalAttestationReplayDurabilityMode =
+  | 'DURABLE_PERSISTED'
+  | 'IN_MEMORY_PROCESS_LOCAL_NON_DURABLE'
+  | 'UNAVAILABLE';
+
+export type ExternalAttestationStateBackendStatus =
+  | 'PERSISTED_LOCAL_DURABLE'
+  | 'UNAVAILABLE';
+
+export interface ExternalAttestationConsumeInput {
+  readonly attestationId: string;
+  readonly sessionKey: string;
+  readonly runnerId: string;
+  readonly producerId: string;
+  readonly executedPackageHash: string;
+  readonly canonicalPayloadDigestSha256: string;
+  readonly executedAtMs: number;
+  readonly expiresAtMs?: number;
+  readonly callerScope: 'PRODUCTION' | 'TEST_ONLY';
+  readonly authorityEnvironment: 'PRODUCTION' | 'TEST_ONLY';
+  readonly runnerIsProductionAuthoritative: boolean;
+}
+
+export interface ExternalAttestationTrustBoundaryReport {
+  readonly storeId: string;
+  readonly environment: 'PRODUCTION' | 'TEST_ONLY';
+  readonly backendType: 'NODE_FS_DURABLE_LEDGER' | 'UNAVAILABLE';
+  readonly backendStatus: ExternalAttestationStateBackendStatus;
+  readonly isProductionAuthoritative: boolean;
+  readonly storageTrustBoundary: 'SINGLE_MUTABLE_LOCAL_FILESYSTEM_DIRECTORY' | 'UNAVAILABLE';
+  readonly integrityMechanism: 'UNKEYED_SHA256_HASH_CHAIN_AND_LOCAL_ANCHOR' | 'NONE';
+  readonly externalMonotonicAuthorityStatus?: 'UNAVAILABLE' | 'TEST_ONLY_CONTRACT_ONLY' | 'PROVISIONED';
+  readonly independentExternalAuthorityConfigured: false;
+  readonly protectionsVerifiedLocally: readonly string[];
+  readonly blockedWithoutExternalAuthority: readonly string[];
+  readonly requiredExternalDependencies: readonly string[];
+}
+
+export interface ExternalAttestationRecoveryReport {
+  readonly ok: boolean;
+  readonly recovered: boolean;
+  readonly recoveryAction:
+    | 'NO_ACTION_CLEAN'
+    | 'CLEANED_UNCOMMITTED_ARTIFACTS'
+    | 'ROLLED_FORWARD_FROM_COMMITTED_LEDGER'
+    | 'REJECTED_CORRUPTED_OR_ROLLED_BACK'
+    | 'UNAVAILABLE';
+  readonly sequence: number;
+  readonly headDigest: string;
+  readonly cleanedArtifacts: readonly string[];
+  readonly staleLocksReclaimed: number;
+  readonly errors: readonly string[];
+  readonly errorCode?: string;
+}
+
+export interface ExternalAttestationStateStorePort {
+  readonly storeId: string;
+  readonly backendType: 'NODE_FS_DURABLE_LEDGER' | 'UNAVAILABLE';
+  readonly backendStatus: ExternalAttestationStateBackendStatus;
+  readonly environment: 'PRODUCTION' | 'TEST_ONLY';
+  readonly isProductionAuthoritative: boolean;
+  isRunnerRevoked(runnerId: string): {
+    readonly ok: boolean;
+    readonly revoked: boolean;
+    readonly reason?: string;
+    readonly errorCode?: string;
+  };
+  isCertificateRevoked(certId: string): {
+    readonly ok: boolean;
+    readonly revoked: boolean;
+    readonly reason?: string;
+    readonly errorCode?: string;
+  };
+  consumeAttestationAtomically(input: ExternalAttestationConsumeInput): {
+    readonly ok: boolean;
+    readonly consumed: boolean;
+    readonly duplicate?: boolean;
+    readonly errorCode?: string;
+    readonly reason?: string;
+    readonly sequence?: number;
+    readonly recordDigest?: string;
+  };
+  revokeRunnerDurably(input: {
+    readonly runnerId: string;
+    readonly reason: string;
+    readonly callerScope: 'PRODUCTION' | 'TEST_ONLY';
+    readonly authorityEnvironment: 'PRODUCTION' | 'TEST_ONLY';
+  }): {
+    readonly ok: boolean;
+    readonly status: 'REVOKED' | 'REJECTED' | 'UNAVAILABLE';
+    readonly errorCode?: string;
+    readonly reason?: string;
+    readonly sequence?: number;
+    readonly recordDigest?: string;
+  };
+  revokeCertificateDurably(input: {
+    readonly certId: string;
+    readonly reason: string;
+    readonly callerScope: 'PRODUCTION' | 'TEST_ONLY';
+    readonly authorityEnvironment: 'PRODUCTION' | 'TEST_ONLY';
+  }): {
+    readonly ok: boolean;
+    readonly status: 'REVOKED' | 'REJECTED' | 'UNAVAILABLE';
+    readonly errorCode?: string;
+    readonly reason?: string;
+    readonly sequence?: number;
+    readonly recordDigest?: string;
+  };
+  verifyIntegrity(): {
+    readonly ok: boolean;
+    readonly valid: boolean;
+    readonly sequence: number;
+    readonly headDigest: string;
+    readonly errors: readonly string[];
+    readonly errorCode?: string;
+  };
+  recover?(): ExternalAttestationRecoveryReport;
+  getTrustBoundaryReport?(): ExternalAttestationTrustBoundaryReport;
+}
+
+export interface ExternalCleanContainerRunnerPort {
+  readonly runnerId: string;
+  readonly producerId: string;
+  readonly backendStatus: 'PROVISIONED' | 'UNAVAILABLE';
+  readonly containerRuntime: string;
+  readonly isIsolatedCleanContainer: boolean;
+  readonly environmentFingerprintHash: string;
+  readonly dependencyLockHash: string;
+  readonly trustAuthority?: unknown;
+  readonly attestationVerifier?: ExternalRunnerVerifierPort;
+  executeInCleanContainer?(
+    pkg: ReproducibleEngineeringPackage,
+    executionSessionId: string
+  ): {
+    readonly success: boolean;
+    readonly containerAttestation?: ExternalContainerAttestation;
+    readonly reproducedResult: ResultPackage;
+    readonly reproducedEvidence: EvidencePackage;
+    readonly reproducedRuntime: RuntimeSpecPackage;
+    readonly reproducedHashes: PackageHashes;
+    readonly executionTimeMs: number;
+    readonly logs: string[];
+    readonly failureReason?: string;
+  };
+}
+
+export type ReproductionSignatureAlgorithm = 'ED25519' | 'ECDSA-P256-SHA256';
+
 export interface EvidenceItem {
   evidenceId: string;
   type: string;
   payloadSummary: string;
   cryptographicSignature: string;
+  payloadDigestSha256?: string;
+  signatureAlgorithm?: ReproductionSignatureAlgorithm;
+  publicKeyId?: string;
+  producerId?: string;
+  signedAt?: string;
   timestamp: string;
 }
 
@@ -328,6 +540,13 @@ export interface ReproducibilityCertificate {
   revocationReason?: RevocationReason;
   merkleProofRoot: string;
   signature: string;
+  trustStatus?: ReproductionTrustScope;
+  isProductionAuthoritative?: boolean;
+  executionScope?: ReproductionExecutionScope;
+  signatureAlgorithm?: ReproductionSignatureAlgorithm;
+  publicKeyId?: string;
+  producerId?: string;
+  canonicalPayloadDigestSha256?: string;
 }
 
 export interface PackageHashes {
@@ -354,7 +573,10 @@ export interface ReproducibilityManifest {
   packageHash: string;
   certificationStatus: CertificationStatus;
   sealingTimestamp?: string;
+  sealingDigestSha256?: string;
   authorSignature?: string;
+  trustStatus?: ReproductionTrustScope;
+  isProductionAuthoritative?: boolean;
 }
 
 export interface ReproducibleEngineeringPackage {

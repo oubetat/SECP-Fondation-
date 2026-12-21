@@ -1,6 +1,8 @@
 /**
  * SECP Industrial OS v2 — Manufacturing Evidence Verifier
  * 8-Layer Evidence Verification & Verdict Engine
+ * Contained for canonical TrustedProducerAuthority parity:
+ * missing/unkeyed/unverified signatures fail Layer 3 closed and NEVER emit MANUFACTURING_VERIFIED.
  */
 
 import {
@@ -8,19 +10,27 @@ import {
   ManufacturingEvidenceStatus,
   SignatureStatus,
   EvidenceType,
-  EventType,
   CorroborationVerdict,
-  HardAcceptanceResult112,
 } from "./types";
 import { ManufacturingEvidenceHashPolicy } from "./ManufacturingEvidenceHashPolicy";
 import { EvidenceSignatureVerifier } from "./EvidenceSignatureVerifier";
 import { EvidenceCorroborationEngine } from "./EvidenceCorroborationEngine";
+import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority,
+} from "../../trust/TrustedProducerAuthority";
+import type { TrustedProducerAuthority } from "../../trust/TrustedProducerAuthority";
 
 export interface LayerVerificationResult {
   layer: number;
   layerName: string;
   passed: boolean;
   issues: string[];
+}
+
+export interface ManufacturingChainVerifyOptions {
+  trustAuthority?: unknown;
+  requireProductionAuthority?: boolean;
 }
 
 export class ManufacturingEvidenceVerifier {
@@ -35,12 +45,20 @@ export class ManufacturingEvidenceVerifier {
     this.corroborationEngine = corroborationEngine || new EvidenceCorroborationEngine();
   }
 
-  public verifyEvidenceChain(records: ManufacturingEvidenceRecord[], expectedRootJobId?: string): {
+  public verifyEvidenceChain(
+    records: ManufacturingEvidenceRecord[],
+    expectedRootJobId?: string,
+    options?: ManufacturingChainVerifyOptions
+  ): {
     overallStatus: ManufacturingEvidenceStatus;
     scorePercentage: number;
     layerResults: LayerVerificationResult[];
     criticalFailures: string[];
     completeness: { required: number; present: number; percentage: number };
+    trustStatus: "PASS" | "FAIL" | "UNPROVEN" | "INVALID";
+    isProductionAuthoritative: boolean;
+    integrityValid: boolean;
+    cryptographicTrustVerified: boolean;
   } {
     const layerResults: LayerVerificationResult[] = [];
     const criticalFailures: string[] = [];
@@ -49,7 +67,6 @@ export class ManufacturingEvidenceVerifier {
       (a, b) => a.contract.chainSequence - b.contract.chainSequence
     );
 
-    // Track presence of critical evidence types
     const presentTypes = new Set(sortedRecords.map((r) => r.contract.evidenceType));
     const requiredTypes: EvidenceType[] = [
       EvidenceType.DESIGN_EVIDENCE,
@@ -107,21 +124,59 @@ export class ManufacturingEvidenceVerifier {
       issues: l2Issues,
     });
 
-    // Layer 3 — Authenticity
+    // Layer 3 — Authenticity (Fail-Closed: missing, unsupported, or forged signatures ALWAYS fail Layer 3)
     const l3Issues: string[] = [];
-    for (const r of sortedRecords) {
-      if (r.contract.signature) {
-        const sigRes = this.signatureVerifier.verifySignature(r);
-        if (sigRes.status !== SignatureStatus.VALID) {
-          l3Issues.push(`Signature invalid on '${r.contract.evidenceId}': ${sigRes.details}`);
+    let authorityRejected = false;
+    let isProductionAuthoritative = false;
+    let cryptographicTrustVerified = false;
+
+    if (options?.trustAuthority !== undefined) {
+      if (!isCanonicalTrustedProducerAuthority(options.trustAuthority)) {
+        authorityRejected = true;
+        l3Issues.push("Non-canonical or spoofed TrustedProducerAuthority rejected.");
+        criticalFailures.push("FORGED_SIGNATURE");
+      } else {
+        const brand = getCanonicalAuthorityBrand(options.trustAuthority);
+        const status = (options.trustAuthority as TrustedProducerAuthority).getStatus();
+        if (!brand || status.authorityId !== brand.authorityId) {
+          authorityRejected = true;
+          l3Issues.push("Canonical trust authority brand verification failed.");
           criticalFailures.push("FORGED_SIGNATURE");
+        } else {
+          isProductionAuthoritative =
+            brand.environment === "PRODUCTION" &&
+            brand.backendStatus === "PROVISIONED" &&
+            brand.externalRootAnchorVerified &&
+            status.isProductionAuthoritative;
+          if (!isProductionAuthoritative && options?.requireProductionAuthority) {
+            l3Issues.push(
+              `Trust authority '${status.authorityId}' is ${status.backendStatus}/${status.environment}; production trust UNPROVEN.`
+            );
+            criticalFailures.push("AUTHENTICITY_UNPROVEN");
+          }
         }
       }
     }
+
+    for (const r of sortedRecords) {
+      const sigRes = this.signatureVerifier.verifySignature(r, options?.trustAuthority);
+      if (sigRes.status === SignatureStatus.INVALID || sigRes.status === SignatureStatus.EXPIRED_KEY) {
+        l3Issues.push(`Signature invalid on '${r.contract.evidenceId}': ${sigRes.details}`);
+        criticalFailures.push("FORGED_SIGNATURE");
+      } else if (sigRes.status !== SignatureStatus.VALID || !sigRes.cryptographicTrustVerified) {
+        l3Issues.push(`Authenticity unproven on '${r.contract.evidenceId}': ${sigRes.details}`);
+        criticalFailures.push("AUTHENTICITY_UNPROVEN");
+      }
+    }
+    if (sortedRecords.length === 0) {
+      l3Issues.push("No evidence records provided; producer authenticity UNPROVEN.");
+      criticalFailures.push("AUTHENTICITY_UNPROVEN");
+    }
+
     layerResults.push({
       layer: 3,
       layerName: "Layer 3 — Authenticity",
-      passed: l3Issues.length === 0,
+      passed: l3Issues.length === 0 && cryptographicTrustVerified,
       issues: l3Issues,
     });
 
@@ -256,35 +311,57 @@ export class ManufacturingEvidenceVerifier {
       issues: l8Issues,
     });
 
-    // Check missing critical evidence
     if (presentCount < requiredTypes.length) {
       criticalFailures.push("CRITICAL_EVIDENCE_MISSING");
     }
 
-    // Determine overall status
-    let overallStatus = ManufacturingEvidenceStatus.MANUFACTURING_VERIFIED;
-    if (criticalFailures.length > 0) {
-      if (criticalFailures.includes("PROGRAM_HASH_MISMATCH")) overallStatus = ManufacturingEvidenceStatus.INVALID;
-      else if (criticalFailures.includes("MACHINE_CONFIGURATION_MISMATCH")) overallStatus = ManufacturingEvidenceStatus.PHYSICAL_DIGITAL_MISMATCH;
-      else if (criticalFailures.includes("BROKEN_CRITICAL_CHAIN")) overallStatus = ManufacturingEvidenceStatus.CHAIN_BROKEN;
-      else if (criticalFailures.includes("FORGED_SIGNATURE")) overallStatus = ManufacturingEvidenceStatus.AUTHENTICITY_FAILURE;
-      else if (criticalFailures.includes("HASH_MISMATCH")) overallStatus = ManufacturingEvidenceStatus.INTEGRITY_FAILURE;
-      else overallStatus = ManufacturingEvidenceStatus.INSUFFICIENT;
+    const integrityValid = l1Issues.length === 0 && l2Issues.length === 0 && l5Issues.length === 0;
+    let overallStatus = ManufacturingEvidenceStatus.AUTHENTICITY_UNPROVEN;
+    let trustStatus: "PASS" | "FAIL" | "UNPROVEN" | "INVALID" = "UNPROVEN";
+
+    if (authorityRejected || criticalFailures.includes("FORGED_SIGNATURE")) {
+      overallStatus = ManufacturingEvidenceStatus.AUTHENTICITY_FAILURE;
+      trustStatus = "INVALID";
+    } else if (criticalFailures.includes("PROGRAM_HASH_MISMATCH")) {
+      overallStatus = ManufacturingEvidenceStatus.INVALID;
+      trustStatus = "INVALID";
+    } else if (criticalFailures.includes("MACHINE_CONFIGURATION_MISMATCH")) {
+      overallStatus = ManufacturingEvidenceStatus.PHYSICAL_DIGITAL_MISMATCH;
+      trustStatus = "FAIL";
+    } else if (criticalFailures.includes("BROKEN_CRITICAL_CHAIN")) {
+      overallStatus = ManufacturingEvidenceStatus.CHAIN_BROKEN;
+      trustStatus = "INVALID";
+    } else if (criticalFailures.includes("HASH_MISMATCH")) {
+      overallStatus = ManufacturingEvidenceStatus.INTEGRITY_FAILURE;
+      trustStatus = "INVALID";
+    } else if (criticalFailures.includes("INSPECTION_CONTEXT_INVALID") || criticalFailures.includes("TOOL_MISMATCH") || criticalFailures.includes("MATERIAL_MISMATCH")) {
+      overallStatus = ManufacturingEvidenceStatus.INSUFFICIENT;
+      trustStatus = "FAIL";
+    } else if (criticalFailures.includes("CRITICAL_EVIDENCE_MISSING")) {
+      overallStatus = ManufacturingEvidenceStatus.INSUFFICIENT;
+      trustStatus = "UNPROVEN";
+    } else if (criticalFailures.includes("AUTHENTICITY_UNPROVEN")) {
+      overallStatus = ManufacturingEvidenceStatus.AUTHENTICITY_UNPROVEN;
+      trustStatus = "UNPROVEN";
     }
 
     const passedLayers = layerResults.filter((l) => l.passed).length;
     const scorePercentage = Math.round((passedLayers / 8) * 100);
 
-    return {
+    return Object.freeze({
       overallStatus,
       scorePercentage,
-      layerResults,
+      layerResults: [...layerResults],
       criticalFailures: Array.from(new Set(criticalFailures)),
       completeness: {
         required: requiredTypes.length,
         present: presentCount,
         percentage: completenessPct,
       },
-    };
+      trustStatus,
+      isProductionAuthoritative: false,
+      integrityValid,
+      cryptographicTrustVerified: false,
+    });
   }
 }

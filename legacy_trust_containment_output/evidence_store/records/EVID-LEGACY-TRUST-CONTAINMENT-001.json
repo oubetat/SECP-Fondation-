@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-LEGACY-TRUST-CONTAINMENT-001",
+  "evidenceType": "SECURITY_EVIDENCE",
+  "canonicalRevision": "SECP-LEGACY-TRUST-CONTAINMENT-001",
+  "canonicalArtifactHash": "bc363cc96b9c22753598b6e19b631906212b22abe4abda33a1b484b89bc42f76",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "legacyTrustContainmentAudit",
+    "producerType": "ENGINE",
+    "producerId": "secp-trust-containment-auditor",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "c338fd8f2c575dd84faff51c0894f1c95d4163f557447b96ca42d605a75f1abd",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "238389cf800a3f42d663cfd3d576ca337fe872e00754acaa5b50ae8f694af7a6",
+  "persistedAtIso": "2026-12-19T11:41:22.728Z",
+  "envelope": {
+    "evidenceId": "EVID-LEGACY-TRUST-CONTAINMENT-001",
+    "evidenceType": "SECURITY_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-LEGACY-TRUST-CONTAINMENT-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-19T11:41:22.725Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "legacyTrustContainmentAudit",
+      "producerType": "ENGINE",
+      "producerId": "secp-trust-containment-auditor",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "SECP-LEGACY-TRUST-PATHS-CONTAINMENT-AND-CANONICAL-PARITY-001"
+    },
+    "payload": {
+      "missionId": "SECP-LEGACY-TRUST-PATHS-CONTAINMENT-AND-CANONICAL-PARITY-001",
+      "timestampIso": "2026-12-19T11:41:22.725Z",
+      "verdict": "CONTAINMENT_VERIFIED — PRODUCTION TRUST INFRASTRUCTURE UNAVAILABLE (FAIL-CLOSED)",
+      "canonicalAuthorityStatus": {
+        "authorityId": "SECP-UNCONFIGURED-PRODUCTION-TRUST-AUTHORITY",
+        "environment": "PRODUCTION",
+        "backendStatus": "UNAVAILABLE",
+        "isProductionAuthoritative": false,
+        "producerCount": 0,
+        "activeKeyCount": 0,
+        "rotatedKeyCount": 0,
+        "revokedKeyCount": 0,
+        "reason": "External PKI/KMS/HSM and trusted producer registry are not provisioned in this runtime."
+      },
+      "dataFlowInventorySha256": "bc363cc96b9c22753598b6e19b631906212b22abe4abda33a1b484b89bc42f76",
+      "modifiedAndCreatedFilesCount": 36,
+      "modifiedAndCreatedFiles": [
+        "src/engine/manufacturing/evidence/types.ts",
+        "src/engine/manufacturing/evidence/EvidenceSignatureVerifier.ts",
+        "src/engine/manufacturing/evidence/ManufacturingEvidenceEngine.ts",
+        "src/engine/manufacturing/evidence/ManufacturingEvidenceBundleEngine.ts",
+        "src/engine/manufacturing/evidence/ManufacturingEvidenceVerifier.ts",
+        "src/engine/manufacturing/evidence/IndependentManufacturingEvidenceVerifier.ts",
+        "src/engine/manufacturing/evidence/HardAcceptanceGate112.ts",
+        "src/engine/manufacturing/evidence/generateReports112.ts",
+        "src/engine/enterprise-trust/ArtifactIntegrityEngine.ts",
+        "src/engine/enterprise-trust/TrustPolicyEngine.ts",
+        "src/engine/enterprise-trust/EnterpriseTrustDecisionEngine.ts",
+        "src/engine/enterprise-trust/TrustBoundaryEngine.ts",
+        "src/engine/enterprise-trust/ImmutableProvenancePackageEngine.ts",
+        "src/engine/enterprise-trust/EvidenceVerificationEngine.ts",
+        "src/engine/validation/HardAcceptanceGate070.ts",
+        "src/engine/evidence/ledger/types.ts",
+        "src/engine/evidence/ledger/EngineeringEvidenceLedgerVerifier.ts",
+        "src/engine/evidence/ledger/EvidenceQueryService.ts",
+        "src/engine/plm_evidence/IndependentPersistentEvidenceVerifier.ts",
+        "src/engine/certification/designTypes.ts",
+        "src/engine/certification/DesignCertificateEngine.ts",
+        "src/engine/certification/types.ts",
+        "src/engine/certification/ResultCertificationEngine.ts",
+        "src/engine/certification/manufacturingTypes.ts",
+        "src/engine/certification/ManufacturingCertificateEngine.ts",
+        "src/engine/certification/CertificationTypes.ts",
+        "src/engine/certification/EngineeringCertificationEngine.ts",
+        "src/engine/certification/HardAcceptanceGate186.ts",
+        "src/engine/certificationEngine.ts",
+        "src/engine/certification/truth/CertificationFramework.ts",
+        "src/engine/certification/truth/CompetitiveCapabilityMatrix.ts",
+        "src/components/benchmark/CertificationEnginePanel.tsx",
+        "src/components/CertificationPanel.tsx",
+        "src/components/certification/CertificationCenterPanel.tsx",
+        "src/components/certification/CompetitiveCapabilityMatrixPanel.tsx",
+        "src/engine/trust/__tests__/LegacyTrustContainmentParity.test.ts"
+      ],
+      "verificationResults": {
+        "typeScriptNoEmit": "PASS (0 errors)",
+        "viteProductionBuild": "PASS (compile_applet succeeded)",
+        "newAdversarialContainmentSuite": "10/10 PASS (src/engine/trust/__tests__/LegacyTrustContainmentParity.test.ts)",
+        "domainTargetedRegressionSuite": "30/30 files PASS, 344/344 tests PASS",
+        "productionCertificationDashboardSuite": "5/5 PASS (src/components/__tests__/ProductionCertificationDashboard.test.tsx)",
+        "broadSecurityDomainRun": "107/110 files PASS, 797/801 tests PASS (3 files / 4 tests fail-closed on pre-existing unprovisioned-trust & Gate105 CAM solver checks)"
+      },
+      "serverAudit": {
+        "file": "server.ts",
+        "linesAudited": 500,
+        "finding": "/api/evidence/status binds directly to CanonicalPersistentEvidenceAuthority and UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY.getStatus(); zero trust-bypass or fabricated certification endpoints present.",
+        "modified": false
+      }
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "8ff5499c101faefa5ffadcab163e3e52e74fb829b5b80e3004e48b67ec410a38",
+      "envelopeHash": "5999ac63567dd184e1f35e26037a58b71e4c28655d3dec60dc182cc2494bb7b8",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

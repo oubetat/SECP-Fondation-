@@ -1,0 +1,57 @@
+{
+  "missionId": "SECP-INDEPENDENT-VERIFICATION-CRYPTOGRAPHIC-AND-MULTIDIMENSIONAL-FEA-ORACLE-001",
+  "remediatedDefect": {
+    "file": "src/engine/verification/portal/IndependentVerificationEngine.ts",
+    "previousLine": 200,
+    "previousCheck": "if (attestation.signature.length < 10)",
+    "severity": "CRITICAL",
+    "impact": "Any arbitrary string of 10 or more characters (including *_FORGED strings) passed the signature check without cryptographic verification, signer trust, key lifecycle, or canonical payload binding.",
+    "status": "REMEDIATED",
+    "engineVersionAfterFix": "2.0.0"
+  },
+  "outOfScopeWeakSignatureChecksIdentified": [
+    {
+      "file": "src/engine/epc/EPC023Verifier.ts",
+      "lines": [238, 246],
+      "pattern": "signature.length > 0 / startsWith('SIG-EPC023-')",
+      "severity": "HIGH",
+      "status": "DOCUMENTED_OUT_OF_SCOPE"
+    },
+    {
+      "file": "src/engine/metrology/CMMHardwareAcquisitionAdapter.ts",
+      "lines": [143],
+      "pattern": "SIG_HW_ prefix check",
+      "severity": "HIGH",
+      "status": "DOCUMENTED_OUT_OF_SCOPE"
+    },
+    {
+      "file": "src/engine/metrology/IndependentCMMAcquisitionOracle.ts",
+      "lines": [93],
+      "pattern": "SIG_HW_ prefix check",
+      "severity": "HIGH",
+      "status": "DOCUMENTED_OUT_OF_SCOPE"
+    },
+    {
+      "file": "src/engine/metrology/EmpiricalToolWearInferenceEngine.ts",
+      "lines": [418, 420, 613],
+      "pattern": "SIG_HW_ / SIG_ENGINEERING_ARTIFACT prefix checks",
+      "severity": "HIGH",
+      "status": "DOCUMENTED_OUT_OF_SCOPE"
+    },
+    {
+      "file": "src/engine/metrology/IndependentEvidenceAntiSpoofOracle.ts",
+      "lines": [90],
+      "pattern": "SIG_HW_ / SIG_ENGINEERING_ARTIFACT prefix check",
+      "severity": "HIGH",
+      "status": "DOCUMENTED_OUT_OF_SCOPE"
+    },
+    {
+      "file": "src/engine/metrology/EvidenceProvenanceAntiSpoofEngine.ts",
+      "lines": [114],
+      "pattern": "SIG_HW_ / SIG_ENGINEERING_ARTIFACT prefix check",
+      "severity": "HIGH",
+      "status": "DOCUMENTED_OUT_OF_SCOPE"
+    }
+  ],
+  "notes": "Only IndependentVerificationEngine.ts was refactored in this mission per scope boundary. Out-of-scope prefix/length checks remain explicitly reported for follow-up remediation."
+}

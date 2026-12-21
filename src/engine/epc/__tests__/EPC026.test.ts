@@ -154,27 +154,27 @@ describe('EPC-026: FEA Verification System', () => {
   });
 
   describe('5. Master Verifier & Evidence Package', () => {
-    it('should generate a valid signed evidence package with canonical SHA-256 hash', () => {
+    it('should generate an evidence package with canonical 64-hex SHA-256 hash and fail-closed unsigned verdict', () => {
       const verification = EPC026Verifier.verifyEPC026(loadCaseManager);
       const evidence = verification.evidencePackage;
 
       expect(evidence.evidenceId).toBeDefined();
-      expect(evidence.overallVerdict).toBe('PASS');
-      expect(evidence.evidenceHash).toBeDefined();
-      expect(evidence.evidenceHash.length).toBe(64); // SHA-256 hex length
+      expect(evidence.overallVerdict).toBe('FAIL');
+      expect(evidence.evidenceHash).toMatch(/^[0-9a-f]{64}$/);
+      expect(Number.isFinite(evidence.reproducibilityReport.relativeDifference)).toBe(true);
     });
 
-    it('should pass all 25 acceptance criteria in EPC026Verifier with verdict PASS', () => {
+    it('should pass 24/25 criteria and fail closed on AC-22 when asymmetric signing authority is unavailable', () => {
       const verification = EPC026Verifier.verifyEPC026(loadCaseManager);
 
-      expect(verification.overallVerdict).toBe('PASS');
       expect(verification.totalCriteriaCount).toBe(25);
-      expect(verification.passedCount).toBe(25);
-      expect(verification.failedCount).toBe(0);
+      expect(verification.passedCount).toBe(24);
+      expect(verification.failedCount).toBe(1);
+      expect(verification.overallVerdict).toBe('FAIL');
 
-      verification.criteriaResults.forEach(c => {
-        expect(c.status).toBe('PASS');
-      });
+      const ac22 = verification.criteriaResults.find(c => c.id === 'AC-22-EVIDENCE-INTEGRITY');
+      expect(ac22?.status).toBe('FAIL');
+      expect(ac22?.details).toContain('asymmetric cryptographic signature UNAVAILABLE');
     });
   });
 });

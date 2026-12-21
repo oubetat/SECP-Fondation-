@@ -1,0 +1,16 @@
+{
+  "missionId": "SECP-PERSISTENT-ATTESTATION-STATE-TAMPER-AND-ROLLBACK-RESILIENCE-001",
+  "modifiedFiles": [
+    "src/engine/reproducibility/ReproducibilityTypes.ts",
+    "src/engine/reproducibility/PersistentExternalAttestationStateAuthority.ts"
+  ],
+  "addedFiles": [
+    "src/engine/reproducibility/__tests__/PersistentAttestationTamperRollbackResilience.test.ts"
+  ],
+  "protectedGate350Sha256": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da"
+  }
+}

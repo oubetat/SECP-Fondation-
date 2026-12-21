@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-DURABLE-REPLAY-AUDIT-001",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-REV-DURABLE-REPLAY-001",
+  "canonicalArtifactHash": "1170abfc5478e57be490be07879fe48614e68819121e171b7bd525ab3b2e4f91",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "durableReplayAndRevocationAudit",
+    "producerType": "ENGINE",
+    "producerId": "durable-replay-auditor-01",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "0a32eb1f987cd5024e39a4523359db3be5530e08b62e914fb8e3146c6aeea30d",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "466b5304857c2557225904bea7657c70a7b014389329dc5dc7bf43ea4f3c3fd3",
+  "persistedAtIso": "2026-12-20T11:54:01.775Z",
+  "envelope": {
+    "evidenceId": "EVID-DURABLE-REPLAY-AUDIT-001",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-DURABLE-REPLAY-AUDIT-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-20T11:54:01.774Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "durableReplayAndRevocationAudit",
+      "producerType": "ENGINE",
+      "producerId": "durable-replay-auditor-01",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "CORR-DURABLE-REPLAY-001"
+    },
+    "payload": {
+      "missionId": "SECP-EXTERNAL-ATTESTATION-DURABLE-REPLAY-AND-REVOCATION-QUALIFICATION-001",
+      "durableReplayStoreSequence": 1,
+      "durableReplayStoreHeadDigest": "63335326946e2893bcfa44cacbde4cf979118ebcbea84b730806c40684ca7a27",
+      "durableReplayStoreValid": true,
+      "gate183DefaultPassed": 26,
+      "gate183Ed25519Passed": 29,
+      "gate183EcdsaP256Passed": 29
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "b173e3de319742ecfb08d4933888a1c87dfe46420764aac12e126174c4d61c2a",
+      "envelopeHash": "5cb523e26df0373e0fa5a2d0e974918eab589a91d06c05aa0e0f99af681b088c",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

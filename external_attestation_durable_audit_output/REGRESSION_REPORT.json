@@ -1,0 +1,83 @@
+{
+  "missionId": "SECP-EXTERNAL-ATTESTATION-DURABLE-REPLAY-AND-REVOCATION-QUALIFICATION-001",
+  "gate183Runs": {
+    "defaultNoPki": {
+      "verdict": "FAIL",
+      "passedCriteria": 26,
+      "totalCriteria": 30,
+      "executionScope": "IN_PROCESS_SIMULATED",
+      "trustStatus": "UNAVAILABLE",
+      "isProductionAuthoritative": false,
+      "replayProtectionDurability": "IN_MEMORY_PROCESS_LOCAL_NON_DURABLE",
+      "failedCriterionIds": [
+        21,
+        23,
+        24,
+        29
+      ],
+      "blockers": [
+        "PRODUCTION_PKI_KMS_HSM_UNAVAILABLE",
+        "EXTERNAL_CLEAN_CONTAINER_RUNNER_UNAVAILABLE",
+        "CRITERION_21_ORACLE_LEVEL_4_CERTIFICATION",
+        "CRITERION_23_ORACLE_CERTIFICATE_SIGNATURE",
+        "CRITERION_24_ORACLE_CERTIFICATE_REVOCATION",
+        "CRITERION_29_EVIDENCE_CRYPTOGRAPHIC_SIGNATURES"
+      ]
+    },
+    "testOnlyEd25519NonDurable": {
+      "verdict": "FAIL",
+      "passedCriteria": 29,
+      "totalCriteria": 30,
+      "executionScope": "IN_PROCESS_SIMULATED",
+      "trustStatus": "TEST_ONLY",
+      "isProductionAuthoritative": false,
+      "replayProtectionDurability": "IN_MEMORY_PROCESS_LOCAL_NON_DURABLE",
+      "failedCriterionIds": [
+        21
+      ],
+      "blockers": [
+        "PRODUCTION_PKI_KMS_HSM_UNAVAILABLE",
+        "EXTERNAL_CLEAN_CONTAINER_RUNNER_UNAVAILABLE",
+        "CRITERION_21_ORACLE_LEVEL_4_CERTIFICATION"
+      ]
+    },
+    "testOnlyEcdsaP256NonDurable": {
+      "verdict": "FAIL",
+      "passedCriteria": 29,
+      "totalCriteria": 30,
+      "executionScope": "IN_PROCESS_SIMULATED",
+      "trustStatus": "TEST_ONLY",
+      "isProductionAuthoritative": false,
+      "replayProtectionDurability": "IN_MEMORY_PROCESS_LOCAL_NON_DURABLE",
+      "failedCriterionIds": [
+        21
+      ],
+      "blockers": [
+        "PRODUCTION_PKI_KMS_HSM_UNAVAILABLE",
+        "EXTERNAL_CLEAN_CONTAINER_RUNNER_UNAVAILABLE",
+        "CRITERION_21_ORACLE_LEVEL_4_CERTIFICATION"
+      ]
+    },
+    "testOnlyEd25519DurableLocalStore": {
+      "verdict": "FAIL",
+      "passedCriteria": 29,
+      "totalCriteria": 30,
+      "trustStatus": "TEST_ONLY",
+      "isProductionAuthoritative": false,
+      "replayProtectionDurability": "DURABLE_PERSISTED",
+      "failedCriterionIds": [
+        21
+      ]
+    }
+  },
+  "vitestSuites": {
+    "totalFiles": 11,
+    "totalTests": 175,
+    "passedTests": 175
+  },
+  "toolchain": {
+    "tscNoEmit": "EXIT_0_PASS",
+    "viteBuild": "EXIT_0_PASS",
+    "eslint": "NOT_CONFIGURED (npm run lint invokes timeout 120 tsc --noEmit)"
+  }
+}

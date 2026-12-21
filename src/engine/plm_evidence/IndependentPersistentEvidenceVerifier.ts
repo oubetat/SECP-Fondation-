@@ -10,6 +10,16 @@
 import { createHash } from 'crypto';
 import { verifyHMACSealToken } from '../simulation/SimulationAuthorityInternal';
 import { AttestationCanonicalizer } from '../attestation/AttestationCanonicalizer';
+import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority
+} from '../trust/TrustedProducerAuthority';
+import type { TrustedProducerAuthority } from '../trust/TrustedProducerAuthority';
+
+export interface PersistentChainVerifyOptions {
+  readonly trustAuthority?: unknown;
+  readonly requireProductionAuthority?: boolean;
+}
 
 export type VerificationOutcomeStatus =
   | 'PROVENANCE_VERIFIED'
@@ -129,6 +139,10 @@ export interface VerificationResult {
   isValid: boolean;
   provenanceValid: boolean;
   numericalQualified: boolean;
+  trustAuthorityScope: 'PROCESS_EPHEMERAL_HMAC_ONLY' | 'CANONICAL_PRODUCTION_AUTHORITY';
+  isProductionAuthoritative: boolean;
+  trustStatus: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+  trustAuthorityStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
   reconstructedChainDigest: string;
   reconstructionErrors: string[];
   details: ReconstructionDetails;
@@ -170,10 +184,40 @@ export class IndependentPersistentEvidenceVerifier {
   /**
    * Primary entry point: Reconstructs and verifies an offline evidence chain from JSON string or deserialized object.
    */
-  public static verifySerializedChain(input: string | object): VerificationResult {
+  public static verifySerializedChain(
+    input: string | object,
+    options?: PersistentChainVerifyOptions
+  ): VerificationResult {
     const errors: string[] = [];
     const missingLinks: string[] = [];
     const integrityViolations: string[] = [];
+
+    let trustAuthorityStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY' = 'UNAVAILABLE';
+    let isProductionAuthoritative = false;
+    let authorityRejected = false;
+
+    if (options?.trustAuthority !== undefined) {
+      if (!isCanonicalTrustedProducerAuthority(options.trustAuthority)) {
+        authorityRejected = true;
+        integrityViolations.push('NON_CANONICAL_TRUST_AUTHORITY');
+        errors.push('NON_CANONICAL_TRUST_AUTHORITY: Non-canonical or spoofed trustAuthority rejected.');
+      } else {
+        const brand = getCanonicalAuthorityBrand(options.trustAuthority);
+        const status = (options.trustAuthority as TrustedProducerAuthority).getStatus();
+        if (!brand || status.authorityId !== brand.authorityId) {
+          authorityRejected = true;
+          integrityViolations.push('NON_CANONICAL_TRUST_AUTHORITY');
+          errors.push('NON_CANONICAL_TRUST_AUTHORITY: Trust authority brand validation failed.');
+        } else {
+          trustAuthorityStatus = brand.backendStatus;
+          isProductionAuthoritative =
+            brand.environment === 'PRODUCTION' &&
+            brand.backendStatus === 'PROVISIONED' &&
+            brand.externalRootAnchorVerified &&
+            status.isProductionAuthoritative;
+        }
+      }
+    }
 
     let chain: PersistentEvidenceChain;
 
@@ -187,6 +231,10 @@ export class IndependentPersistentEvidenceVerifier {
           isValid: false,
           provenanceValid: false,
           numericalQualified: false,
+          trustAuthorityScope: 'PROCESS_EPHEMERAL_HMAC_ONLY',
+          isProductionAuthoritative: false,
+          trustStatus: 'INVALID',
+          trustAuthorityStatus,
           reconstructedChainDigest: '',
           reconstructionErrors: [`DESERIALIZATION_FAILED: ${err.message || 'Invalid JSON format'}`],
           details: {
@@ -210,6 +258,10 @@ export class IndependentPersistentEvidenceVerifier {
         isValid: false,
         provenanceValid: false,
         numericalQualified: false,
+        trustAuthorityScope: 'PROCESS_EPHEMERAL_HMAC_ONLY',
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus,
         reconstructedChainDigest: '',
         reconstructionErrors: ['INVALID_INPUT_TYPE: Input must be a valid JSON string or object'],
         details: {
@@ -224,6 +276,26 @@ export class IndependentPersistentEvidenceVerifier {
           integrityViolations: ['INVALID_INPUT_TYPE']
         }
       };
+    }
+
+    // Reject deserialized payloads injecting canonical production trust metadata
+    const rawChain = chain as unknown as Record<string, unknown>;
+    const rawAuth = chain.executionAuthority as unknown as Record<string, unknown> | undefined;
+    if (
+      rawChain.isProductionAuthoritative === true ||
+      rawChain.trustStatus === 'PASS' ||
+      rawChain.trustAuthorityStatus === 'PROVISIONED' ||
+      rawAuth?.isProductionAuthoritative === true ||
+      rawAuth?.trustStatus === 'PASS' ||
+      rawAuth?.trustAuthorityStatus === 'PROVISIONED'
+    ) {
+      integrityViolations.push('UNTRUSTED_METADATA_SUBSTITUTION');
+      errors.push('UNTRUSTED_METADATA_SUBSTITUTION: Deserialized JSON payload attempted to inject canonical production trust metadata.');
+    }
+
+    if (authorityRejected || (options?.requireProductionAuthority === true && !isProductionAuthoritative)) {
+      integrityViolations.push('PRODUCTION_TRUST_AUTHORITY_REQUIRED');
+      errors.push('PRODUCTION_TRUST_AUTHORITY_REQUIRED: Provisioned PRODUCTION canonical TrustedProducerAuthority is required.');
     }
 
     // 2. Check Completeness of mandatory chain links
@@ -274,6 +346,10 @@ export class IndependentPersistentEvidenceVerifier {
         isValid: false,
         provenanceValid: false,
         numericalQualified: false,
+        trustAuthorityScope: 'PROCESS_EPHEMERAL_HMAC_ONLY',
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus,
         reconstructedChainDigest: this.computeChainDigest(chain),
         reconstructionErrors: errors,
         details: {
@@ -395,6 +471,10 @@ export class IndependentPersistentEvidenceVerifier {
         isValid: false,
         provenanceValid: false,
         numericalQualified: false,
+        trustAuthorityScope: 'PROCESS_EPHEMERAL_HMAC_ONLY',
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus,
         reconstructedChainDigest: this.computeChainDigest(chain),
         reconstructionErrors: errors,
         details: {
@@ -484,6 +564,12 @@ export class IndependentPersistentEvidenceVerifier {
       isValid: true,
       provenanceValid: true,
       numericalQualified: isNumericalQualified,
+      trustAuthorityScope: isProductionAuthoritative
+        ? 'CANONICAL_PRODUCTION_AUTHORITY'
+        : 'PROCESS_EPHEMERAL_HMAC_ONLY',
+      isProductionAuthoritative,
+      trustStatus: isProductionAuthoritative ? 'PASS' : 'UNPROVEN',
+      trustAuthorityStatus,
       reconstructedChainDigest,
       reconstructionErrors: [],
       details: {

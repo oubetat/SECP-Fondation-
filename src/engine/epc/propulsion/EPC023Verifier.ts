@@ -1,21 +1,43 @@
 /**
  * SECP Industrial OS — EPC-023 Verifier
  * Comprehensive Acceptance Verifier for EPC-023 Propulsion System Model.
- * Evaluates all physical, mathematical, limit, traceability, and evidence criteria
- * to render a definitive engineering verdict.
+ * Evaluates all physical, mathematical, limit, traceability, canonical hash integrity,
+ * asymmetric cryptographic signature verification, and explicit trust policy enforcement.
+ *
+ * Fail-closed under default PRODUCTION policy when external PRODUCTION_PKI is unavailable.
+ * TEST_ONLY keys never set productionQualified = true.
  */
 
 import { DronePropulsionManager } from './DronePropulsionManager';
 import { EPC023EvidenceGenerator, EPC023EvidencePackage } from './EPC023EvidenceGenerator';
-import { PropulsionPhysicsCalculator } from '../../physics/propulsion/PropulsionPhysicsCalculator';
+import { AttestationSigner } from '../../attestation/AttestationSigner';
+import { SigningKeyPair } from '../../attestation/types';
+import {
+  PortalAttestationSignatureStatus,
+  PortalTrustAuthorityStatus,
+  PortalTrustedKey,
+  PortalTrustPolicy
+} from '../../verification/portal/types';
 
-export type EngineeringVerdict = 'PASS' | 'FAIL' | 'INCONCLUSIVE';
+export type EngineeringVerdict = 'PASS' | 'FAIL' | 'BLOCKED' | 'INCONCLUSIVE';
+
+const SHA256_HEX_REGEX = /^[0-9a-f]{64}$/;
+const HEX_SIG_REGEX = /^[0-9a-f]+$/i;
+const SUPPORTED_ASYMMETRIC_ALGS = new Set(['ED25519', 'ECDSA-P256-SHA256']);
 
 export interface AcceptanceCriterionResult {
   code: string;
   name: string;
   passed: boolean;
   message: string;
+}
+
+export interface EPC023VerificationOptions {
+  readonly evidencePackage?: EPC023EvidencePackage;
+  readonly signingKeyPair?: SigningKeyPair;
+  readonly trustedKeys?: readonly PortalTrustedKey[];
+  readonly trustPolicy?: PortalTrustPolicy;
+  readonly nowIso?: string;
 }
 
 export interface EPC023VerificationSummary {
@@ -26,16 +48,32 @@ export interface EPC023VerificationSummary {
   failedCount: number;
   criteria: AcceptanceCriterionResult[];
   evidencePackage: EPC023EvidencePackage;
+  signatureVerified: boolean;
+  signerTrustVerified: boolean;
+  signatureStatus: PortalAttestationSignatureStatus;
+  trustPolicyUsed: PortalTrustPolicy;
+  trustAuthorityStatus: PortalTrustAuthorityStatus;
+  productionQualified: boolean;
   verdictReportString: string;
 }
 
 export class EPC023Verifier {
   public static verifyPropulsionModel(
-    propulsionMgr?: DronePropulsionManager
+    propulsionMgr?: DronePropulsionManager,
+    options?: EPC023VerificationOptions
   ): EPC023VerificationSummary {
     const mgr = propulsionMgr || new DronePropulsionManager();
-    const timestamp = new Date().toISOString();
-    const evidencePackage = EPC023EvidenceGenerator.generateEvidencePackage(mgr);
+    const timestamp = options?.nowIso || new Date().toISOString();
+    const trustPolicyUsed: PortalTrustPolicy = options?.trustPolicy || 'PRODUCTION';
+    const trustedKeys: readonly PortalTrustedKey[] = options?.trustedKeys || [];
+
+    const evidencePackage = options?.evidencePackage
+      ? options.evidencePackage
+      : EPC023EvidenceGenerator.generateEvidencePackage(mgr, {
+          signingKeyPair: options?.signingKeyPair,
+          timestampIso: timestamp
+        });
+
     const results = evidencePackage.propulsionResults;
     const criteria: AcceptanceCriterionResult[] = [];
 
@@ -231,25 +269,64 @@ export class EPC023Verifier {
       message: `Evidence package ${evidencePackage.packageId} generated.`
     });
 
-    // 25. Provenance Generated
+    // 25. Canonical Provenance Digests Verified (real SHA-256 recomputation; NO signature.length > 0 shortcut)
+    let canonicalHashesValid = false;
+    let recomputedCanonicalPayloadHash = '';
+    try {
+      const recomputedInputHash = EPC023EvidenceGenerator.computeInputHash(evidencePackage);
+      const recomputedOutputHash = EPC023EvidenceGenerator.computeOutputHash(evidencePackage);
+      recomputedCanonicalPayloadHash = EPC023EvidenceGenerator.computeCanonicalPayloadHash(evidencePackage);
+
+      canonicalHashesValid =
+        SHA256_HEX_REGEX.test(evidencePackage.provenance.inputHash) &&
+        SHA256_HEX_REGEX.test(evidencePackage.provenance.outputHash) &&
+        SHA256_HEX_REGEX.test(evidencePackage.provenance.canonicalPayloadHash) &&
+        evidencePackage.provenance.inputHash === recomputedInputHash &&
+        evidencePackage.provenance.outputHash === recomputedOutputHash &&
+        evidencePackage.provenance.canonicalPayloadHash === recomputedCanonicalPayloadHash;
+    } catch {
+      canonicalHashesValid = false;
+    }
+
     criteria.push({
       code: 'AC-25-PROVENANCE',
-      name: 'Provenance generated',
-      passed: evidencePackage.provenance.signature.length > 0 && evidencePackage.provenance.inputHash.length > 0,
-      message: 'Complete provenance trace (Who, What, When, Inputs, Process, Output Hashes) generated.'
+      name: 'Provenance generated and canonical hashes matched',
+      passed: canonicalHashesValid && evidencePackage.provenance.traceabilityNodeId.length > 0,
+      message: canonicalHashesValid
+        ? 'Complete canonical SHA-256 provenance digests recomputed and verified.'
+        : 'Provenance canonical SHA-256 digest mismatch or malformed hash.'
     });
 
-    // 26. Evidence Integrity Verified
+    // 26. Cryptographic Signature & Signer Trust Verification (NO prefix/length acceptance)
+    const sigEval = this.evaluateCryptographicSignature(
+      evidencePackage,
+      recomputedCanonicalPayloadHash,
+      canonicalHashesValid,
+      trustPolicyUsed,
+      trustedKeys,
+      timestamp
+    );
+
     criteria.push({
       code: 'AC-26-EVIDENCE-INTEGRITY',
-      name: 'Evidence integrity verified',
-      passed: evidencePackage.provenance.signature.startsWith('SIG-EPC023-'),
-      message: 'Cryptographic SHA-256 signature and hash integrity verified.'
+      name: 'Cryptographic signature and trust authority verified',
+      passed: sigEval.cryptoVerified && sigEval.signerTrusted && sigEval.policySatisfied,
+      message: sigEval.message
     });
 
     const passedCount = criteria.filter(c => c.passed).length;
     const failedCount = criteria.length - passedCount;
-    const verdict: EngineeringVerdict = failedCount === 0 ? 'PASS' : 'FAIL';
+    const priorFailedCount = criteria.slice(0, 25).filter(c => !c.passed).length;
+    const onlyBlockedByMissingProdPki =
+      priorFailedCount === 0 &&
+      sigEval.status === 'PRODUCTION_AUTHORITY_UNAVAILABLE';
+
+    const verdict: EngineeringVerdict =
+      failedCount === 0
+        ? 'PASS'
+        : onlyBlockedByMissingProdPki
+          ? 'BLOCKED'
+          : 'FAIL';
 
     const verdictReportString = `
 ============================================================
@@ -264,7 +341,10 @@ System Efficiency:     ${(results.systemEfficiency * 100).toFixed(1)}%
 Analytical Error:      ${(evidencePackage.analyticalValidation.thrustErrorRel * 100).toFixed(4)}%
 Criteria Passed:       ${passedCount} / ${criteria.length}
 Evidence Package ID:   ${evidencePackage.packageId}
-Provenance Signature:  ${evidencePackage.provenance.signature}
+Trust Policy:          ${trustPolicyUsed}
+Trust Authority:       ${sigEval.trustAuthorityStatus}
+Production Qualified:  ${sigEval.productionQualified}
+Signature Status:      ${sigEval.status}
 ============================================================
 `;
 
@@ -276,7 +356,238 @@ Provenance Signature:  ${evidencePackage.provenance.signature}
       failedCount,
       criteria,
       evidencePackage,
+      signatureVerified: sigEval.cryptoVerified,
+      signerTrustVerified: sigEval.signerTrusted,
+      signatureStatus: sigEval.status,
+      trustPolicyUsed,
+      trustAuthorityStatus: sigEval.trustAuthorityStatus,
+      productionQualified: sigEval.productionQualified && verdict === 'PASS',
       verdictReportString
+    };
+  }
+
+  private static evaluateCryptographicSignature(
+    pkg: EPC023EvidencePackage,
+    recomputedCanonicalPayloadHash: string,
+    canonicalHashesValid: boolean,
+    trustPolicy: PortalTrustPolicy,
+    trustedKeys: readonly PortalTrustedKey[],
+    nowIso: string
+  ): {
+    status: PortalAttestationSignatureStatus;
+    cryptoVerified: boolean;
+    signerTrusted: boolean;
+    policySatisfied: boolean;
+    productionQualified: boolean;
+    trustAuthorityStatus: PortalTrustAuthorityStatus;
+    message: string;
+  } {
+    const defaultAuthority: PortalTrustAuthorityStatus =
+      trustPolicy === 'TEST_ONLY' && trustedKeys.length > 0
+        ? 'TEST_ONLY_AUTHORITY'
+        : 'PRODUCTION_AUTHORITY_UNAVAILABLE';
+
+    if (!canonicalHashesValid) {
+      return {
+        status: 'INVALID_SIGNATURE',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthority,
+        message: 'Canonical evidence hash mismatch; signature cannot be trusted over mutated payload.'
+      };
+    }
+
+    const sig = pkg.provenance.signature;
+    if (!sig || sig === 'UNSIGNED_NO_PKI_AUTHORITY') {
+      const noProdAuth = trustPolicy === 'PRODUCTION' && trustedKeys.length === 0;
+      return {
+        status: noProdAuth ? 'PRODUCTION_AUTHORITY_UNAVAILABLE' : 'MISSING_SIGNATURE',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthority,
+        message: noProdAuth
+          ? 'FAIL-CLOSED: Evidence package is unsigned and no PRODUCTION_PKI trust authority is provisioned.'
+          : 'Evidence package is unsigned (UNSIGNED_NO_PKI_AUTHORITY).'
+      };
+    }
+
+    if (
+      sig.startsWith('SIG-EPC023-') ||
+      sig.startsWith('SIG_') ||
+      !HEX_SIG_REGEX.test(sig) ||
+      sig.length < 128
+    ) {
+      return {
+        status: 'MALFORMED_SIGNATURE',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthority,
+        message: 'Rejected prefix-only, mock, or malformed non-hex signature.'
+      };
+    }
+
+    const alg = pkg.provenance.algorithm;
+    if (!alg || !SUPPORTED_ASYMMETRIC_ALGS.has(alg)) {
+      return {
+        status: 'UNSUPPORTED_ALGORITHM',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthority,
+        message: `Unsupported or non-asymmetric signature algorithm '${String(alg)}'.`
+      };
+    }
+
+    const signingKeyId = pkg.provenance.signingKeyId;
+    if (!signingKeyId) {
+      return {
+        status: 'MALFORMED_SIGNATURE',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthority,
+        message: 'Signed evidence is missing signingKeyId.'
+      };
+    }
+
+    // Fail closed if trust registry has duplicate/inconsistent records anywhere in trustedKeys
+    const seenRegistryKeyIds = new Set<string>();
+    for (const k of trustedKeys) {
+      if (seenRegistryKeyIds.has(k.keyId)) {
+        return {
+          status: 'UNKNOWN_SIGNER',
+          cryptoVerified: false,
+          signerTrusted: false,
+          policySatisfied: false,
+          productionQualified: false,
+          trustAuthorityStatus: defaultAuthority,
+          message: `Trust registry inconsistency detected: duplicate entries for keyId '${k.keyId}'.`
+        };
+      }
+      seenRegistryKeyIds.add(k.keyId);
+    }
+
+    const trustedKey = trustedKeys.find(k => k.keyId === signingKeyId);
+    if (!trustedKey) {
+      const noProdAuth = trustPolicy === 'PRODUCTION' && trustedKeys.length === 0;
+      return {
+        status: noProdAuth ? 'PRODUCTION_AUTHORITY_UNAVAILABLE' : 'UNKNOWN_SIGNER',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: noProdAuth ? 'PRODUCTION_AUTHORITY_UNAVAILABLE' : defaultAuthority,
+        message: noProdAuth
+          ? 'FAIL-CLOSED: Production PKI authority unavailable to verify EPC-023 signature.'
+          : `Unknown or untrusted signer keyId '${signingKeyId}'.`
+      };
+    }
+
+    if (trustedKey.algorithm !== alg) {
+      return {
+        status: 'UNSUPPORTED_ALGORITHM',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: trustedKey.trustTier === 'PRODUCTION_PKI' ? 'VERIFIED_PRODUCTION_PKI' : 'TEST_ONLY_AUTHORITY',
+        message: `Algorithm mismatch between evidence (${alg}) and trusted key (${trustedKey.algorithm}).`
+      };
+    }
+
+    const expMs = trustedKey.expiresAt !== undefined ? Date.parse(trustedKey.expiresAt) : Infinity;
+    const nowMs = Date.parse(nowIso);
+    const expiredOrBadClock = !Number.isFinite(nowMs) || (trustedKey.expiresAt !== undefined && (!Number.isFinite(expMs) || expMs <= nowMs));
+    if (trustedKey.status !== 'ACTIVE' || expiredOrBadClock) {
+      return {
+        status: 'EXPIRED_OR_REVOKED_SIGNER',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: trustedKey.trustTier === 'PRODUCTION_PKI' ? 'VERIFIED_PRODUCTION_PKI' : 'TEST_ONLY_AUTHORITY',
+        message: `Trusted signer key '${trustedKey.keyId}' is ${expiredOrBadClock ? 'EXPIRED' : trustedKey.status}.`
+      };
+    }
+
+    if (
+      trustedKey.subjectScope !== undefined &&
+      (trustedKey.subjectScope.trim() === '' ||
+        trustedKey.subjectScope.trim() === '*' ||
+        !pkg.systemId ||
+        trustedKey.subjectScope !== pkg.systemId)
+    ) {
+      return {
+        status: 'SUBJECT_SCOPE_MISMATCH',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: trustedKey.trustTier === 'PRODUCTION_PKI' ? 'VERIFIED_PRODUCTION_PKI' : 'TEST_ONLY_AUTHORITY',
+        message: `Signer key '${trustedKey.keyId}' scope '${trustedKey.subjectScope}' does not authorize system '${pkg.systemId}'.`
+      };
+    }
+
+    const verified = AttestationSigner.verifySignature(
+      recomputedCanonicalPayloadHash,
+      sig,
+      signingKeyId,
+      alg,
+      { [trustedKey.keyId]: trustedKey.publicKeyPem }
+    );
+
+    if (verified !== true) {
+      return {
+        status: 'INVALID_SIGNATURE',
+        cryptoVerified: false,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: trustedKey.trustTier === 'PRODUCTION_PKI' ? 'VERIFIED_PRODUCTION_PKI' : 'TEST_ONLY_AUTHORITY',
+        message: 'Asymmetric cryptographic signature verification failed.'
+      };
+    }
+
+    if (trustPolicy === 'PRODUCTION' && trustedKey.trustTier !== 'PRODUCTION_PKI') {
+      return {
+        status: 'PRODUCTION_AUTHORITY_UNAVAILABLE',
+        cryptoVerified: true,
+        signerTrusted: false,
+        policySatisfied: false,
+        productionQualified: false,
+        trustAuthorityStatus: 'PRODUCTION_AUTHORITY_UNAVAILABLE',
+        message: 'Signature is cryptographically valid under TEST_ONLY key, but PRODUCTION policy requires PRODUCTION_PKI.'
+      };
+    }
+
+    if (trustedKey.trustTier === 'PRODUCTION_PKI') {
+      return {
+        status: 'VALID_CRYPTO_PRODUCTION',
+        cryptoVerified: true,
+        signerTrusted: true,
+        policySatisfied: true,
+        productionQualified: true,
+        trustAuthorityStatus: 'VERIFIED_PRODUCTION_PKI',
+        message: `Asymmetric ${alg} signature verified under PRODUCTION_PKI.`
+      };
+    }
+
+    return {
+      status: 'VALID_CRYPTO_TEST_ONLY',
+      cryptoVerified: true,
+      signerTrusted: true,
+      policySatisfied: true,
+      productionQualified: false,
+      trustAuthorityStatus: 'TEST_ONLY_AUTHORITY',
+      message: `Asymmetric ${alg} signature verified under TEST_ONLY authority (productionQualified=false).`
     };
   }
 
@@ -286,14 +597,19 @@ Provenance Signature:  ${evidencePackage.provenance.signature}
   private static verifyParametricUpdateBehavior(mgr: DronePropulsionManager): boolean {
     const originalRes = mgr.computePropulsionSystemResults();
     const originalThrust = originalRes.totalThrustN;
+    const origOp = originalRes.unitsResults[0]?.operatingPoint;
 
     // Change RPM
-    mgr.setOperatingPoint(6500, 24.0, 22.0);
+    mgr.setOperatingPoint(6500, origOp?.voltage ?? 24.0, (origOp?.current ?? 23.5) + 4.0);
     const updatedRes = mgr.computePropulsionSystemResults();
     const updatedThrust = updatedRes.totalThrustN;
 
-    // Reset RPM back
-    mgr.setOperatingPoint(5800, 24.0, 18.5);
+    // Restore original operating point exactly
+    mgr.setOperatingPoint(
+      origOp?.rpm ?? 5800,
+      origOp?.voltage ?? 24.0,
+      origOp?.current ?? 23.5
+    );
 
     return updatedThrust > originalThrust && updatedRes.revision !== originalRes.revision;
   }

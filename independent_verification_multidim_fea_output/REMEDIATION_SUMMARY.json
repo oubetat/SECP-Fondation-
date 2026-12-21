@@ -1,0 +1,47 @@
+{
+  "missionId": "SECP-INDEPENDENT-VERIFICATION-CRYPTOGRAPHIC-AND-MULTIDIMENSIONAL-FEA-ORACLE-001",
+  "bundleClassification": "INTEGRITY_VERIFIED_EVIDENCE_BUNDLE",
+  "cryptographicallySigned": false,
+  "overallVerdict": "PARTIAL",
+  "productionQualified": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "gates": {
+    "gate161": "PASS (15/15)",
+    "gate168Production": "FAIL (2/4) - productionQualified=false",
+    "gate168TestOnly": "PASS (4/4) - productionQualified=false",
+    "gate169Production": "FAIL (2/6) - productionQualified=false",
+    "gate169TestOnly": "PASS (6/6) - productionQualified=false"
+  },
+  "verificationSummary": {
+    "vitest": "17/17 files, 170/170 tests PASSED (exit code 0)",
+    "viteBuild": "PASS",
+    "tscNoEmit": "PASS (0 errors)",
+    "eslint": "NOT_CONFIGURED"
+  },
+  "modifiedAndCreatedFileHashes": {
+    "src/engine/verification/portal/types.ts": "cb77b166cc5a0348179f25a5537f1cd535b11e65b7fc49cfaed6bed7df724e21",
+    "src/engine/verification/portal/IndependentVerificationEngine.ts": "31f159afa33ec28336abff9142db9b84484533348d85903e5159c9ef1d3dc2c9",
+    "src/engine/verification/portal/HardAcceptanceGate168.ts": "6f808af813992d3331f68d7f5ffee92f15d8644efb15ea253777985174b4df47",
+    "src/engine/interop/organization/types.ts": "801a81fc270b47be0237f51c1134c5239b4e13be11a052d56416aecfd347152b",
+    "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts": "18828f232a16ddfa7816741d0ba869f199a8f24b10a1651b06f2d4145096092e",
+    "src/engine/interop/organization/HardAcceptanceGate169.ts": "3f0348a4876edcb25be31d8dc97c4f1c979d581aa0f0a8ae5a3554092e3e5ca2",
+    "src/engine/verification/portal/__tests__/IndependentVerificationCrypto.test.ts": "e35d3e8293c3501bd2a86c28dbfd774a19f5ab098b8730ce1c72b15f46f0ee38",
+    "src/engine/epc/__tests__/FEAMultidimensionalOracle.test.ts": "004363eb83e432f962e5ce5641540fd1e9d6c526eabaa966fced0b664fe7bcb7"
+  },
+  "remainingGapsBySeverity": {
+    "CRITICAL": [
+      "External PRODUCTION_PKI/KMS/HSM trust authority is unavailable in this runtime; Gate168, Gate169, and Gate350 cannot achieve production qualification."
+    ],
+    "HIGH": [
+      "Out-of-scope weak signature/prefix checks remain in EPC023Verifier.ts and 5 metrology files (CMMHardwareAcquisitionAdapter.ts, IndependentCMMAcquisitionOracle.ts, EmpiricalToolWearInferenceEngine.ts, IndependentEvidenceAntiSpoofOracle.ts, EvidenceProvenanceAntiSpoofEngine.ts).",
+      "HardAcceptanceGateP0.ts lines 245-256 rely on verifyEvidencePackage with no trusted keys and now fail closed (authValid=false)."
+    ],
+    "MEDIUM": [
+      "Analytical FEA oracle coverage still leaves TRI_2D, skewed/curved isoparametric meshes, and nonlinear/contact continuum benchmarks UNPROVEN.",
+      "Pre-existing FiveAxisCAM.test.ts (PATCH-105) 2/5 failures remain unresolved outside mission scope."
+    ],
+    "LOW": [
+      "ESLint is not configured in this repository; type checking runs via tsc --noEmit."
+    ]
+  }
+}

@@ -4,6 +4,11 @@ import {
   SECPProductionCertificationManifest,
   computeCertDigest
 } from './SECPProductionCertificationTypes';
+import { validateCanonicalAuthorityPort } from '../trust/CanonicalAuthorityBrand';
+import {
+  evaluateCanonicalTrustConsumption,
+  type CanonicalTrustVerdict
+} from '../trust/CanonicalTrustConsumptionContract';
 
 export type CheckExecutionStatus = 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
 
@@ -39,8 +44,10 @@ export interface Gate350ExecutionContext {
   maxEvidenceAgeMs: number;
   authorizedVerifierIds: ReadonlySet<string>;
   hasValidTrustVerification: boolean;
+  trustAuthority?: unknown;
   trustBackendStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
   isProductionAuthoritative?: boolean;
+  cryptographicSignature?: string;
   openCriticalRisksCount: number;
   defaultTimeoutMs?: number;
 }
@@ -94,6 +101,10 @@ export interface Gate350ExecutionReport {
   truthScore: number;
   coverageIntegrity: Gate350CoverageIntegrity;
   persistenceStatus: 'PERSISTED' | 'UNAVAILABLE' | 'FAILED';
+  trustStatus: CanonicalTrustVerdict;
+  trustAuthorityStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
+  isProductionAuthoritative: boolean;
+  trustContractReasons: readonly string[];
   manifest: SECPProductionCertificationManifest;
   results: CertCheckItem[];
 }
@@ -570,22 +581,101 @@ export class HardAcceptanceGate350 {
     const invalidChecks = results.filter(r => r.status === 'INVALID').length;
     const unprovenChecks = results.filter(r => r.status === 'UNPROVEN').length;
 
-    const trustContextHealthy =
-      context?.trustBackendStatus !== 'TEST_ONLY' &&
-      context?.trustBackendStatus !== 'UNAVAILABLE' &&
-      context?.isProductionAuthoritative !== false;
-    const hasValidTrust = Boolean(context?.hasValidTrustVerification) && trustContextHealthy;
-    const hasOpenCriticalRisks = (context?.openCriticalRisksCount ?? 1) > 0;
-    const hasCanonicalRevision = Boolean(context && !isUnavailableMarker(context.canonicalRevision));
+    // Canonical trust consumption enforcement (never allow omitted metadata or caller booleans to certify).
+    const providedSignature = context?.cryptographicSignature?.trim() ?? '';
+    const hasSignatureBytes = providedSignature.length > 0;
+    let resolvedAuthStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY' = 'UNAVAILABLE';
+    let resolvedProdAuth = false;
+    let authorityRejected = false;
+    const authorityReasons: string[] = [];
 
-    const passed =
+    if (context?.trustAuthority !== undefined) {
+      const portCheck = validateCanonicalAuthorityPort(context.trustAuthority);
+      if (!portCheck.valid) {
+        authorityRejected = true;
+        resolvedAuthStatus = 'UNAVAILABLE';
+        resolvedProdAuth = false;
+        authorityReasons.push(portCheck.reason || 'Spoofed or non-canonical trustAuthority rejected.');
+      } else {
+        resolvedAuthStatus = portCheck.backendStatus;
+        resolvedProdAuth = portCheck.isProductionAuthoritative;
+        if (context.trustBackendStatus && context.trustBackendStatus !== portCheck.backendStatus) {
+          authorityRejected = true;
+          authorityReasons.push(
+            `Caller trustBackendStatus '${context.trustBackendStatus}' conflicts with canonical authority '${portCheck.backendStatus}'.`
+          );
+        }
+        if (context.isProductionAuthoritative === true && !portCheck.isProductionAuthoritative) {
+          authorityRejected = true;
+          authorityReasons.push(
+            'Caller isProductionAuthoritative=true cannot override non-authoritative canonical TrustedProducerAuthority.'
+          );
+        }
+      }
+    } else {
+      // No canonical TrustedProducerAuthority port supplied: caller booleans alone CANNOT prove production authority.
+      if (context?.trustBackendStatus === 'TEST_ONLY') {
+        resolvedAuthStatus = 'TEST_ONLY';
+      } else {
+        resolvedAuthStatus = 'UNAVAILABLE';
+      }
+      resolvedProdAuth = false;
+      if (context?.trustBackendStatus === 'PROVISIONED' || context?.isProductionAuthoritative === true) {
+        authorityRejected = true;
+        authorityReasons.push(
+          'Caller-supplied trustBackendStatus=PROVISIONED or isProductionAuthoritative=true rejected without a branded canonical TrustedProducerAuthority.'
+        );
+      } else if (context?.hasValidTrustVerification === true) {
+        authorityReasons.push(
+          'Caller-supplied hasValidTrustVerification=true without a branded canonical TrustedProducerAuthority cannot grant production certification.'
+        );
+      }
+    }
+
+    const checksAllPassed =
       totalChecks > 0 &&
       coverageIntegrity.valid &&
       coverageIntegrity.complete &&
       failedChecks === 0 &&
       invalidChecks === 0 &&
       unprovenChecks === 0 &&
-      passedChecks === totalChecks &&
+      passedChecks === totalChecks;
+
+    const trustDecision = evaluateCanonicalTrustConsumption({
+      integrityStatus: invalidChecks > 0 ? 'FAILED' : checksAllPassed ? 'INTACT' : 'UNPROVEN',
+      signatureStatus:
+        authorityRejected
+          ? 'INVALID'
+          : hasSignatureBytes && context?.hasValidTrustVerification === true && resolvedAuthStatus === 'PROVISIONED'
+            ? 'AUTHENTIC'
+            : 'UNAVAILABLE',
+      hasSignatureBytes,
+      producerAuthorizationStatus:
+        authorityRejected
+          ? 'UNAUTHORIZED'
+          : resolvedAuthStatus === 'PROVISIONED' && resolvedProdAuth
+            ? 'AUTHORIZED'
+            : 'UNPROVEN',
+      trustAuthorityStatus: resolvedAuthStatus,
+      isProductionAuthoritative: resolvedProdAuth,
+      engineeringValidationStatus: failedChecks > 0 ? 'FAILED' : checksAllPassed ? 'VALIDATED' : 'UNPROVEN',
+      trustStatus: authorityRejected ? 'INVALID' : undefined,
+      requireProductionAuthority: true
+    });
+
+    const trustContractReasons = Object.freeze([...authorityReasons, ...trustDecision.reasons]);
+    const hasValidTrust =
+      !authorityRejected &&
+      Boolean(context?.hasValidTrustVerification) &&
+      trustDecision.eligibleForProductionCertification &&
+      trustDecision.isProductionAuthoritative &&
+      hasSignatureBytes;
+
+    const hasOpenCriticalRisks = (context?.openCriticalRisksCount ?? 1) > 0;
+    const hasCanonicalRevision = Boolean(context && !isUnavailableMarker(context.canonicalRevision));
+
+    const passed =
+      checksAllPassed &&
       hasValidTrust &&
       !hasOpenCriticalRisks &&
       hasCanonicalRevision;
@@ -624,8 +714,8 @@ export class HardAcceptanceGate350 {
       invalidChecks,
       unprovenChecks,
       evidencePackageHash: merkleRoot,
-      cryptographicSignature: '',
-      signatureStatus: hasValidTrust ? 'AUTHENTIC' : 'UNAVAILABLE',
+      cryptographicSignature: hasValidTrust ? providedSignature : '',
+      signatureStatus: hasValidTrust && hasSignatureBytes ? 'AUTHENTIC' : authorityRejected ? 'INVALID' : 'UNAVAILABLE',
       persistenceStatus: 'UNAVAILABLE',
       evidenceBusBlockHeight: 0,
       certifiedDomainsCount: 0,
@@ -644,6 +734,10 @@ export class HardAcceptanceGate350 {
       truthScore,
       coverageIntegrity,
       persistenceStatus: 'UNAVAILABLE',
+      trustStatus: authorityRejected ? 'INVALID' : trustDecision.trustStatus,
+      trustAuthorityStatus: resolvedAuthStatus,
+      isProductionAuthoritative: false,
+      trustContractReasons,
       manifest,
       results
     };

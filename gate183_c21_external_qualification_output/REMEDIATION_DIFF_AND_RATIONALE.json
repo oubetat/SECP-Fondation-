@@ -1,0 +1,55 @@
+{
+  "missionId": "SECP-GATE183-CRITERION-21-AND-EXTERNAL-REPRODUCTION-QUALIFICATION-001",
+  "generatedAt": "2026-12-20T10:35:14.210Z",
+  "scopePrinciple": "Minimal fail-closed contract & anti-false-external-execution hardening only; ZERO cosmetic PASS; ZERO simulated external containers; ZERO edits to protected Gate350 files.",
+  "modifiedFiles": [
+    {
+      "path": "src/engine/reproducibility/ReproducibilityTypes.ts",
+      "previousSha256": "9462fa26a2e2ce9dd704fe3d412962e71a022f1bc664c83632871f624bb5c8e7",
+      "currentSha256": "a03bee23b9213a918e79aa08a9afc8009dee31e271add62c913ed8c74c259d1d",
+      "changes": "Added ExternalContainerAttestation (isSimulated: false, containerRuntime, containerId, imageDigestSha256, dependencyLockHash, environmentFingerprintHash, executedPackageHash) and ExternalCleanContainerRunnerPort."
+    },
+    {
+      "path": "src/engine/reproducibility/IndependentReproductionEngine.ts",
+      "previousSha256": "b981935dee81a4c5b288d51e790c257c5d83b4cfac15e4dac5ab7e8327c04cc1",
+      "currentSha256": "fb24cb2306f94a383dd933f5c4300ce84d29eb59576a539d09445640036eb663",
+      "changes": "Added optional containerAttestation?: ExternalContainerAttestation to IndependentRunOutput (never populated during in-process runs)."
+    },
+    {
+      "path": "src/engine/reproducibility/IndependentReproductionOracle.ts",
+      "previousSha256": "74c1424cba049a9b01ba95149a98997ca63d27f29960af340d906290148e39bb",
+      "currentSha256": "75a5584b8e6c9bc3d6a97f9a972f449601db62d00d57168465dd8503ac503b80",
+      "changes": "Added fail-closed guards in certifyReproduction(): PACKAGE_IDENTITY_MISMATCH, FALSE_EXTERNAL_EXECUTION_CLAIM, and UNATTESTED_OR_CONTRADICTORY_EXTERNAL_CONTAINER validation of non-simulated ExternalContainerAttestation."
+    },
+    {
+      "path": "src/engine/reproducibility/HardAcceptanceGate183.ts",
+      "previousSha256": "3488e5db6c091f78676db97a4b3f9a641066e3606cbe6f522047902a8cce756d",
+      "currentSha256": "5491d0bf1bc26fd34b5616e5d522c8bfd1635dc69f94603f78ec6e640ffa6054",
+      "changes": "Added externalRunner?: ExternalCleanContainerRunnerPort option; rejected unbacked executionScope=\"EXTERNAL_CLEAN_CONTAINER\" with FALSE_EXTERNAL_EXECUTION_CLAIM_REJECTED blocker; surfaced explicit Criterion #21 unmet prerequisite diagnostics."
+    },
+    {
+      "path": "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts",
+      "previousSha256": "d71803f013c7d782d506c828aa5d2c6911714cc0d8390951de77a2419a334bd0",
+      "currentSha256": "3ea32a9702faf1143e2c30a7e271800baa02324a7e817bcd54871ce083c3350c",
+      "changes": "Updated Test #10 to verify canonical TEST_ONLY rejection + false external claim rejection + attested external TEST_ONLY rejection; added Tests #15-#18."
+    }
+  ],
+  "protectedFilesVerifiedUntouched": [
+    {
+      "path": "src/engine/certification/HardAcceptanceGate350.ts",
+      "sha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16"
+    },
+    {
+      "path": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "sha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7"
+    },
+    {
+      "path": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "sha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05"
+    },
+    {
+      "path": "src/engine/certification/Gate350P1RealBindings.ts",
+      "sha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da"
+    }
+  ]
+}

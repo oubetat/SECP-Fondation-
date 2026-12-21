@@ -364,7 +364,8 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
         evidenceType: 'CAD',
         authorityIdentity: 'SECP_CAD_CORE',
         sourceIdentity: 'CAD_REVISION_SERVICE',
-        executionIdentity: 'REV_B_COMMIT'
+        executionIdentity: 'REV_B_COMMIT',
+        status: CAD_REV_B_HASH ? 'VERIFIED' : 'UNPROVEN'
       },
       {
         entityId: ENTITY_ID,
@@ -377,7 +378,8 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
         evidenceType: 'SIMULATION',
         authorityIdentity: 'SimulationEngine.runScenario',
         sourceIdentity: 'SECP_FEM_SOLVER',
-        executionIdentity: simResultB.executionId!
+        executionIdentity: simResultB.executionId!,
+        status: simResultB.derivedArtifactBinding?.artifactDigest ? 'VERIFIED' : 'UNPROVEN'
       },
       {
         entityId: ENTITY_ID,
@@ -390,7 +392,8 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
         evidenceType: 'DFM',
         authorityIdentity: 'DFM_ENGINE',
         sourceIdentity: 'SECP_DFM_ANALYST',
-        executionIdentity: 'EXEC_DFM_01'
+        executionIdentity: 'EXEC_DFM_01',
+        status: dfmBindingB.artifactDigest ? 'VERIFIED' : 'UNPROVEN'
       },
       {
         entityId: ENTITY_ID,
@@ -403,7 +406,8 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
         evidenceType: 'CAM',
         authorityIdentity: 'CAM_ENGINE',
         sourceIdentity: 'SECP_CAM_POSTPROCESSOR',
-        executionIdentity: 'EXEC_CAM_01'
+        executionIdentity: 'EXEC_CAM_01',
+        status: camBindingB.artifactDigest ? 'VERIFIED' : 'UNPROVEN'
       },
       {
         entityId: ENTITY_ID,
@@ -416,7 +420,8 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
         evidenceType: 'MANUFACTURING',
         authorityIdentity: 'HardAcceptanceGatePMA001',
         sourceIdentity: machineId,
-        executionIdentity: mfgEnvelope.executionId
+        executionIdentity: mfgEnvelope.executionId,
+        status: pmaVerdict.status === 'ACCEPTED' ? 'VERIFIED' : 'UNPROVEN'
       },
       {
         entityId: ENTITY_ID,
@@ -430,6 +435,7 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
         authorityIdentity: 'CMMHardwareProtocolBridge',
         sourceIdentity: cmmSpec.serialNumber,
         executionIdentity: metrologyProof.inspectionId,
+        status: pmaVerdict.status === 'ACCEPTED' && Boolean(qualifiedPoint.provenanceHash) ? 'VERIFIED' : 'UNPROVEN',
         payload: {
           measuredDiameterMm: 50.002,
           nominalDiameterMm: 50.000,

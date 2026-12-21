@@ -11,8 +11,12 @@ import { IncidentClassificationEngine } from '../production-continuity/IncidentC
 import { ProductionImpactEngine } from '../production-continuity/ProductionImpactEngine';
 import { RecoveryPlanEngine } from '../production-continuity/RecoveryPlanEngine';
 import { RecoveryExecutionEngine } from '../production-continuity/RecoveryExecutionEngine';
-import { BackupIntegrityEngine } from '../production-continuity/BackupIntegrityEngine';
+import {
+  BackupIntegrityEngine,
+  type BackupVerificationOptions
+} from '../production-continuity/BackupIntegrityEngine';
 import { RestoreVerificationEngine } from '../production-continuity/RestoreVerificationEngine';
+import type { BackupMetadata, BackupTrustScope } from '../production-continuity/ProductionContinuityTypes';
 import { FailoverValidationEngine } from '../production-continuity/FailoverValidationEngine';
 import { RTOEngine } from '../production-continuity/RTOEngine';
 import { RPOEngine } from '../production-continuity/RPOEngine';
@@ -28,15 +32,26 @@ export interface Gate067Report {
   totalVerifications: number;
   passedCount: number;
   overallStatus: 'PASS' | 'FAIL';
+  backupVerificationStatus: 'VALID_PRODUCTION' | 'VALID_TEST_ONLY' | 'UNPROVEN' | 'FAIL' | 'INVALID';
+  backupTrustStatus: BackupTrustScope;
+  isProductionAuthoritative: boolean;
   verifications: Record<string, 'PASS' | 'FAIL'>;
   scenarios: string[];
 }
 
+export interface Gate067ExecutionOptions extends BackupVerificationOptions {
+  readonly backupOverride?: BackupMetadata;
+  readonly restoredContentOverride?: string | Uint8Array;
+}
+
 export class HardAcceptanceGate067 {
-  public static async executeGate(): Promise<Gate067Report> {
+  public static async executeGate(options?: Gate067ExecutionOptions): Promise<Gate067Report> {
     const timestamp = new Date().toISOString();
     const verifications: Record<string, 'PASS' | 'FAIL'> = {};
     const scenarios: string[] = [];
+    let backupVerificationStatus: Gate067Report['backupVerificationStatus'] = 'UNPROVEN';
+    let backupTrustStatus: BackupTrustScope = 'UNAVAILABLE';
+    let isProductionAuthoritative = false;
 
     try {
       // 1. Regression Audit (SECP-066)
@@ -64,13 +79,44 @@ export class HardAcceptanceGate067 {
       verifications.vStrategySelection = strategy === 'FAILOVER' ? 'PASS' : 'FAIL';
       scenarios.push('Failover Strategy Selected: OK');
 
-      // 6. Scenario: Backup Integrity & Restore (+ Negative tampered restore)
-      const backup = BackupIntegrityEngine.createBackup(snapshot.controlHash);
-      const isBackupValid = BackupIntegrityEngine.verifyBackup(backup);
-      const restoreValid = RestoreVerificationEngine.verifyRestore(snapshot.controlHash, backup.snapshotHash);
-      const restoreTampered = RestoreVerificationEngine.verifyRestore(snapshot.controlHash, 'TAMPERED_HASH');
-      verifications.vRestoreIntegrity = (isBackupValid && restoreValid && !restoreTampered) ? 'PASS' : 'FAIL';
-      scenarios.push('Backup & Restore Verification: OK');
+      // 6. Scenario: Backup Integrity & Restore (strict fail-closed cryptographic verification + negative checks)
+      const snapshotCanonical = JSON.stringify({
+        timestamp: snapshot.timestamp,
+        state: snapshot.state,
+        activeWorkOrders: snapshot.activeWorkOrders,
+        machineStates: snapshot.machineStates
+      });
+      const backup = options?.backupOverride ?? BackupIntegrityEngine.createBackup(snapshot.controlHash);
+      const restoredBytes = options?.restoredContentOverride ?? snapshotCanonical;
+      const backupCheck = BackupIntegrityEngine.verifyBackupDetailed(backup, {
+        ...options,
+        content: restoredBytes
+      });
+      const restoreBytesCheck = RestoreVerificationEngine.verifyRestoreBytes(backup, restoredBytes, options);
+      const forgedPrefixRejected = !BackupIntegrityEngine.verifyBackup(
+        { ...backup, integritySignature: 'sig-bak-WRONG_HASH', isVerified: true },
+        { ...options, content: restoredBytes }
+      );
+      const restoreTamperedRejected = !RestoreVerificationEngine.verifyRestore(snapshot.controlHash, 'TAMPERED_HASH');
+
+      backupVerificationStatus = backupCheck.status;
+      backupTrustStatus = backupCheck.trustStatus;
+      isProductionAuthoritative = backupCheck.isProductionAuthoritative && restoreBytesCheck.isProductionAuthoritative;
+
+      const requireProd = options?.requireProductionAuthority === true;
+      const restoreIntegrityOk =
+        backupCheck.verified &&
+        restoreBytesCheck.verified &&
+        forgedPrefixRejected &&
+        restoreTamperedRejected &&
+        (!requireProd || isProductionAuthoritative);
+
+      verifications.vRestoreIntegrity = restoreIntegrityOk ? 'PASS' : 'FAIL';
+      scenarios.push(
+        restoreIntegrityOk
+          ? `Backup & Restore Verification: PASS [status=${backupCheck.status}, trust=${backupCheck.trustStatus}, isProductionAuthoritative=${isProductionAuthoritative}]`
+          : `Backup & Restore Verification: FAIL-CLOSED [status=${backupCheck.status}, trust=${backupCheck.trustStatus}]: ${backupCheck.reason}`
+      );
 
       // 7. Scenario: Failover Readiness
       const nodeReady = FailoverValidationEngine.isNodeReady('NODE-B', 2);
@@ -112,6 +158,9 @@ export class HardAcceptanceGate067 {
       totalVerifications,
       passedCount,
       overallStatus,
+      backupVerificationStatus,
+      backupTrustStatus,
+      isProductionAuthoritative,
       verifications,
       scenarios
     };

@@ -1,0 +1,59 @@
+{
+  "missionId": "SECP-GATE350-OPERATIONAL-BINDING-QUALIFICATION-AND-EVIDENCE-GAP-ROOT-CAUSE-001",
+  "remediatedLocalDefectsVerified": [
+    {
+      "file": "src/engine/cam/fiveaxis/FiveAxisKinematicsEvidence.ts",
+      "defect": "computeHash() returned repeated 32-bit FNV-1a pseudo-hash prefixed with sha256_",
+      "verification": {
+        "sampleHash": "sha256:6f06dd0e26608013eff30bb1e951cda7de3fdd9e78e907470e0dd5c0ed25e273",
+        "isRealSha256Hex": true
+      }
+    },
+    {
+      "file": "src/engine/validation/SECP080AP242VerificationEngine.ts",
+      "defects": [
+        "computeModelHash() used 32-bit FNV-1a instead of SHA-256",
+        "stepFileHash hex-encoded only first 32 characters of stepPart21",
+        "verifyGeometryFidelity() hardcoded boundingBoxDeviationMm: 0.0",
+        "verifyDatumIntegrity() whitelisted face_bottom/face_left/face_front even if absent from solid.faces"
+      ],
+      "verification": {
+        "modelHashIsSha256": true,
+        "stepFileHashIsSha256": true,
+        "mutatedBoundingBoxRejected": true,
+        "missingWhitelistedFaceRejected": true
+      }
+    }
+  ],
+  "specAndStaleDocumentationFindings": [
+    {
+      "id": "SPEC-01",
+      "location": "src/engine/certification/HardAcceptanceGate350.ts (line 225, protected)",
+      "finding": "PATCH350_EndToEndEvidence description says \"54 check artifacts\" while canonical registry contains 53 checks."
+    },
+    {
+      "id": "SPEC-02",
+      "location": "src/engine/certification/Gate350P0CriticalBindings.ts (protected)",
+      "finding": "PATCH350_CertificationVerdict note states \"41 unbound checks\" (stale pre-P1 count; actual unbound = 38)."
+    },
+    {
+      "id": "SPEC-03",
+      "location": "src/engine/certification/Gate350P1RealBindings.ts (protected)",
+      "finding": "P1_REJECTED_STUB_VERIFIERS note still describes pre-remediation sig-bak- check on BackupIntegrityEngine; remediated engine now uses real SHA-256 + asymmetric verification but still lacks production authority for PATCH350_BackupRestore."
+    },
+    {
+      "id": "SPEC-04",
+      "location": "reports/secp-baseline-truth.json",
+      "finding": "File is dated 2026-09-17T07:23:43.093Z (~3 months stale), unsigned, and claims productionReady: 15 without VCS binding; BaselineTruthGate still returns LOCAL_PASS 5/5."
+    },
+    {
+      "id": "SPEC-05",
+      "location": "src/engine/validation/cad-forensics/CADKernelQualificationEngine.ts",
+      "finding": "Emits gateVerdict: \"PASS\" even with partialCount=4/9 (Gate350P0CriticalBindings rightly overrides to UNPROVEN)."
+    }
+  ],
+  "unrelatedPreExistingFailureObserved": {
+    "file": "src/engine/manufacturing/__tests__/FiveAxisCAM.test.ts",
+    "details": "2/5 failing (FiveAxisAdversarialSuite 5/6 & HardAcceptanceGate105 FAIL); unrelated PATCH-105 legacy suite not modified."
+  }
+}

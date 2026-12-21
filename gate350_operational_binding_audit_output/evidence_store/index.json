@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "7578256fcc185e819dd0254582fbeb19bd982d65eab307640880a1027c6430f0",
+  "updatedAtIso": "2026-12-21T08:44:21.306Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-GATE350-ROOTCAUSE-001",
+      "evidenceType": "VERIFICATION_EVIDENCE",
+      "canonicalRevision": "SECP-GATE350-AUDIT-V1",
+      "canonicalArtifactHash": "59a37091efa30f040ffe67db55de5567f6907478861552f4e5ef4ef237e5075a",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "2b52b7014b3ca532c5dd901a354a161dc0feb51c9e3f19cc166e51736390617a",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "7578256fcc185e819dd0254582fbeb19bd982d65eab307640880a1027c6430f0",
+      "persistedAtIso": "2026-12-21T08:44:21.306Z"
+    }
+  ]
+}

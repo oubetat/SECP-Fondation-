@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-PERSISTENT-TAMPER-AUDIT-001",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-REV-TAMPER-AUDIT-001",
+  "canonicalArtifactHash": "596f104d30f7af24081c46c35530c3e89b7aec548e7a00d267bfabe599fd0308",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "persistentAttestationTamperRollbackAudit",
+    "producerType": "ENGINE",
+    "producerId": "tamper-rollback-auditor-01",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "ea6b5a584bb80935cd6014dafdd8efecfc93fc81966d8e781545484ee84607a8",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "c640f990c2bc56a0bc00fddbcd2c95443757cbb9a6eb1372277e06df0e255089",
+  "persistedAtIso": "2026-12-21T08:16:52.076Z",
+  "envelope": {
+    "evidenceId": "EVID-PERSISTENT-TAMPER-AUDIT-001",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-PERSISTENT-TAMPER-AUDIT-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-21T08:16:52.073Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "persistentAttestationTamperRollbackAudit",
+      "producerType": "ENGINE",
+      "producerId": "tamper-rollback-auditor-01",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "CORR-TAMPER-AUDIT-001"
+    },
+    "payload": {
+      "missionId": "SECP-PERSISTENT-ATTESTATION-STATE-TAMPER-AND-ROLLBACK-RESILIENCE-001",
+      "verdict": "PASS WITHIN VERIFIED SCOPE",
+      "localIntegrityRemediation": "COMPLETED",
+      "independentExternalAuthority": "UNAVAILABLE",
+      "gate183DefaultPassed": 26,
+      "gate183TestOnlyPassed": 29,
+      "gate183Criterion21": "BLOCKED",
+      "gate350": "NOT_CERTIFIED",
+      "vitestPassed": 186,
+      "vitestTotal": 186
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "12872f45f546ee1b4a29c108396e48171b30f95e41d00d03c254de98b2945d88",
+      "envelopeHash": "b46d8ad6b6ba594dfceb0efbf91442ce72c414f230b157cee47e152b79814fd4",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

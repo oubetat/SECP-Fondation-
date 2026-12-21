@@ -1,0 +1,57 @@
+{
+  "bundleClassification": "Integrity-Verified Evidence Bundle",
+  "cryptographicallySigned": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "missionId": "SECP-EPC023-METROLOGY-SIGNATURE-AUTHORITY-REMEDIATION-001",
+  "remediatedModules": [
+    {
+      "module": "CMMPhysicalAcquisitionEnvelope & CMMHardwareAcquisitionAdapter",
+      "files": [
+        "src/engine/manufacturing/metrology/CMMPhysicalAcquisitionEnvelope.ts",
+        "src/engine/manufacturing/metrology/CMMHardwareAcquisitionAdapter.ts"
+      ],
+      "controlsAdded": [
+        "Canonical payload SHA-256 and device attestation SHA-256 verification",
+        "Asymmetric ED25519 and ECDSA-P256-SHA256 verification",
+        "signEnvelopeWithKeyPair and createSignedTestPhysicalCMMEnvelope helpers",
+        "Rejection of SIG_HW_* / length-only signatures",
+        "Strict PRODUCTION fail-closed default when TEST_ONLY keys or missing keys are supplied"
+      ]
+    },
+    {
+      "module": "IndependentCMMAcquisitionOracle",
+      "files": [
+        "src/engine/manufacturing/metrology/IndependentCMMAcquisitionOracle.ts"
+      ],
+      "controlsAdded": [
+        "Zero runtime imports from CMMHardwareAcquisitionAdapter",
+        "Independent canonical JSON + SHA-256 + Node crypto.verify",
+        "Trust registry duplicate keyId, clock validity, expiry, and signer scope enforcement"
+      ]
+    },
+    {
+      "module": "EmpiricalToolWearInferenceEngine",
+      "files": [
+        "src/engine/manufacturing/wear/EmpiricalToolWearInferenceEngine.ts"
+      ],
+      "controlsAdded": [
+        "Removed SIG_HW* and SIG_ENGINEERING_ARTIFACT* prefix trust",
+        "Canonical SHA-256 telemetry payload and calibration artifact hashing",
+        "Asymmetric telemetry provenance verification with derived evidenceGrade (LEVEL_0_UNVERIFIED through LEVEL_3_PHYSICAL_TELEMETRY)"
+      ]
+    },
+    {
+      "module": "Digital Thread Anti-Spoof & Loss Profiler",
+      "files": [
+        "src/engine/digital_thread/EvidenceProvenanceAntiSpoofEngine.ts",
+        "src/engine/digital_thread/IndependentEvidenceAntiSpoofOracle.ts",
+        "src/engine/digital_thread/QuantitativeLossProfiler.ts"
+      ],
+      "controlsAdded": [
+        "Per-packet real SHA-256 + canonical bundle attestation SHA-256",
+        "Independent oracle asymmetric verification with ED25519 / ECDSA-P256-SHA256",
+        "Propagation of verificationOptions, productionQualified, and trustAuthorityStatus through QuantitativeLossProfiler"
+      ]
+    }
+  ]
+}

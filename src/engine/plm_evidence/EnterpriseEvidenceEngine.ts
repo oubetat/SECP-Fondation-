@@ -10,8 +10,28 @@ import {
   EvidenceVerdict
 } from './types';
 import { EvidenceCanonicalizer } from './EvidenceCanonicalizer';
+import {
+  evaluateCanonicalTrustConsumption,
+  type CanonicalCertificationEligibility,
+  type CanonicalTrustVerdict
+} from '../trust/CanonicalTrustConsumptionContract';
+
+export interface EnterpriseEvidenceDetailedVerification {
+  readonly evidenceId: string;
+  readonly verdict: EvidenceVerdict;
+  readonly integrityValid: boolean;
+  readonly integrityOnly: true;
+  readonly trustStatus: CanonicalTrustVerdict;
+  readonly trustAuthorityStatus: 'UNAVAILABLE';
+  readonly producerAuthorizationStatus: 'UNPROVEN';
+  readonly isProductionAuthoritative: false;
+  readonly eligibleForProductionCertification: false;
+  readonly certificationEligibility: CanonicalCertificationEligibility;
+  readonly trustContractReasons: readonly string[];
+}
 
 export class EnterpriseEvidenceEngine {
+  public static readonly TRUST_SCOPE = 'INTEGRITY_ONLY_NON_AUTHORITATIVE' as const;
   private evidenceStore: Map<string, EnterpriseEvidence> = new Map();
   private linkStore: Map<string, EvidenceLink> = new Map();
   private bundles: Map<string, EnterpriseEvidenceBundle> = new Map();
@@ -92,6 +112,11 @@ export class EnterpriseEvidenceEngine {
     return this.evidenceStore.get(evidenceId);
   }
 
+  /**
+   * Legacy integrity-only verdict (SHA-256 hash equality + EXPIRED/REVOKED state check).
+   * Does NOT verify cryptographic signatures, producer authorization, or production trust.
+   * Use `verifyEvidenceDetailed()` to inspect canonical trust-consumption metadata.
+   */
   public verifyEvidence(evidenceId: string): EvidenceVerdict {
     const evidence = this.evidenceStore.get(evidenceId);
     if (!evidence) return 'INCOMPLETE';
@@ -103,6 +128,43 @@ export class EnterpriseEvidenceEngine {
     if (evidence.status === 'REVOKED') return 'INVALID';
 
     return 'VALID';
+  }
+
+  /**
+   * Integrity-only verification bound to the Canonical Trust Consumption Contract.
+   * Always emits `integrityOnly: true`, `isProductionAuthoritative: false`, and
+   * `eligibleForProductionCertification: false` because no TrustedProducerAuthority exists on this PLM path.
+   */
+  public verifyEvidenceDetailed(evidenceId: string): EnterpriseEvidenceDetailedVerification {
+    const verdict = this.verifyEvidence(evidenceId);
+    const integrityValid = verdict === 'VALID';
+    const decision = evaluateCanonicalTrustConsumption({
+      integrityStatus: integrityValid ? 'INTACT' : verdict === 'INCOMPLETE' ? 'UNPROVEN' : 'FAILED',
+      signatureStatus: 'UNAVAILABLE',
+      producerAuthorizationStatus: 'UNPROVEN',
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      engineeringValidationStatus: integrityValid ? 'UNPROVEN' : 'FAILED',
+      integrityOnly: true,
+      requireProductionAuthority: true
+    });
+
+    return Object.freeze({
+      evidenceId,
+      verdict,
+      integrityValid,
+      integrityOnly: true,
+      trustStatus: decision.trustStatus,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      producerAuthorizationStatus: 'UNPROVEN',
+      isProductionAuthoritative: false,
+      eligibleForProductionCertification: false,
+      certificationEligibility: decision.certificationEligibility,
+      trustContractReasons: Object.freeze([
+        ...decision.reasons,
+        'PLM_ENTERPRISE_EVIDENCE_ENGINE_INTEGRITY_ONLY'
+      ])
+    });
   }
 
   public computeRootHash(): string {

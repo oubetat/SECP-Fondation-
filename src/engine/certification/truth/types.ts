@@ -54,6 +54,11 @@ export interface CertificateVerificationResult {
   custodyVerified: boolean;
   signatureVerified: boolean;
   signatureStatus?: 'AUTHENTIC' | 'UNPROVEN' | 'UNAVAILABLE' | 'INVALID';
+  trustStatus?: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+  trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
+  isProductionAuthoritative?: boolean;
+  integrityOnly?: boolean;
+  trustContractReasons?: readonly string[];
   scopeValidated: boolean;
   revisionBindingVerified?: boolean;
   geometryBindingVerified?: boolean;
@@ -104,6 +109,10 @@ export interface EngineeringTruthCertificate {
   certificateSignature: string;
   signingKeyId?: string;
   signatureAlgorithm?: string;
+  trustStatus?: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+  trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
+  isProductionAuthoritative?: boolean;
+  integrityOnly?: boolean;
   revocationReason?: string;
   revokedAt?: string;
   revokedBy?: string;

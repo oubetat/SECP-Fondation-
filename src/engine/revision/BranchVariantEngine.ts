@@ -809,7 +809,7 @@ export class BranchVariantEngine {
     impact.push(`Re-evaluation of downstream FEM studies pinned to ${targetBranchId}.`);
     impact.push(`Regeneration of continuous clearance drawings.`);
 
-    const mergeCandidateId = `MC-${createHash('md5').update(sourceBranchId + targetBranchId + baseRevisionId + Date.now()).digest('hex').substring(0, 8).toUpperCase()}`;
+    const mergeCandidateId = `MC-${createHash('sha256').update(sourceBranchId + targetBranchId + baseRevisionId + Date.now()).digest('hex').substring(0, 8).toUpperCase()}`;
 
     const candidate: MergeCandidate = {
       mergeCandidateId,

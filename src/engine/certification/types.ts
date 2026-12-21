@@ -121,6 +121,10 @@ export interface EngineeringResultCertificate {
   // Metadata/Numerical fields
   readonly numericalQualification?: NumericalQualification;
   readonly expirationDate?: string;
+
+  // Canonical trust disclosure fields
+  readonly isProductionAuthoritative?: boolean;
+  readonly trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
 }
 
 export interface ResultCertificateDocument {
@@ -183,6 +187,8 @@ export interface CertificationVerificationCurrentState {
   readonly currentPolicy?: ResultCertificationPolicy;
   readonly trustedPublicKeys?: Record<string, string>;
   readonly skipSignatureVerification?: boolean;
+  readonly trustAuthority?: unknown;
+  readonly requireProductionAuthority?: boolean;
 }
 
 export interface CertificateVerificationResult {
@@ -199,6 +205,8 @@ export interface CertificateVerificationResult {
   readonly criteriaVerified: boolean;
   readonly signatureVerified: boolean | 'UNPROVEN';
   readonly signatureStatus: 'AUTHENTIC' | 'UNPROVEN' | 'UNAVAILABLE' | 'REVOKED';
+  readonly isProductionAuthoritative?: boolean;
+  readonly trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
   readonly recalculatedHashes: {
     readonly expectedResultHash: string;
     readonly calculatedResultHash: string;

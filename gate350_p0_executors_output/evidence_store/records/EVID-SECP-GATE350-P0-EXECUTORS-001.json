@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-SECP-GATE350-P0-EXECUTORS-001",
+  "evidenceType": "SECURITY_EVIDENCE",
+  "canonicalRevision": "SECP-GATE350-CRITICAL-EXECUTOR-IMPLEMENTATION-AND-QUALIFICATION-001",
+  "canonicalArtifactHash": "4a6478f95b6e026c2199937a708e0bf6099ff7053302827965f75e872bc813c0",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "gate350_p0_critical_executor_qualification",
+    "producerType": "ENGINE",
+    "producerId": "capability:security.auditor",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "0608531d997b485da5c9aeeec061858508402aac77d791fb6f92787f0c2c3b4e",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "d472ac673937dfd8bb06d9e80c0b60523e633830af82ae0871f7b423cffe98b9",
+  "persistedAtIso": "2026-12-20T09:11:10.154Z",
+  "envelope": {
+    "evidenceId": "EVID-SECP-GATE350-P0-EXECUTORS-001",
+    "evidenceType": "SECURITY_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-SECP-GATE350-P0-EXECUTORS-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-20T09:11:10.151Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "gate350_p0_critical_executor_qualification",
+      "producerType": "ENGINE",
+      "producerId": "capability:security.auditor",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "CORR-70722025cd283bdc2c96b1128ec28fee"
+    },
+    "payload": {
+      "missionId": "SECP-GATE350-CRITICAL-EXECUTOR-IMPLEMENTATION-AND-QUALIFICATION-001",
+      "bundleDigest": "4a6478f95b6e026c2199937a708e0bf6099ff7053302827965f75e872bc813c0",
+      "boundChecks": 12,
+      "missingChecks": 41,
+      "passedChecks": 0,
+      "p0Executed": [
+        {
+          "checkId": "PATCH350_BaselineIntegrity",
+          "verifierId": "BaselineTruthGate",
+          "localExecutionOutcome": "LOCAL_PASS",
+          "gate350Status": "UNPROVEN",
+          "executionPayloadSha256": "ee588a088b56ee2cf2f4c0c77021d4c2692fae9711d04e72d7123a1358ec4855"
+        },
+        {
+          "checkId": "PATCH350_KernelQualification",
+          "verifierId": "CADKernelQualificationEngine",
+          "localExecutionOutcome": "LOCAL_UNPROVEN",
+          "gate350Status": "UNPROVEN",
+          "executionPayloadSha256": "16c74906c8f0c2aa6029c612af7ddcd86f1ad3048826b70e934a30794bedab6f"
+        },
+        {
+          "checkId": "PATCH350_CFDQualification",
+          "verifierId": "HardAcceptanceGate070",
+          "localExecutionOutcome": "LOCAL_PASS",
+          "gate350Status": "UNPROVEN",
+          "executionPayloadSha256": "b89c4ed73afc3ceb31981fdaafe550ffb89d453b6be588ff5be4191be2839fb0"
+        },
+        {
+          "checkId": "PATCH350_FEAQualification",
+          "verifierId": "FEAValidationEngine",
+          "localExecutionOutcome": "INPUT_MISSING",
+          "gate350Status": "UNPROVEN",
+          "executionPayloadSha256": "4403be581a9d123db3b3d90edc96aacc97e22cfc84511a81e2943ff975e7d733"
+        },
+        {
+          "checkId": "PATCH350_DeterministicReproduction",
+          "verifierId": "DeterminismGate",
+          "localExecutionOutcome": "INPUT_MISSING",
+          "gate350Status": "UNPROVEN",
+          "executionPayloadSha256": "1014b19da26026020a6a25df559b5d810bee30566dbaa68fa38bc7d5d878fd81"
+        },
+        {
+          "checkId": "PATCH350_DisasterRecovery",
+          "verifierId": "DisasterRecoveryProofEngine",
+          "localExecutionOutcome": "LOCAL_PASS",
+          "gate350Status": "UNPROVEN",
+          "executionPayloadSha256": "5391d59d471c52bf24a0c17a04fd5c634289ab4666c85c5515d57299bd728353"
+        },
+        {
+          "checkId": "PATCH350_IndependentReproduction",
+          "verifierId": "HardAcceptanceGate183",
+          "localExecutionOutcome": "LOCAL_FAIL",
+          "gate350Status": "FAIL",
+          "executionPayloadSha256": "bb13d0124c768185c3d3582f7e1131a43651c3f291ba4c6471e829d13b613b68"
+        },
+        {
+          "checkId": "PATCH350_ClaimsRegistry",
+          "verifierId": "CompetitiveCapabilityMatrixGate",
+          "localExecutionOutcome": "LOCAL_PASS",
+          "gate350Status": "UNPROVEN",
+          "executionPayloadSha256": "fdb94cc4bab72f995693453ace879255a20f4464023c85ca64dd298a4117b46d"
+        }
+      ],
+      "verdict": "BLOCKED — EXECUTOR IMPLEMENTATION INCOMPLETE"
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "0c557e9da8b38e0ee82f11a7269b1634762e28b228a062cc5f4807f4db17408c",
+      "envelopeHash": "1da16b09212b0413ca1d5d05cb14166cc4115d44254f9ef57e971e743cb0992c",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

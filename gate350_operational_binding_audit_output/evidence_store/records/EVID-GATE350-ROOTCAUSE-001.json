@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-GATE350-ROOTCAUSE-001",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-GATE350-AUDIT-V1",
+  "canonicalArtifactHash": "59a37091efa30f040ffe67db55de5567f6907478861552f4e5ef4ef237e5075a",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "auditGate350OperationalBindings",
+    "producerType": "ENGINE",
+    "producerId": "secp-gate350-rootcause-audit",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "2b52b7014b3ca532c5dd901a354a161dc0feb51c9e3f19cc166e51736390617a",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "7578256fcc185e819dd0254582fbeb19bd982d65eab307640880a1027c6430f0",
+  "persistedAtIso": "2026-12-21T08:44:21.306Z",
+  "envelope": {
+    "evidenceId": "EVID-GATE350-ROOTCAUSE-001",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-GATE350-ROOTCAUSE-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-21T08:44:21.304Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "auditGate350OperationalBindings",
+      "producerType": "ENGINE",
+      "producerId": "secp-gate350-rootcause-audit",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "SECP-GATE350-OPERATIONAL-BINDING-QUALIFICATION-AND-EVIDENCE-GAP-ROOT-CAUSE-001"
+    },
+    "payload": {
+      "missionId": "SECP-GATE350-OPERATIONAL-BINDING-QUALIFICATION-AND-EVIDENCE-GAP-ROOT-CAUSE-001",
+      "verdict": "PARTIAL",
+      "gate350Verdict": "NOT_CERTIFIED",
+      "qualifiedOperationalBindings": "0 / 53",
+      "live15BindingsOutcome": {
+        "total": 53,
+        "bound": 15,
+        "unbound": 38,
+        "pass": 0,
+        "fail": 1,
+        "invalid": 0,
+        "unproven": 52
+      },
+      "classificationCounts": {
+        "IMPLEMENTATION_WITHOUT_INDEPENDENT_VERIFICATION": 3,
+        "NO_BINDING": 38,
+        "EVIDENCE_MISSING": 4,
+        "QUALIFICATION_BLOCKED_BY_INFRASTRUCTURE": 4,
+        "IMPLEMENTATION_WITHOUT_OPERATIONAL_AUTHORITY": 3,
+        "SIMULATED": 1
+      },
+      "testOnlyBindingsNote": "0 bindings are labeled TEST_ONLY directly in Gate350; all 15 bound checks hardcode isProductionAuthoritative=false and run locally without production trust.",
+      "protectedFilesUnchanged": true,
+      "regression": {
+        "vitestPassed": "164/166 (10/11 files; 2 pre-existing unrelated failures in FiveAxisCAM.test.ts PATCH-105)",
+        "ap242RedTeam": "18/18 PASS",
+        "viteBuild": "PASS",
+        "tscNoEmit": "PASS (0 errors)",
+        "eslint": "NOT CONFIGURED"
+      },
+      "bundleDigest": "59a37091efa30f040ffe67db55de5567f6907478861552f4e5ef4ef237e5075a"
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "bbb534e46a721953d8a3e6c120eac506976e2c69e610dd477ec30b9255dfb520",
+      "envelopeHash": "c34c4267ec603be1295a46aafe02d1fa23065b61bee2a8fc707c324762d98135",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

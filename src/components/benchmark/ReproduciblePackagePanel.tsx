@@ -9,12 +9,11 @@ import { ShieldCheck, PackageCheck, Cpu, GitCompare, Award, Container, Play, Loc
 import { PackageBuilder } from '../../engine/reproducibility/PackageBuilder';
 import { IndependentReproductionEngine, IndependentRunOutput } from '../../engine/reproducibility/IndependentReproductionEngine';
 import { ReproductionCompareEngine } from '../../engine/reproducibility/ReproductionCompareEngine';
-import { IndependentReproductionOracle } from '../../engine/reproducibility/IndependentReproductionOracle';
+import { IndependentReproductionOracle, OracleCertificationResult } from '../../engine/reproducibility/IndependentReproductionOracle';
 import { HardAcceptanceGate183, Gate183Report } from '../../engine/reproducibility/HardAcceptanceGate183';
 import {
   ReproducibleEngineeringPackage,
   ComparisonMode,
-  CertificationLevel,
   ReproducibilityCertificate,
   RevocationReason
 } from '../../engine/reproducibility/ReproducibilityTypes';
@@ -29,6 +28,7 @@ export const ReproduciblePackagePanel: React.FC = () => {
   const [comparisonMode, setComparisonMode] = useState<ComparisonMode>('STRICT');
   const [injectDrift, setInjectDrift] = useState<boolean>(false);
   const [certificate, setCertificate] = useState<ReproducibilityCertificate | null>(null);
+  const [oracleResult, setOracleResult] = useState<OracleCertificationResult | null>(null);
   const [certificationLogs, setCertificationLogs] = useState<string[]>([]);
   const [revokedReason, setRevokedReason] = useState<RevocationReason>('CORRUPTED_ARTIFACT');
   const [tamperMessage, setTamperMessage] = useState<string | null>(null);
@@ -45,6 +45,8 @@ export const ReproduciblePackagePanel: React.FC = () => {
     setCurrentPackage(newPkg);
     setIndependentRunOutput(null);
     setCertificate(null);
+    setOracleResult(null);
+    setCertificationLogs([]);
     setTamperMessage(null);
   };
 
@@ -70,11 +72,12 @@ export const ReproduciblePackagePanel: React.FC = () => {
   };
 
   const handleCertifyOracle = () => {
-    if (!independentRunOutput) {
-      handleRunIndependentReproduction();
-    }
     const run = independentRunOutput || IndependentReproductionEngine.executeIndependentReproduction(currentPackage, selectedBackend);
+    if (!independentRunOutput) {
+      setIndependentRunOutput(run);
+    }
     const result = IndependentReproductionOracle.certifyReproduction(currentPackage, run, comparisonMode);
+    setOracleResult(result);
     setCertificate(result.certificate || null);
     setCertificationLogs(result.auditLogs);
   };
@@ -95,7 +98,13 @@ export const ReproduciblePackagePanel: React.FC = () => {
       {/* Top Header */}
       <div className="flex items-center justify-between px-6 py-4 bg-slate-900 border-b border-slate-800">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-emerald-950/80 border border-emerald-500/30 rounded-lg text-emerald-400 shadow-inner">
+          <div className={`p-2 rounded-lg shadow-inner border ${
+            gateReport.verdict === 'PASS'
+              ? 'bg-emerald-950/80 border-emerald-500/30 text-emerald-400'
+              : gateReport.computationalPassedCriteria === gateReport.computationalTotalCriteria
+                ? 'bg-amber-950/80 border-amber-500/30 text-amber-400'
+                : 'bg-rose-950/80 border-rose-500/30 text-rose-400'
+          }`}>
             <PackageCheck className="w-6 h-6" />
           </div>
           <div>
@@ -103,12 +112,18 @@ export const ReproduciblePackagePanel: React.FC = () => {
               <h1 className="text-lg font-bold tracking-wide text-slate-100">
                 PATCH-183: Reproducible Engineering Package
               </h1>
-              <span className="px-2 py-0.5 text-xs font-mono bg-emerald-950 border border-emerald-500/40 text-emerald-300 rounded">
-                GATE-183 READY
+              <span className={`px-2 py-0.5 text-xs font-mono border rounded ${
+                gateReport.verdict === 'PASS'
+                  ? 'bg-emerald-950 border-emerald-500/40 text-emerald-300'
+                  : 'bg-amber-950 border-amber-500/40 text-amber-300'
+              }`}>
+                {gateReport.verdict === 'PASS'
+                  ? 'GATE-183 CERTIFIED'
+                  : `GATE-183 ${gateReport.verdict} (${gateReport.trustStatus})`}
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Hermetic Package Packaging · Independent Execution Runtime · 10-Stage Compare Engine · Oracle Certification
+              Hermetic Package Packaging · {gateReport.executionScope} · 10-Stage Compare Engine · {gateReport.isProductionAuthoritative ? 'Production PKI' : 'Unprovisioned PKI'}
             </p>
           </div>
         </div>
@@ -117,14 +132,22 @@ export const ReproduciblePackagePanel: React.FC = () => {
         <div className="flex items-center space-x-4">
           <div className="text-right hidden md:block">
             <div className="text-[10px] uppercase tracking-wider text-slate-400 font-mono">Provenance Chain</div>
-            <div className="text-xs font-mono text-emerald-400">
+            <div className="text-xs font-mono text-slate-300">
               {gateReport.provenanceLink}
             </div>
           </div>
-          <div className="flex items-center space-x-2 px-3 py-1.5 bg-emerald-950/60 border border-emerald-500/40 rounded-lg">
-            <ShieldCheck className="w-5 h-5 text-emerald-400" />
-            <div className="text-xs font-bold font-mono text-emerald-300">
-              {gateReport.passedCriteria} / {gateReport.totalCriteria} PASSED ({(gateReport.scorePercentage ?? 100).toFixed(0)}%)
+          <div className={`flex items-center space-x-2 px-3 py-1.5 border rounded-lg ${
+            gateReport.verdict === 'PASS'
+              ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
+              : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
+          }`}>
+            {gateReport.verdict === 'PASS' ? (
+              <ShieldCheck className="w-5 h-5 text-emerald-400" />
+            ) : (
+              <AlertTriangle className="w-5 h-5 text-amber-400" />
+            )}
+            <div className="text-xs font-bold font-mono">
+              {gateReport.passedCriteria} / {gateReport.totalCriteria} PASSED ({gateReport.scorePercentage.toFixed(1)}%) · COMP {gateReport.computationalPassedCriteria}/{gateReport.computationalTotalCriteria}
             </div>
           </div>
         </div>
@@ -269,12 +292,19 @@ export const ReproduciblePackagePanel: React.FC = () => {
               <div>
                 <h2 className="text-base font-bold text-slate-100 flex items-center space-x-2">
                   <span>Gate 183 Battery Verification Report</span>
-                  <span className="px-2 py-0.5 text-xs bg-emerald-950 text-emerald-400 border border-emerald-800 rounded font-mono">
-                    30 / 30 CRITERIA PASSED
+                  <span className={`px-2 py-0.5 text-xs border rounded font-mono ${
+                    gateReport.verdict === 'PASS'
+                      ? 'bg-emerald-950 text-emerald-400 border-emerald-800'
+                      : 'bg-amber-950 text-amber-300 border-amber-800'
+                  }`}>
+                    {gateReport.passedCriteria} / {gateReport.totalCriteria} PASSED ({gateReport.verdict})
+                  </span>
+                  <span className="px-2 py-0.5 text-xs bg-slate-950 text-indigo-300 border border-slate-700 rounded font-mono">
+                    COMP {gateReport.computationalPassedCriteria} / {gateReport.computationalTotalCriteria}
                   </span>
                 </h2>
                 <p className="text-xs text-slate-400 mt-1">
-                  Evaluates end-to-end package integrity, model/materials/BCs/mesh reloading, seed deterministic policy, independent execution, difference localization, and Oracle certification.
+                  Execution Scope: <span className="font-mono text-slate-200">{gateReport.executionScope}</span> · Trust Scope: <span className="font-mono text-slate-200">{gateReport.trustStatus}</span> · Production Authoritative: <span className="font-mono text-slate-200">{String(gateReport.isProductionAuthoritative)}</span>
                 </p>
               </div>
               <button
@@ -286,18 +316,32 @@ export const ReproduciblePackagePanel: React.FC = () => {
               </button>
             </div>
 
+            {gateReport.blockers.length > 0 && (
+              <div className="p-3 bg-amber-950/30 border border-amber-800/70 rounded-lg text-xs font-mono text-amber-300 space-y-1">
+                <div className="font-bold flex items-center space-x-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-400" />
+                  <span>Active Gate 183 Blockers ({gateReport.blockers.length})</span>
+                </div>
+                <div className="text-[11px] text-amber-200/90 break-words">
+                  {gateReport.blockers.join(' · ')}
+                </div>
+              </div>
+            )}
+
             {/* Cryptographic Attestation Block */}
             <div className="p-4 bg-slate-900 border border-slate-800 rounded-lg grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
               <div>
-                <span className="text-slate-400 block mb-1">Gate Merkle Root</span>
+                <span className="text-slate-400 block mb-1">Gate Merkle Root (SHA-256 Digest)</span>
                 <span className="text-emerald-400 break-all bg-slate-950 p-2 border border-slate-800 rounded block">
                   {gateReport.merkleRoot}
                 </span>
               </div>
               <div>
                 <span className="text-slate-400 block mb-1">Cryptographic Signature</span>
-                <span className="text-emerald-400 break-all bg-slate-950 p-2 border border-slate-800 rounded block">
-                  {gateReport.signature}
+                <span className={`break-all bg-slate-950 p-2 border border-slate-800 rounded block ${
+                  gateReport.signature ? 'text-emerald-400' : 'text-amber-300'
+                }`}>
+                  {gateReport.signature || 'UNAVAILABLE — Unsigned (Production PKI/KMS/HSM not provisioned)'}
                 </span>
               </div>
             </div>
@@ -307,10 +351,18 @@ export const ReproduciblePackagePanel: React.FC = () => {
               {(gateReport?.criteriaResults || []).map(item => (
                 <div
                   key={item.id}
-                  className="p-3 bg-slate-900/60 border border-slate-800 rounded flex items-start justify-between space-x-3"
+                  className={`p-3 rounded flex items-start justify-between space-x-3 border ${
+                    item.passed
+                      ? 'bg-slate-900/60 border-slate-800'
+                      : 'bg-rose-950/25 border-rose-800/70'
+                  }`}
                 >
                   <div className="flex items-start space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                    {item.passed ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+                    )}
                     <div>
                       <div className="text-xs font-semibold text-slate-200">
                         {item.id}. {item.name}
@@ -318,7 +370,9 @@ export const ReproduciblePackagePanel: React.FC = () => {
                       <div className="text-[11px] text-slate-400 mt-0.5">{item.details}</div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-slate-300 rounded flex-shrink-0">
+                  <span className={`px-2 py-0.5 text-[10px] font-mono rounded flex-shrink-0 ${
+                    item.passed ? 'bg-slate-800 text-slate-300' : 'bg-rose-950 text-rose-300 border border-rose-800'
+                  }`}>
                     {item.category}
                   </span>
                 </div>
@@ -459,13 +513,15 @@ export const ReproduciblePackagePanel: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div className="p-3 bg-slate-900 border border-slate-800 rounded">
                     <span className="text-slate-400 block">Status</span>
-                    <span className="text-emerald-400 font-bold">
-                      {independentRunOutput.success ? 'SUCCESS (CONVERGED)' : 'FAILED'}
+                    <span className={independentRunOutput.success ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+                      {independentRunOutput.success ? 'SUCCESS (CONVERGED)' : `FAILED (${independentRunOutput.failureReason ?? 'INTEGRITY'})`}
                     </span>
                   </div>
                   <div className="p-3 bg-slate-900 border border-slate-800 rounded">
-                    <span className="text-slate-400 block">Execution Backend</span>
-                    <span className="text-indigo-400 font-bold">{independentRunOutput.executionBackend}</span>
+                    <span className="text-slate-400 block">Execution Scope & Backend</span>
+                    <span className="text-indigo-400 font-bold">
+                      {independentRunOutput.executionBackend} · {independentRunOutput.executionScope}
+                    </span>
                   </div>
                   <div className="p-3 bg-slate-900 border border-slate-800 rounded">
                     <span className="text-slate-400 block">Execution Time</span>
@@ -640,7 +696,7 @@ export const ReproduciblePackagePanel: React.FC = () => {
                       ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
                       : 'bg-rose-950 text-rose-400 border border-rose-800'
                   }`}>
-                    STATUS: {certificate.certificationStatus}
+                    STATUS: {certificate.certificationStatus} [{certificate.trustStatus}]
                   </span>
                 </div>
 
@@ -658,7 +714,7 @@ export const ReproduciblePackagePanel: React.FC = () => {
                     <span className="text-slate-300 break-all">{certificate.merkleProofRoot}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">Oracle Signature:</span>
+                    <span className="text-slate-400 block">Oracle Signature ({certificate.signatureAlgorithm}):</span>
                     <span className="text-slate-300 break-all">{certificate.signature}</span>
                   </div>
                 </div>
@@ -689,9 +745,44 @@ export const ReproduciblePackagePanel: React.FC = () => {
                   </div>
                 )}
               </div>
+            ) : oracleResult ? (
+              <div className="p-5 bg-slate-900 border border-amber-700/60 rounded-lg space-y-4 font-mono text-xs">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div className="flex items-center space-x-2 text-amber-300 font-bold">
+                    <AlertTriangle className="w-5 h-5 text-amber-400" />
+                    <span>Fail-Closed Oracle Evaluation (No Production Certificate Issued)</span>
+                  </div>
+                  <span className="px-2.5 py-1 rounded text-xs font-bold bg-amber-950 text-amber-300 border border-amber-800">
+                    {oracleResult.trustStatus} · {oracleResult.blocker ?? 'UNPROVEN'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <span className="text-slate-400 block">Computational 10-Stage Match</span>
+                    <span className={oracleResult.computationalMatchVerified ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+                      {oracleResult.computationalMatchVerified ? 'VERIFIED LOCALLY' : 'FAILED'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block">Execution Scope</span>
+                    <span className="text-slate-200">{oracleResult.executionScope}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block">Production Authoritative</span>
+                    <span className="text-amber-300 font-bold">{String(oracleResult.isProductionAuthoritative)}</span>
+                  </div>
+                </div>
+                {certificationLogs.length > 0 && (
+                  <div className="bg-slate-950 p-3 border border-slate-800 rounded text-[11px] text-slate-300 space-y-1 max-h-48 overflow-y-auto">
+                    {certificationLogs.map((log, idx) => (
+                      <div key={idx}>{log}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="p-12 text-center bg-slate-900/40 border border-dashed border-slate-800 rounded-lg text-slate-500 text-xs">
-                Click "Issue Oracle Certificate" to trigger Oracle evaluation.
+                Click "Issue Oracle Certificate" to trigger fail-closed Oracle evaluation.
               </div>
             )}
           </div>

@@ -1,0 +1,47 @@
+{
+  "missionId": "SECP-EXTERNAL-ATTESTATION-DURABLE-REPLAY-AND-REVOCATION-QUALIFICATION-001",
+  "verdict": "PASS WITHIN VERIFIED SCOPE",
+  "externalCleanContainerStatus": "BLOCKED",
+  "criterion21Status": "BLOCKED",
+  "gate350Verdict": "NOT_CERTIFIED",
+  "modifiedAndCreatedFiles": [
+    {
+      "file": "src/engine/reproducibility/ReproducibilityTypes.ts",
+      "sha256": "c0cc218d46508ed56b80dacc9b589ede3d86e377c435db4a81be5342e2a3eefa"
+    },
+    {
+      "file": "src/engine/reproducibility/PersistentExternalAttestationStateAuthority.ts",
+      "sha256": "2e7feae88f110d1525fd378473e7af9cfa3763a9487ccf6240d57be4e7ac280b"
+    },
+    {
+      "file": "src/engine/reproducibility/IndependentReproductionOracle.ts",
+      "sha256": "0b8407b2cb1c4464d704604a7ad364af868722df64844e845ed5e81f40b653a5"
+    },
+    {
+      "file": "src/engine/reproducibility/HardAcceptanceGate183.ts",
+      "sha256": "5591eac766571a7ca469f1e511e10560c886693b9b88c5adca9be8b4f1a5ad41"
+    },
+    {
+      "file": "src/engine/reproducibility/__tests__/ExternalAttestationDurableReplayRevocation.test.ts",
+      "sha256": "517b20c87b9149236d27264a430a03a6887f923c1ef2bba35bab377aef78791e"
+    }
+  ],
+  "protectedGate350FilesUnmodified": [
+    {
+      "file": "src/engine/certification/HardAcceptanceGate350.ts",
+      "sha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16"
+    },
+    {
+      "file": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "sha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7"
+    },
+    {
+      "file": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "sha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05"
+    },
+    {
+      "file": "src/engine/certification/Gate350P1RealBindings.ts",
+      "sha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da"
+    }
+  ]
+}

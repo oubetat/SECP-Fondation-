@@ -1,13 +1,51 @@
 /**
  * SECP Industrial OS — EPC-023 Evidence Package Generator
- * Generates signed SHA-256 evidence package `EPC023-EVIDENCE-PACKAGE`
+ * Generates canonical SHA-256 and asymmetrically signed evidence package `EPC023-EVIDENCE-PACKAGE`
  * for Propulsion System physics, motor-propeller coupling, operating points,
  * thrust curves, moments, limit compliance, and requirement traceability.
+ *
+ * Strictly forbids fabricating `SIG-EPC023-*` strings or using weak/symmetric signing.
+ * Unsigned packages emit `UNSIGNED_NO_PKI_AUTHORITY` and fail closed under verification.
  */
 
+import * as crypto from 'crypto';
 import { DronePropulsionManager } from './DronePropulsionManager';
 import { PropulsionSystemResult, OperatingPointSweepResults, AnalyticalPropulsionValidationReport } from '../../physics/propulsion/PropulsionPhysicsTypes';
 import { RequirementTraceabilityEngine } from '../RequirementTraceabilityEngine';
+import { CanonicalSerializer } from '../../serialization/CanonicalSerializer';
+import { AttestationSigner } from '../../attestation/AttestationSigner';
+import { SigningKeyPair } from '../../attestation/types';
+
+const SUPPORTED_ASYMMETRIC_ALGS = new Set(['ED25519', 'ECDSA-P256-SHA256']);
+
+export interface EPC023MotorSpecEvidence {
+  motorId: string;
+  model: string;
+  massKg: number;
+  Kv: number;
+  Kt: number | string;
+  resistanceOhm: number;
+  voltageRangeV: { min: number; max: number };
+  currentLimitA: number;
+  powerLimitW: number;
+}
+
+export interface EPC023PropellerSpecEvidence {
+  propellerId: string;
+  diameterM: number;
+  pitchM: number;
+  bladeCount: number;
+  rotationDirection: string;
+  massKg: number;
+  Ct: number;
+  Cq: number;
+  maxTipSpeedMps: number;
+}
+
+export interface EPC023EvidenceGenerationOptions {
+  signingKeyPair?: SigningKeyPair;
+  timestampIso?: string;
+}
 
 export interface EPC023EvidencePackage {
   packageId: string;
@@ -16,29 +54,8 @@ export interface EPC023EvidencePackage {
   configurationId: string;
   timestamp: string;
 
-  motorSpecs: Array<{
-    motorId: string;
-    model: string;
-    massKg: number;
-    Kv: number;
-    Kt: number | string;
-    resistanceOhm: number;
-    voltageRangeV: { min: number; max: number };
-    currentLimitA: number;
-    powerLimitW: number;
-  }>;
-
-  propellerSpecs: Array<{
-    propellerId: string;
-    diameterM: number;
-    pitchM: number;
-    bladeCount: number;
-    rotationDirection: string;
-    massKg: number;
-    Ct: number;
-    Cq: number;
-    maxTipSpeedMps: number;
-  }>;
+  motorSpecs: EPC023MotorSpecEvidence[];
+  propellerSpecs: EPC023PropellerSpecEvidence[];
 
   propulsionResults: PropulsionSystemResult;
   performanceCurves: OperatingPointSweepResults;
@@ -69,25 +86,85 @@ export interface EPC023EvidencePackage {
 
   provenance: {
     generatorVersion: string;
+    canonicalVersion: string;
     inputHash: string;
     outputHash: string;
+    canonicalPayloadHash: string;
     traceabilityNodeId: string;
+    algorithm: 'NONE' | 'ED25519' | 'ECDSA-P256-SHA256';
+    signingKeyId?: string;
     signature: string;
   };
 }
 
 export class EPC023EvidenceGenerator {
+  public static readonly GENERATOR_VERSION = '3.0.0';
+
+  private static sha256Canonical(payload: unknown): string {
+    const canonical = CanonicalSerializer.serialize(payload).canonicalString;
+    return crypto.createHash('sha256').update(canonical, 'utf8').digest('hex');
+  }
+
+  public static computeInputHash(pkg: Pick<EPC023EvidencePackage, 'systemId' | 'revision' | 'configurationId' | 'motorSpecs' | 'propellerSpecs'>): string {
+    return this.sha256Canonical({
+      systemId: pkg.systemId,
+      revision: pkg.revision,
+      configurationId: pkg.configurationId,
+      motorSpecs: pkg.motorSpecs,
+      propellerSpecs: pkg.propellerSpecs
+    });
+  }
+
+  public static computeOutputHash(pkg: Pick<EPC023EvidencePackage, 'propulsionResults' | 'analyticalValidation' | 'massIntegration' | 'verificationChecks'>): string {
+    return this.sha256Canonical({
+      propulsionResults: pkg.propulsionResults,
+      analyticalValidation: pkg.analyticalValidation,
+      massIntegration: pkg.massIntegration,
+      verificationChecks: pkg.verificationChecks
+    });
+  }
+
+  public static computeCanonicalPayloadHash(
+    pkg: Omit<EPC023EvidencePackage, 'provenance'> & {
+      provenance: Pick<EPC023EvidencePackage['provenance'], 'generatorVersion' | 'canonicalVersion' | 'inputHash' | 'outputHash' | 'traceabilityNodeId' | 'algorithm'>;
+    }
+  ): string {
+    return this.sha256Canonical({
+      packageId: pkg.packageId,
+      systemId: pkg.systemId,
+      revision: pkg.revision,
+      configurationId: pkg.configurationId,
+      timestamp: pkg.timestamp,
+      motorSpecs: pkg.motorSpecs,
+      propellerSpecs: pkg.propellerSpecs,
+      propulsionResults: pkg.propulsionResults,
+      performanceCurves: pkg.performanceCurves,
+      analyticalValidation: pkg.analyticalValidation,
+      massIntegration: pkg.massIntegration,
+      verificationChecks: pkg.verificationChecks,
+      provenance: {
+        generatorVersion: pkg.provenance.generatorVersion,
+        canonicalVersion: pkg.provenance.canonicalVersion,
+        inputHash: pkg.provenance.inputHash,
+        outputHash: pkg.provenance.outputHash,
+        traceabilityNodeId: pkg.provenance.traceabilityNodeId,
+        algorithm: pkg.provenance.algorithm
+      }
+    });
+  }
+
   public static generateEvidencePackage(
-    propulsionMgr: DronePropulsionManager
+    propulsionMgr: DronePropulsionManager,
+    options?: EPC023EvidenceGenerationOptions
   ): EPC023EvidencePackage {
-    const timestamp = new Date().toISOString();
+    const timestamp = options?.timestampIso || new Date().toISOString();
     const systemResults = propulsionMgr.computePropulsionSystemResults();
     const curves = propulsionMgr.generatePerformanceCurves(24.0);
     const validation = propulsionMgr.runAnalyticalValidationFixtures();
     const unitsMap = propulsionMgr.getUnits();
 
-    const motorSpecs: Array<any> = [];
-    const propellerSpecs: Array<any> = [];
+    const motorSpecs: EPC023MotorSpecEvidence[] = [];
+    const propellerSpecs: EPC023PropellerSpecEvidence[] = [];
     let propulsionTotalMassKg = 0;
 
     unitsMap.forEach((u) => {
@@ -157,12 +234,42 @@ export class EPC023EvidenceGenerator {
       // Node already registered or available
     }
 
-    const inputHash = `PROP-EVID-IN-${systemResults.revision}`;
-    const outputHash = `PROP-EVID-OUT-${systemResults.totalThrustN.toFixed(4)}-${systemResults.totalElectricalPowerW.toFixed(2)}`;
-    const signature = `SIG-EPC023-SHA256-${Math.abs(systemResults.totalThrustN * 100000).toString(16).toUpperCase()}`;
+    const massIntegration = {
+      totalDroneMassKg,
+      propulsionTotalMassKg,
+      isMassIntegratedWithAssembly: totalDroneMassKg > propulsionTotalMassKg
+    };
 
-    return {
-      packageId: `EPC023-PKG-${timestamp.replace(/[:.-]/g, '')}`,
+    const packageId = `EPC023-PKG-${timestamp.replace(/[:.-]/g, '')}`;
+    const traceabilityNodeId = 'REQ-EPC-023-PROPULSION';
+
+    const inputHash = this.computeInputHash({
+      systemId: propulsionMgr.systemId,
+      revision: systemResults.revision,
+      configurationId: systemResults.configurationId,
+      motorSpecs,
+      propellerSpecs
+    });
+
+    const outputHash = this.computeOutputHash({
+      propulsionResults: systemResults,
+      analyticalValidation: validation,
+      massIntegration,
+      verificationChecks
+    });
+
+    let algorithm: 'NONE' | 'ED25519' | 'ECDSA-P256-SHA256' = 'NONE';
+    if (options?.signingKeyPair) {
+      if (!SUPPORTED_ASYMMETRIC_ALGS.has(options.signingKeyPair.algorithm)) {
+        throw new Error(
+          `UNSUPPORTED_SIGNING_ALGORITHM: EPC-023 evidence requires ED25519 or ECDSA-P256-SHA256, received '${options.signingKeyPair.algorithm}'.`
+        );
+      }
+      algorithm = options.signingKeyPair.algorithm as 'ED25519' | 'ECDSA-P256-SHA256';
+    }
+
+    const basePkg = {
+      packageId,
       systemId: propulsionMgr.systemId,
       revision: systemResults.revision,
       configurationId: systemResults.configurationId,
@@ -172,17 +279,38 @@ export class EPC023EvidenceGenerator {
       propulsionResults: systemResults,
       performanceCurves: curves,
       analyticalValidation: validation,
-      massIntegration: {
-        totalDroneMassKg,
-        propulsionTotalMassKg,
-        isMassIntegratedWithAssembly: totalDroneMassKg > propulsionTotalMassKg
-      },
+      massIntegration,
       verificationChecks,
       provenance: {
-        generatorVersion: '2.3.0',
+        generatorVersion: this.GENERATOR_VERSION,
+        canonicalVersion: CanonicalSerializer.SCHEMA_VERSION,
         inputHash,
         outputHash,
-        traceabilityNodeId: 'REQ-EPC-023-PROPULSION',
+        traceabilityNodeId,
+        algorithm
+      }
+    };
+
+    const canonicalPayloadHash = this.computeCanonicalPayloadHash(basePkg);
+
+    let signature = 'UNSIGNED_NO_PKI_AUTHORITY';
+    let signingKeyId: string | undefined;
+
+    if (options?.signingKeyPair) {
+      const sigRes = AttestationSigner.sign(canonicalPayloadHash, options.signingKeyPair);
+      if (sigRes.status !== 'AVAILABLE' || !sigRes.signature) {
+        throw new Error(`SIGNING_FAILED: Unable to sign EPC-023 evidence with key '${options.signingKeyPair.keyId}'.`);
+      }
+      signature = sigRes.signature;
+      signingKeyId = sigRes.signingKeyId;
+    }
+
+    return {
+      ...basePkg,
+      provenance: {
+        ...basePkg.provenance,
+        canonicalPayloadHash,
+        ...(signingKeyId ? { signingKeyId } : {}),
         signature
       }
     };

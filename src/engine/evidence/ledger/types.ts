@@ -125,6 +125,11 @@ export interface CustodyTransitionRecord {
   readonly transitionHash: string;
 }
 
+export interface LedgerVerificationOptions {
+  readonly trustAuthority?: unknown;
+  readonly requireProductionAuthority?: boolean;
+}
+
 export interface EntryVerificationDetail {
   readonly entryIndex: number;
   readonly evidenceId: string;
@@ -140,6 +145,11 @@ export interface LedgerVerificationReport {
   readonly verifiedEntries: number;
   readonly genesisValid: boolean;
   readonly chainContinuous: boolean;
+  readonly integrityOnly: boolean;
+  readonly trustVerified: boolean;
+  readonly trustStatus: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+  readonly isProductionAuthoritative: boolean;
+  readonly trustAuthorityStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
   readonly brokenEntryIndex?: number;
   readonly violations: readonly string[];
   readonly entryDetails: readonly EntryVerificationDetail[];

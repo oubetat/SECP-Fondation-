@@ -1,0 +1,84 @@
+{
+  "bundleClassification": "Integrity-Verified Evidence Bundle",
+  "cryptographicallySigned": false,
+  "signatureAuthorityNote": "Local workspace lacks external PRODUCTION_PKI / HSM / KMS. SHA256_MANIFEST.txt verifies file integrity only.",
+  "gate350Status": "NOT_CERTIFIED",
+  "missionId": "SECP-EPC023-METROLOGY-SIGNATURE-AUTHORITY-REMEDIATION-001",
+  "generatedAt": "2026-12-21T02:10:00Z",
+  "callPaths": [
+    {
+      "domain": "EPC-023 Propulsion Generation",
+      "file": "src/engine/epc/propulsion/EPC023EvidenceGenerator.ts",
+      "entryPoint": "EPC023EvidenceGenerator.generateEvidencePackage",
+      "digestScheme": "CanonicalSerializer + SHA-256 (inputHash, outputHash, canonicalPayloadHash)",
+      "signatureAlgorithms": ["ED25519", "ECDSA-P256-SHA256"],
+      "unsignedBehavior": "algorithm='NONE', signature='UNSIGNED_NO_PKI_AUTHORITY' (no SIG-EPC023-* fabrication)"
+    },
+    {
+      "domain": "EPC-023 Propulsion Verification",
+      "file": "src/engine/epc/propulsion/EPC023Verifier.ts",
+      "entryPoint": "EPC023Verifier.verifyPropulsionModel",
+      "criteriaEnforced": ["AC-25 canonical SHA-256 integrity", "AC-26 asymmetric signature + trust policy"],
+      "defaultTrustPolicy": "PRODUCTION",
+      "failClosedBehavior": "BLOCKED (PRODUCTION_AUTHORITY_UNAVAILABLE) when no PRODUCTION_PKI; FAIL on tamper/forgery/revoked/expired/scope mismatch",
+      "testOnlyBehavior": "PASS with productionQualified=false when signed by active non-expired TEST_ONLY asymmetric key"
+    },
+    {
+      "domain": "CMM Physical Acquisition & Envelope",
+      "file": "src/engine/manufacturing/metrology/CMMHardwareAcquisitionAdapter.ts",
+      "supportingFile": "src/engine/manufacturing/metrology/CMMPhysicalAcquisitionEnvelope.ts",
+      "entryPoint": "CMMHardwareAcquisitionAdapter.ingestPhysicalAcquisition",
+      "digestScheme": "Canonical JSON + SHA-256 (payloadDigestSha256, deviceAttestationSha256)",
+      "signatureAlgorithms": ["ED25519", "ECDSA-P256-SHA256"],
+      "failClosedBehavior": "Rejects SIG_HW_* and length-only signatures; separates TEST_ONLY from PRODUCTION"
+    },
+    {
+      "domain": "Independent CMM Acquisition Oracle",
+      "file": "src/engine/manufacturing/metrology/IndependentCMMAcquisitionOracle.ts",
+      "entryPoint": "IndependentCMMAcquisitionOracle.verifyEnvelopeIndependently",
+      "adapterIsolation": "Zero imports from CMMHardwareAcquisitionAdapter",
+      "signatureAlgorithms": ["ED25519", "ECDSA-P256-SHA256"],
+      "registryValidation": ["Duplicate keyId rejection", "Expiry/non-finite clock check", "Signer subject scope check", "PRODUCTION vs TEST_ONLY separation"]
+    },
+    {
+      "domain": "Empirical Tool Wear Inference",
+      "file": "src/engine/manufacturing/wear/EmpiricalToolWearInferenceEngine.ts",
+      "entryPoint": "EmpiricalToolWearInferenceEngine.verifyTelemetryProvenance",
+      "digestScheme": "computeTelemetryPayloadHash / canonical SHA-256 calibration artifact hash",
+      "signatureAlgorithms": ["ED25519", "ECDSA-P256-SHA256"],
+      "evidenceGrades": ["LEVEL_0_UNVERIFIED", "LEVEL_1_SYNTHETIC", "LEVEL_2_ENGINEERING_ARTIFACT", "LEVEL_3_PHYSICAL_TELEMETRY"]
+    },
+    {
+      "domain": "Digital Thread Anti-Spoof Engine",
+      "file": "src/engine/digital_thread/EvidenceProvenanceAntiSpoofEngine.ts",
+      "entryPoint": "EvidenceProvenanceAntiSpoofEngine.evaluateEvidence",
+      "caller": "src/engine/digital_thread/QuantitativeLossProfiler.ts",
+      "digestScheme": "Real packet SHA-256 + canonical bundle attestation SHA-256",
+      "signatureAlgorithms": ["ED25519", "ECDSA-P256-SHA256"],
+      "failClosedBehavior": "Rejects SIG_HW_* / SIG_ANTISPOOF_* / unsigned claims; separates TEST_ONLY from PRODUCTION"
+    },
+    {
+      "domain": "Independent Anti-Spoof Oracle",
+      "file": "src/engine/digital_thread/IndependentEvidenceAntiSpoofOracle.ts",
+      "entryPoint": "IndependentEvidenceAntiSpoofOracle.verifyBundleIndependently",
+      "signatureAlgorithms": ["ED25519", "ECDSA-P256-SHA256"],
+      "failClosedBehavior": "Independent canonical digest + Node crypto.verify + trust registry checks"
+    },
+    {
+      "domain": "Phase P0 Qualification Gate",
+      "file": "src/engine/validation/HardAcceptanceGateP0.ts",
+      "entryPoint": "HardAcceptanceGateP0.evaluateQualification",
+      "attestationCheck": "productionAuthentication via IndependentVerificationEngine",
+      "productionRequirement": "productionQualified === true && trustAuthorityStatus === 'VERIFIED_PRODUCTION_PKI' && trustPolicyUsed === 'PRODUCTION'",
+      "adversarialCheck": "ADV-P0-005 verifies intact TEST_ONLY ED25519 under TEST_ONLY, rejects forged/tampered signatures, and blocks TEST_ONLY under PRODUCTION"
+    },
+    {
+      "domain": "Trust Registry Hardening (Gates 168 & 169)",
+      "files": [
+        "src/engine/verification/portal/IndependentVerificationEngine.ts",
+        "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts"
+      ],
+      "checksAdded": ["Duplicate keyId registry inconsistency rejection", "Strict non-finite expiry and timestamp clock rejection"]
+    }
+  ]
+}

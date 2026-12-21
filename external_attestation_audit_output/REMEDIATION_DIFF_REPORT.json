@@ -1,0 +1,27 @@
+{
+  "missionId": "SECP-EXTERNAL-CONTAINER-ATTESTATION-UNFORGEABILITY-AUDIT-001",
+  "modifiedFiles": [
+    {
+      "file": "src/engine/reproducibility/ReproducibilityTypes.ts",
+      "sha256": "6458de7f94df91aef1933ec81e8a063ce7e4a3fd5d47ef72915603a2a3456f63"
+    },
+    {
+      "file": "src/engine/reproducibility/IndependentReproductionOracle.ts",
+      "sha256": "6890e71913e2400c8ae2d9a8e04684bff3e8abcf9ef69d7e562d7b51c32fe982"
+    },
+    {
+      "file": "src/engine/reproducibility/HardAcceptanceGate183.ts",
+      "sha256": "dd36f9ea9eae063234fe73052b4d993fb136f7de2b6fb6f904180c35054edf99"
+    },
+    {
+      "file": "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts",
+      "sha256": "e753423362c2b51f10edbfda4c7da01fc61a7e2b2db6bb5ab75a44f939b2f721"
+    }
+  ],
+  "summaryOfChanges": {
+    "ReproducibilityTypes.ts": "Hardened ExternalContainerAttestation to schemaVersion SECP-EXT-CONTAINER-ATTEST-V1 with full package/output/session/runner bindings and cryptographic signature fields; added ExternalRunnerVerifierPort and CanonicalAuthorityBrand trustAuthority on ExternalCleanContainerRunnerPort.",
+    "IndependentReproductionOracle.ts": "Added buildCanonicalExternalAttestationPayload, anti-replay registries, runner revocation registry, forbidden runtime/log checks, full package/output/session/runner hash binding checks, CanonicalAuthorityBrand validation, asymmetric attestation signature verification, and strict LEVEL_4 <-> PRODUCTION_TRUSTED certificate verification.",
+    "HardAcceptanceGate183.ts": "Enforced runner trustAuthority branding & verifier checks, unique executionSessionId generation, log contradiction rejection, forward runner authority options to Oracle, and distinct fail-closed blocker codes for missing vs TEST_ONLY external runner authority.",
+    "Gate183RemediationAdversarial.test.ts": "Updated existing runner tests (#10, #16, #18) and added 8 dedicated adversarial unforgeability tests (#19-#26)."
+  }
+}

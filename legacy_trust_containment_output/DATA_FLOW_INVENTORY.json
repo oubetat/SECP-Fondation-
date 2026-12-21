@@ -1,0 +1,106 @@
+{
+  "missionId": "SECP-LEGACY-TRUST-PATHS-CONTAINMENT-AND-CANONICAL-PARITY-001",
+  "generatedAtIso": "2026-12-19T11:41:22.723Z",
+  "canonicalTrustModel": {
+    "authorityClass": "TrustedProducerAuthority",
+    "defaultUnconfiguredAuthority": "UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY",
+    "verificationEngine": "EvidenceVerificationEngine",
+    "mandatoryOutputs": [
+      "trustStatus",
+      "isProductionAuthoritative",
+      "trustAuthorityStatus"
+    ],
+    "productionTrustGrantedInCurrentRuntime": false
+  },
+  "domains": [
+    {
+      "domain": "1. Manufacturing Evidence Subsystem",
+      "entryPoints": [
+        "src/engine/manufacturing/evidence/EvidenceSignatureVerifier.ts",
+        "src/engine/manufacturing/evidence/ManufacturingEvidenceEngine.ts",
+        "src/engine/manufacturing/evidence/ManufacturingEvidenceBundleEngine.ts",
+        "src/engine/manufacturing/evidence/ManufacturingEvidenceVerifier.ts",
+        "src/engine/manufacturing/evidence/IndependentManufacturingEvidenceVerifier.ts",
+        "src/engine/manufacturing/evidence/HardAcceptanceGate112.ts",
+        "src/engine/manufacturing/evidence/generateReports112.ts"
+      ],
+      "legacyBypassRemoved": [
+        "Hardcoded simulation keys (SIM_CAD_PUBLIC_KEY, SIM_KERNEL_PUBLIC_KEY) and synthetic SIG_SIM_* / unkeyed SHA-256 signature verification removed from trust promotion.",
+        "Layer 3 verifier previously skipped missing signatures as non-fatal; now enforces fail-closed UNPROVEN/INVALID containment.",
+        "HardAcceptanceGate112 and generateReports112 previously emitted MANUFACTURING_VERIFIED without canonical TrustedProducerAuthority."
+      ],
+      "canonicalContainment": "Separated integrityValid from cryptographicTrustVerified / trustStatus / isProductionAuthoritative; enforces canonical TrustedProducerAuthority branding and fails closed to AUTHENTICITY_UNPROVEN / UNPROVEN without provisioned PKI/KMS/HSM."
+    },
+    {
+      "domain": "2. Enterprise Trust & Validation Gate070",
+      "entryPoints": [
+        "src/engine/enterprise-trust/ArtifactIntegrityEngine.ts",
+        "src/engine/enterprise-trust/TrustPolicyEngine.ts",
+        "src/engine/enterprise-trust/EnterpriseTrustDecisionEngine.ts",
+        "src/engine/enterprise-trust/TrustBoundaryEngine.ts",
+        "src/engine/enterprise-trust/ImmutableProvenancePackageEngine.ts",
+        "src/engine/enterprise-trust/EvidenceVerificationEngine.ts",
+        "src/engine/validation/HardAcceptanceGate070.ts"
+      ],
+      "legacyBypassRemoved": [
+        "ArtifactIntegrityEngine synthetic sig-int-<hash> pseudo-signatures rejected fail-closed.",
+        "TrustPolicyEngine / EnterpriseTrustDecisionEngine raw boolean integrityVerified=true promotion to TRUSTED blocked.",
+        "TrustBoundaryEngine prefix-only source matching (SECP_CORE* / PARTNER_*) blocked without authenticated canonical producer context.",
+        "ImmutableProvenancePackageEngine blocks packaging TRUSTED decisions backed by non-PASS / UNPROVEN evidence."
+      ],
+      "canonicalContainment": "Requires EvidenceVerificationEngine + canonical TrustedProducerAuthority proofs before any TRUSTED decision; exposes isProductionAuthoritative=false and trustAuthorityStatus=UNAVAILABLE when unprovisioned."
+    },
+    {
+      "domain": "3. Engineering Evidence Ledger",
+      "entryPoints": [
+        "src/engine/evidence/ledger/types.ts",
+        "src/engine/evidence/ledger/EngineeringEvidenceLedgerVerifier.ts",
+        "src/engine/evidence/ledger/EvidenceQueryService.ts"
+      ],
+      "legacyBypassRemoved": [
+        "SHA-256 hash consistency check previously promoted ledger verification to VALID / PROVEN.",
+        "EvidenceQueryService.verifyEvidence did not block SUPERSEDED or UNPROVEN evidence records."
+      ],
+      "canonicalContainment": "Separates integrityOnly from trustVerified / trustStatus / isProductionAuthoritative; supports LedgerVerificationOptions (trustAuthority, requireProductionAuthority); blocks SUPERSEDED and UNPROVEN records."
+    },
+    {
+      "domain": "4. Persistent PLM/Simulation Evidence Verifier",
+      "entryPoints": [
+        "src/engine/plm_evidence/IndependentPersistentEvidenceVerifier.ts",
+        "src/engine/crossdomain/IndependentPersistentEvidenceVerifier.ts (re-export)"
+      ],
+      "legacyBypassRemoved": [
+        "Process-ephemeral HMAC secret in IndependentPersistentEvidenceVerifier previously allowed generic VALID chain status without production authority distinction.",
+        "Deserialized JSON payloads carrying injected isProductionAuthoritative=true or trustStatus=PASS could pass unnoticed."
+      ],
+      "canonicalContainment": "Tags ephemeral chains as PROCESS_EPHEMERAL_HMAC_ONLY / isProductionAuthoritative=false; rejects UNTRUSTED_METADATA_SUBSTITUTION in parsed payloads; enforces fail-closed PersistentChainVerifyOptions."
+    },
+    {
+      "domain": "5. Certification Engines & UI/API Surfaces",
+      "entryPoints": [
+        "src/engine/certification/DesignCertificateEngine.ts",
+        "src/engine/certification/ResultCertificationEngine.ts",
+        "src/engine/certification/ManufacturingCertificateEngine.ts",
+        "src/engine/certification/EngineeringCertificationEngine.ts",
+        "src/engine/certification/HardAcceptanceGate186.ts",
+        "src/engine/certificationEngine.ts",
+        "src/engine/certification/truth/CertificationFramework.ts",
+        "src/engine/certification/truth/CompetitiveCapabilityMatrix.ts",
+        "src/components/benchmark/CertificationEnginePanel.tsx",
+        "src/components/CertificationPanel.tsx",
+        "src/components/certification/CertificationCenterPanel.tsx",
+        "src/components/certification/CompetitiveCapabilityMatrixPanel.tsx",
+        "server.ts (audited: /api/evidence/status exposes UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY; no trust override endpoints)"
+      ],
+      "legacyBypassRemoved": [
+        "ManufacturingCertificateEngine static issueCertificate() bypass throws SECURITY_CONTAINMENT_VIOLATION.",
+        "EngineeringCertificationEngine Math.random() / SIG-DET-* synthetic seal removed; real SHA-256 rootHash recomputation enforced in Gate186.",
+        "CertificationEngine.verifyCompliance and auditCertificationMatrix hardened against synthetic PASS and out-of-order/tampered V-model matrices.",
+        "CertificationFramework rejects spoofed isProductionAuthoritative/trustStatus/trustAuthority and labels digests as LEGACY_SHA256_INTEGRITY_DIGEST_NON_CRYPTO.",
+        "CompetitiveCapabilityMatrix blocks registerOverride() promotion of SECP ENGINEERING_TRUTH to PROVEN.",
+        "UI panels stripped of hardcoded Level 6/7/Production Seal/COMPLIANCE PASSED/100% Cryptographic/ECC ED25519 Signature claims."
+      ],
+      "canonicalContainment": "All certification engines verify canonical TrustedProducerAuthority WeakMap branding, reject spoofed/unprovisioned authority under requireProductionAuthority, reject UNPROVEN/PARTIAL payloads, and propagate honest trustAuthorityStatus & non-authoritative scope to UI."
+    }
+  ]
+}

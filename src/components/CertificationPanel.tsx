@@ -125,9 +125,9 @@ export const CertificationPanel: React.FC = () => {
               </div>
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono font-bold text-emerald-500 uppercase tracking-tighter">{matrix.certificateId}</span>
-                  <span className="text-[9px] font-bold px-2 py-0.5 bg-emerald-500 text-white rounded shadow-sm">
-                    COMPLIANCE PASSED
+                  <span className="text-[11px] font-mono font-bold text-amber-400 uppercase tracking-tighter">{matrix.certificateId}</span>
+                  <span className="text-[9px] font-bold px-2 py-0.5 bg-amber-600/20 text-amber-300 border border-amber-500/40 rounded shadow-sm">
+                    LOCAL INTEGRITY MATRIX — TRUST AUTHORITY UNAVAILABLE
                   </span>
                 </div>
                 <h3 className="text-base font-bold text-slate-100">{matrix.projectName}</h3>
@@ -222,8 +222,8 @@ export const CertificationPanel: React.FC = () => {
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">Audit Results</span>
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <span className="text-2xl font-mono font-bold text-white">{report164.passedChecks} / {report164.totalChecks}</span>
-                  <span className="px-3 py-1 bg-emerald-950 border border-emerald-800 text-emerald-400 text-xs font-mono font-bold rounded-lg uppercase tracking-wider">
-                    {report164.verdict}
+                  <span className="px-3 py-1 bg-amber-950 border border-amber-800 text-amber-400 text-xs font-mono font-bold rounded-lg uppercase tracking-wider">
+                    {report164.verdict} (TEST ONLY)
                   </span>
                 </div>
                 <div className="space-y-3 text-xs">
@@ -236,8 +236,18 @@ export const CertificationPanel: React.FC = () => {
                     <span className="font-mono text-slate-300 truncate w-36 text-right">{report164.gateId}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Cert Integrity:</span>
-                    <span className="text-emerald-400 font-bold">100% Cryptographic</span>
+                    <span className="text-slate-400">Canonical Trust Status:</span>
+                    <span className="text-amber-400 font-mono font-bold">{report164.trustStatus ?? 'UNPROVEN'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Production Authority:</span>
+                    <span className="text-rose-400 font-mono font-bold">
+                      {report164.isProductionAuthoritative ? 'YES' : 'NO'} ({report164.certificationEligibility ?? 'BLOCKED_TEST_ONLY'})
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Cert Integrity Scope:</span>
+                    <span className="text-amber-400 font-bold">Local HMAC / Non-Production</span>
                   </div>
                 </div>
               </div>
@@ -306,8 +316,8 @@ export const CertificationPanel: React.FC = () => {
                   <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">Hard Gate 165 Results</span>
                   <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                     <span className="text-2xl font-mono font-bold text-white">{report165.passedChecks} / {report165.totalChecks}</span>
-                    <span className="px-3 py-1 bg-emerald-950 border border-emerald-800 text-emerald-400 text-xs font-mono font-bold rounded-lg uppercase tracking-wider">
-                      {report165.verdict}
+                    <span className="px-3 py-1 bg-amber-950 border border-amber-800 text-amber-400 text-xs font-mono font-bold rounded-lg uppercase tracking-wider">
+                      {report165.verdict} (TEST ONLY)
                     </span>
                   </div>
                   <div className="space-y-2 text-xs">
@@ -324,8 +334,18 @@ export const CertificationPanel: React.FC = () => {
                       <span className="font-mono text-slate-300">REV-01</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Validation Level:</span>
-                      <span className="text-amber-400 font-bold">LEVEL 6 - CERTIFIED</span>
+                      <span className="text-slate-400">Canonical Trust Status:</span>
+                      <span className="text-amber-400 font-mono font-bold">{report165.trustStatus ?? 'UNPROVEN'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Authority Scope:</span>
+                      <span className="text-amber-400 font-bold">
+                        {report165.isProductionAuthoritative ? 'PRODUCTION' : 'LOCAL TEST KEY — UNPROVEN PROD'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Eligibility:</span>
+                      <span className="text-rose-400 font-mono font-bold">{report165.certificationEligibility ?? 'BLOCKED_TEST_ONLY'}</span>
                     </div>
                   </div>
 
@@ -389,12 +409,12 @@ export const CertificationPanel: React.FC = () => {
                       <span className="text-slate-300 text-[10px] truncate">HASH-MEAS-01</span>
                     </div>
                   </div>
-                  <div className="bg-slate-900 p-3 rounded-lg border border-slate-850 space-y-1.5">
-                    <span className="text-[9px] text-emerald-400 font-mono font-bold uppercase flex items-center gap-1.5">
-                      <Key className="w-3.5 h-3.5" /> FEN Certificate Signature
+                  <div className="bg-slate-900 p-3 rounded-lg border border-amber-800/60 space-y-1.5">
+                    <span className="text-[9px] text-amber-400 font-mono font-bold uppercase flex items-center gap-1.5">
+                      <Key className="w-3.5 h-3.5" /> Production Certificate Signature
                     </span>
-                    <span className="text-[10px] text-slate-400 font-mono block break-all">
-                      9f8acde8892f3a479b188c00aa165fbb771239c0d12e
+                    <span className="text-[10px] text-amber-300/90 font-mono block break-all">
+                      UNAVAILABLE — Ephemeral TEST_ONLY HMAC key cannot authorize production certificates.
                     </span>
                   </div>
                 </div>

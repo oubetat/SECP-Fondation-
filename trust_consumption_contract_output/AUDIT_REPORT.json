@@ -1,0 +1,64 @@
+{
+  "missionId": "SECP-CANONICAL-TRUST-CONSUMPTION-CONTRACT-ENFORCEMENT-001",
+  "verdict": "BLOCKED — PRODUCTION TRUST INFRASTRUCTURE UNAVAILABLE",
+  "timestampIso": "2026-12-20T08:26:38.067Z",
+  "bundleDigestSha256": "65b4ef19472a269442cfbc8801e4738d2e03527d75c1dedc7243b190db36e43f",
+  "typecheck": {
+    "command": "npx tsc --noEmit",
+    "exitCode": 0,
+    "errors": 0
+  },
+  "lint": {
+    "command": "lint_applet",
+    "status": "PASS"
+  },
+  "build": {
+    "command": "compile_applet",
+    "status": "PASS",
+    "nodeCryptoLeakInBrowserBundle": false
+  },
+  "vitest": {
+    "filesTotal": 19,
+    "filesPassed": 15,
+    "filesFailed": 4,
+    "testsTotal": 227,
+    "testsPassed": 223,
+    "testsFailed": 4,
+    "failedDetails": [
+      {
+        "file": "src/engine/evidence/__tests__/EngineeringEvidence.gate.test.ts",
+        "failedTests": [
+          "PATCH-011 — Engineering Evidence Gate Suite evaluates EngineeringEvidenceGate to PASS"
+        ]
+      },
+      {
+        "file": "src/engine/evidence/__tests__/EngineeringEvidence.test.ts",
+        "failedTests": [
+          "PATCH-011 — Engineering Evidence Object Model Unit Tests TEST 1: Create a valid Design Evidence object"
+        ]
+      },
+      {
+        "file": "src/engine/simulation/__tests__/HydraulicPumpTruthThread.test.ts",
+        "failedTests": [
+          "Hydraulic Pump Engineering Truth Thread Benchmark POSITIVE PATH — Rev-A -> Bore Ø48 -> Rev-B -> Bore Ø50 -> Topology -> Simulation -> DFM -> CAM -> Mfg -> CMM -> Truth Cert -> Independent Verifier -> RELEASED"
+        ]
+      },
+      {
+        "file": "src/engine/certification/truth/__tests__/HydraulicPumpTruthThread.test.ts",
+        "failedTests": [
+          "Hydraulic Pump Engineering Truth Thread Benchmark HAPPY PATH: Should verify a valid Truth Thread for Revision A"
+        ]
+      }
+    ]
+  },
+  "priorManifests": {
+    "legacy_trust_containment_output": "41/41 OK",
+    "trust_authority_bypass_audit_output": "12/14 OK (2 intentional edits: TrustedProducerAuthority.ts, HardAcceptanceGate350.ts)"
+  },
+  "productionBlockers": [
+    "No external PKI / KMS / HSM root trust anchor provisioned in this runtime.",
+    "UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY fails closed to backendStatus=UNAVAILABLE.",
+    "Gate350 still has 49/53 unbound checks.",
+    "Local append-only SHA-256 persistence is not enterprise WORM/object-lock storage."
+  ]
+}

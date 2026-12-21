@@ -1,0 +1,55 @@
+{
+  "missionId": "SECP-EXTERNAL-ATTESTATION-DURABLE-REPLAY-AND-REVOCATION-QUALIFICATION-001",
+  "vectors": [
+    {
+      "vector": "Same-process replay",
+      "status": "BLOCKED_ATTESTATION_REPLAY_DETECTED",
+      "durable": true
+    },
+    {
+      "vector": "Post-restart replay (OS child process)",
+      "status": "BLOCKED_ATTESTATION_REPLAY_DETECTED",
+      "durable": true
+    },
+    {
+      "vector": "Duplicate sessionKey across new attestationId",
+      "status": "BLOCKED_ATTESTATION_REPLAY_DETECTED",
+      "durable": true
+    },
+    {
+      "vector": "Concurrent OS race on identical attestation",
+      "status": "SERIALIZED_EXACTLY_ONCE_1_WIN_1_REJECTED",
+      "durable": true
+    },
+    {
+      "vector": "Revocation bypass after OS restart",
+      "status": "BLOCKED_EXTERNAL_RUNNER_REVOKED_AND_CERTIFICATE_REVOKED",
+      "durable": true
+    },
+    {
+      "vector": "Stale state.json rollback / ledger truncation",
+      "status": "BLOCKED_STALE_STATE_ROLLBACK_DETECTED",
+      "durable": true
+    },
+    {
+      "vector": "Persistence I/O failure mid-commit",
+      "status": "FAIL_CLOSED_REPLAY_STATE_PERSISTENCE_FAILED_CLEAN_ROLLBACK",
+      "durable": true
+    },
+    {
+      "vector": "Expiration boundary (evalMs >= expiresAt) & future clock skew",
+      "status": "BLOCKED_EXTERNAL_ATTESTATION_EXPIRED_OR_FUTURE_TIMESTAMP",
+      "durable": true
+    },
+    {
+      "vector": "TEST_ONLY mutating PRODUCTION store",
+      "status": "BLOCKED_TEST_ONLY_CANNOT_MUTATE_PRODUCTION_STATE",
+      "durable": true
+    },
+    {
+      "vector": "Production claim with in-memory-only or missing durable store",
+      "status": "BLOCKED_DURABLE_REPLAY_STORE_UNAVAILABLE",
+      "durable": false
+    }
+  ]
+}

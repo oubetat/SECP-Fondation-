@@ -11,6 +11,8 @@ import { Motor, Propeller, PropulsionEnvironment, PropulsionOperatingPoint } fro
 import { DronePropulsionManager } from '../propulsion/DronePropulsionManager';
 import { EPC023EvidenceGenerator } from '../propulsion/EPC023EvidenceGenerator';
 import { EPC023Verifier } from '../propulsion/EPC023Verifier';
+import { AttestationSigner } from '../../attestation/AttestationSigner';
+import { PortalTrustedKey } from '../../verification/portal/types';
 
 describe('EPC-023 — Propulsion Model Verification Suite', () => {
   let mgr: DronePropulsionManager;
@@ -292,11 +294,21 @@ describe('EPC-023 — Propulsion Model Verification Suite', () => {
   });
 
   // 28. Evidence Generation
-  it('28. generates signed EPC023 evidence package', () => {
-    const pkg = EPC023EvidenceGenerator.generateEvidencePackage(mgr);
-    expect(pkg.packageId).toContain('EPC023-PKG-');
-    expect(pkg.provenance.signature).toContain('SIG-EPC023-');
-    expect(pkg.verificationChecks.analyticalValidationPassed).toBe(true);
+  it('28. generates canonical SHA-256 unsigned package by default and asymmetrically signed package with ED25519 keypair', () => {
+    const unsignedPkg = EPC023EvidenceGenerator.generateEvidencePackage(mgr);
+    expect(unsignedPkg.packageId).toContain('EPC023-PKG-');
+    expect(unsignedPkg.provenance.signature).toBe('UNSIGNED_NO_PKI_AUTHORITY');
+    expect(unsignedPkg.provenance.algorithm).toBe('NONE');
+    expect(unsignedPkg.provenance.inputHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(unsignedPkg.provenance.outputHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(unsignedPkg.provenance.canonicalPayloadHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(unsignedPkg.verificationChecks.analyticalValidationPassed).toBe(true);
+
+    const testKeyPair = AttestationSigner.generateTestKeyPair('ED25519', 'EPC023-TEST-ED25519');
+    const signedPkg = EPC023EvidenceGenerator.generateEvidencePackage(mgr, { signingKeyPair: testKeyPair });
+    expect(signedPkg.provenance.algorithm).toBe('ED25519');
+    expect(signedPkg.provenance.signingKeyId).toBe(testKeyPair.keyId);
+    expect(signedPkg.provenance.signature).toMatch(/^[0-9a-f]{128,}$/i);
   });
 
   // 29. Provenance
@@ -308,10 +320,35 @@ describe('EPC-023 — Propulsion Model Verification Suite', () => {
   });
 
   // 30. Requirement Traceability & Master Verdict
-  it('30. executes master verifier and renders ENGINEERING VERDICT: PASS', () => {
-    const summary = EPC023Verifier.verifyPropulsionModel(mgr);
-    expect(summary.verdict).toBe('PASS');
-    expect(summary.failedCount).toBe(0);
-    expect(summary.verdictReportString).toContain('ENGINEERING VERDICT: EPC-023 = PASS');
+  it('30. executes master verifier fail-closed under default PRODUCTION and renders PASS under explicit TEST_ONLY ED25519 verification', () => {
+    const defaultSummary = EPC023Verifier.verifyPropulsionModel(mgr);
+    expect(defaultSummary.verdict).toBe('BLOCKED');
+    expect(defaultSummary.productionQualified).toBe(false);
+    expect(defaultSummary.trustAuthorityStatus).toBe('PRODUCTION_AUTHORITY_UNAVAILABLE');
+    expect(defaultSummary.signatureVerified).toBe(false);
+
+    const testKeyPair = AttestationSigner.generateTestKeyPair('ED25519', 'EPC023-VERIFIER-TEST');
+    const trustedKeys: PortalTrustedKey[] = [
+      {
+        keyId: testKeyPair.keyId,
+        algorithm: 'ED25519',
+        publicKeyPem: testKeyPair.publicKey,
+        status: 'ACTIVE',
+        trustTier: 'TEST_ONLY',
+        subjectScope: mgr.systemId
+      }
+    ];
+    const testSummary = EPC023Verifier.verifyPropulsionModel(mgr, {
+      signingKeyPair: testKeyPair,
+      trustedKeys,
+      trustPolicy: 'TEST_ONLY'
+    });
+    expect(testSummary.verdict).toBe('PASS');
+    expect(testSummary.failedCount).toBe(0);
+    expect(testSummary.signatureVerified).toBe(true);
+    expect(testSummary.signerTrustVerified).toBe(true);
+    expect(testSummary.productionQualified).toBe(false);
+    expect(testSummary.trustAuthorityStatus).toBe('TEST_ONLY_AUTHORITY');
+    expect(testSummary.verdictReportString).toContain('ENGINEERING VERDICT: EPC-023 = PASS');
   });
 });

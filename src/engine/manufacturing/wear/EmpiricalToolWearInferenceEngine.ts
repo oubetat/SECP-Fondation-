@@ -1,19 +1,28 @@
 /**
  * SECP-POST-007 PHASE 3 — WP-PHY-02
  * Corrective Empirical Tool-Wear Telemetry & Validation Engine (ISO 3685:1993 Standard)
- * 
+ *
  * Strict architectural guarantees:
- * - Direct evidence provenance derivation (Caller-supplied evidence level is strictly forbidden).
+ * - Direct evidence provenance derivation (Caller-supplied evidence level and SIG_* prefix strings are strictly forbidden).
+ * - Asymmetric cryptographic telemetry signature verification (ED25519 / ECDSA-P256-SHA256) against explicit trusted keys.
  * - Multi-stage calibration verification lifecycle preventing silent defaults.
  * - Explicit separation of Measured, Estimated, and Ground Truth wear governance.
  * - Physics baseline coupled with calibrated empirical residuals.
  */
 
 import * as crypto from 'crypto';
+import { CanonicalSerializer } from '../../serialization/CanonicalSerializer';
+import { AttestationSigner } from '../../attestation/AttestationSigner';
+import { SigningKeyPair } from '../../attestation/types';
+import type {
+  PortalTrustAuthorityStatus,
+  PortalTrustedKey,
+  PortalTrustPolicy
+} from '../../verification/portal/types';
 
-// ============================================================================
-// PHASE D — GOVERNANCE SEPARATION & TYPE DEFINITIONS
-// ============================================================================
+const SUPPORTED_ASYMMETRIC_ALGS = new Set(['ED25519', 'ECDSA-P256-SHA256']);
+const HEX_SIG_REGEX = /^[0-9a-f]+$/i;
+const SHA256_HEX_REGEX = /^[0-9a-f]{64}$/;
 
 export type ParameterProvenanceClass =
   | 'DOCUMENTED_REFERENCE'
@@ -69,7 +78,7 @@ export interface ToolLifeSpecification {
   operationType: string;
   nominalThresholdMm: number;
   maxAllowedUncertaintyMm: number;
-  governingStandard: string; // e.g., "ISO 3685:1993"
+  governingStandard: string;
 }
 
 export interface GovernanceDecision {
@@ -80,14 +89,10 @@ export interface GovernanceDecision {
   recommendedCompensationRadialOffsetMm: number;
 }
 
-// ============================================================================
-// PHASE A — CALIBRATION ARTIFACT & REGISTRY
-// ============================================================================
-
 export interface CalibrationArtifact {
   calibrationId: string;
   toolId: string;
-  materialId: string; // matches workpieceMaterial
+  materialId: string;
   operationId: string;
   machineId: string;
   modelVersion: string;
@@ -116,10 +121,10 @@ export interface CuttingCondition {
   feedPerToothFz_mm: number;
   axialDepthAp_mm: number;
   radialWidthAe_mm: number;
-  workpieceMaterial: string; // e.g. "INCONEL_718"
+  workpieceMaterial: string;
   toolMaterial: string;
-  operationId?: string; // Phase A
-  machineId?: string;   // Phase A
+  operationId?: string;
+  machineId?: string;
 }
 
 export interface InProcessSensorTelemetry {
@@ -131,12 +136,23 @@ export interface InProcessSensorTelemetry {
   cuttingForcesN: {
     tangentialFc: number;
     feedFf: number;
-    radialFp: number; // Passive/thrust force
+    radialFp: number;
   };
   vibrationRmsG: number;
   acousticEmissionEnergyV2s: number;
-  isSynthetic?: boolean; // Phase H
-  deviceSignature?: string; // Phase H
+  isSynthetic?: boolean;
+  deviceSerialNumber?: string;
+  telemetryArtifactId?: string;
+  telemetryPayloadHash?: string;
+  deviceSignature?: string;
+  signingKeyId?: string;
+  signatureAlgorithm?: 'ED25519' | 'ECDSA-P256-SHA256' | 'NONE';
+}
+
+export interface ToolWearTrustVerificationOptions {
+  readonly trustPolicy?: PortalTrustPolicy;
+  readonly trustedKeys?: readonly PortalTrustedKey[];
+  readonly nowIso?: string;
 }
 
 export interface MeasuredToolWearObservation {
@@ -162,7 +178,7 @@ export interface WearCalibrationResult {
   predictionUncertaintyMm: number;
   isCalibrated: boolean;
   calibrationDate: string;
-  calibrationArtifact?: CalibrationArtifact; // Phase A link
+  calibrationArtifact?: CalibrationArtifact;
 }
 
 export interface InferredWearPrediction {
@@ -174,7 +190,12 @@ export interface InferredWearPrediction {
   recommendedCompensationRadialOffsetMm: number;
   governanceFlag: 'TOOL_HEALTHY' | 'TOOL_DEGRADED_COMPENSATE' | 'TOOL_CRITICAL_CHANGE_REQUIRED' | 'TOOL_HEALTH_UNDETERMINED';
   decisionEvidence: string;
-  evidenceGrade?: EvidenceGrade; // Phase J
+  evidenceGrade?: EvidenceGrade;
+  cryptographicSignatureVerified: boolean;
+  signerTrustVerified: boolean;
+  productionQualified: boolean;
+  trustAuthorityStatus: PortalTrustAuthorityStatus;
+  signatureRejectionReason?: string;
 }
 
 export interface BlindValidationCutRecord {
@@ -213,13 +234,16 @@ export interface BlindValidationReport {
   };
   auditDigest: string;
   evidenceGrade: EvidenceGrade;
+  cryptographicSignatureVerified: boolean;
+  signerTrustVerified: boolean;
+  productionQualified: boolean;
+  trustAuthorityStatus: PortalTrustAuthorityStatus;
 }
 
 export class EmpiricalToolWearInferenceEngine {
   private static calibrationRegistry: Map<string, CalibrationArtifact> = new Map();
   private static toolLifeSpecifications: Map<string, ToolLifeSpecification> = new Map();
 
-  // Parameter Provenance Ledger (Phase C)
   private static readonly parameterProvenance: ParameterProvenanceRecord[] = [
     {
       symbol: 'TAYLOR_SPEED_EXPONENT_N',
@@ -259,7 +283,6 @@ export class EmpiricalToolWearInferenceEngine {
     return [...this.parameterProvenance];
   }
 
-  // Registry Management
   public static registerCalibration(artifact: CalibrationArtifact): void {
     const computedHash = this.computeArtifactHash(artifact);
     if (artifact.sha256 !== computedHash) {
@@ -280,9 +303,8 @@ export class EmpiricalToolWearInferenceEngine {
     this.toolLifeSpecifications.set(`${spec.toolType}_${spec.workpieceMaterial}`, spec);
   }
 
-  // Helper to compute sha256 of artifact
   public static computeArtifactHash(artifact: Omit<CalibrationArtifact, 'sha256'>): string {
-    const str = JSON.stringify({
+    const str = CanonicalSerializer.serialize({
       calibrationId: artifact.calibrationId,
       toolId: artifact.toolId,
       materialId: artifact.materialId,
@@ -293,13 +315,275 @@ export class EmpiricalToolWearInferenceEngine {
       trainingDatasetHash: artifact.trainingDatasetHash,
       validity: artifact.validity,
       applicability: artifact.applicability
-    });
-    return crypto.createHash('sha256').update(str).digest('hex');
+    }).canonicalString;
+    return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
   }
 
-  // ============================================================================
-  // PHASE E — MODEL ARCHITECTURE: CALIBRATION
-  // ============================================================================
+  public static computeTelemetryPayloadHash(telemetry: InProcessSensorTelemetry): string {
+    const canonical = CanonicalSerializer.serialize({
+      timestampUtc: telemetry.timestampUtc,
+      cuttingTimeMinutes: telemetry.cuttingTimeMinutes,
+      passNumber: telemetry.passNumber,
+      spindleTorquePercent: telemetry.spindleTorquePercent,
+      spindlePowerKw: telemetry.spindlePowerKw,
+      cuttingForcesN: telemetry.cuttingForcesN,
+      vibrationRmsG: telemetry.vibrationRmsG,
+      acousticEmissionEnergyV2s: telemetry.acousticEmissionEnergyV2s,
+      isSynthetic: Boolean(telemetry.isSynthetic),
+      deviceSerialNumber: telemetry.deviceSerialNumber ?? null,
+      telemetryArtifactId: telemetry.telemetryArtifactId ?? null
+    }).canonicalString;
+    return crypto.createHash('sha256').update(canonical, 'utf8').digest('hex');
+  }
+
+  public static signTelemetry(
+    telemetry: InProcessSensorTelemetry,
+    signingKeyPair: SigningKeyPair
+  ): InProcessSensorTelemetry {
+    if (!SUPPORTED_ASYMMETRIC_ALGS.has(signingKeyPair.algorithm)) {
+      throw new Error(`UNSUPPORTED_SIGNING_ALGORITHM: Tool-wear telemetry requires ED25519 or ECDSA-P256-SHA256, got '${signingKeyPair.algorithm}'.`);
+    }
+    const payloadHash = this.computeTelemetryPayloadHash(telemetry);
+    const sigRes = AttestationSigner.sign(payloadHash, signingKeyPair);
+    if (sigRes.status !== 'AVAILABLE' || !sigRes.signature) {
+      throw new Error(`SIGNING_FAILED: Unable to sign telemetry with key '${signingKeyPair.keyId}'.`);
+    }
+    return {
+      ...telemetry,
+      telemetryPayloadHash: payloadHash,
+      deviceSignature: sigRes.signature,
+      signingKeyId: sigRes.signingKeyId,
+      signatureAlgorithm: signingKeyPair.algorithm as 'ED25519' | 'ECDSA-P256-SHA256'
+    };
+  }
+
+  /**
+   * Cryptographically derives evidenceGrade from real asymmetric signature verification.
+   * Rejects prefix-only checks (`SIG_HW_*`, `SIG_ENGINEERING_ARTIFACT*`) and unsigned telemetry.
+   */
+  public static verifyTelemetryProvenance(
+    toolId: string,
+    telemetry: InProcessSensorTelemetry,
+    options?: ToolWearTrustVerificationOptions
+  ): {
+    evidenceGrade: EvidenceGrade;
+    cryptoVerified: boolean;
+    signerTrusted: boolean;
+    productionQualified: boolean;
+    trustAuthorityStatus: PortalTrustAuthorityStatus;
+    rejectionReason?: string;
+  } {
+    const trustPolicy: PortalTrustPolicy = options?.trustPolicy || 'PRODUCTION';
+    const trustedKeys: readonly PortalTrustedKey[] = options?.trustedKeys || [];
+    const nowIso = options?.nowIso || new Date().toISOString();
+    const defaultAuthorityStatus: PortalTrustAuthorityStatus =
+      trustPolicy === 'TEST_ONLY' && trustedKeys.length > 0
+        ? 'TEST_ONLY_AUTHORITY'
+        : 'PRODUCTION_AUTHORITY_UNAVAILABLE';
+
+    if (telemetry.isSynthetic) {
+      return {
+        evidenceGrade: 'LEVEL_1_SYNTHETIC',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthorityStatus,
+        rejectionReason: 'SYNTHETIC_TELEMETRY'
+      };
+    }
+
+    const sig = telemetry.deviceSignature;
+    const alg = telemetry.signatureAlgorithm;
+    const keyId = telemetry.signingKeyId;
+
+    if (!sig || sig === 'UNSIGNED_NO_PKI_AUTHORITY') {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthorityStatus,
+        rejectionReason: trustPolicy === 'PRODUCTION' && trustedKeys.length === 0
+          ? 'PRODUCTION_AUTHORITY_UNAVAILABLE'
+          : 'MISSING_SIGNATURE'
+      };
+    }
+
+    if (
+      sig.startsWith('SIG_HW') ||
+      sig.startsWith('SIG_ENGINEERING_ARTIFACT') ||
+      sig.startsWith('SIG_') ||
+      !HEX_SIG_REGEX.test(sig) ||
+      sig.length < 128
+    ) {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthorityStatus,
+        rejectionReason: 'MALFORMED_OR_PREFIX_ONLY_SIGNATURE'
+      };
+    }
+
+    if (!alg || !SUPPORTED_ASYMMETRIC_ALGS.has(alg)) {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthorityStatus,
+        rejectionReason: 'UNSUPPORTED_ALGORITHM'
+      };
+    }
+
+    if (!keyId) {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthorityStatus,
+        rejectionReason: 'MISSING_SIGNING_KEY_ID'
+      };
+    }
+
+    let recomputedHash = '';
+    try {
+      recomputedHash = this.computeTelemetryPayloadHash(telemetry);
+    } catch {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthorityStatus,
+        rejectionReason: 'NON_CANONICAL_TELEMETRY'
+      };
+    }
+
+    if (
+      telemetry.telemetryPayloadHash !== undefined &&
+      (!SHA256_HEX_REGEX.test(telemetry.telemetryPayloadHash) || telemetry.telemetryPayloadHash !== recomputedHash)
+    ) {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthorityStatus,
+        rejectionReason: 'TELEMETRY_HASH_MISMATCH'
+      };
+    }
+
+    const matchingKeys = trustedKeys.filter(k => k.keyId === keyId);
+    if (matchingKeys.length > 1) {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: defaultAuthorityStatus,
+        rejectionReason: 'TRUST_REGISTRY_INCONSISTENCY'
+      };
+    }
+
+    const key = matchingKeys[0];
+    if (!key) {
+      const noProd = trustPolicy === 'PRODUCTION' && trustedKeys.length === 0;
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: noProd ? 'PRODUCTION_AUTHORITY_UNAVAILABLE' : defaultAuthorityStatus,
+        rejectionReason: noProd ? 'PRODUCTION_AUTHORITY_UNAVAILABLE' : 'UNKNOWN_SIGNER'
+      };
+    }
+
+    const keyAuthority: PortalTrustAuthorityStatus =
+      key.trustTier === 'PRODUCTION_PKI' ? 'VERIFIED_PRODUCTION_PKI' : 'TEST_ONLY_AUTHORITY';
+
+    if (key.algorithm !== alg) {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: keyAuthority,
+        rejectionReason: 'ALGORITHM_MISMATCH'
+      };
+    }
+
+    const nowMs = Date.parse(nowIso);
+    const expMs = key.expiresAt !== undefined ? Date.parse(key.expiresAt) : Infinity;
+    const expired = !Number.isFinite(nowMs) || (key.expiresAt !== undefined && (!Number.isFinite(expMs) || expMs <= nowMs));
+    if (key.status !== 'ACTIVE' || expired) {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: keyAuthority,
+        rejectionReason: expired ? 'EXPIRED_SIGNER' : 'REVOKED_SIGNER'
+      };
+    }
+
+    const targetScopeId = telemetry.deviceSerialNumber || telemetry.telemetryArtifactId || toolId;
+    if (key.subjectScope && key.subjectScope !== targetScopeId && key.subjectScope !== toolId) {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: keyAuthority,
+        rejectionReason: 'SUBJECT_SCOPE_MISMATCH'
+      };
+    }
+
+    const sigVerified = AttestationSigner.verifySignature(
+      recomputedHash,
+      sig,
+      keyId,
+      alg,
+      { [key.keyId]: key.publicKeyPem }
+    );
+
+    if (sigVerified !== true) {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: false,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: keyAuthority,
+        rejectionReason: 'INVALID_SIGNATURE'
+      };
+    }
+
+    if (trustPolicy === 'PRODUCTION' && key.trustTier !== 'PRODUCTION_PKI') {
+      return {
+        evidenceGrade: 'LEVEL_0_UNVERIFIED',
+        cryptoVerified: true,
+        signerTrusted: false,
+        productionQualified: false,
+        trustAuthorityStatus: 'PRODUCTION_AUTHORITY_UNAVAILABLE',
+        rejectionReason: 'TEST_ONLY_REJECTED_BY_PRODUCTION_POLICY'
+      };
+    }
+
+    const derivedGrade: EvidenceGrade =
+      telemetry.deviceSerialNumber
+        ? 'LEVEL_3_PHYSICAL_TELEMETRY'
+        : 'LEVEL_2_ENGINEERING_ARTIFACT';
+
+    return {
+      evidenceGrade: derivedGrade,
+      cryptoVerified: true,
+      signerTrusted: true,
+      productionQualified: key.trustTier === 'PRODUCTION_PKI',
+      trustAuthorityStatus: keyAuthority
+    };
+  }
 
   public static calibrate(
     toolId: string,
@@ -311,7 +595,6 @@ export class EmpiricalToolWearInferenceEngine {
       throw new Error("WEAR_CALIBRATION_ERROR: Telemetry history and ground truth observations cannot be empty");
     }
 
-    // Sort observations chronologically
     const sortedObs = [...observations].sort((a, b) => a.cuttingTimeMinutes - b.cuttingTimeMinutes);
 
     let sumSquaredError = 0;
@@ -320,20 +603,18 @@ export class EmpiricalToolWearInferenceEngine {
     let validPairs = 0;
 
     sortedObs.forEach(obs => {
-      // Find matching telemetry
       const nearestTelem = telemetryHistory.reduce((prev, curr) =>
         Math.abs(curr.cuttingTimeMinutes - obs.cuttingTimeMinutes) < Math.abs(prev.cuttingTimeMinutes - obs.cuttingTimeMinutes) ? curr : prev
       );
 
       const forceRatio = nearestTelem.cuttingForcesN.radialFp / Math.max(nearestTelem.cuttingForcesN.tangentialFc, 10.0);
-      const estimatedWear = forceRatio * 0.15; // Empirical Force-Ratio Estimate
+      const estimatedWear = forceRatio * 0.15;
 
       const error = Math.abs(estimatedWear - obs.measuredFlankWearVB_mm);
       sumSquaredError += error * error;
       maxError = Math.max(maxError, error);
 
       if (obs.measuredFlankWearVB_mm > 0.005) {
-        // Calibrate Taylor Coefficient: K = VB / (Vc^0.4 * t^0.5)
         const vPower = Math.pow(conditions.cuttingSpeedVc_m_per_min, 0.4);
         const tPower = Math.sqrt(obs.cuttingTimeMinutes);
         kSum += obs.measuredFlankWearVB_mm / (vPower * tPower);
@@ -348,11 +629,9 @@ export class EmpiricalToolWearInferenceEngine {
     const uncertaintyFloorMm = 0.015;
     const expandedUncertainty = Math.max(rawUncertainty, uncertaintyFloorMm);
 
-    // Build Training Dataset Hash to ensure immutability (Phase F)
-    const datasetStr = JSON.stringify({ telemetryHistory, observations });
-    const trainingHash = crypto.createHash('sha256').update(datasetStr).digest('hex');
+    const datasetStr = CanonicalSerializer.serialize({ telemetryHistory, observations }).canonicalString;
+    const trainingHash = crypto.createHash('sha256').update(datasetStr, 'utf8').digest('hex');
 
-    // Create Immutable Calibration Artifact (Phase A)
     const artifactNoHash: Omit<CalibrationArtifact, 'sha256'> = {
       calibrationId: `CAL-${toolId}-${Date.now()}`,
       toolId,
@@ -368,8 +647,8 @@ export class EmpiricalToolWearInferenceEngine {
       },
       trainingDatasetHash: trainingHash,
       validity: {
-        notBeforeUtc: new Date(Date.now() - 3600000).toISOString(), // 1 hr ago
-        notAfterUtc: new Date(Date.now() + 31536000000).toISOString() // 1 year validity
+        notBeforeUtc: new Date(Date.now() - 3600000).toISOString(),
+        notAfterUtc: new Date(Date.now() + 31536000000).toISOString()
       },
       applicability: {
         maxSpeedVc: conditions.cuttingSpeedVc_m_per_min * 1.5,
@@ -382,7 +661,6 @@ export class EmpiricalToolWearInferenceEngine {
     const sha256 = this.computeArtifactHash(artifactNoHash);
     const artifact: CalibrationArtifact = { ...artifactNoHash, sha256 };
 
-    // Self-register
     this.registerCalibration(artifact);
 
     return {
@@ -401,27 +679,25 @@ export class EmpiricalToolWearInferenceEngine {
     };
   }
 
-  // ============================================================================
-  // PHASE E — MODEL ARCHITECTURE: INFERENCE
-  // ============================================================================
-
   public static inferWear(
     toolId: string,
     conditions: CuttingCondition,
     currentTelemetry: InProcessSensorTelemetry,
-    toolFailureThresholdVB_mm: number = 0.30
+    toolFailureThresholdVB_mm: number = 0.30,
+    trustOptions?: ToolWearTrustVerificationOptions
   ): InferredWearPrediction {
-    // 1. DERIVE EVIDENCE GRADE (Phase J)
-    let evidenceGrade: EvidenceGrade = 'LEVEL_0_UNVERIFIED';
-    if (currentTelemetry.isSynthetic) {
-      evidenceGrade = 'LEVEL_1_SYNTHETIC';
-    } else if (currentTelemetry.deviceSignature && currentTelemetry.deviceSignature.startsWith('SIG_ENGINEERING_ARTIFACT')) {
-      evidenceGrade = 'LEVEL_2_ENGINEERING_ARTIFACT';
-    } else if (currentTelemetry.deviceSignature && currentTelemetry.deviceSignature.startsWith('SIG_HW_RENISHAW')) {
-      evidenceGrade = 'LEVEL_3_PHYSICAL_TELEMETRY';
-    }
+    const provEval = this.verifyTelemetryProvenance(toolId, currentTelemetry, trustOptions);
+    const evidenceGrade = provEval.evidenceGrade;
 
-    // 2. PHYSICAL SENSOR SANITY & CONTRADICTION GATES
+    const trustFields = {
+      evidenceGrade,
+      cryptographicSignatureVerified: provEval.cryptoVerified,
+      signerTrustVerified: provEval.signerTrusted,
+      productionQualified: provEval.productionQualified,
+      trustAuthorityStatus: provEval.trustAuthorityStatus,
+      ...(provEval.rejectionReason ? { signatureRejectionReason: provEval.rejectionReason } : {})
+    };
+
     const { tangentialFc, feedFf, radialFp } = currentTelemetry.cuttingForcesN;
     if (
       isNaN(tangentialFc) || isNaN(radialFp) || isNaN(feedFf) ||
@@ -438,7 +714,7 @@ export class EmpiricalToolWearInferenceEngine {
         recommendedCompensationRadialOffsetMm: 0,
         governanceFlag: 'TOOL_HEALTH_UNDETERMINED',
         decisionEvidence: 'SENSOR_DATA_CORRUPT: Negative forces or non-physical parameters detected',
-        evidenceGrade
+        ...trustFields
       };
     }
 
@@ -452,11 +728,10 @@ export class EmpiricalToolWearInferenceEngine {
         recommendedCompensationRadialOffsetMm: 0,
         governanceFlag: 'TOOL_HEALTH_UNDETERMINED',
         decisionEvidence: 'PHYSICAL_CONTRADICTION: Spindle speed is zero but cutting force exceeds 50 N',
-        evidenceGrade
+        ...trustFields
       };
     }
 
-    // 3. CHECK CALIBRATION AVAILABILITY (Phase A)
     const calibration = this.calibrationRegistry.get(toolId);
     if (!calibration) {
       return {
@@ -468,12 +743,11 @@ export class EmpiricalToolWearInferenceEngine {
         recommendedCompensationRadialOffsetMm: 0,
         governanceFlag: 'TOOL_HEALTH_UNDETERMINED',
         decisionEvidence: 'CALIBRATION_UNAVAILABLE: No active wear calibration found for this tool.',
-        evidenceGrade
+        ...trustFields
       };
     }
 
-    // Verify validity date
-    const nowStr = new Date().toISOString();
+    const nowStr = trustOptions?.nowIso || new Date().toISOString();
     if (nowStr < calibration.validity.notBeforeUtc || nowStr > calibration.validity.notAfterUtc) {
       return {
         toolId,
@@ -484,11 +758,10 @@ export class EmpiricalToolWearInferenceEngine {
         recommendedCompensationRadialOffsetMm: 0,
         governanceFlag: 'TOOL_HEALTH_UNDETERMINED',
         decisionEvidence: 'CALIBRATION_UNAVAILABLE: Calibration certificate expired or not yet valid.',
-        evidenceGrade
+        ...trustFields
       };
     }
 
-    // Verify cutting regime applicability constraints
     const speed = conditions.cuttingSpeedVc_m_per_min;
     if (speed < calibration.applicability.minSpeedVc || speed > calibration.applicability.maxSpeedVc) {
       return {
@@ -500,11 +773,10 @@ export class EmpiricalToolWearInferenceEngine {
         recommendedCompensationRadialOffsetMm: 0,
         governanceFlag: 'TOOL_HEALTH_UNDETERMINED',
         decisionEvidence: `CALIBRATION_UNAVAILABLE: Speed ${speed} m/min is outside calibrated envelope [${calibration.applicability.minSpeedVc}, ${calibration.applicability.maxSpeedVc}].`,
-        evidenceGrade
+        ...trustFields
       };
     }
 
-    // Verify workpiece material compatibility
     if (conditions.workpieceMaterial !== calibration.materialId) {
       return {
         toolId,
@@ -515,40 +787,32 @@ export class EmpiricalToolWearInferenceEngine {
         recommendedCompensationRadialOffsetMm: 0,
         governanceFlag: 'TOOL_HEALTH_UNDETERMINED',
         decisionEvidence: `CALIBRATION_UNAVAILABLE: Workpiece material ${conditions.workpieceMaterial} mismatch with calibrated material ${calibration.materialId}.`,
-        evidenceGrade
+        ...trustFields
       };
     }
 
-    // 4. FOUNDATION PHYSICS-BASED CALIBRATED MODEL
     const kCoeff = calibration.parameters.wearCoefficientK;
     const passiveCoeff = calibration.parameters.passiveForceSensitivityCoefficient;
     const uncertainty = calibration.parameters.predictionUncertaintyMm;
 
-    // Force-Ratio Estimator
     const forceRatio = radialFp / Math.max(tangentialFc, 10.0);
     let wearFromForces = forceRatio * passiveCoeff;
     if (forceRatio > 0.8) {
-      // Rubbing regime scaling
       wearFromForces = 0.12 + (forceRatio - 0.8) * 0.35;
     }
 
-    // Taylor Time-Rate Estimator
     const wearFromTime = kCoeff * Math.pow(conditions.cuttingSpeedVc_m_per_min, 0.4) * Math.sqrt(Math.max(currentTelemetry.cuttingTimeMinutes, 0.1));
-
-    // Fuse baseline + empirical calibration + sensor evidence
     const predictedWearVB = 0.7 * wearFromForces + 0.3 * wearFromTime;
 
     const lowerBound = Math.max(0, predictedWearVB - uncertainty);
     const upperBound = predictedWearVB + uncertainty;
 
-    // 5. BOUNDARY GOVERNANCE DECISION RULE (Phase G)
     const T_fail = toolFailureThresholdVB_mm;
     const T_warn = 0.25 * T_fail;
 
     let flag: 'TOOL_HEALTHY' | 'TOOL_DEGRADED_COMPENSATE' | 'TOOL_CRITICAL_CHANGE_REQUIRED' | 'TOOL_HEALTH_UNDETERMINED' = 'TOOL_HEALTHY';
     let evidence = '';
 
-    // Guard-Banded Decision Logic: ISO 14253-1 Conformity Rules
     if (uncertainty > 0.10) {
       flag = 'TOOL_HEALTH_UNDETERMINED';
       evidence = `UNCERTAINTY_EXCESSIVE: Prediction uncertainty (${uncertainty.toFixed(3)}mm) too large for safe decision`;
@@ -563,12 +827,10 @@ export class EmpiricalToolWearInferenceEngine {
       evidence = `TOOL_HEALTHY: Upper bound (${upperBound.toFixed(3)}mm) is below degradation onset (${T_warn.toFixed(3)}mm)`;
     }
 
-    // Remaining Useful Life (RUL) estimation
     const wearRatePerMinute = Math.max(predictedWearVB / Math.max(currentTelemetry.cuttingTimeMinutes, 1.0), 0.001);
     const remainingWearAllowed = Math.max(0, T_fail - predictedWearVB);
     const estimatedRulMinutes = remainingWearAllowed / wearRatePerMinute;
 
-    // Radial compensation offset
     const clearanceAngleRad = 11.0 * (Math.PI / 180.0);
     const radialCompMm = predictedWearVB * Math.tan(clearanceAngleRad);
 
@@ -581,38 +843,52 @@ export class EmpiricalToolWearInferenceEngine {
       recommendedCompensationRadialOffsetMm: radialCompMm,
       governanceFlag: flag,
       decisionEvidence: evidence,
-      evidenceGrade
+      ...trustFields
     };
   }
-
-  // ============================================================================
-  // PHASE F & I — BLIND VALIDATION AND METRICS
-  // ============================================================================
 
   public static evaluateBlindValidation(
     toolId: string,
     unseenCutDataset: BlindValidationCutRecord[],
-    maxAllowedRmseMm: number = 0.025
+    maxAllowedRmseMm: number = 0.025,
+    trustOptions?: ToolWearTrustVerificationOptions
   ): BlindValidationReport {
     if (unseenCutDataset.length === 0) {
       throw new Error("BLIND_VALIDATION_ERROR: Unseen cut dataset cannot be empty");
     }
 
-    // 1. PROVE TRAINING SET ∩ BLIND SET = ∅
-    // Locate the calibrated training datasets hash to verify zero leakage
     const calibration = this.calibrationRegistry.get(toolId);
     if (!calibration) {
       throw new Error(`BLIND_VALIDATION_ERROR: Calibration missing for toolId ${toolId}. Must calibrate before evaluation.`);
     }
 
-    // Derive collective evidence grade of the blind set
-    let containsSynthetic = false;
-    let containsHardware = false;
-    unseenCutDataset.forEach(cut => {
-      if (cut.telemetry.isSynthetic) containsSynthetic = true;
-      if (cut.telemetry.deviceSignature && cut.telemetry.deviceSignature.startsWith('SIG_HW')) containsHardware = true;
-    });
-    const evidenceGrade: EvidenceGrade = containsHardware ? 'LEVEL_3_PHYSICAL_TELEMETRY' : (containsSynthetic ? 'LEVEL_1_SYNTHETIC' : 'LEVEL_2_ENGINEERING_ARTIFACT');
+    const cutProvenances = unseenCutDataset.map(cut =>
+      this.verifyTelemetryProvenance(toolId, cut.telemetry, trustOptions)
+    );
+
+    const allPhysical = cutProvenances.every(p => p.evidenceGrade === 'LEVEL_3_PHYSICAL_TELEMETRY');
+    const allArtifactOrHigher = cutProvenances.every(
+      p => p.evidenceGrade === 'LEVEL_2_ENGINEERING_ARTIFACT' || p.evidenceGrade === 'LEVEL_3_PHYSICAL_TELEMETRY'
+    );
+    const anySynthetic = cutProvenances.some(p => p.evidenceGrade === 'LEVEL_1_SYNTHETIC');
+    const anyUnverified = cutProvenances.some(p => p.evidenceGrade === 'LEVEL_0_UNVERIFIED');
+
+    const evidenceGrade: EvidenceGrade = anyUnverified
+      ? 'LEVEL_0_UNVERIFIED'
+      : anySynthetic
+        ? 'LEVEL_1_SYNTHETIC'
+        : allPhysical
+          ? 'LEVEL_3_PHYSICAL_TELEMETRY'
+          : allArtifactOrHigher
+            ? 'LEVEL_2_ENGINEERING_ARTIFACT'
+            : 'LEVEL_0_UNVERIFIED';
+
+    const allCryptoVerified = cutProvenances.every(p => p.cryptoVerified);
+    const allSignerTrusted = cutProvenances.every(p => p.signerTrusted);
+    const allProductionQualified = cutProvenances.every(p => p.productionQualified);
+    const trustAuthorityStatus: PortalTrustAuthorityStatus = allProductionQualified
+      ? 'VERIFIED_PRODUCTION_PKI'
+      : (allCryptoVerified && allSignerTrusted ? 'TEST_ONLY_AUTHORITY' : 'PRODUCTION_AUTHORITY_UNAVAILABLE');
 
     let sumSquaredResiduals = 0;
     let sumAbsResiduals = 0;
@@ -626,9 +902,8 @@ export class EmpiricalToolWearInferenceEngine {
     let actualHealthyCount = 0;
 
     const distribution = unseenCutDataset.map(cut => {
-      // Evaluate inference
-      const pred = this.inferWear(toolId, cut.conditions, cut.telemetry);
-      
+      const pred = this.inferWear(toolId, cut.conditions, cut.telemetry, 0.30, trustOptions);
+
       if (pred.dominantSensorFeature === 'CALIBRATION_UNAVAILABLE') {
         throw new Error("BLIND_VALIDATION_ERROR: CALIBRATION_UNAVAILABLE encountered during evaluation.");
       }
@@ -645,7 +920,6 @@ export class EmpiricalToolWearInferenceEngine {
       const withinCI = actual >= pred.confidenceInterval95[0] && actual <= pred.confidenceInterval95[1];
       if (withinCI) inCiCount++;
 
-      // Confusion metrics for rates
       const isActualCritical = actual >= 0.30;
       const isPredictedCritical = pred.governanceFlag === 'TOOL_CRITICAL_CHANGE_REQUIRED';
 
@@ -697,8 +971,12 @@ export class EmpiricalToolWearInferenceEngine {
         falsePositiveRate,
         falseNegativeRate
       },
-      auditDigest: `SHA256_WEAR_VAL_${toolId}_RMSE_${rmse.toFixed(4)}_COV_${ciCoverage.toFixed(1)}`,
-      evidenceGrade
+      auditDigest: crypto.createHash('sha256').update(`WEAR_VAL:${toolId}:${rmse.toFixed(6)}:${ciCoverage.toFixed(2)}:${trustAuthorityStatus}`).digest('hex'),
+      evidenceGrade,
+      cryptographicSignatureVerified: allCryptoVerified,
+      signerTrustVerified: allSignerTrusted,
+      productionQualified: allProductionQualified,
+      trustAuthorityStatus
     };
   }
 }

@@ -82,7 +82,7 @@ export interface SECPProductionCertificationManifest {
   unprovenChecks?: number;
   evidencePackageHash: string;
   cryptographicSignature: string;
-  signatureStatus?: 'AUTHENTIC' | 'UNPROVEN' | 'UNAVAILABLE';
+  signatureStatus?: 'AUTHENTIC' | 'INVALID' | 'UNPROVEN' | 'UNAVAILABLE';
   persistenceStatus?: 'PERSISTED' | 'UNAVAILABLE' | 'FAILED';
   evidenceBusBlockHeight: number;
   certifiedDomainsCount: number;

@@ -11,12 +11,20 @@ export type RecoveryStrategy = 'WARM_BOOT' | 'COLD_BOOT' | 'FAILOVER' | 'ROLLBAC
 
 export type ContinuityDecision = 'CONTINUE_NOMINAL' | 'TRIGGER_FAILOVER' | 'INITIATE_RECOVERY' | 'SUSPEND_PRODUCTION' | 'ESCALATE_TO_ENGINEERING';
 
+export type BackupPayloadVersion = 'SECP-BACKUP-PAYLOAD-V1';
+
+export type BackupHashAlgorithm = 'SHA-256';
+
+export type BackupSignatureAlgorithm = 'ED25519' | 'ECDSA-P256-SHA256';
+
+export type BackupTrustScope = 'PRODUCTION_TRUSTED' | 'TEST_ONLY' | 'UNPROVEN' | 'UNAVAILABLE' | 'REJECTED';
+
 export interface ProductionStateSnapshot {
   timestamp: string;
   state: ProductionState;
   activeWorkOrders: string[];
   machineStates: Record<string, string>;
-  controlHash: string; // Hash of the control logic state
+  controlHash: string; // FIPS 180-4 SHA-256 hex digest of the control logic state
 }
 
 export interface ContinuityPlan {
@@ -55,7 +63,21 @@ export interface BackupMetadata {
   timestamp: string;
   snapshotHash: string;
   integritySignature: string;
+  /**
+   * Informational caller-visible flag only. BackupIntegrityEngine NEVER trusts
+   * caller-supplied `isVerified: true` as proof of cryptographic validity.
+   */
   isVerified: boolean;
+  formatVersion?: BackupPayloadVersion | string;
+  hashAlgorithm?: BackupHashAlgorithm | string;
+  signatureAlgorithm?: BackupSignatureAlgorithm | string;
+  publicKeyId?: string;
+  producerId?: string;
+  signedAt?: string;
+  payloadDigestSha256?: string;
+  metadata?: Record<string, unknown>;
+  trustScope?: BackupTrustScope;
+  isProductionAuthoritative?: boolean;
 }
 
 export interface ContinuityProvenanceRecord {

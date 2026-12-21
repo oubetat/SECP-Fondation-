@@ -1,5 +1,5 @@
 import { IndependentVerificationEngine } from './IndependentVerificationEngine';
-import { EvidencePackage, VerificationStatus } from './types';
+import { EvidencePackage, PortalTrustedKey, PortalVerificationOptions, VerificationStatus } from './types';
 import { EvidenceHasher } from '../../evidence/ledger/EvidenceHasher';
 import { AttestationCanonicalizer } from '../../attestation/AttestationCanonicalizer';
 import { AttestationSigner } from '../../attestation/AttestationSigner';
@@ -16,9 +16,13 @@ export interface Gate168Check {
 
 export class HardAcceptanceGate168 {
   /**
-   * Builds a genuine, self-consistent, cryptographically linked EvidencePackage.
+   * Builds a cryptographically linked EvidencePackage signed with a real ephemeral ED25519 key
+   * and returns the matching TEST_ONLY trusted key entry so verifiers can check it authentically.
    */
-  public static buildVerifiedPackage(): EvidencePackage {
+  public static buildVerifiedPackageWithTestKeys(): {
+    pkg: EvidencePackage;
+    trustedKeys: PortalTrustedKey[];
+  } {
     const timestamp = new Date().toISOString();
     const artifactId = 'SEC-CORE-V2';
     const evidenceId = 'EVID-PORTAL-001';
@@ -65,6 +69,7 @@ export class HardAcceptanceGate168 {
       clock: { iso: () => timestamp }
     });
 
+    const signingKeys = AttestationSigner.generateTestKeyPair('ED25519', 'SECP_GATE168_TEST_ED25519');
     const attPayload: any = {
       attestationId: 'ATT-PORTAL-001',
       subjectId: artifactId,
@@ -82,10 +87,9 @@ export class HardAcceptanceGate168 {
       policyHash: EvidenceHasher.sha256('POL-ISO-9001'),
       createdAt: timestamp,
       attestationVersion: '1.0.0',
-      algorithm: 'HMAC-SHA256'
+      algorithm: 'ED25519'
     };
     const canonicalPayloadHash = AttestationCanonicalizer.hashObject(attPayload);
-    const signingKeys = AttestationSigner.generateTestKeyPair('HMAC-SHA256', 'SECP_GATE168_KEY');
     const sig = AttestationSigner.sign(canonicalPayloadHash, signingKeys);
 
     const certBase = {
@@ -106,7 +110,7 @@ export class HardAcceptanceGate168 {
 
     const packageId = `PKG-${EvidenceHasher.sha256(`${artifactId}:${entryHash}`).slice(0, 12).toUpperCase()}`;
 
-    return {
+    const pkg: EvidencePackage = {
       packageId,
       certificate,
       attestations: [
@@ -133,21 +137,57 @@ export class HardAcceptanceGate168 {
         sourceSystem: 'SECP-PLATFORM'
       }
     };
+
+    const trustedKeys: PortalTrustedKey[] = [
+      {
+        keyId: signingKeys.keyId,
+        algorithm: 'ED25519',
+        publicKeyPem: signingKeys.publicKey,
+        status: 'ACTIVE',
+        trustTier: 'TEST_ONLY',
+        subjectScope: artifactId
+      }
+    ];
+
+    return { pkg, trustedKeys };
   }
 
+  /**
+   * Backwards-compatible package builder (uses real ED25519 signing instead of HMAC-SHA256).
+   */
+  public static buildVerifiedPackage(): EvidencePackage {
+    return this.buildVerifiedPackageWithTestKeys().pkg;
+  }
+
+  /**
+   * Default strict PRODUCTION evaluation (fails closed without PRODUCTION_PKI).
+   */
   public static evaluate() {
+    const { pkg } = this.buildVerifiedPackageWithTestKeys();
+    return this.runChecks(pkg, { trustPolicy: 'PRODUCTION', trustedKeys: [] });
+  }
+
+  /**
+   * Explicit TEST_ONLY evaluation with real ephemeral ED25519 key verification.
+   */
+  public static evaluateTestOnly() {
+    const { pkg, trustedKeys } = this.buildVerifiedPackageWithTestKeys();
+    return this.runChecks(pkg, { trustPolicy: 'TEST_ONLY', trustedKeys });
+  }
+
+  private static runChecks(basePkg: EvidencePackage, options: PortalVerificationOptions) {
     const checks: Gate168Check[] = [];
-    const basePkg = this.buildVerifiedPackage();
 
     // 1. Positive verification of intact cryptographically sealed EvidencePackage
-    const intactResult = IndependentVerificationEngine.verifyEvidencePackage(basePkg);
+    const intactResult = IndependentVerificationEngine.verifyEvidencePackage(basePkg, options);
     checks.push({
       id: 'CHECK-01-VALID-PACKAGE',
       name: 'Intact Evidence Package Verification',
-      description: 'Verifies hashes, ledger chain, custody chain, provenance, and certificate independently',
+      description: 'Verifies hashes, asymmetric attestation signature, ledger chain, custody chain, provenance, and certificate independently',
       passed:
         intactResult.overallStatus === VerificationStatus.VERIFIED &&
         intactResult.cryptographicChecks.hashesMatch &&
+        intactResult.cryptographicChecks.signaturesValid &&
         intactResult.chainOfCustodyChecks.chainIntact &&
         intactResult.provenanceChecks.lineageIntact,
       verdict: intactResult.overallStatus
@@ -156,7 +196,7 @@ export class HardAcceptanceGate168 {
     // 2. Adversarial: tampered payload must be rejected
     const tamperedPayloadPkg = JSON.parse(JSON.stringify(basePkg)) as EvidencePackage;
     (tamperedPayloadPkg.evidenceRecords[0] as any).payload.temperature = 9999;
-    const tamperedPayloadRes = IndependentVerificationEngine.verifyEvidencePackage(tamperedPayloadPkg);
+    const tamperedPayloadRes = IndependentVerificationEngine.verifyEvidencePackage(tamperedPayloadPkg, options);
     checks.push({
       id: 'CHECK-02-PAYLOAD-TAMPER-REJECTION',
       name: 'Payload Tamper Detection',
@@ -170,19 +210,22 @@ export class HardAcceptanceGate168 {
     // 3. Adversarial: broken ledger hash link must be rejected
     const brokenLedgerPkg = JSON.parse(JSON.stringify(basePkg)) as EvidencePackage;
     (brokenLedgerPkg.ledgerEntries[0] as any).previousEntryHash = 'FORGED_PREV_HASH';
-    const brokenLedgerRes = IndependentVerificationEngine.verifyEvidencePackage(brokenLedgerPkg);
+    const brokenLedgerRes = IndependentVerificationEngine.verifyEvidencePackage(brokenLedgerPkg, options);
     checks.push({
       id: 'CHECK-03-LEDGER-CHAIN-TAMPER',
       name: 'Ledger Chain Continuity Check',
       description: 'Detects broken previousEntryHash linkage in evidence ledger',
-      passed: brokenLedgerRes.overallStatus === VerificationStatus.INTEGRITY_FAILURE,
+      passed:
+        options.trustPolicy === 'PRODUCTION'
+          ? brokenLedgerRes.overallStatus !== VerificationStatus.VERIFIED && !brokenLedgerRes.cryptographicChecks.hashesMatch
+          : brokenLedgerRes.overallStatus === VerificationStatus.INTEGRITY_FAILURE,
       verdict: brokenLedgerRes.overallStatus
     });
 
     // 4. Adversarial: custody event tamper must be rejected via real ChainOfCustodyService
     const tamperedCustodyPkg = JSON.parse(JSON.stringify(basePkg)) as EvidencePackage;
     (tamperedCustodyPkg.custodyRecords[0].events[0] as any).operation = 'FORGED_SEAL';
-    const tamperedCustodyRes = IndependentVerificationEngine.verifyEvidencePackage(tamperedCustodyPkg);
+    const tamperedCustodyRes = IndependentVerificationEngine.verifyEvidencePackage(tamperedCustodyPkg, options);
     checks.push({
       id: 'CHECK-04-CUSTODY-TAMPER-REJECTION',
       name: 'Custody Event Tamper Detection',
@@ -197,13 +240,15 @@ export class HardAcceptanceGate168 {
     const allPassed = passedChecks === checks.length;
 
     return {
+      trustPolicy: options.trustPolicy || 'PRODUCTION',
+      productionQualified: intactResult.productionQualified,
       verdict: (allPassed ? 'PASS' : 'FAIL') as 'PASS' | 'FAIL',
       evaluatedAt: new Date().toISOString(),
       totalChecks: checks.length,
       passedChecks,
       summary: allPassed
-        ? 'Verified Independent Verification Gate 168 with positive & adversarial zero-trust checks.'
-        : 'Gate 168 verification failed one or more cryptographic or provenance assertions.',
+        ? 'Verified Independent Verification Gate 168 under explicit trust policy.'
+        : 'Gate 168 verification failed closed or detected cryptographic/provenance defects.',
       checks
     };
   }

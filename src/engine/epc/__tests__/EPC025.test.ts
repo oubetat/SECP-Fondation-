@@ -168,24 +168,24 @@ describe('EPC-025: Structural Load Cases System', () => {
   });
 
   describe('4. Evidence Package & Master Verifier', () => {
-    it('should generate a valid signed evidence package with canonical SHA-256 hash', () => {
+    it('should generate an evidence package with canonical 64-hex SHA-256 digest and honest unsigned status', () => {
       const pkg = EPC025EvidenceGenerator.generateEvidencePackage(loadCaseManager);
       expect(pkg.totalLoadCases).toBe(10);
       expect(pkg.requirementsCoveredCount).toBeGreaterThan(5);
-      expect(pkg.canonicalSha256).toMatch(/^sha256_[0-9a-f]+/);
-      expect(pkg.provenanceSignature).toMatch(/^SIG-EPC025-SECP-/);
+      expect(pkg.canonicalSha256).toMatch(/^sha256:[0-9a-f]{64}$/);
+      expect(pkg.provenanceSignature).toBe('UNSIGNED_NO_PKI_AUTHORITY');
     });
 
-    it('should pass all 17 acceptance criteria in EPC025Verifier with verdict PASS', () => {
+    it('should pass 16/17 criteria and fail closed on AC-17 when PKI signature authority is unavailable', () => {
       const verification = EPC025Verifier.verifyEPC025(loadCaseManager);
-      expect(verification.overallVerdict).toBe('PASS');
       expect(verification.totalCriteriaCount).toBe(17);
-      expect(verification.passedCount).toBe(17);
-      expect(verification.failedCount).toBe(0);
+      expect(verification.passedCount).toBe(16);
+      expect(verification.failedCount).toBe(1);
+      expect(verification.overallVerdict).toBe('FAIL');
 
-      verification.criteriaResults.forEach(c => {
-        expect(c.status).toBe('PASS');
-      });
+      const ac17 = verification.criteriaResults.find(c => c.id === 'AC-17-EVIDENCE-PROVENANCE');
+      expect(ac17?.status).toBe('FAIL');
+      expect(ac17?.details).toContain('asymmetric signature UNAVAILABLE');
     });
   });
 });

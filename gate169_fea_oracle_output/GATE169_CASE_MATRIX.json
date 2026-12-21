@@ -1,0 +1,113 @@
+{
+  "missionId": "SECP-GATE169-SIGNATURE-VALIDATION-AND-FEA-INDEPENDENT-ORACLE-001",
+  "gate": "HardAcceptanceGate169",
+  "productionModeSummary": {
+    "trustPolicy": "PRODUCTION",
+    "verdict": "FAIL",
+    "passedChecks": 2,
+    "totalChecks": 6,
+    "productionQualified": false,
+    "trustAuthorityStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE"
+  },
+  "testOnlyModeSummary": {
+    "trustPolicy": "TEST_ONLY",
+    "verdict": "PASS",
+    "passedChecks": 6,
+    "totalChecks": 6,
+    "productionQualified": false,
+    "trustAuthorityStatus": "TEST_ONLY_AUTHORITY",
+    "algorithm": "ED25519"
+  },
+  "cases": [
+    {
+      "id": "CHECK-01-VALID-XORG-TRANSFER",
+      "intent": "Accept intact, active-org, validly signed transfer",
+      "productionExpected": "VERIFIED",
+      "productionActual": "SIGNATURE_INVALID",
+      "productionStatus": "BLOCKED_BY_AUTHORITY",
+      "productionSignatureStatus": "MISSING_SIGNATURE",
+      "productionIndependentFailureCodes": ["SIGNATURE_INVALID"],
+      "testOnlyActual": "VERIFIED",
+      "testOnlyStatus": "PASS",
+      "testOnlySignatureStatus": "VALID_CRYPTO_TEST_ONLY",
+      "testOnlyIndependentFailureCodes": [],
+      "maskedIndependentError": false,
+      "requiredAuthority": "PRODUCTION_PKI"
+    },
+    {
+      "id": "CHECK-02-ADVERSARIAL-TAMPERED-PACKAGE",
+      "intent": "Reject manifest mutation after package hash/signature creation",
+      "productionExpected": "INTEGRITY_FAILURE",
+      "productionActual": "INTEGRITY_FAILURE",
+      "productionStatus": "PASS",
+      "productionSignatureStatus": "MISSING_SIGNATURE",
+      "productionIndependentFailureCodes": ["TRANSFER_INTEGRITY_FAILURE", "SIGNATURE_INVALID"],
+      "testOnlyActual": "INTEGRITY_FAILURE",
+      "testOnlyStatus": "PASS",
+      "testOnlySignatureStatus": "INVALID_SIGNATURE",
+      "testOnlyIndependentFailureCodes": ["TRANSFER_INTEGRITY_FAILURE", "SIGNATURE_INVALID"],
+      "maskedIndependentError": false,
+      "requiredAuthority": "NONE_INTEGRITY_CHECK"
+    },
+    {
+      "id": "CHECK-03-ADVERSARIAL-INVALID-SIGNATURE",
+      "intent": "Reject malformed/forged sender signature",
+      "productionExpected": "SIGNATURE_INVALID",
+      "productionActual": "SIGNATURE_INVALID",
+      "productionStatus": "PASS",
+      "productionSignatureStatus": "MALFORMED_SIGNATURE",
+      "productionIndependentFailureCodes": ["SIGNATURE_INVALID"],
+      "testOnlyActual": "SIGNATURE_INVALID",
+      "testOnlyStatus": "PASS",
+      "testOnlySignatureStatus": "MALFORMED_SIGNATURE",
+      "testOnlyIndependentFailureCodes": ["SIGNATURE_INVALID"],
+      "maskedIndependentError": false,
+      "requiredAuthority": "NONE_FORMAT_CHECK_FOR_MALFORMED_AND_PKI_FOR_CRYPTO"
+    },
+    {
+      "id": "CHECK-04-ADVERSARIAL-SUSPENDED-IDENTITY",
+      "intent": "Reject transfer from suspended organization",
+      "productionExpected": "INVALID",
+      "productionActual": "SIGNATURE_INVALID",
+      "productionStatus": "FAIL_MASKED_BY_SIGNATURE_PRECEDENCE",
+      "productionSignatureStatus": "MISSING_SIGNATURE",
+      "productionIndependentFailureCodes": ["IDENTITY_UNPROVEN", "SIGNATURE_INVALID"],
+      "testOnlyActual": "INVALID",
+      "testOnlyStatus": "PASS",
+      "testOnlySignatureStatus": "VALID_CRYPTO_TEST_ONLY",
+      "testOnlyIndependentFailureCodes": ["IDENTITY_UNPROVEN"],
+      "maskedIndependentError": true,
+      "requiredAuthority": "PRODUCTION_PKI_FOR_UNMASKED_OVERALL_STATUS"
+    },
+    {
+      "id": "CHECK-05-ADVERSARIAL-TAMPERED-EVIDENCE",
+      "intent": "Reject internal evidence record payload tampering",
+      "productionExpected": "TAMPERED",
+      "productionActual": "SIGNATURE_INVALID",
+      "productionStatus": "FAIL_MASKED_BY_SIGNATURE_PRECEDENCE",
+      "productionSignatureStatus": "MISSING_SIGNATURE",
+      "productionIndependentFailureCodes": ["SIGNATURE_INVALID", "TAMPERED", "ARTIFACT_INTEGRITY_FAILURE"],
+      "testOnlyActual": "TAMPERED",
+      "testOnlyStatus": "PASS",
+      "testOnlySignatureStatus": "VALID_CRYPTO_TEST_ONLY",
+      "testOnlyIndependentFailureCodes": ["TAMPERED", "ARTIFACT_INTEGRITY_FAILURE"],
+      "maskedIndependentError": true,
+      "requiredAuthority": "PRODUCTION_PKI_FOR_UNMASKED_OVERALL_STATUS"
+    },
+    {
+      "id": "CHECK-06-ADVERSARIAL-BROKEN-PROVENANCE",
+      "intent": "Reject package with missing provenance graph nodes",
+      "productionExpected": "PROVENANCE_BROKEN",
+      "productionActual": "SIGNATURE_INVALID",
+      "productionStatus": "FAIL_MASKED_BY_SIGNATURE_PRECEDENCE",
+      "productionSignatureStatus": "MISSING_SIGNATURE",
+      "productionIndependentFailureCodes": ["SIGNATURE_INVALID", "PROVENANCE_BROKEN", "ARTIFACT_INTEGRITY_FAILURE"],
+      "testOnlyActual": "PROVENANCE_BROKEN",
+      "testOnlyStatus": "PASS",
+      "testOnlySignatureStatus": "VALID_CRYPTO_TEST_ONLY",
+      "testOnlyIndependentFailureCodes": ["PROVENANCE_BROKEN", "ARTIFACT_INTEGRITY_FAILURE"],
+      "maskedIndependentError": true,
+      "requiredAuthority": "PRODUCTION_PKI_FOR_UNMASKED_OVERALL_STATUS"
+    }
+  ]
+}

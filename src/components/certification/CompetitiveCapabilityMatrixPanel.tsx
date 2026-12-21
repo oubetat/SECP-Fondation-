@@ -245,16 +245,15 @@ export function CompetitiveCapabilityMatrixPanel() {
             <span className="text-xs font-mono bg-indigo-950/60 text-indigo-400 border border-indigo-800 px-2 py-0.5 rounded">
               PATCH-188
             </span>
-            <span className="text-xs font-mono bg-emerald-950/60 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded">
-              SECP v2.0 SECURE
+            <span className="text-xs font-mono bg-amber-950/60 text-amber-300 border border-amber-800 px-2 py-0.5 rounded">
+              INTEGRITY SCOPE ({gateResult.trustAuthorityStatus})
             </span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-slate-100 to-slate-300 bg-clip-text text-transparent">
             Competitive Capability Matrix
           </h1>
           <p className="text-sm text-slate-400 max-w-2xl">
-            A real-time, reproducible engineering comparison system. All claims map strictly to source symbols, 
-            test logs, or certified competitor reports with absolute cryptographic provenance and zero mock-falsifications.
+            A real-time, reproducible engineering comparison system. Claims map to source symbols and test records with SHA-256 digests (integrity scope only; canonical TrustedProducerAuthority status: {gateResult.trustAuthorityStatus}).
           </p>
         </div>
 
@@ -282,13 +281,13 @@ export function CompetitiveCapabilityMatrixPanel() {
             </div>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <span className="text-slate-400">Matrix Signature:</span>
+            <span className="text-slate-400">Matrix Digest (SHA-256):</span>
             <div className="flex items-center gap-1.5">
               <span className="text-indigo-300 text-[10px]">{snapshot.matrixHash.slice(0, 12)}...</span>
               <button
                 onClick={() => handleCopy(snapshot.matrixHash, 'matrix')}
                 className="hover:text-white text-slate-500 transition-colors"
-                title="Copy full matrix signature"
+                title="Copy full matrix digest"
               >
                 {copiedText === 'matrix' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
               </button>

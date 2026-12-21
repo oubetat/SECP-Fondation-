@@ -402,8 +402,8 @@ export const AdvancedCadWorkbench: React.FC = () => {
                     <p className="text-[10px] text-slate-500 italic">Transactions Enforced by ModelEditTransaction</p>
                   </div>
                 </div>
-                <div className="text-xs font-mono text-emerald-400 font-bold px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 shadow-sm tabular-nums">
-                  PRODUCTION READY
+                <div className="text-xs font-mono text-amber-400 font-bold px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 shadow-sm tabular-nums">
+                  LOCAL WORKBENCH
                 </div>
              </div>
           </div>

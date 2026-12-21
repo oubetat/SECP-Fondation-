@@ -1,0 +1,8 @@
+{
+  "missionId": "SECP-EXTERNAL-ATTESTATION-DURABLE-REPLAY-AND-REVOCATION-QUALIFICATION-001",
+  "suite": "src/engine/reproducibility/__tests__/ExternalAttestationDurableReplayRevocation.test.ts",
+  "totalTests": 9,
+  "passedTests": 9,
+  "gate183AdversarialSuiteTests": 26,
+  "gate183AdversarialSuitePassed": 26
+}

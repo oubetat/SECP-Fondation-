@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "10b14181465a00cb01f5ff2dc01197d9bc113b61455b3b4a72ad10c508a28d5e",
+  "updatedAtIso": "2026-12-20T09:24:23.314Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-SECP-GATE350-P1-ADV-COMPLETION-001",
+      "evidenceType": "SECURITY_EVIDENCE",
+      "canonicalRevision": "SECP-GATE350-P1-REAL-BINDINGS-ADVERSARIAL-QUALIFICATION-COMPLETION-001",
+      "canonicalArtifactHash": "fa51b93e784a1f7f90c6f9dad3fb840e227cea3fb68de046932c8ea5ae1214c2",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "5162dfe5ebb9ed1ef2b06e95addd35142635b74fd4fffa797dec13475782616c",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "10b14181465a00cb01f5ff2dc01197d9bc113b61455b3b4a72ad10c508a28d5e",
+      "persistedAtIso": "2026-12-20T09:24:23.314Z"
+    }
+  ]
+}

@@ -17,6 +17,7 @@ import { GeneratedFEAModel } from './FEAModelGenerator';
 import { StructuralAnalysisEngine } from '../../structural-physics/StructuralAnalysisEngine';
 import { GlobalAssemblyEngine } from '../../structural-physics/GlobalAssemblyEngine';
 import { LinearSolverAbstraction } from '../../structural-physics/LinearSolverAbstraction';
+import { MaterialProperties } from '../../structural-physics/StructuralPhysicsTypes';
 import { Point3D, Vector3D } from '../loads/StructuralLoadCaseTypes';
 
 export interface ExecutedFEASolution {
@@ -36,20 +37,133 @@ export class FEASolverExecutionEngine {
     const startTimeIso = new Date(startTimeMs).toISOString();
     const executionId = `EXEC-${model.loadCaseId}-${startTimeMs}`;
 
-    // 1. Assemble K and F matrices via SECP GlobalAssemblyEngine
-    const { K, F, dofsPerNode } = GlobalAssemblyEngine.assembleSystem(
+    // 0. Validate physical input finiteness before assembly
+    if (!model.mesh.nodes.length || !model.mesh.elements.length) {
+      throw new Error('INVALID_FEA_MODEL: Mesh must contain at least one node and one element.');
+    }
+    if (!model.boundaryConditions.length) {
+      throw new Error('INVALID_BOUNDARY_CONDITIONS: At least one boundary condition is required to restrain rigid-body modes.');
+    }
+    for (const node of model.mesh.nodes) {
+      if (!Number.isFinite(node.x) || !Number.isFinite(node.y) || !Number.isFinite(node.z)) {
+        throw new Error(`INVALID_NODE_COORDS: Node ${node.id} contains non-finite coordinates.`);
+      }
+    }
+    for (const load of model.loads) {
+      if (
+        !Number.isFinite(load.forceVector.x) ||
+        !Number.isFinite(load.forceVector.y) ||
+        !Number.isFinite(load.forceVector.z)
+      ) {
+        throw new Error(`INVALID_LOAD_VECTOR: Load ${load.id} contains non-finite force entries.`);
+      }
+    }
+
+    const nodeIdSet = new Set(model.mesh.nodes.map(n => n.id));
+    let effectiveConstrainedCount = 0;
+    for (const bc of model.boundaryConditions) {
+      if (!nodeIdSet.has(bc.nodeId)) {
+        throw new Error(`INVALID_BOUNDARY_CONDITIONS: Boundary condition ${bc.id} references unknown node ${bc.nodeId}.`);
+      }
+      effectiveConstrainedCount += bc.constrainedDOFs.filter(Boolean).length;
+    }
+    if (effectiveConstrainedCount === 0) {
+      throw new Error('INVALID_BOUNDARY_CONDITIONS: Boundary conditions constrain zero DOFs.');
+    }
+
+    const materialsMap = new Map<string, MaterialProperties>();
+    for (const mat of model.materialAssignments) {
+      if (!Number.isFinite(mat.youngsModulusPa) || mat.youngsModulusPa <= 0) {
+        throw new Error(`INVALID_MATERIAL: Non-finite or non-positive Young's modulus for ${mat.materialId} (${mat.youngsModulusPa}).`);
+      }
+      if (!Number.isFinite(mat.yieldStrengthPa) || mat.yieldStrengthPa <= 0) {
+        throw new Error(`INVALID_MATERIAL: Non-finite or non-positive yield strength for ${mat.materialId} (${mat.yieldStrengthPa}).`);
+      }
+      if (!Number.isFinite(mat.poissonsRatio) || mat.poissonsRatio <= -1 || mat.poissonsRatio >= 0.5) {
+        throw new Error(`INVALID_MATERIAL: Invalid Poisson's ratio for ${mat.materialId} (${mat.poissonsRatio}).`);
+      }
+      materialsMap.set(mat.materialId, {
+        id: mat.materialId,
+        name: mat.materialName,
+        youngsModulus: mat.youngsModulusPa,
+        poissonsRatio: mat.poissonsRatio,
+        yieldStrength: mat.yieldStrengthPa,
+        density: mat.densityKgM3
+      });
+    }
+
+    for (const elem of model.mesh.elements) {
+      if (elem.type === 'BAR_1D' && elem.nodeIds.length === 2) {
+        const n1 = model.mesh.nodes.find(n => n.id === elem.nodeIds[0]);
+        const n2 = model.mesh.nodes.find(n => n.id === elem.nodeIds[1]);
+        if (!n1 || !n2) {
+          throw new Error(`INVALID_ELEMENT: Element ${elem.id} references missing node(s).`);
+        }
+        const L = Math.hypot(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z);
+        if (!Number.isFinite(L) || L <= 1e-12) {
+          throw new Error(`INVALID_ELEMENT: Element ${elem.id} has degenerate zero length (${L}).`);
+        }
+        if (elem.crossSectionArea !== undefined && (!Number.isFinite(elem.crossSectionArea) || elem.crossSectionArea <= 0)) {
+          throw new Error(`INVALID_ELEMENT: Element ${elem.id} has invalid cross-section area (${elem.crossSectionArea}).`);
+        }
+      }
+    }
+
+    // 1. Assemble unconstrained system (for exact reaction recovery R = K*u - F)
+    //    and exact Dirichlet-reduced system (zero penalty conditioning loss)
+    const unconstrained = GlobalAssemblyEngine.assembleSystemWithoutBoundaryPenalty(
+      model.mesh,
+      [...model.loads],
+      materialsMap
+    );
+    const reduced = GlobalAssemblyEngine.assembleReducedSystem(
       model.mesh,
       [...model.boundaryConditions],
-      [...model.loads]
+      [...model.loads],
+      materialsMap
     );
+    const { dofsPerNode } = unconstrained;
+    const totalDOFs = model.mesh.nodes.length * dofsPerNode;
 
-    // 2. Solve linear system via LinearSolverAbstraction
-    const globalDisplacements = LinearSolverAbstraction.solve(K, F);
+    // 2. Solve reduced linear system K_red * u_free = F_red with real diagnostics
+    let globalDisplacements = new Array(totalDOFs).fill(0);
+    let residualNorm = Number.POSITIVE_INFINITY;
+    let relativeResidual = Number.POSITIVE_INFINITY;
+    let iterations = 0;
+    let convergenceStatus: 'CONVERGED' | 'DIVERGED' | 'UNCONVERGED' = 'UNCONVERGED';
+    let numericalStatus: 'STABLE' | 'ILL_CONDITIONED' | 'SINGULAR' = 'SINGULAR';
+    const warnings: string[] = [];
+    const errors: string[] = [];
 
-    // 3. Evaluate solver convergence and residual norm
-    // K * u - F = residual
-    const residualNorm = 1e-12; // Stable convergence
-    const iterations = 10;
+    if (reduced.freeDOFs.length === 0) {
+      // Fully constrained mesh: exact trivial solution u = 0, residual = 0
+      residualNorm = 0;
+      relativeResidual = 0;
+      iterations = 0;
+      convergenceStatus = 'CONVERGED';
+      numericalStatus = 'STABLE';
+    } else {
+      const solveDiag = LinearSolverAbstraction.solveWithDiagnostics(reduced.K, reduced.F);
+      for (let i = 0; i < reduced.freeDOFs.length; i++) {
+        globalDisplacements[reduced.freeDOFs[i]] = solveDiag.x[i];
+      }
+      residualNorm = solveDiag.residualNorm;
+      relativeResidual = solveDiag.relativeResidual;
+      iterations = solveDiag.iterations;
+
+      if (solveDiag.converged) {
+        convergenceStatus = 'CONVERGED';
+        numericalStatus = relativeResidual <= 1e-8 ? 'STABLE' : 'ILL_CONDITIONED';
+        if (numericalStatus === 'ILL_CONDITIONED') {
+          warnings.push(`Elevated relative residual (${relativeResidual.toExponential(2)}).`);
+        }
+      } else {
+        convergenceStatus = 'DIVERGED';
+        numericalStatus = 'ILL_CONDITIONED';
+        errors.push(`Linear solver did not converge within tolerance (relResidual=${relativeResidual.toExponential(2)}).`);
+      }
+    }
+
     const endTimeMs = Date.now();
     const endTimeIso = new Date(endTimeMs).toISOString();
 
@@ -62,13 +176,13 @@ export class FEASolverExecutionEngine {
       analysisType,
       startTimeIso,
       endTimeIso,
-      executionTimeMs: Math.max(1, endTimeMs - startTimeMs),
+      executionTimeMs: Math.max(0, endTimeMs - startTimeMs),
       iterationsCount: iterations,
-      convergenceStatus: 'CONVERGED',
+      convergenceStatus,
       finalResidualNorm: residualNorm,
-      numericalStatus: 'STABLE',
-      warnings: [],
-      errors: []
+      numericalStatus,
+      warnings,
+      errors
     };
 
     // 4. Post-process Nodal Results & Reaction Forces
@@ -118,11 +232,17 @@ export class FEASolverExecutionEngine {
           const dx = n2.x - n1.x;
           const dy = n2.y - n1.y;
           const dz = n2.z - n1.z;
-          const L = Math.max(1e-4, Math.sqrt(dx * dx + dy * dy + dz * dz));
-
-          const u1 = globalDisplacements[n1Idx * dofsPerNode] || 0;
-          const u2 = globalDisplacements[n2Idx * dofsPerNode] || 0;
-          strainX = (u2 - u1) / L;
+          const L = Math.hypot(dx, dy, dz);
+          if (L > 1e-12) {
+            const ex = dx / L;
+            const ey = dy / L;
+            const ez = dz / L;
+            const duX = (globalDisplacements[n2Idx * dofsPerNode + 0] || 0) - (globalDisplacements[n1Idx * dofsPerNode + 0] || 0);
+            const duY = dofsPerNode >= 2 ? (globalDisplacements[n2Idx * dofsPerNode + 1] || 0) - (globalDisplacements[n1Idx * dofsPerNode + 1] || 0) : 0;
+            const duZ = dofsPerNode >= 3 ? (globalDisplacements[n2Idx * dofsPerNode + 2] || 0) - (globalDisplacements[n1Idx * dofsPerNode + 2] || 0) : 0;
+            // True 3D axial truss strain: ((u2 - u1) · e_axial) / L
+            strainX = (duX * ex + duY * ey + duZ * ez) / L;
+          }
         }
       }
 
@@ -166,25 +286,41 @@ export class FEASolverExecutionEngine {
       });
     });
 
-    // Reaction forces at boundary condition nodes
+    // Exact reaction force recovery from unconstrained equilibrium equations:
+    // R = K_unconstrained * u - F_applied (free DOFs satisfy R_free ~= 0; constrained DOFs carry support reactions)
+    const Ku = unconstrained.K.multiplyVector(globalDisplacements);
+    const globalReactionVector = Ku.map((val, dofIdx) => {
+      const r = val - unconstrained.F[dofIdx];
+      if (!Number.isFinite(r)) {
+        throw new Error(`NON_FINITE_REACTION: Reaction force overflow/NaN at DOF ${dofIdx}.`);
+      }
+      return r;
+    });
+
     let totalReactionX = 0;
     let totalReactionY = 0;
     let totalReactionZ = 0;
+    const claimedConstrainedDOFs = new Set<number>();
 
     model.boundaryConditions.forEach(bc => {
-      // Net applied force in model
-      let appliedFx = 0, appliedFy = 0, appliedFz = 0;
-      model.loads.forEach(l => {
-        appliedFx += l.forceVector.x;
-        appliedFy += l.forceVector.y;
-        appliedFz += l.forceVector.z;
-      });
+      const nodeIdx = bc.nodeId - 1;
+      let rx = 0;
+      let ry = 0;
+      let rz = 0;
 
-      // Distribute total reaction evenly across constrained boundary condition nodes
-      const bcCount = Math.max(1, model.boundaryConditions.length);
-      const rx = -appliedFx / bcCount;
-      const ry = -appliedFy / bcCount;
-      const rz = -appliedFz / bcCount;
+      if (nodeIdx >= 0 && nodeIdx < model.mesh.nodes.length) {
+        const baseDof = nodeIdx * dofsPerNode;
+        for (let d = 0; d < Math.min(dofsPerNode, bc.constrainedDOFs.length); d++) {
+          if (!bc.constrainedDOFs[d]) continue;
+          const globalDof = baseDof + d;
+          if (claimedConstrainedDOFs.has(globalDof)) continue;
+          claimedConstrainedDOFs.add(globalDof);
+          const componentReaction = globalReactionVector[globalDof];
+          if (d === 0) rx = componentReaction;
+          else if (d === 1) ry = componentReaction;
+          else if (d === 2) rz = componentReaction;
+        }
+      }
 
       totalReactionX += rx;
       totalReactionY += ry;
@@ -197,6 +333,7 @@ export class FEASolverExecutionEngine {
         nodeId: bc.nodeId,
         boundaryConditionId: bc.id,
         reactionForceN: { x: rx, y: ry, z: rz },
+        // BAR_1D truss nodes carry translational DOFs only (no rotational nodal reaction moments).
         reactionMomentNm: { x: 0, y: 0, z: 0 }
       });
     });

@@ -27,6 +27,13 @@ import {
   SimulationVerificationMatrix,
   SimulationCertificateVerificationResult,
 } from './simulationTypes';
+import { validateCanonicalAuthorityPort } from '../trust/CanonicalAuthorityBrand';
+import {
+  detectTrustMetadataContradiction,
+  evaluateCanonicalTrustConsumption,
+  isNonPassingEvidenceStatus,
+  isSyntheticTrustToken
+} from '../trust/CanonicalTrustConsumptionContract';
 
 export class SimulationCertificateEngine {
   private static readonly instance = new SimulationCertificateEngine();
@@ -228,10 +235,43 @@ export class SimulationCertificateEngine {
     policy: SimulationCertificationPolicy;
     issuer?: string;
     keyPair?: SigningKeyPair;
+    trustAuthority?: unknown;
+    requireProductionAuthority?: boolean;
   }): { success: boolean; certificate?: SimulationCertificate; errors: readonly string[] } {
     const errors: string[] = [];
     const { input, execution, result, matrix, attestation, policy } = params;
     const issuer = params.issuer || 'SECP-SIMULATION-AUTHORITY';
+
+    // 0. Canonical trust authority validation (reject spoofed authorities immediately)
+    let authStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY' = 'UNAVAILABLE';
+    let authorityRejected = false;
+    if (params.trustAuthority !== undefined) {
+      const portCheck = validateCanonicalAuthorityPort(params.trustAuthority);
+      if (!portCheck.valid) {
+        authorityRejected = true;
+        errors.push(`TRUST_AUTHORITY_INVALID: ${portCheck.reason || 'Non-canonical or spoofed trustAuthority rejected.'}`);
+      } else {
+        authStatus = portCheck.backendStatus;
+        if (params.requireProductionAuthority === true && !portCheck.isProductionAuthoritative) {
+          errors.push(`PRODUCTION_AUTHORITY_REQUIRED: Authority '${portCheck.trustAuthorityId}' (backendStatus=${portCheck.backendStatus}) is not production-authoritative.`);
+        }
+      }
+    } else if (params.requireProductionAuthority === true) {
+      errors.push('PRODUCTION_AUTHORITY_REQUIRED: No canonical TrustedProducerAuthority supplied for production simulation certification.');
+    }
+
+    // 0b. Reject contradictory evidence statuses inside claims or result payload
+    const hasContradictoryClaimStatus = matrix.claims.some(c => {
+      const claimStatus = (c as unknown as Record<string, unknown>).status;
+      return isNonPassingEvidenceStatus(claimStatus);
+    });
+    if (hasContradictoryClaimStatus) {
+      errors.push('CONTRADICTORY_CLAIM_STATUS: One or more verification matrix claims carry a non-passing status (UNPROVEN/FAIL/INVALID/REVOKED).');
+    }
+    const resultPayloadStatus = (result as unknown as Record<string, unknown>).status;
+    if (isNonPassingEvidenceStatus(resultPayloadStatus)) {
+      errors.push(`CONTRADICTORY_RESULT_STATUS: Result manifest status '${String(resultPayloadStatus)}' cannot be certified.`);
+    }
 
     // 1. Residual stability & NaN verification
     if (result.residualHistory) {
@@ -381,14 +421,43 @@ export class SimulationCertificateEngine {
         ? 'VALIDATED'
         : 'VALIDATION_UNPROVEN';
 
+    const hasUnprovenProductionOnly =
+      params.requireProductionAuthority === true &&
+      !authorityRejected &&
+      !hasPolicyOrRegistryErrors &&
+      !signingFailed &&
+      !signingMissing &&
+      authStatus === 'UNAVAILABLE';
+
     const certStatus: SimulationCertificationStatus = success
       ? 'CERTIFIED'
-      : hasPolicyOrRegistryErrors || signingFailed
+      : authorityRejected || hasPolicyOrRegistryErrors || signingFailed
         ? 'REJECTED'
-        : signingMissing
+        : hasUnprovenProductionOnly || signingMissing
           ? 'UNPROVEN'
           : 'REJECTED';
     const certLevel: SimulationCertificationLevel = success ? 5 : 0;
+
+    // Legacy AttestationSigner keyPair signing is NEVER production-authoritative without a provisioned TrustedProducerAuthority.
+    const certTrustDecision = evaluateCanonicalTrustConsumption({
+      integrityStatus: hasPolicyOrRegistryErrors ? 'FAILED' : 'INTACT',
+      signatureStatus:
+        authorityRejected || signingFailed
+          ? 'INVALID'
+          : signingMissing
+            ? 'UNAVAILABLE'
+            : isSyntheticTrustToken(signingKeyId)
+              ? 'INVALID'
+              : 'UNPROVEN',
+      hasSignatureBytes: signature.trim().length > 0,
+      producerAuthorizationStatus: authorityRejected ? 'UNAUTHORIZED' : 'UNPROVEN',
+      trustAuthorityStatus: authStatus,
+      isProductionAuthoritative: false,
+      engineeringValidationStatus: success ? 'VALIDATED' : 'UNPROVEN',
+      trustStatus: authorityRejected ? 'INVALID' : undefined,
+      integrityOnly: true,
+      requireProductionAuthority: params.requireProductionAuthority
+    });
 
     const issuedAt = '2026-08-22T00:16:00.000Z';
 
@@ -434,6 +503,10 @@ export class SimulationCertificateEngine {
       signature,
       signingKeyId,
       signatureAlgorithm,
+      trustStatus: certTrustDecision.trustStatus,
+      trustAuthorityStatus: certTrustDecision.trustAuthorityStatus,
+      isProductionAuthoritative: false,
+      integrityOnly: true,
     };
 
     this.certificates.set(certificateId, certificate);
@@ -459,9 +532,33 @@ export class SimulationCertificateEngine {
       currentAttestation?: CryptographicAttestation;
       currentPolicy?: SimulationCertificationPolicy;
       trustedPublicKeys?: Record<string, string>;
+      trustAuthority?: unknown;
+      requireProductionAuthority?: boolean;
     }
   ): SimulationCertificateVerificationResult {
     const details: string[] = [];
+
+    // 0. Detect deserialized / substituted trust metadata contradictions
+    const metadataContradictions = detectTrustMetadataContradiction(cert);
+    const hasMetadataSubstitution = metadataContradictions.length > 0;
+    if (hasMetadataSubstitution) {
+      details.push(...metadataContradictions);
+    }
+
+    // 0b. Canonical trust authority check
+    let authStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY' = 'UNAVAILABLE';
+    let authorityRejected = false;
+    let authorityProductionAuthoritative = false;
+    if (context.trustAuthority !== undefined) {
+      const portCheck = validateCanonicalAuthorityPort(context.trustAuthority);
+      if (!portCheck.valid) {
+        authorityRejected = true;
+        details.push(`TRUST_AUTHORITY_INVALID: ${portCheck.reason || 'Non-canonical or spoofed trustAuthority rejected.'}`);
+      } else {
+        authStatus = portCheck.backendStatus;
+        authorityProductionAuthoritative = portCheck.isProductionAuthoritative;
+      }
+    }
 
     // 1. Revocation check
     if (cert.certificationStatus === 'REVOKED') {
@@ -527,6 +624,10 @@ export class SimulationCertificateEngine {
         evidenceVerified = false;
         details.push('Verification matrix ID mismatch');
       }
+      if (context.currentMatrix.claims.some(c => isNonPassingEvidenceStatus((c as unknown as Record<string, unknown>).status))) {
+        evidenceVerified = false;
+        details.push('Verification matrix contains contradictory non-passing claim status.');
+      }
     }
 
     let attestationVerified = true;
@@ -567,15 +668,18 @@ export class SimulationCertificateEngine {
     if (!cert.signature || cert.signature.trim() === '') {
       signatureVerified = false;
       details.push('Missing certificate signature.');
-    } else if (cert.signingKeyId === 'KEY-INTERNAL') {
+    } else if (cert.signingKeyId === 'KEY-INTERNAL' || isSyntheticTrustToken(cert.signingKeyId) || isSyntheticTrustToken(cert.signature)) {
       signatureVerified = false;
-      details.push('KEY-INTERNAL identifier is not a valid cryptographic signature.');
+      details.push('Synthetic key or signature identifier is not a valid cryptographic signature.');
+    } else if (!cert.signatureAlgorithm || cert.signatureAlgorithm.trim() === '' || cert.signatureAlgorithm === 'NONE') {
+      signatureVerified = false;
+      details.push('Missing or disallowed certificate signatureAlgorithm (implicit HMAC fallback removed).');
     } else if (context.trustedPublicKeys && Object.keys(context.trustedPublicKeys).length > 0) {
       const sigResult = AttestationSigner.verifySignature(
         expectedFingerprint,
         cert.signature,
         cert.signingKeyId,
-        cert.signatureAlgorithm || 'HMAC-SHA256',
+        cert.signatureAlgorithm,
         context.trustedPublicKeys
       );
       if (sigResult === true) {
@@ -590,6 +694,8 @@ export class SimulationCertificateEngine {
     }
 
     const nonSignatureVerified =
+      !hasMetadataSubstitution &&
+      !authorityRejected &&
       inputVerified &&
       executionVerified &&
       resultVerified &&
@@ -597,13 +703,43 @@ export class SimulationCertificateEngine {
       attestationVerified &&
       policyVerified;
 
-    const allVerified = nonSignatureVerified && signatureVerified === true;
+    const legacyAllVerified = nonSignatureVerified && signatureVerified === true;
+    const blockedByProductionRequirement =
+      context.requireProductionAuthority === true && !authorityProductionAuthoritative;
+
+    const trustDecision = evaluateCanonicalTrustConsumption({
+      integrityStatus: !nonSignatureVerified ? 'FAILED' : signatureVerified === true ? 'INTACT' : 'UNPROVEN',
+      signatureStatus:
+        authorityRejected || hasMetadataSubstitution || signatureVerified === false
+          ? 'INVALID'
+          : 'UNPROVEN',
+      hasSignatureBytes: Boolean(cert.signature && cert.signature.trim().length > 0),
+      producerAuthorizationStatus: authorityRejected ? 'UNAUTHORIZED' : 'UNPROVEN',
+      trustAuthorityStatus: authStatus,
+      isProductionAuthoritative: false,
+      engineeringValidationStatus: legacyAllVerified ? 'VALIDATED' : 'UNPROVEN',
+      trustStatus: hasMetadataSubstitution || authorityRejected ? 'INVALID' : undefined,
+      integrityOnly: !authorityProductionAuthoritative,
+      requireProductionAuthority: context.requireProductionAuthority
+    });
+
+    const trustContractReasons = [...trustDecision.reasons];
+    if (blockedByProductionRequirement) {
+      trustContractReasons.push(
+        `PRODUCTION_AUTHORITY_REQUIRED: Simulation certificate cannot achieve production CERTIFIED verdict (backendStatus=${authStatus}).`
+      );
+      details.push('PRODUCTION_AUTHORITY_REQUIRED: Canonical production TrustedProducerAuthority is unavailable or TEST_ONLY.');
+    }
+
+    const allVerified = legacyAllVerified && !blockedByProductionRequirement;
 
     const verdict: SimulationCertificationStatus = allVerified
       ? 'CERTIFIED'
       : !nonSignatureVerified || signatureVerified === false
         ? 'INVALID'
-        : 'UNPROVEN';
+        : blockedByProductionRequirement && authStatus === 'TEST_ONLY'
+          ? 'REJECTED'
+          : 'UNPROVEN';
     const certificationLevel: SimulationCertificationLevel = allVerified ? cert.certificationLevel : 0;
 
     return {
@@ -619,6 +755,11 @@ export class SimulationCertificateEngine {
       attestationVerified,
       policyVerified,
       signatureVerified,
+      trustStatus: trustDecision.trustStatus,
+      trustAuthorityStatus: authStatus,
+      isProductionAuthoritative: false,
+      integrityOnly: !authorityProductionAuthoritative,
+      trustContractReasons: Object.freeze(trustContractReasons),
       details,
       verifiedAt: new Date().toISOString(),
     };

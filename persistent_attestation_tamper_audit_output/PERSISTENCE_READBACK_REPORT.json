@@ -1,0 +1,24 @@
+{
+  "missionId": "SECP-PERSISTENT-ATTESTATION-STATE-TAMPER-AND-ROLLBACK-RESILIENCE-001",
+  "persistOk": true,
+  "persistenceStatus": "PERSISTED",
+  "evidenceTrustStatus": "UNPROVEN",
+  "childProcessReadback": {
+    "chainValid": true,
+    "recordCount": 1,
+    "recStatus": "VERIFIED_INTEGRITY_UNPROVEN_TRUST",
+    "recTrust": "UNPROVEN",
+    "repValid": true,
+    "repSeq": 1,
+    "revCheck": {
+      "ok": true,
+      "revoked": true,
+      "reason": "AUDIT_PERSISTENCE_READBACK_CHECK"
+    }
+  },
+  "priorCanonicalEvidenceStoreStatus": {
+    "valid": true,
+    "recordCount": 1,
+    "headDigest": "8ff4489601cff0dc5df1dafbcb97d4b0e4ebac3e379e5b2d3eeabd7dccd6b567"
+  }
+}

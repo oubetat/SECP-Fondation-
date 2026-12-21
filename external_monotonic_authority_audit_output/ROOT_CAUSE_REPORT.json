@@ -1,0 +1,25 @@
+{
+  "missionId": "SECP-EXTERNAL-MONOTONIC-TRUST-AUTHORITY-CONTRACT-AND-QUALIFICATION-001",
+  "timestampIso": "2026-12-21T08:29:47.336Z",
+  "rootCausesIdentified": [
+    {
+      "id": "RC-01",
+      "severity": "ARCHITECTURAL_BLOCKER",
+      "summary": "No canonical external monotonic trust-authority contract or provisioned KMS/HSM/WORM/consensus infrastructure exists in this runtime.",
+      "evidence": "Repository scan confirmed zero monotonic authority contracts; environment contains zero KMS/HSM/WORM/DB/PKI vars."
+    },
+    {
+      "id": "RC-02",
+      "severity": "SECURITY_DEFECT_FIXED",
+      "summary": "Empty-store early return in PersistentExternalAttestationStateAuthority.loadAndVerifyAllState() bypassed external monotonic authority verification and orphaned external_checkpoint.json detection.",
+      "fix": "Wired receipt check, resolveExternalAuthority(), and verifyStateAgainstHighWater(localSequence=0) before returning ok:true on empty directories.",
+      "verifiedBy": "ExternalMonotonicTrustAuthorityQualification.test.ts #4"
+    },
+    {
+      "id": "RC-03",
+      "severity": "CONTRACT_GAP_CLOSED",
+      "summary": "IndependentReproductionOracle and HardAcceptanceGate183 previously lacked canonical external monotonic authority validation and status reporting.",
+      "fix": "Added WeakMap-branded SECP-MONOTONIC-CHECKPOINT-V1 contract, fail-closed gating, externalMonotonicAuthorityStatus reporting, and production-authority precondition."
+    }
+  ]
+}

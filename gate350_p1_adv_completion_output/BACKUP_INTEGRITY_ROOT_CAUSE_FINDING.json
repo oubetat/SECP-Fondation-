@@ -1,0 +1,28 @@
+{
+  "missionId": "SECP-GATE350-P1-REAL-BINDINGS-ADVERSARIAL-QUALIFICATION-COMPLETION-001",
+  "component": "BackupIntegrityEngine",
+  "path": "src/engine/production-continuity/BackupIntegrityEngine.ts",
+  "severity": "CRITICAL_DEFECT",
+  "actualAlgorithm": "return backup.isVerified && backup.integritySignature.startsWith(\"sig-bak-\");",
+  "prefixOnlyCheck": true,
+  "cryptographicallyBoundToSnapshotHash": false,
+  "genuineCryptographicVerificationExists": false,
+  "liveReproduction": {
+    "input": {
+      "backupId": "bak-diag",
+      "snapshotHash": "abc",
+      "integritySignature": "sig-bak-WRONG_HASH",
+      "isVerified": true
+    },
+    "returnedTrue": true
+  },
+  "downstreamAffectedCallers": [
+    "src/engine/validation/DisasterRecoveryProofEngine.ts (lines 160, 166)",
+    "src/engine/validation/FailureInjectionEngine.ts (lines 172-176 — tests FORGED-SIG only)",
+    "src/engine/validation/HardAcceptanceGateP0.ts (lines 262-268, 461 — tests forged-sig only)",
+    "src/engine/validation/SiteAcceptanceTestEngine.ts (lines 366-368)",
+    "src/engine/validation/HardAcceptanceGate067.ts (lines 68-69)"
+  ],
+  "patch350BackupRestoreStatus": "UNBOUND",
+  "remediationRecommendation": "Open a dedicated root-cause remediation mission to replace prefix-check stub with real asymmetric/HMAC-bound snapshot verification (linked to TrustedProducerAuthority for production) and add adversarial mismatched-hash tests across all 5 callers."
+}

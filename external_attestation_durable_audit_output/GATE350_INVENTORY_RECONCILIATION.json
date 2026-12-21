@@ -1,0 +1,560 @@
+{
+  "missionId": "SECP-EXTERNAL-ATTESTATION-DURABLE-REPLAY-AND-REVOCATION-QUALIFICATION-001",
+  "rootCauseSummary": "HardAcceptanceGate350 ALWAYS evaluates all 53 registered checks and partitions them into 4 statuses: passedChecks + failedChecks + invalidChecks + unprovenChecks === 53. In the prior audit probe script, ctx.authorizedVerifierIds omitted P1_AUTHORIZED_VERIFIER_IDS (3 P1 verifiers: CAMToolpathVerifier, AP242ExchangeVerifier, DatabasePersistenceVerifier), causing HardAcceptanceGate350.evaluateVerifierOutput() to mark those 3 checks INVALID (0 PASS + 1 FAIL + 3 INVALID + 49 UNPROVEN = 53), and the prior report neglected to display invalidChecks=3. When P1_AUTHORIZED_VERIFIER_IDS is included alongside base and P0 verifier IDs, invalidChecks drops from 3 to 0 and unprovenChecks becomes 52 (0 PASS + 1 FAIL + 0 INVALID + 52 UNPROVEN = 53).",
+  "comparison": {
+    "priorProbeOmittedP1Auth": {
+      "totalChecks": 53,
+      "boundChecks": 15,
+      "unboundChecks": 38,
+      "passedChecks": 0,
+      "failedChecks": 1,
+      "invalidChecks": 3,
+      "unprovenChecks": 49,
+      "accountingSum": 53,
+      "verdict": "NOT_CERTIFIED"
+    },
+    "completeAuthorizedVerifierIds": {
+      "totalChecks": 53,
+      "boundChecks": 15,
+      "unboundChecks": 38,
+      "passedChecks": 0,
+      "failedChecks": 1,
+      "invalidChecks": 0,
+      "unprovenChecks": 52,
+      "accountingSum": 53,
+      "verdict": "NOT_CERTIFIED"
+    }
+  },
+  "itemByItem53Reconciliation": [
+    {
+      "index": 1,
+      "checkId": "PATCH350_BaselineIntegrity",
+      "bindingStatus": "P0_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "BaselineTruthGate",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'BaselineTruthGate' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 2,
+      "checkId": "PATCH350_ProductionBuild",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 3,
+      "checkId": "PATCH350_TestIntegrity",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 4,
+      "checkId": "PATCH350_FullRegression",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 5,
+      "checkId": "PATCH350_KernelQualification",
+      "bindingStatus": "P0_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "CADKernelQualificationEngine",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'CADKernelQualificationEngine' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 6,
+      "checkId": "PATCH350_CADQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 7,
+      "checkId": "PATCH350_AssemblyQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 8,
+      "checkId": "PATCH350_CAEQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 9,
+      "checkId": "PATCH350_CFDQualification",
+      "bindingStatus": "P0_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "HardAcceptanceGate070",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'HardAcceptanceGate070' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 10,
+      "checkId": "PATCH350_FEAQualification",
+      "bindingStatus": "P0_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "FEAValidationEngine",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'FEAValidationEngine' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 11,
+      "checkId": "PATCH350_CAMQualification",
+      "bindingStatus": "P1_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "FiveAxisKinematicsEngine+KinematicValidator",
+      "statusWithoutP1Auth": "INVALID",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": true,
+      "explanation": "P1 verifier 'FiveAxisKinematicsEngine+KinematicValidator' was omitted from authorizedVerifierIds in prior probe -> INVALID; with complete authorizedVerifierIds -> UNPROVEN (local PASS not permitted to certify without production trust)."
+    },
+    {
+      "index": 12,
+      "checkId": "PATCH350_InteroperabilityQualification",
+      "bindingStatus": "P1_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "SECP080AP242VerificationEngine",
+      "statusWithoutP1Auth": "INVALID",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": true,
+      "explanation": "P1 verifier 'SECP080AP242VerificationEngine' was omitted from authorizedVerifierIds in prior probe -> INVALID; with complete authorizedVerifierIds -> UNPROVEN (local PASS not permitted to certify without production trust)."
+    },
+    {
+      "index": 13,
+      "checkId": "PATCH350_DigitalThreadQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 14,
+      "checkId": "PATCH350_EvidenceBusQualification",
+      "bindingStatus": "EXISTING_NODE_VERIFIER_UNPROVISIONED",
+      "verifierId": "EvidenceBus+EvidenceVerifier",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'EvidenceBus+EvidenceVerifier' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 15,
+      "checkId": "PATCH350_ReverseEngineeringQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 16,
+      "checkId": "PATCH350_AICertification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 17,
+      "checkId": "PATCH350_GPUCertification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 18,
+      "checkId": "PATCH350_WASMCertification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 19,
+      "checkId": "PATCH350_HPCCertification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 20,
+      "checkId": "PATCH350_PerformanceQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 21,
+      "checkId": "PATCH350_LargeAssemblyQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 22,
+      "checkId": "PATCH350_LargeModelQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 23,
+      "checkId": "PATCH350_LongRunningSimulation",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 24,
+      "checkId": "PATCH350_FailureRecovery",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 25,
+      "checkId": "PATCH350_DeterministicReproduction",
+      "bindingStatus": "P0_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "DeterminismGate",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'DeterminismGate' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 26,
+      "checkId": "PATCH350_SecurityAudit",
+      "bindingStatus": "EXISTING_NODE_VERIFIER_UNPROVISIONED",
+      "verifierId": "ProductionTrustRegistry",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'ProductionTrustRegistry' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 27,
+      "checkId": "PATCH350_DataIntegrityAudit",
+      "bindingStatus": "EXISTING_NODE_VERIFIER_UNPROVISIONED",
+      "verifierId": "TamperEvidenceVerifier",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'TamperEvidenceVerifier' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 28,
+      "checkId": "PATCH350_AccessControl",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 29,
+      "checkId": "PATCH350_MultiUserQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 30,
+      "checkId": "PATCH350_DigitalTwinQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 31,
+      "checkId": "PATCH350_Sim2RealQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 32,
+      "checkId": "PATCH350_ExternalValidation",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 33,
+      "checkId": "PATCH350_IndependentEngineeringReview",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 34,
+      "checkId": "PATCH350_ProofCaseQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 35,
+      "checkId": "PATCH350_RealEngineeringWorkflow",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 36,
+      "checkId": "PATCH350_CrossDomainVerification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 37,
+      "checkId": "PATCH350_ProductionMonitoring",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 38,
+      "checkId": "PATCH350_BackupRestore",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 39,
+      "checkId": "PATCH350_DisasterRecovery",
+      "bindingStatus": "P0_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "DisasterRecoveryProofEngine",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'DisasterRecoveryProofEngine' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 40,
+      "checkId": "PATCH350_DependencyIntegrity",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 41,
+      "checkId": "PATCH350_APIQualification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 42,
+      "checkId": "PATCH350_DatabaseQualification",
+      "bindingStatus": "P1_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "CanonicalPersistentEvidenceAuthority",
+      "statusWithoutP1Auth": "INVALID",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": true,
+      "explanation": "P1 verifier 'CanonicalPersistentEvidenceAuthority' was omitted from authorizedVerifierIds in prior probe -> INVALID; with complete authorizedVerifierIds -> UNPROVEN (local PASS not permitted to certify without production trust)."
+    },
+    {
+      "index": 43,
+      "checkId": "PATCH350_EvidenceImmutability",
+      "bindingStatus": "EXISTING_NODE_VERIFIER_UNPROVISIONED",
+      "verifierId": "EvidenceBus",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'EvidenceBus' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 44,
+      "checkId": "PATCH350_IndependentReproduction",
+      "bindingStatus": "P0_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "HardAcceptanceGate183",
+      "statusWithoutP1Auth": "FAIL",
+      "statusWithCompleteAuth": "FAIL",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound real verifier 'HardAcceptanceGate183' failed Criterion #21 (EXTERNAL_CLEAN_CONTAINER & external PKI unavailable)."
+    },
+    {
+      "index": 45,
+      "checkId": "PATCH350_RiskAssessment",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 46,
+      "checkId": "PATCH350_ClaimsRegistry",
+      "bindingStatus": "P0_BOUND_LOCAL_UNPROVISIONED",
+      "verifierId": "CompetitiveCapabilityMatrixGate",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "Bound local verifier 'CompetitiveCapabilityMatrixGate' reports honest UNPROVEN (no production PKI)."
+    },
+    {
+      "index": 47,
+      "checkId": "PATCH350_FinalIndustrialAudit",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 48,
+      "checkId": "PATCH350_FinalEngineeringReview",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 49,
+      "checkId": "PATCH350_FinalProductionTrial",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 50,
+      "checkId": "PATCH350_EndToEndEvidence",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 51,
+      "checkId": "PATCH350_CertificationManifest",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 52,
+      "checkId": "PATCH350_CertificationVerdict",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    },
+    {
+      "index": 53,
+      "checkId": "PATCH350_ProductionCertification",
+      "bindingStatus": "UNBOUND",
+      "verifierId": "NONE",
+      "statusWithoutP1Auth": "UNPROVEN",
+      "statusWithCompleteAuth": "UNPROVEN",
+      "reclassifiedBetweenRuns": false,
+      "explanation": "No bound executor in combined batch (38 unbound checks)."
+    }
+  ]
+}

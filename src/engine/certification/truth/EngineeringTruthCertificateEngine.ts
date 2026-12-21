@@ -21,6 +21,11 @@ import { AttestationSigner } from '../../attestation/AttestationSigner';
 import { SigningKeyPair } from '../../attestation/types';
 import { EngineeringEvidenceRecord } from '../../evidence/ledger/types';
 import { VerificationStatus } from '../../verification/portal/types';
+import { validateCanonicalAuthorityPort } from '../../trust/CanonicalAuthorityBrand';
+import {
+  evaluateCanonicalTrustConsumption,
+  isNonPassingEvidenceStatus
+} from '../../trust/CanonicalTrustConsumptionContract';
 
 export class EngineeringTruthCertificateEngine {
   private static readonly VERSION = "2.0.0-PROD";
@@ -42,13 +47,29 @@ export class EngineeringTruthCertificateEngine {
     issuer: string;
     executionIdentity?: string;
     keyPair?: SigningKeyPair;
+    trustAuthority?: unknown;
+    requireProductionAuthority?: boolean;
   }): EngineeringTruthCertificate {
     
     const cadRevision = params.cadRevisionHash || params.artifactHash;
     const geometryHash = params.canonicalGeometryHash || params.artifactHash;
     const executionId = params.executionIdentity || `EXEC_${params.projectId}_${params.revisionId}`;
 
-    // 1. Transform raw evidence records into standardized EvidenceLeafRecords
+    // Canonical trust authority validation (reject spoofed authorities)
+    let authStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY' = 'UNAVAILABLE';
+    let authorityRejected = false;
+    let authorityProductionAuthoritative = false;
+    if (params.trustAuthority !== undefined) {
+      const portCheck = validateCanonicalAuthorityPort(params.trustAuthority);
+      if (!portCheck.valid) {
+        authorityRejected = true;
+      } else {
+        authStatus = portCheck.backendStatus;
+        authorityProductionAuthoritative = portCheck.isProductionAuthoritative;
+      }
+    }
+
+    // 1. Transform raw evidence records into standardized EvidenceLeafRecords (never default missing status to VERIFIED)
     const leaves: EvidenceLeafRecord[] = (params.evidenceRecords || []).map((rec, index) => {
       const leaf: EvidenceLeafRecord = {
         entityId: rec.entityId || rec.engineeringObjectId || params.engineeringObjectId,
@@ -64,7 +85,7 @@ export class EngineeringTruthCertificateEngine {
         executionIdentity: rec.executionIdentity || rec.eventId || `${executionId}_LEAF_${index}`,
         createdAt: rec.createdAt || rec.timestamp,
         payload: rec.payload || {},
-        status: rec.verificationStatus || rec.status || 'VERIFIED'
+        status: rec.verificationStatus || rec.status || 'UNPROVEN'
       };
       leaf.leafHash = EvidenceMerkleTree.computeLeafHash(leaf);
       return leaf;
@@ -97,25 +118,69 @@ export class EngineeringTruthCertificateEngine {
     // 4. Check Completeness
     const completeness = CertificateCompletenessChecker.checkCompleteness(params.scope, leaves);
     
-    // 5. Determine Verdict
+    // 5. Determine Verdict (fail closed on non-passing leaves, spoofed authority, or unprovisioned production requirement)
+    const hasInvalidOrFailedLeaf = leaves.some(l => {
+      const st = String(l.status || '').toUpperCase();
+      return st === 'FAIL' || st === 'FAILED' || st === 'INVALID' || st === 'REVOKED' || st === 'TAMPERED' || st === 'REJECTED';
+    });
+    const hasUnprovenLeaf = leaves.some(l => isNonPassingEvidenceStatus(l.status) && !hasInvalidOrFailedLeaf);
+    const hasSummaryTamper = Boolean(
+      params.verificationSummaries &&
+        params.verificationSummaries.some(
+          v => v.status === VerificationStatus.INVALID || v.status === VerificationStatus.TAMPERED || v.status === 'FAIL' || v.status === 'FAILED'
+        )
+    );
+    const hasSummaryUnproven = Boolean(
+      params.verificationSummaries && params.verificationSummaries.some(v => String(v.status).toUpperCase() === 'UNPROVEN')
+    );
+
     let verdict = TruthVerdict.PASS;
     let verdictReason = "All cryptographic, revision-bound, and forensic evidence requirements satisfied.";
 
-    if (!completeness.isComplete) {
+    if (authorityRejected) {
+      verdict = TruthVerdict.INVALID;
+      verdictReason = "Non-canonical or spoofed trustAuthority rejected.";
+    } else if (!completeness.isComplete) {
       verdict = TruthVerdict.UNPROVEN;
       verdictReason = `Incomplete evidence for requested scope: ${completeness.missing.join(', ')}`;
-    } else if (params.verificationSummaries && params.verificationSummaries.some(
-      v => v.status === VerificationStatus.INVALID || v.status === VerificationStatus.TAMPERED
-    )) {
+    } else if (hasSummaryTamper || hasInvalidOrFailedLeaf) {
       verdict = TruthVerdict.FAIL;
-      verdictReason = "Adversarial tampering or invalidation detected in verification summaries.";
+      verdictReason = hasSummaryTamper
+        ? "Adversarial tampering or invalidation detected in verification summaries."
+        : "One or more evidence leaves carry a FAIL/INVALID/REVOKED/TAMPERED status.";
+    } else if (hasUnprovenLeaf || hasSummaryUnproven) {
+      verdict = TruthVerdict.UNPROVEN;
+      verdictReason = "One or more evidence leaves or verification summaries are UNPROVEN.";
+    } else if (params.requireProductionAuthority === true && !authorityProductionAuthoritative) {
+      verdict = authStatus === 'TEST_ONLY' ? TruthVerdict.FAIL : TruthVerdict.UNPROVEN;
+      verdictReason = `Production certification requires a provisioned PRODUCTION TrustedProducerAuthority (got backendStatus=${authStatus}).`;
     }
+
+    const trustDecision = evaluateCanonicalTrustConsumption({
+      integrityStatus: hasSummaryTamper || hasInvalidOrFailedLeaf ? 'FAILED' : completeness.isComplete ? 'INTACT' : 'UNPROVEN',
+      signatureStatus: authorityRejected ? 'INVALID' : 'UNPROVEN',
+      producerAuthorizationStatus: authorityRejected ? 'UNAUTHORIZED' : 'UNPROVEN',
+      trustAuthorityStatus: authStatus,
+      isProductionAuthoritative: false,
+      engineeringValidationStatus:
+        hasSummaryTamper || hasInvalidOrFailedLeaf
+          ? 'FAILED'
+          : completeness.isComplete && !hasUnprovenLeaf && !hasSummaryUnproven
+            ? 'VALIDATED'
+            : 'UNPROVEN',
+      trustStatus: authorityRejected ? 'INVALID' : undefined,
+      integrityOnly: !authorityProductionAuthoritative,
+      requireProductionAuthority: params.requireProductionAuthority
+    });
 
     const issuedAt = "2026-09-25T00:00:00.000Z";
     const certSeed = `${params.engineeringObjectId}:${params.revisionId}:${evidenceRootHash}`;
     const certificateId = `TRUTH-CERT-${crypto.createHash('sha256').update(certSeed).digest('hex').substring(0, 16).toUpperCase()}`;
 
-    // 6. Create Initial Object
+    const hasKeyMaterial = Boolean(params.keyPair && params.keyPair.privateKey && params.keyPair.keyId && params.keyPair.algorithm);
+    const isProvenLocal = verdict === TruthVerdict.PASS && hasKeyMaterial;
+
+    // 6. Create Initial Object (never hardcode determinism/provenanceIntegrity/tamperEvidence=true when unproven)
     const partialCert: Partial<EngineeringTruthCertificate> = {
       certificateId,
       certificateVersion: this.VERSION,
@@ -139,15 +204,19 @@ export class EngineeringTruthCertificateEngine {
       evidenceLeaves: leaves,
       verdict,
       verdictReason,
-      reproducibility: completeness.isComplete,
-      determinism: true,
-      provenanceIntegrity: true,
-      tamperEvidence: true,
+      reproducibility: completeness.isComplete && !hasInvalidOrFailedLeaf,
+      determinism: isProvenLocal,
+      provenanceIntegrity: isProvenLocal && !authorityRejected,
+      tamperEvidence: isProvenLocal && !hasSummaryTamper,
       limitations: completeness.isComplete ? [] : ["Evidence completeness not fully proven"],
       unprovenClaims: completeness.isComplete ? [] : completeness.missing,
       excludedClaims: ["Non-forensic environmental metadata"],
       issuer: params.issuer,
-      status: verdict === TruthVerdict.PASS ? 'ISSUED' : 'UNPROVEN'
+      status: verdict === TruthVerdict.PASS ? 'ISSUED' : verdict === TruthVerdict.INVALID ? 'INVALID' : verdict === TruthVerdict.FAIL ? 'FAIL' : 'UNPROVEN',
+      trustStatus: trustDecision.trustStatus,
+      trustAuthorityStatus: authStatus,
+      isProductionAuthoritative: false,
+      integrityOnly: !authorityProductionAuthoritative
     };
 
     // 7. Canonicalize & Cryptographically Sign (no synthetic SIG_CERT_* fallback)

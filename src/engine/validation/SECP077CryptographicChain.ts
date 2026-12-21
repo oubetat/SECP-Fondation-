@@ -19,6 +19,8 @@
  * 15. FINAL_VERDICT (SECP-077 PASS & FINAL-CLOSED)
  */
 
+import { pureSha256 } from '../../polyfills/crypto';
+
 export interface SECP077ChainLink {
   stageIndex: number;
   stageName: string;
@@ -40,24 +42,7 @@ export interface SECP077AuditHashChain {
 export class SECP077CryptographicChain {
 
   public static computeSHA256Simulated(data: string): string {
-    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
-    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
-
-    for (let i = 0; i < data.length; i++) {
-      const code = data.charCodeAt(i);
-      h0 = (h0 ^ (code * 0x01000193)) >>> 0;
-      h1 = (h1 ^ (code * 0x000001b3)) >>> 0;
-      h2 = (h2 ^ (code * 0x01000197)) >>> 0;
-      h3 = (h3 ^ (code * 0x000001c9)) >>> 0;
-      h4 = (h4 ^ (code * 0x010001a3)) >>> 0;
-      h5 = (h5 ^ (code * 0x000001cf)) >>> 0;
-      h6 = (h6 ^ (code * 0x010001b9)) >>> 0;
-      h7 = (h7 ^ (code * 0x000001e7)) >>> 0;
-    }
-
-    return [h0, h1, h2, h3, h4, h5, h6, h7]
-      .map(h => (h >>> 0).toString(16).padStart(8, '0'))
-      .join('');
+    return pureSha256(data);
   }
 
   /**

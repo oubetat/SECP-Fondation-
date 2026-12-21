@@ -1,0 +1,93 @@
+{
+  "missionId": "SECP-INDEPENDENT-VERIFICATION-CRYPTOGRAPHIC-AND-MULTIDIMENSIONAL-FEA-ORACLE-001",
+  "engine": {
+    "file": "src/engine/verification/portal/IndependentVerificationEngine.ts",
+    "version": "2.0.0",
+    "entrypoint": "verifyEvidencePackage(evidencePackage, options?)"
+  },
+  "trustPipelineStages": [
+    {
+      "stage": "1_SIGNATURE_CREATION",
+      "producer": "HardAcceptanceGate168.buildVerifiedPackageWithTestKeys()",
+      "algorithm": "ED25519 (also ECDSA-P256-SHA256 supported in verifier)",
+      "trustTier": "TEST_ONLY",
+      "notes": "Replaced discarded ephemeral HMAC-SHA256 with real ephemeral ED25519 key pair generation scoped to rootArtifactId."
+    },
+    {
+      "stage": "2_CANONICAL_SERIALIZATION",
+      "helper": "AttestationCanonicalizer.hashObject(attestationWithoutSignatureAndSigningKeyId)",
+      "notes": "Excludes signature and signingKeyId fields before SHA-256 canonical hashing so payload mutation invalidates verification."
+    },
+    {
+      "stage": "3_ASYMMETRIC_SIGNATURE_VERIFICATION",
+      "verifier": "IndependentVerificationEngine.verifyEvidencePackage",
+      "allowedAlgorithms": ["ED25519", "ECDSA-P256-SHA256"],
+      "rejectedAlgorithmsAndFormats": [
+        "HMAC-SHA256",
+        "SIG_* mock prefixes",
+        "Hex strings shorter than 128 chars",
+        "Arbitrary length-only strings (>= 10 chars)"
+      ]
+    },
+    {
+      "stage": "4_SIGNER_TRUST_AND_KEY_LIFECYCLE",
+      "checks": [
+        "Explicit PortalTrustedKey match by keyId",
+        "Key status must be ACTIVE (REVOKED and EXPIRED rejected)",
+        "expiresAt validated against nowIso",
+        "Optional subjectScope must match pkg.manifest.rootArtifactId"
+      ]
+    },
+    {
+      "stage": "5_REPLAY_AND_PACKAGE_BINDING",
+      "checks": [
+        "attestation.evidenceHash must exist in pkg.ledgerEntries",
+        "attestation.subjectId must equal pkg.manifest.rootArtifactId"
+      ]
+    },
+    {
+      "stage": "6_POLICY_AND_AUTHORITY_SEPARATION",
+      "defaultPolicy": "PRODUCTION",
+      "defaultTrustedKeys": [],
+      "productionQualificationRule": "productionQualified is true only with verified PRODUCTION_PKI/KMS/HSM authority; TEST_ONLY never qualifies production."
+    }
+  ],
+  "downstreamConsumers": [
+    {
+      "file": "src/engine/verification/portal/HardAcceptanceGate168.ts",
+      "call": "IndependentVerificationEngine.verifyEvidencePackage",
+      "productionBehavior": "FAIL (2/4) fail-closed; productionQualified=false",
+      "testOnlyBehavior": "PASS (4/4) via evaluateTestOnly() with ephemeral ED25519 keys; productionQualified=false"
+    },
+    {
+      "file": "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts",
+      "line": 129,
+      "call": "verifyIncomingPackage forwards { trustPolicy: trustPolicyUsed, trustedKeys: options?.trustedAttestationKeys || [], nowIso }",
+      "productionBehavior": "Fail-closed without production attestation authority",
+      "testOnlyBehavior": "Accepts caller-supplied TEST_ONLY trustedAttestationKeys"
+    },
+    {
+      "file": "src/engine/interop/organization/HardAcceptanceGate169.ts",
+      "call": "Uses HardAcceptanceGate168.buildVerifiedPackageWithTestKeys() and forwards trustedAttestationKeys across all 6 scenarios under TEST_ONLY",
+      "productionBehavior": "FAIL (2/6); productionQualified=false",
+      "testOnlyBehavior": "PASS (6/6); productionQualified=false"
+    },
+    {
+      "file": "src/components/VerificationPortal.tsx",
+      "line": 24,
+      "call": "Invokes IndependentVerificationEngine.verifyEvidencePackage with default fail-closed options",
+      "notes": "No mock trusted keys injected in UI."
+    },
+    {
+      "file": "src/engine/certification/HardAcceptanceGateP0.ts",
+      "lines": "245-256",
+      "call": "Appends _FORGED to a signature and calls verifyEvidencePackage",
+      "notes": "Previously depended falsely on the >= 10 length check rejecting/accepting behavior; now returns authValid=false honestly (fail-closed) when called with no trusted keys."
+    }
+  ],
+  "nameCollisionNote": {
+    "file": "src/engine/certification/truth/IndependentAuditPackage.ts",
+    "line": 147,
+    "detail": "Distinct class sharing the name IndependentVerificationEngine (method verifyClaimIndependently); not part of portal verification call path."
+  }
+}

@@ -22,6 +22,11 @@ import {
   ManufacturingInspectionEvidence,
   ManufacturingVerificationMatrix,
 } from './manufacturingTypes';
+import {
+  evaluateCanonicalTrustConsumption,
+  type CanonicalCertificationEligibility,
+  type CanonicalTrustVerdict,
+} from '../trust/CanonicalTrustConsumptionContract';
 
 export interface GateCheck {
   readonly id: string;
@@ -37,6 +42,13 @@ export interface GateReport165 {
   readonly verdict: 'PASS' | 'FAIL';
   readonly passedChecks: number;
   readonly totalChecks: number;
+  readonly testKeyScope: 'TEST_ONLY_HMAC';
+  readonly trustStatus: CanonicalTrustVerdict;
+  readonly trustAuthorityStatus: 'TEST_ONLY';
+  readonly isProductionAuthoritative: false;
+  readonly eligibleForProductionCertification: false;
+  readonly certificationEligibility: CanonicalCertificationEligibility;
+  readonly trustContractReasons: readonly string[];
   readonly checks: readonly GateCheck[];
 }
 
@@ -708,12 +720,32 @@ export class HardAcceptanceGate165 {
     const totalChecks = checks.length;
     const verdict = passedChecks === totalChecks ? 'PASS' : 'FAIL';
 
+    const trustDecision = evaluateCanonicalTrustConsumption({
+      integrityStatus: verdict === 'PASS' ? 'INTACT' : 'FAILED',
+      signatureStatus: 'UNPROVEN',
+      producerAuthorizationStatus: 'UNPROVEN',
+      trustAuthorityStatus: 'TEST_ONLY',
+      isProductionAuthoritative: false,
+      engineeringValidationStatus: verdict === 'PASS' ? 'VALIDATED' : 'FAILED',
+      requireProductionAuthority: true,
+    });
+
     return {
       gateId: 'GATE-MFG-CERT-165',
       patch: 'PATCH-165',
       verdict,
       passedChecks,
       totalChecks,
+      testKeyScope: 'TEST_ONLY_HMAC',
+      trustStatus: trustDecision.trustStatus,
+      trustAuthorityStatus: 'TEST_ONLY',
+      isProductionAuthoritative: false,
+      eligibleForProductionCertification: false,
+      certificationEligibility: trustDecision.certificationEligibility,
+      trustContractReasons: Object.freeze([
+        ...trustDecision.reasons,
+        'GATE_165_USES_TEST_ONLY_HMAC_KEY',
+      ]),
       checks,
     };
   }

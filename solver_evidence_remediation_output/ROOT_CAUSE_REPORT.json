@@ -1,0 +1,45 @@
+{
+  "missionId": "SECP-ENGINEERING-SOLVER-FABRICATED-RESULTS-AND-EVIDENCE-HASH-REMEDIATION-001",
+  "overallVerdict": "PARTIAL",
+  "gate350Status": "NOT_CERTIFIED",
+  "productionTrustStatus": "BLOCKED_EXTERNAL_PKI_AND_INFRASTRUCTURE_UNAVAILABLE",
+  "rootCauses": [
+    {
+      "category": "FABRICATED_PHYSICS_RESULT",
+      "components": ["FEASolverExecutionEngine.ts", "ContactSolverEvidence.ts"],
+      "description": "Solver wrapper classes bypassed actual solver diagnostics and substituted fixed convergence constants (residualNorm=1e-12, iterations=10), uniform reaction force splits (-appliedFx/bcCount), and static contact histories/transitions."
+    },
+    {
+      "category": "REAL_CRYPTOGRAPHIC_DEFECT",
+      "components": ["ContactSolverEvidence.ts", "EvidenceHasher.ts", "CrossOrganizationEvidenceEngine.ts"],
+      "description": "32-bit non-cryptographic simpleHash outputs were labeled with sha256- prefixes, and CrossOrganizationEvidenceEngine issued and accepted mock SIG_ORG_ prefix strings as valid signatures."
+    },
+    {
+      "category": "HARDCODED_VERDICT",
+      "components": ["HardAcceptanceGate161.ts"],
+      "description": "CHECK-13-EVIDENCE-BUS-INTEGRATION hardcoded check13Passed = true instead of querying active subscription state on the ledger and EvidenceBus."
+    }
+  ],
+  "remainingLimitations": [
+    {
+      "severity": "CRITICAL",
+      "item": "No external PKI/KMS/HSM signing authority or asymmetric verifier available in this runtime. Unkeyed SHA-256 digests establish content integrity only; signatures remain UNSIGNED_NO_PKI_AUTHORITY."
+    },
+    {
+      "severity": "HIGH",
+      "item": "HardAcceptanceGate169 now truthfully evaluates FAIL (2/6) because CHECK-01, CHECK-04, CHECK-05, and CHECK-06 all fail closed with SIGNATURE_INVALID in the absence of asymmetric PKI verification. Status precedence also places SIGNATURE_INVALID ahead of IDENTITY_UNPROVEN/TAMPERED/PROVENANCE_BROKEN."
+    },
+    {
+      "severity": "MEDIUM",
+      "item": "ContactSolverEngine.solveStep does not expose per-iteration tangent matrix norms, so tangentContributionsNorms is reported honestly as [] and only final-step force residual/iterations are emitted."
+    },
+    {
+      "severity": "MEDIUM",
+      "item": "Pre-existing baseline failure outside this mission's scope: FiveAxisCAM.test.ts (PATCH-105) previously recorded 2/5 failures unrelated to these edits."
+    },
+    {
+      "severity": "LOW",
+      "item": "HardAcceptanceGate350 remains NOT_CERTIFIED with all 4 protected Gate350 files untouched and SHA-256 verified."
+    }
+  ]
+}

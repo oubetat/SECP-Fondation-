@@ -1,0 +1,43 @@
+{
+  "missionId": "SECP-PERSISTENT-ATTESTATION-STATE-TAMPER-AND-ROLLBACK-RESILIENCE-001",
+  "evaluatedAtIso": "2026-12-21T08:16:52.072Z",
+  "testOnlyStoreBoundary": {
+    "storeId": "SECP-EXT-ATTEST-STORE-TEST_ONLY",
+    "environment": "TEST_ONLY",
+    "backendType": "NODE_FS_DURABLE_LEDGER",
+    "backendStatus": "PERSISTED_LOCAL_DURABLE",
+    "isProductionAuthoritative": false,
+    "storageTrustBoundary": "SINGLE_MUTABLE_LOCAL_FILESYSTEM_DIRECTORY",
+    "integrityMechanism": "UNKEYED_SHA256_HASH_CHAIN_AND_LOCAL_ANCHOR",
+    "independentExternalAuthorityConfigured": false,
+    "protectionsVerifiedLocally": [
+      "Cross-process O_EXCL (wx) commit lock serialization within a single local filesystem",
+      "Process-restart durable replay and revocation persistence (TEST_ONLY)",
+      "Full canonical ledger-to-state replay cross-verification (blocks snapshot stripping)",
+      "Marker file JSON schema, digest, sequence, and symlink validation",
+      "Single-file tamper, ledger truncation, duplicate/reordered entry, and partial-rollback detection",
+      "Atomic temp+fsync+rename with previous-state rollback on mid-commit IO failures",
+      "Explicit dead-PID stale lock recovery without un-consuming attestations"
+    ],
+    "blockedWithoutExternalAuthority": [
+      "Coordinated full rewrite of ledger.ndjson + state.json + anchor.json + markers by a filesystem-privileged attacker",
+      "Full-directory rollback to an older valid snapshot (no independent monotonic counter outside storageDir)",
+      "Multi-node / distributed network filesystem consensus and split-brain prevention",
+      "Hardware-backed/KMS/HSM-signed state checkpoints and independent WORM retention",
+      "PRODUCTION_TRUSTED external replay/revocation authorization"
+    ],
+    "requiredExternalDependencies": [
+      "External KMS/HSM signing key outside the host filesystem trust boundary",
+      "Independent monotonic high-water counter or WORM/append-only external audit ledger",
+      "Strongly consistent multi-node consensus database (e.g., Cloud SQL/Spanner/Raft-backed store) with transactional uniqueness",
+      "Provisioned PKI root & CRL/OCSP revocation infrastructure"
+    ]
+  },
+  "productionStoreStatus": {
+    "backendType": "UNAVAILABLE",
+    "backendStatus": "UNAVAILABLE",
+    "isProductionAuthoritative": false,
+    "trustBoundary": "UNAVAILABLE"
+  },
+  "sameBoundaryVerdict": "LOCAL_DURABLE_FILESYSTEM_STATE_NOT_INDEPENDENTLY_TRUSTED_PRODUCTION_PERSISTENCE"
+}

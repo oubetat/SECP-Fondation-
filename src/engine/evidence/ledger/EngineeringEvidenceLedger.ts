@@ -310,6 +310,14 @@ export class EngineeringEvidenceLedger {
   }
 
   /**
+   * Returns whether this ledger currently holds an active subscription on the given EvidenceBus.
+   */
+  public hasActiveBusSubscription(bus: EvidenceBus): boolean {
+    const existing = this.busSubscriptions.get(bus);
+    return Boolean(existing && bus.isSubscriptionActive(existing.subscriptionId));
+  }
+
+  /**
    * Links and synchronously subscribes to an EvidenceBus instance (idempotent per active subscription).
    */
   public subscribeToEvidenceBus(bus: EvidenceBus): () => void {

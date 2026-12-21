@@ -13,8 +13,14 @@ import { pureSha256 } from '../../polyfills/crypto';
 import { EdgeBufferManager } from '../telemetry/ingestion/EdgeBufferManager';
 import { TelemetryNormalizer } from '../telemetry/ingestion/TelemetryNormalizer';
 import { ProductionSecurityAuditEngine } from '../security/ProductionSecurityAuditEngine';
-import { BackupIntegrityEngine } from '../production-continuity/BackupIntegrityEngine';
+import {
+  BackupIntegrityEngine,
+  type BackupSignatureVerifier
+} from '../production-continuity/BackupIntegrityEngine';
+import { createTestOnlyBackupHarness } from '../production-continuity/BackupCryptographicAuthority';
 import { RestoreVerificationEngine } from '../production-continuity/RestoreVerificationEngine';
+import type { BackupMetadata, BackupTrustScope } from '../production-continuity/ProductionContinuityTypes';
+import type { EvidenceTrustAuthorityPort } from '../trust/TrustedProducerAuthorityTypes';
 import { CadGeometryKernel } from '../cadKernel';
 import { STEPAP242Translator } from '../interop/STEPAP242Translator';
 import { AP242TestFixtures } from '../interop/AP242TestFixtures';
@@ -89,6 +95,8 @@ export interface SatStoragePoliciesResult {
   aes256GcmEncrypted: boolean;
   retentionLockDurationYears: number;
   retentionPolicyEnforced: boolean;
+  backupTrustStatus: BackupTrustScope;
+  isProductionAuthoritative: boolean;
   passed: boolean;
   details: string;
 }
@@ -152,7 +160,17 @@ export interface SatAggregateReport {
   integrationFailureResults: SatIntegrationFailureResult[];
   customerWorkflows: SatCustomerWorkflowResult[];
   overallSatStatus: 'PASS' | 'FAIL';
+  backupTrustStatus: BackupTrustScope;
+  isProductionAuthoritative: boolean;
   satProvenanceHash: string;
+}
+
+export interface SiteAcceptanceExecutionOptions {
+  readonly trustAuthority?: EvidenceTrustAuthorityPort | unknown;
+  readonly signatureVerifier?: BackupSignatureVerifier;
+  readonly requireProductionAuthority?: boolean;
+  readonly backupOverride?: BackupMetadata;
+  readonly restoredPlaintextOverride?: Uint8Array;
 }
 
 function selectEgressTunnel(blockedPorts: number[], targetPort: number, preferWs: boolean): { trapped: boolean; fallback: 'HTTPS_443_PROXY' | 'WSS_WEBSOCKET_TUNNEL'; connected: boolean } {
@@ -163,7 +181,7 @@ function selectEgressTunnel(blockedPorts: number[], targetPort: number, preferWs
 }
 
 export class SiteAcceptanceTestEngine {
-  public static executeFullSatSuite(): SatAggregateReport {
+  public static executeFullSatSuite(options?: SiteAcceptanceExecutionOptions): SatAggregateReport {
     const timestamp = new Date().toISOString();
 
     // 1. Enterprise Firewall & Port Restriction Routing Verification
@@ -363,19 +381,71 @@ export class SiteAcceptanceTestEngine {
     decipher2.setAuthTag(tag2);
     const rotatedPlaintext = Buffer.concat([decipher2.update(ct2), decipher2.final()]);
 
-    const backupMeta = BackupIntegrityEngine.createBackup(pureSha256(rotatedPlaintext.toString('utf8')));
+    const requireProd = options?.requireProductionAuthority === true;
+    const useTestHarness = !options?.signatureVerifier && options?.trustAuthority === undefined && !requireProd;
+    const testHarness = useTestHarness ? createTestOnlyBackupHarness({ authorityId: 'SECP-TEST-ONLY-SAT-P8' }) : undefined;
+    const restoredBytes = options?.restoredPlaintextOverride ?? rotatedPlaintext;
+
+    const backupMeta: BackupMetadata = options?.backupOverride
+      ? options.backupOverride
+      : testHarness
+        ? testHarness.signBackup({
+            backupId: `bak-sat-p8-${Date.now()}`,
+            content: rotatedPlaintext,
+            metadata: { suite: 'SAT-P8', kmsRotated: true }
+          })
+        : BackupIntegrityEngine.createBackup(pureSha256(rotatedPlaintext));
+
+    const verifyOpts = {
+      signatureVerifier: options?.signatureVerifier ?? testHarness?.verifier,
+      trustAuthority: options?.trustAuthority !== undefined ? options.trustAuthority : testHarness?.trustAuthority,
+      requireProductionAuthority: requireProd
+    };
+
+    const forgedPrefixRejected = !BackupIntegrityEngine.verifyBackup(
+      { ...backupMeta, integritySignature: 'sig-bak-WRONG_HASH', isVerified: true },
+      { ...verifyOpts, content: restoredBytes }
+    );
+
+    let restoreResult;
+    try {
+      restoreResult = RestoreVerificationEngine.verifyRestoreBytes(backupMeta, restoredBytes, verifyOpts);
+    } catch (err) {
+      restoreResult = {
+        verified: false,
+        bytesIntegrityMatched: false,
+        signatureValid: false,
+        integrityOnly: false,
+        status: 'INVALID' as const,
+        trustStatus: 'REJECTED' as const,
+        isProductionAuthoritative: false,
+        reason: err instanceof Error ? err.message : String(err)
+      };
+    }
+
+    const kmsRotationOk = Buffer.compare(secretPayload, rotatedPlaintext) === 0;
+    const payloadMatchesOrig = RestoreVerificationEngine.verifyRestore(
+      pureSha256(secretPayload),
+      pureSha256(restoredBytes)
+    );
     const backupValid =
-      BackupIntegrityEngine.verifyBackup(backupMeta) &&
-      RestoreVerificationEngine.verifyRestore(pureSha256(secretPayload.toString('utf8')), backupMeta.snapshotHash);
+      forgedPrefixRejected &&
+      payloadMatchesOrig &&
+      restoreResult.verified &&
+      (!requireProd || restoreResult.isProductionAuthoritative);
 
     const storagePoliciesResult: SatStoragePoliciesResult = {
       storageEngine: 'CUSTOMER_ON_PREM_SAN_MINIO',
-      kmsKeyRotationVerified: Buffer.compare(secretPayload, rotatedPlaintext) === 0,
+      kmsKeyRotationVerified: kmsRotationOk,
       aes256GcmEncrypted: Buffer.compare(ciphertext, secretPayload) !== 0 && Buffer.compare(plaintext, secretPayload) === 0,
       retentionLockDurationYears: 7,
       retentionPolicyEnforced: backupValid,
-      passed: backupValid && Buffer.compare(secretPayload, rotatedPlaintext) === 0,
-      details: 'Verified AES-256-GCM encryption/decryption, KMS key rotation re-encryption, and BackupIntegrityEngine seal.'
+      backupTrustStatus: restoreResult.trustStatus,
+      isProductionAuthoritative: restoreResult.isProductionAuthoritative,
+      passed: backupValid && kmsRotationOk,
+      details: backupValid
+        ? `Verified AES-256-GCM encryption, KMS key rotation, forged-prefix rejection, and Ed25519 backup seal [trust=${restoreResult.trustStatus}, isProductionAuthoritative=${restoreResult.isProductionAuthoritative} — production KMS/HSM UNAVAILABLE].`
+        : `Storage backup seal failed closed [status=${restoreResult.status}, trust=${restoreResult.trustStatus}]: ${restoreResult.reason}`
     };
 
     // 7. Corporate TLS Inspecting Proxy & Custom CA Certificate Fingerprinting
@@ -567,6 +637,8 @@ export class SiteAcceptanceTestEngine {
       integrationFailureResults,
       customerWorkflows,
       overallSatStatus,
+      backupTrustStatus: storagePoliciesResult.backupTrustStatus,
+      isProductionAuthoritative: storagePoliciesResult.isProductionAuthoritative,
       satProvenanceHash: provenanceHash
     };
   }

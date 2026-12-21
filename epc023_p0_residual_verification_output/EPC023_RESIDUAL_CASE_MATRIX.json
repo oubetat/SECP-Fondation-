@@ -1,0 +1,83 @@
+{
+  "bundleClass": "Integrity-Verified Evidence Bundle",
+  "missionId": "SECP-EPC023-P0-RESIDUAL-FAILURE-ROOT-CAUSE-AND-TRUST-CONSUMER-VERIFICATION-001",
+  "cryptographicallySigned": false,
+  "productionQualified": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "generatedAt": "2026-12-21T02:23:00.000Z",
+  "component": "EPC023Verifier & EPC023EvidenceGenerator",
+  "totalCriteria": 26,
+  "defaultProductionEvaluation": {
+    "verdict": "BLOCKED",
+    "passedCount": 25,
+    "failedCount": 1,
+    "trustPolicyUsed": "PRODUCTION",
+    "signatureVerified": false,
+    "signerTrustVerified": false,
+    "signatureStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE",
+    "trustAuthorityStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE",
+    "productionQualified": false,
+    "passingCriteria": [
+      "AC-01-IDENTITY",
+      "AC-02-PROPULSION-OUTPUT",
+      "AC-03-MOTOR-MODEL",
+      "AC-04-PROPELLER-MODEL",
+      "AC-05-MOTOR-PROP-COUPLING",
+      "AC-06-STATIC-HOVER",
+      "AC-07-CLIMB-THRUST",
+      "AC-08-EFFICIENCY",
+      "AC-09-OPERATING-POINT",
+      "AC-10-ENVIRONMENT",
+      "AC-11-MOTOR-LIMITS",
+      "AC-12-PROPELLER-LIMITS",
+      "AC-13-FOUR-UNITS",
+      "AC-14-THRUST-VECTORS",
+      "AC-15-PROPULSION-MOMENTS",
+      "AC-16-ROTATION-DIRECTIONS",
+      "AC-17-MASS-INTEGRATION",
+      "AC-18-CONFIGURATION",
+      "AC-19-TRACEABILITY",
+      "AC-20-ANALYTICAL-VALIDATION",
+      "AC-21-NONPHYSICAL-DETECTION",
+      "AC-22-PARAMETRIC-UPDATE",
+      "AC-23-DETERMINISTIC",
+      "AC-24-EVIDENCE-GENERATED",
+      "AC-25-PROVENANCE"
+    ],
+    "residualBlockedCase": {
+      "criterionCode": "AC-26-EVIDENCE-INTEGRITY",
+      "criterionName": "Cryptographic signature and trust authority verified",
+      "passed": false,
+      "verdict": "BLOCKED",
+      "signatureStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE",
+      "trustAuthorityStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE",
+      "message": "FAIL-CLOSED: Evidence package is unsigned and no PRODUCTION_PKI trust authority is provisioned.",
+      "rootCauseCategory": "MISSING_EXTERNAL_PRODUCTION_PKI_AUTHORITY",
+      "rootCauseExplanation": "AC-01 through AC-25 (engineering physics, analytical validation, deterministic replay, and canonical SHA-256 digests) all pass. Default execution generates an unsigned package (algorithm='NONE', signature='UNSIGNED_NO_PKI_AUTHORITY') with trustedKeys=[] under trustPolicy='PRODUCTION'. Because zero production private/public PKI keys exist inside the codebase or runtime HSM/KMS, AC-26 fails closed cleanly as BLOCKED instead of fabricating trust.",
+      "externalAuthorityRequired": "External HSM/KMS signing key + provisioned PRODUCTION_PKI trust store record bound to systemId"
+    }
+  },
+  "explicitTestOnlyComparison": {
+    "ed25519": {
+      "verdict": "PASS",
+      "passedCount": 26,
+      "failedCount": 0,
+      "signatureVerified": true,
+      "signerTrustVerified": true,
+      "signatureStatus": "VALID_CRYPTO_TEST_ONLY",
+      "trustAuthorityStatus": "TEST_ONLY_AUTHORITY",
+      "productionQualified": false
+    },
+    "testOnlySubmittedToProductionPolicy": {
+      "verdict": "BLOCKED",
+      "signatureVerified": true,
+      "signerTrustVerified": false,
+      "signatureStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE",
+      "productionQualified": false
+    }
+  },
+  "internalHardeningApplied": [
+    "Registry-wide duplicate keyId scan in EPC023Verifier.ts (rejects duplicate keyId anywhere in trustedKeys, even on unrelated entries)",
+    "Strict subjectScope rejection for blank/whitespace, wildcard '*', or missing pkg.systemId"
+  ]
+}

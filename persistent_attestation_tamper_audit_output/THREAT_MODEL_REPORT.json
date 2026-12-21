@@ -1,0 +1,77 @@
+{
+  "missionId": "SECP-PERSISTENT-ATTESTATION-STATE-TAMPER-AND-ROLLBACK-RESILIENCE-001",
+  "threats": [
+    {
+      "id": "T1",
+      "vector": "Modify ledger record without updating anchor",
+      "status": "BLOCKED_LOCALLY",
+      "errorCode": "REPLAY_STATE_CORRUPTED"
+    },
+    {
+      "id": "T2",
+      "vector": "Modify anchor.json without updating ledger",
+      "status": "BLOCKED_LOCALLY",
+      "errorCode": "REPLAY_STATE_CORRUPTED / STALE_STATE_ROLLBACK_DETECTED"
+    },
+    {
+      "id": "T3",
+      "vector": "Strip revokedRunners/revokedCertificates/consumedAttestations in state.json keeping sequence/headDigest",
+      "status": "REMEDIATED_AND_BLOCKED_LOCALLY",
+      "errorCode": "REPLAY_STATE_CORRUPTED"
+    },
+    {
+      "id": "T4",
+      "vector": "Delete consumed or session marker",
+      "status": "BLOCKED_LOCALLY",
+      "errorCode": "STALE_STATE_ROLLBACK_DETECTED"
+    },
+    {
+      "id": "T5",
+      "vector": "Replace marker content with garbage or wrong digest/sequence",
+      "status": "REMEDIATED_AND_BLOCKED_LOCALLY",
+      "errorCode": "REPLAY_STATE_CORRUPTED"
+    },
+    {
+      "id": "T6",
+      "vector": "Truncate ledger.ndjson (full-line or mid-line byte truncation)",
+      "status": "BLOCKED_LOCALLY",
+      "errorCode": "STALE_STATE_ROLLBACK_DETECTED / REPLAY_STATE_CORRUPTED"
+    },
+    {
+      "id": "T7",
+      "vector": "Duplicate or reorder ledger records",
+      "status": "REMEDIATED_AND_BLOCKED_LOCALLY",
+      "errorCode": "REPLAY_STATE_CORRUPTED"
+    },
+    {
+      "id": "T8",
+      "vector": "Crash at BEFORE_ANCHOR_RENAME leaving corrupted state.json",
+      "status": "REMEDIATED_AND_BLOCKED_LOCALLY",
+      "errorCode": "CLEAN_ROLLBACK_TO_PREVIOUS_COMMITTED_STATE"
+    },
+    {
+      "id": "T9",
+      "vector": "Dead-PID stale commit lock blocking recovery",
+      "status": "REMEDIATED_LOCALLY",
+      "errorCode": "SAFE_EXPLICIT_RECOVER_DEAD_PID_ONLY"
+    },
+    {
+      "id": "T10",
+      "vector": "Symlink substitution on state/ledger/anchor/markers",
+      "status": "REMEDIATED_AND_BLOCKED_LOCALLY",
+      "errorCode": "REPLAY_STATE_CORRUPTED"
+    },
+    {
+      "id": "T11",
+      "vector": "Coordinated full rewrite of ledger+state+anchor+markers by storage-privileged attacker",
+      "status": "BLOCKED_BY_MISSING_EXTERNAL_AUTHORITY",
+      "dependency": "External KMS/HSM signing key + WORM/independent monotonic state"
+    },
+    {
+      "id": "T12",
+      "vector": "Full-directory snapshot rollback to older valid state",
+      "status": "BLOCKED_BY_MISSING_EXTERNAL_AUTHORITY",
+      "dependency": "Independent monotonic high-water counter outside storageDir"
+    }
+  ]
+}

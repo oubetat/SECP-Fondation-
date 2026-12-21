@@ -9,8 +9,14 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { ProductionArtifactValidator } from '../release/ProductionArtifactValidator';
-import { BackupIntegrityEngine } from '../production-continuity/BackupIntegrityEngine';
+import {
+  BackupIntegrityEngine,
+  type BackupSignatureVerifier
+} from '../production-continuity/BackupIntegrityEngine';
 import { RestoreVerificationEngine } from '../production-continuity/RestoreVerificationEngine';
+import { createTestOnlyBackupHarness } from '../production-continuity/BackupCryptographicAuthority';
+import type { BackupMetadata, BackupTrustScope } from '../production-continuity/ProductionContinuityTypes';
+import type { EvidenceTrustAuthorityPort } from '../trust/TrustedProducerAuthorityTypes';
 import { ContinuityDecisionEngine } from '../production-continuity/ContinuityDecisionEngine';
 import { MultiDocumentPersistence } from '../cad-kernel/document/MultiDocumentPersistence';
 import { DEFAULT_UNIT_SYSTEM_MM, EngineeringDocument } from '../cad-kernel/document/CADDocument';
@@ -29,6 +35,7 @@ import { SPCObservation } from '../spc/SPCTypes';
 import { SECP075CryptographicChain } from './SECP075CryptographicChain';
 import { HardAcceptanceGate168 } from '../verification/portal/HardAcceptanceGate168';
 import { IndependentVerificationEngine } from '../verification/portal/IndependentVerificationEngine';
+import type { EvidencePackage, PortalTrustedKey, PortalTrustPolicy } from '../verification/portal/types';
 
 export interface P0EnvironmentVerificationItem {
   passed: boolean;
@@ -90,11 +97,23 @@ export interface P0QualificationEvidence {
   criticalFailures: string[];
   overallStatus: 'PASS' | 'FAIL';
   productionPilotDecision: 'APPROVED_FOR_PRODUCTION_PILOT' | 'NO_PRODUCTION_PILOT';
+  backupTrustStatus: BackupTrustScope;
+  isProductionAuthoritative: boolean;
   provenanceSha256: string;
 }
 
+export interface P0EvaluationOptions {
+  readonly trustAuthority?: EvidenceTrustAuthorityPort | unknown;
+  readonly signatureVerifier?: BackupSignatureVerifier;
+  readonly backupOverride?: BackupMetadata;
+  readonly backupContentOverride?: string | Uint8Array;
+  readonly attestationPackageOverride?: EvidencePackage;
+  readonly attestationTrustedKeys?: readonly PortalTrustedKey[];
+  readonly attestationTrustPolicy?: PortalTrustPolicy;
+}
+
 export class HardAcceptanceGateP0 {
-  public static evaluateQualification(): P0QualificationEvidence {
+  public static evaluateQualification(options?: P0EvaluationOptions): P0QualificationEvidence {
     const timestamp = new Date().toISOString();
     const criticalFailures: string[] = [];
     const cwd = process.cwd();
@@ -227,20 +246,67 @@ export class HardAcceptanceGateP0 {
     };
     if (!productionObservability.passed) criticalFailures.push('Production observability verification failed');
 
-    // 6. Authentication / Attestation Package Integrity
-    const pkg168 = HardAcceptanceGate168.buildVerifiedPackage();
-    const authValid = IndependentVerificationEngine.verifyEvidencePackage(pkg168).overallStatus === 'VERIFIED';
-    const tamperedPkg = JSON.parse(JSON.stringify(pkg168));
-    tamperedPkg.attestations[0].signature = `${tamperedPkg.attestations[0].signature}_FORGED`;
-    const authTamperRejected = IndependentVerificationEngine.verifyEvidencePackage(tamperedPkg).overallStatus !== 'VERIFIED';
-    const authOk = authValid && authTamperRejected;
+    // 6. Authentication / Attestation Package Integrity (STRICT PRODUCTION_PKI fail-closed; TEST_ONLY never qualifies)
+    const testAttestationHarness = HardAcceptanceGate168.buildVerifiedPackageWithTestKeys();
+    const candidatePkg168 = options?.attestationPackageOverride ?? testAttestationHarness.pkg;
+    const requestedAttestationKeys = options?.attestationTrustedKeys ?? [];
+
+    // Even if caller supplies TEST_ONLY options, P0 productionAuthentication MUST validate under PRODUCTION policy
+    const prodAttestationEval = IndependentVerificationEngine.verifyEvidencePackage(candidatePkg168, {
+      trustPolicy: 'PRODUCTION',
+      trustedKeys: requestedAttestationKeys
+    });
+
+    // Active tamper & TEST_ONLY separation check against real ephemeral ED25519 keys
+    const intactTestAuth = IndependentVerificationEngine.verifyEvidencePackage(testAttestationHarness.pkg, {
+      trustPolicy: 'TEST_ONLY',
+      trustedKeys: testAttestationHarness.trustedKeys
+    });
+    const tamperedForgedPkg = JSON.parse(JSON.stringify(testAttestationHarness.pkg)) as EvidencePackage;
+    (tamperedForgedPkg.attestations[0] as { signature: string }).signature = `${tamperedForgedPkg.attestations[0].signature}_FORGED`;
+    const attestationForgedSigRejected = IndependentVerificationEngine.verifyEvidencePackage(tamperedForgedPkg, {
+      trustPolicy: 'TEST_ONLY',
+      trustedKeys: testAttestationHarness.trustedKeys
+    }).overallStatus !== 'VERIFIED';
+
+    const tamperedPayloadAttPkg = JSON.parse(JSON.stringify(testAttestationHarness.pkg)) as EvidencePackage;
+    (tamperedPayloadAttPkg.evidenceRecords[0] as any).payload.temperature = 999.9;
+    const payloadTamperRejected = IndependentVerificationEngine.verifyEvidencePackage(tamperedPayloadAttPkg, {
+      trustPolicy: 'TEST_ONLY',
+      trustedKeys: testAttestationHarness.trustedKeys
+    }).overallStatus !== 'VERIFIED';
+
+    const prodRejectedTestOnly = IndependentVerificationEngine.verifyEvidencePackage(testAttestationHarness.pkg, {
+      trustPolicy: 'PRODUCTION',
+      trustedKeys: testAttestationHarness.trustedKeys
+    });
+    const authTamperRejected =
+      intactTestAuth.overallStatus === 'VERIFIED' &&
+      intactTestAuth.cryptographicChecks.signaturesValid &&
+      attestationForgedSigRejected &&
+      payloadTamperRejected &&
+      prodRejectedTestOnly.overallStatus !== 'VERIFIED' &&
+      !prodRejectedTestOnly.productionQualified;
+
+    const authOk =
+      prodAttestationEval.overallStatus === 'VERIFIED' &&
+      prodAttestationEval.cryptographicChecks.signaturesValid &&
+      prodAttestationEval.productionQualified === true &&
+      prodAttestationEval.trustAuthorityStatus === 'VERIFIED_PRODUCTION_PKI' &&
+      prodAttestationEval.trustPolicyUsed === 'PRODUCTION' &&
+      authTamperRejected;
+
     const productionAuthentication: P0EnvironmentVerificationItem = {
       passed: authOk,
       details: authOk
-        ? 'Cryptographic attestation verifier accepted valid package and rejected forged attestation signature.'
-        : 'CRITICAL FAILURE: Authentication/attestation verifier failed.'
+        ? 'IndependentVerificationEngine verified PRODUCTION_PKI attestation authority and rejected forged/tampered/TEST_ONLY packages.'
+        : `FAIL-CLOSED (${prodAttestationEval.overallStatus}/${prodAttestationEval.trustAuthorityStatus}): Attestation authentication failed closed; TEST_ONLY or unprovisioned PKI cannot qualify production.`
     };
-    if (!productionAuthentication.passed) criticalFailures.push('Production authentication verification failed');
+    if (!productionAuthentication.passed) {
+      criticalFailures.push(
+        `Production authentication not production-qualified (${prodAttestationEval.overallStatus}/${prodAttestationEval.trustAuthorityStatus})`
+      );
+    }
 
     // 7. Cryptographic TLS / Asymmetric Signing Primitives
     const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
@@ -257,29 +323,60 @@ export class HardAcceptanceGateP0 {
     };
     if (!tls.passed) criticalFailures.push('Cryptographic signing verification failed');
 
-    // 8 & 9. Backup & Restore Verification
-    const sampleBackupHash = crypto.createHash('sha256').update(`P0-prod-snapshot-${artifactDigest}`).digest('hex');
-    const createdBackup = BackupIntegrityEngine.createBackup(sampleBackupHash);
-    const backupVerified = BackupIntegrityEngine.verifyBackup(createdBackup);
-    const unsignedBackupRejected = !BackupIntegrityEngine.verifyBackup({ ...createdBackup, integritySignature: 'forged-sig' });
+    // 8 & 9. Backup & Restore Verification (STRICT: requires production authority; TEST_ONLY/unsigned fail closed)
+    const sampleBackupPayload = `P0-prod-snapshot-${artifactDigest}`;
+    const sampleBackupHash = crypto.createHash('sha256').update(sampleBackupPayload).digest('hex');
+    const candidateBackup = options?.backupOverride ?? BackupIntegrityEngine.createBackup(sampleBackupHash);
+    const backupContent = options?.backupContentOverride ?? sampleBackupPayload;
+
+    const backupVerification = BackupIntegrityEngine.verifyBackupDetailed(candidateBackup, {
+      content: backupContent,
+      signatureVerifier: options?.signatureVerifier,
+      trustAuthority: options?.trustAuthority,
+      requireProductionAuthority: true
+    });
+    const backupTrustStatus: BackupTrustScope = backupVerification.trustStatus;
+    const backupProductionAuthoritative = backupVerification.isProductionAuthoritative;
+
+    const unsignedRejected = !BackupIntegrityEngine.verifyBackup(
+      BackupIntegrityEngine.createBackup(sampleBackupHash),
+      { content: sampleBackupPayload, requireProductionAuthority: true }
+    );
+    const forgedSigRejected = !BackupIntegrityEngine.verifyBackup(
+      { ...candidateBackup, integritySignature: 'forged-sig', isVerified: true },
+      { content: backupContent, signatureVerifier: options?.signatureVerifier, trustAuthority: options?.trustAuthority }
+    );
+    const forgedPrefixRejected = !BackupIntegrityEngine.verifyBackup(
+      { ...candidateBackup, integritySignature: 'sig-bak-WRONG_HASH', isVerified: true },
+      { content: backupContent, signatureVerifier: options?.signatureVerifier, trustAuthority: options?.trustAuthority }
+    );
+    const unsignedBackupRejected = unsignedRejected && forgedSigRejected && forgedPrefixRejected;
+    const backupVerified = backupVerification.verified && backupProductionAuthoritative;
+
     const backup: P0EnvironmentVerificationItem = {
       passed: backupVerified && unsignedBackupRejected,
       details: backupVerified && unsignedBackupRejected
-        ? `BackupIntegrityEngine verified snapshot ${createdBackup.backupId} and rejected forged signature.`
-        : 'CRITICAL FAILURE: Production backup integrity verification failed.'
+        ? `BackupIntegrityEngine verified production-signed snapshot ${candidateBackup.backupId} and rejected unsigned/forged/prefix backups.`
+        : `FAIL-CLOSED (${backupVerification.status}/${backupVerification.trustStatus}): ${backupVerification.reason} Production pilot backup verification cannot pass with unsigned, integrity-only, or TEST_ONLY authority.`
     };
-    if (!backup.passed) criticalFailures.push('Backup engine integrity verification failed');
+    if (!backup.passed) criticalFailures.push(`Backup cryptographic verification not production-qualified (${backupVerification.status}/${backupVerification.trustStatus})`);
 
-    const restoreOk =
+    const restoreDigestOk =
       RestoreVerificationEngine.verifyRestore(sampleBackupHash, sampleBackupHash) &&
       !RestoreVerificationEngine.verifyRestore(sampleBackupHash, tamperedDigest);
+    const restoreBytesCheck = RestoreVerificationEngine.verifyRestoreBytes(candidateBackup, backupContent, {
+      signatureVerifier: options?.signatureVerifier,
+      trustAuthority: options?.trustAuthority,
+      requireProductionAuthority: true
+    });
+    const restoreOk = restoreDigestOk && restoreBytesCheck.verified && restoreBytesCheck.isProductionAuthoritative;
     const restore: P0EnvironmentVerificationItem = {
       passed: restoreOk,
       details: restoreOk
-        ? 'RestoreVerificationEngine verified hash parity and rejected corrupted snapshot digest.'
-        : 'CRITICAL FAILURE: Production restore verification failed.'
+        ? 'RestoreVerificationEngine verified production-signed bytes and rejected corrupted snapshot digest.'
+        : `FAIL-CLOSED (${restoreBytesCheck.status}/${restoreBytesCheck.trustStatus}): ${restoreBytesCheck.reason}`
     };
-    if (!restore.passed) criticalFailures.push('Restore engine verification failed');
+    if (!restore.passed) criticalFailures.push(`Restore verification not production-qualified (${restoreBytesCheck.status}/${restoreBytesCheck.trustStatus})`);
 
     // 10. Monitoring (DigitalTwinTelemetryBridge quality & channel isolation)
     const twinBridge = new DigitalTwinTelemetryBridge();
@@ -452,14 +549,58 @@ export class HardAcceptanceGateP0 {
 
     const pointerReuseRejected = !PersistenceProofVerifier.verifyEquivalence(sampleDoc, sampleDoc).passed;
 
+    // Active adversarial corruption & TEST_ONLY authority boundary check for ADV-P0-010
+    const advBackupHarness = createTestOnlyBackupHarness({ authorityId: 'SECP-TEST-ONLY-ADV-P0-010' });
+    const advSignedSnapshot = advBackupHarness.signBackup({
+      backupId: 'bak-adv-p0-010',
+      content: sampleBackupPayload
+    });
+    const advIntactTestRestore = RestoreVerificationEngine.verifyRestoreBytes(advSignedSnapshot, sampleBackupPayload, {
+      signatureVerifier: advBackupHarness.verifier,
+      trustAuthority: advBackupHarness.trustAuthority
+    });
+    const advCorruptedBytesRestore = RestoreVerificationEngine.verifyRestoreBytes(
+      advSignedSnapshot,
+      `${sampleBackupPayload}-CORRUPTED`,
+      {
+        signatureVerifier: advBackupHarness.verifier,
+        trustAuthority: advBackupHarness.trustAuthority
+      }
+    );
+    const advProdBlockedTestRestore = RestoreVerificationEngine.verifyRestoreBytes(
+      advSignedSnapshot,
+      sampleBackupPayload,
+      {
+        signatureVerifier: advBackupHarness.verifier,
+        trustAuthority: advBackupHarness.trustAuthority,
+        requireProductionAuthority: true
+      }
+    );
+    const advArtifactCorruptionRejected =
+      restoreDigestOk &&
+      malformedStepRejected &&
+      advIntactTestRestore.verified &&
+      !advIntactTestRestore.isProductionAuthoritative &&
+      !advCorruptedBytesRestore.verified &&
+      !advCorruptedBytesRestore.bytesIntegrityMatched &&
+      !advProdBlockedTestRestore.verified &&
+      !advProdBlockedTestRestore.isProductionAuthoritative;
+
+    // Unready DR failover rejection gate check (distinct from production backup/restore readiness)
+    const advDrHoldContinue = ContinuityDecisionEngine.decide('HIGH', false);
+    const advDrFailoverRejection =
+      drDecision === 'TRIGGER_FAILOVER' &&
+      drHold === 'SUSPEND_PRODUCTION' &&
+      advDrHoldContinue === 'CONTINUE_NOMINAL';
+
     const scenarioResults: P0AdversarialScenario[] = [
       {
         id: 'ADV-P0-001',
-        name: 'Unencrypted Backup Restore Rejection',
+        name: 'Unencrypted / Unsigned / Forged-Prefix Backup Restore Rejection',
         passed: unsignedBackupRejected,
         reason: unsignedBackupRejected
-          ? 'BackupIntegrityEngine rejected backup lacking valid sig-bak- cryptographic signature.'
-          : 'BackupIntegrityEngine accepted invalid signature.'
+          ? 'BackupIntegrityEngine rejected unsigned backup, forged signature, and legacy sig-bak-WRONG_HASH prefix with isVerified=true.'
+          : 'BackupIntegrityEngine accepted an unsigned, forged, or prefix-only backup.'
       },
       {
         id: 'ADV-P0-002',
@@ -475,7 +616,7 @@ export class HardAcceptanceGateP0 {
         passed: !hasLeakedTestData && trueBlockerCount === 0,
         reason: !hasLeakedTestData && trueBlockerCount === 0
           ? `Zero @test.com leaks and 0 production code blockers across ${artifactValidationResult.scannedFiles} files.`
-          : 'Test entity or production blocker detected.'
+          : `ProductionArtifactValidator reported ${trueBlockerCount} blockers across ${artifactValidationResult.scannedFiles} files.`
       },
       {
         id: 'ADV-P0-004',
@@ -490,8 +631,8 @@ export class HardAcceptanceGateP0 {
         name: 'Tampered Attestation Token Auth Rejection',
         passed: authTamperRejected,
         reason: authTamperRejected
-          ? 'IndependentVerificationEngine rejected forged attestation signature.'
-          : 'Forged attestation passed verification.'
+          ? 'IndependentVerificationEngine accepted intact TEST_ONLY ED25519 package under TEST_ONLY, rejected forged/mutated signatures & payload tampering, and blocked TEST_ONLY under PRODUCTION.'
+          : 'Attestation tamper detection or TEST_ONLY/PRODUCTION isolation failed.'
       },
       {
         id: 'ADV-P0-006',
@@ -528,17 +669,17 @@ export class HardAcceptanceGateP0 {
       {
         id: 'ADV-P0-010',
         name: 'Corrupted CAD Artifact Checksum & STEP Rejection',
-        passed: restoreOk && malformedStepRejected,
-        reason: restoreOk && malformedStepRejected
-          ? 'RestoreVerificationEngine rejected mismatched digest and STEPAP242Translator rejected Fixture F.'
+        passed: advArtifactCorruptionRejected,
+        reason: advArtifactCorruptionRejected
+          ? 'RestoreVerificationEngine rejected corrupted digest and tampered snapshot bytes, blocked TEST_ONLY promotion under PRODUCTION, and STEPAP242Translator rejected Fixture F.'
           : 'Corrupted artifact check failed.'
       },
       {
         id: 'ADV-P0-011',
         name: 'Unready Disaster Recovery Failover Rejection',
-        passed: drOk,
-        reason: drOk
-          ? 'ContinuityDecisionEngine denied automatic failover when standby readiness=false.'
+        passed: advDrFailoverRejection,
+        reason: advDrFailoverRejection
+          ? 'ContinuityDecisionEngine denied automatic failover when standby readiness=false (SUSPEND_PRODUCTION) and allowed failover only on CRITICAL+ready.'
           : 'ContinuityDecisionEngine failed failover readiness gate.'
       },
       {
@@ -590,10 +731,13 @@ export class HardAcceptanceGateP0 {
     const replayPassed = replayHash1 === replayHash2;
     if (!replayPassed) criticalFailures.push('Deterministic replay hash mismatch');
 
-    // 5. Final Decision
-    const overallStatus: 'PASS' | 'FAIL' = criticalFailures.length === 0 ? 'PASS' : 'FAIL';
+    // 5. Final Decision (NEVER approve production pilot without production-authoritative backup & authentication trust)
+    const overallStatus: 'PASS' | 'FAIL' =
+      criticalFailures.length === 0 && backupProductionAuthoritative && productionAuthentication.passed ? 'PASS' : 'FAIL';
     const productionPilotDecision: 'APPROVED_FOR_PRODUCTION_PILOT' | 'NO_PRODUCTION_PILOT' =
-      overallStatus === 'PASS' ? 'APPROVED_FOR_PRODUCTION_PILOT' : 'NO_PRODUCTION_PILOT';
+      overallStatus === 'PASS' && backupProductionAuthoritative && productionAuthentication.passed
+        ? 'APPROVED_FOR_PRODUCTION_PILOT'
+        : 'NO_PRODUCTION_PILOT';
 
     const provenanceSha256 = crypto
       .createHash('sha256')
@@ -643,6 +787,8 @@ export class HardAcceptanceGateP0 {
       criticalFailures,
       overallStatus,
       productionPilotDecision,
+      backupTrustStatus,
+      isProductionAuthoritative: backupProductionAuthoritative,
       provenanceSha256
     };
 

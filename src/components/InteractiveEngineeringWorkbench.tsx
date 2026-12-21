@@ -715,8 +715,8 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
           <div>
             <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <h1 className="text-lg font-bold tracking-tight text-white">SECP Multi-Domain Interactive Engineering Workstation</h1>
-              <span className="px-2 py-0.5 text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-full">
-                QUALIFIED v3.0
+              <span className="px-2 py-0.5 text-xs font-mono font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-full">
+                LOCAL BUILD v3.0
               </span>
             </div>
             <p className="text-xs text-slate-400">Canonical Execution Authority • Multi-Physics Co-Simulation • Merkle Ledger Audit</p>

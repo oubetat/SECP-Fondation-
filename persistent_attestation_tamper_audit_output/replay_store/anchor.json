@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "SECP-ATTEST-ANCHOR-V1",
+  "storeId": "SECP-EXT-ATTEST-STORE-TEST_ONLY",
+  "highWaterSequence": 1,
+  "headDigest": "242cd21db70b41bcc566f75571fe3a3e0b4d99be1f856846a9beae2dd5d96bc4",
+  "consumedCount": 0,
+  "updatedAtIso": "2026-12-21T08:16:52.071Z",
+  "anchorDigest": "a438e21e0b0041a838e5fca3451bb1b298e1eb29950758325d184b5688119f8a"
+}

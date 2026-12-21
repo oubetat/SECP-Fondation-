@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 2,
+  "evidenceId": "EVID-GATE350-RECON-002",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-REV-DURABLE-REPLAY-001",
+  "canonicalArtifactHash": "1170abfc5478e57be490be07879fe48614e68819121e171b7bd525ab3b2e4f91",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "gate350InventoryReconciliation",
+    "producerType": "ENGINE",
+    "producerId": "durable-replay-auditor-01",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "484172d66ac656b9f6e0963516bf36a9e2fb026c13e845421a94e6b403911ce9",
+  "previousRecordDigest": "466b5304857c2557225904bea7657c70a7b014389329dc5dc7bf43ea4f3c3fd3",
+  "recordDigest": "f22dcd154e5a51ff3ba4b1ed8000d19508758922b3e4c0208cfb70b15e5dcae4",
+  "persistedAtIso": "2026-12-20T11:54:01.778Z",
+  "envelope": {
+    "evidenceId": "EVID-GATE350-RECON-002",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-GATE350-RECON-002",
+      "sequence": 2,
+      "runSequence": 1,
+      "timestamp": "2026-12-20T11:54:01.774Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "gate350InventoryReconciliation",
+      "producerType": "ENGINE",
+      "producerId": "durable-replay-auditor-01",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "CORR-DURABLE-REPLAY-001",
+      "parentEvidenceId": "EVID-DURABLE-REPLAY-AUDIT-001"
+    },
+    "payload": {
+      "totalChecks": 53,
+      "boundChecks": 15,
+      "missingChecks": 38,
+      "caseA_omittedP1Auth": {
+        "pass": 0,
+        "fail": 1,
+        "invalid": 3,
+        "unproven": 49,
+        "sum": 53
+      },
+      "caseB_completeAuth": {
+        "pass": 0,
+        "fail": 1,
+        "invalid": 0,
+        "unproven": 52,
+        "sum": 53
+      },
+      "verdict": "NOT_CERTIFIED"
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "7082bf6b4488da4529278f9fc3f9215ed578e12d4b46a13810505ed2b8994cf1",
+      "envelopeHash": "68908e4d79414e06f4ee88a5881bb1bee637c540ba34f067bc5c8bb2c0d60225",
+      "chainHeight": 2
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "missionId": "SECP-GATE183-INDEPENDENT-REPRODUCTION-ROOT-CAUSE-REMEDIATION-001",
+  "generatedAt": "2026-12-20T10:21:47.293Z",
+  "defaultUnprovisioned": {
+    "verdict": "FAIL",
+    "passedCriteria": 26,
+    "totalCriteria": 30,
+    "computationalPassedCriteria": 26,
+    "computationalTotalCriteria": 26,
+    "scorePercentage": 86.66666666666667,
+    "executionScope": "IN_PROCESS_SIMULATED",
+    "trustStatus": "UNAVAILABLE",
+    "isProductionAuthoritative": false,
+    "blockers": [
+      "PRODUCTION_PKI_KMS_HSM_UNAVAILABLE",
+      "EXTERNAL_CLEAN_CONTAINER_RUNNER_UNAVAILABLE",
+      "CRITERION_21_ORACLE_LEVEL_4_CERTIFICATION",
+      "CRITERION_23_ORACLE_CERTIFICATE_SIGNATURE",
+      "CRITERION_24_ORACLE_CERTIFICATE_REVOCATION",
+      "CRITERION_29_EVIDENCE_CRYPTOGRAPHIC_SIGNATURES"
+    ],
+    "failingCriteriaIds": [
+      21,
+      23,
+      24,
+      29
+    ],
+    "criteriaResults": [
+      {
+        "id": 1,
+        "name": "Package Construction",
+        "category": "PACKAGE",
+        "passed": true,
+        "details": "Built PKG-REP-a3adde9b5608"
+      },
+      {
+        "id": 2,
+        "name": "Model Sub-Hash Determinism",
+        "category": "HASH",
+        "passed": true,
+        "details": "MDL-9318600e40cf5cea8dd29a378f10b1f48b5ae374c9bfcb1f7edd700335530e63"
+      },
+      {
+        "id": 3,
+        "name": "Material Sub-Hash Determinism",
+        "category": "HASH",
+        "passed": true,
+        "details": "MAT-684a36db98b6d2de25caf4a922d4684b00dff79cdd219f4551567b86cd25b0d5"
+      },
+      {
+        "id": 4,
+        "name": "Boundary Conditions Sub-Hash",
+        "category": "HASH",
+        "passed": true,
+        "details": "BND-aaaa578c81cab6cfa4e9d99a3aa428fce1998251a4491993d9ec52a2f18fd61e"
+      },
+      {
+        "id": 5,
+        "name": "Mesh Sub-Hash Determinism",
+        "category": "HASH",
+        "passed": true,
+        "details": "MSH-dc96a0a3c7659e64261ca3ace3017c2e71cf1d7023ea2fac6206a009d5566f5f"
+      },
+      {
+        "id": 6,
+        "name": "Solver Settings Sub-Hash",
+        "category": "HASH",
+        "passed": true,
+        "details": "SLV-600386f092c6dac030bb1101ced3e1b69854687399d998d10f85e255c51adf30"
+      },
+      {
+        "id": 7,
+        "name": "Deterministic Seed Sub-Hash",
+        "category": "HASH",
+        "passed": true,
+        "details": "SED-5b231bd9c264de78357b304602dd6efcbb7d9d271f0000a404a0223038effe21"
+      },
+      {
+        "id": 8,
+        "name": "Runtime Spec Sub-Hash",
+        "category": "HASH",
+        "passed": true,
+        "details": "RNT-3659d1fc64d2d4fa80129ff0bae57d7cff2dd1af45ae4e1804896c61045a3edf"
+      },
+      {
+        "id": 9,
+        "name": "Evidence Sub-Hash",
+        "category": "HASH",
+        "passed": true,
+        "details": "EVI-ca9e72dbf737e1227420f0d07d624e4e8c5cbffa489c3c36313204df6c8564e5"
+      },
+      {
+        "id": 10,
+        "name": "Result Sub-Hash",
+        "category": "HASH",
+        "passed": true,
+        "details": "RES-453f3f1746c4a36e9129ce5a106e05d6f124040557dd5c86ae5ed6ba5f3eb074"
+      },
+      {
+        "id": 11,
+        "name": "Master Package Sealing",
+        "category": "INTEGRITY",
+        "passed": true,
+        "details": "SEALED_PENDING_AUDIT (isSealed=true)"
+      },
+      {
+        "id": 12,
+        "name": "Master Package Integrity Pass",
+        "category": "INTEGRITY",
+        "passed": true,
+        "details": "PKG-a3adde9b560811f3073f373c78efd7caecfc1dc1a3970fcc9e991aeedaaf704d"
+      },
+      {
+        "id": 13,
+        "name": "Tamper Rejection Verification",
+        "category": "INTEGRITY",
+        "passed": true,
+        "details": "Result sub-hash mismatch against raw result payload."
+      },
+      {
+        "id": 14,
+        "name": "Hermetic CPU Reference Execution",
+        "category": "RUNTIME",
+        "passed": true,
+        "details": "4.54 ms (IN_PROCESS_SIMULATED)"
+      },
+      {
+        "id": 15,
+        "name": "Hermetic WASM SIMD Execution",
+        "category": "RUNTIME",
+        "passed": true,
+        "details": "WASM_SIMD (IN_PROCESS_SIMULATED)"
+      },
+      {
+        "id": 16,
+        "name": "Container Specification Presence",
+        "category": "CONTAINER",
+        "passed": true,
+        "details": "secp-os/reproducible-runner:v3.183-standalone"
+      },
+      {
+        "id": 17,
+        "name": "Strict Mode 10-Stage Match",
+        "category": "COMPARE",
+        "passed": true,
+        "details": "10/10 stages matched"
+      },
+      {
+        "id": 18,
+        "name": "Numeric Tolerance Mode Match",
+        "category": "COMPARE",
+        "passed": true,
+        "details": "NUMERIC tolerance verified across fields & scalars"
+      },
+      {
+        "id": 19,
+        "name": "Engineering Tolerance Mode Match",
+        "category": "COMPARE",
+        "passed": true,
+        "details": "ENGINEERING tolerance verified (<=0.1%)"
+      },
+      {
+        "id": 20,
+        "name": "Drift Localization Detection",
+        "category": "LOCALIZATION",
+        "passed": true,
+        "details": "Localized vonMisesStressMPa at node 6"
+      },
+      {
+        "id": 21,
+        "name": "Oracle Level 4 Certification",
+        "category": "ORACLE",
+        "passed": false,
+        "details": "BLOCKED (PRODUCTION_PKI_AND_EXTERNAL_CLEAN_RUNNER_UNAVAILABLE)"
+      },
+      {
+        "id": 22,
+        "name": "Oracle Rejection on Drift",
+        "category": "ORACLE",
+        "passed": true,
+        "details": "Rejected drifted replay"
+      },
+      {
+        "id": 23,
+        "name": "Oracle Certificate Signature",
+        "category": "ORACLE",
+        "passed": false,
+        "details": "UNAVAILABLE (PRODUCTION_PKI_AND_EXTERNAL_CLEAN_RUNNER_UNAVAILABLE)"
+      },
+      {
+        "id": 24,
+        "name": "Oracle Certificate Revocation",
+        "category": "ORACLE",
+        "passed": false,
+        "details": "UNAVAILABLE (no signed certificate issued without PKI)"
+      },
+      {
+        "id": 25,
+        "name": "CAD Model Metadata Fidelity",
+        "category": "MODEL",
+        "passed": true,
+        "details": "CAD-TURBINE-BLADE-V4"
+      },
+      {
+        "id": 26,
+        "name": "Material Provenance Attestation",
+        "category": "MATERIAL",
+        "passed": true,
+        "details": "Bureau Veritas Engineering Attestation"
+      },
+      {
+        "id": 27,
+        "name": "Boundary Condition Entity Binding",
+        "category": "BC",
+        "passed": true,
+        "details": "3 BCs bound"
+      },
+      {
+        "id": 28,
+        "name": "Mesh Connectivity Integrity",
+        "category": "MESH",
+        "passed": true,
+        "details": "156 nodes, 48 elements"
+      },
+      {
+        "id": 29,
+        "name": "Evidence Cryptographic Signatures",
+        "category": "EVIDENCE",
+        "passed": false,
+        "details": "2 items have SHA-256 digests only; cryptographic signatures UNAVAILABLE"
+      },
+      {
+        "id": 30,
+        "name": "Deterministic Replay Identity",
+        "category": "DETERMINISM",
+        "passed": true,
+        "details": "Bitwise result hash verified (maxStress=331.951536397188 MPa)"
+      }
+    ]
+  },
+  "testOnlyEd25519": {
+    "verdict": "FAIL",
+    "passedCriteria": 29,
+    "totalCriteria": 30,
+    "computationalPassedCriteria": 26,
+    "computationalTotalCriteria": 26,
+    "executionScope": "IN_PROCESS_SIMULATED",
+    "trustStatus": "TEST_ONLY",
+    "isProductionAuthoritative": false,
+    "failingCriteriaIds": [
+      21
+    ],
+    "hasAsymmetricSignature": true
+  },
+  "testOnlyEcdsaP256": {
+    "verdict": "FAIL",
+    "passedCriteria": 28,
+    "totalCriteria": 30,
+    "trustStatus": "TEST_ONLY",
+    "isProductionAuthoritative": false,
+    "failingCriteriaIds": [
+      21,
+      23
+    ],
+    "hasAsymmetricSignature": true
+  }
+}

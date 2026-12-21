@@ -1,0 +1,67 @@
+{
+  "missionId": "SECP-GATE183-CRITERION-21-AND-EXTERNAL-REPRODUCTION-QUALIFICATION-001",
+  "generatedAt": "2026-12-20T10:35:14.210Z",
+  "checks": [
+    {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "result": "PASS (0 TypeScript errors)"
+    },
+    {
+      "command": "npm run build (vite build)",
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run lint (package.json: timeout 120 tsc --noEmit)",
+      "exitCode": 0,
+      "result": "PASS (NOTE: ESLint is NOT configured in package.json)"
+    },
+    {
+      "command": "npx vitest run src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts src/engine/reproducibility/__tests__/EPC012.test.ts --reporter=verbose",
+      "exitCode": 0,
+      "files": 2,
+      "passed": 33,
+      "total": 33
+    },
+    {
+      "command": "npx vitest run src/engine/certification/__tests__/Gate350P0CriticalBindings.test.ts src/engine/certification/__tests__/Gate350P1RealBindings.test.ts src/engine/certification/__tests__/Gate350ExecutorBinding.test.ts",
+      "exitCode": 0,
+      "files": 3,
+      "passed": 49,
+      "total": 49
+    },
+    {
+      "command": "npx vitest run src/engine/production-continuity/__tests__/BackupIntegrityRemediation.test.ts src/engine/trust/__tests__/CanonicalTrustConsumptionContract.test.ts src/engine/trust/__tests__/TrustedProducerAuthority.test.ts src/engine/trust/__tests__/ResidualLegacyTrustRemediation.test.ts",
+      "exitCode": 0,
+      "files": 4,
+      "passed": 63,
+      "total": 63
+    }
+  ],
+  "gate350LiveStatus": {
+    "verdict": "NOT_CERTIFIED",
+    "maturityTier": "LEVEL_0: Architecture Claim",
+    "isProductionAuthoritative": false,
+    "passedChecks": 0,
+    "failedChecks": 1,
+    "unprovenChecks": 52,
+    "totalChecks": 53,
+    "boundChecks": 15,
+    "missingChecksCount": 38,
+    "catalogSummary": {
+      "total": 53,
+      "existing": 4,
+      "p0": 8,
+      "p1": 3,
+      "unbound": 38,
+      "p0CountCheck": 8
+    }
+  },
+  "totalsSummary": {
+    "vitestFiles": 9,
+    "vitestPassed": 145,
+    "vitestFailed": 0,
+    "eslintConfigured": false
+  }
+}

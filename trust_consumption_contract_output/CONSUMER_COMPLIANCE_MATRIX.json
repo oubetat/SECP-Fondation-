@@ -1,0 +1,77 @@
+{
+  "missionId": "SECP-CANONICAL-TRUST-CONSUMPTION-CONTRACT-ENFORCEMENT-001",
+  "consumers": [
+    {
+      "consumer": "CanonicalAuthorityBrand.ts",
+      "status": "COMPLIANT_BROWSER_SAFE",
+      "weakMapBranded": true,
+      "notes": "Single canonical WeakMap; type-guard narrowed to EvidenceTrustAuthorityPort; zero Node crypto imports"
+    },
+    {
+      "consumer": "CanonicalTrustConsumptionContract.ts",
+      "status": "COMPLIANT_BROWSER_SAFE",
+      "notes": "6-stage separation; blocks integrity-only promotion, synthetic tokens, unknown/omitted metadata, and contradictions"
+    },
+    {
+      "consumer": "TrustedProducerAuthority.ts",
+      "status": "COMPLIANT_NODE_ONLY",
+      "weakMapBranded": true,
+      "notes": "Delegates WeakMap branding to CanonicalAuthorityBrand.ts; default production authority UNAVAILABLE"
+    },
+    {
+      "consumer": "HardAcceptanceGate350.ts",
+      "status": "PATCHED_AND_VERIFIED",
+      "notes": "Closed omitted trustBackendStatus/isProductionAuthoritative bypass and empty-signature AUTHENTIC claim"
+    },
+    {
+      "consumer": "SimulationCertificateEngine.ts",
+      "status": "PATCHED_AND_VERIFIED",
+      "notes": "WeakMap brand check; removed implicit HMAC-SHA256 fallback; rejects contradictory statuses, synthetic tokens, deserialized substitution"
+    },
+    {
+      "consumer": "EngineeringTruthCertificateEngine.ts",
+      "status": "PATCHED_AND_VERIFIED",
+      "notes": "Removed silent VERIFIED default (now UNPROVEN); removed hardcoded determinism/provenanceIntegrity/tamperEvidence=true; enforces WeakMap brand"
+    },
+    {
+      "consumer": "EngineeringTruthCertificateVerifier.ts",
+      "status": "PATCHED_AND_VERIFIED",
+      "notes": "Closed missing attestationRoot fail-open; rejects non-passing leaves and deserialized metadata substitution; enforces WeakMap brand"
+    },
+    {
+      "consumer": "server.ts (POST /api/evidence)",
+      "status": "PATCHED_AND_VERIFIED",
+      "notes": "Rejects caller-supplied trust override keys in body, envelope, and envelope.metadata with HTTP 422"
+    },
+    {
+      "consumer": "ProductionCertificationDashboard.tsx",
+      "status": "PATCHED_AND_VERIFIED",
+      "notes": "Runs detectTrustMetadataContradiction and evaluateCanonicalTrustConsumption(requireProductionAuthority=true)"
+    },
+    {
+      "consumer": "Design/Mfg/Result/Engineering/Core CertificateEngines",
+      "status": "COMPLIANT_TYPE_NARROWED",
+      "notes": "All validate WeakMap brand via narrowed isCanonicalTrustedProducerAuthority type guard"
+    },
+    {
+      "consumer": "CertificationFramework / CompetitiveCapabilityMatrix",
+      "status": "COMPLIANT_TYPE_NARROWED",
+      "notes": "Protected truth capabilities reject manual override with SECURITY_CONTAINMENT_VIOLATION"
+    },
+    {
+      "consumer": "ImmutableProvenancePackageEngine / TrustBoundaryEngine",
+      "status": "COMPLIANT_TYPE_NARROWED",
+      "notes": "WeakMap brand enforced; prefix-only boundary matching fails closed"
+    },
+    {
+      "consumer": "EnterpriseEvidenceEngine (PLM)",
+      "status": "LEGACY_UNCONVERTED_INTEGRITY_ONLY",
+      "notes": "Legacy PLM helper still evaluates SHA-256 hash equality + EXPIRED/REVOKED without TrustedProducerAuthority; not promoted to production certification"
+    },
+    {
+      "consumer": "HardAcceptanceGate163-166",
+      "status": "LEGACY_TEST_KEY_GATES",
+      "notes": "Legacy gates using AttestationSigner HMAC-SHA256 test keys; excluded from production authority claims"
+    }
+  ]
+}

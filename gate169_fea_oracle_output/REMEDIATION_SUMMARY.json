@@ -1,0 +1,47 @@
+{
+  "missionId": "SECP-GATE169-SIGNATURE-VALIDATION-AND-FEA-INDEPENDENT-ORACLE-001",
+  "bundleClassification": "INTEGRITY_VERIFIED_EVIDENCE_BUNDLE",
+  "cryptographicallySigned": false,
+  "overallVerdict": "PARTIAL",
+  "gate169Production": { "verdict": "FAIL", "passed": 2, "total": 6, "productionQualified": false },
+  "gate169TestOnly": { "verdict": "PASS", "passed": 6, "total": 6, "productionQualified": false },
+  "gate350Status": "NOT_CERTIFIED",
+  "buildAndTypecheck": {
+    "viteBuild": "PASS",
+    "tscNoEmit": "PASS (0 errors)",
+    "eslint": "NOT_CONFIGURED"
+  },
+  "modifiedFilesSha256": {
+    "src/engine/interop/organization/types.ts": "b9101cab5e28ee4ed4ef15c1cb9b10be32f517492b10654a43e9c621500dc5d6",
+    "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts": "b8e8db45f5a4886ebef482b70f1a3a6c967390e77020de152f35f50289d6686d",
+    "src/engine/interop/organization/HardAcceptanceGate169.ts": "4d2d3fee775a1ca6f9186a151587146a9d9fb5441e4ed0e930cc03e692121bda",
+    "src/engine/structural-physics/LinearSolverAbstraction.ts": "074bd48bea92c846b8c72b52e39d4ad6a3ce2e9f4c18005c43a92602f1a282b5",
+    "src/engine/structural-physics/GlobalAssemblyEngine.ts": "b475d529e043f0765b6e3c6669a74fd687386a241aa5f1b4bd74e7f13d269c2b",
+    "src/engine/structural-physics/SparseMatrixEngine.ts": "f29a844e9a356ee8e87e5963b8b62d46ef5052eb68d17a44b784d28aaba0b8f4",
+    "src/engine/epc/fea/FEASolverExecutionEngine.ts": "711fec6d510471139ad0eb4d7262218e40cb7af7f60bbb744553f01cec38fb3e",
+    "src/engine/interop/organization/__tests__/Gate169SignatureValidation.test.ts": "06b27559a11900064b2127904293505d47d27702154da4c8b2d1c4d36fc9f76d",
+    "src/engine/epc/__tests__/FEAIndependentOracle.test.ts": "0b8a3e179c2163e12f2389cd17dcde6d7c68d0fd6cff612f6df51b11bd5015b7"
+  },
+  "remainingGaps": [
+    {
+      "severity": "CRITICAL",
+      "description": "No external production PKI/KMS/HSM authority is available in this runtime; Gate169 PRODUCTION stays FAIL (2/6) and productionQualified=false."
+    },
+    {
+      "severity": "HIGH",
+      "description": "IndependentVerificationEngine.ts line 200 still validates inner attestation signatures via length < 10 heuristic rather than asymmetric public-key verification."
+    },
+    {
+      "severity": "MEDIUM",
+      "description": "Precedence in CrossOrganizationEvidenceEngine masks IDENTITY_UNPROVEN/TAMPERED/PROVENANCE_BROKEN behind SIGNATURE_INVALID in overallStatus (intentionally preserved; now fully visible in independentFailureCodes)."
+    },
+    {
+      "severity": "MEDIUM",
+      "description": "FEA solver independent oracles cover 1D axial/stepped bars and 2-bar determinate trusses; 2D/3D continuum elements (QUAD_2D, HEX_3D, TET_3D) were not analytically benchmarked in this mission."
+    },
+    {
+      "severity": "LOW",
+      "description": "HardAcceptanceGate350 remains NOT_CERTIFIED with all 4 protected files unchanged."
+    }
+  ]
+}

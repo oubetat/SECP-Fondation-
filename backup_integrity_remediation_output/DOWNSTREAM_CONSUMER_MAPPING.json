@@ -1,0 +1,59 @@
+{
+  "missionId": "SECP-BACKUP-INTEGRITY-CRYPTOGRAPHIC-REMEDIATION-001",
+  "timestamp": "2026-12-20T09:35:05.466Z",
+  "consumers": [
+    {
+      "engine": "DisasterRecoveryProofEngine",
+      "file": "src/engine/validation/DisasterRecoveryProofEngine.ts",
+      "simulatedStatus": "PASS",
+      "simulatedDrP11004Passed": true,
+      "simulatedTrustStatus": "TEST_ONLY",
+      "simulatedIsProductionAuthoritative": false,
+      "requireProductionStatus": "FAIL",
+      "requireProductionDrP11004Passed": false
+    },
+    {
+      "engine": "FailureInjectionEngine",
+      "file": "src/engine/validation/FailureInjectionEngine.ts",
+      "simulatedStatus": "PASS",
+      "simulatedFiP9002Passed": true,
+      "simulatedTrustStatus": "TEST_ONLY",
+      "simulatedIsProductionAuthoritative": false,
+      "requireProductionStatus": "FAIL",
+      "requireProductionFiP9002Passed": false
+    },
+    {
+      "engine": "HardAcceptanceGateP0",
+      "file": "src/engine/validation/HardAcceptanceGateP0.ts",
+      "overallStatus": "FAIL",
+      "productionPilotDecision": "NO_PRODUCTION_PILOT",
+      "backupPassed": false,
+      "restorePassed": false,
+      "disasterRecoveryPassed": false,
+      "advP0001Passed": true,
+      "backupTrustStatus": "UNPROVEN",
+      "isProductionAuthoritative": false
+    },
+    {
+      "engine": "SiteAcceptanceTestEngine",
+      "file": "src/engine/validation/SiteAcceptanceTestEngine.ts",
+      "simulatedStatus": "PASS",
+      "simulatedStoragePassed": true,
+      "simulatedTrustStatus": "TEST_ONLY",
+      "simulatedIsProductionAuthoritative": false,
+      "requireProductionStatus": "FAIL",
+      "requireProductionStoragePassed": false
+    },
+    {
+      "engine": "HardAcceptanceGate067",
+      "file": "src/engine/validation/HardAcceptanceGate067.ts",
+      "overallStatus": "FAIL",
+      "vRestoreIntegrity": "FAIL",
+      "backupVerificationStatus": "UNPROVEN",
+      "backupTrustStatus": "UNPROVEN",
+      "isProductionAuthoritative": false,
+      "passedCount": 8,
+      "totalVerifications": 10
+    }
+  ]
+}

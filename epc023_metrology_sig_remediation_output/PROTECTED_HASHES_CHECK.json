@@ -1,0 +1,64 @@
+{
+  "bundleClassification": "Integrity-Verified Evidence Bundle",
+  "cryptographicallySigned": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "missionId": "SECP-EPC023-METROLOGY-SIGNATURE-AUTHORITY-REMEDIATION-001",
+  "protectedGate350Files": [
+    {
+      "path": "src/engine/certification/HardAcceptanceGate350.ts",
+      "expectedSha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "observedSha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "expectedSha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "observedSha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "expectedSha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "observedSha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/certification/Gate350P1RealBindings.ts",
+      "expectedSha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "observedSha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "unchanged": true
+    }
+  ],
+  "priorEvidenceDirectoriesPreserved": [
+    {
+      "directory": "solver_evidence_remediation_output",
+      "exists": true,
+      "fileCount": 5
+    },
+    {
+      "directory": "gate169_fea_oracle_output",
+      "exists": true,
+      "fileCount": 7
+    },
+    {
+      "directory": "independent_verification_multidim_fea_output",
+      "exists": true,
+      "fileCount": 8
+    }
+  ],
+  "remediatedSourceFileSha256": {
+    "src/engine/epc/propulsion/EPC023EvidenceGenerator.ts": "94f96395caf41156f1c135ced0e46ee9904c93a9f0affade0f3e0a8f249d9ab9",
+    "src/engine/epc/propulsion/EPC023Verifier.ts": "8f0d23493f1e447a093f4a078202314b330ba3e8c601783e6fa146ac49055059",
+    "src/engine/verification/portal/IndependentVerificationEngine.ts": "e16e6bf88c8c4140cce3833a61c83153c018cf5e303b13bb299f9409b1a06930",
+    "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts": "fb858547d6998aff5081d508b38c50cd925be637cd35f32085c3fd57f68847ac",
+    "src/engine/manufacturing/metrology/CMMPhysicalAcquisitionEnvelope.ts": "a0d5ba4edc83d9526fc12ec44dfe17cdbe29a7a83a5c23c08fc46acfafec1d79",
+    "src/engine/manufacturing/metrology/CMMHardwareAcquisitionAdapter.ts": "a995a5990bec14c6db6729e87fc2d2da19805818b18b87e8f39d5b18878dddd8",
+    "src/engine/manufacturing/metrology/IndependentCMMAcquisitionOracle.ts": "4dd6c78a0f4ffc6039f566ac97194a9c0ab3f0856517b2d99cd5fab478c1cc76",
+    "src/engine/digital_thread/EvidenceProvenanceAntiSpoofEngine.ts": "6a7e4cc81b8ad2924cc0636394de1272aae504d4e2f8532c67b4762acc0141de",
+    "src/engine/digital_thread/IndependentEvidenceAntiSpoofOracle.ts": "20820317cd3d4b05627811b4260bf8eb59273d4b51c5dc94f7f65d3edf1f2b27",
+    "src/engine/digital_thread/QuantitativeLossProfiler.ts": "a74b333073fa0d620df5942e97d1474fbb0e56782ac141afb2be4b1591553916",
+    "src/engine/manufacturing/wear/EmpiricalToolWearInferenceEngine.ts": "fbcc8858c59b024a34f77e4fc456c60431eed8a47f65e377e743767993d6662a",
+    "src/engine/validation/HardAcceptanceGateP0.ts": "93463cfb19f03abf853ac19860e3d7795102343df7bb742af74329367b7cf27b",
+    "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts": "420b834060900611d7a435b2d5b2846fe5902bec50e3eb4f7249f84c3df2a90f"
+  }
+}

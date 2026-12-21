@@ -1,0 +1,12 @@
+{
+  "evidenceId": "EVID-GATE350-ROOTCAUSE-001",
+  "bundleDigest": "59a37091efa30f040ffe67db55de5567f6907478861552f4e5ef4ef237e5075a",
+  "childProcessReadback": {
+    "ok": true,
+    "persistenceStatus": "PERSISTED",
+    "trustStatus": "UNPROVEN",
+    "chainValid": true,
+    "recordCount": 1,
+    "recordDigest": "7578256fcc185e819dd0254582fbeb19bd982d65eab307640880a1027c6430f0"
+  }
+}

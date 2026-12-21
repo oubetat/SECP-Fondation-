@@ -1,0 +1,21 @@
+{
+  "bundleClassification": "Integrity-Verified Evidence Bundle",
+  "cryptographicallySigned": false,
+  "missionId": "SECP-EPC023-METROLOGY-SIGNATURE-AUTHORITY-REMEDIATION-001",
+  "overallOutcome": "PARTIAL — LOCAL_CRYPTO_REMEDIATED_PRODUCTION_PKI_UNAVAILABLE",
+  "gate350Status": "NOT_CERTIFIED",
+  "productionQualified": false,
+  "summary": {
+    "weakSignaturePathsEliminated": true,
+    "canonicalSha256AndAsymmetricCryptoEnforced": ["ED25519", "ECDSA-P256-SHA256"],
+    "testOnlyVsProductionStrictlySeparated": true,
+    "tscAndBuildErrors": 0,
+    "vitestPassed": "319/319 across 23/23 files",
+    "adversarialSuitePassed": "17/17",
+    "protectedGate350FilesUnchanged": "4/4 exact SHA-256 match"
+  },
+  "remainingExternalBlockers": [
+    "No external PRODUCTION_PKI / HSM / KMS provisioned in current runtime environment",
+    "Gate168 PRODUCTION: FAIL (2/4), Gate169 PRODUCTION: FAIL (2/6), EPC023 default PRODUCTION: BLOCKED, GateP0: FAIL / NO_PRODUCTION_PILOT, Gate350: NOT_CERTIFIED (LEVEL_0)"
+  ]
+}

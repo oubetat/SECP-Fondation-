@@ -1,0 +1,44 @@
+{
+  "missionId": "SECP-GATE183-CRITERION-21-AND-EXTERNAL-REPRODUCTION-QUALIFICATION-001",
+  "generatedAt": "2026-12-20T10:35:14.210Z",
+  "externalCleanContainerStatus": "BLOCKED",
+  "hostRuntimeProbe": {
+    "uname": "Linux 4.19.0-gvisor x64",
+    "nodeVersion": "v22.24.0",
+    "dockerBinary": {
+      "found": false,
+      "error": "Command failed: which docker"
+    },
+    "podmanBinary": {
+      "found": false,
+      "error": "Command failed: which podman"
+    },
+    "runscBinary": {
+      "found": false,
+      "error": "Command failed: which runsc"
+    },
+    "dockerSocketPresent": false,
+    "proc1CgroupPresent": true
+  },
+  "requiredContractAndInfraPrerequisites": [
+    "Provisioned OCI container runtime daemon (Docker / Podman / containerd + runsc) reachable via ExternalCleanContainerRunnerPort with backendStatus=\"PROVISIONED\" and isIsolatedCleanContainer=true",
+    "Pinned immutable OCI container image digest (imageDigestSha256 matching /^(?:sha256:)?[0-9a-f]{64}$/i) with non-simulated containerRuntime and containerId",
+    "Locked dependency manifest hash (dependencyLockHash) and independent environment fingerprint hash (environmentFingerprintHash)",
+    "Matching executedPackageHash binding the external run attestation to the exact sealed ReproducibleEngineeringPackage",
+    "Production-anchored TrustedProducerAuthority (external PKI / KMS / HSM root anchor) so isProductionAuthoritative=true can combine with EXTERNAL_CLEAN_CONTAINER for LEVEL_4_INDEPENDENT_CERTIFICATION"
+  ],
+  "falseClaimProtectionsVerified": {
+    "gate183FalseScopeExecutionScope": "IN_PROCESS_SIMULATED",
+    "gate183FalseScopeVerdict": "FAIL",
+    "gate183FalseScopeBlockers": [
+      "FALSE_EXTERNAL_EXECUTION_CLAIM_REJECTED",
+      "PRODUCTION_PKI_KMS_HSM_UNAVAILABLE",
+      "EXTERNAL_CLEAN_CONTAINER_RUNNER_UNAVAILABLE",
+      "CRITERION_21_ORACLE_LEVEL_4_CERTIFICATION",
+      "CRITERION_23_ORACLE_CERTIFICATE_SIGNATURE",
+      "CRITERION_24_ORACLE_CERTIFICATE_REVOCATION",
+      "CRITERION_29_EVIDENCE_CRYPTOGRAPHIC_SIGNATURES"
+    ],
+    "oracleFalseScopeBlocker": "FALSE_EXTERNAL_EXECUTION_CLAIM"
+  }
+}

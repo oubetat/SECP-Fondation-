@@ -9,6 +9,11 @@ import { EngineeringIdentity } from '../identity/CanonicalEngineeringIdentity';
 import { EngineeringIdentityService } from '../identity/EngineeringIdentityService';
 import { EngineeringEvidenceLedger } from '../evidence/ledger/EngineeringEvidenceLedger';
 import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority
+} from '../trust/TrustedProducerAuthority';
+import type { TrustBackendStatus } from '../trust/TrustedProducerAuthorityTypes';
+import {
   DesignCertificate,
   DesignCertificateStatus,
   ClaimVerificationStatus,
@@ -16,6 +21,65 @@ import {
   DesignCertificatePolicy,
   DesignCertificateVerificationReport,
 } from './designTypes';
+
+function resolveDesignTrustAuthority(
+  trustAuthority?: unknown,
+  requireProductionAuthority?: boolean
+): {
+  validCanonical: boolean;
+  trustAuthorityStatus: TrustBackendStatus;
+  isProductionAuthoritative: boolean;
+  reason?: string;
+} {
+  if (trustAuthority === undefined) {
+    return {
+      validCanonical: true,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: requireProductionAuthority
+        ? 'Canonical TrustedProducerAuthority is required for production design certification.'
+        : 'No canonical TrustedProducerAuthority supplied; certificate trust is non-authoritative.'
+    };
+  }
+  if (!isCanonicalTrustedProducerAuthority(trustAuthority)) {
+    return {
+      validCanonical: false,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: 'Non-canonical or spoofed trustAuthority rejected by DesignCertificateEngine.'
+    };
+  }
+  const brand = getCanonicalAuthorityBrand(trustAuthority);
+  const status = trustAuthority.getStatus();
+  if (
+    !brand ||
+    status.authorityId !== brand.authorityId ||
+    status.environment !== brand.environment ||
+    status.backendStatus !== brand.backendStatus ||
+    (status.isProductionAuthoritative && !brand.externalRootAnchorVerified)
+  ) {
+    return {
+      validCanonical: false,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: 'Canonical trust authority consistency verification failed.'
+    };
+  }
+  const isProd =
+    brand.environment === 'PRODUCTION' &&
+    brand.backendStatus === 'PROVISIONED' &&
+    brand.externalRootAnchorVerified &&
+    status.isProductionAuthoritative;
+  return {
+    validCanonical: true,
+    trustAuthorityStatus: brand.backendStatus,
+    isProductionAuthoritative: isProd,
+    reason:
+      requireProductionAuthority && !isProd
+        ? `Production design certification requires PROVISIONED PRODUCTION TrustedProducerAuthority (got ${brand.environment}/${brand.backendStatus}).`
+        : undefined
+  };
+}
 
 export class DesignCertificateEngine {
   private static readonly instance = new DesignCertificateEngine();
@@ -108,7 +172,9 @@ export class DesignCertificateEngine {
     readonly certificateVersion?: string;
     readonly limitations?: readonly string[];
     readonly evidenceReferences: readonly string[];
-    readonly targetStatus?: DesignCertificateStatus; // For transitioning through state machine
+    readonly targetStatus?: DesignCertificateStatus; // For transitioning through state machine (downgrade-only)
+    readonly trustAuthority?: unknown;
+    readonly requireProductionAuthority?: boolean;
   }): {
     readonly status: DesignCertificateStatus;
     readonly certificate?: DesignCertificate;
@@ -117,7 +183,8 @@ export class DesignCertificateEngine {
     const errors: string[] = [];
     const { design, engineeringIdentity, verificationResults, policy, issuer, evidenceReferences } = params;
     const version = params.certificateVersion || '1.0.0';
-    const limitations = params.limitations || [];
+    const limitations = [...(params.limitations || [])];
+    const trustCheck = resolveDesignTrustAuthority(params.trustAuthority, params.requireProductionAuthority);
 
     // --- Core Integrity & Binding Validations ---
     if (!design || !design.designId) {
@@ -210,13 +277,37 @@ export class DesignCertificateEngine {
       evaluatedStatus = 'INVALID';
     }
 
-    // Handle targetStatus constraints if requested, but respect the rules
+    // Handle targetStatus constraints if requested — strictly forbid upward overrides
+    const statusRank: Record<DesignCertificateStatus, number> = {
+      INVALID: 0,
+      FAILED: 0,
+      REVOKED: 0,
+      EXPIRED: 0,
+      DRAFT: 1,
+      UNDER_REVIEW: 2,
+      VERIFIED: 3,
+      CERTIFIED: 4
+    };
     if (params.targetStatus) {
-      if (params.targetStatus === 'CERTIFIED' && evaluatedStatus !== 'CERTIFIED') {
-        errors.push(`Cannot transition to CERTIFIED status due to unproven or invalid claims. Current evaluation is ${evaluatedStatus}`);
-        evaluatedStatus = 'FAILED';
+      const requestedRank = statusRank[params.targetStatus] ?? 0;
+      const evaluatedRank = statusRank[evaluatedStatus] ?? 0;
+      if (requestedRank > evaluatedRank) {
+        errors.push(`Cannot transition upward from evaluated status '${evaluatedStatus}' to requested '${params.targetStatus}'.`);
+        if (evaluatedStatus !== 'INVALID') {
+          evaluatedStatus = 'FAILED';
+        }
       } else {
         evaluatedStatus = params.targetStatus;
+      }
+    }
+
+    if (!trustCheck.validCanonical) {
+      errors.push(trustCheck.reason || 'Invalid trust authority.');
+      evaluatedStatus = 'INVALID';
+    } else if (params.requireProductionAuthority === true && !trustCheck.isProductionAuthoritative) {
+      errors.push(trustCheck.reason || 'Production TrustedProducerAuthority required.');
+      if (evaluatedStatus !== 'INVALID') {
+        evaluatedStatus = 'FAILED';
       }
     }
 
@@ -229,8 +320,12 @@ export class DesignCertificateEngine {
       const hasUnprovenMarketing = limitations.some(lim => lim.toLowerCase().includes('certified safe') || lim.toLowerCase().includes('airworthy'));
       if (!hasUnprovenMarketing && limitations.length === 0) {
         // Enforce strict engineering limitations
-        (limitations as string[]).push('Design certificate only attests to data integrity and verified engineering results. It does not certify flight safety or manufacturing suitability.');
+        limitations.push('Design certificate only attests to data integrity and verified engineering results. It does not certify flight safety or manufacturing suitability.');
       }
+    }
+
+    if (!trustCheck.isProductionAuthoritative) {
+      limitations.push('Non-authoritative local/test design evaluation: no provisioned PRODUCTION TrustedProducerAuthority verified this certificate.');
     }
 
     // Compute stable Fingerprint (Section 9)
@@ -282,6 +377,14 @@ export class DesignCertificateEngine {
       limitations: [...limitations],
       fingerprint,
       validationVerdict,
+      trustVerified: trustCheck.isProductionAuthoritative,
+      trustStatus: !trustCheck.validCanonical
+        ? 'INVALID'
+        : trustCheck.isProductionAuthoritative
+          ? 'PASS'
+          : 'UNPROVEN',
+      isProductionAuthoritative: trustCheck.isProductionAuthoritative,
+      trustAuthorityStatus: trustCheck.trustAuthorityStatus,
     };
 
     if (evaluatedStatus === 'CERTIFIED' || evaluatedStatus === 'VERIFIED' || evaluatedStatus === 'UNDER_REVIEW') {
@@ -339,13 +442,15 @@ export class DesignCertificateVerifier {
       readonly manufacturingReferences: readonly string[];
       readonly provenanceRoot: string;
     },
-    evidenceLedger?: EngineeringEvidenceLedger
+    evidenceLedger?: EngineeringEvidenceLedger,
+    options?: { readonly trustAuthority?: unknown; readonly requireProductionAuthority?: boolean }
   ): DesignCertificateVerificationReport {
     const details: string[] = [];
     let tamperDetected = false;
     let hashValidationMatched = true;
     let chainOfCustodyVerified = true;
     let evaluatedStatus: DesignCertificateStatus = certificate.status;
+    const trustCheck = resolveDesignTrustAuthority(options?.trustAuthority, options?.requireProductionAuthority);
 
     // 1. Recalculate Canonical Design Hash
     const recomputedCanonicalHash = DesignCertificateEngine.computeCanonicalDesignHash(actualDesign);
@@ -400,8 +505,8 @@ export class DesignCertificateVerifier {
         } else {
           // Check if evidence state is invalid or revoked
           const check = evidenceLedger.query.verifyEvidence(ref);
-          if (check.verdict === 'INVALID') {
-            details.push(`Referenced evidence record '${ref}' is INVALID in the Ledger.`);
+          if (check.verdict === 'INVALID' || check.verdict === 'UNPROVEN') {
+            details.push(`Referenced evidence record '${ref}' is ${check.verdict} in the Ledger.`);
             revokedEvidenceCount++;
           }
         }
@@ -416,7 +521,7 @@ export class DesignCertificateVerifier {
       evaluatedStatus = 'REVOKED';
     }
 
-    // 6. Inspect individual claims to detect FAILED or INVALID results
+    // 6. Inspect individual claims to detect FAILED, INVALID, UNPROVEN, or PARTIAL results
     for (const claim of certificate.verificationResults) {
       if (claim.status === 'FAILED') {
         details.push(`Claim verification '${claim.claim}' has status FAILED.`);
@@ -426,7 +531,20 @@ export class DesignCertificateVerifier {
         details.push(`Claim verification '${claim.claim}' has status INVALID.`);
         completenessVerdict = 'INVALID';
         if (evaluatedStatus !== 'REVOKED') evaluatedStatus = 'INVALID';
+      } else if (claim.status === 'UNPROVEN') {
+        details.push(`Claim verification '${claim.claim}' has status UNPROVEN.`);
+        if (completenessVerdict === 'PROVEN') completenessVerdict = 'UNPROVEN';
+        if (evaluatedStatus === 'CERTIFIED' || evaluatedStatus === 'VERIFIED') evaluatedStatus = 'UNDER_REVIEW';
+      } else if (claim.status === 'PARTIAL') {
+        details.push(`Claim verification '${claim.claim}' has status PARTIAL.`);
+        if (completenessVerdict === 'PROVEN') completenessVerdict = 'PARTIAL';
+        if (evaluatedStatus === 'CERTIFIED' || evaluatedStatus === 'VERIFIED') evaluatedStatus = 'UNDER_REVIEW';
       }
+    }
+
+    if (!chainOfCustodyVerified) {
+      evaluatedStatus = 'INVALID';
+      completenessVerdict = 'INVALID';
     }
 
     // Force EXPIRED or REVOKED if already marked so (Section 6)
@@ -438,21 +556,44 @@ export class DesignCertificateVerifier {
       completenessVerdict = 'UNPROVEN';
     }
 
+    // Enforce canonical trust authority when provided or required for production
+    if (!trustCheck.validCanonical) {
+      details.push(trustCheck.reason || 'Non-canonical trust authority rejected.');
+      tamperDetected = true;
+    } else if (options?.requireProductionAuthority === true && !trustCheck.isProductionAuthoritative) {
+      details.push(trustCheck.reason || 'Production certification requires a PROVISIONED PRODUCTION TrustedProducerAuthority.');
+      if (evaluatedStatus !== 'REVOKED' && evaluatedStatus !== 'EXPIRED' && evaluatedStatus !== 'FAILED') {
+        evaluatedStatus = 'INVALID';
+      }
+      if (completenessVerdict === 'PROVEN') {
+        completenessVerdict = 'UNPROVEN';
+      }
+    }
+
     // If tamper detected, set evaluatedStatus to INVALID
     if (tamperDetected) {
       evaluatedStatus = 'INVALID';
       completenessVerdict = 'INVALID';
     }
 
-    return {
+    return Object.freeze({
       certificateId: certificate.certificateId,
       fingerprintMatch: !tamperDetected,
       tamperDetected,
       hashValidationMatched,
       chainOfCustodyVerified,
       evidenceCompletenessVerdict: completenessVerdict,
-      details,
+      details: Object.freeze(details),
       evaluatedStatus,
-    };
+      trustVerified: trustCheck.isProductionAuthoritative,
+      trustStatus: !trustCheck.validCanonical
+        ? 'INVALID'
+        : trustCheck.isProductionAuthoritative
+          ? 'PASS'
+          : 'UNPROVEN',
+      isProductionAuthoritative: trustCheck.isProductionAuthoritative,
+      trustAuthorityStatus: trustCheck.trustAuthorityStatus,
+      ledgerVerified: Boolean(evidenceLedger && missingEvidenceCount === 0 && revokedEvidenceCount === 0),
+    });
   }
 }

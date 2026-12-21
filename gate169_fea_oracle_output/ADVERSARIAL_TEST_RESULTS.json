@@ -1,0 +1,28 @@
+{
+  "missionId": "SECP-GATE169-SIGNATURE-VALIDATION-AND-FEA-INDEPENDENT-ORACLE-001",
+  "exitCode": 0,
+  "testFilesPassed": 15,
+  "testFilesTotal": 15,
+  "testsPassed": 158,
+  "testsTotal": 158,
+  "testsFailed": 0,
+  "suites": [
+    "src/engine/interop/organization/__tests__/Gate169SignatureValidation.test.ts",
+    "src/engine/epc/__tests__/FEAIndependentOracle.test.ts",
+    "src/engine/epc/__tests__/SolverAndEvidenceAdversarial.test.ts",
+    "src/engine/epc/__tests__/EPC025.test.ts",
+    "src/engine/epc/__tests__/EPC026.test.ts",
+    "src/engine/fem/contact/__tests__/ContactMechanics.test.ts",
+    "src/engine/fem/contact/__tests__/HardAcceptanceGate081.test.ts",
+    "src/engine/evidence/ledger/__tests__/EngineeringEvidenceLedger.test.ts",
+    "src/engine/evidence/ledger/__tests__/AdversarialLedger.test.ts",
+    "src/engine/validation/__tests__/SECP077SolidMultiphysics.test.ts",
+    "src/engine/validation/__tests__/SECP078NonlinearContact.test.ts",
+    "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts",
+    "src/engine/certification/__tests__/Gate350ExecutorBinding.test.ts",
+    "src/engine/certification/__tests__/Gate350P0CriticalBindings.test.ts",
+    "src/engine/certification/__tests__/Gate350P1RealBindings.test.ts"
+  ],
+  "adversarialBugCaughtDuringRun": "SparseMatrixEngine.ts used '|| 0', silently masking NaN as 0; fixed to '?? 0' and re-verified 15/15 (158/158) PASS.",
+  "unrelatedBaselineFailuresNote": "FiveAxisCAM.test.ts (PATCH-105) previously recorded 2/5 pre-existing failures unrelated to this mission."
+}

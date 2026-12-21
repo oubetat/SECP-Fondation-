@@ -1,0 +1,103 @@
+{
+  "missionId": "SECP-EXTERNAL-CONTAINER-ATTESTATION-UNFORGEABILITY-AUDIT-001",
+  "threats": [
+    {
+      "id": "T1",
+      "vector": "Caller constructs literal ExternalContainerAttestation with isSimulated: false",
+      "classification": "CONTRACT_DEFECT + IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "UNSIGNED_OR_INVALID_EXTERNAL_ATTESTATION"
+    },
+    {
+      "id": "T2",
+      "vector": "Runner sets isSimulated: true or forbidden simulator runtime (in_process/mock/fake/stub/node-vm)",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "EXTERNAL_RUNNER_SIMULATED_OR_IN_PROCESS"
+    },
+    {
+      "id": "T3",
+      "vector": "Unsigned or forged-signature ExternalContainerAttestation",
+      "classification": "CONTRACT_DEFECT + IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "UNSIGNED_OR_INVALID_EXTERNAL_ATTESTATION / ATTESTATION_SIGNATURE_INVALID"
+    },
+    {
+      "id": "T4",
+      "vector": "Package identity or revision substitution (packageId/caseId/version/inputHash mismatch)",
+      "classification": "CONTRACT_DEFECT + IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "ATTESTATION_PACKAGE_OR_REVISION_MISMATCH"
+    },
+    {
+      "id": "T5",
+      "vector": "Result or reproduced hash substitution (resultHash/packageHash/evidenceHash/runtimeHash mismatch)",
+      "classification": "CONTRACT_DEFECT + IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "ATTESTATION_OUTPUT_HASH_MISMATCH"
+    },
+    {
+      "id": "T6",
+      "vector": "Runner identity or producer identity spoofing",
+      "classification": "CONTRACT_DEFECT + IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "RUNNER_IDENTITY_MISMATCH"
+    },
+    {
+      "id": "T7",
+      "vector": "Replay of previously valid ExternalContainerAttestation across sessions",
+      "classification": "CONTRACT_DEFECT + IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "ATTESTATION_REPLAY_DETECTED / ATTESTATION_SESSION_MISMATCH"
+    },
+    {
+      "id": "T8",
+      "vector": "Revoked external runner authority still accepted",
+      "classification": "CONTRACT_DEFECT + IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "EXTERNAL_RUNNER_REVOKED"
+    },
+    {
+      "id": "T9",
+      "vector": "TEST_ONLY external attestation promoting LEVEL_4 / PRODUCTION_TRUSTED",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "TEST_ONLY_CANNOT_AUTHORIZE_PRODUCTION / TEST_ONLY_EXTERNAL_RUNNER_CANNOT_AUTHORIZE_LEVEL4"
+    },
+    {
+      "id": "T10",
+      "vector": "Contradictory logs / metadata (e.g., IN_PROCESS_SIMULATED log with EXTERNAL_CLEAN_CONTAINER claim)",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "CONTRADICTORY_EXTERNAL_EXECUTION_LOGS"
+    },
+    {
+      "id": "T11",
+      "vector": "Non-canonical trustAuthority object forged by caller without CanonicalAuthorityBrand",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "NON_CANONICAL_TRUST_AUTHORITY"
+    },
+    {
+      "id": "T12",
+      "vector": "Expired external container attestation timestamp",
+      "classification": "CONTRACT_DEFECT + IMPLEMENTATION_DEFECT",
+      "status": "REMEDIATED_AND_TESTED",
+      "enforcementCode": "EXTERNAL_ATTESTATION_EXPIRED"
+    },
+    {
+      "id": "T13",
+      "vector": "Missing external clean-container runner daemon (docker/podman/runsc unavailable on host)",
+      "classification": "TRUST_INFRASTRUCTURE_UNAVAILABLE",
+      "status": "FAIL_CLOSED_BLOCKED",
+      "enforcementCode": "EXTERNAL_CLEAN_CONTAINER_RUNTIME_UNAVAILABLE"
+    },
+    {
+      "id": "T14",
+      "vector": "Missing external PKI/KMS/HSM production trust anchor for Criterion #21",
+      "classification": "TRUST_INFRASTRUCTURE_UNAVAILABLE",
+      "status": "FAIL_CLOSED_BLOCKED",
+      "enforcementCode": "EXTERNAL_RUNNER_AUTHORITY_UNAVAILABLE"
+    }
+  ]
+}

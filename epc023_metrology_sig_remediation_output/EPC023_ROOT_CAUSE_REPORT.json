@@ -1,0 +1,51 @@
+{
+  "bundleClassification": "Integrity-Verified Evidence Bundle",
+  "cryptographicallySigned": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "missionId": "SECP-EPC023-METROLOGY-SIGNATURE-AUTHORITY-REMEDIATION-001",
+  "component": "EPC-023 Propulsion System",
+  "filesModified": [
+    "src/engine/epc/propulsion/EPC023EvidenceGenerator.ts",
+    "src/engine/epc/propulsion/EPC023Verifier.ts"
+  ],
+  "rootCausesFound": [
+    {
+      "id": "RC-EPC023-01",
+      "description": "EPC023EvidenceGenerator fabricated SIG-EPC023-* placeholder signatures instead of real asymmetric signatures or explicit unsigned marker."
+    },
+    {
+      "id": "RC-EPC023-02",
+      "description": "EPC023Verifier accepted prefix-only signatures without verifying canonical payload SHA-256 digests, asymmetric signatures, signer lifecycle, scope, or trust policy."
+    },
+    {
+      "id": "RC-EPC023-03",
+      "description": "EPC023Verifier.verifyParametricUpdateBehavior hardcoded resetting motor operating current to 18.5A rather than capturing and restoring original operatingPoint (23.5A default on DronePropulsionManager), corrupting subsystem state and efficiency on repeated verifyPropulsionModel calls."
+    }
+  ],
+  "liveProbeResults": {
+    "unsignedDefaultProduction": {
+      "verdict": "BLOCKED",
+      "passedCount": 25,
+      "totalCriteriaCount": 26,
+      "signatureStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE",
+      "trustAuthorityStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE",
+      "productionQualified": false
+    },
+    "testKeyOnProductionPolicy": {
+      "verdict": "BLOCKED",
+      "passedCount": 25,
+      "totalCriteriaCount": 26,
+      "signatureStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE",
+      "trustAuthorityStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE",
+      "productionQualified": false
+    },
+    "testKeyOnTestOnlyPolicy": {
+      "verdict": "PASS",
+      "passedCount": 26,
+      "totalCriteriaCount": 26,
+      "signatureStatus": "VALID_CRYPTO_TEST_ONLY",
+      "trustAuthorityStatus": "TEST_ONLY_AUTHORITY",
+      "productionQualified": false
+    }
+  }
+}

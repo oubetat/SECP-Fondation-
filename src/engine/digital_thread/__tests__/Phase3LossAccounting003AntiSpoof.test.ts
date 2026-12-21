@@ -210,17 +210,29 @@ describe('PHASE3-LOSS-ACCOUNTING-003: EVIDENCE PROVENANCE & CAUSALITY ANTI-SPOOF
       expect(result.violations.some(v => v.includes('SPOOF_18'))).toBe(true);
     });
 
-    it('SPOOF-19: Genuine Certified Telemetry Bundle -> Verified as Genuine Physical Telemetry', () => {
-      const bundle = createBaseGenuineBundle();
-      const result = EvidenceProvenanceAntiSpoofEngine.evaluateEvidence(
+    it('SPOOF-19: Genuine Certified Telemetry Bundle (TEST_ONLY ED25519) -> Verified as Physical Telemetry without production promotion', () => {
+      const { bundle, trustedKeys } = EvidenceProvenanceAntiSpoofEngine.createSignedTestPhysicalTelemetryBundle();
+      const prodAttempt = EvidenceProvenanceAntiSpoofEngine.evaluateEvidence(
         bundle,
         'SUPPORTED_BY_PHYSICAL_TELEMETRY',
         new Date().toISOString()
+      );
+      expect(prodAttempt.antiSpoofStatus).toBe('EVIDENCE_SPOOFING_DETECTED');
+      expect(prodAttempt.productionQualified).toBe(false);
+
+      const result = EvidenceProvenanceAntiSpoofEngine.evaluateEvidence(
+        bundle,
+        'SUPPORTED_BY_PHYSICAL_TELEMETRY',
+        new Date().toISOString(),
+        { trustPolicy: 'TEST_ONLY', trustedKeys }
       );
 
       expect(result.antiSpoofStatus).toBe('PASSED_VERIFIABLE_PHYSICAL');
       expect(result.derivedEvidenceLevel).toBe('SUPPORTED_BY_PHYSICAL_TELEMETRY');
       expect(result.cryptographicAttestationVerified).toBe(true);
+      expect(result.signerTrustVerified).toBe(true);
+      expect(result.productionQualified).toBe(false);
+      expect(result.trustAuthorityStatus).toBe('TEST_ONLY_AUTHORITY');
       expect(result.calibrationValid).toBe(true);
       expect(result.monotonicClockVerified).toBe(true);
       expect(result.entropyScore).toBeGreaterThan(0.01);
@@ -244,27 +256,40 @@ describe('PHASE3-LOSS-ACCOUNTING-003: EVIDENCE PROVENANCE & CAUSALITY ANTI-SPOOF
   // -------------------------------------------------------------------------
   describe('Independent Anti-Spoof Oracle Verification', () => {
 
-    it('SPOOF-21: Independent Oracle confirms genuine physical telemetry with zero discrepancies', () => {
-      const bundle = createBaseGenuineBundle();
-      const engineResult = EvidenceProvenanceAntiSpoofEngine.evaluateEvidence(bundle, 'SUPPORTED_BY_PHYSICAL_TELEMETRY');
+    it('SPOOF-21: Independent Oracle confirms genuine signed TEST_ONLY physical telemetry with zero discrepancies', () => {
+      const { bundle, trustedKeys } = EvidenceProvenanceAntiSpoofEngine.createSignedTestPhysicalTelemetryBundle();
+      const nowIso = new Date().toISOString();
+      const engineResult = EvidenceProvenanceAntiSpoofEngine.evaluateEvidence(
+        bundle,
+        'SUPPORTED_BY_PHYSICAL_TELEMETRY',
+        nowIso,
+        { trustPolicy: 'TEST_ONLY', trustedKeys }
+      );
 
       const oracleInput: OracleRawBundleInput = {
         claimedLevel: 'SUPPORTED_BY_PHYSICAL_TELEMETRY',
         hardwareRecord: {
           deviceId: bundle.attestation.hardwareDeviceId,
+          model: bundle.attestation.hardwareModel,
           serial: bundle.attestation.deviceSerialNumber,
+          firmwareVersion: bundle.attestation.hardwareFirmwareVersion,
           signature: bundle.attestation.cryptographicDeviceSignature,
+          signingKeyId: bundle.attestation.signingKeyId,
+          signatureAlgorithm: bundle.attestation.signatureAlgorithm,
           busId: bundle.attestation.busOrMacAddress
         },
         calCert: {
           certId: bundle.calibration.certificateId,
           lab: bundle.calibration.accreditedLaboratory,
+          issueDateUtc: bundle.calibration.issueDateIso,
           expiresUtc: bundle.calibration.expirationDateIso,
           uncertaintyMm: bundle.calibration.expandedUncertaintyK2Mm
         },
         sampleStream: {
           seq: bundle.rawPacket.packetSequenceNumber,
           clockNs: bundle.rawPacket.hardwareClockTickNs,
+          samplingHz: bundle.rawPacket.samplingFrequencyHz,
+          rawSamplePoints: bundle.rawPacket.rawSamplePoints,
           points: bundle.rawPacket.rawSamplePoints.map(p => ({
             t: p.timestampOffsetMs,
             v: p.channelValues.cuttingForceN
@@ -274,13 +299,20 @@ describe('PHASE3-LOSS-ACCOUNTING-003: EVIDENCE PROVENANCE & CAUSALITY ANTI-SPOOF
         machineContext: {
           machineId: bundle.machineId,
           offsetId: bundle.workOffsetId,
-          progHash: bundle.activeProgramHash
+          progHash: bundle.activeProgramHash,
+          captureTimestampUtc: bundle.captureTimestampIso
         },
-        currentCheckTimeUtc: new Date().toISOString()
+        currentCheckTimeUtc: nowIso
       };
 
-      const oracleResult = IndependentEvidenceAntiSpoofOracle.auditEvidenceIndependently(oracleInput);
+      const oracleResult = IndependentEvidenceAntiSpoofOracle.auditEvidenceIndependently(oracleInput, {
+        trustPolicy: 'TEST_ONLY',
+        trustedKeys
+      });
       expect(oracleResult.oracleVerdict).toBe('GENUINE_PHYSICAL_TELEMETRY');
+      expect(oracleResult.cryptoSignatureVerified).toBe(true);
+      expect(oracleResult.signerTrustVerified).toBe(true);
+      expect(oracleResult.productionQualified).toBe(false);
       expect(oracleResult.independentEntropyDetected).toBe(true);
 
       const comparison = IndependentEvidenceAntiSpoofOracle.compareVerdicts(engineResult, oracleResult);
@@ -359,7 +391,8 @@ describe('PHASE3-LOSS-ACCOUNTING-003: EVIDENCE PROVENANCE & CAUSALITY ANTI-SPOOF
       expect(report.causalityEnforcementEvidence).toContain('EVIDENCE_SPOOFING_ALERT');
     });
 
-    it('SPOOF-24: Legitimate physical telemetry authorizes prognostic action without alert', () => {
+    it('SPOOF-24: Legitimate signed TEST_ONLY physical telemetry authorizes prognostic action without alert', () => {
+      const { bundle, trustedKeys } = EvidenceProvenanceAntiSpoofEngine.createSignedTestPhysicalTelemetryBundle();
       const cleanPhysicalStream: StageLossMeasurement[] = [
         {
           fromStage: LifecycleStage.STAGE_06_CAM_TOOLPATH,
@@ -369,13 +402,17 @@ describe('PHASE3-LOSS-ACCOUNTING-003: EVIDENCE PROVENANCE & CAUSALITY ANTI-SPOOF
           lossCategory: 'KINEMATIC_TRACKING',
           evidenceClassification: 'SUPPORTED_BY_PHYSICAL_TELEMETRY',
           claimedPhysicalCause: 'SERVO_FOLLOWING_ERROR',
-          verifiableTelemetryBundle: createBaseGenuineBundle()
+          verifiableTelemetryBundle: bundle
         }
       ];
 
-      const report = QuantitativeLossProfiler.profileLossThread(cleanPhysicalStream, 0.100);
+      const report = QuantitativeLossProfiler.profileLossThread(cleanPhysicalStream, 0.100, {
+        trustPolicy: 'TEST_ONLY',
+        trustedKeys
+      });
 
       expect(report.spoofingDetected).toBe(false);
+      expect(report.productionQualified).toBe(false);
       expect(report.antiSpoofViolations.length).toBe(0);
       expect(report.dominantBottleneck.evidenceClassification).toBe('SUPPORTED_BY_PHYSICAL_TELEMETRY');
       expect(report.dominantBottleneck.causalStatus).toBe('PHYSICAL_CAUSE_ESTABLISHED');

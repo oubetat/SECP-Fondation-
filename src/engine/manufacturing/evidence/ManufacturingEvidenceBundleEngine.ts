@@ -1,5 +1,6 @@
 /**
  * SECP Industrial OS v2 — Manufacturing Evidence Bundle Engine
+ * Contained: separates structural manifest integrity from canonical producer trust.
  */
 
 import {
@@ -7,10 +8,14 @@ import {
   BundleManifest,
   ManufacturingEvidenceRecord,
   SignatureStatus,
-  ManufacturingEvidenceStatus,
 } from "./types";
 import { ManufacturingEvidenceHashPolicy } from "./ManufacturingEvidenceHashPolicy";
 import { EvidenceSignatureVerifier } from "./EvidenceSignatureVerifier";
+import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority,
+} from "../../trust/TrustedProducerAuthority";
+import type { TrustedProducerAuthority } from "../../trust/TrustedProducerAuthority";
 
 export class ManufacturingEvidenceBundleEngine {
   public static createBundle(
@@ -34,7 +39,8 @@ export class ManufacturingEvidenceBundleEngine {
       source: r.sourceIdentity.sourceType,
       timestamp: r.contract.eventTimestamp,
       chainSequence: r.contract.chainSequence,
-      signatureStatus: r.contract.signature ? SignatureStatus.VALID : SignatureStatus.MISSING,
+      // Legacy SHA-256 digests are NEVER reported as SignatureStatus.VALID
+      signatureStatus: r.contract.signature ? SignatureStatus.UNSUPPORTED : SignatureStatus.MISSING,
       verificationStatus: r.contract.verificationStatus,
     }));
 
@@ -70,17 +76,34 @@ export class ManufacturingEvidenceBundleEngine {
       manifest,
       bundleHash,
       bundleSignature,
+      trustStatus: "UNPROVEN",
+      isProductionAuthoritative: false,
       createdAt: Date.now(),
     };
   }
 
   public static verifyBundleIntegrity(
     bundle: ManufacturingEvidenceBundle,
-    keyRef?: string
-  ): { valid: boolean; reason: string } {
+    keyRef?: string,
+    options?: { trustAuthority?: unknown; requireProductionAuthority?: boolean }
+  ): {
+    valid: boolean;
+    integrityValid: boolean;
+    cryptographicTrustVerified: boolean;
+    trustStatus: "PASS" | "FAIL" | "UNPROVEN" | "INVALID";
+    isProductionAuthoritative: boolean;
+    reason: string;
+  } {
     const manifestHash = ManufacturingEvidenceHashPolicy.computeHash(bundle.manifest.evidenceItems);
     if (manifestHash !== bundle.manifest.manifestHash) {
-      return { valid: false, reason: "Manifest items hash mismatch (BUNDLE_INTEGRITY_FAILURE)." };
+      return {
+        valid: false,
+        integrityValid: false,
+        cryptographicTrustVerified: false,
+        trustStatus: "INVALID",
+        isProductionAuthoritative: false,
+        reason: "Manifest items hash mismatch (BUNDLE_INTEGRITY_FAILURE).",
+      };
     }
 
     const bundleStructure = {
@@ -94,16 +117,79 @@ export class ManufacturingEvidenceBundleEngine {
 
     const expectedHash = ManufacturingEvidenceHashPolicy.computeHash(bundleStructure);
     if (expectedHash !== bundle.bundleHash) {
-      return { valid: false, reason: "Bundle structure hash mismatch (BUNDLE_INTEGRITY_FAILURE)." };
+      return {
+        valid: false,
+        integrityValid: false,
+        cryptographicTrustVerified: false,
+        trustStatus: "INVALID",
+        isProductionAuthoritative: false,
+        reason: "Bundle structure hash mismatch (BUNDLE_INTEGRITY_FAILURE).",
+      };
+    }
+
+    if (
+      bundle.bundleSignature &&
+      (bundle.bundleSignature.startsWith("SIG_SIM_") ||
+        bundle.bundleSignature.startsWith("sig-int-") ||
+        bundle.bundleSignature.startsWith("SIG-DET-"))
+    ) {
+      return {
+        valid: false,
+        integrityValid: false,
+        cryptographicTrustVerified: false,
+        trustStatus: "INVALID",
+        isProductionAuthoritative: false,
+        reason: "Pseudo-signature token rejected in bundle signature.",
+      };
     }
 
     if (keyRef && bundle.bundleSignature !== "UNSIGNED_BUNDLE") {
       const expectedSig = EvidenceSignatureVerifier.generateSignature(expectedHash, keyRef);
       if (bundle.bundleSignature !== expectedSig) {
-        return { valid: false, reason: "Bundle signature validation failed." };
+        return {
+          valid: false,
+          integrityValid: false,
+          cryptographicTrustVerified: false,
+          trustStatus: "INVALID",
+          isProductionAuthoritative: false,
+          reason: "Bundle signature digest validation failed.",
+        };
       }
     }
 
-    return { valid: true, reason: "Bundle integrity & signature verified successfully." };
+    if (options?.trustAuthority !== undefined) {
+      if (!isCanonicalTrustedProducerAuthority(options.trustAuthority)) {
+        return {
+          valid: false,
+          integrityValid: true,
+          cryptographicTrustVerified: false,
+          trustStatus: "INVALID",
+          isProductionAuthoritative: false,
+          reason: "Non-canonical or spoofed trustAuthority rejected.",
+        };
+      }
+      const brand = getCanonicalAuthorityBrand(options.trustAuthority);
+      const status = (options.trustAuthority as TrustedProducerAuthority).getStatus();
+      if (!brand || status.backendStatus === "UNAVAILABLE" || !status.isProductionAuthoritative) {
+        return {
+          valid: false,
+          integrityValid: true,
+          cryptographicTrustVerified: false,
+          trustStatus: "UNPROVEN",
+          isProductionAuthoritative: false,
+          reason: `Canonical authority '${status.authorityId}' is ${status.backendStatus}; production bundle trust UNPROVEN.`,
+        };
+      }
+    }
+
+    // Without a verified asymmetric producer signature from TrustedProducerAuthority, valid stays false (fail-closed)
+    return {
+      valid: false,
+      integrityValid: true,
+      cryptographicTrustVerified: false,
+      trustStatus: "UNPROVEN",
+      isProductionAuthoritative: false,
+      reason: "Bundle digest integrity verified, but cryptographic producer trust is UNPROVEN (requires canonical TrustedProducerAuthority).",
+    };
   }
 }

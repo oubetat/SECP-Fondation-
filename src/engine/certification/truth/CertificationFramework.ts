@@ -4,6 +4,10 @@
  */
 
 import * as crypto from 'crypto';
+import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority
+} from '../../trust/TrustedProducerAuthority';
 
 export enum CertificationLevel {
   LEVEL_0_DECLARED = "LEVEL_0_DECLARED",
@@ -49,6 +53,10 @@ export interface CertificationRecord {
   readonly RevocationStatus: "ACTIVE" | "REVOKED" | "SUPERSEDED";
   readonly RevocationReason?: string;
   readonly CertificationHash: string;
+  readonly signatureScheme?: string;
+  readonly isProductionAuthoritative?: boolean;
+  readonly trustStatus?: "PASS" | "FAIL" | "UNPROVEN" | "INVALID";
+  readonly trustAuthorityStatus?: "PROVISIONED" | "UNAVAILABLE" | "TEST_ONLY";
 }
 
 export interface EvaluationContext {
@@ -261,7 +269,11 @@ export class EngineeringTruthCertificationGate {
 
     return {
       ...recordDraft,
-      CertificationHash: hash
+      CertificationHash: hash,
+      signatureScheme: 'LEGACY_SHA256_INTEGRITY_DIGEST_NON_CRYPTO',
+      isProductionAuthoritative: false,
+      trustStatus: 'UNPROVEN',
+      trustAuthorityStatus: 'UNAVAILABLE'
     };
   }
 
@@ -299,25 +311,135 @@ export class EngineeringTruthCertificationGate {
 
   /**
    * Verifies a certificate independently without trusting its fields.
+   * When requireProductionAuthority is enabled or a trustAuthority is supplied, enforces canonical TrustedProducerAuthority.
    */
-  public static verifyCertificate(record: CertificationRecord): { isValid: boolean; reason?: string } {
+  public static verifyCertificate(
+    record: CertificationRecord,
+    options?: { trustAuthority?: unknown; requireProductionAuthority?: boolean }
+  ): {
+    isValid: boolean;
+    reason?: string;
+    verdict: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+    isProductionAuthoritative: boolean;
+    trustStatus: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+    trustAuthorityStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
+  } {
+    let isProdAuth = false;
+    let trustAuthorityStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY' = 'UNAVAILABLE';
+
+    if (options?.trustAuthority !== undefined) {
+      if (!isCanonicalTrustedProducerAuthority(options.trustAuthority)) {
+        return {
+          isValid: false,
+          reason: 'Non-canonical or spoofed trustAuthority rejected.',
+          verdict: 'INVALID',
+          isProductionAuthoritative: false,
+          trustStatus: 'INVALID',
+          trustAuthorityStatus: 'UNAVAILABLE'
+        };
+      }
+      const brand = getCanonicalAuthorityBrand(options.trustAuthority);
+      const status = options.trustAuthority.getStatus();
+      if (
+        !brand ||
+        status.authorityId !== brand.authorityId ||
+        status.environment !== brand.environment ||
+        status.backendStatus !== brand.backendStatus ||
+        (status.isProductionAuthoritative && !brand.externalRootAnchorVerified)
+      ) {
+        return {
+          isValid: false,
+          reason: 'Canonical trust authority brand consistency check failed.',
+          verdict: 'INVALID',
+          isProductionAuthoritative: false,
+          trustStatus: 'INVALID',
+          trustAuthorityStatus: 'UNAVAILABLE'
+        };
+      }
+      trustAuthorityStatus = status.backendStatus;
+      isProdAuth =
+        status.isProductionAuthoritative &&
+        status.environment === 'PRODUCTION' &&
+        status.backendStatus === 'PROVISIONED';
+    }
+
+    if ((record as any)?.isProductionAuthoritative === true && !isProdAuth) {
+      return {
+        isValid: false,
+        reason: 'Untrusted metadata substitution: isProductionAuthoritative=true without canonical production TrustedProducerAuthority.',
+        verdict: 'INVALID',
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus
+      };
+    }
+
+    if ((record as any)?.trustStatus === 'PASS' && !isProdAuth) {
+      return {
+        isValid: false,
+        reason: 'Untrusted metadata substitution: trustStatus=PASS without canonical production TrustedProducerAuthority.',
+        verdict: 'INVALID',
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus
+      };
+    }
+
     if (record.VerificationStatus === "TAMPER_DETECTED" || record.RevocationStatus === "REVOKED") {
-      return { isValid: false, reason: record.RevocationReason || "Certificate is revoked or tamper has been detected" };
+      return {
+        isValid: false,
+        reason: record.RevocationReason || "Certificate is revoked or tamper has been detected",
+        verdict: 'INVALID',
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus
+      };
     }
 
     const calculatedHash = this.computeHash(record);
     if (calculatedHash !== record.CertificationHash) {
-      return { isValid: false, reason: "CertificationHash mismatch. Immutability violation detected!" };
+      return {
+        isValid: false,
+        reason: "CertificationHash mismatch. Immutability violation detected!",
+        verdict: 'INVALID',
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus
+      };
     }
 
-    // Verify signature format
+    // Verify integrity digest format
     const expectedSigPayload = `${record.CertificationId}:${record.CertificationLevel}:${record.Verdict}:${record.IssuedAt}`;
     const expectedSig = `SIG_ECC_${crypto.createHash('sha256').update(expectedSigPayload).digest('hex').substring(0, 32).toUpperCase()}`;
     if (record.Provenance.signature !== expectedSig) {
-      return { isValid: false, reason: "Cryptographic provenance signature is invalid" };
+      return {
+        isValid: false,
+        reason: "Integrity provenance digest is invalid",
+        verdict: 'INVALID',
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus
+      };
     }
 
-    return { isValid: true };
+    if (options?.requireProductionAuthority && !isProdAuth) {
+      return {
+        isValid: false,
+        reason: "Legacy SIG_ECC digest is integrity-only and lacks canonical TrustedProducerAuthority verification.",
+        verdict: 'UNPROVEN',
+        isProductionAuthoritative: false,
+        trustStatus: 'UNPROVEN',
+        trustAuthorityStatus
+      };
+    }
+
+    return {
+      isValid: true,
+      verdict: isProdAuth ? 'PASS' : 'UNPROVEN',
+      isProductionAuthoritative: isProdAuth,
+      trustStatus: isProdAuth ? 'PASS' : 'UNPROVEN',
+      trustAuthorityStatus
+    };
   }
 
   /**

@@ -1,3 +1,5 @@
+import { pureSha256 } from '../../polyfills/crypto';
+
 export interface SECP080AuditHashChain {
   finalVerdictHash: string;
   chainValid: boolean;
@@ -5,19 +7,23 @@ export interface SECP080AuditHashChain {
 }
 
 export class SECP080CryptographicChain {
-  public static buildChain(inputs: any): SECP080AuditHashChain {
-    // Generate deterministic hash from the input fields
-    let hash = 0x1a2b3c4d;
+  public static buildChain(inputs: unknown): SECP080AuditHashChain {
     const payload = JSON.stringify(inputs);
-    for (let i = 0; i < payload.length; i++) {
-      hash = Math.imul(hash ^ payload.charCodeAt(i), 16777619);
-    }
-    const finalVerdictHash = '0x' + (hash >>> 0).toString(16).padStart(8, '0');
+    const hasInput = typeof payload === 'string' && payload.length > 0 && payload !== 'undefined' && payload !== 'null';
+    const finalVerdictHash = hasInput ? pureSha256(payload) : '';
+    const linkCount =
+      inputs && typeof inputs === 'object' && !Array.isArray(inputs)
+        ? Object.keys(inputs as Record<string, unknown>).length
+        : Array.isArray(inputs)
+          ? inputs.length
+          : hasInput
+            ? 1
+            : 0;
 
     return {
       finalVerdictHash,
-      chainValid: true,
-      linkCount: 15
+      chainValid: hasInput && /^[0-9a-f]{64}$/.test(finalVerdictHash),
+      linkCount
     };
   }
 }

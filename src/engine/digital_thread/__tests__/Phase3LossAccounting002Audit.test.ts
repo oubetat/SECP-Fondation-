@@ -97,7 +97,8 @@ describe('PHASE3-LOSS-ACCOUNTING-002: INDEPENDENT FORENSIC VALIDATION & CAUSALIT
       expect(report.causalityEnforcementEvidence).toContain('CAUSALITY_FIREWALL_ENFORCED');
     });
 
-    it('permits physical causality ONLY when supported by real telemetry bundle', () => {
+    it('permits physical causality ONLY when supported by cryptographically signed physical telemetry bundle', () => {
+      const { bundle, trustedKeys } = EvidenceProvenanceAntiSpoofEngine.createSignedTestPhysicalTelemetryBundle();
       const physicalLossStream: StageLossMeasurement[] = [
         {
           fromStage: LifecycleStage.STAGE_06_CAM_TOOLPATH,
@@ -114,15 +115,19 @@ describe('PHASE3-LOSS-ACCOUNTING-002: INDEPENDENT FORENSIC VALIDATION & CAUSALIT
             feedrateMmPerMin: 12000,
             curvatureRadiusMm: 2.5
           },
-          verifiableTelemetryBundle: EvidenceProvenanceAntiSpoofEngine.createGenuinePhysicalTelemetryBundle()
+          verifiableTelemetryBundle: bundle
         }
       ];
 
-      const report = QuantitativeLossProfiler.profileLossThread(physicalLossStream, 0.080);
+      const report = QuantitativeLossProfiler.profileLossThread(physicalLossStream, 0.080, {
+        trustPolicy: 'TEST_ONLY',
+        trustedKeys
+      });
       expect(report.dominantBottleneck.causalStatus).toBe('PHYSICAL_CAUSE_ESTABLISHED');
       expect(report.dominantBottleneck.verifiedPhysicalCause).toBe('SERVO_FOLLOWING_ERROR_CORNERING');
       expect(report.dominantBottleneck.claimType).toBe('PROGNOSTIC_PREDICTION');
       expect(report.overallClaimType).toBe('PROGNOSTIC_PREDICTION');
+      expect(report.productionQualified).toBe(false);
     });
   });
 
@@ -350,7 +355,8 @@ describe('PHASE3-LOSS-ACCOUNTING-002: INDEPENDENT FORENSIC VALIDATION & CAUSALIT
   // SECTION 6: ADVERSARIAL SCENARIOS (A THROUGH H)
   // -------------------------------------------------------------------------
   describe('Adversarial Scenarios (A through H)', () => {
-    it('Scenario A: Large loss with valid physical telemetry establishing true causality', () => {
+    it('Scenario A: Large loss with valid signed physical telemetry establishing true causality', () => {
+      const { bundle, trustedKeys } = EvidenceProvenanceAntiSpoofEngine.createSignedTestPhysicalTelemetryBundle();
       const stream: StageLossMeasurement[] = [
         {
           fromStage: LifecycleStage.STAGE_06_CAM_TOOLPATH,
@@ -366,10 +372,13 @@ describe('PHASE3-LOSS-ACCOUNTING-002: INDEPENDENT FORENSIC VALIDATION & CAUSALIT
             axisFollowingErrorMm: 0.145,
             dynamometerForcesN: { fc: 2200, ff: 950, fp: 1400 }
           },
-          verifiableTelemetryBundle: EvidenceProvenanceAntiSpoofEngine.createGenuinePhysicalTelemetryBundle()
+          verifiableTelemetryBundle: bundle
         }
       ];
-      const rep = QuantitativeLossProfiler.profileLossThread(stream, 0.200);
+      const rep = QuantitativeLossProfiler.profileLossThread(stream, 0.200, {
+        trustPolicy: 'TEST_ONLY',
+        trustedKeys
+      });
       expect(rep.dominantBottleneck.causalStatus).toBe('PHYSICAL_CAUSE_ESTABLISHED');
       expect(rep.dominantBottleneck.verifiedPhysicalCause).toBe('DYNAMIC_CHALLENGE_HIGH_DEFLECTION');
     });

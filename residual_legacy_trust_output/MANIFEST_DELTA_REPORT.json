@@ -1,0 +1,27 @@
+{
+  "missionId": "SECP-RESIDUAL-LEGACY-TRUST-PATHS-AND-TEST-SEMANTICS-REMEDIATION-001",
+  "historicalManifestsUntouched": true,
+  "trust_consumption_contract_output": {
+    "exists": true,
+    "total": 31,
+    "ok": 31,
+    "mismatched": []
+  },
+  "legacy_trust_containment_output": {
+    "exists": true,
+    "total": 41,
+    "ok": 40,
+    "mismatched": [
+      "src/components/CertificationPanel.tsx"
+    ]
+  },
+  "trust_authority_bypass_audit_output": {
+    "exists": true,
+    "total": 14,
+    "ok": 12,
+    "mismatched": [
+      "src/engine/trust/TrustedProducerAuthority.ts",
+      "src/engine/certification/HardAcceptanceGate350.ts"
+    ]
+  }
+}

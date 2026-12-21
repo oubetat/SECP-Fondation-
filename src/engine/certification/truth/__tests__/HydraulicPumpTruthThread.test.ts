@@ -177,10 +177,10 @@ describe('Hydraulic Pump Engineering Truth Thread Benchmark', () => {
         canonicalGeometryHash: 'GEOM-PUMP-A',
         artifactHash: 'GCODE-PUMP-A',
         evidenceRecords: [
-            { evidenceType: 'CAD', artifactContentHash: revA.revisionHash, entityId: 'HYDRAULIC-PUMP-001' },
-            { evidenceType: 'SIMULATION', artifactContentHash: simulationA.provenanceHash, entityId: 'HYDRAULIC-PUMP-001' },
-            { evidenceType: 'MANUFACTURING', artifactContentHash: 'RUN-01', entityId: 'HYDRAULIC-PUMP-001' },
-            { evidenceType: 'METROLOGY', artifactContentHash: 'INSP-01', entityId: 'HYDRAULIC-PUMP-001' }
+            { evidenceType: 'CAD', artifactContentHash: revA.revisionHash, entityId: 'HYDRAULIC-PUMP-001', status: revA.revisionHash ? 'VERIFIED' : 'UNPROVEN' },
+            { evidenceType: 'SIMULATION', artifactContentHash: simulationA.provenanceHash, entityId: 'HYDRAULIC-PUMP-001', status: simulationA.provenanceHash ? 'VERIFIED' : 'UNPROVEN' },
+            { evidenceType: 'MANUFACTURING', artifactContentHash: 'RUN-01', entityId: 'HYDRAULIC-PUMP-001', status: pmaVerdict.status === 'ACCEPTED' ? 'VERIFIED' : 'UNPROVEN' },
+            { evidenceType: 'METROLOGY', artifactContentHash: 'INSP-01', entityId: 'HYDRAULIC-PUMP-001', status: pmaVerdict.status === 'ACCEPTED' ? 'VERIFIED' : 'UNPROVEN' }
         ],
         verificationSummaries: [
             { status: 'SUCCESS', details: 'Design verified' },

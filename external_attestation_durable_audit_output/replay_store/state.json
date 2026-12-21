@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "SECP-ATTEST-STATE-V1",
+  "storeId": "SECP-EXT-ATTEST-STORE-TEST_ONLY",
+  "environment": "TEST_ONLY",
+  "sequence": 1,
+  "headDigest": "63335326946e2893bcfa44cacbde4cf979118ebcbea84b730806c40684ca7a27",
+  "updatedAtIso": "2026-12-20T11:54:01.529Z",
+  "consumedAttestations": {},
+  "consumedSessionKeys": {},
+  "revokedRunners": {},
+  "revokedCertificates": {
+    "CERT-SECP183-d555aad2e407": {
+      "reason": "TAMPERED_PACKAGE",
+      "timestampIso": "2026-12-20T11:54:01.529Z",
+      "sequence": 1
+    }
+  }
+}

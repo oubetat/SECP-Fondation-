@@ -1,11 +1,29 @@
 import { EnterpriseEvidenceEngine } from './EnterpriseEvidenceEngine';
 import { EvidenceVerdict, EnterpriseEvidenceBundle } from './types';
 import { EvidenceCanonicalizer } from './EvidenceCanonicalizer';
+import {
+  evaluateCanonicalTrustConsumption,
+  type CanonicalCertificationEligibility,
+  type CanonicalTrustVerdict
+} from '../trust/CanonicalTrustConsumptionContract';
+
+export interface EnterpriseBundleVerificationResult {
+  readonly verdict: EvidenceVerdict;
+  readonly details: string[];
+  readonly integrityOnly: true;
+  readonly trustStatus: CanonicalTrustVerdict;
+  readonly trustAuthorityStatus: 'UNAVAILABLE';
+  readonly producerAuthorizationStatus: 'UNPROVEN';
+  readonly isProductionAuthoritative: false;
+  readonly eligibleForProductionCertification: false;
+  readonly certificationEligibility: CanonicalCertificationEligibility;
+  readonly trustContractReasons: readonly string[];
+}
 
 export class IndependentEnterpriseEvidenceVerifier {
   public static verifyBundle(
     bundle: EnterpriseEvidenceBundle
-  ): { verdict: EvidenceVerdict; details: string[] } {
+  ): EnterpriseBundleVerificationResult {
     const details: string[] = [];
 
     // 1. Verify Bundle Hash
@@ -37,13 +55,35 @@ export class IndependentEnterpriseEvidenceVerifier {
       }
     }
 
-    // 4. Verify Provenance
-    const recomputedProvHash = EvidenceCanonicalizer.sha256(EvidenceCanonicalizer.canonicalize(bundle.provenance));
-    // We don't enforce outputHash matching bundleHash here because of potential circularity, 
-    // but we ensure provenance hasn't been tampered with relative to the bundle's stored state.
-    // The bundleHash itself covers the provenanceHash, which covers the provenance object.
+    // 4. Verify Provenance hash integrity (bundleHash covers provenance object; no producer signature check)
+    EvidenceCanonicalizer.sha256(EvidenceCanonicalizer.canonicalize(bundle.provenance));
 
     const verdict: EvidenceVerdict = details.length === 0 ? 'VALID' : 'CORRUPTED';
-    return { verdict, details };
+    const decision = evaluateCanonicalTrustConsumption({
+      integrityStatus: verdict === 'VALID' ? 'INTACT' : 'FAILED',
+      signatureStatus: 'UNAVAILABLE',
+      producerAuthorizationStatus: 'UNPROVEN',
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      engineeringValidationStatus: verdict === 'VALID' ? 'UNPROVEN' : 'FAILED',
+      integrityOnly: true,
+      requireProductionAuthority: true
+    });
+
+    return {
+      verdict,
+      details,
+      integrityOnly: true,
+      trustStatus: decision.trustStatus,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      producerAuthorizationStatus: 'UNPROVEN',
+      isProductionAuthoritative: false,
+      eligibleForProductionCertification: false,
+      certificationEligibility: decision.certificationEligibility,
+      trustContractReasons: Object.freeze([
+        ...decision.reasons,
+        'INDEPENDENT_PLM_VERIFIER_INTEGRITY_ONLY'
+      ])
+    };
   }
 }

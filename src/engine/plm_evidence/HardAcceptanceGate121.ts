@@ -1,9 +1,26 @@
 import { EnterpriseEvidenceEngine } from './EnterpriseEvidenceEngine';
 import { IndependentEnterpriseEvidenceVerifier } from './IndependentEnterpriseEvidenceVerifier';
 import { EvidenceProvenance, EnterpriseEvidence } from './types';
+import {
+  evaluateCanonicalTrustConsumption,
+  type CanonicalCertificationEligibility,
+  type CanonicalTrustVerdict
+} from '../trust/CanonicalTrustConsumptionContract';
+
+export interface Gate121Result {
+  readonly passed: boolean;
+  readonly checks: any[];
+  readonly integrityOnly: true;
+  readonly trustStatus: CanonicalTrustVerdict;
+  readonly trustAuthorityStatus: 'UNAVAILABLE';
+  readonly isProductionAuthoritative: false;
+  readonly eligibleForProductionCertification: false;
+  readonly certificationEligibility: CanonicalCertificationEligibility;
+  readonly trustContractReasons: readonly string[];
+}
 
 export class HardAcceptanceGate121 {
-  public static evaluate(): { passed: boolean; checks: any[] } {
+  public static evaluate(): Gate121Result {
     const engine = new EnterpriseEvidenceEngine();
     const checks: any[] = [];
 
@@ -117,6 +134,29 @@ export class HardAcceptanceGate121 {
     });
 
     const passed = checks.every(c => c.passed);
-    return { passed, checks };
+    const decision = evaluateCanonicalTrustConsumption({
+      integrityStatus: passed ? 'INTACT' : 'FAILED',
+      signatureStatus: 'UNAVAILABLE',
+      producerAuthorizationStatus: 'UNPROVEN',
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      engineeringValidationStatus: passed ? 'UNPROVEN' : 'FAILED',
+      integrityOnly: true,
+      requireProductionAuthority: true
+    });
+    return {
+      passed,
+      checks,
+      integrityOnly: true,
+      trustStatus: decision.trustStatus,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      eligibleForProductionCertification: false,
+      certificationEligibility: decision.certificationEligibility,
+      trustContractReasons: Object.freeze([
+        ...decision.reasons,
+        'GATE_121_PLM_INTEGRITY_ONLY_NON_AUTHORITATIVE'
+      ])
+    };
   }
 }

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 2,
+  "headDigest": "3bad479b9a77019a965653e426ad7cce21ab16ef7655e8d543ef37a5a916d2b1",
+  "updatedAtIso": "2026-12-20T11:41:20.722Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-EXT-ATTEST-AUDIT-001",
+      "evidenceType": "VERIFICATION_EVIDENCE",
+      "canonicalRevision": "SECP-REV-EXT-ATTEST-AUDIT-001",
+      "canonicalArtifactHash": "757363e8ef06808106d128aa00b614ff9c7218022b860b2a12a0b108fbe6342b",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "f1d781929af28dcdd7f8833018ebfb0eb64374f042927a188eb74e4d0427a867",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "52003c66fb4756fa2716d48026c605ae1fd9adaf177ecd9fa562936ed4ec0f6a",
+      "persistedAtIso": "2026-12-20T11:41:20.720Z"
+    },
+    {
+      "sequence": 2,
+      "evidenceId": "EVID-EXT-ATTEST-ADVERSARIAL-002",
+      "evidenceType": "VERIFICATION_EVIDENCE",
+      "canonicalRevision": "SECP-REV-EXT-ATTEST-AUDIT-001",
+      "canonicalArtifactHash": "757363e8ef06808106d128aa00b614ff9c7218022b860b2a12a0b108fbe6342b",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "66501e608a092ea0c37bfe5e8bc3a3349d858837becefc12f0b45cebc5f1458d",
+      "previousRecordDigest": "52003c66fb4756fa2716d48026c605ae1fd9adaf177ecd9fa562936ed4ec0f6a",
+      "recordDigest": "3bad479b9a77019a965653e426ad7cce21ab16ef7655e8d543ef37a5a916d2b1",
+      "persistedAtIso": "2026-12-20T11:41:20.722Z"
+    }
+  ]
+}

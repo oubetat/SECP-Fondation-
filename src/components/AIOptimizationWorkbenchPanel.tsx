@@ -487,8 +487,8 @@ export const AIOptimizationWorkbenchPanel: React.FC = () => {
                   </div>
                 </div>
 
-                <span className="px-3 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-xs text-slate-300">
-                  PATCH-309 APPROVED
+                <span className={`px-3 py-1 bg-slate-900 border rounded font-mono text-xs ${gateReport.passed ? 'border-emerald-700 text-emerald-300' : 'border-red-700 text-red-300'}`}>
+                  {gateReport.passed ? 'PATCH-309 LOCAL PASS' : 'PATCH-309 FAILED'}
                 </span>
               </div>
 

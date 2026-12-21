@@ -1,0 +1,17 @@
+{
+  "missionId": "SECP-PERSISTENT-ATTESTATION-STATE-TAMPER-AND-ROLLBACK-RESILIENCE-001",
+  "suite": "PersistentAttestationTamperRollbackResilience.test.ts",
+  "result": "11/11 PASS",
+  "crashStepsVerified": [
+    "BEFORE_MARKERS",
+    "AFTER_ATT_MARKER",
+    "BEFORE_LEDGER",
+    "BEFORE_STATE_RENAME",
+    "BEFORE_ANCHOR_RENAME"
+  ],
+  "revocationCrashStepsVerified": [
+    "BEFORE_STATE_RENAME",
+    "BEFORE_ANCHOR_RENAME"
+  ],
+  "multiProcessRaceVerified": "4 spawned OS processes: 1 winner, 3 ATTESTATION_REPLAY_DETECTED, valid sequence=1"
+}

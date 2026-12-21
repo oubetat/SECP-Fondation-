@@ -260,22 +260,22 @@ export const FullIndustrialOSAuditDashboard: React.FC = () => {
 
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3 font-mono text-xs">
                 {[
-                  { step: '01. REQUIREMENT', desc: 'Formal functional specification bound to PLM ID', status: 'VERIFIED' },
-                  { step: '02. IMPLEMENTATION', desc: 'Type-safe exact B-Rep & solver source modules', status: 'VERIFIED' },
-                  { step: '03. EXECUTION', desc: 'Real WebGPU shader / WASM SIMD compute dispatch', status: 'VERIFIED' },
-                  { step: '04. UNIT TEST', desc: 'Deterministic parameterized unit tests', status: 'VERIFIED' },
-                  { step: '05. MATH VERIFY', desc: 'Exact analytical benchmark & residual convergence', status: 'VERIFIED' },
-                  { step: '06. NUMERICAL VERIFY', desc: 'CPU vs GPU double-precision parity checks', status: 'VERIFIED' },
-                  { step: '07. INDEP. REVIEW', desc: 'Blind external CAD/CAE/CAM cross-comparison', status: 'VERIFIED' },
-                  { step: '08. PHYSICAL VALID', desc: 'Sim2Real sensor telemetry residual alignment', status: 'VERIFIED' },
-                  { step: '09. PROD QUALIFIED', desc: 'Crash recovery, long-run memory, 100k assembly', status: 'VERIFIED' },
-                  { step: '10. FULL AUDIT (349)', desc: 'Zero-trust Merkle signed truth classification', status: 'VERIFIED' },
+                  { step: '01. REQUIREMENT', desc: 'Formal functional specification bound to PLM ID', status: 'STATIC OVERVIEW' },
+                  { step: '02. IMPLEMENTATION', desc: 'Type-safe exact B-Rep & solver source modules', status: 'STATIC OVERVIEW' },
+                  { step: '03. EXECUTION', desc: 'Real WebGPU shader / WASM SIMD compute dispatch', status: 'UNPROVEN' },
+                  { step: '04. UNIT TEST', desc: 'Deterministic parameterized unit tests', status: 'UNPROVEN' },
+                  { step: '05. MATH VERIFY', desc: 'Exact analytical benchmark & residual convergence', status: 'UNPROVEN' },
+                  { step: '06. NUMERICAL VERIFY', desc: 'CPU vs GPU double-precision parity checks', status: 'UNPROVEN' },
+                  { step: '07. INDEP. REVIEW', desc: 'Blind external CAD/CAE/CAM cross-comparison', status: 'UNPROVEN' },
+                  { step: '08. PHYSICAL VALID', desc: 'Sim2Real sensor telemetry residual alignment', status: 'UNPROVEN' },
+                  { step: '09. PROD QUALIFIED', desc: 'Crash recovery, long-run memory, 100k assembly', status: 'NOT CERTIFIED' },
+                  { step: '10. FULL AUDIT (350)', desc: 'Zero-trust Merkle signed truth classification', status: 'NOT CERTIFIED' },
                 ].map((tier, idx) => (
                   <div key={idx} className="bg-slate-950 border border-slate-800 rounded-lg p-3 flex flex-col justify-between">
                     <div className="font-bold text-amber-300">{tier.step}</div>
                     <div className="text-[11px] text-slate-400 mt-2 leading-relaxed">{tier.desc}</div>
-                    <div className="mt-3 inline-flex items-center gap-1 text-[10px] text-emerald-400 font-bold">
-                      <CheckCircle2 className="w-3 h-3" /> {tier.status}
+                    <div className="mt-3 inline-flex items-center gap-1 text-[10px] text-amber-400 font-bold">
+                      {tier.status}
                     </div>
                   </div>
                 ))}

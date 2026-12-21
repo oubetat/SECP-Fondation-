@@ -1,0 +1,60 @@
+{
+  "missionId": "SECP-GATE183-CRITERION-21-AND-EXTERNAL-REPRODUCTION-QUALIFICATION-001",
+  "generatedAt": "2026-12-20T10:35:14.210Z",
+  "criterion": {
+    "id": 21,
+    "name": "Oracle Level 4 Certification",
+    "category": "ORACLE",
+    "file": "src/engine/reproducibility/HardAcceptanceGate183.ts",
+    "lines": "344-368"
+  },
+  "statusUnderTestOnly": "FAIL (INTENTIONAL ARCHITECTURAL BLOCK — NOT A BUG)",
+  "exactDetailsUnderTestOnly": "BLOCKED (PRODUCTION_PKI_AND_EXTERNAL_CLEAN_RUNNER_UNAVAILABLE; level=LEVEL_2_NUMERICAL_REPRODUCIBILITY; trust=TEST_ONLY; prodAuth=false; scope=IN_PROCESS_SIMULATED)",
+  "fourMandatoryConditionsForCriterion21": [
+    {
+      "condition": "certPass.isCertified === true",
+      "underTestOnly": true,
+      "reason": "Oracle can issue a TEST_ONLY certificate locally when asymmetric keys verify evidence."
+    },
+    {
+      "condition": "certPass.certificationLevel === 'LEVEL_4_INDEPENDENT_CERTIFICATION'",
+      "underTestOnly": "LEVEL_2_NUMERICAL_REPRODUCIBILITY",
+      "reason": "LEVEL_4 is strictly gated on isProdAuthoritative === true AND desiredMode === STRICT (IndependentReproductionOracle.ts:482-486). Under TEST_ONLY it caps at LEVEL_2_NUMERICAL_REPRODUCIBILITY."
+    },
+    {
+      "condition": "certPass.isProductionAuthoritative === true",
+      "underTestOnly": false,
+      "reason": "TrustedProducerAuthority.createEphemeralTestAuthority and CanonicalAuthorityBrand forbid TEST_ONLY authorities from holding isProductionAuthoritative=true (requireProductionAuthority=true returns TEST_ONLY_CANNOT_AUTHORIZE_PRODUCTION)."
+    },
+    {
+      "condition": "certPass.executionScope === 'EXTERNAL_CLEAN_CONTAINER'",
+      "underTestOnly": "IN_PROCESS_SIMULATED",
+      "reason": "Host has no OCI/Docker/Podman/gVisor container runner; execution runs IN_PROCESS_SIMULATED only."
+    }
+  ],
+  "directOracleProof": {
+    "testOnlyStrict": {
+      "isCertified": true,
+      "certificationLevel": "LEVEL_2_NUMERICAL_REPRODUCIBILITY",
+      "trustStatus": "TEST_ONLY",
+      "isProductionAuthoritative": false,
+      "executionScope": "IN_PROCESS_SIMULATED"
+    },
+    "testOnlyEscalatedToProd": {
+      "isCertified": false,
+      "trustStatus": "REJECTED",
+      "blocker": "TEST_ONLY_CANNOT_AUTHORIZE_PRODUCTION"
+    },
+    "falseExternalScopeRejected": {
+      "isCertified": false,
+      "trustStatus": "REJECTED",
+      "blocker": "FALSE_EXTERNAL_EXECUTION_CLAIM"
+    }
+  },
+  "separationOfTrustLayers": {
+    "computationalMatch": "Proven locally (26/26 computational criteria, deterministic physics + 10-stage compare)",
+    "cryptographicSignatureTestOnly": "Proven in TEST_ONLY (ED25519 & ECDSA-P256-SHA256 asymmetric verification; proves integrity/key possession only)",
+    "externalIsolationContainer": "BLOCKED (no OCI/Docker/Podman/runsc daemon in runtime; executionScope=IN_PROCESS_SIMULATED)",
+    "productionAuthorityPKI": "UNAVAILABLE (no external PKI/KMS/HSM root anchor; isProductionAuthoritative=false)"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-30486db925ea9135b2a9c3e935674052",
+  "evidenceType": "SECURITY_EVIDENCE",
+  "canonicalRevision": "SECP-CANONICAL-TRUST-CONSUMPTION-CONTRACT-ENFORCEMENT-001",
+  "canonicalArtifactHash": "65b4ef19472a269442cfbc8801e4738d2e03527d75c1dedc7243b190db36e43f",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "enforce_canonical_trust_consumption_contract",
+    "producerType": "ENGINE",
+    "producerId": "capability:security.auditor",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "ba152a617d82a4cef11ce37b19f5e774e630a417e613f9b41d1a56457b25982e",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "6e6028813512291f20d9145c74567683e426044a8b233f404242b6b20b04a72b",
+  "persistedAtIso": "2026-12-20T08:26:38.071Z",
+  "envelope": {
+    "evidenceId": "EVID-30486db925ea9135b2a9c3e935674052",
+    "evidenceType": "SECURITY_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-30486db925ea9135b2a9c3e935674052",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-20T08:26:38.068Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "enforce_canonical_trust_consumption_contract",
+      "producerType": "ENGINE",
+      "producerId": "capability:security.auditor",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "SECP-CANONICAL-TRUST-CONSUMPTION-CONTRACT-ENFORCEMENT-001"
+    },
+    "payload": {
+      "missionId": "SECP-CANONICAL-TRUST-CONSUMPTION-CONTRACT-ENFORCEMENT-001",
+      "verdict": "BLOCKED — PRODUCTION TRUST INFRASTRUCTURE UNAVAILABLE",
+      "bundleDigestSha256": "65b4ef19472a269442cfbc8801e4738d2e03527d75c1dedc7243b190db36e43f",
+      "testsPassed": 223,
+      "testsFailed": 4
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "2145dd8bcd25ab2c84828a46e2e0b20182574be8143533c32377f57d75860358",
+      "envelopeHash": "8ca56cbb5e472a898493ee75d3b0e1f48326a3a7ff1fe755b42e428282841a29",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

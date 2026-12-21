@@ -130,6 +130,8 @@ export enum ManufacturingEvidenceStatus {
   INSUFFICIENT = "INSUFFICIENT",
   UNDETERMINED = "UNDETERMINED",
   INVALID = "INVALID",
+  AUTHENTICITY_UNPROVEN = "AUTHENTICITY_UNPROVEN",
+  INTEGRITY_VERIFIED_ONLY = "INTEGRITY_VERIFIED_ONLY",
   MANUFACTURING_VERIFIED = "MANUFACTURING_VERIFIED"
 }
 
@@ -170,7 +172,11 @@ export interface ManufacturingEvidenceContract {
   chainSequence: number;
   signature?: string;
   signingIdentity?: string;
+  signatureScheme?: string;
   verificationStatus: ManufacturingEvidenceStatus;
+  trustStatus?: "PASS" | "FAIL" | "UNPROVEN" | "INVALID";
+  isProductionAuthoritative?: boolean;
+  cryptographicTrustVerified?: boolean;
   recordingMode?: "ORIGINAL" | "RETROSPECTIVE";
 }
 
@@ -290,6 +296,8 @@ export interface ManufacturingEvidenceBundle {
   manifest: BundleManifest;
   bundleHash: string;
   bundleSignature: string;
+  trustStatus?: "PASS" | "FAIL" | "UNPROVEN" | "INVALID";
+  isProductionAuthoritative?: boolean;
   createdAt: number;
 }
 
@@ -314,6 +322,8 @@ export interface HardAcceptanceResult112 {
   totalChecks: number;
   passedChecks: number;
   verdict: ManufacturingEvidenceStatus;
+  trustStatus?: "PASS" | "FAIL" | "UNPROVEN" | "INVALID";
+  isProductionAuthoritative?: boolean;
   timestamp: string;
   details: { checkName: string; status: "PASS" | "FAIL"; evidence: string }[];
 }

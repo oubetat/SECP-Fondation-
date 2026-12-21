@@ -29,6 +29,10 @@ import {
   ProofCaseCertificationRecord,
   CertificationRiskItem
 } from '../engine/certification/SECPProductionCertificationTypes';
+import {
+  detectTrustMetadataContradiction,
+  evaluateCanonicalTrustConsumption
+} from '../engine/trust/CanonicalTrustConsumptionContract';
 
 export interface ProductionCertificationDashboardProps {
   reportOverride?: Gate350ExecutionReport | null;
@@ -181,7 +185,43 @@ export const ProductionCertificationDashboard: React.FC<ProductionCertificationD
     unprovenChecks === 0
   );
 
-  // Strict fail-closed derivation: UI never claims CERTIFIED or LEVEL_7 unless every canonical condition holds.
+  // Strict fail-closed derivation: UI never claims CERTIFIED or LEVEL_7 unless every canonical condition
+  // AND the Canonical Trust Consumption Contract are satisfied with zero contradictions.
+  const trustContradictions = useMemo(
+    () => (report ? [...detectTrustMetadataContradiction(report), ...detectTrustMetadataContradiction(manifest)] : []),
+    [report, manifest]
+  );
+
+  const trustContractDecision = useMemo(() => {
+    if (!report) {
+      return null;
+    }
+    return evaluateCanonicalTrustConsumption({
+      integrityStatus: failedChecks > 0 || invalidChecks > 0 ? 'FAILED' : hasCompleteChecks ? 'INTACT' : 'UNPROVEN',
+      signatureStatus:
+        signatureStatus === 'AUTHENTIC'
+          ? 'AUTHENTIC'
+          : signatureStatus === 'INVALID'
+            ? 'INVALID'
+            : signatureStatus === 'UNAVAILABLE'
+              ? 'UNAVAILABLE'
+              : 'UNPROVEN',
+      hasSignatureBytes: Boolean(manifest?.cryptographicSignature && manifest.cryptographicSignature.trim().length > 0),
+      producerAuthorizationStatus:
+        report.trustStatus === 'PASS' && report.isProductionAuthoritative === true
+          ? 'AUTHORIZED'
+          : report.trustStatus === 'FAIL' || report.trustStatus === 'INVALID'
+            ? 'UNAUTHORIZED'
+            : 'UNPROVEN',
+      trustAuthorityStatus: report.trustAuthorityStatus,
+      isProductionAuthoritative: report.isProductionAuthoritative,
+      engineeringValidationStatus: failedChecks > 0 ? 'FAILED' : hasCompleteChecks ? 'VALIDATED' : 'UNPROVEN',
+      trustStatus: report.trustStatus,
+      certificationStatus: report.verdict,
+      requireProductionAuthority: true
+    });
+  }, [report, manifest, failedChecks, invalidChecks, hasCompleteChecks, signatureStatus]);
+
   const isVerifiedCertified = Boolean(
     report &&
     report.verdict === ProductionCertificationVerdict.CERTIFIED &&
@@ -189,7 +229,10 @@ export const ProductionCertificationDashboard: React.FC<ProductionCertificationD
     engineState === CertificationStateMachine.CERTIFIED &&
     hasCompleteChecks &&
     hasAuthenticSignature &&
-    openCriticalRisks.length === 0
+    openCriticalRisks.length === 0 &&
+    trustContradictions.length === 0 &&
+    trustContractDecision?.eligibleForProductionCertification === true &&
+    trustContractDecision?.isProductionAuthoritative === true
   );
 
   const isClaimRejected = Boolean(

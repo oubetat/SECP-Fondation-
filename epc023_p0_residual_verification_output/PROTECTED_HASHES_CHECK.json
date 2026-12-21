@@ -1,0 +1,35 @@
+{
+  "bundleClass": "Integrity-Verified Evidence Bundle",
+  "missionId": "SECP-EPC023-P0-RESIDUAL-FAILURE-ROOT-CAUSE-AND-TRUST-CONSUMER-VERIFICATION-001",
+  "cryptographicallySigned": false,
+  "productionQualified": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "verifiedAt": "2026-12-21T02:23:30.000Z",
+  "allMatched": true,
+  "protectedFiles": [
+    {
+      "path": "src/engine/certification/HardAcceptanceGate350.ts",
+      "expectedSha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "actualSha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "matched": true
+    },
+    {
+      "path": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "expectedSha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "actualSha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "matched": true
+    },
+    {
+      "path": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "expectedSha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "actualSha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "matched": true
+    },
+    {
+      "path": "src/engine/certification/Gate350P1RealBindings.ts",
+      "expectedSha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "actualSha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "matched": true
+    }
+  ]
+}

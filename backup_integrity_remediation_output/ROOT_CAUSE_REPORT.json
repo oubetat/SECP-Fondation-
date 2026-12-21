@@ -1,0 +1,28 @@
+{
+  "missionId": "SECP-BACKUP-INTEGRITY-CRYPTOGRAPHIC-REMEDIATION-001",
+  "timestamp": "2026-12-20T09:35:05.466Z",
+  "priorDefect": "verifyBackup() returned backup.isVerified && backup.integritySignature.startsWith('sig-bak-')",
+  "priorObservedResult": true,
+  "postRemediationCheck": {
+    "verified": false,
+    "integrityStatus": "UNVERIFIED",
+    "signatureStatus": "INVALID",
+    "trustStatus": "REJECTED",
+    "isProductionAuthoritative": false,
+    "status": "FAIL",
+    "reason": "Legacy prefix-only signature ('sig-bak-...') is rejected; genuine asymmetric signature required.",
+    "errorCode": "PREFIX_ONLY_SIGNATURE_REJECTED"
+  },
+  "createBackupDefault": {
+    "backupId": "bak-1797759305466",
+    "timestamp": "2026-12-20T09:35:05.466Z",
+    "snapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "integritySignature": "",
+    "isVerified": false,
+    "formatVersion": "SECP-BACKUP-PAYLOAD-V1",
+    "hashAlgorithm": "SHA-256",
+    "trustScope": "UNPROVEN",
+    "isProductionAuthoritative": false
+  },
+  "restoreStrictNonSha256Check": false
+}

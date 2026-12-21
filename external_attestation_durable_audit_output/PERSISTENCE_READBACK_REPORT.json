@@ -1,0 +1,29 @@
+{
+  "missionId": "SECP-EXTERNAL-ATTESTATION-DURABLE-REPLAY-AND-REVOCATION-QUALIFICATION-001",
+  "existingSecpEvidenceAuthorityReadOnly": {
+    "storageDir": "/app/applet/.secp_evidence_authority",
+    "recordCount": 1,
+    "chainValid": true,
+    "mutated": false
+  },
+  "durableAuditEvidenceWrite": {
+    "storageDir": "/app/applet/external_attestation_durable_audit_output/evidence_store",
+    "write1Ok": true,
+    "write2Ok": true
+  },
+  "childProcessRestartReadback": {
+    "r1Ok": true,
+    "r1Status": "VERIFIED_INTEGRITY_UNPROVEN_TRUST",
+    "r1Trust": "UNPROVEN",
+    "r1Digest": "466b5304857c2557225904bea7657c70a7b014389329dc5dc7bf43ea4f3c3fd3",
+    "r2Ok": true,
+    "r2Status": "VERIFIED_INTEGRITY_UNPROVEN_TRUST",
+    "r2Trust": "UNPROVEN",
+    "r2Digest": "f22dcd154e5a51ff3ba4b1ed8000d19508758922b3e4c0208cfb70b15e5dcae4",
+    "evChainValid": true,
+    "evRecordCount": 2,
+    "repValid": true,
+    "repSequence": 1,
+    "repHeadDigest": "63335326946e2893bcfa44cacbde4cf979118ebcbea84b730806c40684ca7a27"
+  }
+}

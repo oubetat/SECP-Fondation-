@@ -1,0 +1,62 @@
+{
+  "missionId": "SECP-INDEPENDENT-VERIFICATION-CRYPTOGRAPHIC-AND-MULTIDIMENSIONAL-FEA-ORACLE-001",
+  "vitestRun": {
+    "exitCode": 0,
+    "testFilesPassed": 17,
+    "testFilesTotal": 17,
+    "testsPassed": 170,
+    "testsTotal": 170
+  },
+  "suitesExecuted": [
+    "IndependentVerificationCrypto.test.ts",
+    "FEAMultidimensionalOracle.test.ts",
+    "Gate169SignatureValidation.test.ts",
+    "FEAIndependentOracle.test.ts",
+    "SolverAndEvidenceAdversarial.test.ts",
+    "EPC025.test.ts",
+    "EPC026.test.ts",
+    "ContactMechanics.test.ts",
+    "HardAcceptanceGate081.test.ts",
+    "EngineeringEvidenceLedger.test.ts",
+    "AdversarialLedger.test.ts",
+    "SECP077SolidMultiphysics.test.ts",
+    "SECP078NonlinearContact.test.ts",
+    "Gate183RemediationAdversarial.test.ts",
+    "Gate350ExecutorBinding.test.ts",
+    "Gate350P0CriticalBindings.test.ts",
+    "Gate350P1RealBindings.test.ts"
+  ],
+  "newAdversarialCryptoTests": {
+    "file": "src/engine/verification/portal/__tests__/IndependentVerificationCrypto.test.ts",
+    "count": 8,
+    "cases": [
+      "Gate168 PRODUCTION fails closed (2/4) vs TEST_ONLY passes (4/4) with productionQualified=false",
+      "Length-only arbitrary signature strings (>= 10 chars) rejected",
+      "ED25519 accepted under TEST_ONLY and rejected under PRODUCTION without production authority",
+      "Missing production authority fails closed",
+      "Payload mutation and canonical hash mismatch rejected",
+      "Signature bit-flip, wrong key, unknown key, revoked key, expired key, and HMAC-SHA256 rejected",
+      "Replay binding mismatch and subjectScope mismatch rejected",
+      "ECDSA-P256-SHA256 accepted under TEST_ONLY with canonical payload excluding signingKeyId"
+    ]
+  },
+  "newMultidimensionalFeaTests": {
+    "file": "src/engine/epc/__tests__/FEAMultidimensionalOracle.test.ts",
+    "count": 4,
+    "cases": [
+      "QUAD_2D plane-stress uniaxial tension patch test",
+      "QUAD_2D pure shear patch test",
+      "TET_3D unit corner tet tension + rigid-body zero strain + negative volume rejection",
+      "HEX_3D unit cube tension + rigid-body zero strain + inverted Jacobian rejection"
+    ]
+  },
+  "preExistingUnrelatedFailures": {
+    "file": "FiveAxisCAM.test.ts",
+    "detail": "PATCH-105 had 2/5 pre-existing failures from an earlier mission; NOT suppressed and NOT modified."
+  },
+  "buildAndTypecheck": {
+    "viteBuild": "PASS (Build succeeded - the applet is compiled)",
+    "tscNoEmit": "PASS (0 errors)",
+    "eslint": "NOT_CONFIGURED"
+  }
+}

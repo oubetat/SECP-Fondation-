@@ -200,10 +200,13 @@ export function CertificationCenterPanel() {
         <div>
           <h2 className="text-xl font-bold flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-emerald-400" />
-            PATCH-186 — Engineering Truth Certification Framework
+            PATCH-186 — Engineering Truth Certification Sandbox
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-700/60">
+              INTEGRITY SANDBOX — TRUST AUTHORITY UNAVAILABLE
+            </span>
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            Formal multi-tier verification audit center. Real-time deterministic rules, cryptographically secure hashes, and independent audit trails.
+            Interactive rule-simulation sandbox using local SHA-256 integrity digests. Toggles do not assert production certification or canonical TrustedProducerAuthority verification.
           </p>
         </div>
         <div className="flex gap-2">
@@ -526,7 +529,7 @@ export function CertificationCenterPanel() {
                       <span className="text-[9px] font-mono text-indigo-400 block break-all bg-slate-900 p-2 rounded border border-slate-800">{activeRecord.CertificationHash}</span>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[8px] font-mono text-slate-500 block uppercase">ECC ED25519 Signature</span>
+                      <span className="text-[8px] font-mono text-slate-500 block uppercase">Legacy SHA-256 Integrity Digest (Non-Production)</span>
                       <span className="text-[9px] font-mono text-slate-400 block break-all bg-slate-900 p-2 rounded border border-slate-800">{activeRecord.Provenance.signature}</span>
                     </div>
                   </div>
@@ -564,7 +567,7 @@ export function CertificationCenterPanel() {
                         </div>
                         <p className="text-[10px] text-slate-400 font-mono leading-relaxed">
                           {activeVerify.isValid 
-                            ? "All hashes verified. Signature has cryptographic provenance. Immutable records fully matched!" 
+                            ? "Local integrity hashes matched. Note: Legacy digest is integrity-only; canonical TrustedProducerAuthority is UNAVAILABLE for production claims." 
                             : `Audit failed: ${activeVerify.reason || "Integrity violation"}`}
                         </p>
                         <div className="bg-slate-950 p-2 rounded border border-slate-850 space-y-1">

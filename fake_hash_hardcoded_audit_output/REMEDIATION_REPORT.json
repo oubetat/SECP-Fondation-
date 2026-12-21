@@ -1,0 +1,71 @@
+{
+  "missionId": "SECP-FAKE-HASH-AND-HARDCODED-AUDIT-001",
+  "verdict": "PARTIAL",
+  "gate350Status": "NOT_CERTIFIED",
+  "baselineScanSummary": {
+    "fnv_or_weak_hash_impl": {
+      "hitCount": 236,
+      "uniqueFiles": 91
+    },
+    "fake_sha256_or_sig_prefix": {
+      "hitCount": 127,
+      "uniqueFiles": 51
+    },
+    "hardcoded_pass_literal": {
+      "hitCount": 1353,
+      "uniqueFiles": 287
+    },
+    "math_random_security": {
+      "hitCount": 234,
+      "uniqueFiles": 139
+    },
+    "ui_authoritative_claim": {
+      "hitCount": 30,
+      "uniqueFiles": 13
+    },
+    "truncated_hash_display_or_use": {
+      "hitCount": 451,
+      "uniqueFiles": 291
+    }
+  },
+  "remainingCreateHashMd5": [],
+  "remediatedThisTurn": {
+    "cryptoAndHashes": [
+      "src/engine/revision/BranchVariantEngine.ts (createHash md5 -> sha256)",
+      "src/engine/evidence/DeterministicHash.ts (32-bit hash -> pureSha256)",
+      "src/engine/validation/SECP077CryptographicChain.ts (XOR-with-SHA256-IV -> pureSha256)",
+      "src/engine/validation/SECP078CryptographicChain.ts (FNV-1a & unconditional verifyChain=true -> pureSha256 & digest verification)",
+      "src/engine/validation/SECP079CryptographicChain.ts (FNV-1a & hardcoded isTamperProof=true -> pureSha256 & isTamperProof=false)",
+      "src/engine/validation/SECP080CryptographicChain.ts (FNV-1a & hardcoded chainValid=true/linkCount=15 -> pureSha256 & dynamic count/validity)",
+      "src/engine/classa5axis/SECP083CryptographicChain.ts (FNV-1a -> pureSha256)"
+    ],
+    "epc025And026": [
+      "src/engine/epc/loads/EPC025EvidenceGenerator.ts (repeated FNV-1a sha256_ & fake SIG-EPC025-SECP- prefix -> real sha256:<64-hex> & UNSIGNED_NO_PKI_AUTHORITY)",
+      "src/engine/epc/loads/EPC025Verifier.ts (AC-17 validates 64-hex SHA-256 & fails closed when unsigned)",
+      "src/engine/epc/__tests__/EPC025.test.ts (asserts real SHA-256 & honest 16/17 FAIL unsigned)",
+      "src/engine/epc/fea/EPC026Verifier.ts (fixed allResultsNonSynthetic, try/catch loop, relativeDifference formula, dynamic AC-18..24, fail-closed unsigned AC-22)",
+      "src/engine/epc/__tests__/EPC026.test.ts (asserts real 64-hex SHA-256 & honest 24/25 FAIL unsigned)"
+    ],
+    "uiAuthoritativeBadges": [
+      "src/components/ProductionFailureRecoveryDashboard.tsx (ALL SCENARIOS PRODUCTION-QUALIFIED -> LOCAL DRILL SCENARIOS \u2014 NOT PROD CERTIFIED)",
+      "src/components/FullIndustrialOSAuditDashboard.tsx (10 hardcoded VERIFIED tiers -> STATIC OVERVIEW / UNPROVEN / NOT CERTIFIED)",
+      "src/components/AdvancedCadWorkbench.tsx (PRODUCTION READY -> LOCAL WORKBENCH)",
+      "src/components/InteractiveEngineeringWorkbench.tsx (QUALIFIED v3.0 -> LOCAL BUILD v3.0)",
+      "src/components/AIOptimizationWorkbenchPanel.tsx (unconditional PATCH-309 APPROVED -> dynamic PASS/FAILED)",
+      "src/components/cfd/ValidationGateWorkspace.tsx (PRODUCTION READY GATE -> dynamic NOT YET EXECUTED / LOCAL VALIDATION GATE)",
+      "src/components/benchmark/NonlinearFEMBenchmarkPanel.tsx (PRODUCTION READY -> LOCAL BENCHMARK)"
+    ]
+  },
+  "newlyDiscoveredResidualRisksNotYetRemediated": [
+    "src/engine/fem/contact/ContactSolverEvidence.ts (32-bit simpleHash prefixed sha256- + hardcoded histories/verdict signature)",
+    "src/engine/evidence/ledger/EvidenceHasher.ts (32-bit simpleHash prefixed sha256-payload/record/entry; documented legacy wrapper)",
+    "src/engine/epc/fea/FEASolverExecutionEngine.ts (hardcoded residualNorm=1e-12, iterations=10, and distributed reaction force approximation)",
+    "Remaining files in RAW_SCAN_INVENTORY.json (weak hash / fake prefix / hardcoded PASS / Math.random / truncated hash / UI badges require phased batch cleanup)"
+  ],
+  "verification": {
+    "vitestTargeted": "8/8 test files passed, 114/114 tests passed",
+    "viteBuild": "PASS",
+    "tscNoEmit": "PASS (0 errors)",
+    "protectedGate350AllUnchanged": true
+  }
+}

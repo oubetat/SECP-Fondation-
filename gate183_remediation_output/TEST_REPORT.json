@@ -1,0 +1,64 @@
+{
+  "missionId": "SECP-GATE183-INDEPENDENT-REPRODUCTION-ROOT-CAUSE-REMEDIATION-001",
+  "generatedAt": "2026-12-20T10:22:30.000Z",
+  "vitestSuites": [
+    {
+      "batch": "Reproducibility & Gate 183 Adversarial",
+      "files": [
+        "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts",
+        "src/engine/reproducibility/__tests__/EPC012.test.ts"
+      ],
+      "passed": 29,
+      "failed": 0,
+      "total": 29,
+      "status": "PASS"
+    },
+    {
+      "batch": "Gate 350 Executor & P0/P1 Bindings",
+      "files": [
+        "src/engine/certification/__tests__/Gate350P0CriticalBindings.test.ts",
+        "src/engine/certification/__tests__/Gate350P1RealBindings.test.ts",
+        "src/engine/certification/__tests__/Gate350ExecutorBinding.test.ts"
+      ],
+      "passed": 49,
+      "failed": 0,
+      "total": 49,
+      "status": "PASS"
+    },
+    {
+      "batch": "Trust Consumption, Authority & Backup Continuity",
+      "files": [
+        "src/engine/trust/__tests__/CanonicalTrustConsumptionContract.test.ts",
+        "src/engine/trust/__tests__/TrustedProducerAuthority.test.ts",
+        "src/engine/production-continuity/__tests__/BackupIntegrityRemediation.test.ts",
+        "src/engine/certification/__tests__/CertificationFailOpenContainment.test.ts",
+        "src/engine/certification/__tests__/ProductionCertificationFailClosed.test.ts"
+      ],
+      "passed": 71,
+      "failed": 0,
+      "total": 71,
+      "status": "PASS"
+    },
+    {
+      "batch": "Residual Legacy Trust Containment",
+      "files": [
+        "src/engine/trust/__tests__/ResidualLegacyTrustRemediation.test.ts"
+      ],
+      "passed": 8,
+      "failed": 0,
+      "total": 8,
+      "status": "PASS"
+    }
+  ],
+  "totals": {
+    "testFiles": 11,
+    "passedTests": 157,
+    "failedTests": 0
+  },
+  "toolchainChecks": {
+    "typescriptNoEmit": "PASS (0 errors)",
+    "viteBuildCompileApplet": "PASS",
+    "npmRunLint": "PASS (runs tsc --noEmit)",
+    "eslint": "NOT CONFIGURED — NOT TESTED"
+  }
+}

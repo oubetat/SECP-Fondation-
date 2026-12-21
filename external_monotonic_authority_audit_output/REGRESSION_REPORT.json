@@ -1,0 +1,52 @@
+{
+  "missionId": "SECP-EXTERNAL-MONOTONIC-TRUST-AUTHORITY-CONTRACT-AND-QUALIFICATION-001",
+  "timestampIso": "2026-12-21T08:29:47.336Z",
+  "vitestSuites": {
+    "totalFiles": 13,
+    "passedFiles": 13,
+    "totalTests": 200,
+    "passedTests": 200,
+    "failedTests": 0,
+    "note": "Initial 13-file run had 198/200 (2 assertions fixed: RC-02 empty-store rollback check + expired credential classification); targeted 4-file rerun passed 60/60 including 14/14 new qualification tests."
+  },
+  "buildChecks": {
+    "viteBuild": "PASS",
+    "typeScriptTscNoEmit": "PASS (0 errors)",
+    "eslint": "NOT CONFIGURED"
+  },
+  "protectedGate350Files": [
+    {
+      "file": "src/engine/certification/HardAcceptanceGate350.ts",
+      "expected": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "actual": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "unchanged": true
+    },
+    {
+      "file": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "expected": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "actual": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "unchanged": true
+    },
+    {
+      "file": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "expected": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "actual": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "unchanged": true
+    },
+    {
+      "file": "src/engine/certification/Gate350P1RealBindings.ts",
+      "expected": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "actual": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "unchanged": true
+    }
+  ],
+  "gate350Inventory": {
+    "pass": 0,
+    "fail": 0,
+    "invalid": 0,
+    "unproven": 53,
+    "total": 53
+  },
+  "gate183DefaultVerdict": "FAIL",
+  "gate350Verdict": "NOT_CERTIFIED"
+}

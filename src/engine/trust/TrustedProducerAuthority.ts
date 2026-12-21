@@ -34,6 +34,18 @@ import {
   type TrustedProducerKeyRecord,
   type TrustedProducerRecord
 } from './TrustedProducerAuthorityTypes';
+import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority,
+  registerCanonicalAuthorityBrand,
+  type CanonicalAuthorityBrandRecord
+} from './CanonicalAuthorityBrand';
+
+export {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority,
+  type CanonicalAuthorityBrandRecord
+};
 
 export const CANONICAL_SIGNING_PAYLOAD_VERSION = 'SECP-EVIDENCE-SIGN-V1';
 
@@ -242,29 +254,7 @@ function deepFreezeRecord<T>(obj: T): T {
   return Object.freeze(obj);
 }
 
-export interface CanonicalAuthorityBrandRecord {
-  readonly authorityId: string;
-  readonly environment: TrustEnvironmentScope;
-  readonly backendStatus: TrustBackendStatus;
-  readonly externalRootAnchorVerified: boolean;
-}
-
-const CANONICAL_AUTHORITY_BRANDS = new WeakMap<object, CanonicalAuthorityBrandRecord>();
-
-/**
- * Verifies that an authority candidate is an authentic instance constructed by TrustedProducerAuthority
- * (cannot be forged via duck-typed objects or cloned JSON).
- */
-export function isCanonicalTrustedProducerAuthority(candidate: unknown): candidate is TrustedProducerAuthority {
-  return Boolean(candidate && typeof candidate === 'object' && CANONICAL_AUTHORITY_BRANDS.has(candidate));
-}
-
-export function getCanonicalAuthorityBrand(candidate: unknown): CanonicalAuthorityBrandRecord | undefined {
-  if (!candidate || typeof candidate !== 'object') {
-    return undefined;
-  }
-  return CANONICAL_AUTHORITY_BRANDS.get(candidate);
-}
+// Canonical authority WeakMap branding is hosted in browser-safe ./CanonicalAuthorityBrand.ts
 
 export interface TrustedProducerAuthorityConfig {
   readonly authorityId: string;
@@ -323,15 +313,12 @@ export class TrustedProducerAuthority implements EvidenceTrustAuthorityPort {
         ? 'No external PKI/KMS/HSM trust authority is provisioned in this runtime.'
         : 'Isolated ephemeral TEST_ONLY trust authority; NOT valid for production certification.');
 
-    CANONICAL_AUTHORITY_BRANDS.set(
-      this,
-      Object.freeze({
-        authorityId: this.authorityId,
-        environment: this.environment,
-        backendStatus: this.backendStatus,
-        externalRootAnchorVerified: this.externalRootAnchorVerified
-      })
-    );
+    registerCanonicalAuthorityBrand(this, {
+      authorityId: this.authorityId,
+      environment: this.environment,
+      backendStatus: this.backendStatus,
+      externalRootAnchorVerified: this.externalRootAnchorVerified
+    });
     Object.freeze(this);
   }
 

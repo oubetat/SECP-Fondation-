@@ -1,0 +1,53 @@
+{
+  "missionId": "SECP-PERSISTENT-ATTESTATION-STATE-TAMPER-AND-ROLLBACK-RESILIENCE-001",
+  "defectsFound": [
+    {
+      "id": "RC-1",
+      "severity": "CRITICAL",
+      "component": "PersistentExternalAttestationStateAuthority.loadAndVerifyAllState",
+      "rootCause": "Only checked sequence and headDigest equality between state.json and ledger.ndjson; never replayed ledger entries to verify full canonical content equality.",
+      "liveProbeBeforeFix": {
+        "verifyIntegrityValid": true,
+        "isRunnerRevoked": false
+      },
+      "fix": "Added reconstructStateFromLedger() with strict action/scope/schema/duplicate validation and canonicalStringify() equality enforcement."
+    },
+    {
+      "id": "RC-2",
+      "severity": "HIGH",
+      "component": "PersistentExternalAttestationStateAuthority.loadAndVerifyAllState",
+      "rootCause": "Marker verification checked only file counts and fs.existsSync(), ignoring marker JSON validity, sequence, entryDigest, attestationId/sessionKey bindings, unexpected files, and symlinks.",
+      "liveProbeBeforeFix": {
+        "garbageSessionMarkerVerifyIntegrityValid": true
+      },
+      "fix": "Added verifyMarkersAgainstSnapshot() and isRegularNonSymlinkFile() checks on state, ledger, anchor, and every marker."
+    },
+    {
+      "id": "RC-3",
+      "severity": "HIGH",
+      "component": "PersistentExternalAttestationStateAuthority.consumeAttestationAtomically & appendRevocation",
+      "rootCause": "Failure at BEFORE_ANCHOR_RENAME after renaming tmpStatePath->state.json deleted ledger/markers while leaving the new state.json behind, corrupting the store.",
+      "liveProbeBeforeFix": {
+        "postFailErrorCode": "REPLAY_STATE_CORRUPTED"
+      },
+      "fix": "Captured prior state.json bytes before rename and restored them atomically on catch; added AFTER_ATT_MARKER fault step and revocation fault hooks."
+    },
+    {
+      "id": "RC-4",
+      "severity": "MEDIUM",
+      "component": "PersistentExternalAttestationStateAuthority",
+      "rootCause": "Dead-PID lockfiles permanently blocked writes, and no explicit crash recovery routine existed.",
+      "liveProbeBeforeFix": {
+        "staleLockError": "Could not acquire cross-process commit lock"
+      },
+      "fix": "Added explicit recover() with PID liveness verification (ESRCH only), temp cleanup, and strictly monotonic forward-only recovery."
+    },
+    {
+      "id": "RC-5",
+      "severity": "ARCHITECTURAL_BLOCKER",
+      "component": "Storage Trust Boundary",
+      "rootCause": "ledger.ndjson, state.json, anchor.json, and marker directories share the same mutable local filesystem with unkeyed SHA-256 digests.",
+      "resolution": "Documented explicitly via getTrustBoundaryReport(); PRODUCTION environment remains UNAVAILABLE and non-authoritative."
+    }
+  ]
+}

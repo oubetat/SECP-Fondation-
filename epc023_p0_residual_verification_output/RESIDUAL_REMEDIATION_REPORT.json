@@ -1,0 +1,65 @@
+{
+  "bundleClass": "Integrity-Verified Evidence Bundle",
+  "missionId": "SECP-EPC023-P0-RESIDUAL-FAILURE-ROOT-CAUSE-AND-TRUST-CONSUMER-VERIFICATION-001",
+  "cryptographicallySigned": false,
+  "productionQualified": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "generatedAt": "2026-12-21T02:23:00.000Z",
+  "remediatedInternalDefects": [
+    {
+      "id": "REM-001",
+      "file": "src/engine/epc/propulsion/EPC023Verifier.ts",
+      "defectType": "CONFIRMED_TRUST_VALIDATION_EDGE_CASE",
+      "before": "Duplicate keyId check inspected only duplicates matching signingKeyId; subjectScope allowed blank or wildcard '*' strings if matched literally.",
+      "after": "Scans entire trustedKeys array (seenRegistryKeyIds) for any duplicate keyId and rejects blank/whitespace, wildcard '*', or missing systemId in subjectScope.",
+      "preservedInvariants": ["Default verdict stays BLOCKED 25/26", "TEST_ONLY never qualifies production"]
+    },
+    {
+      "id": "REM-002",
+      "file": "src/engine/verification/portal/IndependentVerificationEngine.ts",
+      "defectType": "CONFIRMED_TRUST_VALIDATION_EDGE_CASE",
+      "before": "Duplicate keyId check filtered by attestation.signingKeyId; subjectScope did not reject blank or wildcard '*'.",
+      "after": "Scans entire trustedKeys array (seenKeyIds) for any duplicate keyId; rejects blank, whitespace, wildcard '*', or missing attestation.subjectId.",
+      "preservedInvariants": ["Gate168 PRODUCTION stays FAIL 2/4", "Gate168 TEST_ONLY stays PASS 4/4 (productionQualified=false)"]
+    },
+    {
+      "id": "REM-003",
+      "file": "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts",
+      "defectType": "CONFIRMED_TRUST_VALIDATION_EDGE_CASE",
+      "before": "Duplicate signer check inspected only duplicates matching signingKeyId & sourceOrganization.",
+      "after": "Scans entire trustedSigners array (seenKeys) for any duplicate keyId across the trust store.",
+      "preservedInvariants": ["Gate169 PRODUCTION stays FAIL 2/6", "Gate169 TEST_ONLY stays PASS 6/6 (productionQualified=false)"]
+    },
+    {
+      "id": "REM-004",
+      "file": "src/engine/validation/HardAcceptanceGateP0.ts",
+      "defectType": "CONFIRMED_GATE_TEST_CONFLATION_IN_ADV_P0_010_AND_ADV_P0_011",
+      "before": "ADV-P0-010 required environmentQualification.restore.passed (production PKI) and ADV-P0-011 reused environmentQualification.disasterRecovery.passed (emitted false ContinuityDecisionEngine failure reason).",
+      "after": "ADV-P0-010 exercises RestoreVerificationEngine against intact TEST_ONLY ED25519 snapshot, corrupted snapshot bytes (RESTORED_CONTENT_HASH_MISMATCH), STEP Fixture F rejection, and TEST_ONLY blocked under requireProductionAuthority=true. ADV-P0-011 verifies ContinuityDecisionEngine CRITICAL/HIGH/unready matrix directly. Preserved ADV-P0-003 as FAIL (188 blockers / 3915 files) and all environmentQualification gates (productionAuthentication, backup, restore, disasterRecovery) strictly FAIL-CLOSED false.",
+      "preservedInvariants": [
+        "HardAcceptanceGateP0 overallStatus remains FAIL",
+        "productionPilotDecision remains NO_PRODUCTION_PILOT",
+        "isProductionAuthoritative remains false",
+        "ProductionArtifactValidator blocker count remains 188 across 166 files (0 newly introduced)"
+      ]
+    }
+  ],
+  "intentionallyUnchangedItems": [
+    {
+      "item": "EPC023 AC-26-EVIDENCE-INTEGRITY under default PRODUCTION policy",
+      "reason": "Expected fail-closed BLOCKED because external PRODUCTION_PKI authority is absent in local container runtime."
+    },
+    {
+      "item": "Gate P0 ADV-P0-003 & coreProofRequirements.noDummyDataInProductionPaths",
+      "reason": "Reports real unresolved placeholder/mock/stub/fake hits (188 blockers / 166 files) across engine modules outside signature-authority scope."
+    },
+    {
+      "item": "Gate P0 environmentQualification (productionAuthentication, backup, restore, disasterRecovery)",
+      "reason": "Must remain FAIL-CLOSED (false) until external HSM/KMS/PKI infrastructure is provisioned."
+    },
+    {
+      "item": "MetrologyEngine.registerTrustedDriver legacy unfrozen seam",
+      "reason": "Required by IndustrialTruthChainReconciliation.test.ts and not trusted by any production certification gate or dashboard."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "missionId": "SECP-EXTERNAL-ATTESTATION-DURABLE-REPLAY-AND-REVOCATION-QUALIFICATION-001",
+  "auditedAt": "2026-12-20T11:54:03.250Z",
+  "preRemediationFindings": [
+    {
+      "target": "IndependentReproductionOracle.consumedExternalAttestationIds & consumedExternalSessionKeys",
+      "finding": "Process-local V8 Set in RAM; reset to empty on process restart and isolated per OS process.",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "remediation": "Integrated ExternalAttestationStateStorePort + Node PersistentExternalAttestationStateAuthority with exclusive wx markers (consumed/, sessions/), commit lock, hash-chained ledger.ndjson, atomic state.json, and anti-rollback anchor.json."
+    },
+    {
+      "target": "IndependentReproductionOracle.revokeExternalRunner & revokeCertificate",
+      "finding": "Process-local V8 Map in RAM; revocations disappeared on restart.",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "remediation": "Added durable revocation persistence (revokeRunnerDurably / revokeCertificateDurably) verified across OS process restarts."
+    },
+    {
+      "target": "Concurrent attestation consumption across OS processes",
+      "finding": "No atomic lock or serialization across processes.",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "remediation": "Enforced directory commit lock (.state.commit.lock via O_EXCL/wx) + atomic exclusive marker creation so strictly 1 concurrent OS worker succeeds."
+    },
+    {
+      "target": "Multi-node shared production consensus / KMS / HSM state",
+      "finding": "Not available on host.",
+      "classification": "TRUST_INFRASTRUCTURE_UNAVAILABLE",
+      "remediation": "PRODUCTION-scoped store fails closed to backendStatus=UNAVAILABLE; requireDurableReplayProtection rejects absent store with DURABLE_REPLAY_STORE_UNAVAILABLE."
+    }
+  ]
+}

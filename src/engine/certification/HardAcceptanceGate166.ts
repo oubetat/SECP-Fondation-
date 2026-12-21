@@ -12,6 +12,11 @@ import {
   DesignCertificatePolicy,
   VerificationClaimItem,
 } from './designTypes';
+import {
+  evaluateCanonicalTrustConsumption,
+  type CanonicalCertificationEligibility,
+  type CanonicalTrustVerdict,
+} from '../trust/CanonicalTrustConsumptionContract';
 
 export interface GateCheck {
   readonly id: string;
@@ -30,6 +35,13 @@ export interface Gate166Report {
   readonly checks: readonly GateCheck[];
   readonly summary: string;
   readonly evaluatedAt: string;
+  readonly testKeyScope: 'NONE';
+  readonly trustStatus: CanonicalTrustVerdict;
+  readonly trustAuthorityStatus: 'UNAVAILABLE';
+  readonly isProductionAuthoritative: false;
+  readonly eligibleForProductionCertification: false;
+  readonly certificationEligibility: CanonicalCertificationEligibility;
+  readonly trustContractReasons: readonly string[];
 }
 
 export class HardAcceptanceGate166 {
@@ -303,6 +315,16 @@ export class HardAcceptanceGate166 {
     const totalChecks = checks.length;
     const verdict = passedChecks === totalChecks ? 'PASS' : 'FAIL';
 
+    const trustDecision = evaluateCanonicalTrustConsumption({
+      integrityStatus: verdict === 'PASS' ? 'INTACT' : 'FAILED',
+      signatureStatus: 'UNAVAILABLE',
+      producerAuthorizationStatus: 'UNPROVEN',
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      engineeringValidationStatus: verdict === 'PASS' ? 'VALIDATED' : 'FAILED',
+      requireProductionAuthority: true,
+    });
+
     return {
       gateId: 'PATCH-166-DESIGN-CERTIFICATE-GATE',
       patch: 'PATCH-166',
@@ -310,8 +332,18 @@ export class HardAcceptanceGate166 {
       passedChecks,
       totalChecks,
       checks,
-      summary: `Design Certificate hard acceptance assessment completed with verdict: ${verdict} (${passedChecks}/${totalChecks} check groups verified).`,
+      summary: `Design Certificate hard acceptance assessment completed with verdict: ${verdict} (${passedChecks}/${totalChecks} check groups verified; no canonical TrustedProducerAuthority provisioned).`,
       evaluatedAt: new Date().toISOString(),
+      testKeyScope: 'NONE',
+      trustStatus: trustDecision.trustStatus,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      eligibleForProductionCertification: false,
+      certificationEligibility: trustDecision.certificationEligibility,
+      trustContractReasons: Object.freeze([
+        ...trustDecision.reasons,
+        'GATE_166_NO_CANONICAL_TRUST_AUTHORITY',
+      ]),
     };
   }
 }

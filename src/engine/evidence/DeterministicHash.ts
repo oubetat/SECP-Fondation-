@@ -1,14 +1,16 @@
+import { pureSha256 } from '../../polyfills/crypto';
+
 /**
- * Deterministic hash utility for engineering evidence and reproducibility.
+ * Deterministic cryptographic SHA-256 hash utility for engineering evidence and reproducibility.
  * Ensures consistent output for identical object structures regardless of key order.
  */
 
-export function generateDeterministicHashSync(obj: any): string {
+export function generateDeterministicHashSync(obj: unknown): string {
   const str = stringifyDeterministic(obj);
-  return simpleHash(str);
+  return pureSha256(str);
 }
 
-function stringifyDeterministic(obj: any): string {
+function stringifyDeterministic(obj: unknown): string {
   if (obj === null || typeof obj !== 'object') {
     return JSON.stringify(obj);
   }
@@ -17,16 +19,7 @@ function stringifyDeterministic(obj: any): string {
     return '[' + obj.map(stringifyDeterministic).join(',') + ']';
   }
 
-  const keys = Object.keys(obj).sort();
-  return '{' + keys.map(k => `${JSON.stringify(k)}:${stringifyDeterministic(obj[k])}`).join(',') + '}';
-}
-
-function simpleHash(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash; // Convert to 32bit integer
-  }
-  return Math.abs(hash).toString(16).padStart(8, '0');
+  const record = obj as Record<string, unknown>;
+  const keys = Object.keys(record).sort();
+  return '{' + keys.map(k => `${JSON.stringify(k)}:${stringifyDeterministic(record[k])}`).join(',') + '}';
 }

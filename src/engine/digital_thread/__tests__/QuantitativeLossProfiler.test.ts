@@ -9,6 +9,7 @@ import { EvidenceProvenanceAntiSpoofEngine } from '../EvidenceProvenanceAntiSpoo
 describe('PHASE3-LOSS-ACCOUNTING-001 — QUANTITATIVE LOSS PROPAGATION & BOTTLENECK DISCOVERY', () => {
 
   it('TEST-01: Profiles loss propagation curve and detects dominant bottleneck (User Exemplar Case)', () => {
+    const { bundle, trustedKeys } = EvidenceProvenanceAntiSpoofEngine.createSignedTestPhysicalTelemetryBundle();
     // Exact user test scenario:
     // Requirement -> 0.00 -> CAD -> 0.00 -> Simulation -> 0.02 -> CAM -> 0.07 -> Machine -> 0.01 -> Measurement -> 0.00 -> QIF
     const losses: StageLossMeasurement[] = [
@@ -50,7 +51,7 @@ describe('PHASE3-LOSS-ACCOUNTING-001 — QUANTITATIVE LOSS PROPAGATION & BOTTLEN
           feedrateMmPerMin: 14000,
           curvatureRadiusMm: 3.2
         },
-        verifiableTelemetryBundle: EvidenceProvenanceAntiSpoofEngine.createGenuinePhysicalTelemetryBundle()
+        verifiableTelemetryBundle: bundle
       },
       {
         fromStage: LifecycleStage.STAGE_08_PHYSICAL_CUTTING,
@@ -71,11 +72,15 @@ describe('PHASE3-LOSS-ACCOUNTING-001 — QUANTITATIVE LOSS PROPAGATION & BOTTLEN
     ];
 
     // Part tolerance is 80 um (0.080 mm)
-    const report = QuantitativeLossProfiler.profileLossThread(losses, 0.080);
+    const report = QuantitativeLossProfiler.profileLossThread(losses, 0.080, {
+      trustPolicy: 'TEST_ONLY',
+      trustedKeys
+    });
 
     expect(report.totalCumulativeLossMm).toBe(0.100); // 0.00 + 0.00 + 0.02 + 0.07 + 0.01 + 0.00 = 0.100 mm
     expect(report.toleranceConsumptionPercent).toBe(125.0); // 125% of tolerance consumed
     expect(report.willBreachTolerance).toBe(true);
+    expect(report.productionQualified).toBe(false);
 
     // Earliest breach detected at STAGE_08 (cutting) where cumulative loss reached 0.090 mm (> 0.080 mm)
     expect(report.earliestBreachStage).toBe(LifecycleStage.STAGE_08_PHYSICAL_CUTTING);
@@ -88,7 +93,7 @@ describe('PHASE3-LOSS-ACCOUNTING-001 — QUANTITATIVE LOSS PROPAGATION & BOTTLEN
 
     // Prognostic action must HALT before cutting to prevent making a scrap part
     expect(report.prognosticAction).toBe('HALT_REVISE_PROCESS');
-    expect(report.mathematicalProofHash).toContain('SHA256_PROFILER');
+    expect(report.mathematicalProofHash).toMatch(/^SHA256_PROFILER_[0-9a-f]{64}$/);
   });
 
   it('TEST-02: Authorizes execution when cumulative loss is well within safe tolerance budget', () => {

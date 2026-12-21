@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 2,
+  "headDigest": "ca6692d4262e284a3f94c0076f1a2a69d286221699f31c8365c137697cc469a7",
+  "updatedAtIso": "2026-12-20T10:35:14.217Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-GATE183-C21-AUDIT-001",
+      "evidenceType": "VERIFICATION_EVIDENCE",
+      "canonicalRevision": "SECP-C21-REV-001",
+      "canonicalArtifactHash": "fbf7f17629c8d6c4515379884094a7905b5d64ebd0b007186ceaf264a5ccaacc",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "d5443d37a2be1360a2986cd8c1f13eeb6b955d77bb64977689f0fec48ada7f22",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "e0aed149c1f11c4f1b6216b8234aaaa88f4125e7e6169f72e684fedc3baf55a2",
+      "persistedAtIso": "2026-12-20T10:35:14.215Z"
+    },
+    {
+      "sequence": 2,
+      "evidenceId": "EVID-GATE183-C21-EXTQUAL-002",
+      "evidenceType": "VERIFICATION_EVIDENCE",
+      "canonicalRevision": "SECP-C21-REV-001",
+      "canonicalArtifactHash": "56847c6e5b47b29536a57d43271f84b1b8749de8aabc2dd4c0672804e17bb42e",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "76a4f296500de3033e15c0751511361fcc8d49167446e823e9350c8aca4407f4",
+      "previousRecordDigest": "e0aed149c1f11c4f1b6216b8234aaaa88f4125e7e6169f72e684fedc3baf55a2",
+      "recordDigest": "ca6692d4262e284a3f94c0076f1a2a69d286221699f31c8365c137697cc469a7",
+      "persistedAtIso": "2026-12-20T10:35:14.217Z"
+    }
+  ]
+}

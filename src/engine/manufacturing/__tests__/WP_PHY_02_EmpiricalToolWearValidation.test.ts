@@ -25,6 +25,8 @@ import {
   IndependentToolWearOracle,
   OracleUnseenCutInput
 } from '../wear/IndependentToolWearOracle';
+import { AttestationSigner } from '../../attestation/AttestationSigner';
+import { PortalTrustedKey } from '../../verification/portal/types';
 
 describe('WP-PHY-02: CORRECTIVE EMPIRICAL TOOL-WEAR VALIDATION', () => {
   const toolId = 'CARBIDE_PVD_TICN_ENDMILL_D12_SN8810';
@@ -40,40 +42,61 @@ describe('WP-PHY-02: CORRECTIVE EMPIRICAL TOOL-WEAR VALIDATION', () => {
     machineId: 'HAAS_VF2_CNC'
   };
 
-  const trainingTelemetry: InProcessSensorTelemetry[] = [
+  const wearTestKeys = AttestationSigner.generateTestKeyPair('ED25519', 'TEST_WEAR_ED25519_01');
+  const wearTrustedKeys: PortalTrustedKey[] = [
     {
-      timestampUtc: '2026-09-23T10:00:00Z',
-      cuttingTimeMinutes: 5.0,
-      passNumber: 1,
-      spindleTorquePercent: 42.0,
-      spindlePowerKw: 3.5,
-      cuttingForcesN: { tangentialFc: 450.0, feedFf: 180.0, radialFp: 120.0 },
-      vibrationRmsG: 0.8,
-      acousticEmissionEnergyV2s: 1.2,
-      deviceSignature: 'SIG_HW_RENISHAW_DYN_01'
-    },
-    {
-      timestampUtc: '2026-09-23T10:15:00Z',
-      cuttingTimeMinutes: 15.0,
-      passNumber: 3,
-      spindleTorquePercent: 48.0,
-      spindlePowerKw: 4.1,
-      cuttingForcesN: { tangentialFc: 480.0, feedFf: 210.0, radialFp: 216.0 },
-      vibrationRmsG: 1.2,
-      acousticEmissionEnergyV2s: 1.8,
-      deviceSignature: 'SIG_HW_RENISHAW_DYN_01'
-    },
-    {
-      timestampUtc: '2026-09-23T10:30:00Z',
-      cuttingTimeMinutes: 30.0,
-      passNumber: 6,
-      spindleTorquePercent: 58.0,
-      spindlePowerKw: 5.2,
-      cuttingForcesN: { tangentialFc: 530.0, feedFf: 280.0, radialFp: 371.0 },
-      vibrationRmsG: 2.1,
-      acousticEmissionEnergyV2s: 3.1,
-      deviceSignature: 'SIG_HW_RENISHAW_DYN_01'
+      keyId: wearTestKeys.keyId,
+      algorithm: 'ED25519',
+      publicKeyPem: wearTestKeys.publicKey,
+      status: 'ACTIVE',
+      trustTier: 'TEST_ONLY',
+      subjectScope: toolId
     }
+  ];
+
+  const trainingTelemetry: InProcessSensorTelemetry[] = [
+    EmpiricalToolWearInferenceEngine.signTelemetry(
+      {
+        timestampUtc: '2026-09-23T10:00:00Z',
+        cuttingTimeMinutes: 5.0,
+        passNumber: 1,
+        spindleTorquePercent: 42.0,
+        spindlePowerKw: 3.5,
+        cuttingForcesN: { tangentialFc: 450.0, feedFf: 180.0, radialFp: 120.0 },
+        vibrationRmsG: 0.8,
+        acousticEmissionEnergyV2s: 1.2,
+        deviceSerialNumber: toolId
+      },
+      wearTestKeys
+    ),
+    EmpiricalToolWearInferenceEngine.signTelemetry(
+      {
+        timestampUtc: '2026-09-23T10:15:00Z',
+        cuttingTimeMinutes: 15.0,
+        passNumber: 3,
+        spindleTorquePercent: 48.0,
+        spindlePowerKw: 4.1,
+        cuttingForcesN: { tangentialFc: 480.0, feedFf: 210.0, radialFp: 216.0 },
+        vibrationRmsG: 1.2,
+        acousticEmissionEnergyV2s: 1.8,
+        deviceSerialNumber: toolId
+      },
+      wearTestKeys
+    ),
+    EmpiricalToolWearInferenceEngine.signTelemetry(
+      {
+        timestampUtc: '2026-09-23T10:30:00Z',
+        cuttingTimeMinutes: 30.0,
+        passNumber: 6,
+        spindleTorquePercent: 58.0,
+        spindlePowerKw: 5.2,
+        cuttingForcesN: { tangentialFc: 530.0, feedFf: 280.0, radialFp: 371.0 },
+        vibrationRmsG: 2.1,
+        acousticEmissionEnergyV2s: 3.1,
+        deviceSerialNumber: toolId
+      },
+      wearTestKeys
+    )
   ];
 
   const trainingObservations: MeasuredToolWearObservation[] = [
@@ -152,46 +175,61 @@ describe('WP-PHY-02: CORRECTIVE EMPIRICAL TOOL-WEAR VALIDATION', () => {
         {
           cutId: 'UNSEEN_CUT_01',
           conditions: baseConditions,
-          telemetry: {
-            timestampUtc: '2026-09-23T14:00:00Z',
-            cuttingTimeMinutes: 8.0,
-            passNumber: 2,
-            spindleTorquePercent: 44.0,
-            spindlePowerKw: 3.7,
-            cuttingForcesN: { tangentialFc: 460.0, feedFf: 190.0, radialFp: 161.0 },
-            vibrationRmsG: 0.9,
-            acousticEmissionEnergyV2s: 1.4,
-            deviceSignature: 'SIG_ENGINEERING_ARTIFACT_DYN'
-          },
+          telemetry: EmpiricalToolWearInferenceEngine.signTelemetry(
+            {
+              timestampUtc: '2026-09-23T14:00:00Z',
+              cuttingTimeMinutes: 8.0,
+              passNumber: 2,
+              spindleTorquePercent: 44.0,
+              spindlePowerKw: 3.7,
+              cuttingForcesN: { tangentialFc: 460.0, feedFf: 190.0, radialFp: 161.0 },
+              vibrationRmsG: 0.9,
+              acousticEmissionEnergyV2s: 1.4,
+              deviceSerialNumber: toolId
+            },
+            wearTestKeys
+          ),
           actualMeasuredFlankWearVB_mm: 0.050,
           measurementUncertaintyMm: 0.002
         },
         {
           cutId: 'UNSEEN_CUT_02',
           conditions: baseConditions,
-          telemetry: {
-            timestampUtc: '2026-09-23T14:20:00Z',
-            cuttingTimeMinutes: 20.0,
-            passNumber: 4,
-            spindleTorquePercent: 52.0,
-            spindlePowerKw: 4.5,
-            cuttingForcesN: { tangentialFc: 500.0, feedFf: 240.0, radialFp: 275.0 },
-            vibrationRmsG: 1.5,
-            acousticEmissionEnergyV2s: 2.2,
-            deviceSignature: 'SIG_ENGINEERING_ARTIFACT_DYN'
-          },
+          telemetry: EmpiricalToolWearInferenceEngine.signTelemetry(
+            {
+              timestampUtc: '2026-09-23T14:20:00Z',
+              cuttingTimeMinutes: 20.0,
+              passNumber: 4,
+              spindleTorquePercent: 52.0,
+              spindlePowerKw: 4.5,
+              cuttingForcesN: { tangentialFc: 500.0, feedFf: 240.0, radialFp: 275.0 },
+              vibrationRmsG: 1.5,
+              acousticEmissionEnergyV2s: 2.2,
+              deviceSerialNumber: toolId
+            },
+            wearTestKeys
+          ),
           actualMeasuredFlankWearVB_mm: 0.080,
           measurementUncertaintyMm: 0.002
         }
       ];
 
+      // Default PRODUCTION evaluation sees LEVEL_0_UNVERIFIED on TEST_ONLY signatures
+      const prodReport = EmpiricalToolWearInferenceEngine.evaluateBlindValidation(toolId, unseenDataset, 0.035);
+      expect(prodReport.evidenceGrade).toBe('LEVEL_0_UNVERIFIED');
+      expect(prodReport.productionQualified).toBe(false);
+
       const report = EmpiricalToolWearInferenceEngine.evaluateBlindValidation(
         toolId,
         unseenDataset,
-        0.035 // Sane limit
+        0.035,
+        { trustPolicy: 'TEST_ONLY', trustedKeys: wearTrustedKeys }
       );
 
       expect(report.blindValidationVerdict).toBe('EMPIRICAL_VALIDATION_PASSED');
+      expect(report.evidenceGrade).toBe('LEVEL_3_PHYSICAL_TELEMETRY');
+      expect(report.cryptographicSignatureVerified).toBe(true);
+      expect(report.productionQualified).toBe(false);
       expect(report.totalUnseenCutsEvaluated).toBe(2);
       expect(report.rootMeanSquareErrorMm).toBeLessThan(0.035);
       expect(report.metrics?.bias).toBeDefined();
@@ -214,23 +252,31 @@ describe('WP-PHY-02: CORRECTIVE EMPIRICAL TOOL-WEAR VALIDATION', () => {
         {
           cutId: 'CUT_ORACLE_01',
           conditions: baseConditions,
-          telemetry: {
-            timestampUtc: '2026-09-23T16:00:00Z',
-            cuttingTimeMinutes: 12.0,
-            passNumber: 2,
-            spindleTorquePercent: 46.0,
-            spindlePowerKw: 3.9,
-            cuttingForcesN: { tangentialFc: 470.0, feedFf: 200.0, radialFp: 188.0 },
-            vibrationRmsG: 1.0,
-            acousticEmissionEnergyV2s: 1.5,
-            deviceSignature: 'SIG_HW_RENISHAW'
-          },
+          telemetry: EmpiricalToolWearInferenceEngine.signTelemetry(
+            {
+              timestampUtc: '2026-09-23T16:00:00Z',
+              cuttingTimeMinutes: 12.0,
+              passNumber: 2,
+              spindleTorquePercent: 46.0,
+              spindlePowerKw: 3.9,
+              cuttingForcesN: { tangentialFc: 470.0, feedFf: 200.0, radialFp: 188.0 },
+              vibrationRmsG: 1.0,
+              acousticEmissionEnergyV2s: 1.5,
+              deviceSerialNumber: toolId
+            },
+            wearTestKeys
+          ),
           actualMeasuredFlankWearVB_mm: 0.060,
           measurementUncertaintyMm: 0.002
         }
       ];
 
-      const engineReport = EmpiricalToolWearInferenceEngine.evaluateBlindValidation(toolId, unseenDataset);
+      const engineReport = EmpiricalToolWearInferenceEngine.evaluateBlindValidation(
+        toolId,
+        unseenDataset,
+        0.025,
+        { trustPolicy: 'TEST_ONLY', trustedKeys: wearTrustedKeys }
+      );
 
       const oracleInputs: OracleUnseenCutInput[] = unseenDataset.map(c => ({
         cutId: c.cutId,

@@ -1,0 +1,60 @@
+{
+  "bundleClass": "Integrity-Verified Evidence Bundle",
+  "missionId": "SECP-EPC023-P0-RESIDUAL-FAILURE-ROOT-CAUSE-AND-TRUST-CONSUMER-VERIFICATION-001",
+  "cryptographicallySigned": false,
+  "productionQualified": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "generatedAt": "2026-12-21T02:23:30.000Z",
+  "buildAndTypecheck": {
+    "tscNoEmit": "PASS (0 errors)",
+    "viteBuild": "PASS",
+    "eslint": "NOT_CONFIGURED (lint script runs tsc --noEmit)"
+  },
+  "vitestSummary": {
+    "totalTestFilesPassed": 29,
+    "totalTestsPassed": 386,
+    "totalTestsFailed": 0,
+    "suites": [
+      { "file": "src/engine/validation/__tests__/ResidualFailureAndTrustConsumerAdversarial.test.ts", "tests": 6, "status": "PASS" },
+      { "file": "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts", "tests": 17, "status": "PASS" },
+      { "file": "src/engine/epc/__tests__/EPC023.test.ts", "tests": 30, "status": "PASS" },
+      { "file": "src/engine/epc/__tests__/EPC025.test.ts", "tests": 17, "status": "PASS" },
+      { "file": "src/engine/epc/__tests__/EPC026.test.ts", "tests": 16, "status": "PASS" },
+      { "file": "src/engine/production-continuity/__tests__/BackupIntegrityRemediation.test.ts", "tests": 25, "status": "PASS" },
+      { "file": "src/engine/verification/portal/__tests__/IndependentVerificationCrypto.test.ts", "tests": 8, "status": "PASS" },
+      { "file": "src/engine/interop/organization/__tests__/Gate169SignatureValidation.test.ts", "tests": 5, "status": "PASS" },
+      { "file": "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts", "tests": 26, "status": "PASS" },
+      { "file": "src/engine/evidence/ledger/__tests__/EngineeringEvidenceLedger.test.ts", "tests": 5, "status": "PASS" },
+      { "file": "src/engine/evidence/ledger/__tests__/AdversarialLedger.test.ts", "tests": 6, "status": "PASS" },
+      { "file": "src/engine/certification/__tests__/Gate350ExecutorBinding.test.ts", "tests": 19, "status": "PASS" },
+      { "file": "src/engine/certification/__tests__/Gate350P0CriticalBindings.test.ts", "tests": 13, "status": "PASS" },
+      { "file": "src/engine/certification/__tests__/Gate350P1RealBindings.test.ts", "tests": 17, "status": "PASS" },
+      { "file": "src/engine/crossdomain/__tests__/IndustrialTruthChainAudit.test.ts", "tests": 6, "status": "PASS" },
+      { "file": "src/engine/crossdomain/__tests__/IndustrialTruthChainReconciliation.test.ts", "tests": 18, "status": "PASS" },
+      { "file": "src/engine/forensic/__tests__/ForensicTruthHardeningProofSuite.test.ts", "tests": 14, "status": "PASS" },
+      { "file": "src/engine/digital_thread/__tests__/CyberPhysicalLossAccounting.test.ts", "tests": 8, "status": "PASS" },
+      { "file": "src/engine/digital_thread/__tests__/Phase3LossAccounting002Audit.test.ts", "tests": 26, "status": "PASS" },
+      { "file": "src/engine/digital_thread/__tests__/Phase3LossAccounting003AntiSpoof.test.ts", "tests": 24, "status": "PASS" },
+      { "file": "src/engine/digital_thread/__tests__/QuantitativeLossProfiler.test.ts", "tests": 3, "status": "PASS" },
+      { "file": "src/engine/manufacturing/__tests__/WP_PHY_01_CMMAcquisitionBoundary.test.ts", "tests": 10, "status": "PASS" },
+      { "file": "src/engine/manufacturing/__tests__/WP_PHY_02_EmpiricalToolWearValidation.test.ts", "tests": 9, "status": "PASS" },
+      { "file": "src/engine/manufacturing/__tests__/WP_PHY_02_ForensicAudit.test.ts", "tests": 7, "status": "PASS" },
+      { "file": "src/engine/manufacturing/__tests__/WP_PHY_02_ForensicFinalClosure.test.ts", "tests": 5, "status": "PASS" },
+      { "file": "src/engine/manufacturing/__tests__/Phase3CyberPhysicalRedTeam.test.ts", "tests": 21, "status": "PASS" },
+      { "file": "src/engine/manufacturing/__tests__/Phase3PhysicalTruthIntegration.test.ts", "tests": 8, "status": "PASS" },
+      { "file": "src/engine/manufacturing/__tests__/ClosedLoopMetrologyAudit.test.ts", "tests": 8, "status": "PASS" },
+      { "file": "src/engine/manufacturing/__tests__/ClosedLoopMetrologyMutation.test.ts", "tests": 14, "status": "PASS" }
+    ]
+  },
+  "liveGateOutputs": {
+    "gate161": { "verdict": "PASS", "passedChecks": 15, "totalChecks": 15 },
+    "gate168Production": { "verdict": "FAIL", "passedChecks": 2, "totalChecks": 4, "productionQualified": false },
+    "gate168TestOnly": { "verdict": "PASS", "passedChecks": 4, "totalChecks": 4, "productionQualified": false },
+    "gate169Production": { "verdict": "FAIL", "passedChecks": 2, "totalChecks": 6, "productionQualified": false },
+    "gate169TestOnly": { "verdict": "PASS", "passedChecks": 6, "totalChecks": 6, "productionQualified": false },
+    "epc023Production": { "verdict": "BLOCKED", "passedCount": 25, "totalCriteriaCount": 26, "signatureStatus": "PRODUCTION_AUTHORITY_UNAVAILABLE", "productionQualified": false },
+    "epc023TestOnly": { "verdict": "PASS", "passedCount": 26, "totalCriteriaCount": 26, "signatureStatus": "VALID_CRYPTO_TEST_ONLY", "productionQualified": false },
+    "gateP0": { "overallStatus": "FAIL", "productionPilotDecision": "NO_PRODUCTION_PILOT", "adversarialPassed": 11, "adversarialTotal": 12, "isProductionAuthoritative": false, "backupTrustStatus": "UNPROVEN" },
+    "gate350": { "verdict": "NOT_CERTIFIED", "passedChecks": 0, "totalChecks": 53, "unprovenChecks": 53, "boundChecks": 4 }
+  }
+}

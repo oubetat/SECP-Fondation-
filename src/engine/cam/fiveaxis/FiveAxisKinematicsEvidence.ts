@@ -10,6 +10,7 @@ import {
   MachineIndependent5AxisPath 
 } from './FiveAxisTypes';
 import { TrajectoryValidationSummary } from './KinematicValidator';
+import { pureSha256 } from '../../../polyfills/crypto';
 
 export class FiveAxisKinematicsEvidenceGenerator {
   /**
@@ -69,16 +70,10 @@ export class FiveAxisKinematicsEvidenceGenerator {
   }
 
   /**
-   * Deterministic SHA-256 pseudo-hash for fast execution in browser/node environment
+   * Real deterministic SHA-256 digest (browser/node safe).
+   * Note: Unkeyed content integrity digest only; NOT an asymmetric PKI/HSM signature.
    */
   public static computeHash(content: string): string {
-    let hash = 0x811c9dc5;
-    for (let i = 0; i < content.length; i++) {
-      hash ^= content.charCodeAt(i);
-      hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
-    }
-    const hex = (hash >>> 0).toString(16).padStart(8, '0');
-    // Extend to 64 hex characters for SHA-256 formatted output
-    return `sha256_${hex}${hex}${hex}${hex}${hex}${hex}${hex}${hex}`.substring(0, 64);
+    return `sha256:${pureSha256(content)}`;
   }
 }

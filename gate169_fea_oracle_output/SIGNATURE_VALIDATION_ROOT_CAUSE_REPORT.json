@@ -1,0 +1,42 @@
+{
+  "missionId": "SECP-GATE169-SIGNATURE-VALIDATION-AND-FEA-INDEPENDENT-ORACLE-001",
+  "bundleType": "INTEGRITY_VERIFIED_EVIDENCE_BUNDLE_NOT_CRYPTOGRAPHICALLY_SIGNED",
+  "rootCauses": [
+    {
+      "id": "RC-01",
+      "component": "CrossOrganizationEvidenceEngine.ts",
+      "classification": "MISSING_ASYMMETRIC_SIGNING_AND_VERIFICATION_CONTRACT",
+      "description": "After removing fake SIG_ORG_ prefixes, preparePackage() always emitted UNSIGNED_NO_PKI_AUTHORITY and verifyIncomingPackage() unconditionally returned SIGNATURE_INVALID without distinguishing missing, malformed, invalid, unknown signer, revoked/expired signer, TEST_ONLY authority, or missing production PKI."
+    },
+    {
+      "id": "RC-02",
+      "component": "CrossOrganizationEvidenceEngine.ts",
+      "classification": "PRECEDENCE_MASKING_IN_OVERALL_STATUS",
+      "description": "Because SIGNATURE_INVALID precedes IDENTITY_UNPROVEN, TAMPERED, and PROVENANCE_BROKEN in overallStatus precedence, CHECK-04, CHECK-05, and CHECK-06 reported SIGNATURE_INVALID even though their independent defects were detected. Precedence was intentionally preserved (fail-closed), while independentFailureCodes now exposes all distinct critical failures without masking."
+    },
+    {
+      "id": "RC-03",
+      "component": "IndependentVerificationEngine.ts",
+      "classification": "WEAK_ATTESTATION_SIGNATURE_CHECK_REMAINING",
+      "description": "Line 200 still checks attestation.signature.length < 10 rather than verifying asymmetric signatures against a public key registry. Recorded honestly as a remaining gap outside Gate169's outer package signature envelope."
+    },
+    {
+      "id": "RC-04",
+      "component": "SparseMatrixEngine.ts",
+      "classification": "SILENT_NAN_MASKING_DEFECT",
+      "description": "SparseMatrix.add and SparseMatrix.get used '|| 0', which silently converted falsy NaN entries into 0. Fixed to '?? 0' so NaN stiffness values propagate and are rejected explicitly."
+    },
+    {
+      "id": "RC-05",
+      "component": "LinearSolverAbstraction.ts",
+      "classification": "ABSOLUTE_SINGULARITY_THRESHOLD",
+      "description": "Gaussian elimination checked |A[i][i]| < 1e-12 instead of a scale-relative threshold max(1e-12, 1e-12 * maxEntry), risking false acceptance of singular scaled stiffness matrices (~1e11 Pa). Fixed, along with tol and pre-dispatch stiffness finiteness checks."
+    },
+    {
+      "id": "RC-06",
+      "component": "GlobalAssemblyEngine.ts / FEASolverExecutionEngine.ts",
+      "classification": "MATERIAL_MODULUS_MISMATCH_AND_1D_STRAIN_PROJECTION",
+      "description": "Assembly ignored model.materialAssignments and fell back to MaterialModelEngine default MAT-STEEL (200 GPa), while stress recovery used model.materialAssignments and only X-displacement difference (du_x / L). Now passes explicit materialsMap into assembly and computes true 3D axial strain ((u2 - u1) · e_axial) / L."
+    }
+  ]
+}

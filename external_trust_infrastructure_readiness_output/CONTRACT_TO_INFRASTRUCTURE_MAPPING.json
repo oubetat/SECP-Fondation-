@@ -1,0 +1,88 @@
+{
+  "missionId": "SECP-EXTERNAL-TRUST-INFRASTRUCTURE-READINESS-AND-ACTIVATION-001",
+  "contractVersion": "SECP-MONOTONIC-CHECKPOINT-V1",
+  "defaultContractSingleton": {
+    "authorityId": "SECP-UNCONFIGURED-EXTERNAL-MONOTONIC-AUTHORITY",
+    "contractVersion": "SECP-MONOTONIC-CHECKPOINT-V1",
+    "environment": "PRODUCTION",
+    "backendStatus": "UNAVAILABLE",
+    "externalServiceVerified": false,
+    "isProductionAuthoritative": false,
+    "independentTrustBoundary": false,
+    "reason": "No external KMS/HSM, WORM ledger, or independent monotonic consensus authority is provisioned in this runtime."
+  },
+  "requirements": [
+    {
+      "requirement": "Canonical versioned checkpoint contract & WeakMap branding",
+      "classification": "IMPLEMENTED_AND_AVAILABLE",
+      "currentArtifact": "src/engine/trust/ExternalMonotonicTrustAuthorityContract.ts",
+      "owner": "SECP Core Engineering"
+    },
+    {
+      "requirement": "Fail-closed local adapter & empty-store/orphan-receipt detection",
+      "classification": "IMPLEMENTED_AND_AVAILABLE",
+      "currentArtifact": "src/engine/reproducibility/PersistentExternalAttestationStateAuthority.ts",
+      "owner": "SECP Core Engineering"
+    },
+    {
+      "requirement": "KMS/HSM asymmetric checkpoint signing (ED25519 / ECDSA-P256-SHA256)",
+      "classification": "IMPLEMENTED_BUT_UNAVAILABLE",
+      "missingDependency": "Cloud KMS / HSM asymmetric key + Workload Identity / OIDC auth + provider SDK",
+      "owner": "Cloud Security / Platform SRE"
+    },
+    {
+      "requirement": "Authenticated production monotonic authority adapter (remote HTTPS/gRPC)",
+      "classification": "MISSING",
+      "missingDependency": "External monotonic authority service endpoint + mTLS/OIDC authenticated client adapter",
+      "owner": "Platform Security / Backend Engineering"
+    },
+    {
+      "requirement": "Independently controlled monotonic counter / consensus ledger",
+      "classification": "MISSING",
+      "missingDependency": "Strongly consistent store (Cloud Spanner / PostgreSQL SERIALIZABLE / etcd Raft) outside host control",
+      "owner": "Platform Infrastructure / DBA"
+    },
+    {
+      "requirement": "Immutable WORM / append-only external checkpoint archive",
+      "classification": "MISSING",
+      "missingDependency": "Object-locked bucket (GCS Bucket Lock / S3 Object Lock Compliance Mode) with independent IAM",
+      "owner": "Cloud Security / Compliance Ops"
+    },
+    {
+      "requirement": "External clean-container execution runtime (Docker/Podman/runsc)",
+      "classification": "MISSING",
+      "missingDependency": "Separate isolated runner host/cluster (GKE Sandbox / runsc / Cloud Run / rootless Podman)",
+      "owner": "DevSecOps / Release Engineering"
+    },
+    {
+      "requirement": "Independent runner signing & revocation identity",
+      "classification": "IMPLEMENTED_BUT_UNAVAILABLE",
+      "missingDependency": "Per-runner HSM/KMS/OIDC identity keypair & CRL/revocation distribution endpoint",
+      "owner": "PKI / Identity Team"
+    },
+    {
+      "requirement": "Key rotation, revocation & credential misuse qualification",
+      "classification": "UNQUALIFIED",
+      "missingDependency": "Live KMS rotation/revocation qualification (currently TEST_ONLY harness only)",
+      "owner": "Cloud Security / QA"
+    },
+    {
+      "requirement": "Cross-host rollback & crash-recovery qualification",
+      "classification": "UNQUALIFIED",
+      "missingDependency": "Real external monotonic authority service + separate runner host",
+      "owner": "Security Architecture / SRE"
+    },
+    {
+      "requirement": "Gate183 Criterion #21 (LEVEL_4_INDEPENDENT_CERTIFICATION)",
+      "classification": "UNQUALIFIED",
+      "missingDependency": "Production PKI + external clean-container runner + external monotonic authority",
+      "owner": "Release Governance / Security"
+    },
+    {
+      "requirement": "Gate350 production certification (NOT_CERTIFIED)",
+      "classification": "UNQUALIFIED",
+      "missingDependency": "Live production trust & operational qualification across 53 checks (15 bound / 38 unbound)",
+      "owner": "Release Governance / Platform Leadership"
+    }
+  ]
+}

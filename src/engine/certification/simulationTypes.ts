@@ -206,6 +206,10 @@ export interface SimulationCertificate {
   readonly signature: string;
   readonly signingKeyId: string;
   readonly signatureAlgorithm?: string;
+  readonly trustStatus?: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+  readonly trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
+  readonly isProductionAuthoritative?: boolean;
+  readonly integrityOnly?: boolean;
   
   // Revocation fields
   readonly revocationReason?: string;
@@ -240,6 +244,11 @@ export interface SimulationCertificateVerificationResult {
   readonly attestationVerified: boolean;
   readonly policyVerified?: boolean;
   readonly signatureVerified: boolean | 'UNPROVEN';
+  readonly trustStatus?: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+  readonly trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
+  readonly isProductionAuthoritative?: boolean;
+  readonly integrityOnly?: boolean;
+  readonly trustContractReasons?: readonly string[];
   readonly details: readonly string[];
   readonly verifiedAt: string;
 }

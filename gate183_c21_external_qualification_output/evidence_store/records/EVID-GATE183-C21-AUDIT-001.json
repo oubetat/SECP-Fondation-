@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-GATE183-C21-AUDIT-001",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-C21-REV-001",
+  "canonicalArtifactHash": "fbf7f17629c8d6c4515379884094a7905b5d64ebd0b007186ceaf264a5ccaacc",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "runGateBattery_TEST_ONLY",
+    "producerType": "ENGINE",
+    "producerId": "HardAcceptanceGate183",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "d5443d37a2be1360a2986cd8c1f13eeb6b955d77bb64977689f0fec48ada7f22",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "e0aed149c1f11c4f1b6216b8234aaaa88f4125e7e6169f72e684fedc3baf55a2",
+  "persistedAtIso": "2026-12-20T10:35:14.215Z",
+  "envelope": {
+    "evidenceId": "EVID-GATE183-C21-AUDIT-001",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-GATE183-C21-AUDIT-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-20T10:35:14.213Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "runGateBattery_TEST_ONLY",
+      "producerType": "ENGINE",
+      "producerId": "HardAcceptanceGate183",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "SECP-GATE183-C21-001"
+    },
+    "payload": {
+      "missionId": "SECP-GATE183-CRITERION-21-AND-EXTERNAL-REPRODUCTION-QUALIFICATION-001",
+      "defaultVerdict": "FAIL",
+      "defaultPassed": "26/30",
+      "testOnlyVerdict": "FAIL",
+      "testOnlyPassed": "29/30",
+      "criterion21Status": "BLOCKED (PRODUCTION_PKI_AND_EXTERNAL_CLEAN_RUNNER_UNAVAILABLE; level=LEVEL_2_NUMERICAL_REPRODUCIBILITY; trust=TEST_ONLY; prodAuth=false; scope=IN_PROCESS_SIMULATED)"
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "e99ba1fe22d51bf168b55a1afcc8219cf5961a9e0bb0a569bd84b0ee5b9c6b31",
+      "envelopeHash": "7d45999a18f6d322ce18161feed056fa77803f4fbc8498aced310a8f8cc84b74",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

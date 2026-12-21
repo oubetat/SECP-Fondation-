@@ -1,0 +1,244 @@
+{
+  "missionId": "SECP-GATE350-P1-REAL-EXECUTOR-BINDINGS-AND-QUALIFICATION-001",
+  "executedAt": "2026-12-20T09:17:38.710Z",
+  "bundleDigest": "126f589ca212b9bde6bf038cd14724e88b0d0cf95416f54cbba42df742000f27",
+  "finalVerdict": "BLOCKED — EXECUTOR IMPLEMENTATION INCOMPLETE",
+  "secondaryBlocker": "BLOCKED — PRODUCTION TRUST INFRASTRUCTURE UNAVAILABLE",
+  "coverageIntegrity": {
+    "valid": true,
+    "complete": false,
+    "registeredChecks": 53,
+    "boundChecks": 15,
+    "executedChecks": 15,
+    "missingChecks": [
+      "PATCH350_ProductionBuild",
+      "PATCH350_TestIntegrity",
+      "PATCH350_FullRegression",
+      "PATCH350_CADQualification",
+      "PATCH350_AssemblyQualification",
+      "PATCH350_CAEQualification",
+      "PATCH350_DigitalThreadQualification",
+      "PATCH350_ReverseEngineeringQualification",
+      "PATCH350_AICertification",
+      "PATCH350_GPUCertification",
+      "PATCH350_WASMCertification",
+      "PATCH350_HPCCertification",
+      "PATCH350_PerformanceQualification",
+      "PATCH350_LargeAssemblyQualification",
+      "PATCH350_LargeModelQualification",
+      "PATCH350_LongRunningSimulation",
+      "PATCH350_FailureRecovery",
+      "PATCH350_AccessControl",
+      "PATCH350_MultiUserQualification",
+      "PATCH350_DigitalTwinQualification",
+      "PATCH350_Sim2RealQualification",
+      "PATCH350_ExternalValidation",
+      "PATCH350_IndependentEngineeringReview",
+      "PATCH350_ProofCaseQualification",
+      "PATCH350_RealEngineeringWorkflow",
+      "PATCH350_CrossDomainVerification",
+      "PATCH350_ProductionMonitoring",
+      "PATCH350_BackupRestore",
+      "PATCH350_DependencyIntegrity",
+      "PATCH350_APIQualification",
+      "PATCH350_RiskAssessment",
+      "PATCH350_FinalIndustrialAudit",
+      "PATCH350_FinalEngineeringReview",
+      "PATCH350_FinalProductionTrial",
+      "PATCH350_EndToEndEvidence",
+      "PATCH350_CertificationManifest",
+      "PATCH350_CertificationVerdict",
+      "PATCH350_ProductionCertification"
+    ],
+    "duplicateCheckIds": [],
+    "extraCheckIds": []
+  },
+  "gate350Summary": {
+    "totalChecks": 53,
+    "passedChecks": 0,
+    "failedChecks": 1,
+    "invalidChecks": 0,
+    "unprovenChecks": 52,
+    "maturityTier": "LEVEL_0: Architecture Claim",
+    "verdict": "NOT_CERTIFIED",
+    "trustStatus": "FAIL",
+    "trustAuthorityStatus": "UNAVAILABLE",
+    "isProductionAuthoritative": false
+  },
+  "p1Catalog": [
+    {
+      "checkId": "PATCH350_CAMQualification",
+      "category": "MANUFACTURING",
+      "severity": "CRITICAL",
+      "verifierId": "FiveAxisKinematicsEngine+KinematicValidator",
+      "verifierVersion": "PATCH-258",
+      "authoritySource": "src/engine/cam/fiveaxis/FiveAxisKinematicsEngine.ts",
+      "executionMode": "REAL_LOCAL_ENGINE",
+      "knownEngineDefects": [
+        "FiveAxisKinematicsEvidenceGenerator.computeHash() uses a repeated 32-bit FNV-1a pseudo-hash prefixed with sha256_ (NOT real SHA-256); binding ignores provenanceSignature and hashes output with node:crypto SHA-256.",
+        "Does not verify physical CNC G-code output, post-processor kinematics, or machine-tool collision volumes."
+      ],
+      "externalInfraRequired": [
+        "Verified CNC post-processor & G-code simulation harness",
+        "Physical 5-axis machine controller qualification",
+        "External PKI/KMS/HSM TrustedProducerAuthority"
+      ],
+      "canEmitProductionPass": false,
+      "notes": "Executes real analytical IK/FK closed-loop residual checks, linear/rotary limit enforcement, singularity count, and velocity envelopes."
+    },
+    {
+      "checkId": "PATCH350_InteroperabilityQualification",
+      "category": "KERNEL",
+      "severity": "CRITICAL",
+      "verifierId": "SECP080AP242VerificationEngine",
+      "verifierVersion": "PATCH-SECP-080",
+      "authoritySource": "src/engine/validation/SECP080AP242VerificationEngine.ts",
+      "executionMode": "REAL_LOCAL_VALIDATOR_REQUIRES_INPUT",
+      "knownEngineDefects": [
+        "computeModelHash() uses 32-bit FNV-1a, NOT cryptographic SHA-256.",
+        "stepFileHash only hex-encodes the first 32 characters of stepPart21 instead of hashing the full file.",
+        "verifyDatumIntegrity() hardcodes allowed face IDs ('face_bottom', 'face_left', 'face_front') and hardcodes cyclicReferencesDetected: false.",
+        "verifyGeometryFidelity() hardcodes boundingBoxDeviationMm: 0.0."
+      ],
+      "externalInfraRequired": [
+        "Canonical AP242SemanticModel inputs with verified provenance",
+        "External cross-vendor CAD STEP AP242 round-trip fixtures (NX/CATIA/SolidWorks)",
+        "External PKI/KMS/HSM TrustedProducerAuthority"
+      ],
+      "canEmitProductionPass": false,
+      "notes": "Executes real AP242 export/import round-trip geometry fidelity, semantic PMI retention, datum, and unit audits. Requires explicit caller-supplied AP242SemanticModel (never fabricates fixtures)."
+    },
+    {
+      "checkId": "PATCH350_DatabaseQualification",
+      "category": "SECURITY",
+      "severity": "HIGH",
+      "verifierId": "CanonicalPersistentEvidenceAuthority",
+      "verifierVersion": "1.0.0",
+      "authoritySource": "src/engine/industrial-os/evidence-bus/CanonicalPersistentEvidenceAuthority.ts",
+      "executionMode": "VERIFIABLE_LOCAL_SUBSET_ONLY",
+      "knownEngineDefects": [
+        "Covers local Node filesystem atomic append-only SHA-256 hash chain ONLY; reports externalDatabaseConfigured=false.",
+        "Does not verify enterprise ACID relational/document database transactions, multi-node replication, or schema migrations."
+      ],
+      "externalInfraRequired": [
+        "Production ACID RDBMS/document cluster & schema migration runner",
+        "External PKI/KMS/HSM TrustedProducerAuthority"
+      ],
+      "canEmitProductionPass": false,
+      "notes": "Verifies local on-disk index integrity, SHA-256 chain links, record read-back, and orphan temp/record detection without creating missing directories."
+    }
+  ],
+  "rejectedP1Stubs": [
+    {
+      "checkId": "PATCH350_BackupRestore",
+      "candidateId": "BackupIntegrityEngine",
+      "path": "src/engine/production-continuity/BackupIntegrityEngine.ts",
+      "reason": "Synthetic stub: verifyBackup() checks only backup.isVerified && backup.integritySignature.startsWith('sig-bak-'); comment explicitly notes real hashing is not implemented."
+    },
+    {
+      "checkId": "PATCH350_BackupRestore",
+      "candidateId": "RestoreVerificationEngine",
+      "path": "src/engine/production-continuity/RestoreVerificationEngine.ts",
+      "reason": "Trivial stub: verifyRestore() executes only originalHash === restoredHash with zero snapshot I/O, PITR, or backup vault verification."
+    }
+  ],
+  "p1ExecutionRecords": [
+    {
+      "checkId": "PATCH350_CAMQualification",
+      "verifierId": "FiveAxisKinematicsEngine+KinematicValidator",
+      "verifierVersion": "PATCH-258",
+      "authoritySource": "src/engine/cam/fiveaxis/FiveAxisKinematicsEngine.ts",
+      "localExecutionOutcome": "LOCAL_PASS",
+      "gate350Status": "UNPROVEN",
+      "executionPayloadSha256": "cc89c4feb1085daf43615fc35815795033b42f390f78c9260dcf4c368d5a4f21",
+      "durationMs": 8,
+      "knownEngineDefects": [
+        "FiveAxisKinematicsEvidenceGenerator.computeHash() uses a repeated 32-bit FNV-1a pseudo-hash prefixed with sha256_ (NOT real SHA-256); binding ignores provenanceSignature and hashes output with node:crypto SHA-256.",
+        "Does not verify physical CNC G-code output, post-processor kinematics, or machine-tool collision volumes."
+      ],
+      "productionBlocker": "PHYSICAL_CNC_POST_PROCESSOR_AND_TRUST_AUTHORITY_UNAVAILABLE",
+      "summary": "FiveAxisKinematicsEngine (BENCHMARK_A/HERMLE_C42U_AC) validated 9 points locally (maxPosErr=0.0000054mm, maxOrientErr=0rad, singularities=3, unwinds=1); physical G-code/controller collision qualification & production trust authority remain unavailable."
+    },
+    {
+      "checkId": "PATCH350_InteroperabilityQualification",
+      "verifierId": "SECP080AP242VerificationEngine",
+      "verifierVersion": "PATCH-SECP-080",
+      "authoritySource": "src/engine/validation/SECP080AP242VerificationEngine.ts",
+      "localExecutionOutcome": "INPUT_MISSING",
+      "gate350Status": "UNPROVEN",
+      "executionPayloadSha256": "fe10bf3eb9e1ac5b3a1e47a64fa1a1016a75ce3fffe2d71d71d01eb654466787",
+      "durationMs": 0,
+      "knownEngineDefects": [
+        "computeModelHash() uses 32-bit FNV-1a, NOT cryptographic SHA-256.",
+        "stepFileHash only hex-encodes the first 32 characters of stepPart21 instead of hashing the full file.",
+        "verifyDatumIntegrity() hardcodes allowed face IDs ('face_bottom', 'face_left', 'face_front') and hardcodes cyclicReferencesDetected: false.",
+        "verifyGeometryFidelity() hardcodes boundingBoxDeviationMm: 0.0."
+      ],
+      "productionBlocker": "CANONICAL_AP242_INPUT_MISSING",
+      "summary": "SECP080AP242VerificationEngine requires a real canonical AP242SemanticModel input; none supplied (fixtures are not fabricated as production evidence)."
+    },
+    {
+      "checkId": "PATCH350_DatabaseQualification",
+      "verifierId": "CanonicalPersistentEvidenceAuthority",
+      "verifierVersion": "1.0.0",
+      "authoritySource": "src/engine/industrial-os/evidence-bus/CanonicalPersistentEvidenceAuthority.ts",
+      "localExecutionOutcome": "LOCAL_UNPROVEN",
+      "gate350Status": "UNPROVEN",
+      "executionPayloadSha256": "f9453e6b2f3a7ea5792bc86b41db2ed0ec21b2ccb43c2649854ecda51c5f9262",
+      "durationMs": 3,
+      "knownEngineDefects": [
+        "Covers local Node filesystem atomic append-only SHA-256 hash chain ONLY; reports externalDatabaseConfigured=false.",
+        "Does not verify enterprise ACID relational/document database transactions, multi-node replication, or schema migrations."
+      ],
+      "productionBlocker": "ENTERPRISE_ACID_DATABASE_AND_TRUST_AUTHORITY_UNAVAILABLE",
+      "summary": "Local append-only SHA-256 chain valid (records=1, orphans=0), but externalDatabaseConfigured=false and trustAuthorityConfigured=false; full ACID/RDBMS/migration qualification remains UNPROVEN."
+    }
+  ],
+  "failedChecksFromCombinedRun": [
+    {
+      "id": "PATCH350_IndependentReproduction",
+      "status": "FAIL",
+      "verifierId": "HardAcceptanceGate183",
+      "details": "FAIL: HardAcceptanceGate183 failed (22/30 criteria passed). [localOutcome=LOCAL_FAIL; execSha256=794c526e5dde431a3583c52a20457fb27126c2b1b3d88a818ca715d3da6b156b; blocker=REPRODUCIBILITY_BATTERY_FAILED]"
+    }
+  ],
+  "verificationResults": {
+    "batch1_Gate350": {
+      "files": "4/4 passed",
+      "tests": "43/43 passed",
+      "exitCode": 0
+    },
+    "batch2_Engines": {
+      "files": "2/3 passed (FiveAxisCAM.test.ts PATCH-105 3/5 — 2 pre-existing FAIL)",
+      "tests": "21/23 passed",
+      "exitCode": 1
+    },
+    "batch3_TrustAndCert": {
+      "files": "8/8 passed",
+      "tests": "86/86 passed",
+      "exitCode": 0
+    },
+    "typecheckTsc": {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "errors": 0
+    },
+    "viteBuild": {
+      "tool": "compile_applet",
+      "status": "Build succeeded - the applet is compiled"
+    },
+    "eslint": {
+      "status": "NOT_CONFIGURED",
+      "reason": "package.json has no eslint dependency; lint script runs timeout 120 tsc --noEmit only."
+    }
+  },
+  "sourceFilesSha256": {
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/certification/__tests__/Gate350P1RealBindings.test.ts": "c16a5d9bca1efb67ab2dc21b7501550f53e7cdbf4cf0ef4d42bb061eb18551cf",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/trust/CanonicalAuthorityBrand.ts": "eb35e07759cc9d9f02d092edd7ed22eb8bc1a839c019074ff944e64c231acaa7",
+    "src/engine/trust/CanonicalTrustConsumptionContract.ts": "496143f42b10811fb190b6affb8c223b8bd02664a9528c9c7219a6a91f83bf8c"
+  }
+}

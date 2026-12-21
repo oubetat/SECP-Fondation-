@@ -1,0 +1,27 @@
+{
+  "missionId": "SECP-CANONICAL-TRUST-CONSUMPTION-CONTRACT-ENFORCEMENT-001",
+  "generatedAtIso": "2026-12-20T08:26:38.065Z",
+  "architectureBoundary": {
+    "browserSafe": [
+      "src/engine/trust/CanonicalAuthorityBrand.ts",
+      "src/engine/trust/CanonicalTrustConsumptionContract.ts",
+      "src/engine/trust/TrustedProducerAuthorityTypes.ts",
+      "src/engine/certification/HardAcceptanceGate350.ts",
+      "src/components/ProductionCertificationDashboard.tsx"
+    ],
+    "nodeOnly": [
+      "src/engine/trust/TrustedProducerAuthority.ts",
+      "src/engine/industrial-os/evidence-bus/CanonicalPersistentEvidenceAuthority.ts",
+      "src/engine/certification/truth/EngineeringTruthCertificateEngine.ts",
+      "server.ts"
+    ]
+  },
+  "stages": [
+    "1. Producer & Ingestion (POST /api/evidence -> detectCallerTrustOverrideAttempt -> HTTP 422 on override)",
+    "2. Canonical Persistent Storage (CanonicalPersistentEvidenceAuthority append-only SHA-256 chain; storage != trust)",
+    "3. Canonical Verification (EvidenceVerificationEngine / EvidenceSignatureVerifier / EvidenceOriginVerifier / EvidenceVerifier -> WeakMap brand check)",
+    "4. Trust Consumption Contract (CanonicalTrustConsumptionContract 6-stage separation: integrityStatus, signatureStatus, producerAuthorizationStatus, trustAuthorityStatus, engineeringValidationStatus, certificationEligibility)",
+    "5. Gates & Certification Engines (HardAcceptanceGate350, SimulationCertificateEngine, EngineeringTruthCertificateEngine/Verifier, Design/Mfg/Result/Engineering/Core engines)",
+    "6. UI Projection (ProductionCertificationDashboard -> detectTrustMetadataContradiction + evaluateCanonicalTrustConsumption with requireProductionAuthority=true)"
+  ]
+}

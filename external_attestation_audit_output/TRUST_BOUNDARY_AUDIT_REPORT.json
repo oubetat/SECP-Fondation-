@@ -1,0 +1,52 @@
+{
+  "missionId": "SECP-EXTERNAL-CONTAINER-ATTESTATION-UNFORGEABILITY-AUDIT-001",
+  "auditedAt": "2026-12-20T11:41:22.045Z",
+  "verdict": "PASS WITHIN VERIFIED SCOPE",
+  "externalCleanContainerStatus": "BLOCKED",
+  "criterion21Status": "BLOCKED",
+  "gate350Verdict": "NOT_CERTIFIED",
+  "environment": {
+    "dockerAvailable": false,
+    "podmanAvailable": false,
+    "runscAvailable": false,
+    "dockerSocketExists": false,
+    "externalPkiOrKmsConfigured": false,
+    "eslintConfigured": false
+  },
+  "protectedGate350FilesUnmodified": [
+    {
+      "file": "src/engine/certification/HardAcceptanceGate350.ts",
+      "sha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16"
+    },
+    {
+      "file": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "sha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7"
+    },
+    {
+      "file": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "sha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05"
+    },
+    {
+      "file": "src/engine/certification/Gate350P1RealBindings.ts",
+      "sha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da"
+    }
+  ],
+  "modifiedFiles": [
+    {
+      "file": "src/engine/reproducibility/ReproducibilityTypes.ts",
+      "sha256": "6458de7f94df91aef1933ec81e8a063ce7e4a3fd5d47ef72915603a2a3456f63"
+    },
+    {
+      "file": "src/engine/reproducibility/IndependentReproductionOracle.ts",
+      "sha256": "6890e71913e2400c8ae2d9a8e04684bff3e8abcf9ef69d7e562d7b51c32fe982"
+    },
+    {
+      "file": "src/engine/reproducibility/HardAcceptanceGate183.ts",
+      "sha256": "dd36f9ea9eae063234fe73052b4d993fb136f7de2b6fb6f904180c35054edf99"
+    },
+    {
+      "file": "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts",
+      "sha256": "e753423362c2b51f10edbfda4c7da01fc61a7e2b2db6bb5ab75a44f939b2f721"
+    }
+  ]
+}

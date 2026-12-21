@@ -12,6 +12,7 @@ import {
   SemanticRetentionItem
 } from '../interop/AP242Types';
 import { STEPAP242Translator } from '../interop/STEPAP242Translator';
+import { pureSha256 } from '../../polyfills/crypto';
 
 export interface GeometryFidelityAudit {
   volumeDeviationRelative: number;
@@ -106,12 +107,7 @@ export class SECP080AP242VerificationEngine {
       metadata: model.metadata
     });
 
-    let hash = 0x811c9dc5;
-    for (let i = 0; i < payload.length; i++) {
-      hash ^= payload.charCodeAt(i);
-      hash = Math.imul(hash, 0x01000193);
-    }
-    return `0x${(hash >>> 0).toString(16).padStart(8, '0')}`;
+    return pureSha256(payload);
   }
 
   /**
@@ -140,7 +136,22 @@ export class SECP080AP242VerificationEngine {
     const eMatch = sSolid.edges.length === rSolid.edges.length;
     const fMatch = sSolid.faces.length === rSolid.faces.length;
 
-    const passed = volDev < 1e-4 && areaDev < 1e-4 && vMatch && eMatch && fMatch;
+    let bboxDev = 999.0;
+    const sb = sSolid.boundingBox;
+    const rb = rSolid.boundingBox;
+    if (sb?.min && sb?.max && rb?.min && rb?.max) {
+      const deltas = [
+        Math.abs(sb.min.x - rb.min.x),
+        Math.abs(sb.min.y - rb.min.y),
+        Math.abs(sb.min.z - rb.min.z),
+        Math.abs(sb.max.x - rb.max.x),
+        Math.abs(sb.max.y - rb.max.y),
+        Math.abs(sb.max.z - rb.max.z)
+      ];
+      bboxDev = deltas.every(Number.isFinite) ? Math.max(...deltas) : 999.0;
+    }
+
+    const passed = volDev < 1e-4 && areaDev < 1e-4 && vMatch && eMatch && fMatch && Number.isFinite(bboxDev) && bboxDev < 1e-4;
 
     return {
       volumeDeviationRelative: volDev,
@@ -148,9 +159,9 @@ export class SECP080AP242VerificationEngine {
       vertexCountMatch: vMatch,
       edgeCountMatch: eMatch,
       faceCountMatch: fMatch,
-      boundingBoxDeviationMm: 0.0,
+      boundingBoxDeviationMm: bboxDev,
       passed,
-      details: passed ? 'Geometry & topology perfectly preserved within 1e-4 relative tolerance' : 'Topology count or volumetric deviation detected'
+      details: passed ? 'Geometry, bounding box & topology preserved within 1e-4 tolerance' : 'Topology count, bounding box, or volumetric deviation detected'
     };
   }
 
@@ -343,7 +354,7 @@ export class SECP080AP242VerificationEngine {
 
     for (const datum of model.datums) {
       for (const faceId of datum.referencedFaceIds) {
-        if (!allFaces.has(faceId) && faceId !== 'face_bottom' && faceId !== 'face_left' && faceId !== 'face_front') {
+        if (!allFaces.has(faceId)) {
           unresolved++;
         }
       }
@@ -428,7 +439,7 @@ export class SECP080AP242VerificationEngine {
       passed: overallPassed,
       sourceModelHash: srcHash,
       reconstructedModelHash: reconHash,
-      stepFileHash: `0x${Array.from(stepPart21.slice(0, 32)).map(c => c.charCodeAt(0).toString(16)).join('')}`,
+      stepFileHash: pureSha256(stepPart21),
       stepFileSizeBytes: fileBytes,
       geometryFidelity: geomAudit,
       semanticRetention: semanticReport,

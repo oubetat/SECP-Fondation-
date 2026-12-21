@@ -1,0 +1,79 @@
+{
+  "missionId": "SECP-GATE183-INDEPENDENT-REPRODUCTION-ROOT-CAUSE-REMEDIATION-001",
+  "baselineScore": "22/30 (73.33333333333333%)",
+  "baselineVerdict": "FAIL",
+  "failingCriteriaRootCauses": [
+    {
+      "criterionId": 4,
+      "criterionName": "Boundary Conditions Sub-Hash",
+      "category": "HASH",
+      "classification": ["IMPLEMENTATION_DEFECT", "CONTRACT_DEFECT"],
+      "observed": "PackageBuilder.ts:126 emitted prefix 'BC-<sha256>', whereas HardAcceptanceGate183.ts:64 requires 'BND-<sha256>' and verifyPackageIntegrity() did not recompute raw sub-hashes.",
+      "remediationPlan": "Emit canonical 'BND-<sha256>' prefix in PackageBuilder and enforce full raw sub-hash recomputation across all 9 sub-packages inside verifyPackageIntegrity()."
+    },
+    {
+      "criterionId": 17,
+      "criterionName": "Strict Mode 10-Stage Match",
+      "category": "COMPARE",
+      "classification": ["IMPLEMENTATION_DEFECT", "VERIFIER_DEFECT"],
+      "observed": "Failed at Stage 10 (FinalResult) because PackageBuilder hardcoded maxStressMPa=333.8 while loop yields 331.95 (i=155). Also ReproductionCompareEngine reported bogus 'localized at node 1' with divergenceFound=false, and ignored field arrays in tolerance modes.",
+      "remediationPlan": "Remove hardcoded scalars, compute all field & scalar values from canonical package inputs via deterministic kernel, hash entire result payload in resultHash, and fix scalar/field localization & multi-field checks in ReproductionCompareEngine."
+    },
+    {
+      "criterionId": 18,
+      "criterionName": "Numeric Tolerance Mode Match",
+      "category": "COMPARE",
+      "classification": ["IMPLEMENTATION_DEFECT", "VERIFIER_DEFECT"],
+      "observed": "Abs error 1.85 MPa / rel error 0.005542 (0.554%) exceeded NUMERIC tolerance (abs<=1e-5, rel<=1e-4) due to hardcoded maxStressMPa=333.8 in PackageBuilder.ts:257.",
+      "remediationPlan": "Compute scalars deterministically from field solution + verify fields, scalars, residuals, and integrity in NUMERIC mode."
+    },
+    {
+      "criterionId": 19,
+      "criterionName": "Engineering Tolerance Mode Match",
+      "category": "COMPARE",
+      "classification": ["IMPLEMENTATION_DEFECT", "VERIFIER_DEFECT"],
+      "observed": "Rel error 0.005542 exceeded ENGINEERING tolerance (0.001 = 0.1%) due to hardcoded maxStressMPa=333.8.",
+      "remediationPlan": "Compute scalars deterministically from field solution + verify all engineering scalars & fields within tolerance."
+    },
+    {
+      "criterionId": 21,
+      "criterionName": "Oracle Level 4 Certification",
+      "category": "ORACLE",
+      "classification": ["IMPLEMENTATION_DEFECT", "ENVIRONMENT_OR_INFRASTRUCTURE_UNAVAILABLE"],
+      "observed": "Failed at Oracle Step 2 (EV-001 vs EV-001-INPUT mismatch). Deeper defect: Oracle treated unkeyed SHA-256 hashes (0xSIG_ORACLE_...) as Level 4 production certification despite in-process execution and absent PKI/KMS/HSM.",
+      "remediationPlan": "Eliminate fake checksum-as-signature; require external clean-container runner + provisioned production PKI for LEVEL_4_INDEPENDENT_CERTIFICATION so #21 remains honestly blocked."
+    },
+    {
+      "criterionId": 23,
+      "criterionName": "Oracle Certificate Signature",
+      "category": "ORACLE",
+      "classification": ["IMPLEMENTATION_DEFECT", "ENVIRONMENT_OR_INFRASTRUCTURE_UNAVAILABLE"],
+      "observed": "No certificate issued -> MISSING. Deeper defect: Oracle fabricated unkeyed SHA-256 strings (0xSIG_ORACLE_...) as cryptographic signatures.",
+      "remediationPlan": "Eliminate unkeyed 0xSIG_ORACLE_; implement Node-only ED25519 / ECDSA-P256-SHA256 asymmetric certificate signing bound to canonical TrustedProducerAuthority in TEST_ONLY scope; fail closed without PKI."
+    },
+    {
+      "criterionId": 24,
+      "criterionName": "Oracle Certificate Revocation",
+      "category": "ORACLE",
+      "classification": ["IMPLEMENTATION_DEFECT", "ENVIRONMENT_OR_INFRASTRUCTURE_UNAVAILABLE"],
+      "observed": "Dependent on certPass.certificate which was undefined because Oracle Step 2 rejected EV-001-INPUT mismatch.",
+      "remediationPlan": "Enforce revocation verification in verifyCertificate(); fails closed in unprovisioned production mode; verified in TEST_ONLY asymmetric harness mode."
+    },
+    {
+      "criterionId": 30,
+      "criterionName": "Deterministic Replay Identity",
+      "category": "DETERMINISM",
+      "classification": ["IMPLEMENTATION_DEFECT", "VERIFIER_DEFECT"],
+      "observed": "PackageBuilder resultHash != cpuRun resultHash because PackageBuilder hardcoded maxStressMPa=333.8 while loop ended at 331.95; additionally both engines ignored canonical input changes and used Date timestamps inside evidenceHash.",
+      "remediationPlan": "Compute result via canonical deterministic input-coupled solver kernel, hash full result payload, exclude wall-clock randomness from canonical hashes."
+    }
+  ],
+  "additionalArchitecturalDefectsUncovered": [
+    { "id": "ADD-01", "location": "PackageBuilder.ts & HardAcceptanceGate183.ts:89", "classification": "VERIFIER_DEFECT", "description": "EvidenceItem cryptographicSignature used unkeyed SHA-256 (0x...) and Criterion #29 only checked length > 0." },
+    { "id": "ADD-02", "location": "PackageBuilder.ts:375-380", "classification": "CONTRACT_DEFECT", "description": "sealPackage() blindly set manifest.certificationStatus = 'CERTIFIED' without audit or authority." },
+    { "id": "ADD-03", "location": "PackageBuilder.ts:385-405", "classification": "VERIFIER_DEFECT", "description": "verifyPackageIntegrity() ignored raw sub-package payloads." },
+    { "id": "ADD-04", "location": "IndependentReproductionEngine.ts:94-142", "classification": "VERIFIER_DEFECT", "description": "Ignored canonical inputs and returned fixed arrays regardless of material/BC/seed mutations." },
+    { "id": "ADD-05", "location": "HardAcceptanceGate183.ts:103", "classification": "CONTRACT_DEFECT", "description": "Gate183Report.signature emitted unkeyed 0xSIG183_<sha256> checksum pretending to be a signature." },
+    { "id": "ADD-06", "location": "ReproduciblePackagePanel.tsx:106,273,313", "classification": "UI_TRUTHFULNESS_DEFECT", "description": "UI hardcoded green GATE-183 READY, 30/30 PASSED, and green CheckCircle2 icons on failed criteria." }
+  ]
+}

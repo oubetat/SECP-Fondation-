@@ -6,6 +6,7 @@
 
 import { DroneStructuralLoadCaseManager } from './DroneStructuralLoadCaseManager';
 import { StructuralLoadCase, LoadCaseRequirementTraceability, LoadCasePhysicsValidationReport } from './StructuralLoadCaseTypes';
+import { pureSha256 } from '../../../polyfills/crypto';
 
 export interface EPC025EvidencePackage {
   readonly evidenceId: string;
@@ -76,8 +77,9 @@ export class EPC025EvidenceGenerator {
       maxStressMPa: maxStress
     });
 
-    const canonicalSha256 = this.computeSimpleHash(canonicalContent);
-    const provenanceSignature = `SIG-EPC025-SECP-${canonicalSha256.substring(0, 16)}`;
+    const canonicalSha256 = `sha256:${pureSha256(canonicalContent)}`;
+    // Unkeyed SHA-256 proves payload integrity only; asymmetric signing requires an external PKI/KMS signer.
+    const provenanceSignature = 'UNSIGNED_NO_PKI_AUTHORITY';
 
     return {
       evidenceId: `EPC025-EVID-PKG-${Date.now()}`,
@@ -100,20 +102,5 @@ export class EPC025EvidenceGenerator {
       canonicalSha256,
       provenanceSignature
     };
-  }
-
-  private static computeSimpleHash(input: string): string {
-    let hash1 = 0x811c9dc5;
-    let hash2 = 0x01000193;
-
-    for (let i = 0; i < input.length; i++) {
-      const charCode = input.charCodeAt(i);
-      hash1 = (hash1 ^ charCode) * 0x01000193;
-      hash2 = (hash2 ^ charCode) * 0x811c9dc5;
-    }
-
-    const hex1 = (hash1 >>> 0).toString(16).padStart(8, '0');
-    const hex2 = (hash2 >>> 0).toString(16).padStart(8, '0');
-    return `sha256_${hex1}${hex2}${hex1}${hex2}`;
   }
 }

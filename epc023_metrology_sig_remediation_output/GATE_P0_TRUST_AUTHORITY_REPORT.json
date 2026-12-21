@@ -1,0 +1,77 @@
+{
+  "bundleClassification": "Integrity-Verified Evidence Bundle",
+  "cryptographicallySigned": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "missionId": "SECP-EPC023-METROLOGY-SIGNATURE-AUTHORITY-REMEDIATION-001",
+  "liveGateVerdicts": {
+    "gate161": {
+      "verdict": "PASS",
+      "passedChecks": 15,
+      "totalChecks": 15
+    },
+    "gate168": {
+      "production": {
+        "verdict": "FAIL",
+        "passedChecks": 2,
+        "totalChecks": 4,
+        "productionQualified": false
+      },
+      "testOnly": {
+        "verdict": "PASS",
+        "passedChecks": 4,
+        "totalChecks": 4,
+        "productionQualified": false
+      }
+    },
+    "gate169": {
+      "production": {
+        "verdict": "FAIL",
+        "passedChecks": 2,
+        "totalChecks": 6,
+        "productionQualified": false
+      },
+      "testOnly": {
+        "verdict": "PASS",
+        "passedChecks": 6,
+        "totalChecks": 6,
+        "productionQualified": false
+      }
+    },
+    "gateP0DefaultProduction": {
+      "overallStatus": "FAIL",
+      "productionPilotDecision": "NO_PRODUCTION_PILOT",
+      "isProductionAuthoritative": false,
+      "productionAuthentication": {
+        "passed": false,
+        "details": "FAIL-CLOSED (SIGNATURE_INVALID/PRODUCTION_AUTHORITY_UNAVAILABLE): Attestation authentication failed closed; TEST_ONLY or unprovisioned PKI cannot qualify production."
+      },
+      "adversarialPassed": 9,
+      "adversarialTotal": 12,
+      "advP005": {
+        "id": "ADV-P0-005",
+        "name": "Tampered Attestation Token Auth Rejection",
+        "passed": true,
+        "reason": "IndependentVerificationEngine accepted intact TEST_ONLY ED25519 package under TEST_ONLY, rejected forged/mutated signatures & payload tampering, and blocked TEST_ONLY under PRODUCTION."
+      }
+    },
+    "gateP0WithTestAttestationOverride": {
+      "overallStatus": "FAIL",
+      "productionPilotDecision": "NO_PRODUCTION_PILOT",
+      "isProductionAuthoritative": false,
+      "productionAuthentication": {
+        "passed": false,
+        "details": "FAIL-CLOSED (SIGNATURE_INVALID/PRODUCTION_AUTHORITY_UNAVAILABLE): Attestation authentication failed closed; TEST_ONLY or unprovisioned PKI cannot qualify production."
+      }
+    },
+    "gate350": {
+      "verdict": "NOT_CERTIFIED",
+      "passed": false,
+      "maturityTier": "LEVEL_0: Architecture Claim",
+      "totalChecks": 53,
+      "boundChecks": 4,
+      "executedChecks": 4,
+      "unprovenChecks": 53,
+      "passedChecks": 0
+    }
+  }
+}

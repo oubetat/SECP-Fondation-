@@ -287,15 +287,17 @@ export class HardAcceptanceGate161 {
 
     // 13. Evidence Bus Integration
     const evidenceBus = EvidenceBus.getInstance();
-    ledger.subscribeToEvidenceBus(evidenceBus);
-    const check13Passed = true;
+    const unsubscribeBus = ledger.subscribeToEvidenceBus(evidenceBus);
+    const check13Passed = typeof unsubscribeBus === 'function' && ledger.hasActiveBusSubscription(evidenceBus);
     checks.push({
       id: 'CHECK-13-EVIDENCE-BUS-INTEGRATION',
       name: 'Evidence Bus Stream Consumer',
       description: 'Verifies Evidence Bus stream listener is active for live ingestion',
       passed: check13Passed,
-      verdict: 'VALID',
-      details: 'Evidence Bus subscription active: SUB-FORENSIC-LEDGER-AUTO'
+      verdict: check13Passed ? 'VALID' : 'INVALID',
+      details: check13Passed
+        ? 'Evidence Bus subscription verified active on ledger instance'
+        : 'Evidence Bus subscription failed to register'
     });
 
     // 14. Immutability & Superseding

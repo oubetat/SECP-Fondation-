@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "238389cf800a3f42d663cfd3d576ca337fe872e00754acaa5b50ae8f694af7a6",
+  "updatedAtIso": "2026-12-19T11:41:22.728Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-LEGACY-TRUST-CONTAINMENT-001",
+      "evidenceType": "SECURITY_EVIDENCE",
+      "canonicalRevision": "SECP-LEGACY-TRUST-CONTAINMENT-001",
+      "canonicalArtifactHash": "bc363cc96b9c22753598b6e19b631906212b22abe4abda33a1b484b89bc42f76",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "c338fd8f2c575dd84faff51c0894f1c95d4163f557447b96ca42d605a75f1abd",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "238389cf800a3f42d663cfd3d576ca337fe872e00754acaa5b50ae8f694af7a6",
+      "persistedAtIso": "2026-12-19T11:41:22.728Z"
+    }
+  ]
+}

@@ -516,8 +516,8 @@ export const ProductionFailureRecoveryDashboard: React.FC = () => {
                 12+ Pre-configured, non-destructive failure injection drills across all compute and storage layers.
               </p>
             </div>
-            <span className="px-3 py-1 bg-emerald-950 text-emerald-300 border border-emerald-800 text-xs font-mono rounded-lg">
-              ALL SCENARIOS PRODUCTION-QUALIFIED
+            <span className="px-3 py-1 bg-amber-950 text-amber-300 border border-amber-800 text-xs font-mono rounded-lg">
+              LOCAL DRILL SCENARIOS — NOT PROD CERTIFIED
             </span>
           </div>
 

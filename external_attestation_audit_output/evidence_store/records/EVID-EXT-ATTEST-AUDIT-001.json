@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-EXT-ATTEST-AUDIT-001",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-REV-EXT-ATTEST-AUDIT-001",
+  "canonicalArtifactHash": "757363e8ef06808106d128aa00b614ff9c7218022b860b2a12a0b108fbe6342b",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "externalAttestationContractAudit",
+    "producerType": "ENGINE",
+    "producerId": "external-attestation-auditor-01",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "f1d781929af28dcdd7f8833018ebfb0eb64374f042927a188eb74e4d0427a867",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "52003c66fb4756fa2716d48026c605ae1fd9adaf177ecd9fa562936ed4ec0f6a",
+  "persistedAtIso": "2026-12-20T11:41:20.720Z",
+  "envelope": {
+    "evidenceId": "EVID-EXT-ATTEST-AUDIT-001",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-EXT-ATTEST-AUDIT-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-20T11:41:20.715Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "externalAttestationContractAudit",
+      "producerType": "ENGINE",
+      "producerId": "external-attestation-auditor-01",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "CORR-EXT-ATTEST-AUDIT-001"
+    },
+    "payload": {
+      "missionId": "SECP-EXTERNAL-CONTAINER-ATTESTATION-UNFORGEABILITY-AUDIT-001",
+      "defaultGate183": {
+        "passed": 26,
+        "total": 30,
+        "verdict": "FAIL"
+      },
+      "ed25519TestOnlyGate183": {
+        "passed": 29,
+        "total": 30,
+        "verdict": "FAIL"
+      },
+      "ecdsaP256TestOnlyGate183": {
+        "passed": 29,
+        "total": 30,
+        "verdict": "FAIL"
+      },
+      "forgedCallerRejected": true,
+      "criterion21Status": "BLOCKED",
+      "gate350Verdict": "NOT_CERTIFIED"
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "ea867f2fda6f7170bb519fd8fb6944dc7f880480fcbfcb804a87aacae6d72306",
+      "envelopeHash": "c8a423a16cf749044b563baf38592234f744d8495bb0c9d305ff145efd4dc2e2",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

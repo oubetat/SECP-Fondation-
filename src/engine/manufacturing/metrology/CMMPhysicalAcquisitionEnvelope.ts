@@ -1,12 +1,19 @@
 /**
  * SECP-POST-007 PHASE 3 — WP-PHY-01
  * Canonical Physical Telemetry Envelope for CMM Dimensional Metrology
- * 
+ *
  * CORE CONTRACT:
  * Represents the forensic boundary between dimensional measurement equipment
  * and the digital thread. Captures device identity, calibration binding,
- * coordinate frames, raw payload digests, and execution mode (PHYSICAL vs SIMULATOR).
+ * coordinate frames, canonical SHA-256 payload digests, asymmetric hardware
+ * signatures, and execution mode (PHYSICAL vs SIMULATOR).
  */
+
+import type {
+  PortalTrustAuthorityStatus,
+  PortalTrustedKey,
+  PortalTrustPolicy
+} from '../../verification/portal/types';
 
 export type HardwareSourceType =
   | "PHYSICAL_CMM_DEVICE"
@@ -31,7 +38,7 @@ export interface RawHardwareMeasurementArtifact {
   };
   acquisition_timestamp: string;
   hardware_clock: number;
-  raw_measurement_payload: string; // Base64 or binary text stream of raw coordinate hits
+  raw_measurement_payload: string;
   payload_sha256: string;
   session_id: string;
   protocol: "I++_DME_V2.1" | "RENISHAW_MODUS" | "ZEISS_UMESS";
@@ -46,8 +53,8 @@ export interface CMMCoordinateTransform {
   sourceFrame: "MACHINE_COORDINATE_SYSTEM_MCS";
   targetFrame: "PART_COORDINATE_SYSTEM_PCS";
   translationMm: { x: number; y: number; z: number };
-  rotationMatrix3x3: number[][]; // 3x3 orthogonal rotation matrix
-  alignmentDatumFeatureIds: string[]; // e.g. ["DATUM_A", "DATUM_B", "DATUM_C"]
+  rotationMatrix3x3: number[][];
+  alignmentDatumFeatureIds: string[];
 }
 
 export interface CMMDeviceIdentityRecord {
@@ -56,7 +63,9 @@ export interface CMMDeviceIdentityRecord {
   deviceSerialNumber: string;
   controllerFirmwareVersion: string;
   hardwareMacOrBusAddress: string;
-  cryptographicDeviceCertificate: string; // SIG_HW_<MODEL>_<SERIAL>_<HASH>
+  cryptographicDeviceCertificate: string; // Hex asymmetric signature (ED25519 / ECDSA-P256-SHA256) or UNSIGNED_NO_PKI_AUTHORITY
+  signingKeyId?: string;
+  signatureAlgorithm?: 'ED25519' | 'ECDSA-P256-SHA256' | 'NONE';
 }
 
 export interface CMMProbeBindingRecord {
@@ -74,7 +83,7 @@ export interface CMMCalibrationBindingRecord {
   boundDeviceSerialNumber: string; // Must strictly match deviceSerialNumber
   issueDateIso: string;
   expirationDateIso: string;
-  volumetricAccuracyMpeE_Mm: number; // e.g. 0.0018 mm (1.8 um)
+  volumetricAccuracyMpeE_Mm: number;
   uncertaintyK2Mm: number;
 }
 
@@ -106,14 +115,23 @@ export interface CanonicalCMMTelemetryEnvelope {
   acquisitionEndUtc: string;
   rawTouchPoints: RawCMMTouchPoint[];
   rawPayloadSha256Digest: string;
-  hardwareSessionSignature: string;
+  hardwareSessionSignature?: string;
   rawHardwareArtifact?: RawHardwareMeasurementArtifact;
+}
+
+export interface HardwareVerificationOptions {
+  readonly trustPolicy?: PortalTrustPolicy;
+  readonly trustedKeys?: readonly PortalTrustedKey[];
 }
 
 export interface CMMEnvelopeValidationResult {
   isValid: boolean;
   sourceClassification: HardwareSourceType;
   eligibleForPhysicalTelemetryTier: boolean;
+  cryptoSignatureVerified: boolean;
+  signerTrustVerified: boolean;
+  productionQualified: boolean;
+  trustAuthorityStatus: PortalTrustAuthorityStatus;
   rejectionReason?:
     | "SIMULATOR_SOURCE_RESTRICTED"
     | "STALE_REPLAY_DETECTED"
@@ -123,7 +141,13 @@ export interface CMMEnvelopeValidationResult {
     | "PROBE_QUALIFICATION_MISMATCH"
     | "ZERO_VARIANCE_FLATLINE"
     | "TAMPERED_PAYLOAD_DIGEST"
-    | "UNAUTHENTICATED_HARDWARE_SIGNATURE";
+    | "UNAUTHENTICATED_HARDWARE_SIGNATURE"
+    | "PRODUCTION_AUTHORITY_UNAVAILABLE"
+    | "TEST_ONLY_AUTHORITY_REJECTED"
+    | "UNKNOWN_SIGNER"
+    | "KEY_REVOKED_OR_EXPIRED"
+    | "SUBJECT_SCOPE_MISMATCH"
+    | "UNSUPPORTED_ALGORITHM";
   violations: string[];
   auditDigest: string;
 }

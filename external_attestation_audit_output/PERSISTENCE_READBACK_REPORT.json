@@ -1,0 +1,30 @@
+{
+  "missionId": "SECP-EXTERNAL-CONTAINER-ATTESTATION-UNFORGEABILITY-AUDIT-001",
+  "existingSecpEvidenceAuthorityReadOnly": {
+    "storageDir": "/app/applet/.secp_evidence_authority",
+    "recordCountBefore": 1,
+    "recordCountAfter": 1,
+    "chainValidBefore": true,
+    "chainValidAfter": true,
+    "mutated": false
+  },
+  "auditEvidenceStore": {
+    "storageDir": "/app/applet/external_attestation_audit_output/evidence_store",
+    "write1Ok": true,
+    "write2Ok": true,
+    "childProcessRestartReadback": {
+      "r1Ok": true,
+      "r1Persistence": "PERSISTED",
+      "r1Status": "VERIFIED_INTEGRITY_UNPROVEN_TRUST",
+      "r1Trust": "UNPROVEN",
+      "r1Digest": "52003c66fb4756fa2716d48026c605ae1fd9adaf177ecd9fa562936ed4ec0f6a",
+      "r2Ok": true,
+      "r2Persistence": "PERSISTED",
+      "r2Status": "VERIFIED_INTEGRITY_UNPROVEN_TRUST",
+      "r2Trust": "UNPROVEN",
+      "r2Digest": "3bad479b9a77019a965653e426ad7cce21ab16ef7655e8d543ef37a5a916d2b1",
+      "chainValid": true,
+      "recordCount": 2
+    }
+  }
+}

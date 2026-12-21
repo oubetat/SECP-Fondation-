@@ -1,0 +1,33 @@
+{
+  "contractVersion": "SECP-MONOTONIC-CHECKPOINT-V1",
+  "file": "src/engine/trust/ExternalMonotonicTrustAuthorityContract.ts",
+  "runtimeIndependence": "Pure browser-safe TypeScript (zero Node fs/crypto imports)",
+  "brandingMechanism": "WeakMap registry (registerCanonicalMonotonicAuthorityBrand / validateExternalMonotonicAuthorityPort)",
+  "antiSelfDeclarationGuard": "Throws Security violation if PRODUCTION attempts backendStatus=PROVISIONED or externalServiceVerified=true",
+  "defaultSingleton": {
+    "authorityId": "SECP-UNCONFIGURED-EXTERNAL-MONOTONIC-AUTHORITY",
+    "contractVersion": "SECP-MONOTONIC-CHECKPOINT-V1",
+    "environment": "PRODUCTION",
+    "backendStatus": "UNAVAILABLE",
+    "externalServiceVerified": false,
+    "isProductionAuthoritative": false,
+    "independentTrustBoundary": false,
+    "reason": "No external KMS/HSM, WORM ledger, or independent monotonic consensus authority is provisioned in this runtime."
+  },
+  "decisionCodes": [
+    "ACCEPTED",
+    "REJECTED_STALE_SEQUENCE",
+    "REJECTED_CONFLICTING_SEQUENCE_DIGEST",
+    "REJECTED_REPLAYED_REQUEST",
+    "REJECTED_STORE_OR_ENV_MISMATCH",
+    "REJECTED_REVOKED_OR_EXPIRED_CREDENTIAL",
+    "REJECTED_TRUST_ELEVATION",
+    "REJECTED_INVALID_SIGNATURE",
+    "REJECTED_MALFORMED_REQUEST",
+    "UNAVAILABLE_EXTERNAL_AUTHORITY"
+  ],
+  "supportedAlgorithms": [
+    "ED25519",
+    "ECDSA-P256-SHA256"
+  ]
+}

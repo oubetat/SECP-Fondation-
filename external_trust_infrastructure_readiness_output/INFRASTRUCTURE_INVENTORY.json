@@ -1,0 +1,78 @@
+{
+  "missionId": "SECP-EXTERNAL-TRUST-INFRASTRUCTURE-READINESS-AND-ACTIVATION-001",
+  "timestampIso": "2026-12-21T08:37:37.764Z",
+  "secretExposureGuarantee": "No secret values, tokens, private keys, or credentials were inspected or recorded.",
+  "hostContext": {
+    "platform": "linux",
+    "arch": "x64",
+    "nodeVersion": "v22.24.0",
+    "uid": "uid=0(root)",
+    "cgroup": "cgroupv1_or_legacy",
+    "rootFilesystem": "overlayfs",
+    "seccomp": "0",
+    "noNewPrivs": "0",
+    "capEff": "000001ffffffffff",
+    "openssl": "OpenSSL 3.0.22",
+    "gpg": "AVAILABLE (/usr/bin/gpg)"
+  },
+  "kmsHsmAndIdentities": {
+    "matchingEnvVarNamesCount": 0,
+    "matchingEnvVarNames": [],
+    "tpm0": false,
+    "tpmrm0": false,
+    "gcloudDefaultCreds": false,
+    "awsDefaultCreds": false,
+    "kubeConfig": false,
+    "sshDir": false,
+    "cloudClis": {
+      "gcloud": "MISSING",
+      "aws": "MISSING",
+      "az": "MISSING",
+      "vault": "MISSING",
+      "cosign": "MISSING",
+      "terraform": "MISSING",
+      "pulumi": "MISSING",
+      "gsutil": "MISSING",
+      "bq": "MISSING"
+    },
+    "installedCloudKmsSdks": []
+  },
+  "containerRuntimes": {
+    "docker": "MISSING",
+    "podman": "MISSING",
+    "runsc": "MISSING",
+    "runc": "MISSING",
+    "containerd": "MISSING",
+    "nerdctl": "MISSING",
+    "ctr": "MISSING",
+    "buildah": "MISSING",
+    "kubectl": "MISSING",
+    "helm": "MISSING",
+    "ssh": "MISSING",
+    "sockets": {
+      "dockerSock": false,
+      "podmanSock": false,
+      "containerdSock": false
+    },
+    "kvm": false,
+    "fuse": true
+  },
+  "repoInfrastructureFiles": {
+    "envExample": ".env.example (GEMINI_API_KEY, optional SECP_EVIDENCE_STORAGE_DIR only)",
+    "dockerfiles": [],
+    "terraformFiles": [],
+    "ciWorkflows": [],
+    "firebaseConfigFiles": [],
+    "serverApiExternalTrustRoutes": []
+  },
+  "networkEgressDnsOnly": {
+    "cloudkms.googleapis.com": "DNS_RESOLVED",
+    "kms.us-east-1.amazonaws.com": "DNS_RESOLVED",
+    "storage.googleapis.com": "DNS_RESOLVED",
+    "note": "DNS resolution only; zero authenticated access, credentials, or provisioned endpoints exist."
+  },
+  "lintTooling": {
+    "eslintConfigPresent": false,
+    "packageJsonLintScript": "timeout 120 tsc --noEmit"
+  }
+}

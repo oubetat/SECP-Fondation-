@@ -1,0 +1,96 @@
+{
+  "missionId": "SECP-EXTERNAL-CONTAINER-ATTESTATION-UNFORGEABILITY-AUDIT-001",
+  "gate183LiveRuns": {
+    "defaultNoPki": {
+      "verdict": "FAIL",
+      "passedCriteria": 26,
+      "totalCriteria": 30,
+      "executionScope": "IN_PROCESS_SIMULATED",
+      "trustStatus": "UNAVAILABLE",
+      "isProductionAuthoritative": false,
+      "failedCriterionIds": [
+        21,
+        23,
+        24,
+        29
+      ],
+      "blockers": [
+        "PRODUCTION_PKI_KMS_HSM_UNAVAILABLE",
+        "EXTERNAL_CLEAN_CONTAINER_RUNNER_UNAVAILABLE",
+        "CRITERION_21_ORACLE_LEVEL_4_CERTIFICATION",
+        "CRITERION_23_ORACLE_CERTIFICATE_SIGNATURE",
+        "CRITERION_24_ORACLE_CERTIFICATE_REVOCATION",
+        "CRITERION_29_EVIDENCE_CRYPTOGRAPHIC_SIGNATURES"
+      ]
+    },
+    "testOnlyEd25519": {
+      "verdict": "FAIL",
+      "passedCriteria": 29,
+      "totalCriteria": 30,
+      "executionScope": "IN_PROCESS_SIMULATED",
+      "trustStatus": "TEST_ONLY",
+      "isProductionAuthoritative": false,
+      "failedCriterionIds": [
+        21
+      ],
+      "blockers": [
+        "PRODUCTION_PKI_KMS_HSM_UNAVAILABLE",
+        "EXTERNAL_CLEAN_CONTAINER_RUNNER_UNAVAILABLE",
+        "CRITERION_21_ORACLE_LEVEL_4_CERTIFICATION"
+      ]
+    },
+    "testOnlyEcdsaP256": {
+      "verdict": "FAIL",
+      "passedCriteria": 29,
+      "totalCriteria": 30,
+      "executionScope": "IN_PROCESS_SIMULATED",
+      "trustStatus": "TEST_ONLY",
+      "isProductionAuthoritative": false,
+      "failedCriterionIds": [
+        21
+      ],
+      "blockers": [
+        "PRODUCTION_PKI_KMS_HSM_UNAVAILABLE",
+        "EXTERNAL_CLEAN_CONTAINER_RUNNER_UNAVAILABLE",
+        "CRITERION_21_ORACLE_LEVEL_4_CERTIFICATION"
+      ]
+    }
+  },
+  "gate350LiveRun": {
+    "verdict": "NOT_CERTIFIED",
+    "maturityLevel": "LEVEL_0: Architecture Claim",
+    "boundChecks": 15,
+    "missingChecksCount": 38,
+    "passedChecks": 0,
+    "failedChecks": 1,
+    "unprovenChecks": 49
+  },
+  "toolchainVerification": {
+    "tscNoEmit": "EXIT_0_PASS",
+    "viteBuild": "EXIT_0_PASS",
+    "eslint": "NOT_CONFIGURED (npm run lint executes timeout 120 tsc --noEmit)",
+    "vitestSuitesVerified": {
+      "files": 10,
+      "totalTests": 166,
+      "passedTests": 166
+    }
+  },
+  "protectedGate350Files": [
+    {
+      "file": "src/engine/certification/HardAcceptanceGate350.ts",
+      "sha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16"
+    },
+    {
+      "file": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "sha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7"
+    },
+    {
+      "file": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "sha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05"
+    },
+    {
+      "file": "src/engine/certification/Gate350P1RealBindings.ts",
+      "sha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da"
+    }
+  ]
+}

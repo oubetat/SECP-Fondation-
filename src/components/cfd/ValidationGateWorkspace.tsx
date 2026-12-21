@@ -134,8 +134,8 @@ export const ValidationGateWorkspace: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-800 pb-5 mb-6">
         <div>
           <div className="flex items-center gap-3">
-            <span className="px-2.5 py-0.5 text-xs font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800 rounded-md">
-              PRODUCTION READY GATE
+            <span className="px-2.5 py-0.5 text-xs font-semibold bg-amber-950 text-amber-400 border border-amber-800 rounded-md">
+              {evidence ? 'LOCAL VALIDATION GATE' : 'NOT YET EXECUTED'}
             </span>
             <span className="text-xs text-slate-400 font-mono">PATCH-250 — VERDICT: {evidence?.finalVerdict}</span>
           </div>

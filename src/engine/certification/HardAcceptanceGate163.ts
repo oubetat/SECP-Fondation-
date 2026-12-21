@@ -13,6 +13,11 @@ import {
   VerificationEvidence,
   EngineeringResultCertificate,
 } from './types';
+import {
+  evaluateCanonicalTrustConsumption,
+  type CanonicalCertificationEligibility,
+  type CanonicalTrustVerdict,
+} from '../trust/CanonicalTrustConsumptionContract';
 
 export interface GateCheck {
   readonly id: string;
@@ -39,6 +44,13 @@ export interface Gate163Report {
     readonly tamperDetection: 'PROVEN' | 'UNPROVEN';
     readonly signatureAuthenticity: 'PROVEN' | 'UNPROVEN';
   };
+  readonly testKeyScope: 'TEST_ONLY_HMAC';
+  readonly trustStatus: CanonicalTrustVerdict;
+  readonly trustAuthorityStatus: 'TEST_ONLY';
+  readonly isProductionAuthoritative: false;
+  readonly eligibleForProductionCertification: false;
+  readonly certificationEligibility: CanonicalCertificationEligibility;
+  readonly trustContractReasons: readonly string[];
   readonly checks: readonly GateCheck[];
 }
 
@@ -513,23 +525,44 @@ export class HardAcceptanceGate163 {
     const passedChecks = checks.filter(c => c.passed).length;
     const verdict = passedChecks === totalChecks ? 'PASS' : 'FAIL';
 
+    const hasCheck = (id: string) => checks.some(c => c.id === id && c.passed);
+    const trustDecision = evaluateCanonicalTrustConsumption({
+      integrityStatus: verdict === 'PASS' ? 'INTACT' : 'FAILED',
+      signatureStatus: 'UNPROVEN',
+      producerAuthorizationStatus: 'UNPROVEN',
+      trustAuthorityStatus: 'TEST_ONLY',
+      isProductionAuthoritative: false,
+      engineeringValidationStatus: verdict === 'PASS' ? 'VALIDATED' : 'FAILED',
+      requireProductionAuthority: true,
+    });
+
     return {
       gateId: 'GATE-163-RESULT-CERTIFICATION',
       patch: 'PATCH-163',
       verdict,
       passedChecks,
       totalChecks,
-      summary: `Evaluated ${passedChecks}/${totalChecks} result certification security checks. Result: ${verdict}`,
+      summary: `Evaluated ${passedChecks}/${totalChecks} result certification security checks. Result: ${verdict} (TEST_ONLY HMAC — non-production authoritative)`,
       evaluatedAt: new Date().toISOString(),
       capabilities: {
-        resultIntegrity: 'PROVEN',
-        verificationBinding: 'PROVEN',
-        evidenceBinding: 'PROVEN',
-        policyBinding: 'PROVEN',
-        attestationBinding: 'PROVEN',
-        tamperDetection: 'PROVEN',
-        signatureAuthenticity: 'PROVEN',
+        resultIntegrity: hasCheck('SEC-163-01') && hasCheck('SEC-163-02') ? 'PROVEN' : 'UNPROVEN',
+        verificationBinding: hasCheck('SEC-163-06') ? 'PROVEN' : 'UNPROVEN',
+        evidenceBinding: hasCheck('SEC-163-06') && hasCheck('SEC-163-14') ? 'PROVEN' : 'UNPROVEN',
+        policyBinding: hasCheck('SEC-163-08') ? 'PROVEN' : 'UNPROVEN',
+        attestationBinding: hasCheck('SEC-163-07') ? 'PROVEN' : 'UNPROVEN',
+        tamperDetection: hasCheck('SEC-163-03') && hasCheck('SEC-163-15') ? 'PROVEN' : 'UNPROVEN',
+        signatureAuthenticity: 'UNPROVEN',
       },
+      testKeyScope: 'TEST_ONLY_HMAC',
+      trustStatus: trustDecision.trustStatus,
+      trustAuthorityStatus: 'TEST_ONLY',
+      isProductionAuthoritative: false,
+      eligibleForProductionCertification: false,
+      certificationEligibility: trustDecision.certificationEligibility,
+      trustContractReasons: Object.freeze([
+        ...trustDecision.reasons,
+        'GATE_163_USES_TEST_ONLY_HMAC_KEY',
+      ]),
       checks,
     };
   }

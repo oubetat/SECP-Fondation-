@@ -7,6 +7,11 @@ import { AttestationCanonicalizer } from '../attestation/AttestationCanonicalize
 import { AttestationSigner } from '../attestation/AttestationSigner';
 import { CryptographicAttestation, SigningKeyPair } from '../attestation/types';
 import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority
+} from '../trust/TrustedProducerAuthority';
+import type { TrustBackendStatus } from '../trust/TrustedProducerAuthorityTypes';
+import {
   GCodeVerificationResult,
   MachineExecutionEvidence,
   ManufacturingCertificate,
@@ -26,6 +31,65 @@ interface SignedCertificateMetadata {
   readonly algorithm: string;
 }
 
+function resolveManufacturingTrustAuthority(
+  trustAuthority?: unknown,
+  requireProductionAuthority?: boolean
+): {
+  validCanonical: boolean;
+  trustAuthorityStatus: TrustBackendStatus;
+  isProductionAuthoritative: boolean;
+  reason?: string;
+} {
+  if (trustAuthority === undefined) {
+    return {
+      validCanonical: true,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: requireProductionAuthority
+        ? 'Production manufacturing certification requires a PROVISIONED PRODUCTION canonical TrustedProducerAuthority.'
+        : undefined
+    };
+  }
+  if (!isCanonicalTrustedProducerAuthority(trustAuthority)) {
+    return {
+      validCanonical: false,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: 'Non-canonical or spoofed trustAuthority rejected by ManufacturingCertificateEngine.'
+    };
+  }
+  const brand = getCanonicalAuthorityBrand(trustAuthority);
+  const status = trustAuthority.getStatus();
+  if (
+    !brand ||
+    status.authorityId !== brand.authorityId ||
+    status.environment !== brand.environment ||
+    status.backendStatus !== brand.backendStatus ||
+    (status.isProductionAuthoritative && !brand.externalRootAnchorVerified)
+  ) {
+    return {
+      validCanonical: false,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: 'Canonical trust authority consistency verification failed.'
+    };
+  }
+  const isProd =
+    brand.environment === 'PRODUCTION' &&
+    brand.backendStatus === 'PROVISIONED' &&
+    brand.externalRootAnchorVerified &&
+    status.isProductionAuthoritative;
+  return {
+    validCanonical: true,
+    trustAuthorityStatus: brand.backendStatus,
+    isProductionAuthoritative: isProd,
+    reason:
+      requireProductionAuthority && !isProd
+        ? `Production certification requires PROVISIONED PRODUCTION TrustedProducerAuthority (got ${brand.environment}/${brand.backendStatus}).`
+        : undefined
+  };
+}
+
 export class ManufacturingCertificateEngine {
   private static readonly instance = new ManufacturingCertificateEngine();
   private readonly certificates = new Map<string, ManufacturingCertificate>();
@@ -39,16 +103,10 @@ export class ManufacturingCertificateEngine {
     return this.instance;
   }
 
-  public static issueCertificate(data: unknown): {
-    certId: string;
-    timestamp: string;
-    data: unknown;
-  } {
-    return {
-      certId: `CERT-${Date.now()}`,
-      timestamp: new Date().toISOString(),
-      data,
-    };
+  public static issueCertificate(_data: unknown): never {
+    throw new Error(
+      'SECURITY_CONTAINMENT_VIOLATION: ManufacturingCertificateEngine.issueCertificate() is disabled because unverified static issuance violates canonical certification contracts. Use createManufacturingCertificate() with verified evidence and cryptographic signing.'
+    );
   }
 
   public resetRegistry(): void {
@@ -173,6 +231,8 @@ export class ManufacturingCertificateEngine {
     policy: ManufacturingCertificationPolicy;
     engineeringIdentity: string;
     keyPair?: SigningKeyPair;
+    trustAuthority?: unknown;
+    requireProductionAuthority?: boolean;
   }): {
     success: boolean;
     certificate?: ManufacturingCertificate;
@@ -192,6 +252,10 @@ export class ManufacturingCertificateEngine {
       engineeringIdentity,
       keyPair,
     } = params;
+    const trustCheck = resolveManufacturingTrustAuthority(params.trustAuthority, params.requireProductionAuthority);
+    if (!trustCheck.validCanonical) {
+      errors.push(trustCheck.reason || 'Non-canonical trustAuthority rejected.');
+    }
 
     let stageLevel: ManufacturingCertificationLevel = 1;
 
@@ -276,11 +340,16 @@ export class ManufacturingCertificateEngine {
       stageLevel = 5;
     }
 
-    // 6. Matrix verification claims check
-    const failedClaims = matrix.claims.filter((c) => !c.passed);
+    // 6. Matrix verification claims check (including contradictory status metadata)
+    const failedClaims = matrix.claims.filter((c) => {
+      const claimStatus = typeof (c as unknown as Record<string, unknown>).status === 'string'
+        ? String((c as unknown as Record<string, unknown>).status).trim().toUpperCase()
+        : undefined;
+      return !c.passed || claimStatus === 'UNPROVEN' || claimStatus === 'FAIL' || claimStatus === 'INVALID';
+    });
     if (failedClaims.length > 0) {
       errors.push(
-        `Verification matrix contains failed claims: ${failedClaims.map((c) => c.claimId).join(', ')}.`
+        `Verification matrix contains failed or unproven claims: ${failedClaims.map((c) => c.claimId).join(', ')}.`
       );
     }
 
@@ -291,7 +360,13 @@ export class ManufacturingCertificateEngine {
       );
     }
 
-    const hasPolicyErrors = errors.length > 0;
+    let trustRequirementMissing = false;
+    if (params.requireProductionAuthority === true && !trustCheck.isProductionAuthoritative) {
+      trustRequirementMissing = true;
+      errors.push(trustCheck.reason || 'Production certification requires a PROVISIONED PRODUCTION TrustedProducerAuthority.');
+    }
+
+    const hasPolicyErrors = errors.length > 0 && !trustRequirementMissing;
     const toolpathHash =
       toolpath.operations[0]?.toolpathHash || toolpath.manifestHash;
 
@@ -332,14 +407,14 @@ export class ManufacturingCertificateEngine {
     const success = errors.length === 0;
     const certificationStatus: ManufacturingCertificationStatus = success
       ? 'CERTIFIED'
-      : hasPolicyErrors
+      : hasPolicyErrors || !trustCheck.validCanonical
         ? 'INVALID'
-        : signingMissingOrUnproven
+        : signingMissingOrUnproven || trustRequirementMissing
           ? 'UNPROVEN'
           : 'INVALID';
     const certificateLevel: ManufacturingCertificationLevel = success ? 6 : 0;
 
-    const certificate: ManufacturingCertificate = {
+    const certificate: ManufacturingCertificate = Object.freeze({
       certificateId,
       manufacturingId: input.manufacturingId,
       projectId: input.projectId,
@@ -380,7 +455,14 @@ export class ManufacturingCertificateEngine {
       issuer: engineeringIdentity,
       signingKeyId,
       signature,
-    };
+      isProductionAuthoritative: trustCheck.isProductionAuthoritative,
+      trustStatus: !trustCheck.validCanonical
+        ? 'INVALID'
+        : trustCheck.isProductionAuthoritative && success
+          ? 'PASS'
+          : 'UNPROVEN',
+      trustAuthorityStatus: trustCheck.trustAuthorityStatus,
+    });
 
     if (success) {
       this.certificates.set(certificateId, certificate);
@@ -410,12 +492,40 @@ export class ManufacturingCertificateEngine {
       currentAttestation?: CryptographicAttestation;
       currentPolicy?: ManufacturingCertificationPolicy;
       trustedPublicKeys?: Record<string, string>;
+      trustAuthority?: unknown;
+      requireProductionAuthority?: boolean;
     }
   ): ManufacturingCertificateVerificationResult {
     const details: string[] = [];
+    const trustCheck = resolveManufacturingTrustAuthority(context.trustAuthority, context.requireProductionAuthority);
+
+    if (!trustCheck.validCanonical) {
+      return Object.freeze({
+        certificateId: cert.certificateId,
+        verdict: 'INVALID',
+        certificateLevel: 0,
+        integrityVerified: false,
+        identityVerified: false,
+        inputVerified: false,
+        toolpathVerified: false,
+        gcodeVerified: false,
+        collisionVerified: false,
+        executionVerified: false,
+        inspectionVerified: false,
+        attestationVerified: false,
+        provenanceVerified: false,
+        policyVerified: false,
+        signatureVerified: false,
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus: trustCheck.trustAuthorityStatus,
+        details: Object.freeze([trustCheck.reason || 'Non-canonical trustAuthority rejected.']),
+        verifiedAt: new Date().toISOString(),
+      });
+    }
 
     if (cert.certificationStatus === 'REVOKED') {
-      return {
+      return Object.freeze({
         certificateId: cert.certificateId,
         verdict: 'REVOKED',
         certificateLevel: 0,
@@ -431,9 +541,12 @@ export class ManufacturingCertificateEngine {
         provenanceVerified: false,
         policyVerified: false,
         signatureVerified: false,
-        details: ['Certificate is REVOKED'],
+        isProductionAuthoritative: false,
+        trustStatus: 'INVALID',
+        trustAuthorityStatus: trustCheck.trustAuthorityStatus,
+        details: Object.freeze(['Certificate is REVOKED']),
         verifiedAt: new Date().toISOString(),
-      };
+      });
     }
 
     let inputVerified = true;
@@ -566,15 +679,23 @@ export class ManufacturingCertificateEngine {
       attestationVerified &&
       policyVerified;
 
-    const integrityVerified = nonSignatureVerified && signatureVerified === true;
+    let integrityVerified = nonSignatureVerified && signatureVerified === true;
 
-    const verdict: ManufacturingCertificationStatus = integrityVerified
+    let verdict: ManufacturingCertificationStatus = integrityVerified
       ? 'CERTIFIED'
       : !nonSignatureVerified || signatureVerified === false
         ? 'INVALID'
         : 'UNPROVEN';
 
-    return {
+    if (context.requireProductionAuthority === true && !trustCheck.isProductionAuthoritative) {
+      details.push(trustCheck.reason || 'Production certification requires a PROVISIONED PRODUCTION TrustedProducerAuthority.');
+      integrityVerified = false;
+      if (verdict === 'CERTIFIED') {
+        verdict = trustCheck.trustAuthorityStatus === 'UNAVAILABLE' ? 'UNPROVEN' : 'INVALID';
+      }
+    }
+
+    return Object.freeze({
       certificateId: cert.certificateId,
       verdict,
       certificateLevel: integrityVerified ? cert.certificateLevel : 0,
@@ -590,9 +711,16 @@ export class ManufacturingCertificateEngine {
       provenanceVerified: integrityVerified,
       policyVerified,
       signatureVerified,
-      details,
+      isProductionAuthoritative: trustCheck.isProductionAuthoritative && integrityVerified,
+      trustStatus: !trustCheck.validCanonical
+        ? 'INVALID'
+        : trustCheck.isProductionAuthoritative && integrityVerified
+          ? 'PASS'
+          : 'UNPROVEN',
+      trustAuthorityStatus: trustCheck.trustAuthorityStatus,
+      details: Object.freeze(details),
       verifiedAt: new Date().toISOString(),
-    };
+    });
   }
 
   public getManufacturingCertificate(certificateId: string): ManufacturingCertificate | undefined {

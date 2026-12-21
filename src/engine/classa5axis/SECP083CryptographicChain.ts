@@ -7,6 +7,8 @@
  * and reproducibility to form the immutable SECP-083 manufacturing provenance digest.
  */
 
+import { pureSha256 } from '../../polyfills/crypto';
+
 export interface AuditStage083 {
   stageIndex: number;
   stageName: string;
@@ -109,11 +111,6 @@ export class SECP083CryptographicChain {
 
   private static hashPayload(payload: unknown): string {
     const str = typeof payload === 'string' ? payload : (JSON.stringify(payload) ?? 'null');
-    let hash = 0x811c9dc5;
-    for (let i = 0; i < str.length; i++) {
-      hash ^= str.charCodeAt(i);
-      hash = (hash * 0x01000193) >>> 0;
-    }
-    return '0x' + hash.toString(16).padStart(8, '0');
+    return pureSha256(str);
   }
 }

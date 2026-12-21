@@ -1,0 +1,44 @@
+{
+  "bundleClassification": "Integrity-Verified Evidence Bundle",
+  "cryptographicallySigned": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "missionId": "SECP-EPC023-METROLOGY-SIGNATURE-AUTHORITY-REMEDIATION-001",
+  "eliminatedWeakPatterns": [
+    {
+      "pattern": "SIG-EPC023-*",
+      "location": "EPC023EvidenceGenerator.ts / EPC023Verifier.ts",
+      "previousWeakness": "Fabricated deterministic signature prefix and prefix-only acceptance without asymmetric key verification.",
+      "remediation": "Replaced with CanonicalSerializer SHA-256 digests and ED25519 / ECDSA-P256-SHA256 verification via AttestationSigner; unsigned packages emit UNSIGNED_NO_PKI_AUTHORITY and fail closed."
+    },
+    {
+      "pattern": "SIG_HW_* / SHA256_RAW_CMM_*",
+      "location": "CMMPhysicalAcquisitionEnvelope.ts / CMMHardwareAcquisitionAdapter.ts / IndependentCMMAcquisitionOracle.ts",
+      "previousWeakness": "Accepted prefix-based hardware signature strings and weak synthetic digest labels.",
+      "remediation": "Enforced canonical payload SHA-256, device attestation SHA-256, and asymmetric ED25519 / ECDSA-P256-SHA256 verification with explicit TEST_ONLY vs PRODUCTION trust separation."
+    },
+    {
+      "pattern": "SIG_ANTISPOOF_* / SIG_HW_* / length-only SHA256_*",
+      "location": "EvidenceProvenanceAntiSpoofEngine.ts / IndependentEvidenceAntiSpoofOracle.ts / QuantitativeLossProfiler.ts",
+      "previousWeakness": "Accepted formatted signature prefixes or length heuristics without asymmetric cryptographic verification.",
+      "remediation": "Enforced per-packet SHA-256 + canonical bundle attestation SHA-256 + independent asymmetric signature and trust registry verification."
+    },
+    {
+      "pattern": "SIG_HW* / SIG_ENGINEERING_ARTIFACT* / synthetic artifact tags",
+      "location": "EmpiricalToolWearInferenceEngine.ts",
+      "previousWeakness": "Accepted unverified prefix markers to elevate telemetry evidence grade.",
+      "remediation": "Replaced with computeTelemetryPayloadHash, signTelemetry, verifyTelemetryProvenance, and canonical calibration artifact SHA-256 checks."
+    },
+    {
+      "pattern": "AttestationGate TEST_ONLY conflation",
+      "location": "HardAcceptanceGateP0.ts",
+      "previousWeakness": "Could evaluate test-only attestation without strictly isolating productionQualified from TEST_ONLY authority.",
+      "remediation": "productionAuthentication strictly requires VERIFIED_PRODUCTION_PKI + trustPolicyUsed === 'PRODUCTION' + productionQualified === true."
+    },
+    {
+      "pattern": "Duplicate keyId / malformed expiry dates",
+      "location": "IndependentVerificationEngine.ts / CrossOrganizationEvidenceEngine.ts",
+      "previousWeakness": "Ambiguous duplicate keyIds in trusted key registries or NaN expiry timestamps could distort key resolution.",
+      "remediation": "Added strict duplicate keyId rejection (TRUST_REGISTRY_INCONSISTENCY) and non-finite timestamp fail-closed handling."
+    }
+  ]
+}

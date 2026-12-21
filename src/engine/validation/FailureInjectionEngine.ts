@@ -15,8 +15,14 @@ import { pureSha256 } from '../../polyfills/crypto';
 import { FailureInjectionEngine as ChaosFailureInjectionEngine } from '../chaos/FailureInjectionEngine';
 import { DomainInjectors } from '../chaos/DomainInjectors';
 import { MultiDocumentPersistence } from '../cad-kernel/document/MultiDocumentPersistence';
-import { BackupIntegrityEngine } from '../production-continuity/BackupIntegrityEngine';
+import {
+  BackupIntegrityEngine,
+  type BackupSignatureVerifier
+} from '../production-continuity/BackupIntegrityEngine';
+import { createTestOnlyBackupHarness } from '../production-continuity/BackupCryptographicAuthority';
 import { RestoreVerificationEngine } from '../production-continuity/RestoreVerificationEngine';
+import type { BackupMetadata, BackupTrustScope } from '../production-continuity/ProductionContinuityTypes';
+import type { EvidenceTrustAuthorityPort } from '../trust/TrustedProducerAuthorityTypes';
 import { EdgeBufferManager } from '../telemetry/ingestion/EdgeBufferManager';
 import { TelemetryNormalizer } from '../telemetry/ingestion/TelemetryNormalizer';
 import { SchemaValidator } from '../telemetry/ingestion/SchemaValidator';
@@ -89,7 +95,17 @@ export interface P9AggregateFailureInjectionReport {
   loggingFailureTest: LoggingSubsystemFailureResult;
   faultResults: FaultInjectionTestResult[];
   overallP9Status: 'PASS' | 'FAIL';
+  backupTrustStatus: BackupTrustScope;
+  isProductionAuthoritative: boolean;
   p9ProvenanceHash: string;
+}
+
+export interface FailureInjectionExecutionOptions {
+  readonly trustAuthority?: EvidenceTrustAuthorityPort | unknown;
+  readonly signatureVerifier?: BackupSignatureVerifier;
+  readonly requireProductionAuthority?: boolean;
+  readonly primaryBackupOverride?: BackupMetadata;
+  readonly replicaContentOverride?: string | Uint8Array;
 }
 
 function buildLifecycle(
@@ -117,13 +133,17 @@ function buildLifecycle(
 }
 
 export class FailureInjectionEngine {
-  public static executeFullFailureInjectionSuite(): P9AggregateFailureInjectionReport {
+  public static executeFullFailureInjectionSuite(
+    options?: FailureInjectionExecutionOptions
+  ): P9AggregateFailureInjectionReport {
     const timestamp = new Date().toISOString();
     const auditChain = new SECP075CryptographicChain();
     const chaosEngine = new ChaosFailureInjectionEngine();
     const chaosFaults = DomainInjectors.getAllDomainFaults();
     const faultResults: FaultInjectionTestResult[] = [];
     const baseMs = Date.UTC(2026, 3, 1, 14, 0, 0);
+    let backupTrustStatus: BackupTrustScope = 'UNAVAILABLE';
+    let backupProductionAuthoritative = false;
 
     // 1. DATABASE_OUTAGE — MultiDocumentPersistence rejects invalid commit + WAL replay restores valid document
     {
@@ -165,29 +185,80 @@ export class FailureInjectionEngine {
       });
     }
 
-    // 2. OBJECT_STORAGE_OUTAGE — BackupIntegrityEngine rejects forged primary signature & RestoreVerificationEngine verifies replica
+    // 2. OBJECT_STORAGE_OUTAGE — BackupIntegrityEngine rejects forged/prefix signatures & RestoreVerificationEngine verifies replica bytes
     {
       const t0 = performance.now();
-      const origHash = pureSha256('STEP-BREP-ARTIFACT-2.4GB');
-      const corruptedBackup = { ...BackupIntegrityEngine.createBackup(origHash), integritySignature: 'FORGED-SIG' };
-      const detected = !BackupIntegrityEngine.verifyBackup(corruptedBackup);
-      const replicaBackup = BackupIntegrityEngine.createBackup(origHash);
-      const recovered =
-        BackupIntegrityEngine.verifyBackup(replicaBackup) &&
-        RestoreVerificationEngine.verifyRestore(origHash, replicaBackup.snapshotHash);
+      const artifactContent = 'STEP-BREP-ARTIFACT-2.4GB';
+      const origHash = pureSha256(artifactContent);
+      const requireProd = options?.requireProductionAuthority === true;
+      const useTestHarness = !options?.signatureVerifier && options?.trustAuthority === undefined && !requireProd;
+      const testHarness = useTestHarness ? createTestOnlyBackupHarness({ authorityId: 'SECP-TEST-ONLY-FI-P9' }) : undefined;
+
+      const baseSignedBackup: BackupMetadata = testHarness
+        ? testHarness.signBackup({
+            backupId: `bak-fi-p9-${Date.now()}`,
+            content: artifactContent,
+            metadata: { faultId: 'FI-P9-002' }
+          })
+        : BackupIntegrityEngine.createBackup(origHash);
+
+      const corruptedBackup: BackupMetadata = options?.primaryBackupOverride ?? {
+        ...baseSignedBackup,
+        integritySignature: 'FORGED-SIG',
+        isVerified: true
+      };
+      const forgedPrefixBackup: BackupMetadata = {
+        ...baseSignedBackup,
+        integritySignature: 'sig-bak-WRONG_HASH',
+        isVerified: true
+      };
+
+      const verifyOpts = {
+        signatureVerifier: options?.signatureVerifier ?? testHarness?.verifier,
+        trustAuthority: options?.trustAuthority !== undefined ? options.trustAuthority : testHarness?.trustAuthority,
+        requireProductionAuthority: requireProd
+      };
+
+      const detected =
+        !BackupIntegrityEngine.verifyBackup(corruptedBackup, { ...verifyOpts, content: artifactContent }) &&
+        !BackupIntegrityEngine.verifyBackup(forgedPrefixBackup, { ...verifyOpts, content: artifactContent });
+
+      const replicaContent: string | Uint8Array = options?.replicaContentOverride ?? artifactContent;
+      let restoreResult;
+      try {
+        restoreResult = RestoreVerificationEngine.verifyRestoreBytes(baseSignedBackup, replicaContent, verifyOpts);
+      } catch (err) {
+        restoreResult = {
+          verified: false,
+          bytesIntegrityMatched: false,
+          signatureValid: false,
+          integrityOnly: false,
+          status: 'INVALID' as const,
+          trustStatus: 'REJECTED' as const,
+          isProductionAuthoritative: false,
+          reason: err instanceof Error ? err.message : String(err)
+        };
+      }
+
+      backupTrustStatus = restoreResult.trustStatus;
+      backupProductionAuthoritative = restoreResult.isProductionAuthoritative;
+      const recovered = restoreResult.verified && (!requireProd || restoreResult.isProductionAuthoritative);
+
       const lifecycle = buildLifecycle(t0, detected, detected, recovered, auditChain, 'FI-P9-002', recovered);
       faultResults.push({
         faultId: 'FI-P9-002',
         category: 'OBJECT_STORAGE_OUTAGE',
-        description: 'Injected primary artifact storage fault with unverified signature and replica failover.',
-        injectedAnomalyDetails: 'BackupIntegrityEngine trapped invalid primary artifact signature.',
+        description: 'Injected primary artifact storage fault with forged/prefix signatures and replica failover.',
+        injectedAnomalyDetails: 'BackupIntegrityEngine trapped forged signature and legacy sig-bak- prefix with isVerified=true.',
         containmentStrategy: 'Circuit breaker OPEN on primary storage bucket.',
-        recoveryMechanism: 'Failover to verified cross-region replica snapshot.',
+        recoveryMechanism: 'Failover to cryptographically verified replica snapshot bytes.',
         lifecycle,
         systemCrashed: !lifecycle.lifecyclePassed,
         dataLossCount: recovered ? 0 : 1,
         passed: lifecycle.lifecyclePassed,
-        details: 'Trapped primary storage fault and restored byte-verified artifact from replica.'
+        details: recovered
+          ? `Rejected forged/prefix signatures and verified replica bytes [trust=${restoreResult.trustStatus}, isProductionAuthoritative=${restoreResult.isProductionAuthoritative}].`
+          : `Storage recovery failed closed [status=${restoreResult.status}, trust=${restoreResult.trustStatus}]: ${restoreResult.reason}`
       });
     }
 
@@ -609,6 +680,8 @@ export class FailureInjectionEngine {
       loggingFailureTest,
       faultResults,
       overallP9Status,
+      backupTrustStatus,
+      isProductionAuthoritative: backupProductionAuthoritative,
       p9ProvenanceHash: provenanceHash
     };
   }

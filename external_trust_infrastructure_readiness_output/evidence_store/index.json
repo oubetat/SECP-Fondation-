@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "cac41e9c366f908644d4704706623d688cc4d4b8d4cda1b2c9fbded116601aaf",
+  "updatedAtIso": "2026-12-21T08:37:37.769Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-INFRA-READINESS-001",
+      "evidenceType": "VERIFICATION_EVIDENCE",
+      "canonicalRevision": "SECP-INFRA-READINESS-V1",
+      "canonicalArtifactHash": "023b12e3c76f81e675c55a04ee80f41841709b766b65cf9af7f246ba9f00385e",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "e4acf0c2469dc43aebe53b7a9646b024857d41359982a9b97c6d7ec8f0bc50c5",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "cac41e9c366f908644d4704706623d688cc4d4b8d4cda1b2c9fbded116601aaf",
+      "persistedAtIso": "2026-12-21T08:37:37.769Z"
+    }
+  ]
+}

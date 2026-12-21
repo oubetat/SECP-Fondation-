@@ -1,0 +1,69 @@
+{
+  "missionId": "SECP-ENGINEERING-SOLVER-FABRICATED-RESULTS-AND-EVIDENCE-HASH-REMEDIATION-001",
+  "overallVerdict": "PARTIAL",
+  "gate350Status": "NOT_CERTIFIED",
+  "modifiedFilesSha256": {
+    "src/engine/structural-physics/LinearSolverAbstraction.ts": "712b538679cabbb42fa398f34febe722d998781449b1d9b4ed83eed654dcb527",
+    "src/engine/epc/fea/FEASolverExecutionEngine.ts": "ece45af86753b0a082d3f0f6df33ac7eb837963d31eede9be7d14fb507ee9cb6",
+    "src/engine/epc/fea/EPC026Verifier.ts": "a73ab678230135f49e71d3ae98590aa07e69e975b28d5406040bf68ca2992ac8",
+    "src/engine/fem/contact/ContactSolverEvidence.ts": "384bea136c5d297155871d6130b9a6c6705fbcb2fe0ced7c18ff26fde6c0c8dd",
+    "src/engine/evidence/ledger/EvidenceHasher.ts": "bcc528bdbce85373614a94f9647106190e7a248fd07a48d840e25906c0198599",
+    "src/engine/evidence/ledger/EngineeringEvidenceLedger.ts": "0d99b3eb696806e7dea607f18a3476446ad7e2f0584fd230c97ff53e7e85156c",
+    "src/engine/evidence/ledger/HardAcceptanceGate161.ts": "c4651369f92ed930f42dc70a135c605b517912f055b5664a708599363cc0e410",
+    "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts": "f64aeede8906f4b09bc359f4a054226e4f9756ebe1782de1ef83587de9ec6ca4",
+    "src/engine/epc/__tests__/SolverAndEvidenceAdversarial.test.ts": "590abcd33af63c5a59c021cb2a62789ef5cbba73a5a38b810bddb4b6a5d59682"
+  },
+  "verification": {
+    "targetedVitestSuite": {
+      "testFilesPassed": 13,
+      "testFilesTotal": 13,
+      "testsPassed": 147,
+      "testsTotal": 147,
+      "files": [
+        "src/engine/epc/__tests__/SolverAndEvidenceAdversarial.test.ts",
+        "src/engine/epc/__tests__/EPC025.test.ts",
+        "src/engine/epc/__tests__/EPC026.test.ts",
+        "src/engine/fem/contact/__tests__/ContactMechanics.test.ts",
+        "src/engine/fem/contact/__tests__/HardAcceptanceGate081.test.ts",
+        "src/engine/evidence/ledger/__tests__/EngineeringEvidenceLedger.test.ts",
+        "src/engine/evidence/ledger/__tests__/AdversarialLedger.test.ts",
+        "src/engine/validation/__tests__/SECP077SolidMultiphysics.test.ts",
+        "src/engine/validation/__tests__/SECP078NonlinearContact.test.ts",
+        "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts",
+        "src/engine/certification/__tests__/Gate350ExecutorBinding.test.ts",
+        "src/engine/certification/__tests__/Gate350P0CriticalBindings.test.ts",
+        "src/engine/certification/__tests__/Gate350P1RealBindings.test.ts"
+      ]
+    },
+    "runtimeProbes": {
+      "gate161": {
+        "verdict": "PASS",
+        "passed": 15,
+        "total": 15,
+        "check13Details": "Evidence Bus subscription verified active on ledger instance"
+      },
+      "gate169": {
+        "verdict": "FAIL",
+        "passed": 2,
+        "total": 6,
+        "note": "Honest fail-closed result without external asymmetric PKI verifier (CHECK-01, CHECK-04, CHECK-05, CHECK-06 return SIGNATURE_INVALID)"
+      },
+      "contactSolverEvidence": {
+        "patchId": "PATCH-239",
+        "signature": "UNSIGNED_NO_PKI_AUTHORITY",
+        "hashFormat": "sha256:<64-hex> (length 71)",
+        "broadPhaseCandidatesCount": 2,
+        "narrowPhaseEvaluationsCount": 2,
+        "newtonIterationsHistory": [2],
+        "forceResiduals": [0],
+        "rollbacksCount": 0,
+        "finalVerdict": "VERIFIED",
+        "activeContactsCount": 0
+      }
+    },
+    "viteBuild": "PASS",
+    "tscNoEmit": "PASS (0 errors)",
+    "eslint": "NOT_CONFIGURED"
+  },
+  "signatures": "UNSIGNED_NO_PKI_AUTHORITY"
+}

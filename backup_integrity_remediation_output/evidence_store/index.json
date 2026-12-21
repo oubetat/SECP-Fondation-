@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "836b7c0a9fddf3e4fa95f324c1c19502569c5917c9f97f4b9f2b5d8fe0e2a871",
+  "updatedAtIso": "2026-12-20T09:42:58.898Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-SECP-BACKUP-REMEDIATION-001",
+      "evidenceType": "SECURITY_EVIDENCE",
+      "canonicalRevision": "SECP-BACKUP-INTEGRITY-CRYPTOGRAPHIC-REMEDIATION-001",
+      "canonicalArtifactHash": "c50e36694ac7be3d5e5701cdb2d25a7640927cb38f8f2b367f6255640486292b",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "ce30f20031705609cfd95864168214c22e6863c8a6bb4df85cbce156cce6c174",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "836b7c0a9fddf3e4fa95f324c1c19502569c5917c9f97f4b9f2b5d8fe0e2a871",
+      "persistedAtIso": "2026-12-20T09:42:58.898Z"
+    }
+  ]
+}

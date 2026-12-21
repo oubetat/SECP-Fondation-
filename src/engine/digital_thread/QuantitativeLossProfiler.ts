@@ -8,12 +8,15 @@
  * - Prohibits claiming prognostic/preventive intervention on purely synthetic data.
  */
 
+import crypto from "crypto";
 import { LifecycleStage } from "./CyberPhysicalLossAccountingEngine";
 import {
   EvidenceProvenanceAntiSpoofEngine,
   VerifiablePhysicalTelemetryBundle,
-  AntiSpoofEvaluationResult
+  AntiSpoofEvaluationResult,
+  AntiSpoofVerificationOptions
 } from "./EvidenceProvenanceAntiSpoofEngine";
+import type { PortalTrustAuthorityStatus } from "../verification/portal/types";
 
 export type LossEvidenceClassification =
   | "COMPUTED_FROM_SYNTHETIC_DATA"
@@ -82,6 +85,8 @@ export interface QuantitativeLossProfileReport {
   causalityEnforcementEvidence: string;
   spoofingDetected: boolean;
   antiSpoofViolations: string[];
+  productionQualified: boolean;
+  trustAuthorityStatus: PortalTrustAuthorityStatus;
   mathematicalProofHash: string;
 }
 
@@ -92,7 +97,8 @@ export class QuantitativeLossProfiler {
    */
   public static profileLossThread(
     lossMeasurements: StageLossMeasurement[],
-    partToleranceMm: number = 0.050 // default 50 um
+    partToleranceMm: number = 0.050, // default 50 um
+    verificationOptions?: AntiSpoofVerificationOptions
   ): QuantitativeLossProfileReport {
     const profileId = `LOSS_PROF_${Date.now()}`;
     let totalLoss = 0;
@@ -121,7 +127,9 @@ export class QuantitativeLossProfiler {
       // DERIVE evidence classification forensically through Anti-Spoof Engine
       const antiSpoof = EvidenceProvenanceAntiSpoofEngine.evaluateEvidence(
         m.verifiableTelemetryBundle,
-        m.evidenceClassification
+        m.evidenceClassification,
+        undefined,
+        verificationOptions
       );
 
       if (antiSpoof.antiSpoofStatus === "EVIDENCE_SPOOFING_DETECTED") {
@@ -229,7 +237,37 @@ export class QuantitativeLossProfiler {
       causalityEnforcementEvidence = `EVIDENCE_SPOOFING_ALERT: Caller claimed physical evidence without verifiable hardware attestation. Downgraded and failed closed. Violations: ${accumulatedAntiSpoofViolations.join("; ")}`;
     }
 
-    const proofHash = `SHA256_PROFILER_${totalLoss.toFixed(5)}_${consumptionPercent.toFixed(1)}_${dominantBottleneck.stageTransition}_${dominantBottleneck.causalStatus}`;
+    const physicalEvaluations = breakdown.filter(
+      b => b.evidenceClassification === "SUPPORTED_BY_PHYSICAL_TELEMETRY" || b.evidenceClassification === "CAUSALLY_VALIDATED"
+    );
+    const productionQualified =
+      !anySpoofingDetected &&
+      physicalEvaluations.length > 0 &&
+      physicalEvaluations.every(b => b.antiSpoofResult?.productionQualified === true);
+
+    let trustAuthorityStatus: PortalTrustAuthorityStatus = "PRODUCTION_AUTHORITY_UNAVAILABLE";
+    if (!anySpoofingDetected && productionQualified) {
+      trustAuthorityStatus = "VERIFIED_PRODUCTION_PKI";
+    } else if (!anySpoofingDetected && breakdown.some(b => b.antiSpoofResult?.trustAuthorityStatus === "TEST_ONLY_AUTHORITY")) {
+      trustAuthorityStatus = "TEST_ONLY_AUTHORITY";
+    }
+
+    const proofDigest = crypto
+      .createHash("sha256")
+      .update(
+        JSON.stringify({
+          totalLoss: Math.round(totalLoss * 10000) / 10000,
+          consumptionPercent,
+          dominantTransition: dominantBottleneck.stageTransition,
+          causalStatus: dominantBottleneck.causalStatus,
+          overallClaimType,
+          productionQualified,
+          trustAuthorityStatus,
+          spoofingDetected: anySpoofingDetected
+        })
+      )
+      .digest("hex");
+    const proofHash = `SHA256_PROFILER_${proofDigest}`;
 
     return {
       profileId,
@@ -246,6 +284,8 @@ export class QuantitativeLossProfiler {
       causalityEnforcementEvidence,
       spoofingDetected: anySpoofingDetected,
       antiSpoofViolations: accumulatedAntiSpoofViolations,
+      productionQualified,
+      trustAuthorityStatus,
       mathematicalProofHash: proofHash
     };
   }

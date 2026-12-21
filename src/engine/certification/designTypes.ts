@@ -58,6 +58,12 @@ export interface DesignCertificate {
   readonly revokedAt?: string;
   readonly revocationReason?: string;
   readonly revokedBy?: string;
+
+  // Canonical trust disclosure fields
+  readonly trustVerified?: boolean;
+  readonly trustStatus?: 'UNPROVEN' | 'PASS' | 'FAIL' | 'INVALID';
+  readonly isProductionAuthoritative?: boolean;
+  readonly trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
 }
 
 export interface DesignCertificatePolicy {
@@ -80,4 +86,9 @@ export interface DesignCertificateVerificationReport {
   readonly evidenceCompletenessVerdict: ClaimVerificationStatus;
   readonly details: readonly string[];
   readonly evaluatedStatus: DesignCertificateStatus;
+  readonly trustVerified?: boolean;
+  readonly trustStatus?: 'UNPROVEN' | 'PASS' | 'FAIL' | 'INVALID';
+  readonly isProductionAuthoritative?: boolean;
+  readonly trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
+  readonly ledgerVerified?: boolean;
 }

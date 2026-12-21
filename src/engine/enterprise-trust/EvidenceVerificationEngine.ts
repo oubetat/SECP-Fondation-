@@ -10,6 +10,11 @@
  */
 
 import { TrustEvidence } from './EnterpriseTrustTypes';
+import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority
+} from '../trust/TrustedProducerAuthority';
+import type { TrustedProducerAuthority } from '../trust/TrustedProducerAuthority';
 
 export type EnterpriseTrustEvidenceVerdict = 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
 
@@ -33,6 +38,10 @@ export interface EnterpriseTrustVerifyOptions {
   readonly maxFutureSkewMs?: number;
   /** Authoritative trust verifier required to elevate hash/freshness integrity to PASS. */
   readonly trustAuthority?: TrustAuthorityVerifier;
+  /** Optional canonical TrustedProducerAuthority binding required for production authority. */
+  readonly canonicalTrustAuthority?: TrustedProducerAuthority | unknown;
+  /** When true, requires a PROVISIONED PRODUCTION canonical TrustedProducerAuthority. */
+  readonly requireProductionAuthority?: boolean;
 }
 
 export interface EnterpriseTrustEvidenceVerificationResult {
@@ -42,6 +51,7 @@ export interface EnterpriseTrustEvidenceVerificationResult {
   readonly hashMatch: boolean;
   readonly timestampValid: boolean;
   readonly trustAuthorityVerified: boolean;
+  readonly isProductionAuthoritative: boolean;
   readonly authorityId?: string;
   readonly checkedAt: string;
   readonly errors: readonly string[];
@@ -94,6 +104,7 @@ export class EvidenceVerificationEngine {
           hashMatch: false,
           timestampValid: false,
           trustAuthorityVerified: false,
+          isProductionAuthoritative: false,
           checkedAt
         },
         errors,
@@ -197,6 +208,7 @@ export class EvidenceVerificationEngine {
           hashMatch,
           timestampValid,
           trustAuthorityVerified: false,
+          isProductionAuthoritative: false,
           checkedAt
         },
         errors,
@@ -213,6 +225,7 @@ export class EvidenceVerificationEngine {
           hashMatch,
           timestampValid,
           trustAuthorityVerified: false,
+          isProductionAuthoritative: false,
           checkedAt
         },
         errors,
@@ -236,6 +249,7 @@ export class EvidenceVerificationEngine {
           hashMatch,
           timestampValid,
           trustAuthorityVerified: false,
+          isProductionAuthoritative: false,
           checkedAt
         },
         errors,
@@ -254,6 +268,7 @@ export class EvidenceVerificationEngine {
           hashMatch,
           timestampValid,
           trustAuthorityVerified: false,
+          isProductionAuthoritative: false,
           checkedAt
         },
         errors,
@@ -274,6 +289,7 @@ export class EvidenceVerificationEngine {
           hashMatch,
           timestampValid,
           trustAuthorityVerified: false,
+          isProductionAuthoritative: false,
           checkedAt
         },
         errors,
@@ -291,6 +307,7 @@ export class EvidenceVerificationEngine {
           hashMatch,
           timestampValid,
           trustAuthorityVerified: false,
+          isProductionAuthoritative: false,
           checkedAt
         },
         errors,
@@ -314,6 +331,7 @@ export class EvidenceVerificationEngine {
           hashMatch,
           timestampValid,
           trustAuthorityVerified: false,
+          isProductionAuthoritative: false,
           authorityId: authorityResponse.authorityId,
           checkedAt
         },
@@ -323,6 +341,72 @@ export class EvidenceVerificationEngine {
     }
 
     if (authorityResponse.valid === true && authorityResponse.verdict === 'PASS') {
+      let isProductionAuthoritative = false;
+      if (options.canonicalTrustAuthority !== undefined) {
+        if (!isCanonicalTrustedProducerAuthority(options.canonicalTrustAuthority)) {
+          errors.push('Non-canonical or spoofed canonicalTrustAuthority rejected.');
+          return freezeResult(
+            {
+              valid: false,
+              verdict: 'INVALID',
+              evidenceId,
+              hashMatch,
+              timestampValid,
+              trustAuthorityVerified: false,
+              isProductionAuthoritative: false,
+              authorityId: authorityResponse.authorityId,
+              checkedAt
+            },
+            errors,
+            warnings
+          );
+        }
+        const brand = getCanonicalAuthorityBrand(options.canonicalTrustAuthority);
+        const status = (options.canonicalTrustAuthority as TrustedProducerAuthority).getStatus();
+        if (!brand || status.authorityId !== brand.authorityId || status.backendStatus === 'UNAVAILABLE') {
+          warnings.push(`Canonical authority '${status.authorityId}' is ${status.backendStatus}; production authority UNPROVEN.`);
+          return freezeResult(
+            {
+              valid: false,
+              verdict: 'UNPROVEN',
+              evidenceId,
+              hashMatch,
+              timestampValid,
+              trustAuthorityVerified: false,
+              isProductionAuthoritative: false,
+              authorityId: authorityResponse.authorityId,
+              checkedAt
+            },
+            errors,
+            warnings
+          );
+        }
+        isProductionAuthoritative =
+          brand.environment === 'PRODUCTION' &&
+          brand.backendStatus === 'PROVISIONED' &&
+          brand.externalRootAnchorVerified &&
+          status.isProductionAuthoritative;
+      }
+
+      if (options.requireProductionAuthority && !isProductionAuthoritative) {
+        errors.push('Production verification requires a provisioned PRODUCTION canonical TrustedProducerAuthority.');
+        return freezeResult(
+          {
+            valid: false,
+            verdict: 'FAIL',
+            evidenceId,
+            hashMatch,
+            timestampValid,
+            trustAuthorityVerified: false,
+            isProductionAuthoritative: false,
+            authorityId: authorityResponse.authorityId,
+            checkedAt
+          },
+          errors,
+          warnings
+        );
+      }
+
       return freezeResult(
         {
           valid: true,
@@ -331,6 +415,7 @@ export class EvidenceVerificationEngine {
           hashMatch: true,
           timestampValid: true,
           trustAuthorityVerified: true,
+          isProductionAuthoritative,
           authorityId: authorityResponse.authorityId,
           checkedAt
         },
@@ -360,6 +445,7 @@ export class EvidenceVerificationEngine {
         hashMatch,
         timestampValid,
         trustAuthorityVerified: false,
+        isProductionAuthoritative: false,
         authorityId: authorityResponse.authorityId,
         checkedAt
       },

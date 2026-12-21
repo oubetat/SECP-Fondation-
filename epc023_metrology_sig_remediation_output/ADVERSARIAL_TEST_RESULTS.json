@@ -1,0 +1,63 @@
+{
+  "bundleClassification": "Integrity-Verified Evidence Bundle",
+  "cryptographicallySigned": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "missionId": "SECP-EPC023-METROLOGY-SIGNATURE-AUTHORITY-REMEDIATION-001",
+  "buildAndTypecheck": {
+    "viteBuild": "PASS",
+    "tscNoEmit": "PASS (0 errors)"
+  },
+  "vitestSuiteSummary": {
+    "filesPassed": 23,
+    "filesTotal": 23,
+    "testsPassed": 319,
+    "testsTotal": 319
+  },
+  "newAdversarialSuite": {
+    "file": "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts",
+    "testsPassed": 17,
+    "testsTotal": 17,
+    "scenariosCovered": [
+      "EPC023 default PRODUCTION unsigned fail-closed -> BLOCKED (productionQualified=false)",
+      "EPC023 signed with ED25519 TEST_ONLY key under PRODUCTION -> BLOCKED",
+      "EPC023 signed with ED25519 TEST_ONLY key under TEST_ONLY -> PASS (productionQualified=false)",
+      "EPC023 forged SIG-EPC023-* prefix rejected even under TEST_ONLY",
+      "EPC023 payload tamper invalidates AC-25 / AC-26 under both policies",
+      "EPC023 repeated verifyPropulsionModel calls preserve exact original operating point",
+      "CMM envelope forged SIG_HW_* and length-only signatures rejected by adapter & oracle",
+      "CMM signed ED25519 & ECDSA-P256-SHA256 accepted under TEST_ONLY (productionQualified=false), blocked under PRODUCTION",
+      "CMM oracle rejects payload tamper, revoked signer, expired signer, and duplicate keyId",
+      "EmpiricalToolWear rejects SIG_HW* / SIG_ENGINEERING_ARTIFACT* and accepts real ED25519 TEST_ONLY signature",
+      "EmpiricalToolWear rejects REVOKED_SIGNER, TRUST_REGISTRY_INCONSISTENCY, SUBJECT_SCOPE_MISMATCH, and TELEMETRY_HASH_MISMATCH",
+      "AntiSpoofEngine & IndependentEvidenceAntiSpoofOracle reject SIG_ANTISPOOF_* / packet tamper and enforce trust policy separation",
+      "QuantitativeLossProfiler propagates verificationOptions and authentic trust status without synthetic passes",
+      "IndependentVerificationEngine & CrossOrganizationEvidenceEngine reject duplicate keyId and NaN expiry dates",
+      "HardAcceptanceGateP0 fails closed productionAuthentication even with TEST_ONLY override while ADV-P0-005 passes"
+    ]
+  },
+  "testFilesExecuted": [
+    "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts (17/17)",
+    "src/engine/epc/__tests__/EPC023.test.ts (30/30)",
+    "src/engine/epc/__tests__/EPC025.test.ts",
+    "src/engine/epc/__tests__/EPC026.test.ts",
+    "src/engine/epc/__tests__/SolverAndEvidenceAdversarial.test.ts",
+    "src/engine/manufacturing/__tests__/WP_PHY_01_CMMAcquisitionBoundary.test.ts (10/10)",
+    "src/engine/manufacturing/__tests__/WP_PHY_02_EmpiricalToolWearValidation.test.ts (9/9)",
+    "src/engine/manufacturing/__tests__/WP_PHY_02_ForensicAudit.test.ts (7/7)",
+    "src/engine/manufacturing/__tests__/WP_PHY_02_ForensicFinalClosure.test.ts (5/5)",
+    "src/engine/manufacturing/__tests__/Phase3CyberPhysicalRedTeam.test.ts (21/21)",
+    "src/engine/manufacturing/__tests__/Phase3PhysicalTruthIntegration.test.ts (8/8)",
+    "src/engine/digital_thread/__tests__/Phase3LossAccounting003AntiSpoof.test.ts (24/24)",
+    "src/engine/digital_thread/__tests__/Phase3LossAccounting002Audit.test.ts (26/26)",
+    "src/engine/digital_thread/__tests__/QuantitativeLossProfiler.test.ts (3/3)",
+    "src/engine/production-continuity/__tests__/BackupIntegrityRemediation.test.ts (25/25)",
+    "src/engine/verification/portal/__tests__/IndependentVerificationCrypto.test.ts (8/8)",
+    "src/engine/interop/organization/__tests__/Gate169SignatureValidation.test.ts (5/5)",
+    "src/engine/evidence/ledger/__tests__/EngineeringEvidenceLedger.test.ts (5/5)",
+    "src/engine/evidence/ledger/__tests__/AdversarialLedger.test.ts (6/6)",
+    "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts (26/26)",
+    "src/engine/certification/__tests__/Gate350ExecutorBinding.test.ts (19/19)",
+    "src/engine/certification/__tests__/Gate350P0CriticalBindings.test.ts (13/13)",
+    "src/engine/certification/__tests__/Gate350P1RealBindings.test.ts (17/17)"
+  ]
+}

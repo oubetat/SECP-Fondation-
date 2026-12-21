@@ -23,7 +23,8 @@ export class GlobalAssemblyEngine {
    */
   public static assembleSystemWithoutBoundaryPenalty(
     mesh: FEAMesh,
-    loads: LoadDefinition[] = []
+    loads: LoadDefinition[] = [],
+    materialsMap?: Map<string, MaterialProperties>
   ): { K: SparseMatrix; F: number[]; dofsPerNode: number } {
     // Auto-detect DOFs per node based on elements
     let dofsPerNode = 1; // Default
@@ -37,7 +38,7 @@ export class GlobalAssemblyEngine {
     const F: number[] = Array(totalDOFs).fill(0);
 
     // 1. Assemble Element Stiffnesses
-    const materials = new Map<string, MaterialProperties>(); // In a real system, retrieve from project
+    const materials = materialsMap || new Map<string, MaterialProperties>();
     mesh.elements.forEach(elem => {
       const kLocal = ElementFormulationEngine.formulateElementStiffness(elem, mesh.nodes, materials);
 
@@ -111,9 +112,10 @@ export class GlobalAssemblyEngine {
   public static assembleReducedSystem(
     mesh: FEAMesh,
     bcs: BoundaryCondition[],
-    loads: LoadDefinition[]
+    loads: LoadDefinition[],
+    materialsMap?: Map<string, MaterialProperties>
   ): ReducedSystem {
-    const assembled = this.assembleSystemWithoutBoundaryPenalty(mesh, loads);
+    const assembled = this.assembleSystemWithoutBoundaryPenalty(mesh, loads, materialsMap);
 
     const constrained = new Set<number>();
     const dofsPerNode = assembled.dofsPerNode;

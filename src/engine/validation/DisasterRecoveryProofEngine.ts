@@ -9,8 +9,14 @@
 
 import { performance } from 'perf_hooks';
 import { pureSha256 } from '../../polyfills/crypto';
-import { BackupIntegrityEngine } from '../production-continuity/BackupIntegrityEngine';
+import {
+  BackupIntegrityEngine,
+  type BackupSignatureVerifier
+} from '../production-continuity/BackupIntegrityEngine';
+import { createTestOnlyBackupHarness } from '../production-continuity/BackupCryptographicAuthority';
 import { RestoreVerificationEngine } from '../production-continuity/RestoreVerificationEngine';
+import type { BackupMetadata, BackupTrustScope } from '../production-continuity/ProductionContinuityTypes';
+import type { EvidenceTrustAuthorityPort } from '../trust/TrustedProducerAuthorityTypes';
 import { RTOEngine } from '../production-continuity/RTOEngine';
 import { RPOEngine } from '../production-continuity/RPOEngine';
 import { MultiDocumentPersistence } from '../cad-kernel/document/MultiDocumentPersistence';
@@ -61,14 +67,28 @@ export interface P11DisasterRecoveryReport {
   dataIntegrityPercentage: number;
   layerResults: DestroyRestoreLayerResult[];
   overallP11Status: 'PASS' | 'FAIL';
+  backupTrustStatus: BackupTrustScope;
+  isProductionAuthoritative: boolean;
   p11ProvenanceHash: string;
 }
 
+export interface DisasterRecoveryExecutionOptions {
+  readonly trustAuthority?: EvidenceTrustAuthorityPort | unknown;
+  readonly signatureVerifier?: BackupSignatureVerifier;
+  readonly requireProductionAuthority?: boolean;
+  readonly backupOverride?: BackupMetadata;
+  readonly replicaContentOverride?: string | Uint8Array;
+}
+
 export class DisasterRecoveryProofEngine {
-  public static executeFullDisasterRecoverySuite(): P11DisasterRecoveryReport {
+  public static executeFullDisasterRecoverySuite(
+    options?: DisasterRecoveryExecutionOptions
+  ): P11DisasterRecoveryReport {
     const startIso = new Date().toISOString();
     const suiteT0 = performance.now();
     const layerResults: DestroyRestoreLayerResult[] = [];
+    let backupTrustStatus: BackupTrustScope = 'UNAVAILABLE';
+    let backupProductionAuthoritative = false;
 
     // 1. INSTANCE_DESTROY_RESTORE — Active instance state wiped & standby node promoted via snapshot hash
     {
@@ -152,31 +172,79 @@ export class DisasterRecoveryProofEngine {
       });
     }
 
-    // 4. STORAGE_DESTROY_RESTORE — Object storage wipe & BackupIntegrityEngine + RestoreVerificationEngine
+    // 4. STORAGE_DESTROY_RESTORE — Object storage wipe & cryptographic BackupIntegrityEngine + RestoreVerificationEngine
     {
       const t0 = performance.now();
       const apStep = STEPAP242Translator.exportToStepPart21(AP242TestFixtures.getFixtureA());
       const origDigest = pureSha256(apStep);
-      const backup = BackupIntegrityEngine.createBackup(origDigest);
       let primaryStore: string | null = apStep;
       primaryStore = null; // Destroy primary bucket
-      const replicaCopy = apStep;
+      const replicaCopy: string | Uint8Array = options?.replicaContentOverride ?? apStep;
+
+      const requireProd = options?.requireProductionAuthority === true;
+      const useTestHarness = !options?.signatureVerifier && options?.trustAuthority === undefined && !requireProd;
+      const testHarness = useTestHarness ? createTestOnlyBackupHarness({ authorityId: 'SECP-TEST-ONLY-DR-P11' }) : undefined;
+
+      const backup: BackupMetadata = options?.backupOverride
+        ? options.backupOverride
+        : testHarness
+          ? testHarness.signBackup({
+              backupId: `bak-dr-p11-${Date.now()}`,
+              content: apStep,
+              metadata: { layer: 'DR-P11-004', environment: 'SIMULATED_CATASTROPHIC_DISASTER_ENVIRONMENT' }
+            })
+          : BackupIntegrityEngine.createBackup(origDigest);
+
+      const forgedPrefixRejected = !BackupIntegrityEngine.verifyBackup({
+        ...backup,
+        integritySignature: 'sig-bak-WRONG_HASH',
+        isVerified: true
+      });
+
+      let restoreResult;
+      try {
+        restoreResult = RestoreVerificationEngine.verifyRestoreBytes(backup, replicaCopy, {
+          signatureVerifier: options?.signatureVerifier ?? testHarness?.verifier,
+          trustAuthority: options?.trustAuthority !== undefined ? options.trustAuthority : testHarness?.trustAuthority,
+          requireProductionAuthority: requireProd
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        restoreResult = {
+          verified: false,
+          bytesIntegrityMatched: false,
+          signatureValid: false,
+          integrityOnly: false,
+          status: 'INVALID' as const,
+          trustStatus: 'REJECTED' as const,
+          isProductionAuthoritative: false,
+          reason: `Exception during restore verification: ${msg}`
+        };
+      }
+
+      backupTrustStatus = restoreResult.trustStatus;
+      backupProductionAuthoritative = restoreResult.isProductionAuthoritative;
+
       const hashMatch =
         primaryStore === null &&
-        BackupIntegrityEngine.verifyBackup(backup) &&
-        RestoreVerificationEngine.verifyRestore(backup.snapshotHash, pureSha256(replicaCopy));
+        forgedPrefixRejected &&
+        restoreResult.verified &&
+        (!requireProd || restoreResult.isProductionAuthoritative);
+
       const elapsedS = Number(((performance.now() - t0) / 1000).toFixed(4));
       layerResults.push({
         layerId: 'DR-P11-004',
         destructionType: 'STORAGE_DESTROY_RESTORE',
         description: 'Primary CAD object storage purge & signed replica restoration.',
         destructionMethodInjected: 'Primary storage payload purge simulation.',
-        restorationMechanism: 'Replica restore verified by BackupIntegrityEngine & RestoreVerificationEngine.',
+        restorationMechanism: 'Replica byte-digest + asymmetric Ed25519 signature verification via BackupIntegrityEngine & RestoreVerificationEngine.',
         timeToRestoreSeconds: elapsedS,
         dataLostRecordsCount: hashMatch ? 0 : 1,
         hashMatchVerified: hashMatch,
         passed: hashMatch,
-        details: `Verified backup signature and exact replica digest match (${origDigest.slice(0, 12)}).`
+        details: hashMatch
+          ? `Verified backup Ed25519 signature, rejected forged prefix, and matched replica bytes (${origDigest.slice(0, 12)}) [trust=${restoreResult.trustStatus}, isProductionAuthoritative=${restoreResult.isProductionAuthoritative}].`
+          : `Backup/restore verification failed closed [status=${restoreResult.status}, trust=${restoreResult.trustStatus}]: ${restoreResult.reason}`
       });
     }
 
@@ -346,6 +414,8 @@ export class DisasterRecoveryProofEngine {
       dataIntegrityPercentage,
       layerResults,
       overallP11Status,
+      backupTrustStatus,
+      isProductionAuthoritative: backupProductionAuthoritative,
       p11ProvenanceHash: provenanceHash
     };
   }

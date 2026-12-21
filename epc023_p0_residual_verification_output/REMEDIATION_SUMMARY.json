@@ -1,0 +1,36 @@
+{
+  "bundleClass": "Integrity-Verified Evidence Bundle",
+  "missionId": "SECP-EPC023-P0-RESIDUAL-FAILURE-ROOT-CAUSE-AND-TRUST-CONSUMER-VERIFICATION-001",
+  "cryptographicallySigned": false,
+  "productionQualified": false,
+  "gate350Status": "NOT_CERTIFIED",
+  "generatedAt": "2026-12-21T02:23:30.000Z",
+  "outcomeClassification": "PARTIAL — LOCAL INTERNAL DEFECTS REMEDIATED; EXTERNAL PRODUCTION AUTHORITY & ADV-P0-003 ENGINE CLEANUP REMAIN OPEN",
+  "metricsBeforeVsAfter": {
+    "epc023Production": { "before": "BLOCKED (25/26)", "after": "BLOCKED (25/26)", "reason": "External PRODUCTION_PKI unavailable" },
+    "epc023TestOnly": { "before": "PASS (26/26, productionQualified=false)", "after": "PASS (26/26, productionQualified=false)" },
+    "gateP0Adversarial": { "before": "9/12", "after": "11/12", "resolved": ["ADV-P0-010", "ADV-P0-011"], "preservedFail": ["ADV-P0-003"] },
+    "gateP0Overall": { "before": "FAIL / NO_PRODUCTION_PILOT", "after": "FAIL / NO_PRODUCTION_PILOT" },
+    "gate161": "PASS (15/15)",
+    "gate168Production": "FAIL (2/4, productionQualified=false)",
+    "gate168TestOnly": "PASS (4/4, productionQualified=false)",
+    "gate169Production": "FAIL (2/6, productionQualified=false)",
+    "gate169TestOnly": "PASS (6/6, productionQualified=false)",
+    "gate350": "NOT_CERTIFIED (0/53 passedChecks, 53 unprovenChecks, 4/53 boundChecks)",
+    "productionArtifactValidator": { "scannedFiles": 3915, "trueBlockersCount": 188, "uniqueFiles": 166, "unchanged": true }
+  },
+  "modifiedProductionFiles": [
+    "src/engine/epc/propulsion/EPC023Verifier.ts",
+    "src/engine/verification/portal/IndependentVerificationEngine.ts",
+    "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts",
+    "src/engine/validation/HardAcceptanceGateP0.ts"
+  ],
+  "addedTestFiles": [
+    "src/engine/validation/__tests__/ResidualFailureAndTrustConsumerAdversarial.test.ts"
+  ],
+  "remainingBlockersToProductionQualification": [
+    "External KMS/HSM/PKI authority provisioning (blocks EPC023 AC-26, Gate168/169 PRODUCTION, Gate P0 productionAuthentication/backup/restore/disasterRecovery, and Gate350 certification)",
+    "Out-of-scope codebase remediation for 188 ProductionArtifactValidator blockers across 166 files (blocks ADV-P0-003 and noDummyDataInProductionPaths)",
+    "49/53 unbound Gate350 check implementations and persistent verification authority"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "missionId": "SECP-PERSISTENT-ATTESTATION-STATE-TAMPER-AND-ROLLBACK-RESILIENCE-001",
+  "vitestTotal": "186/186 PASS across 12 suites",
+  "suites": {
+    "PersistentAttestationTamperRollbackResilience": "11/11 PASS",
+    "ExternalAttestationDurableReplayRevocation": "9/9 PASS",
+    "Gate183RemediationAdversarial": "26/26 PASS",
+    "EPC012": "15/15 PASS",
+    "Gate350P0CriticalBindings": "13/13 PASS",
+    "Gate350P1RealBindings": "17/17 PASS",
+    "Gate350ExecutorBinding": "19/19 PASS",
+    "BackupIntegrityRemediation": "25/25 PASS",
+    "CanonicalTrustConsumptionContract": "12/12 PASS",
+    "TrustedProducerAuthority": "18/18 PASS",
+    "ResidualLegacyTrustRemediation": "8/8 PASS",
+    "CanonicalPersistentEvidenceAuthority": "13/13 PASS"
+  },
+  "typeScriptCheck": "tsc --noEmit exit 0",
+  "viteBuild": "Build succeeded",
+  "eslintStatus": "NOT CONFIGURED (lint script runs tsc --noEmit)",
+  "gate183Default": {
+    "verdict": "FAIL",
+    "passed": 26,
+    "total": 30,
+    "trustStatus": "UNAVAILABLE",
+    "replayProtectionDurability": "IN_MEMORY_PROCESS_LOCAL_NON_DURABLE"
+  },
+  "gate183TestOnly": {
+    "verdict": "FAIL",
+    "passed": 29,
+    "total": 30,
+    "trustStatus": "TEST_ONLY",
+    "replayProtectionDurability": "IN_MEMORY_PROCESS_LOCAL_NON_DURABLE",
+    "criterion21Passed": false
+  },
+  "gate350Verdict": "NOT_CERTIFIED (0 PASS, 1 FAIL, 0 INVALID, 52 UNPROVEN; bound 15/53)"
+}

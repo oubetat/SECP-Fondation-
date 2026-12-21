@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "78bdc0ba3626c7bb6f9f5e73008dc8db3f49beb4ff3398b0d951a8f5ec67a9c9",
+  "updatedAtIso": "2026-12-20T08:56:16.700Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-bebfec7b7e64a2827a2ad1453a9678ff",
+      "evidenceType": "SECURITY_EVIDENCE",
+      "canonicalRevision": "SECP-RESIDUAL-LEGACY-TRUST-PATHS-AND-TEST-SEMANTICS-REMEDIATION-001",
+      "canonicalArtifactHash": "dcfcdf91ff2c6758bd47fda33e3d962774ee37e359a4ed8f00648186092b6b84",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "6b6b3b3df5d97c0821a5019cf6d8306f794d30c7c7a4a5f76a11ae1affef3ee5",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "78bdc0ba3626c7bb6f9f5e73008dc8db3f49beb4ff3398b0d951a8f5ec67a9c9",
+      "persistedAtIso": "2026-12-20T08:56:16.700Z"
+    }
+  ]
+}

@@ -1,42 +1,84 @@
 /**
  * SECP Industrial OS v2 — Forensic Engineering Network
  * PATCH-161: Engineering Evidence Ledger Verifier
+ * Contained for canonical TrustedProducerAuthority parity:
+ * SHA-256 chain integrity is strictly labeled integrityOnly=true / trustVerified=false / UNPROVEN
+ * unless verified by a provisioned canonical TrustedProducerAuthority.
  */
 
 import { EvidenceHasher } from './EvidenceHasher';
 import { EvidenceIntegrityChecker } from './EvidenceIntegrityChecker';
-import { EvidenceLineageResolver } from './EvidenceLineageResolver';
+import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority
+} from '../../trust/TrustedProducerAuthority';
+import type { TrustedProducerAuthority } from '../../trust/TrustedProducerAuthority';
 import {
   EvidenceLedgerEntry,
   EvidenceLedgerVerdict,
   LedgerVerificationReport,
-  EntryVerificationDetail
+  EntryVerificationDetail,
+  LedgerVerificationOptions
 } from './types';
 
 export class EngineeringEvidenceLedgerVerifier {
   /**
    * Verifies the complete ledger chain from sequence 0 to N-1.
    */
-  public static verifyLedger(entries: readonly EvidenceLedgerEntry[]): LedgerVerificationReport {
+  public static verifyLedger(
+    entries: readonly EvidenceLedgerEntry[],
+    options?: LedgerVerificationOptions
+  ): LedgerVerificationReport {
     const violations: string[] = [];
     const entryDetails: EntryVerificationDetail[] = [];
     const verifiedAt = new Date().toISOString();
 
+    let trustAuthorityStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY' = 'UNAVAILABLE';
+    let isProductionAuthoritative = false;
+    let authorityRejected = false;
+
+    if (options?.trustAuthority !== undefined) {
+      if (!isCanonicalTrustedProducerAuthority(options.trustAuthority)) {
+        authorityRejected = true;
+        violations.push('Non-canonical or spoofed trustAuthority rejected by EngineeringEvidenceLedgerVerifier.');
+      } else {
+        const brand = getCanonicalAuthorityBrand(options.trustAuthority);
+        const status = (options.trustAuthority as TrustedProducerAuthority).getStatus();
+        if (!brand || status.authorityId !== brand.authorityId) {
+          authorityRejected = true;
+          violations.push('Canonical trustAuthority brand validation failed.');
+        } else {
+          trustAuthorityStatus = brand.backendStatus;
+          isProductionAuthoritative =
+            brand.environment === 'PRODUCTION' &&
+            brand.backendStatus === 'PROVISIONED' &&
+            brand.externalRootAnchorVerified &&
+            status.isProductionAuthoritative;
+        }
+      }
+    }
+
     if (entries.length === 0) {
-      return {
-        status: 'VALID',
+      const blockedByProd = authorityRejected || (options?.requireProductionAuthority === true && !isProductionAuthoritative);
+      return Object.freeze({
+        status: authorityRejected ? 'INVALID' : blockedByProd ? 'UNPROVEN' : 'VALID',
         totalEntries: 0,
         verifiedEntries: 0,
-        genesisValid: true,
-        chainContinuous: true,
-        violations: [],
-        entryDetails: [],
+        genesisValid: !authorityRejected,
+        chainContinuous: !authorityRejected,
+        integrityOnly: !isProductionAuthoritative,
+        trustVerified: isProductionAuthoritative && !authorityRejected,
+        trustStatus: authorityRejected ? 'INVALID' : isProductionAuthoritative ? 'PASS' : 'UNPROVEN',
+        isProductionAuthoritative: !authorityRejected && isProductionAuthoritative,
+        trustAuthorityStatus,
+        violations: Object.freeze(violations),
+        entryDetails: Object.freeze([]),
         verifiedAt
-      };
+      });
     }
 
     let expectedPrevHash = EvidenceHasher.GENESIS_PREVIOUS_HASH;
-    let overallStatus: EvidenceLedgerVerdict = 'VALID';
+    let overallStatus: EvidenceLedgerVerdict = authorityRejected ? 'INVALID' : 'VALID';
     let chainContinuous = true;
     let genesisValid = true;
     let brokenEntryIndex: number | undefined = undefined;
@@ -46,7 +88,6 @@ export class EngineeringEvidenceLedgerVerifier {
     for (let i = 0; i < entries.length; i++) {
       const entry = entries[i];
 
-      // 1. Sequence number check
       if (entry.sequenceNumber !== i) {
         chainContinuous = false;
         if (overallStatus === 'VALID') overallStatus = 'CHAIN_BROKEN';
@@ -54,14 +95,12 @@ export class EngineeringEvidenceLedgerVerifier {
         violations.push(`Sequence discontinuity at index ${i}: expected sequence ${i}, found ${entry.sequenceNumber}`);
       }
 
-      // 2. Duplicate check
       if (seenIds.has(entry.evidenceId)) {
         if (overallStatus === 'VALID') overallStatus = 'INVALID';
         violations.push(`Duplicate evidence ID detected in ledger: ${entry.evidenceId} at index ${i}`);
       }
       seenIds.add(entry.evidenceId);
 
-      // 3. Genesis check
       if (i === 0 && entry.previousEntryHash !== EvidenceHasher.GENESIS_PREVIOUS_HASH) {
         genesisValid = false;
         if (overallStatus === 'VALID') overallStatus = 'CHAIN_BROKEN';
@@ -69,7 +108,6 @@ export class EngineeringEvidenceLedgerVerifier {
         violations.push(`Genesis entry has invalid previousHash: ${entry.previousEntryHash}`);
       }
 
-      // 4. Entry integrity check
       const checkResult = EvidenceIntegrityChecker.verifyEntry(entry, expectedPrevHash);
 
       entryDetails.push({
@@ -91,26 +129,41 @@ export class EngineeringEvidenceLedgerVerifier {
         violations.push(`Entry verification failed at index ${i} (${entry.evidenceId}): ${checkResult.details.join(', ')}`);
       }
 
-      // Roll forward expected previous hash
       expectedPrevHash = entry.entryHash;
     }
 
-    return {
+    if (options?.requireProductionAuthority === true && !isProductionAuthoritative && overallStatus === 'VALID') {
+      overallStatus = 'UNPROVEN';
+      violations.push('Production ledger verification requires provisioned canonical TrustedProducerAuthority.');
+    }
+
+    const integrityValid = overallStatus === 'VALID';
+    const trustVerified = integrityValid && isProductionAuthoritative && !authorityRejected;
+    const trustStatus: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID' =
+      authorityRejected || overallStatus === 'INVALID' || overallStatus === 'CHAIN_BROKEN'
+        ? 'INVALID'
+        : trustVerified
+          ? 'PASS'
+          : 'UNPROVEN';
+
+    return Object.freeze({
       status: overallStatus,
       totalEntries: entries.length,
       verifiedEntries: entryDetails.filter(e => e.status === 'VALID').length,
       genesisValid,
       chainContinuous,
+      integrityOnly: !trustVerified,
+      trustVerified,
+      trustStatus,
+      isProductionAuthoritative: trustVerified,
+      trustAuthorityStatus,
       brokenEntryIndex,
-      violations,
-      entryDetails,
+      violations: Object.freeze(violations),
+      entryDetails: Object.freeze(entryDetails),
       verifiedAt
-    };
+    });
   }
 
-  /**
-   * Scans for broken chains or missing parent references in a set of entries.
-   */
   public static findBrokenChains(entries: readonly EvidenceLedgerEntry[]): {
     brokenIndexes: number[];
     missingParents: { evidenceId: string; parentId: string }[];

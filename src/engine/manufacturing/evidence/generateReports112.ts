@@ -226,18 +226,27 @@ export function generateAllReports112(): void {
   writeJson("collision-evidence.json", { collisionEvents: [] });
   writeJson("timeline.json", allRecords.map((r) => ({ seq: r.contract.chainSequence, type: r.contract.evidenceType, event: r.eventIdentity.eventType, timestamp: r.contract.eventTimestamp })));
   writeJson("hash-chain.json", allRecords.map((r) => ({ seq: r.contract.chainSequence, canonicalHash: r.contract.canonicalHash, previousHash: r.contract.previousEvidenceHash })));
-  writeJson("signature-report.json", allRecords.map((r) => ({ evidenceId: r.contract.evidenceId, signer: r.contract.signingIdentity, status: r.contract.signature ? "VALID" : "NONE" })));
+  writeJson("signature-report.json", allRecords.map((r) => {
+    const s = sigVerifier.verifySignature(r);
+    return {
+      evidenceId: r.contract.evidenceId,
+      signer: r.contract.signingIdentity,
+      status: s.status,
+      trustStatus: s.trustStatus,
+      isProductionAuthoritative: s.isProductionAuthoritative,
+    };
+  }));
   writeJson("corroboration-report.json", corrRes);
   writeJson("conflict-report.json", { conflicts: corrEngine.getConflicts() });
   writeJson("calibration-report.json", { instrument: "ZEISS_PRISMA", calibrationStatus: "VALID" });
   writeJson("physical-digital-binding.json", { digitalJob: jobId, physicalSerial: "SN-2026-9981", method: "DIRECT_PART_MARKING" });
   writeJson("bundle-manifest.json", bundle);
   writeJson("integrity-report.json", { verifierResult: verifyRes, independentResult: independentRes });
-  writeJson("forensic-report.json", { chainLength: allRecords.length, overallStatus: verifyRes.overallStatus, score: verifyRes.scorePercentage });
+  writeJson("forensic-report.json", { chainLength: allRecords.length, overallStatus: verifyRes.overallStatus, score: verifyRes.scorePercentage, trustStatus: verifyRes.trustStatus, isProductionAuthoritative: verifyRes.isProductionAuthoritative });
   writeJson("adversarial-report.json", advResults);
   writeJson("negative-tests-report.json", advResults.filter((r) => r.category.includes("Integrity") || r.category.includes("Authenticity")));
   writeJson("hard-acceptance-report.json", gateResult);
-  writeJson("final-verdict.json", { verdict: gateResult.verdict, score: gateResult.scorePercentage, passed: gateResult.passed });
+  writeJson("final-verdict.json", { verdict: gateResult.verdict, score: gateResult.scorePercentage, passed: gateResult.passed, trustStatus: gateResult.trustStatus, isProductionAuthoritative: gateResult.isProductionAuthoritative });
 
   console.log(`Successfully generated 34 PATCH-112 forensic reports in ${outputDir}`);
 }

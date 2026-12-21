@@ -219,13 +219,22 @@ export class EPC025Verifier {
       details: 'Physical equilibrium and positive stress margins verified.'
     });
 
-    // AC-17: Cryptographic Evidence Provenance
-    const ac17Evidence = evidencePackage.canonicalSha256.startsWith('sha256_') && evidencePackage.provenanceSignature.startsWith('SIG-EPC025-');
+    // AC-17: Cryptographic Evidence Provenance (integrity hash verified, asymmetric PKI signature required to PASS)
+    const hasRealSha256 = /^sha256:[0-9a-f]{64}$/.test(evidencePackage.canonicalSha256);
+    const hasRealSignature =
+      evidencePackage.provenanceSignature !== 'UNSIGNED_NO_PKI_AUTHORITY' &&
+      !evidencePackage.provenanceSignature.startsWith('SIG-EPC025-') &&
+      evidencePackage.provenanceSignature.length > 0;
+    const ac17Evidence = hasRealSha256 && hasRealSignature;
     criteriaResults.push({
       id: 'AC-17-EVIDENCE-PROVENANCE',
       description: 'Cryptographic SHA-256 evidence package generated with valid SECP digital provenance signature',
       status: ac17Evidence ? 'PASS' : 'FAIL',
-      details: `SHA-256: ${evidencePackage.canonicalSha256}`
+      details: hasRealSha256
+        ? hasRealSignature
+          ? `SHA-256 verified and signed: ${evidencePackage.canonicalSha256}`
+          : `SHA-256 digest valid (${evidencePackage.canonicalSha256}), but asymmetric signature UNAVAILABLE (${evidencePackage.provenanceSignature})`
+        : `Invalid or non-cryptographic SHA-256 digest: ${evidencePackage.canonicalSha256}`
     });
 
     const passedCount = criteriaResults.filter(c => c.status === 'PASS').length;

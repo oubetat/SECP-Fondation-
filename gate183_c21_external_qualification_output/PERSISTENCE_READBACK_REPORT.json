@@ -1,0 +1,51 @@
+{
+  "missionId": "SECP-GATE183-CRITERION-21-AND-EXTERNAL-REPRODUCTION-QUALIFICATION-001",
+  "generatedAt": "2026-12-20T10:35:14.221Z",
+  "existingAuthorityReadOnlyCheck": {
+    "storageDir": "/app/applet/.secp_evidence_authority",
+    "persistenceStatus": "PERSISTED",
+    "recordCount": 1,
+    "chainValid": true,
+    "trustAuthorityConfigured": false,
+    "errors": [],
+    "mutated": false
+  },
+  "newEvidenceStore": {
+    "storageDir": "/app/applet/gate183_c21_external_qualification_output/evidence_store",
+    "persistedRecords": [
+      {
+        "evidenceId": "EVID-GATE183-C21-AUDIT-001",
+        "ok": true,
+        "persistenceStatus": "PERSISTED",
+        "trustStatus": "UNPROVEN",
+        "recordDigest": "e0aed149c1f11c4f1b6216b8234aaaa88f4125e7e6169f72e684fedc3baf55a2"
+      },
+      {
+        "evidenceId": "EVID-GATE183-C21-EXTQUAL-002",
+        "ok": true,
+        "persistenceStatus": "PERSISTED",
+        "trustStatus": "UNPROVEN",
+        "recordDigest": "ca6692d4262e284a3f94c0076f1a2a69d286221699f31c8365c137697cc469a7"
+      }
+    ],
+    "freshInstanceReadback": {
+      "record1": {
+        "ok": true,
+        "status": "VERIFIED_INTEGRITY_UNPROVEN_TRUST",
+        "trustStatus": "UNPROVEN",
+        "recordDigestMatch": true
+      },
+      "record2": {
+        "ok": true,
+        "status": "VERIFIED_INTEGRITY_UNPROVEN_TRUST",
+        "trustStatus": "UNPROVEN",
+        "recordDigestMatch": true
+      },
+      "chainValid": true,
+      "recordCount": 2,
+      "headDigest": "ca6692d4262e284a3f94c0076f1a2a69d286221699f31c8365c137697cc469a7",
+      "trustAuthorityConfigured": false,
+      "externalDatabaseConfigured": false
+    }
+  }
+}

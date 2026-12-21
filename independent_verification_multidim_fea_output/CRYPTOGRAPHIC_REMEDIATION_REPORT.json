@@ -1,0 +1,74 @@
+{
+  "missionId": "SECP-INDEPENDENT-VERIFICATION-CRYPTOGRAPHIC-AND-MULTIDIMENSIONAL-FEA-ORACLE-001",
+  "beforeRemediation": {
+    "signatureCheck": "Length-only (attestation.signature.length < 10)",
+    "algorithmEnforcement": "None",
+    "canonicalPayloadRecomputation": false,
+    "signerTrustVerification": false,
+    "keyLifecycleChecks": false,
+    "replayAndSubjectBinding": false,
+    "gate168PackageSigning": "Discarded ephemeral HMAC-SHA256",
+    "requestBypassOptions": "Included skipSignatureVerification / trustedPublicKeys"
+  },
+  "afterRemediation": {
+    "signatureCheck": "Real asymmetric verification only (ED25519, ECDSA-P256-SHA256)",
+    "rejectedFormats": ["HMAC-SHA256", "SIG_* prefixes", "hex < 128 chars", "arbitrary strings >= 10 chars"],
+    "canonicalPayloadRecomputation": true,
+    "canonicalHelper": "AttestationCanonicalizer.hashObject (excludes signature and signingKeyId)",
+    "signerTrustVerification": true,
+    "keyLifecycleChecks": ["ACTIVE status required (REVOKED/EXPIRED rejected)", "expiresAt checked against nowIso"],
+    "replayAndSubjectBinding": [
+      "attestation.evidenceHash exists in pkg.ledgerEntries",
+      "attestation.subjectId === pkg.manifest.rootArtifactId",
+      "optional PortalTrustedKey.subjectScope === pkg.manifest.rootArtifactId"
+    ],
+    "defaultPolicy": "PRODUCTION (fail-closed, trustedKeys: [])",
+    "requestBypassOptionsRemoved": true,
+    "replacementOptions": ["trustPolicy", "trustedKeys", "nowIso"],
+    "productionQualified": false,
+    "externalAuthorityStatus": "PRODUCTION_PKI/KMS/HSM_UNAVAILABLE"
+  },
+  "gateOutcomes": {
+    "gate161": {
+      "status": "PASS",
+      "passed": 15,
+      "total": 15
+    },
+    "gate168Production": {
+      "status": "FAIL",
+      "passed": 2,
+      "total": 4,
+      "productionQualified": false
+    },
+    "gate168TestOnly": {
+      "status": "PASS",
+      "passed": 4,
+      "total": 4,
+      "productionQualified": false,
+      "trustTier": "TEST_ONLY"
+    },
+    "gate169Production": {
+      "status": "FAIL",
+      "passed": 2,
+      "total": 6,
+      "productionQualified": false
+    },
+    "gate169TestOnly": {
+      "status": "PASS",
+      "passed": 6,
+      "total": 6,
+      "productionQualified": false,
+      "trustTier": "TEST_ONLY"
+    }
+  },
+  "modifiedFiles": [
+    "src/engine/verification/portal/types.ts",
+    "src/engine/verification/portal/IndependentVerificationEngine.ts",
+    "src/engine/verification/portal/HardAcceptanceGate168.ts",
+    "src/engine/interop/organization/types.ts",
+    "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts",
+    "src/engine/interop/organization/HardAcceptanceGate169.ts",
+    "src/engine/verification/portal/__tests__/IndependentVerificationCrypto.test.ts",
+    "src/engine/interop/organization/__tests__/Gate169SignatureValidation.test.ts"
+  ]
+}

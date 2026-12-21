@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "evidenceId": "EVID-MONO-QUAL-001",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-MONO-V1",
+  "canonicalArtifactHash": "97dea94498644c44477834e8a0dbcde265e6c7852cf3d70a138a6caf60072fcc",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "qualifyMonotonicAuthorityContract",
+    "producerType": "ENGINE",
+    "producerId": "secp-monotonic-qual-audit",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "a1e09e743e1892042dfb10f4c4a01598bc04a3f2c65bf43d79d9a2e5b8563635",
+  "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recordDigest": "66783354af5c0f132589c156ab1246d3a1266449cc593a235387fadbe7032ea7",
+  "persistedAtIso": "2026-12-21T08:29:47.340Z",
+  "envelope": {
+    "evidenceId": "EVID-MONO-QUAL-001",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-MONO-QUAL-001",
+      "sequence": 1,
+      "runSequence": 1,
+      "timestamp": "2026-12-21T08:29:47.338Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "qualifyMonotonicAuthorityContract",
+      "producerType": "ENGINE",
+      "producerId": "secp-monotonic-qual-audit",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "SECP-EXTERNAL-MONOTONIC-TRUST-AUTHORITY-CONTRACT-AND-QUALIFICATION-001"
+    },
+    "payload": {
+      "missionId": "SECP-EXTERNAL-MONOTONIC-TRUST-AUTHORITY-CONTRACT-AND-QUALIFICATION-001",
+      "verdict": "PARTIAL — EXTERNAL AUTHORITY UNAVAILABLE",
+      "externalMonotonicAuthority": "UNAVAILABLE",
+      "gate183Verdict": "FAIL",
+      "gate350Verdict": "NOT_CERTIFIED",
+      "testsPassed": 200,
+      "testsTotal": 200,
+      "bundleDigest": "97dea94498644c44477834e8a0dbcde265e6c7852cf3d70a138a6caf60072fcc"
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "63738f271ee689db559310be6f41f44f706ec22f33340a73e42dc54ef9da0407",
+      "envelopeHash": "80d71524d2f83dd8481dfeea0fef62efcd178b19ac9ddb1700571fff44129ab5",
+      "chainHeight": 1
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

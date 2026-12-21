@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "backend": "NODE_FS_ATOMIC_APPEND_ONLY",
+  "recordCount": 1,
+  "headDigest": "66783354af5c0f132589c156ab1246d3a1266449cc593a235387fadbe7032ea7",
+  "updatedAtIso": "2026-12-21T08:29:47.340Z",
+  "entries": [
+    {
+      "sequence": 1,
+      "evidenceId": "EVID-MONO-QUAL-001",
+      "evidenceType": "VERIFICATION_EVIDENCE",
+      "canonicalRevision": "SECP-MONO-V1",
+      "canonicalArtifactHash": "97dea94498644c44477834e8a0dbcde265e6c7852cf3d70a138a6caf60072fcc",
+      "verificationState": "VERIFIED",
+      "trustStatus": "UNPROVEN",
+      "evidenceDigest": "a1e09e743e1892042dfb10f4c4a01598bc04a3f2c65bf43d79d9a2e5b8563635",
+      "previousRecordDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recordDigest": "66783354af5c0f132589c156ab1246d3a1266449cc593a235387fadbe7032ea7",
+      "persistedAtIso": "2026-12-21T08:29:47.340Z"
+    }
+  ]
+}

@@ -358,8 +358,8 @@ export const NonlinearFEMBenchmarkPanel: React.FC = () => {
               <h1 className="text-xl font-black text-white tracking-wide">
                 PATCH-177 — Nonlinear FEM 2.0 Framework
               </h1>
-              <span className="px-2.5 py-0.5 text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full">
-                PRODUCTION READY
+              <span className="px-2.5 py-0.5 text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full">
+                LOCAL BENCHMARK
               </span>
             </div>
             <p className="text-xs text-slate-400 font-sans mt-0.5">

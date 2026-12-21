@@ -1,0 +1,9 @@
+{
+  "missionId": "SECP-EXTERNAL-MONOTONIC-TRUST-AUTHORITY-CONTRACT-AND-QUALIFICATION-001",
+  "trustBoundaryDiagram": "+--------------------------------------------------------------+\n| UNTRUSTED / MUTABLE LOCAL HOST (storageDir)                  |\n|  ledger.ndjson + state.json + anchor.json + markers +        |\n|  external_checkpoint.json                                    |\n|  [Protected locally against single-file tamper, IO crashes,  |\n|   partial rollback, symlinks, snapshot-vs-ledger drift]      |\n+------------------------------+-------------------------------+\n                               | SECP-MONOTONIC-CHECKPOINT-V1\n                               | (WeakMap-branded port; fails closed)\n                               v\n+--------------------------------------------------------------+\n| INDEPENDENT EXTERNAL MONOTONIC TRUST BOUNDARY (PRODUCTION)   |\n|  KMS/HSM-signed checkpoints + WORM / monotonic consensus     |\n|  STATUS IN THIS RUNTIME: UNAVAILABLE                         |\n+--------------------------------------------------------------+",
+  "residualRisksWithoutRealInfra": [
+    "A local filesystem-privileged attacker can still rewrite or roll back local files when no real external monotonic authority is attached.",
+    "TEST_ONLY reference harness in __tests__/ exercises contract semantics only and provides zero independent production trust.",
+    "Gate183 Criterion #21 remains BLOCKED and Gate350 remains NOT_CERTIFIED until real external PKI, clean container runner, and external monotonic authority are provisioned."
+  ]
+}

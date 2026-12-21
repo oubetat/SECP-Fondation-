@@ -1,0 +1,81 @@
+{
+  "missionId": "SECP-GATE350-P1-REAL-BINDINGS-ADVERSARIAL-QUALIFICATION-COMPLETION-001",
+  "suites": [
+    {
+      "suite": "Gate350P1RealBindings.test.ts",
+      "result": "17/17 PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "Gate350P0CriticalBindings.test.ts",
+      "result": "13/13 PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "Gate350ExecutorBinding.test.ts",
+      "result": "19/19 PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "ProductionCertificationFailClosed.test.ts",
+      "result": "2/2 PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "CertificationFailOpenContainment.test.ts",
+      "result": "14/14 PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "CanonicalTrustConsumptionContract.test.ts",
+      "result": "12/12 PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "ResidualLegacyTrustRemediation.test.ts",
+      "result": "8/8 PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "EngineeringEvidence.gate.test.ts",
+      "result": "0/1 FAIL (honest pre-existing, pending PKI)",
+      "exitCode": 1
+    },
+    {
+      "suite": "EngineeringEvidence.test.ts",
+      "result": "6/7 PASS, 1 FAIL TEST 1 (honest pre-existing, pending PKI)",
+      "exitCode": 1
+    },
+    {
+      "suite": "ProtectedAreas (HardAcceptanceGate070 + Task020A/B/C/D + CanonicalActionExecution)",
+      "result": "6/6 files, 186/186 PASS",
+      "exitCode": 0
+    }
+  ],
+  "typecheck": {
+    "command": "npx tsc --noEmit",
+    "exitCode": 0,
+    "errors": 0
+  },
+  "viteBuild": {
+    "tool": "compile_applet",
+    "result": "Build succeeded - the applet is compiled"
+  },
+  "eslint": {
+    "result": "ESLint NOT CONFIGURED — NOT TESTED"
+  },
+  "protectedFilePaths": {
+    "cfd3d": "src/engine/cfd3d (500 .ts files, 61 .test.ts files)",
+    "viewport": "src/engine/viewport + src/verification/viewport (17 .test.ts files; src/components/viewport does not exist)",
+    "validation": "src/engine/validation (219 .ts files, 19 .test.ts files)"
+  },
+  "fileSha256": {
+    "src/engine/certification/__tests__/Gate350P1RealBindings.test.ts": "d2abbb326caf85e1e14990faadb82a1ef99a8d15becc1120d9dccbd3bce68bfe",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/production-continuity/BackupIntegrityEngine.ts": "44f64176a10deeb05d50d74a079a261632923873011050371eaed81aa4f3454e",
+    "src/engine/reproducibility/HardAcceptanceGate183.ts": "b64b51996bc927c84a55911e8a140918877df3a5cb26c7a13bb69fcc136c42b0"
+  }
+}

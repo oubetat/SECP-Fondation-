@@ -1,0 +1,50 @@
+{
+  "missionId": "SECP-GATE169-SIGNATURE-VALIDATION-AND-FEA-INDEPENDENT-ORACLE-001",
+  "toleranceJustification": "Direct Gaussian elimination on small well-conditioned double-precision linear systems achieves relative error near machine epsilon (~1e-16). Test threshold set at 1e-10 relative error and 1e-9 N equilibrium residual.",
+  "oracles": [
+    {
+      "id": "ORACLE-1-AXIAL-BAR-1D",
+      "analyticalFormula": "u = P*L/(E*A), sigma = P/A, R = -P",
+      "uRefM": 0.00002,
+      "uGotM": 0.00002,
+      "relDispErr": 0,
+      "rRefN": -10000,
+      "rGotN": -10000,
+      "relReactErr": 0,
+      "residualNorm": 0,
+      "eqResidualN": 0,
+      "eqPass": true,
+      "verdict": "PASS"
+    },
+    {
+      "id": "ORACLE-2-STEPPED-BAR-2MAT",
+      "analyticalFormula": "u2 = (P2+P3)*L1/(E1*A1), u3 = u2 + P3*L2/(E2*A2)",
+      "u2RefM": 0.00001875,
+      "u2GotM": 0.000018750000000000002,
+      "relU2Err": 1.8070036208091741e-16,
+      "u3RefM": 0.000047321428571428566,
+      "u3GotM": 0.00004732142857142857,
+      "relU3Err": 1.4319651334714212e-16,
+      "residualNorm": 4.547473508864641e-13,
+      "eqResidualN": 0,
+      "eqPass": true,
+      "verdict": "PASS"
+    },
+    {
+      "id": "ORACLE-3-DETERMINATE-2BAR-TRUSS",
+      "analyticalFormula": "u3y = -P*sqrt(2)/(E*A), R1=(+P/2,+P/2,0), R2=(-P/2,+P/2,0), sigma = P/(sqrt(2)*A)",
+      "u3yRefM": -0.00003535533905932738,
+      "u3yGotM": -0.00003535533905932739,
+      "relUyErr": 3.833233541708435e-16,
+      "sigma3RefMPa": 3.535533905932737,
+      "sigma3GotMPa": 3.5355339059327386,
+      "relStressErr": 5.024295867788081e-16,
+      "r1": { "x": 2500, "y": 2500, "z": 0 },
+      "r2": { "x": -2500, "y": 2500, "z": 0 },
+      "residualNorm": 0,
+      "eqResidualN": 0,
+      "eqPass": true,
+      "verdict": "PASS"
+    }
+  ]
+}

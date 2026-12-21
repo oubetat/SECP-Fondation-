@@ -19,6 +19,12 @@ import { CertificateCompletenessChecker } from './CertificateCompletenessChecker
 import { CertificateRevocationRegistry } from './CertificateRevocationRegistry';
 import { EvidenceMerkleTree } from './EvidenceMerkleTree';
 import { AttestationSigner } from '../../attestation/AttestationSigner';
+import { validateCanonicalAuthorityPort } from '../../trust/CanonicalAuthorityBrand';
+import {
+  detectTrustMetadataContradiction,
+  evaluateCanonicalTrustConsumption,
+  isNonPassingEvidenceStatus
+} from '../../trust/CanonicalTrustConsumptionContract';
 
 export class EngineeringTruthCertificateVerifier {
   /**
@@ -30,10 +36,33 @@ export class EngineeringTruthCertificateVerifier {
     providedEvidence?: (EvidenceLeafRecord | any)[],
     options?: {
       trustedPublicKeys?: Record<string, string>;
+      trustAuthority?: unknown;
+      requireProductionAuthority?: boolean;
     }
   ): CertificateVerificationResult {
     const findings: string[] = [];
     const timestamp = new Date().toISOString();
+
+    // Canonical trust authority & metadata substitution checks
+    const metadataContradictions = detectTrustMetadataContradiction(cert);
+    const hasMetadataSubstitution = metadataContradictions.length > 0;
+    if (hasMetadataSubstitution) {
+      findings.push(...metadataContradictions);
+    }
+
+    let authStatus: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY' = 'UNAVAILABLE';
+    let authorityRejected = false;
+    let authorityProductionAuthoritative = false;
+    if (options?.trustAuthority !== undefined) {
+      const portCheck = validateCanonicalAuthorityPort(options.trustAuthority);
+      if (!portCheck.valid) {
+        authorityRejected = true;
+        findings.push(`TRUST_AUTHORITY_INVALID: ${portCheck.reason || 'Non-canonical or spoofed trustAuthority rejected.'}`);
+      } else {
+        authStatus = portCheck.backendStatus;
+        authorityProductionAuthoritative = portCheck.isProductionAuthoritative;
+      }
+    }
 
     if (!cert || typeof cert !== 'object') {
       return {
@@ -176,6 +205,11 @@ export class EngineeringTruthCertificateVerifier {
         geometryBindingVerified = false;
         findings.push(`GEOMETRY_MISMATCH: Leaf geometry ${leaf.canonicalGeometryHash} does not match certificate ${cert.canonicalGeometryHash}`);
       }
+
+      // Reject contradictory non-passing leaf statuses
+      if (isNonPassingEvidenceStatus(leaf.status)) {
+        findings.push(`LEAF_STATUS_NON_PASSING: Evidence leaf '${leaf.entityId}' has non-passing status '${String(leaf.status)}'.`);
+      }
     }
 
     // 6. Rebuild Merkle Tree and Reconcile Root
@@ -203,15 +237,48 @@ export class EngineeringTruthCertificateVerifier {
       .update(JSON.stringify(canonicalSummaries), 'utf8')
       .digest('hex');
 
-    const provenanceVerified = !cert.attestationRoot || cert.attestationRoot === expectedAttestationRoot;
+    const provenanceVerified = Boolean(
+      cert.attestationRoot &&
+        cert.attestationRoot.trim().length > 0 &&
+        cert.attestationRoot === expectedAttestationRoot
+    );
     if (!provenanceVerified) {
-      findings.push('Attestation root mismatch (ATTESTATION_TAMPERED)');
+      findings.push(
+        !cert.attestationRoot || cert.attestationRoot.trim().length === 0
+          ? 'ATTESTATION_ROOT_MISSING: Attestation root is missing.'
+          : 'Attestation root mismatch (ATTESTATION_TAMPERED)'
+      );
     }
 
     const custodyVerified = !!cert.chainOfCustodyRoot;
     if (!custodyVerified) {
       findings.push('Chain of custody root is missing');
     }
+
+    const blockedByProductionRequirement =
+      options?.requireProductionAuthority === true && !authorityProductionAuthoritative;
+    if (blockedByProductionRequirement) {
+      findings.push(
+        `PRODUCTION_AUTHORITY_REQUIRED: Truth certificate verification requires a provisioned PRODUCTION TrustedProducerAuthority (got backendStatus=${authStatus}).`
+      );
+    }
+
+    const trustDecision = evaluateCanonicalTrustConsumption({
+      integrityStatus: !integrityVerified ? 'FAILED' : 'INTACT',
+      signatureStatus:
+        authorityRejected || hasMetadataSubstitution || signatureState === 'INVALID'
+          ? 'INVALID'
+          : 'UNPROVEN',
+      hasSignatureBytes: Boolean(cert.certificateSignature && cert.certificateSignature.trim().length > 0),
+      producerAuthorizationStatus: authorityRejected ? 'UNAUTHORIZED' : 'UNPROVEN',
+      trustAuthorityStatus: authStatus,
+      isProductionAuthoritative: false,
+      engineeringValidationStatus:
+        !evidenceVerified || !provenanceVerified || !custodyVerified ? 'FAILED' : completeness.isComplete ? 'VALIDATED' : 'UNPROVEN',
+      trustStatus: hasMetadataSubstitution || authorityRejected ? 'INVALID' : undefined,
+      integrityOnly: !authorityProductionAuthoritative,
+      requireProductionAuthority: options?.requireProductionAuthority
+    });
 
     // 9. Determine Independent Verdict (Ignoring declared cert.verdict or cert.status)
     let overallVerdict: TruthVerdict;
@@ -224,20 +291,31 @@ export class EngineeringTruthCertificateVerifier {
         f.includes('GEOMETRY_MISMATCH') ||
         f.includes('EVIDENCE_ROOT_DISSONANCE') ||
         f.includes('ATTESTATION_TAMPERED') ||
+        f.includes('ATTESTATION_ROOT_MISSING') ||
         f.includes('revoked in CertificateRevocationRegistry') ||
         f.includes('Chain of custody root is missing') ||
-        f.includes('ISSUER_MISSING')
+        f.includes('ISSUER_MISSING') ||
+        f.includes('FAIL') ||
+        f.includes('INVALID') ||
+        f.includes('REVOKED') ||
+        f.includes('TAMPERED') ||
+        f.includes('REJECTED')
     );
 
-    if (!integrityVerified || signatureState === 'INVALID') {
+    if (!integrityVerified || signatureState === 'INVALID' || authorityRejected || hasMetadataSubstitution) {
       overallVerdict = TruthVerdict.INVALID;
-    } else if (hasHardFailFinding) {
+    } else if (hasHardFailFinding && !findings.every(f => f.includes('PRODUCTION_AUTHORITY_REQUIRED') || f.includes('LEAF_STATUS_NON_PASSING') || f.includes('EVIDENCE_CHAIN_INCOMPLETE'))) {
+      overallVerdict = TruthVerdict.FAIL;
+    } else if (
+      findings.some(f => f.includes("status 'FAIL'") || f.includes("status 'FAILED'") || f.includes("status 'INVALID'") || f.includes("status 'REVOKED'") || f.includes("status 'TAMPERED'"))
+    ) {
       overallVerdict = TruthVerdict.FAIL;
     } else if (
       signatureState === 'UNPROVEN' ||
-      findings.some(f => f.includes('EVIDENCE_CHAIN_INCOMPLETE') || f.includes('scope is empty'))
+      blockedByProductionRequirement ||
+      findings.some(f => f.includes('EVIDENCE_CHAIN_INCOMPLETE') || f.includes('scope is empty') || f.includes('LEAF_STATUS_NON_PASSING'))
     ) {
-      overallVerdict = TruthVerdict.UNPROVEN;
+      overallVerdict = blockedByProductionRequirement && authStatus === 'TEST_ONLY' ? TruthVerdict.FAIL : TruthVerdict.UNPROVEN;
     } else if (findings.length > 0) {
       overallVerdict = TruthVerdict.FAIL;
     } else {
@@ -253,6 +331,11 @@ export class EngineeringTruthCertificateVerifier {
       custodyVerified,
       signatureVerified,
       signatureStatus,
+      trustStatus: trustDecision.trustStatus,
+      trustAuthorityStatus: authStatus,
+      isProductionAuthoritative: false,
+      integrityOnly: !authorityProductionAuthoritative,
+      trustContractReasons: trustDecision.reasons,
       scopeValidated,
       revisionBindingVerified,
       geometryBindingVerified,

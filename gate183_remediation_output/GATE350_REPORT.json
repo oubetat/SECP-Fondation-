@@ -1,0 +1,20 @@
+{
+  "missionId": "SECP-GATE183-INDEPENDENT-REPRODUCTION-ROOT-CAUSE-REMEDIATION-001",
+  "generatedAt": "2026-12-20T10:22:08.744Z",
+  "verdict": "NOT_CERTIFIED",
+  "isProductionAuthoritative": false,
+  "statusCounts": {
+    "PASS": 0,
+    "FAIL": 1,
+    "UNPROVEN": 52,
+    "INVALID": 0,
+    "TOTAL": 53
+  },
+  "failingChecks": [
+    {
+      "verifierId": "HardAcceptanceGate183",
+      "status": "FAIL",
+      "details": "FAIL: HardAcceptanceGate183 failed (26/30 criteria passed). [localOutcome=LOCAL_FAIL; execSha256=4ee95c13ed06f34b6fd54c0dfccae990412a9e18f64b1a4f1b05f79f14c841a1; blocker=REPRODUCIBILITY_BATTERY_FAILED]"
+    }
+  ]
+}

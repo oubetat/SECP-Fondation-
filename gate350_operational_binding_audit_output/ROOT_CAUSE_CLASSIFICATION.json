@@ -1,0 +1,42 @@
+{
+  "classificationCounts": {
+    "IMPLEMENTATION_WITHOUT_INDEPENDENT_VERIFICATION": 3,
+    "NO_BINDING": 38,
+    "EVIDENCE_MISSING": 4,
+    "QUALIFICATION_BLOCKED_BY_INFRASTRUCTURE": 4,
+    "IMPLEMENTATION_WITHOUT_OPERATIONAL_AUTHORITY": 3,
+    "SIMULATED": 1
+  },
+  "summary": {
+    "missionId": "SECP-GATE350-OPERATIONAL-BINDING-QUALIFICATION-AND-EVIDENCE-GAP-ROOT-CAUSE-001",
+    "verdict": "PARTIAL",
+    "gate350Verdict": "NOT_CERTIFIED",
+    "qualifiedOperationalBindings": "0 / 53",
+    "live15BindingsOutcome": {
+      "total": 53,
+      "bound": 15,
+      "unbound": 38,
+      "pass": 0,
+      "fail": 1,
+      "invalid": 0,
+      "unproven": 52
+    },
+    "classificationCounts": {
+      "IMPLEMENTATION_WITHOUT_INDEPENDENT_VERIFICATION": 3,
+      "NO_BINDING": 38,
+      "EVIDENCE_MISSING": 4,
+      "QUALIFICATION_BLOCKED_BY_INFRASTRUCTURE": 4,
+      "IMPLEMENTATION_WITHOUT_OPERATIONAL_AUTHORITY": 3,
+      "SIMULATED": 1
+    },
+    "testOnlyBindingsNote": "0 bindings are labeled TEST_ONLY directly in Gate350; all 15 bound checks hardcode isProductionAuthoritative=false and run locally without production trust.",
+    "protectedFilesUnchanged": true,
+    "regression": {
+      "vitestPassed": "164/166 (10/11 files; 2 pre-existing unrelated failures in FiveAxisCAM.test.ts PATCH-105)",
+      "ap242RedTeam": "18/18 PASS",
+      "viteBuild": "PASS",
+      "tscNoEmit": "PASS (0 errors)",
+      "eslint": "NOT CONFIGURED"
+    }
+  }
+}

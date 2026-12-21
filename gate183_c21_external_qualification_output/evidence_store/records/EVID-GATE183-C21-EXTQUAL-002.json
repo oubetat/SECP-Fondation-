@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0.0",
+  "sequence": 2,
+  "evidenceId": "EVID-GATE183-C21-EXTQUAL-002",
+  "evidenceType": "VERIFICATION_EVIDENCE",
+  "canonicalRevision": "SECP-C21-REV-001",
+  "canonicalArtifactHash": "56847c6e5b47b29536a57d43271f84b1b8749de8aabc2dd4c0672804e17bb42e",
+  "provenance": {
+    "sourceCapability": "capability:security.auditor",
+    "sourceOperation": "probeHostExternalContainerCapability",
+    "producerType": "ENGINE",
+    "producerId": "ExternalContainerQualificationProbe",
+    "engineVersion": "2.0.0",
+    "author": "SYSTEM",
+    "environment": "production"
+  },
+  "verificationState": "VERIFIED",
+  "trustStatus": "UNPROVEN",
+  "evidenceDigest": "76a4f296500de3033e15c0751511361fcc8d49167446e823e9350c8aca4407f4",
+  "previousRecordDigest": "e0aed149c1f11c4f1b6216b8234aaaa88f4125e7e6169f72e684fedc3baf55a2",
+  "recordDigest": "ca6692d4262e284a3f94c0076f1a2a69d286221699f31c8365c137697cc469a7",
+  "persistedAtIso": "2026-12-20T10:35:14.217Z",
+  "envelope": {
+    "evidenceId": "EVID-GATE183-C21-EXTQUAL-002",
+    "evidenceType": "VERIFICATION_EVIDENCE",
+    "identity": {
+      "evidenceId": "EVID-GATE183-C21-EXTQUAL-002",
+      "sequence": 2,
+      "runSequence": 2,
+      "timestamp": "2026-12-20T10:35:14.216Z",
+      "schemaVersion": "1.0.0"
+    },
+    "provenance": {
+      "sourceCapability": "capability:security.auditor",
+      "sourceOperation": "probeHostExternalContainerCapability",
+      "producerType": "ENGINE",
+      "producerId": "ExternalContainerQualificationProbe",
+      "engineVersion": "2.0.0",
+      "author": "SYSTEM",
+      "environment": "production"
+    },
+    "correlation": {
+      "correlationId": "SECP-GATE183-C21-001",
+      "parentEvidenceId": "EVID-GATE183-C21-AUDIT-001"
+    },
+    "payload": {
+      "externalCleanContainerStatus": "BLOCKED",
+      "dockerFound": false,
+      "podmanFound": false,
+      "runscFound": false,
+      "dockerSocketPresent": false,
+      "gate350Verdict": "NOT_CERTIFIED"
+    },
+    "integrity": {
+      "hashAlgorithm": "SHA-256",
+      "payloadHash": "df16b0e561129de87b237ef4748aaa2581ca398afea0154fdd378eaceb9b9e79",
+      "envelopeHash": "5a23c363d5bd940791d75ceb2682641342459a8f459066b533d480f46fb67ca5",
+      "previousEvidenceHash": "7d45999a18f6d322ce18161feed056fa77803f4fbc8498aced310a8f8cc84b74",
+      "chainHeight": 2
+    },
+    "verification": {
+      "state": "UNVERIFIED",
+      "checks": []
+    }
+  }
+}

@@ -1,22 +1,16 @@
-import * as crypto from 'crypto';
+import { pureSha256 } from '../../../polyfills/crypto';
 import { EngineeringEvidenceRecord } from './types';
 import { EvidenceCanonicalizer } from './EvidenceCanonicalizer';
 
 /**
- * TRUST BOUNDARY NOTE:
- * - `EvidenceHasher.sha256()` computes a standard cryptographic SHA-256 hex digest.
- * - `generateStableEvidenceId()`, `hashPayload()`, `hashRecord()`, `hashEntry()`, and
- *   `hashLedgerEntry()` currently wrap a deterministic 32-bit `simpleHash` helper for
- *   backward compatibility with legacy ledger fixtures/tests. They detect accidental
- *   structural mutation inside the process, NOT adversarial cryptographic preimage attacks.
- * - Full SHA-256 evidence integrity is provided at the EvidenceBus layer via
- *   `EvidenceEnvelopeFactory` and `EvidenceVerifier`.
+ * Cryptographic SHA-256 hashing utilities for the Engineering Evidence Ledger.
+ * Note: SHA-256 digests establish content integrity only — NOT asymmetric PKI signatures.
  */
 export class EvidenceHasher {
   public static readonly GENESIS_PREVIOUS_HASH = '0000000000000000000000000000000000000000000000000000000000000000';
 
   public static sha256(input: string): string {
-    return crypto.createHash('sha256').update(input, 'utf8').digest('hex');
+    return pureSha256(input);
   }
 
   public static generateStableEvidenceId(
@@ -27,21 +21,21 @@ export class EvidenceHasher {
     payloadHash: string
   ): string {
     const payload = `${engineeringObjectId}:${objectRevision}:${evidenceType}:${producerIdentity}:${payloadHash}`;
-    return `EVID-${this.simpleHash(payload)}`;
+    return `EVID-${this.sha256(payload)}`;
   }
 
   public static hashPayload(payload: unknown): string {
     const canon = EvidenceCanonicalizer.canonicalize(payload);
-    return `sha256-payload-${this.simpleHash(canon)}`;
+    return `sha256-payload-${this.sha256(canon)}`;
   }
 
   public static hashRecord(record: EngineeringEvidenceRecord): string {
     const payload = `${record.evidenceType}|${record.engineeringObjectId}|${record.objectRevision}|${record.payloadHash}`;
-    return `sha256-record-${this.simpleHash(payload)}`;
+    return `sha256-record-${this.sha256(payload)}`;
   }
 
   public static hashEntry(entryHashInput: string): string {
-    return `sha256-entry-${this.simpleHash(entryHashInput)}`;
+    return `sha256-entry-${this.sha256(entryHashInput)}`;
   }
 
   public static hashObject(payload: unknown): string {
@@ -60,14 +54,5 @@ export class EvidenceHasher {
   ): string {
     const input = `${sequenceNumber}|${evidenceId}|${canonicalRecordHash}|${previousEntryHash}`;
     return this.hashEntry(input);
-  }
-
-  private static simpleHash(input: string): string {
-    let hash = 0x1234abcd;
-    for (let i = 0; i < input.length; i++) {
-      hash = (hash << 5) - hash + input.charCodeAt(i);
-      hash &= hash;
-    }
-    return Math.abs(hash).toString(16).toUpperCase();
   }
 }

@@ -20,7 +20,7 @@ export class SparseMatrix {
   public add(row: number, col: number, val: number): void {
     if (val === 0) return;
     const key = `${row},${col}`;
-    const current = this.dok.get(key) || 0;
+    const current = this.dok.get(key) ?? 0;
     this.dok.set(key, current + val);
   }
 
@@ -28,7 +28,7 @@ export class SparseMatrix {
    * Retrieves a value from the sparse matrix.
    */
   public get(row: number, col: number): number {
-    return this.dok.get(`${row},${col}`) || 0;
+    return this.dok.get(`${row},${col}`) ?? 0;
   }
 
   /**

@@ -1,0 +1,89 @@
+{
+  "missionId": "SECP-GATE183-INDEPENDENT-REPRODUCTION-ROOT-CAUSE-REMEDIATION-001",
+  "missionVerdict": "PASS WITHIN VERIFIED SCOPE",
+  "generatedAt": "2026-12-20T10:22:30.000Z",
+  "scopeDistinction": {
+    "localComputationalVerification": "26/26 computational criteria pass across packaging, input-coupled physics, canonical serialization, tamper rejection, 10-stage comparison, and divergence localization.",
+    "testOnlyCryptographicVerification": "29/30 criteria pass when explicitly supplied an ephemeral TEST_ONLY Node ED25519/ECDSA-P256-SHA256 harness (isProductionAuthoritative=false).",
+    "actualIndependentExternalReproduction": "BLOCKED — No external clean Linux/Docker runner infrastructure is provisioned in this runtime (executionScope remains IN_PROCESS_SIMULATED).",
+    "productionAuthoritativeTrust": "BLOCKED — Production PKI/KMS/HSM and trusted producer root anchors are unavailable; UNCONFIGURED_PRODUCTION_TRUST_AUTHORITY enforces UNAVAILABLE and Gate 350 remains NOT_CERTIFIED."
+  },
+  "baselineVsPostRemediation": {
+    "baselineGate183": {
+      "verdict": "FAIL",
+      "passedCriteria": 22,
+      "totalCriteria": 30,
+      "scorePercentage": 73.33,
+      "failingCriteriaIds": [4, 17, 18, 19, 21, 23, 24, 30]
+    },
+    "postRemediationGate183DefaultUnprovisioned": {
+      "verdict": "FAIL",
+      "passedCriteria": 26,
+      "totalCriteria": 30,
+      "computationalPassedCriteria": 26,
+      "computationalTotalCriteria": 26,
+      "scorePercentage": 86.67,
+      "failingCriteriaIds": [21, 23, 24, 29],
+      "trustStatus": "UNAVAILABLE",
+      "executionScope": "IN_PROCESS_SIMULATED",
+      "isProductionAuthoritative": false
+    },
+    "postRemediationGate183TestOnlyCrypto": {
+      "verdict": "FAIL",
+      "passedCriteria": 29,
+      "totalCriteria": 30,
+      "computationalPassedCriteria": 26,
+      "computationalTotalCriteria": 26,
+      "scorePercentage": 96.67,
+      "failingCriteriaIds": [21],
+      "trustStatus": "TEST_ONLY",
+      "executionScope": "IN_PROCESS_SIMULATED",
+      "isProductionAuthoritative": false
+    },
+    "gate350PostRemediation": {
+      "verdict": "NOT_CERTIFIED",
+      "counts": {
+        "PASS": 0,
+        "FAIL": 1,
+        "UNPROVEN": 52,
+        "INVALID": 0,
+        "TOTAL": 53
+      },
+      "patch350IndependentReproduction": "FAIL (26/30 Gate 183 criteria passed; computational 26/26 OK, blocked by missing external clean container and production PKI)"
+    }
+  },
+  "modifiedFiles": [
+    "src/engine/reproducibility/ReproducibilityTypes.ts",
+    "src/engine/reproducibility/DeterministicPackageSolver.ts",
+    "src/engine/reproducibility/PackageBuilder.ts",
+    "src/engine/reproducibility/IndependentReproductionEngine.ts",
+    "src/engine/reproducibility/ReproductionCompareEngine.ts",
+    "src/engine/reproducibility/IndependentReproductionOracle.ts",
+    "src/engine/reproducibility/ReproductionCryptographicAuthority.ts",
+    "src/engine/reproducibility/HardAcceptanceGate183.ts",
+    "src/components/benchmark/ReproduciblePackagePanel.tsx",
+    "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts"
+  ],
+  "protectedFilesVerifiedUnchanged": [
+    {
+      "path": "src/engine/certification/HardAcceptanceGate350.ts",
+      "sha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "matchesBaseline": true
+    },
+    {
+      "path": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "sha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "matchesBaseline": true
+    },
+    {
+      "path": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "sha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "matchesBaseline": true
+    },
+    {
+      "path": "src/engine/certification/Gate350P1RealBindings.ts",
+      "sha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "matchesBaseline": true
+    }
+  ]
+}

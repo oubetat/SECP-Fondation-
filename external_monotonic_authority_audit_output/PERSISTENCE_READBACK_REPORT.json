@@ -1,0 +1,18 @@
+{
+  "missionId": "SECP-EXTERNAL-MONOTONIC-TRUST-AUTHORITY-CONTRACT-AND-QUALIFICATION-001",
+  "evidenceId": "EVID-MONO-QUAL-001",
+  "bundleDigest": "97dea94498644c44477834e8a0dbcde265e6c7852cf3d70a138a6caf60072fcc",
+  "persistResult": {
+    "ok": true,
+    "persistenceStatus": "PERSISTED",
+    "trustStatus": "UNPROVEN"
+  },
+  "childProcessReadback": {
+    "ok": true,
+    "persistenceStatus": "PERSISTED",
+    "trustStatus": "UNPROVEN",
+    "chainValid": true,
+    "recordCount": 1,
+    "recordDigest": "66783354af5c0f132589c156ab1246d3a1266449cc593a235387fadbe7032ea7"
+  }
+}

@@ -1,6 +1,8 @@
 /**
  * SECP Industrial OS v2 — Hard Acceptance Gate 112
  * Manufacturing Evidence Chain Acceptance Verification
+ * Contained for canonical TrustedProducerAuthority parity:
+ * never emits passed=true or MANUFACTURING_VERIFIED without a verified canonical production authority.
  */
 
 import { ManufacturingEvidenceEngine } from "./ManufacturingEvidenceEngine";
@@ -14,27 +16,22 @@ import {
   EvidenceType,
   EvidenceSourceType,
   EventType,
-  ManufacturingEvidenceStatus,
   InspectionVerdict,
-  ConflictResolutionStatus,
   HardAcceptanceResult112,
+  SignatureStatus,
 } from "./types";
 
 export class HardAcceptanceGate112 {
-  public executeGate(): HardAcceptanceResult112 {
+  public executeGate(options?: { trustAuthority?: unknown; requireProductionAuthority?: boolean }): HardAcceptanceResult112 {
     const checks: { checkName: string; status: "PASS" | "FAIL"; evidence: string }[] = [];
 
-    // Setup Engines
     const sigVerifier = new EvidenceSignatureVerifier();
     const corrEngine = new EvidenceCorroborationEngine();
     const verifier = new ManufacturingEvidenceVerifier(sigVerifier, corrEngine);
     const engine = new ManufacturingEvidenceEngine(sigVerifier);
 
-    // Populate a complete valid manufacturing evidence chain
     const jobId = "JOB_TURBINE_BLADE_01";
-    const jobRootId = "EV_JOB_ROOT_100";
 
-    // 1. Design Evidence
     const r1 = engine.captureEvidence({
       evidenceId: "EV_DESIGN_100",
       evidenceType: EvidenceType.DESIGN_EVIDENCE,
@@ -48,8 +45,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CAD_RELEASE_01",
     });
 
-    // 2. Material Evidence & Loading
-    const r2 = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_MAT_100",
       evidenceType: EvidenceType.MATERIAL_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.MES, sourceId: "MES_INV_01", sourceRevision: "1.0", sourceFingerprint: "FNG_MAT_INCONEL" },
@@ -62,8 +58,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CAM_ENG_01",
     });
 
-    // 3. Tool Evidence & Installation
-    const r3 = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_TOOL_100",
       evidenceType: EvidenceType.TOOL_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.CAM, sourceId: "TOOL_PRES_01", sourceRevision: "1.0", sourceFingerprint: "FNG_TOOL_BALL_6" },
@@ -76,8 +71,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CAM_ENG_01",
     });
 
-    // 4. Machine Evidence & State Snapshot
-    const r4 = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_MACH_100",
       evidenceType: EvidenceType.MACHINE_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.CNC, sourceId: "DMG_MORI_NMV5000", sourceRevision: "2.1", sourceFingerprint: "FNG_MACH_DMG" },
@@ -90,8 +84,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CNC_CTRL_01",
     });
 
-    // 5. Fixture Evidence
-    const r5 = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_FIX_100",
       evidenceType: EvidenceType.ENVIRONMENT_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.CAM, sourceId: "FIX_VICE_01", sourceRevision: "1.0", sourceFingerprint: "FNG_FIX_01" },
@@ -104,8 +97,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CAM_ENG_01",
     });
 
-    // 6. NC Program Evidence
-    const r6 = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_NC_100",
       evidenceType: EvidenceType.NC_PROGRAM_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.CAM, sourceId: "POST_PROC_01", sourceRevision: "1.0", sourceFingerprint: "FNG_NC_01" },
@@ -118,8 +110,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CAM_ENG_01",
     });
 
-    // 6b. G-Code Verification Evidence
-    const r6b = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_NC_VERIF_100",
       evidenceType: EvidenceType.GCODE_VERIFICATION_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.VERIFIER, sourceId: "GCODE_VERIFIER_108", sourceRevision: "1.0", sourceFingerprint: "FNG_NC_VER_01" },
@@ -132,8 +123,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_GCODE_VERIFIER_01",
     });
 
-    // 7. Simulation Evidence
-    const r7 = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_SIM_100",
       evidenceType: EvidenceType.SIMULATION_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.SIMULATOR, sourceId: "SIM_ENGINE_109", sourceRevision: "2.0", sourceFingerprint: "FNG_SIM_01" },
@@ -146,8 +136,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CAM_ENG_01",
     });
 
-    // 8. Digital Twin Evidence
-    const r8 = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_TWIN_100",
       evidenceType: EvidenceType.DIGITAL_TWIN_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.DIGITAL_TWIN, sourceId: "TWIN_ENGINE_110", sourceRevision: "1.5", sourceFingerprint: "FNG_TWIN_01" },
@@ -160,8 +149,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CAM_ENG_01",
     });
 
-    // 9. Execution Evidence
-    const r9 = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_EXEC_100",
       evidenceType: EvidenceType.EXECUTION_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.CNC, sourceId: "DMG_MORI_NMV5000", sourceRevision: "2.1", sourceFingerprint: "FNG_CNC_EXEC" },
@@ -174,8 +162,7 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CNC_CTRL_01",
     });
 
-    // 10. Telemetry Evidence
-    const r10 = engine.captureEvidence({
+    engine.captureEvidence({
       evidenceId: "EV_TEL_100",
       evidenceType: EvidenceType.TELEMETRY_EVIDENCE,
       sourceIdentity: { sourceType: EvidenceSourceType.SENSOR, sourceId: "IOT_SPINDLE_SENS", sourceRevision: "1.0", sourceFingerprint: "FNG_SENS_01" },
@@ -188,7 +175,6 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_CNC_CTRL_01",
     });
 
-    // 11. Inspection & Measurement Evidence
     const r11 = engine.captureEvidence({
       evidenceId: "EV_INSP_100",
       evidenceType: EvidenceType.INSPECTION_EVIDENCE,
@@ -219,65 +205,72 @@ export class HardAcceptanceGate112 {
       signingKeyRef: "KEY_INSPECTOR_01",
     });
 
-    // Run Acceptance Checks
     const allRecords = engine.getAllRecords();
 
-    // Check 1: Contract implementation
     checks.push({ checkName: "Evidence contract implemented", status: r1.contract ? "PASS" : "FAIL", evidence: `Contract ID: ${r1.contract.evidenceId}` });
-
-    // Check 2: Evidence Identity
     checks.push({ checkName: "Evidence identity implemented", status: r1.contract.evidenceId ? "PASS" : "FAIL", evidence: `ID: ${r1.contract.evidenceId}` });
-
-    // Check 3: Source Identity
     checks.push({ checkName: "Source identity implemented", status: r1.sourceIdentity.sourceType === "CAD" ? "PASS" : "FAIL", evidence: `Source: ${r1.sourceIdentity.sourceType}` });
-
-    // Check 4: Event Identity
     checks.push({ checkName: "Event identity implemented", status: r1.eventIdentity.eventType === "JOB_CREATED" ? "PASS" : "FAIL", evidence: `Event: ${r1.eventIdentity.eventType}` });
-
-    // Check 5: Hash Policy & Canonicalization
     checks.push({ checkName: "Canonicalization & Hash policy implemented", status: r1.contract.contentHash ? "PASS" : "FAIL", evidence: `ContentHash: ${r1.contract.contentHash}` });
-
-    // Check 6: Hash Chain & Sequence Integrity
     checks.push({ checkName: "Hash chain & sequence integrity implemented", status: r11.contract.previousEvidenceHash !== "GENESIS_EVIDENCE_HASH_0000000000000000000000000000000000000000" ? "PASS" : "FAIL", evidence: `PrevHash: ${r11.contract.previousEvidenceHash}` });
 
-    // Check 7: Signature Verification
-    const sigRes = sigVerifier.verifySignature(r1);
-    checks.push({ checkName: "Signature verification implemented", status: sigRes.status === "VALID" ? "PASS" : "FAIL", evidence: `SigStatus: ${sigRes.status}` });
+    const sigRes = sigVerifier.verifySignature(r1, options?.trustAuthority);
+    checks.push({
+      checkName: "Signature verification fail-closed (no legacy mock trust)",
+      status: sigRes.status === SignatureStatus.VALID && sigRes.cryptographicTrustVerified ? "PASS" : "FAIL",
+      evidence: `SigStatus: ${sigRes.status}, TrustStatus: ${sigRes.trustStatus}`,
+    });
 
-    // Check 8: Corroboration Engine & Conflict Detection
     const corrRes = corrEngine.corroborateRecords(allRecords);
     checks.push({ checkName: "Corroboration engine & conflict detection implemented", status: corrRes.verdict === "CORROBORATED" ? "PASS" : "FAIL", evidence: `Verdict: ${corrRes.verdict}` });
 
-    // Check 9: Bundle Creation & Verification
     const bundle = ManufacturingEvidenceBundleEngine.createBundle("BND_100", jobId, 1, allRecords, "KEY_CAD_RELEASE_01");
-    const bundleVerify = ManufacturingEvidenceBundleEngine.verifyBundleIntegrity(bundle);
-    checks.push({ checkName: "Evidence bundle & manifest integrity implemented", status: bundleVerify.valid ? "PASS" : "FAIL", evidence: `BundleHash: ${bundle.bundleHash}` });
+    const bundleVerify = ManufacturingEvidenceBundleEngine.verifyBundleIntegrity(bundle, undefined, options);
+    checks.push({
+      checkName: "Evidence bundle & manifest fail-closed trust enforcement",
+      status: bundleVerify.valid && bundleVerify.cryptographicTrustVerified ? "PASS" : "FAIL",
+      evidence: `IntegrityValid: ${bundleVerify.integrityValid}, TrustStatus: ${bundleVerify.trustStatus}`,
+    });
 
-    // Check 10: Independent Verifier & Replay
     const independentVerifier = new IndependentManufacturingEvidenceVerifier();
-    const independentRes = independentVerifier.verifyBundle(bundle, allRecords);
-    checks.push({ checkName: "Independent verifier & forensic replay implemented", status: independentRes.reproducible ? "PASS" : "FAIL", evidence: `Reproducible: ${independentRes.reproducible}` });
+    const independentRes = independentVerifier.verifyBundle(bundle, allRecords, options);
+    checks.push({
+      checkName: "Independent verifier & canonical authority trust",
+      status: independentRes.reproducible && independentRes.cryptographicTrustVerified ? "PASS" : "FAIL",
+      evidence: `Reproducible: ${independentRes.reproducible}, TrustStatus: ${independentRes.trustStatus}, Verdict: ${independentRes.verdict}`,
+    });
 
-    // Check 11: Adversarial Suite
     const advSuite = new ManufacturingEvidenceAdversarialSuite();
     const advResults = advSuite.runAdversarialSuite();
     const allAdvPassed = advResults.every((r) => r.passed);
-    checks.push({ checkName: "Adversarial evidence suite executed & passed", status: allAdvPassed ? "PASS" : "FAIL", evidence: `Passed ${advResults.filter((r) => r.passed).length}/${advResults.length} security tests` });
+    checks.push({
+      checkName: "Adversarial evidence suite executed & passed",
+      status: allAdvPassed ? "PASS" : "FAIL",
+      evidence: `Passed ${advResults.filter((r) => r.passed).length}/${advResults.length} security tests`,
+    });
 
-    // Check 12: 8-Layer Verifier Final Verdict
-    const verifierRes = verifier.verifyEvidenceChain(allRecords, jobId);
-    const passedVerdict = verifierRes.overallStatus === ManufacturingEvidenceStatus.MANUFACTURING_VERIFIED;
-    checks.push({ checkName: "True calculated verdict generated (No fixed return 'PASS')", status: passedVerdict ? "PASS" : "FAIL", evidence: `OverallStatus: ${verifierRes.overallStatus}, Score: ${verifierRes.scorePercentage}%` });
+    const verifierRes = verifier.verifyEvidenceChain(allRecords, jobId, options);
+    const passedVerdict =
+      verifierRes.trustStatus === "PASS" &&
+      verifierRes.isProductionAuthoritative &&
+      verifierRes.cryptographicTrustVerified;
+    checks.push({
+      checkName: "True calculated verdict generated (No fixed return 'PASS')",
+      status: passedVerdict ? "PASS" : "FAIL",
+      evidence: `OverallStatus: ${verifierRes.overallStatus}, Score: ${verifierRes.scorePercentage}%, TrustStatus: ${verifierRes.trustStatus}`,
+    });
 
     const passedChecks = checks.filter((c) => c.status === "PASS").length;
     const scorePercentage = Math.round((passedChecks / checks.length) * 100);
 
     return {
-      passed: scorePercentage === 100,
+      passed: scorePercentage === 100 && verifierRes.trustStatus === "PASS" && verifierRes.isProductionAuthoritative,
       scorePercentage,
       totalChecks: checks.length,
       passedChecks,
       verdict: verifierRes.overallStatus,
+      trustStatus: verifierRes.trustStatus,
+      isProductionAuthoritative: verifierRes.isProductionAuthoritative,
       timestamp: new Date().toISOString(),
       details: checks,
     };

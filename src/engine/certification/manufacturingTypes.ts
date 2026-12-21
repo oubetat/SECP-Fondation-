@@ -284,6 +284,11 @@ export interface ManufacturingCertificate {
   readonly revocationReason?: string;
   readonly revokedAt?: string;
   readonly revokedBy?: string;
+
+  // Canonical trust disclosure fields
+  readonly isProductionAuthoritative?: boolean;
+  readonly trustStatus?: 'UNPROVEN' | 'PASS' | 'FAIL' | 'INVALID';
+  readonly trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
 }
 
 export interface ManufacturingCertificationPolicy {
@@ -314,6 +319,9 @@ export interface ManufacturingCertificateVerificationResult {
   readonly provenanceVerified: boolean;
   readonly policyVerified: boolean;
   readonly signatureVerified: boolean | 'UNPROVEN';
+  readonly isProductionAuthoritative?: boolean;
+  readonly trustStatus?: 'UNPROVEN' | 'PASS' | 'FAIL' | 'INVALID';
+  readonly trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
   readonly details: readonly string[];
   readonly verifiedAt: string;
 }

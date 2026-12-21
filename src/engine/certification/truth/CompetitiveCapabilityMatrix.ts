@@ -4,6 +4,10 @@
  */
 
 import * as crypto from 'crypto';
+import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority
+} from '../../trust/TrustedProducerAuthority';
 
 export type CapabilityStatus = "PROVEN" | "PARTIAL" | "UNPROVEN" | "ABSENT";
 
@@ -54,6 +58,9 @@ export interface MatrixSnapshot {
   readonly matrixHash: string;
   readonly auditTrail: readonly MatrixOverrideRecord[];
   readonly capabilities: readonly CompetitiveCapabilityEvidence[];
+  readonly isProductionAuthoritative?: boolean;
+  readonly trustStatus?: "PASS" | "FAIL" | "UNPROVEN" | "INVALID";
+  readonly trustAuthorityStatus?: "PROVISIONED" | "UNAVAILABLE" | "TEST_ONLY";
 }
 
 /**
@@ -364,6 +371,17 @@ export class CompetitiveCapabilityMatrixEngine {
       throw new Error(`Capability "${capability}" on platform "${platform}" was not found in taxonomy.`);
     }
 
+    const protectedTruthCaps = [
+      "Determinism", "Reproducibility", "Provenance", "Evidence Graph", "Cryptographic Attestation",
+      "Result Certification", "Simulation Certificate", "Manufacturing Certificate", "Design Certificate",
+      "Chain of Custody", "Independent Verification", "Cross-Organization Evidence", "Engineering Truth Certificate"
+    ];
+    if (platform === "SECP" && protectedTruthCaps.includes(capability) && newStatus === "PROVEN") {
+      throw new Error(
+        `SECURITY_CONTAINMENT_VIOLATION: Capability "${capability}" on SECP cannot be promoted to PROVEN via unverified manual override.`
+      );
+    }
+
     const previousStatus = target.status;
     if (previousStatus === newStatus) return;
 
@@ -396,7 +414,10 @@ export class CompetitiveCapabilityMatrixEngine {
       evidenceRootHash,
       matrixHash,
       auditTrail: [...this.overrides],
-      capabilities
+      capabilities,
+      isProductionAuthoritative: false,
+      trustStatus: "UNPROVEN",
+      trustAuthorityStatus: "UNAVAILABLE"
     };
   }
 }
@@ -408,10 +429,16 @@ export interface MatrixGateResult {
   checks: { criterion: string; passed: boolean; details?: string }[];
   evidenceRootHash: string;
   matrixHash: string;
+  isProductionAuthoritative: boolean;
+  trustStatus: "PASS" | "FAIL" | "UNPROVEN" | "INVALID";
+  trustAuthorityStatus: "PROVISIONED" | "UNAVAILABLE" | "TEST_ONLY";
 }
 
 export class CompetitiveCapabilityMatrixGate {
-  public static executeGate(snapshot: MatrixSnapshot): MatrixGateResult {
+  public static executeGate(
+    snapshot: MatrixSnapshot,
+    options?: { trustAuthority?: unknown; requireProductionAuthority?: boolean }
+  ): MatrixGateResult {
     const checks: { criterion: string; passed: boolean; details?: string }[] = [];
     let passed = true;
 
@@ -524,13 +551,72 @@ export class CompetitiveCapabilityMatrixGate {
     });
     if (!reproducible) passed = false;
 
+    // Rule 11: Canonical Trust Authority Non-Promotion Guard
+    let isProdAuth = false;
+    let trustAuthorityStatus: "PROVISIONED" | "UNAVAILABLE" | "TEST_ONLY" = "UNAVAILABLE";
+    let authoritySpoofed = false;
+    if (options?.trustAuthority !== undefined) {
+      if (!isCanonicalTrustedProducerAuthority(options.trustAuthority)) {
+        authoritySpoofed = true;
+      } else {
+        const brand = getCanonicalAuthorityBrand(options.trustAuthority);
+        const status = options.trustAuthority.getStatus();
+        if (
+          !brand ||
+          status.authorityId !== brand.authorityId ||
+          status.environment !== brand.environment ||
+          status.backendStatus !== brand.backendStatus ||
+          (status.isProductionAuthoritative && !brand.externalRootAnchorVerified)
+        ) {
+          authoritySpoofed = true;
+        } else {
+          trustAuthorityStatus = status.backendStatus;
+          isProdAuth =
+            status.isProductionAuthoritative &&
+            status.environment === 'PRODUCTION' &&
+            status.backendStatus === 'PROVISIONED';
+        }
+      }
+    }
+    if ((snapshot as any).isProductionAuthoritative === true && !isProdAuth) {
+      authoritySpoofed = true;
+    }
+    if (authoritySpoofed) {
+      passed = false;
+    }
+    checks.push({
+      criterion: "Rule 11 — Canonical Trust Authority Scope",
+      passed: !authoritySpoofed,
+      details: authoritySpoofed
+        ? "Rejected non-canonical trust authority or spoofed production-authoritative claim."
+        : isProdAuth
+        ? "Verified against provisioned canonical production TrustedProducerAuthority."
+        : `Integrity-only evaluation scope (trustAuthorityStatus=${trustAuthorityStatus}).`
+    });
+
+    const requireProd = Boolean(options?.requireProductionAuthority);
+    const overallPassed = passed && (!requireProd || isProdAuth);
+    const verdict: "PASS" | "FAIL" | "UNPROVEN" = !passed
+      ? "FAIL"
+      : requireProd && !isProdAuth
+      ? "UNPROVEN"
+      : "PASS";
+    const trustStatus: "PASS" | "FAIL" | "UNPROVEN" | "INVALID" = !passed
+      ? (authoritySpoofed ? "INVALID" : "FAIL")
+      : isProdAuth
+      ? "PASS"
+      : "UNPROVEN";
+
     return {
-      passed,
-      verdict: passed ? "PASS" : "FAIL",
+      passed: overallPassed,
+      verdict,
       timestamp: new Date().toISOString(),
       checks,
       evidenceRootHash: snapshot.evidenceRootHash,
-      matrixHash: snapshot.matrixHash
+      matrixHash: snapshot.matrixHash,
+      isProductionAuthoritative: isProdAuth && overallPassed,
+      trustStatus,
+      trustAuthorityStatus
     };
   }
 }

@@ -89,6 +89,10 @@ export interface EngineeringCertificate {
   confidenceScore: number; // 0.0 - 1.0
   rootHash: string;
   signature: string;
+  signatureScheme?: string;
+  trustStatus?: 'PASS' | 'FAIL' | 'UNPROVEN' | 'INVALID';
+  isProductionAuthoritative?: boolean;
+  trustAuthorityStatus?: 'PROVISIONED' | 'UNAVAILABLE' | 'TEST_ONLY';
 }
 
 export interface CertificationRequirement {

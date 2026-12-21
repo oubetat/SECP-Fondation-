@@ -1,0 +1,29 @@
+{
+  "criterionId": 29,
+  "name": "Evidence Cryptographic Signatures",
+  "category": "EVIDENCE",
+  "sourceFile": "src/engine/reproducibility/HardAcceptanceGate183.ts:492-500",
+  "whyMissingFromOriginal8Failures": "In gate183_remediation_output/BASELINE_REPORT.json (22/30), criterion #29 falsely returned passed=true (2 signed items) without verifying real asymmetric cryptographic signatures.",
+  "originalBaselineFailingIds": [
+    4,
+    17,
+    18,
+    19,
+    21,
+    23,
+    24,
+    30
+  ],
+  "postRemediationDefaultFailingIds": [
+    21,
+    23,
+    24,
+    29
+  ],
+  "postRemediationDefaultScore": "26/30 (FAIL)",
+  "postRemediationTestOnlyFailingIds": [
+    21
+  ],
+  "postRemediationTestOnlyScore": "29/30 (FAIL)",
+  "note": "Criterion #29 requires certPass.evidenceSignaturesVerified === true (asymmetric cryptographic signatures on every evidence item, NOT SHA-256 digests alone)."
+}

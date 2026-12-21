@@ -8,6 +8,11 @@ import { AttestationSigner } from '../attestation/AttestationSigner';
 import { CryptographicAttestation, SigningKeyPair } from '../attestation/types';
 import { EngineeringEvidenceLedger } from '../evidence/ledger/EngineeringEvidenceLedger';
 import {
+  getCanonicalAuthorityBrand,
+  isCanonicalTrustedProducerAuthority
+} from '../trust/TrustedProducerAuthority';
+import type { TrustBackendStatus } from '../trust/TrustedProducerAuthorityTypes';
+import {
   CertificateVerificationResult,
   CertificationStatus,
   CertificationVerificationCurrentState,
@@ -17,6 +22,67 @@ import {
   ResultObject,
   VerificationEvidence,
 } from './types';
+
+const NON_PASS_EVIDENCE_STATUSES = new Set(['UNPROVEN', 'FAIL', 'FAILED', 'INVALID', 'INCONCLUSIVE', 'REVOKED', 'UNVERIFIED']);
+
+function resolveResultTrustAuthority(
+  trustAuthority?: unknown,
+  requireProductionAuthority?: boolean
+): {
+  validCanonical: boolean;
+  trustAuthorityStatus: TrustBackendStatus;
+  isProductionAuthoritative: boolean;
+  reason?: string;
+} {
+  if (trustAuthority === undefined) {
+    return {
+      validCanonical: true,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: requireProductionAuthority
+        ? 'Production certification requires a provisioned PRODUCTION canonical TrustedProducerAuthority.'
+        : undefined
+    };
+  }
+  if (!isCanonicalTrustedProducerAuthority(trustAuthority)) {
+    return {
+      validCanonical: false,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: 'Non-canonical or spoofed trustAuthority rejected by ResultCertificationEngine.'
+    };
+  }
+  const brand = getCanonicalAuthorityBrand(trustAuthority);
+  const status = trustAuthority.getStatus();
+  if (
+    !brand ||
+    status.authorityId !== brand.authorityId ||
+    status.environment !== brand.environment ||
+    status.backendStatus !== brand.backendStatus ||
+    (status.isProductionAuthoritative && !brand.externalRootAnchorVerified)
+  ) {
+    return {
+      validCanonical: false,
+      trustAuthorityStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: 'Canonical trust authority brand verification failed.'
+    };
+  }
+  const isProd =
+    brand.environment === 'PRODUCTION' &&
+    brand.backendStatus === 'PROVISIONED' &&
+    brand.externalRootAnchorVerified &&
+    status.isProductionAuthoritative;
+  return {
+    validCanonical: true,
+    trustAuthorityStatus: brand.backendStatus,
+    isProductionAuthoritative: isProd,
+    reason:
+      requireProductionAuthority && !isProd
+        ? `Production certification requires PROVISIONED PRODUCTION TrustedProducerAuthority (got ${brand.environment}/${brand.backendStatus}).`
+        : undefined
+  };
+}
 
 export class ResultCertificationEngine {
   private static readonly instance = new ResultCertificationEngine();
@@ -64,10 +130,17 @@ export class ResultCertificationEngine {
     readonly engineeringIdentity: string;
     readonly issuer?: string;
     readonly keyPair?: SigningKeyPair;
+    readonly trustAuthority?: unknown;
+    readonly requireProductionAuthority?: boolean;
   }): { readonly status: CertificationStatus; readonly certificate?: EngineeringResultCertificate; readonly errors: readonly string[] } {
     const { result, verificationEvidence, attestation, certificationPolicy, engineeringIdentity, issuer, keyPair } = params;
     const errors: string[] = [];
     const criteria: string[] = [];
+    const trustCheck = resolveResultTrustAuthority(params.trustAuthority, params.requireProductionAuthority);
+
+    if (!trustCheck.validCanonical) {
+      return { status: 'INVALID', errors: [trustCheck.reason || 'Non-canonical trustAuthority rejected.'] };
+    }
 
     // --- Boundary Checks & Integrities ---
     
@@ -90,10 +163,31 @@ export class ResultCertificationEngine {
       errors.push(`Subject ID mismatch: Attestation subject is '${attestation.subjectId}', result subject is '${result.subjectId}'`);
     }
 
-    // 4. Verification status
+    // 4. Verification status & contradictory metadata check
     criteria.push('VERIFICATION_CHECK_PASS');
     if (!verificationEvidence.isVerified) {
       errors.push('Verification status is failed. Unverified results cannot be certified.');
+    }
+    const rawEv = verificationEvidence as unknown as Record<string, unknown>;
+    const evStatus = typeof rawEv.status === 'string' ? rawEv.status.trim().toUpperCase() : undefined;
+    const evVerdict = typeof rawEv.verdict === 'string' ? rawEv.verdict.trim().toUpperCase() : undefined;
+    const payloadStatus =
+      verificationEvidence.evidencePayload && typeof verificationEvidence.evidencePayload === 'object'
+        ? typeof (verificationEvidence.evidencePayload as Record<string, unknown>).status === 'string'
+          ? String((verificationEvidence.evidencePayload as Record<string, unknown>).status).trim().toUpperCase()
+          : undefined
+        : undefined;
+    const payloadVerdict =
+      verificationEvidence.evidencePayload && typeof verificationEvidence.evidencePayload === 'object'
+        ? typeof (verificationEvidence.evidencePayload as Record<string, unknown>).verdict === 'string'
+          ? String((verificationEvidence.evidencePayload as Record<string, unknown>).verdict).trim().toUpperCase()
+          : undefined
+        : undefined;
+
+    for (const candidate of [evStatus, evVerdict, payloadStatus, payloadVerdict]) {
+      if (candidate && NON_PASS_EVIDENCE_STATUSES.has(candidate)) {
+        errors.push(`Verification evidence carries non-PASS status/verdict '${candidate}'; fail-closed containment blocks certification.`);
+      }
     }
 
     // 5. Attestation requirements
@@ -261,10 +355,19 @@ export class ResultCertificationEngine {
 
     // Fail closed before signing when any mandatory policy check failed
     if (errors.length > 0) {
+      const hasUnproven = errors.some(e => e.includes('UNPROVEN'));
       return {
-        status: 'INVALID',
+        status: hasUnproven ? 'UNPROVEN' : 'INVALID',
         certificate: undefined,
         errors,
+      };
+    }
+
+    if (params.requireProductionAuthority === true && !trustCheck.isProductionAuthoritative) {
+      return {
+        status: trustCheck.trustAuthorityStatus === 'UNAVAILABLE' ? 'UNPROVEN' : 'INVALID',
+        certificate: undefined,
+        errors: [trustCheck.reason || 'Production certification requires a PROVISIONED PRODUCTION TrustedProducerAuthority.'],
       };
     }
 
@@ -364,6 +467,8 @@ export class ResultCertificationEngine {
       canonicalPayloadHash: computedPayloadHash,
       numericalQualification: result.numericalQualification,
       expirationDate,
+      isProductionAuthoritative: trustCheck.isProductionAuthoritative,
+      trustAuthorityStatus: trustCheck.trustAuthorityStatus,
     };
 
     return {
@@ -438,13 +543,19 @@ export class ResultCertificationEngine {
     let signatureVerified: boolean | 'UNPROVEN' = 'UNPROVEN';
     let signatureStatus: 'AUTHENTIC' | 'UNPROVEN' | 'UNAVAILABLE' | 'REVOKED' = 'UNPROVEN';
 
+    const trustCheck = resolveResultTrustAuthority(currentState.trustAuthority, currentState.requireProductionAuthority);
+    if (!trustCheck.validCanonical) {
+      details.push(trustCheck.reason || 'Non-canonical trustAuthority rejected.');
+      return this.buildVerificationResult(certificate, 'INVALID', false, false, false, false, false, false, false, false, false, false, 'UNAVAILABLE', details, false, trustCheck.trustAuthorityStatus);
+    }
+
     // 1. Check expiration
     if (certificate.expirationDate) {
       const now = new Date();
       const exp = new Date(certificate.expirationDate);
       if (now > exp) {
         details.push('Certificate has expired according to policy expiration boundary.');
-        return this.buildVerificationResult(certificate, 'EXPIRED', false, false, false, false, false, false, false, false, false, 'UNPROVEN', 'UNPROVEN', details);
+        return this.buildVerificationResult(certificate, 'EXPIRED', false, false, false, false, false, false, false, false, false, 'UNPROVEN', 'UNPROVEN', details, false, trustCheck.trustAuthorityStatus);
       }
     }
 
@@ -452,7 +563,7 @@ export class ResultCertificationEngine {
     if (certificate.certificationStatus === 'REVOKED') {
       details.push(`Certificate was revoked. Reason: ${certificate.revocationReason || 'None specified'}`);
       signatureStatus = 'REVOKED';
-      return this.buildVerificationResult(certificate, 'REVOKED', true, true, true, true, true, true, true, true, true, false, 'REVOKED', details);
+      return this.buildVerificationResult(certificate, 'REVOKED', true, true, true, true, true, true, true, true, true, false, 'REVOKED', details, false, trustCheck.trustAuthorityStatus);
     }
 
     const { currentResult, currentVerification, currentAttestation, currentPolicy, trustedPublicKeys } = currentState;
@@ -639,18 +750,25 @@ export class ResultCertificationEngine {
       policyVerified &&
       criteriaVerified;
 
-    const allVerified = nonSignatureVerified && signatureVerified === true;
-
-    const finalVerdict: CertificationStatus = allVerified
+    let allVerified = nonSignatureVerified && signatureVerified === true;
+    let finalVerdict: CertificationStatus = allVerified
       ? 'CERTIFIED'
       : !nonSignatureVerified || signatureVerified === false
         ? 'INVALID'
         : 'UNPROVEN';
 
-    return {
+    if (currentState.requireProductionAuthority === true && !trustCheck.isProductionAuthoritative) {
+      details.push(trustCheck.reason || 'Production certification requires a PROVISIONED PRODUCTION TrustedProducerAuthority.');
+      allVerified = false;
+      if (finalVerdict === 'CERTIFIED') {
+        finalVerdict = trustCheck.trustAuthorityStatus === 'UNAVAILABLE' ? 'UNPROVEN' : 'INVALID';
+      }
+    }
+
+    return Object.freeze({
       certificateId: certificate.certificateId,
       verdict: finalVerdict,
-      integrityVerified,
+      integrityVerified: integrityVerified && nonSignatureVerified && signatureVerified !== false,
       resultVerified,
       inputVerified,
       evidenceVerified,
@@ -661,6 +779,8 @@ export class ResultCertificationEngine {
       criteriaVerified,
       signatureVerified,
       signatureStatus,
+      isProductionAuthoritative: trustCheck.isProductionAuthoritative,
+      trustAuthorityStatus: trustCheck.trustAuthorityStatus,
       recalculatedHashes: {
         expectedResultHash: certificate.resultHash,
         calculatedResultHash: currentResult ? calculatedResHash : '',
@@ -671,9 +791,9 @@ export class ResultCertificationEngine {
         expectedCanonicalPayloadHash: certificate.canonicalPayloadHash,
         calculatedCanonicalPayloadHash: calculatedPayloadHash,
       },
-      details,
+      details: Object.freeze(details),
       verifiedAt: new Date().toISOString(),
-    };
+    });
   }
 
   private buildVerificationResult(
@@ -690,9 +810,11 @@ export class ResultCertificationEngine {
     crit: boolean,
     sig: boolean | 'UNPROVEN',
     sigStat: 'AUTHENTIC' | 'UNPROVEN' | 'UNAVAILABLE' | 'REVOKED',
-    details: string[]
+    details: string[],
+    isProductionAuthoritative = false,
+    trustAuthorityStatus: TrustBackendStatus = 'UNAVAILABLE'
   ): CertificateVerificationResult {
-    return {
+    return Object.freeze({
       certificateId: cert.certificateId,
       verdict,
       integrityVerified: integrity,
@@ -706,6 +828,8 @@ export class ResultCertificationEngine {
       criteriaVerified: crit,
       signatureVerified: sig,
       signatureStatus: sigStat,
+      isProductionAuthoritative,
+      trustAuthorityStatus,
       recalculatedHashes: {
         expectedResultHash: cert.resultHash,
         calculatedResultHash: cert.resultHash,
@@ -716,9 +840,9 @@ export class ResultCertificationEngine {
         expectedCanonicalPayloadHash: cert.canonicalPayloadHash,
         calculatedCanonicalPayloadHash: cert.canonicalPayloadHash,
       },
-      details,
+      details: Object.freeze(details),
       verifiedAt: new Date().toISOString(),
-    };
+    });
   }
 
   /**
