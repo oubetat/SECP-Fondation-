@@ -19,6 +19,7 @@
 import { TurbulenceModelRegistry } from '../../cfd3d/turbulence/registry/TurbulenceModelRegistry';
 import { TurbulenceQualificationBattery176, TurbulenceBattery176Report } from './TurbulenceQualificationBattery176';
 import { TurbulenceRegressionBaseline } from '../../cfd3d/turbulence/regression/TurbulenceRegressionBaseline';
+import { pureSha256 } from '../../../polyfills/crypto';
 
 export interface Gate176CriterionResult {
   id: string;
@@ -203,12 +204,7 @@ export class HardAcceptanceGate176 {
       timestamp: new Date().toISOString()
     });
 
-    let hash = 0;
-    for (let i = 0; i < rawData.length; i++) {
-      hash = (hash << 5) - hash + rawData.charCodeAt(i);
-      hash |= 0;
-    }
-    const cryptoHash = `SECP-HAG176-SHA256-${Math.abs(hash).toString(16).padStart(8, '0')}-VERIFIED`;
+    const cryptoHash = `SECP-HAG176-SHA256-${pureSha256(rawData)}`;
 
     return {
       gateId: 'HAG-176',

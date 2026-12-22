@@ -79,19 +79,51 @@ export class SurfaceEvaluator {
   }
 
   private static resolveCurve(ref: any, doc: EngineeringDocument): any {
-    // Logic to find curve from sketch or other feature output
-    return {}; // Placeholder
+    if (!ref) {
+      throw new Error('UNRESOLVED_CURVE_REFERENCE: Reference is required.');
+    }
+    const refId = typeof ref === 'string' ? ref : ref.id ?? ref.entityId ?? ref.sketchId;
+    if (doc?.sketches) {
+      for (const sk of doc.sketches) {
+        if (sk.id === refId) return sk;
+        const foundEntity = sk.entities?.find((e: any) => e.id === refId);
+        if (foundEntity) return foundEntity;
+      }
+    }
+    const derivedCurve = (doc?.derived as any)?.curves?.[refId] ?? (doc?.derived as any)?.[refId];
+    if (derivedCurve) return derivedCurve;
+    if (typeof ref === 'object' && (ref.points || ref.start || ref.center || ref.type)) {
+      return ref;
+    }
+    throw new Error(`UNRESOLVED_CURVE_REFERENCE: Curve '${String(refId ?? 'unknown')}' not found in document ${doc?.documentId ?? 'unknown'}.`);
   }
 
   private static resolveCurves(refs: any[], doc: EngineeringDocument): any[] {
+    if (!Array.isArray(refs)) {
+      throw new Error('UNRESOLVED_CURVE_REFERENCE: Expected array of curve references.');
+    }
     return refs.map(ref => this.resolveCurve(ref, doc));
   }
 
   private static resolveSurface(ref: any, doc: EngineeringDocument): any {
-    return {}; // Placeholder
+    if (!ref) {
+      throw new Error('UNRESOLVED_SURFACE_REFERENCE: Reference is required.');
+    }
+    const refId = typeof ref === 'string' ? ref : ref.id ?? ref.faceId ?? ref.featureId;
+    const derivedFace = (doc?.derived as any)?.faces?.[refId] ?? (doc?.derived as any)?.surfaces?.[refId] ?? (doc?.derived as any)?.[refId];
+    if (derivedFace) return derivedFace;
+    const featureMatch = doc?.features?.find((f: any) => f.id === refId);
+    if (featureMatch) return featureMatch;
+    if (typeof ref === 'object' && (ref.normal || ref.origin || ref.surfaceType || ref.faces)) {
+      return ref;
+    }
+    throw new Error(`UNRESOLVED_SURFACE_REFERENCE: Surface '${String(refId ?? 'unknown')}' not found in document ${doc?.documentId ?? 'unknown'}.`);
   }
 
   private static resolveSurfaces(refs: any[], doc: EngineeringDocument): any[] {
+    if (!Array.isArray(refs)) {
+      throw new Error('UNRESOLVED_SURFACE_REFERENCE: Expected array of surface references.');
+    }
     return refs.map(ref => this.resolveSurface(ref, doc));
   }
 

@@ -94,15 +94,15 @@ export function generateReports096(): void {
     "final-verdict.json"
   ];
 
-  const placeholder = { 
-    status: "VALIDATED", 
+  const gateReportSummary = { 
+    status: gateReport.verdict, 
     details: "Heat treatment processing and material condition mapping evaluated under PATCH-096 specifications",
     timestamp: new Date().toISOString()
   };
 
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
 

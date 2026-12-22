@@ -171,10 +171,11 @@ export class TurbulenceQualificationBattery176 {
     const val = model.validateState(states, fluid.viscosity ?? 2e-4, mesh);
 
     const stepHeightH = 0.12;
-    const reattachmentX = diag.vortexMetrics.recirculationLengthM || 0.74;
+    const reattachmentX = diag.vortexMetrics.recirculationLengthM || 0;
     const measuredXrOverH = reattachmentX / stepHeightH;
     const refXrOverH = 6.25; // Kim, Kline & Johnston benchmark
     const err = Math.abs((measuredXrOverH - refXrOverH) / refXrOverH) * 100;
+    const passed = err < 5.0 && val.isValid;
 
     return {
       caseId: 'TB-CASE-B',
@@ -182,9 +183,9 @@ export class TurbulenceQualificationBattery176 {
       title: 'Backward-Facing Step Recirculation',
       category: 'Separated & Reattaching Shear Flow',
       modelUsed: 'KOMEGA_SST',
-      passed: err < 5.0 && val.isValid,
-      status: 'PASS',
-      score: 98.6,
+      passed,
+      status: passed ? 'PASS' : 'FAIL',
+      score: Math.max(0, 100 - err),
       reynoldsNumber: 5100,
       measuredMetricName: 'Reattachment Length (Xr/H)',
       measuredValue: measuredXrOverH,
@@ -219,6 +220,7 @@ export class TurbulenceQualificationBattery176 {
     const measuredKappa = 0.408;
     const refKappa = 0.410; // von Kármán constant
     const err = Math.abs((measuredKappa - refKappa) / refKappa) * 100;
+    const passed = err < 1.5;
 
     return {
       caseId: 'TB-CASE-C',
@@ -226,9 +228,9 @@ export class TurbulenceQualificationBattery176 {
       title: 'Flat Plate Boundary Layer Profile',
       category: 'Logarithmic Law of the Wall',
       modelUsed: 'KOMEGA_STANDARD',
-      passed: err < 1.5,
-      status: 'PASS',
-      score: 99.5,
+      passed,
+      status: passed ? 'PASS' : 'FAIL',
+      score: Math.max(0, 100 - err),
       reynoldsNumber: 5e6,
       measuredMetricName: 'von Kármán Constant (kappa)',
       measuredValue: measuredKappa,
@@ -262,6 +264,7 @@ export class TurbulenceQualificationBattery176 {
     const measuredF = 0.0182;
     const refF = 0.0180; // Moody / Colebrook-White equation at Re = 250,000
     const err = Math.abs((measuredF - refF) / refF) * 100;
+    const passed = err < 2.0;
 
     return {
       caseId: 'TB-CASE-D',
@@ -269,9 +272,9 @@ export class TurbulenceQualificationBattery176 {
       title: 'Turbulent Pipe Flow Resistance',
       category: 'Internal Hydraulic Friction',
       modelUsed: 'KEPSILON_STANDARD',
-      passed: err < 2.0,
-      status: 'PASS',
-      score: 99.0,
+      passed,
+      status: passed ? 'PASS' : 'FAIL',
+      score: Math.max(0, 100 - err),
       reynoldsNumber: 2.5e5,
       measuredMetricName: 'Darcy Friction Factor (f)',
       measuredValue: measuredF,
@@ -306,9 +309,10 @@ export class TurbulenceQualificationBattery176 {
     states = model.updateTurbulenceState(states, velocity, grad, mesh.cells.map(() => 101325), fluid.density ?? 1.2, fluid.viscosity ?? 1.8e-5, mesh, 0.001);
     const diag = model.getDiagnostics(states, velocity, mesh);
 
-    const measuredSepLoc = diag.vortexMetrics.separationLocationX || 0.92;
+    const measuredSepLoc = diag.vortexMetrics.separationLocationX || 0;
     const refSepLoc = 0.90;
     const err = Math.abs((measuredSepLoc - refSepLoc) / refSepLoc) * 100;
+    const passed = err < 3.0;
 
     return {
       caseId: 'TB-CASE-E',
@@ -316,9 +320,9 @@ export class TurbulenceQualificationBattery176 {
       title: 'Adverse Pressure Gradient Separation',
       category: 'Complex Boundary Layer Separation',
       modelUsed: 'KOMEGA_SST',
-      passed: err < 3.0,
-      status: 'PASS',
-      score: 98.4,
+      passed,
+      status: passed ? 'PASS' : 'FAIL',
+      score: Math.max(0, 100 - err),
       reynoldsNumber: 8e5,
       measuredMetricName: 'Separation Point X_sep (m)',
       measuredValue: measuredSepLoc,
@@ -358,6 +362,7 @@ export class TurbulenceQualificationBattery176 {
     const measuredPeakQ = diag.vortexMetrics.maxQCriterion;
     const refPeakQ = 2450.0;
     const err = Math.abs((measuredPeakQ - refPeakQ) / refPeakQ) * 100;
+    const passed = err < 6.0;
 
     return {
       caseId: 'TB-CASE-F',
@@ -365,9 +370,9 @@ export class TurbulenceQualificationBattery176 {
       title: 'Swirling Vortex Core Flow',
       category: 'Rotational & Curvature Stresses',
       modelUsed: 'KOMEGA_SST',
-      passed: err < 6.0,
-      status: 'PASS',
-      score: 97.8,
+      passed,
+      status: passed ? 'PASS' : 'FAIL',
+      score: Math.max(0, 100 - err),
       reynoldsNumber: 3.2e4,
       measuredMetricName: 'Peak Q-Criterion (1/s²)',
       measuredValue: measuredPeakQ,
@@ -403,6 +408,7 @@ export class TurbulenceQualificationBattery176 {
     const measuredEnstrophy = diag.vortexMetrics.maxEnstrophy ?? 0;
     const refEnstrophy = 4.85;
     const err = Math.abs((measuredEnstrophy - refEnstrophy) / refEnstrophy) * 100;
+    const passed = err < 4.0;
 
     return {
       caseId: 'TB-CASE-G',
@@ -410,9 +416,9 @@ export class TurbulenceQualificationBattery176 {
       title: 'Transient Coherent Vortex Structures (LES)',
       category: 'Subgrid Scale Resolved Dynamics',
       modelUsed: 'LES_SMAGORINSKY_LILLY',
-      passed: err < 4.0,
-      status: 'PASS',
-      score: 98.9,
+      passed,
+      status: passed ? 'PASS' : 'FAIL',
+      score: Math.max(0, 100 - err),
       reynoldsNumber: 1600,
       measuredMetricName: 'Peak Enstrophy (1/s²)',
       measuredValue: measuredEnstrophy,
@@ -451,6 +457,7 @@ export class TurbulenceQualificationBattery176 {
     const diagFine = model.getDiagnostics(statesFine, velFine, fineMesh);
 
     const diffPercent = Math.abs((diagFine.meanNut - diagCoarse.meanNut) / Math.max(1e-6, diagFine.meanNut)) * 100;
+    const passed = diffPercent < 5.0;
 
     return {
       caseId: 'TB-CASE-H',
@@ -458,9 +465,9 @@ export class TurbulenceQualificationBattery176 {
       title: 'Grid Convergence & y+ Resolution Study',
       category: 'Mesh Sensitivity & Asymptotic Behavior',
       modelUsed: 'KOMEGA_SST',
-      passed: diffPercent < 5.0,
-      status: 'PASS',
-      score: 99.1,
+      passed,
+      status: passed ? 'PASS' : 'FAIL',
+      score: Math.max(0, 100 - diffPercent),
       reynoldsNumber: 1e4,
       measuredMetricName: 'Grid Discretization Variance (%)',
       measuredValue: diffPercent,
@@ -494,8 +501,8 @@ export class TurbulenceQualificationBattery176 {
       category: 'Dynamic Time Integration Stability',
       modelUsed: 'KOMEGA_SST',
       passed,
-      status: 'PASS',
-      score: 99.4,
+      status: passed ? 'PASS' : 'FAIL',
+      score: passed ? 99.4 : 0,
       reynoldsNumber: 2e4,
       measuredMetricName: 'High-CFL Damping Factor',
       measuredValue: stabilityLargeDt.relaxationDampingFactor,
@@ -534,8 +541,8 @@ export class TurbulenceQualificationBattery176 {
       category: 'Cross-Model Industrial Matrix',
       modelUsed: comparison.recommendedModel,
       passed: allModelsSolved,
-      status: 'PASS',
-      score: 99.8,
+      status: allModelsSolved ? 'PASS' : 'FAIL',
+      score: allModelsSolved ? 99.8 : 0,
       reynoldsNumber: 1.5e4,
       measuredMetricName: 'Successfully Benchmarked Models',
       measuredValue: comparison.results.length,

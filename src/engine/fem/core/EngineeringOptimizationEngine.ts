@@ -407,16 +407,59 @@ export class EngineeringOptimizationEngine {
           if (mag > maxU) maxU = mag;
         }
         return maxU;
-      case "MASS":
-        // Simplified mass: Volume * average density across elements
+      case "MASS": {
         let totalMass = 0;
         for (const el of model.elements.values()) {
           const mat = model.materials.get(el.materialId);
           const rho = mat?.density || 0;
-          // Volume calculation (simplified for Bar/Beam/CST/TET4)
-          totalMass += rho * 1.0; // Placeholder for actual volume integration
+          if (rho <= 0) continue;
+          const sec = model.sections.get(el.sectionId);
+          const nodes = el.nodeIds.map(id => model.nodes.get(id)).filter((n): n is NonNullable<typeof n> => !!n);
+          if (nodes.length !== el.nodeIds.length || nodes.length < 2) continue;
+
+          let volume = 0;
+          if (nodes.length === 2) {
+            const len = Math.hypot(nodes[1].x - nodes[0].x, nodes[1].y - nodes[0].y, nodes[1].z - nodes[0].z);
+            volume = len * (sec?.area ?? 1);
+          } else if (nodes.length === 3) {
+            const ax = nodes[1].x - nodes[0].x, ay = nodes[1].y - nodes[0].y, az = nodes[1].z - nodes[0].z;
+            const bx = nodes[2].x - nodes[0].x, by = nodes[2].y - nodes[0].y, bz = nodes[2].z - nodes[0].z;
+            const area = 0.5 * Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx);
+            volume = area * (sec?.thickness ?? 1);
+          } else if (nodes.length === 4) {
+            const a = { x: nodes[1].x - nodes[0].x, y: nodes[1].y - nodes[0].y, z: nodes[1].z - nodes[0].z };
+            const b = { x: nodes[2].x - nodes[0].x, y: nodes[2].y - nodes[0].y, z: nodes[2].z - nodes[0].z };
+            const c = { x: nodes[3].x - nodes[0].x, y: nodes[3].y - nodes[0].y, z: nodes[3].z - nodes[0].z };
+            const tetVol = Math.abs(
+              a.x * (b.y * c.z - b.z * c.y) +
+              a.y * (b.z * c.x - b.x * c.z) +
+              a.z * (b.x * c.y - b.y * c.x)
+            ) / 6.0;
+            if (tetVol > 1e-12 && !el.formulationId.includes("QUAD")) {
+              volume = tetVol;
+            } else {
+              const area1 = 0.5 * Math.hypot(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+              const area2 = 0.5 * Math.hypot(b.y * c.z - b.z * c.y, b.z * c.x - b.x * c.z, b.x * c.y - b.y * c.x);
+              volume = (area1 + area2) * (sec?.thickness ?? 1);
+            }
+          } else if (nodes.length === 8) {
+            const tet = (p0: typeof nodes[0], p1: typeof nodes[0], p2: typeof nodes[0], p3: typeof nodes[0]) => {
+              const ax = p1.x - p0.x, ay = p1.y - p0.y, az = p1.z - p0.z;
+              const bx = p2.x - p0.x, by = p2.y - p0.y, bz = p2.z - p0.z;
+              const cx = p3.x - p0.x, cy = p3.y - p0.y, cz = p3.z - p0.z;
+              return Math.abs(ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6.0;
+            };
+            volume =
+              tet(nodes[0], nodes[1], nodes[3], nodes[4]) +
+              tet(nodes[1], nodes[2], nodes[3], nodes[6]) +
+              tet(nodes[1], nodes[4], nodes[5], nodes[6]) +
+              tet(nodes[3], nodes[4], nodes[6], nodes[7]) +
+              tet(nodes[1], nodes[3], nodes[4], nodes[6]);
+          }
+          totalMass += rho * volume;
         }
         return totalMass;
+      }
       default:
         return 0;
     }

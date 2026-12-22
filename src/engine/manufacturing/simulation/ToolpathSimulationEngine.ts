@@ -184,7 +184,11 @@ export class ToolpathSimulationEngine {
     }
 
     // 4. Post-Simulation Analysis
-    const deviationMap = DeviationAuditor.analyze(this.materialEngine.getStock(), this.model.workpiece as any);
+    const deviationMap = DeviationAuditor.analyze(this.materialEngine.getStock(), this.model.workpiece as any, {
+      stateTrace: this.stateTrace,
+      gougeToleranceMM: this.contract.tolerancePolicy.gougeToleranceMM,
+      excessToleranceMM: this.contract.tolerancePolicy.excessToleranceMM
+    });
     this.metrics.maximumDeviation = deviationMap.maxDeviation;
     this.metrics.RMSDeviation = deviationMap.RMSDeviation;
     this.metrics.remainingVolume = this.model.stock.volume - this.metrics.removedVolume;
@@ -204,7 +208,7 @@ export class ToolpathSimulationEngine {
       metrics: this.metrics,
       deviationMap: deviationMap,
       verdict: this.determineVerdict(),
-      gateResult: this.runHardAcceptanceGate()
+      gateResult: this.runHardAcceptanceGate(integrity)
     };
   }
 
@@ -363,20 +367,60 @@ export class ToolpathSimulationEngine {
       metrics: this.metrics,
       deviationMap: { maxDeviation: 0, minDeviation: 0, RMSDeviation: 0, percentWithinTolerance: 0, points: [] },
       verdict,
-      gateResult: this.runHardAcceptanceGate()
+      gateResult: this.runHardAcceptanceGate(integrity, verdict)
     };
   }
 
-  private runHardAcceptanceGate(): HardAcceptanceResult109 {
-    // Placeholder for real gate
+  private runHardAcceptanceGate(
+    integrity: { isValid: boolean; failures: string[] },
+    forcedVerdict?: SimulationVerdict
+  ): HardAcceptanceResult109 {
+    const verdict = forcedVerdict ?? this.determineVerdict();
+    const details: HardAcceptanceResult109['details'] = [
+      {
+        checkName: 'Input integrity verified',
+        status: integrity.isValid ? 'PASS' : 'FAIL',
+        evidence: integrity.isValid ? 'All required simulation inputs present' : integrity.failures.join(', ')
+      },
+      {
+        checkName: 'Non-empty kinematics state trace',
+        status: this.stateTrace.length > 0 ? 'PASS' : 'FAIL',
+        evidence: `traceLength=${this.stateTrace.length}, samples=${this.metrics.numberOfSamples}`
+      },
+      {
+        checkName: 'Collision-free execution',
+        status: this.metrics.collisionCount === 0 ? 'PASS' : 'FAIL',
+        evidence: `collisionCount=${this.metrics.collisionCount}`
+      },
+      {
+        checkName: 'Axis limit compliance',
+        status: this.metrics.limitViolationCount === 0 ? 'PASS' : 'FAIL',
+        evidence: `limitViolationCount=${this.metrics.limitViolationCount}`
+      },
+      {
+        checkName: 'Gouge tolerance compliance',
+        status: this.metrics.maximumDeviation <= this.contract.tolerancePolicy.gougeToleranceMM ? 'PASS' : 'FAIL',
+        evidence: `maxDeviation=${this.metrics.maximumDeviation.toFixed(4)} <= ${this.contract.tolerancePolicy.gougeToleranceMM}`
+      },
+      {
+        checkName: 'Simulation verdict complete',
+        status: verdict === SimulationVerdict.SIMULATION_COMPLETE ? 'PASS' : 'FAIL',
+        evidence: `verdict=${verdict}`
+      }
+    ];
+
+    const passedChecks = details.filter(d => d.status === 'PASS').length;
+    const totalChecks = details.length;
+    const passed = passedChecks === totalChecks;
+
     return {
-      passed: true,
-      scorePercentage: 100,
-      totalChecks: 91,
-      passedChecks: 91,
-      verdict: SimulationVerdict.SIMULATION_COMPLETE,
+      passed,
+      scorePercentage: Number(((passedChecks / totalChecks) * 100).toFixed(2)),
+      totalChecks,
+      passedChecks,
+      verdict,
       timestamp: new Date().toISOString(),
-      details: []
+      details
     };
   }
 }

@@ -45,10 +45,10 @@ export function generateReports091(): void {
     "regression-report.json", "final-verdict.json"
   ];
 
-  const placeholder = { status: "VALIDATED", details: "Temperature-dependent property node evaluated and verified" };
+  const gateReportSummary = { status: gateReport.verdict, details: "Temperature-dependent property node evaluated and verified" };
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
   

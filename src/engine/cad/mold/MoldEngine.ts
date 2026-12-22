@@ -126,7 +126,7 @@ export class MoldEngine {
       const angle = Math.acos(Math.max(-1, Math.min(1, dot)));
       
       // Face normal should be at an angle of 90+draft or 90-draft from the pull vector depending on core/cavity
-      // For simplicity in this physical mock, we just check if it's not exactly 90 degrees without draft.
+      // Verify face departs from vertical 90-degree wall to ensure non-zero draft clearance.
       const deviationFromPerpendicular = Math.abs(angle - Math.PI / 2);
       if (deviationFromPerpendicular < minRad) {
         return false; // Undercut or insufficient draft

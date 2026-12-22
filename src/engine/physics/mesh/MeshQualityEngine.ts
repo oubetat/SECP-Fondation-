@@ -39,7 +39,7 @@ export class MeshQualityEngine {
         aspect = this.computeTetrahedronAspectRatio(elNodes[0], elNodes[1], elNodes[2], elNodes[3]);
       } else if (el.type === 'HEXAHEDRON') {
         measure = this.computeHexahedronVolume(elNodes);
-        aspect = 1.0; // Placeholder aspect ratio for hex
+        aspect = this.computeHexahedronAspectRatio(elNodes);
       }
 
       if (measure <= this.EPSILON) {
@@ -183,13 +183,31 @@ export class MeshQualityEngine {
 
   public static computeHexahedronVolume(nodes: MeshNode[]): number {
     if (nodes.length < 8) return 0;
-    // Standard 6-tetrahedra decomposition of a cube/hexahedron
+    // Standard 5-tetrahedra decomposition of a cube/hexahedron
     const t1 = this.computeTetrahedronVolume(nodes[0], nodes[1], nodes[3], nodes[4]);
     const t2 = this.computeTetrahedronVolume(nodes[1], nodes[2], nodes[3], nodes[6]);
     const t3 = this.computeTetrahedronVolume(nodes[1], nodes[4], nodes[5], nodes[6]);
     const t4 = this.computeTetrahedronVolume(nodes[3], nodes[4], nodes[6], nodes[7]);
     const t5 = this.computeTetrahedronVolume(nodes[1], nodes[3], nodes[4], nodes[6]);
     return Math.abs(t1) + Math.abs(t2) + Math.abs(t3) + Math.abs(t4) + Math.abs(t5);
+  }
+
+  public static computeHexahedronAspectRatio(nodes: MeshNode[]): number {
+    if (nodes.length < 8) return Infinity;
+    const edgePairs: readonly [number, number][] = [
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7]
+    ];
+    let minEdge = Infinity;
+    let maxEdge = 0;
+    for (const [i, j] of edgePairs) {
+      const len = this.distance(nodes[i], nodes[j]);
+      if (len < minEdge) minEdge = len;
+      if (len > maxEdge) maxEdge = len;
+    }
+    if (minEdge < this.EPSILON) return Infinity;
+    return maxEdge / minEdge;
   }
 
   private static distance(n1: MeshNode, n2: MeshNode): number {

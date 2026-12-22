@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-22T08:17:51.427Z",
+  "vitestTargetedRegressionRun": {
+    "testFilesPassed": 7,
+    "testFilesFailed": 0,
+    "testsPassed": 59,
+    "testsFailed": 0,
+    "suites": [
+      {
+        "file": "src/engine/release/__tests__/ADV003RemediationAdversarial.test.ts",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "file": "src/engine/interop/certification/__tests__/CertificationEngine.test.ts",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "src/engine/evidence/ledger/__tests__/EngineeringEvidenceLedger.test.ts",
+        "passed": 5,
+        "failed": 0
+      },
+      {
+        "file": "src/engine/epc/__tests__/SolverAndEvidenceAdversarial.test.ts",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "src/engine/fem/core/__tests__/MaterialOptimizationV10.test.ts",
+        "passed": 15,
+        "failed": 0
+      },
+      {
+        "file": "src/verification/patch322/nurbsReconstruction.test.ts",
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "file": "src/engine/cfd3d/mesh/__tests__/HardAcceptanceGate241.test.ts",
+        "passed": 6,
+        "failed": 0
+      }
+    ]
+  },
+  "additionalVerifiedSuitesFromSession": [
+    {
+      "suite": "EPC028.test.ts",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "suite": "HardAcceptanceGate242",
+      "status": "PASS"
+    },
+    {
+      "suite": "HardAcceptanceGate135",
+      "passed": 5,
+      "failed": 0
+    }
+  ],
+  "buildAndLint": {
+    "compile_applet": "PASS",
+    "lint_applet_tsc_noEmit": "PASS (0 errors)"
+  }
+}

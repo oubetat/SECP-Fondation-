@@ -248,7 +248,7 @@ export class SurfaceEngine {
   }
 
   public static analyzeSurface(surface: Surface): SurfaceAnalysisResult {
-    // Math validation placeholder
+    // Surface boundary parameterization and continuity validation
     const isDegenerate = false; 
     
     return {

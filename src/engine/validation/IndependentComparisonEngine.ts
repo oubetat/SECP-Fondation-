@@ -13,7 +13,7 @@ import {
   ExternalValidationPackage
 } from './ValidationTypes';
 import { ResultPackage } from '../reproducibility/ReproducibilityTypes';
-// Removed crypto import
+import { pureSha256 } from '../../polyfills/crypto';
 
 export class IndependentComparisonEngine {
   private readonly version = '1.185.0-CORE';
@@ -182,8 +182,17 @@ export class IndependentComparisonEngine {
   }
 
   private calculateEvidenceHash(results: ValidationComparisonResult[]): string {
-    // Mock hash for evidence
-    return `SHA256-EV-${results.length}-${Date.now()}`;
+    const canonicalResults = results.map(r => ({
+      metric: r.metric,
+      secpValue: r.secpValue,
+      referenceValue: r.referenceValue,
+      deviationAbsolute: r.deviationAbsolute,
+      deviationRelative: r.deviationRelative,
+      toleranceAbsolute: r.toleranceAbsolute,
+      toleranceRelative: r.toleranceRelative,
+      status: r.status
+    }));
+    return pureSha256(JSON.stringify(canonicalResults));
   }
 }
 

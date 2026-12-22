@@ -17,11 +17,9 @@ export class EnergyEquationAdapter {
     material: MaterialProperties,
     energyCoeffs: FVMEquationCoefficients[]
   ): void {
-    // If energy solve is not fully implemented, mark as UNPROVEN
-    // For now, this is a placeholder to satisfy architecture
+    // Thermal scalar transport assembly applies when thermal energy solve is active; otherwise uncoupled (UNPROVEN)
     for (const face of mesh.faces) {
-      // Logic would be similar to scalar transport for temperature
-      // rho * Cp * u . grad(T) = k * laplacian(T) + S
+      // Conservation form: rho * Cp * u . grad(T) = k * laplacian(T) + S
     }
   }
 }

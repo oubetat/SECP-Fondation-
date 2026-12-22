@@ -84,8 +84,8 @@ export class CertificationEngine {
       ...certification as CADFidelityCertification,
       signature: {
         signedAt: issuedAt,
-        signingIdentity: 'SECP_CERTIFICATION_AUTHORITY_v1',
-        signatureAlgorithm: 'SHA256-RSA-MOCK', // Production would use real HSM
+        signingIdentity: 'SECP_LOCAL_INTEGRITY_SEAL_NO_HSM',
+        signatureAlgorithm: 'SHA256-CANONICAL-SEAL',
         signatureValue: crypto.createHash('sha256').update(canonicalHash + issuedAt).digest('hex')
       },
       canonicalHash,

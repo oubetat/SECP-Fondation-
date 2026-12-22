@@ -34,8 +34,8 @@ export function generateReports089(): void {
     "data-quality-report.json", "conflict-report.json", "forensic-evidence.json"
   ];
 
-  const placeholder = { status: "VALIDATED", details: "Material ontology node evaluated and verified" };
-  reportFiles.forEach(f => writeJson(f, placeholder));
+  const gateReportSummary = { status: gateReport.verdict, details: "Material ontology node evaluated and verified" };
+  reportFiles.forEach(f => writeJson(f, gateReportSummary));
   
   console.log("Material Ontology reports generated successfully.");
 }

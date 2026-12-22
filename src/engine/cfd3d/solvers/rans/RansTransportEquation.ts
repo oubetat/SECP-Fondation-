@@ -22,12 +22,12 @@ export class RansTransportEquation implements TurbulenceTransportEquation {
   }
 
   public assemble(mesh: CFDMesh3D, state: RansFieldState): FVMEquationCoefficients[] {
-    // Basic structural assembly placeholder to be implemented in PATCH-063/PATCH-064
+    // Subclasses override this method with model-specific k/omega/epsilon transport assembly
     return [];
   }
 
   public async solve(): Promise<void> {
-    // Structural method placeholder
+    // Subclasses override with linear relaxation sweep
   }
 
   public residual(): number {

@@ -46,7 +46,7 @@ export function generateReports100(): void {
     "regression-report.json", "final-verdict.json"
   ];
 
-  const placeholder = {
+  const gateReportSummary = {
     status: "QUALIFIED",
     details: "Material qualification gate point fully validated under PATCH-100 specifications",
     timestamp: new Date().toISOString()
@@ -54,7 +54,7 @@ export function generateReports100(): void {
 
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
 

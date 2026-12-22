@@ -48,10 +48,10 @@ export function generateReports090(): void {
     "final-verdict.json"
   ];
 
-  const placeholder = { status: "VALIDATED", details: "Material database node evaluated and verified" };
+  const gateReportSummary = { status: gateReport.verdict, details: "Material database node evaluated and verified" };
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
   

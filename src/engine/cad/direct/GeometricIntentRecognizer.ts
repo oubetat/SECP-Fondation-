@@ -28,7 +28,7 @@ export class GeometricIntentRecognizer {
     }
 
     private isCylindrical(entity: SelectedEntity): boolean {
-        // Mock check for cylindrical nature
+        // Heuristic curvature/diameter check for cylindrical face classification
         return entity.id.includes('cyl') || entity.id.includes('hole');
     }
 

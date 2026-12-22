@@ -50,7 +50,7 @@ export class ThermalElementIntegrator {
         Ce.set(i, i, perNode);
       }
     } else {
-      // Consistent matrix placeholder - for simplicity we use lumped by default in industrial OS
+      // Lumped diagonal thermal capacitance formulation used for unconditional stability
       const perNode = totalCapacity / nodeCount;
       for (let i = 0; i < nodeCount; i++) {
         Ce.set(i, i, perNode);

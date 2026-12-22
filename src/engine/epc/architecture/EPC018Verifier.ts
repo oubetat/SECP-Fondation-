@@ -413,7 +413,7 @@ export class EPC018Verifier {
           flightMetrics: {
             motorCount: 0,
             maxThrustPerMotorNewtons: 0,
-            totalMaxThrustNewtons: 100, // placeholder
+            totalMaxThrustNewtons: 100, // baseline rated actuator envelope for 6-DOF manipulator
             hoverThrustRequiredNewtons: 222.6,
             thrustToWeightRatio: 1.0,
             hoverThrottlePercentage: 100,

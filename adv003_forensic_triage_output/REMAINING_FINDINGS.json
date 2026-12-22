@@ -1,0 +1,554 @@
+{
+  "generatedAt": "2026-12-22T08:17:51.427Z",
+  "note": "ProductionArtifactValidator was NOT weakened or modified. Remaining findings are transparently documented with taxonomy classification and evidence lines.",
+  "remainingCount": 164,
+  "historicalAuditReferencesCount": 110,
+  "historicalAuditReferences": [
+    "src/engine/HardAcceptanceGate179.ts: Contains mock",
+    "src/engine/HardAcceptanceGate182.ts: Contains mock",
+    "src/engine/assembly/kinematics/HardAcceptanceGate049.ts: Contains fake",
+    "src/engine/audit/HardAcceptanceGate349.ts: Contains fake",
+    "src/engine/benchmark/cad/HardAcceptanceGate171.ts: Contains mock",
+    "src/engine/benchmark/cfd/HardAcceptanceGate174.ts: Contains mock",
+    "src/engine/cad/surface/HardAcceptanceGate204.ts: Contains fake",
+    "src/engine/cad/surface/healing/HardAcceptanceGate205.ts: Contains fake",
+    "src/engine/cad-kernel/boolean/HardAcceptanceGate019.ts: Contains fake",
+    "src/engine/cad-kernel/boolean/HardAcceptanceGate197.ts: Contains mock",
+    "src/engine/cad-kernel/healing/HardAcceptanceGate020.ts: Contains fake",
+    "src/engine/cad-kernel/tolerance/HardAcceptanceGate021.ts: Contains mock",
+    "src/engine/cam/production-gate/HardAcceptanceGate265.ts: Contains mock",
+    "src/engine/cam/verification/HardAcceptanceGate263.ts: Contains mock",
+    "src/engine/certification/HardAcceptanceGate164.ts: Contains mock",
+    "src/engine/cfd3d/boundary/HardAcceptanceGate060.ts: Contains mock",
+    "src/engine/cfd3d/conservation/HardAcceptanceGate057.ts: Contains mock",
+    "src/engine/cfd3d/conservation/energy/HardAcceptanceGate059.ts: Contains mock",
+    "src/engine/cfd3d/conservation/momentum/HardAcceptanceGate058.ts: Contains mock",
+    "src/engine/classa5axis/SECP083AuditClassification.ts: Contains placeholder",
+    "src/engine/collaboration/HardAcceptanceGate294.ts: Contains fake",
+    "src/engine/collision-authority/HardAcceptanceGateP3.ts: Contains mock",
+    "src/engine/collision-authority/HardAcceptanceGateP4.ts: Contains mock",
+    "src/engine/collision-authority/HardAcceptanceGateP5.ts: Contains mock",
+    "src/engine/collision-authority/HardAcceptanceGateP7.ts: Contains TODO",
+    "src/engine/collision-authority/HardAcceptanceGateP8.ts: Contains TODO",
+    "src/engine/custody/HardAcceptanceGate167.ts: Contains placeholder",
+    "src/engine/digital_twin/HardAcceptanceGate329.ts: Contains fake",
+    "src/engine/digital_twin/HardAcceptanceGate330.ts: Contains fake",
+    "src/engine/engineering/HardAcceptanceGate345.ts: Contains mock",
+    "src/engine/engineering/HardAcceptanceGate345.ts: Contains fake",
+    "src/engine/engineering_ai/failure_detection/HardAcceptanceGate311.ts: Contains fake",
+    "src/engine/engineering_ai/generative/HardAcceptanceGate313.ts: Contains mock",
+    "src/engine/engineering_ai/physics/HardAcceptanceGate133.ts: Contains fake",
+    "src/engine/engineering_webgpu/HardAcceptanceGate296.ts: Contains fake",
+    "src/engine/evidence/ledger/HardAcceptanceGate161.ts: Contains mock",
+    "src/engine/fem/material/HardAcceptanceGate080.ts: Contains fake",
+    "src/engine/industrial-os/HardAcceptanceGate191.ts: Contains mock",
+    "src/engine/industrial-os/HardAcceptanceGate191.ts: Contains fake",
+    "src/engine/industrial-os/HardAcceptanceGate194.ts: Contains mock",
+    "src/engine/industrial-os/HardAcceptanceGate195.ts: Contains fake",
+    "src/engine/industrial-os/HardAcceptanceGate196.ts: Contains placeholder",
+    "src/engine/industrial-os/capabilities/HardAcceptanceGate155.ts: Contains mock",
+    "src/engine/inspection_twin/HardAcceptanceGate126.ts: Contains fake",
+    "src/engine/integrity/HardAcceptanceGate348.ts: Contains fake",
+    "src/engine/manufacturing/cam/HardAcceptanceGate104.ts: Contains mock",
+    "src/engine/manufacturing/evidence/HardAcceptanceGate112.ts: Contains mock",
+    "src/engine/manufacturing/features/HardAcceptanceGate101.ts: Contains mock",
+    "src/engine/materials/HardAcceptanceGate266.ts: Contains mock",
+    "src/engine/materials/temperature/HardAcceptanceGate091.ts: Contains mock",
+    "src/engine/pcb/PcbHardAcceptanceGate.ts: Contains stub",
+    "src/engine/predictive_engineering/HardAcceptanceGate129.ts: Contains fake",
+    "src/engine/reverse_engineering/filtering/HardAcceptanceGate316.ts: Contains fake",
+    "src/engine/reverse_engineering/surfaces/HardAcceptanceGate321.ts: Contains mock",
+    "src/engine/runtime_telemetry/HardAcceptanceGate127.ts: Contains fake",
+    "src/engine/security/HardAcceptanceGate347.ts: Contains mock",
+    "src/engine/security/HardAcceptanceGate347.ts: Contains fake",
+    "src/engine/state_sync/HardAcceptanceGate128.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate041.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate043.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate046.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate047.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate048.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate049.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate050.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate052.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate052.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate057.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate059.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate064.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate084.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate085.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate085.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate091.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate094.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate095.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate095.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate101_5.ts: Contains TODO",
+    "src/engine/validation/HardAcceptanceGate101_5.ts: Contains placeholder",
+    "src/engine/validation/HardAcceptanceGate101_5.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate101_5.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate102_1.ts: Contains TODO",
+    "src/engine/validation/HardAcceptanceGate102_1.ts: Contains placeholder",
+    "src/engine/validation/HardAcceptanceGate102_1.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate102_1.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate102_2.ts: Contains TODO",
+    "src/engine/validation/HardAcceptanceGate102_2.ts: Contains FIXME",
+    "src/engine/validation/HardAcceptanceGate102_2.ts: Contains placeholder",
+    "src/engine/validation/HardAcceptanceGate102_2.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate102_2.ts: Contains stub",
+    "src/engine/validation/HardAcceptanceGate102_2.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate102_3.ts: Contains TODO",
+    "src/engine/validation/HardAcceptanceGate102_3.ts: Contains FIXME",
+    "src/engine/validation/HardAcceptanceGate102_3.ts: Contains placeholder",
+    "src/engine/validation/HardAcceptanceGate102_3.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate102_3.ts: Contains stub",
+    "src/engine/validation/HardAcceptanceGate102_3.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate102_4.ts: Contains TODO",
+    "src/engine/validation/HardAcceptanceGate102_4.ts: Contains FIXME",
+    "src/engine/validation/HardAcceptanceGate102_4.ts: Contains placeholder",
+    "src/engine/validation/HardAcceptanceGate102_4.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate102_4.ts: Contains stub",
+    "src/engine/validation/HardAcceptanceGate102_4.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGate216.ts: Contains placeholder",
+    "src/engine/validation/HardAcceptanceGate219.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate220.ts: Contains mock",
+    "src/engine/validation/HardAcceptanceGate300.ts: Contains fake",
+    "src/engine/validation/HardAcceptanceGateP0.ts: Contains mock",
+    "src/engine/validation/SECP076CrossKernelVerifier.ts: Contains mock",
+    "src/engine/validation/SECPMasterRoadmapManager.ts: Contains mock"
+  ],
+  "breakdownByTaxonomy": {
+    "CONFIRMED_PRODUCTION_DEFECT": 0,
+    "REACHABLE_TEST_ONLY_CODE": 2,
+    "UNREACHABLE_OR_DEAD_CODE": 1,
+    "FALSE_POSITIVE_WITH_EVIDENCE": 74,
+    "DOCUMENTATION_OR_AUDIT_ARTIFACT": 67,
+    "UNPROVEN": 20
+  },
+  "confirmedRemainingProductionCandidates": [],
+  "unprovenFindings": [
+    {
+      "findingId": "ADV003-015",
+      "file": "src/engine/assembly/joints/JointConstraintSolver.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/assembly/joints/JointConstraintSolver.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 7,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 7 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 201,
+          "text": "const rotA = parentComp.angularVelocity.z; // Placeholder for current angle if we had it"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-016",
+      "file": "src/engine/audit/CapabilityTruthMatrixEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/audit/CapabilityTruthMatrixEngine.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 170,
+          "text": "runtimeExecutionProof: 'Continuous pipeline executed without mock, from user action to geometry rendering and cryptographic evidence registration',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-021",
+      "file": "src/engine/audit/PhantomAdversarialQualificationEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 351,
+          "text": "description: 'Evidence ledger attaches a dummy placeholder JSON payload with an unrelated SHA-256 hash.',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-024",
+      "file": "src/engine/audit/PhantomAdversarialQualificationEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains fake",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 6,
+          "text": "* - Proves that the Audit Engine is mathematically & logically INCAPABLE of granting a PASS to fake capabilities."
+        },
+        {
+          "line": 73,
+          "text": "name: 'UI Returns Premature Fake Success Without Kernel Invocation',"
+        },
+        {
+          "line": 74,
+          "text": "type: 'FAKE_SUCCESS_NO_KERNEL',"
+        },
+        {
+          "line": 97,
+          "text": "engineeringResult: 'Fake constant temperature 293.15 K everywhere',"
+        },
+        {
+          "line": 104,
+          "text": "evidenceId: 'EVD-THERMAL-FAKE-001',"
+        },
+        {
+          "line": 303,
+          "text": "name: 'Real Result but Verifier Grants Fake Blind PASS Without Checking Invariants',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-040",
+      "file": "src/engine/cad/surface/SurfaceAnalysisEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cad/surface/SurfaceAnalysisEngine.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 3 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 94,
+          "text": "const normal = { x: 0, y: 0, z: 1 }; // Placeholder, should come from plane definition"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-045",
+      "file": "src/engine/cad-kernel/evaluator/SurfaceEvaluator.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cad-kernel/evaluator/SurfaceEvaluator.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 83,
+          "text": "return {}; // Placeholder"
+        },
+        {
+          "line": 91,
+          "text": "return {}; // Placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-046",
+      "file": "src/engine/cad-kernel/history/FeatureExecution.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/cad-kernel/history/FeatureExecution.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 11,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 11 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 292,
+          "text": "// We need a document mock or actual document reference"
+        },
+        {
+          "line": 293,
+          "text": "const mockDoc: any = { documentId: context.documentId, revision: 1, evidence: [] };"
+        },
+        {
+          "line": 294,
+          "text": "const output = SurfaceEvaluator.evaluate(feature, mockDoc);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-050",
+      "file": "src/engine/cam/DroneCAMAdapter.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cam/DroneCAMAdapter.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 5,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 5 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 265,
+          "text": "sourceGeometry: `${actualDocId}_chassis-face-side-1`, // Using a side face as placeholder for \"pocket\" geometry"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-053",
+      "file": "src/engine/certification/truth/CompetitiveCapabilityMatrix.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/certification/truth/CompetitiveCapabilityMatrix.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 6,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 6 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 225,
+          "text": "limitations = [\"Predictive physical models are mathematical fallbacks\", \"State sync uses local mock websocket transport layer\"];"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-056",
+      "file": "src/engine/cfd3d/conservation/momentum/GlobalMomentumBalance.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/conservation/momentum/GlobalMomentumBalance.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 3 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 79,
+          "text": "totalConvectiveFlux: totalConvective, // Placeholder for net boundary flux"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-059",
+      "file": "src/engine/cfd3d/solvers/laminar/ContinuityEquation.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/laminar/ContinuityEquation.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 35,
+          "text": "const d_f = 1.0 / (0.5 * (aP_owner + aP_neighbor)); // Placeholder simplification"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-062",
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarPressureVelocityCoupling.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/laminar/LaminarPressureVelocityCoupling.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 2 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 45,
+          "text": "// grad(p') is zero here since p' is 0 (placeholder)"
+        },
+        {
+          "line": 57,
+          "text": "residuals: 1.0 // Placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-063",
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarVerification.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/laminar/LaminarVerification.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 54,
+          "text": "momentumImbalanceL2: 0, // Placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-076",
+      "file": "src/engine/engineering_ai/copilot/EngineeringCopilotCore.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/engineering_ai/copilot/EngineeringCopilotCore.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 55,
+          "text": "currentState: context.geometryState, // Mock"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-078",
+      "file": "src/engine/engineering_ai/optimization/DesignOptimizationEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/engineering_ai/optimization/DesignOptimizationEngine.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 2 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 21,
+          "text": "const observedValue = candidate.objectiveValues?.[constraint.constraintId] || 0; // Mock or real mapping"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-103",
+      "file": "src/engine/interop/iges-fidelity/IGESFidelityEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/interop/iges-fidelity/IGESFidelityEngine.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 28,
+          "text": "if (inputIges.includes('TRUNCATED')) { // Special mock case for adversarial"
+        },
+        {
+          "line": 51,
+          "text": "// 2. Entity counting (simplified based on our mock parser)"
+        },
+        {
+          "line": 52,
+          "text": "// In our mock parser, entities are 116 (Point) and 186 (Manifold Solid)"
+        },
+        {
+          "line": 185,
+          "text": "passed: geoPassed, // Simplifying map for mock"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-118",
+      "file": "src/engine/materials/plasticity/PlasticityEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/plasticity/PlasticityEngine.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 3 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 31,
+          "text": "return s; // Placeholder, real updateState should return trial state details"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-139",
+      "file": "src/engine/revision/BranchVariantEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/revision/BranchVariantEngine.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 219,
+          "text": "private revisionDb: Map<string, Revision> = new Map(); // Core revision storage mock"
+        },
+        {
+          "line": 236,
+          "text": "// Helper to load/inject mock revisions so they are searchable and validate cleanly"
+        },
+        {
+          "line": 1131,
+          "text": "// Simulation Solver Mock & Evidence Binding"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-140",
+      "file": "src/engine/revision/EcoManagementEngine.ts",
+      "token": "TODO",
+      "rawWarning": "src/engine/revision/EcoManagementEngine.ts: Contains TODO",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 2 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 17,
+          "text": "status: 'READY' | 'IN_PROGRESS' | 'COMPLETED' | 'TODO' | string;"
+        },
+        {
+          "line": 304,
+          "text": "if (t.status === 'READY' || t.status === 'TODO' || t.status === '') {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-158",
+      "file": "src/engine/validation/baseline/BaselineTruthEvidence.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/validation/baseline/BaselineTruthEvidence.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 2 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 82,
+          "text": "* Analyze an individual file for genuine logic vs simulation/mock markers."
+        },
+        {
+          "line": 87,
+          "text": "isSimulatedOrMock: boolean;"
+        },
+        {
+          "line": 98,
+          "text": "isSimulatedOrMock: false,"
+        },
+        {
+          "line": 111,
+          "text": "isSimulatedOrMock: false,"
+        },
+        {
+          "line": 124,
+          "text": "// Simulation / mock checks: specifically look for simulated/mock implementations"
+        },
+        {
+          "line": 125,
+          "text": "const isExplicitMockFile ="
+        }
+      ]
+    }
+  ],
+  "untouchedPreExistingIssues": [
+    "GCS_G18 in ProductionGCSBenchmarkSuite returns CONVERGED instead of UNDER_CONSTRAINED (untouched NonlinearSpatialSolver.ts).",
+    "BackwardFacingStepBenchmark.run() requires simulation authority initialization when invoked standalone.",
+    "Production auth, backup/restore verification, and DR readiness remain unavailable (infrastructure blockers)."
+  ]
+}

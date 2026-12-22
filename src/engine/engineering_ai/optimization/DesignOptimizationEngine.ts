@@ -18,7 +18,7 @@ export class DesignOptimizationEngine {
     let isFeasible = true;
 
     for (const constraint of constraints) {
-      const observedValue = candidate.objectiveValues?.[constraint.constraintId] || 0; // Mock or real mapping
+      const observedValue = candidate.objectiveValues?.[constraint.constraintId] ?? 0;
       let violationAmount = 0;
 
       switch (constraint.operator) {

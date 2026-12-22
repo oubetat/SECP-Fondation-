@@ -77,9 +77,12 @@ function parseIsoTimestampMs(value: unknown): number | null {
 
 /**
  * Deterministic recursive canonical JSON serializer (sorted keys, undefined omitted).
- * Rejects non-finite numbers and unsupported values to prevent ambiguous signing representations.
+ * Rejects circular references, non-finite numbers, invalid Dates, and unsupported values
+ * to prevent ambiguous signing representations or silent data loss.
  */
 export function canonicalizeForSigning(value: unknown): string {
+  const activeAncestors = new WeakSet<object>();
+
   const normalize = (v: unknown): unknown => {
     if (v === null) return null;
     if (typeof v === 'boolean' || typeof v === 'string') return v;
@@ -89,19 +92,42 @@ export function canonicalizeForSigning(value: unknown): string {
       }
       return Object.is(v, -0) ? 0 : v;
     }
+    if (v instanceof Date) {
+      const ms = v.getTime();
+      if (!Number.isFinite(ms)) {
+        throw new Error('Invalid Date encountered in canonical signing payload');
+      }
+      return v.toISOString();
+    }
     if (Array.isArray(v)) {
-      return v.map(item => (item === undefined ? null : normalize(item)));
+      if (activeAncestors.has(v)) {
+        throw new Error('Circular reference encountered in canonical signing payload');
+      }
+      activeAncestors.add(v);
+      try {
+        return v.map(item => (item === undefined ? null : normalize(item)));
+      } finally {
+        activeAncestors.delete(v);
+      }
     }
     if (typeof v === 'object') {
-      const sorted: Record<string, unknown> = {};
-      const keys = Object.keys(v as Record<string, unknown>).sort();
-      for (const key of keys) {
-        const propVal = (v as Record<string, unknown>)[key];
-        if (propVal !== undefined) {
-          sorted[key] = normalize(propVal);
-        }
+      if (activeAncestors.has(v)) {
+        throw new Error('Circular reference encountered in canonical signing payload');
       }
-      return sorted;
+      activeAncestors.add(v);
+      try {
+        const sorted: Record<string, unknown> = {};
+        const keys = Object.keys(v as Record<string, unknown>).sort();
+        for (const key of keys) {
+          const propVal = (v as Record<string, unknown>)[key];
+          if (propVal !== undefined) {
+            sorted[key] = normalize(propVal);
+          }
+        }
+        return sorted;
+      } finally {
+        activeAncestors.delete(v);
+      }
     }
     throw new Error(`Unsupported value type in canonical signing payload: ${typeof v}`);
   };
@@ -445,6 +471,9 @@ export class TrustedProducerAuthority implements EvidenceTrustAuthorityPort {
     if (targetIdx === -1) {
       throw new Error(`Unknown keyId '${keyId}' for producer '${producerId}'`);
     }
+    if (producer.keys[targetIdx].status === 'REVOKED') {
+      throw new Error(`Key '${keyId}' for producer '${producerId}' is already REVOKED; refusing to overwrite revocation audit trail`);
+    }
     const revokedAt = revokedAtIso ?? new Date().toISOString();
     const updatedKeys = producer.keys.map((k, idx) =>
       idx === targetIdx
@@ -659,6 +688,9 @@ export class TrustedProducerAuthority implements EvidenceTrustAuthorityPort {
   /**
    * Verifies cryptographic signature validity bound to the canonical evidence signing payload.
    * Evaluates revocation, expiry, algorithm policy, metadata consistency, and key lifecycle at verification time.
+   *
+   * Note on determinism: `options.evaluationTimeMs` defaults to `Date.now()`. Callers performing
+   * deterministic historical replay MUST pass an explicit `options.evaluationTimeMs`.
    */
   public verifySignature(
     evidence: EngineeringEvidence,

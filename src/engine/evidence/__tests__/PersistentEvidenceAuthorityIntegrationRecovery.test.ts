@@ -73,7 +73,7 @@ async function waitForServerHealth(baseUrl: string, timeoutMs = 15_000): Promise
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
-      const res = await fetch(`${baseUrl}/api/evidence/status`);
+      const res = await fetch(`${baseUrl}/api/health`);
       if (res.status === 200 || res.status === 500 || res.status === 503) {
         return;
       }
@@ -141,8 +141,11 @@ describe('SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATI
   });
 
   it('1. Verifies all /api/evidence routes in server.ts bind exclusively to canonical evidenceAuthority', () => {
-    const serverSrc = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf8');
-    expect(serverSrc).toContain('const evidenceAuthority = new CanonicalPersistentEvidenceAuthority();');
+    const serverSrc = [
+      fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf8'),
+      fs.readFileSync(path.resolve(process.cwd(), 'src/server/createApp.ts'), 'utf8')
+    ].join('\n');
+    expect(serverSrc).toContain('new CanonicalPersistentEvidenceAuthority');
     expect(serverSrc).toContain('EvidenceBus.getInstance().attachPersistentAuthority(evidenceAuthority);');
     expect(serverSrc).toContain("app.get('/api/evidence/status'");
     expect(serverSrc).toContain("app.get('/api/evidence'");
@@ -155,11 +158,22 @@ describe('SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATI
   it('2. Persists via HTTP POST /api/evidence, survives full server SIGTERM restart, and reads back verified', async () => {
     const port1 = await getFreePort();
     const url1 = `http://127.0.0.1:${port1}`;
+    const testAuditorToken = crypto.randomBytes(24).toString('hex');
+    const testViewerToken = crypto.randomBytes(24).toString('hex');
+    const configuredTokens = `${testAuditorToken}:AUDITOR:integration-auditor,${testViewerToken}:VIEWER:integration-viewer`;
+    const auditorHeaders = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${testAuditorToken}`
+    };
+    const viewerHeaders = {
+      Authorization: `Bearer ${testViewerToken}`
+    };
     const env1 = {
       ...process.env,
       NODE_ENV: 'production',
       PORT: String(port1),
-      SECP_EVIDENCE_STORAGE_DIR: tmpDir
+      SECP_EVIDENCE_STORAGE_DIR: tmpDir,
+      SECP_API_TOKENS: configuredTokens
     };
 
     const server1 = spawn('npx', ['tsx', 'server.ts'], {
@@ -175,9 +189,37 @@ describe('SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATI
     try {
       await waitForServerHealth(url1);
 
-      const postRes = await fetch(`${url1}/api/evidence`, {
+      // Unauthenticated write in production must fail closed with 401
+      const unauthRes = await fetch(`${url1}/api/evidence`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          envelope,
+          binding: {
+            canonicalRevision: 'REV-SERVER-1',
+            canonicalArtifactHash: artifactHash
+          }
+        })
+      });
+      expect(unauthRes.status).toBe(401);
+
+      // Lower-privilege VIEWER token must be rejected with 403 on write
+      const forbiddenRes = await fetch(`${url1}/api/evidence`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...viewerHeaders },
+        body: JSON.stringify({
+          envelope,
+          binding: {
+            canonicalRevision: 'REV-SERVER-1',
+            canonicalArtifactHash: artifactHash
+          }
+        })
+      });
+      expect(forbiddenRes.status).toBe(403);
+
+      const postRes = await fetch(`${url1}/api/evidence`, {
+        method: 'POST',
+        headers: auditorHeaders,
         body: JSON.stringify({
           envelope,
           binding: {
@@ -196,7 +238,7 @@ describe('SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATI
       // Duplicate write via HTTP must return 409 Conflict (never overwrite)
       const dupRes = await fetch(`${url1}/api/evidence`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: auditorHeaders,
         body: JSON.stringify({
           envelope: makeEnvelope('EVID-SERVER-RESTART-001', { phase: 'overwrite-attempt' }),
           binding: {
@@ -217,7 +259,8 @@ describe('SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATI
       ...process.env,
       NODE_ENV: 'production',
       PORT: String(port2),
-      SECP_EVIDENCE_STORAGE_DIR: tmpDir
+      SECP_EVIDENCE_STORAGE_DIR: tmpDir,
+      SECP_API_TOKENS: configuredTokens
     };
 
     const server2 = spawn('npx', ['tsx', 'server.ts'], {
@@ -229,7 +272,7 @@ describe('SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATI
     try {
       await waitForServerHealth(url2);
 
-      const statusRes = await fetch(`${url2}/api/evidence/status`);
+      const statusRes = await fetch(`${url2}/api/evidence/status`, { headers: viewerHeaders });
       expect(statusRes.status).toBe(200);
       const statusJson = await statusRes.json();
       expect(statusJson.persistenceStatus).toBe('PERSISTED');
@@ -239,7 +282,8 @@ describe('SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATI
       expect(statusJson.trustAuthorityConfigured).toBe(false);
 
       const getRes = await fetch(
-        `${url2}/api/evidence/EVID-SERVER-RESTART-001?canonicalRevision=REV-SERVER-1&canonicalArtifactHash=${artifactHash}`
+        `${url2}/api/evidence/EVID-SERVER-RESTART-001?canonicalRevision=REV-SERVER-1&canonicalArtifactHash=${artifactHash}`,
+        { headers: viewerHeaders }
       );
       expect(getRes.status).toBe(200);
       const getJson = await getRes.json();
@@ -249,11 +293,15 @@ describe('SECP-PERSISTENT-EVIDENCE-AUTHORITY-INTEGRATION-AND-RECOVERY-VERIFICATI
       expect(getJson.record.envelope.payload.phase).toBe('before-restart');
 
       // Wrong revision query returns 409 mismatch
-      const badRevRes = await fetch(`${url2}/api/evidence/EVID-SERVER-RESTART-001?canonicalRevision=WRONG-REV`);
+      const badRevRes = await fetch(`${url2}/api/evidence/EVID-SERVER-RESTART-001?canonicalRevision=WRONG-REV`, {
+        headers: viewerHeaders
+      });
       expect(badRevRes.status).toBe(409);
 
       // Missing record returns 404
-      const missingRes = await fetch(`${url2}/api/evidence/EVID-NOT-FOUND-999`);
+      const missingRes = await fetch(`${url2}/api/evidence/EVID-NOT-FOUND-999`, {
+        headers: viewerHeaders
+      });
       expect(missingRes.status).toBe(404);
     } finally {
       await stopServer(server2);

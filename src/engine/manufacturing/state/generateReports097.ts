@@ -48,15 +48,15 @@ export function generateReports097(): void {
     "regression-report.json", "final-verdict.json"
   ];
 
-  const placeholder = { 
-    status: "VALIDATED", 
+  const gateReportSummary = { 
+    status: gateReport.verdict, 
     details: "Manufacturing state representation nodes fully verified under PATCH-097 specifications",
     timestamp: new Date().toISOString()
   };
 
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
 

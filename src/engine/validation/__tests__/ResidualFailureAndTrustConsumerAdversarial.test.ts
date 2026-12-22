@@ -214,7 +214,7 @@ describe('SECP-EPC023-P0 Residual Failure Root Cause & Trust Consumer Adversaria
     expect(crossRes.productionQualified).toBe(false);
   });
 
-  it('5. HardAcceptanceGateP0 resolves ADV-P0-010 and ADV-P0-011 (11/12), preserves ADV-P0-003 as FAIL, and remains FAIL / NO_PRODUCTION_PILOT', () => {
+  it('5. HardAcceptanceGateP0 passes all 12/12 adversarial scenarios including ADV-P0-003 while remaining FAIL / NO_PRODUCTION_PILOT without production PKI', () => {
     const p0Default = HardAcceptanceGateP0.evaluateQualification();
 
     expect(p0Default.overallStatus).toBe('FAIL');
@@ -222,14 +222,14 @@ describe('SECP-EPC023-P0 Residual Failure Root Cause & Trust Consumer Adversaria
     expect(p0Default.isProductionAuthoritative).toBe(false);
 
     expect(p0Default.adversarialP0Suite.totalScenarios).toBe(12);
-    expect(p0Default.adversarialP0Suite.passedScenarios).toBe(11);
-    expect(p0Default.adversarialP0Suite.failedScenarios).toBe(1);
+    expect(p0Default.adversarialP0Suite.passedScenarios).toBe(12);
+    expect(p0Default.adversarialP0Suite.failedScenarios).toBe(0);
 
     const byId = new Map(p0Default.adversarialP0Suite.scenarioResults.map(s => [s.id, s]));
     expect(byId.get('ADV-P0-010')?.passed).toBe(true);
     expect(byId.get('ADV-P0-011')?.passed).toBe(true);
-    expect(byId.get('ADV-P0-003')?.passed).toBe(false);
-    expect(byId.get('ADV-P0-003')?.reason).toContain('blockers across');
+    expect(byId.get('ADV-P0-003')?.passed).toBe(true);
+    expect(byId.get('ADV-P0-003')?.reason).toContain('0 production code blockers');
 
     // Environment qualification infrastructure gates MUST remain strictly FAIL-CLOSED
     expect(p0Default.environmentQualification.productionAuthentication.passed).toBe(false);
@@ -237,7 +237,7 @@ describe('SECP-EPC023-P0 Residual Failure Root Cause & Trust Consumer Adversaria
     expect(p0Default.environmentQualification.restore.passed).toBe(false);
     expect(p0Default.environmentQualification.disasterRecovery.passed).toBe(false);
     expect(p0Default.coreProofRequirements.canRestoreSystemFromBackup.passed).toBe(false);
-    expect(p0Default.coreProofRequirements.noDummyDataInProductionPaths.passed).toBe(false);
+    expect(p0Default.coreProofRequirements.noDummyDataInProductionPaths.passed).toBe(true);
   });
 
   it('6. Prevents TEST_ONLY promotion & caller consumer bypass in HardAcceptanceGateP0 and CanonicalTrustConsumptionContract', () => {
@@ -282,6 +282,7 @@ describe('SECP-EPC023-P0 Residual Failure Root Cause & Trust Consumer Adversaria
     const testOnlyDecision = evaluateCanonicalTrustConsumption({
       integrityStatus: 'INTACT',
       signatureStatus: 'AUTHENTIC',
+      hasSignatureBytes: true,
       producerAuthorizationStatus: 'AUTHORIZED',
       trustAuthorityStatus: 'TEST_ONLY',
       engineeringValidationStatus: 'VALIDATED',

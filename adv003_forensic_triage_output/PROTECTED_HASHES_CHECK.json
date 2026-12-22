@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-22T08:17:51.427Z",
+  "allIntact": true,
+  "files": [
+    {
+      "file": "src/engine/certification/HardAcceptanceGate350.ts",
+      "expectedSha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "actualSha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "intact": true
+    },
+    {
+      "file": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "expectedSha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "actualSha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "intact": true
+    },
+    {
+      "file": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "expectedSha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "actualSha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "intact": true
+    },
+    {
+      "file": "src/engine/certification/Gate350P1RealBindings.ts",
+      "expectedSha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "actualSha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "intact": true
+    }
+  ],
+  "epc023OutputDirectoryUntouched": true,
+  "productionArtifactValidatorModified": false
+}

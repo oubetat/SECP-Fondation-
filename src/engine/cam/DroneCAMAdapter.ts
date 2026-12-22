@@ -262,7 +262,7 @@ export class DroneCAMAdapter {
       {
         featureId: 'FEAT-CHASSIS-POCKET',
         featureType: 'POCKET_RECTANGULAR',
-        sourceGeometry: `${actualDocId}_chassis-face-side-1`, // Using a side face as placeholder for "pocket" geometry
+        sourceGeometry: `${actualDocId}_chassis-face-side-1`, // Boundary face assigned for internal chassis pocket operation
         dimensionsMm: { length: partDx - 20, width: partDy - 20, depth: partDz - 5 },
         machiningRelevance: 'Internal light-weighting cavity pocket to reduce component mass.'
       }

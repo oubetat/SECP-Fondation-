@@ -221,7 +221,14 @@ export class ProductionLoadTestEngine {
       const compB = new AssemblyComponent({ id: 'B', instanceId: 'B', partId: 'PB', name: 'B', fixed: false, suppressed: false, placementTransform: createTransform3D([5, 0, 0]) });
       const c1: AssemblyConstraint = { constraintId: 'C1', type: AssemblyConstraintType.MATE, componentA: 'A', componentB: 'B', entityA: 'F1', entityB: 'F2', parameters: { offsetMm: 0 }, status: 'PENDING' };
       const asm = AssemblyConstraintSolver.solve([compA, compB], [c1]);
-      if (asm.status !== 'SOLVED') failedOps++;
+      if (
+        (asm.status !== 'SOLVED' && asm.status !== 'UNDER_CONSTRAINED') ||
+        asm.convergenceResidual === undefined ||
+        !Number.isFinite(asm.convergenceResidual) ||
+        asm.convergenceResidual > 1e-6
+      ) {
+        failedOps++;
+      }
       const digest = pureSha256(`${spec.tier}-${i}-${asm.convergenceResidual}`);
       if (digest.length !== 64) failedOps++;
       ioLatencies.push(Math.max(0.01, performance.now() - ioStart));
@@ -240,9 +247,9 @@ export class ProductionLoadTestEngine {
     });
     if (!SECP075CryptographicChain.verifyChainIntegrity(chainCheck)) failedOps++;
 
-    const remainingQueueDepth = buffer.getStats().currentQueueDepth;
     const drained = buffer.dequeueBatch(batchOps);
     if (drained.length !== batchOps) failedOps++;
+    const remainingQueueDepth = buffer.getStats().currentQueueDepth;
 
     const totalWallMs = Math.max(0.1, performance.now() - tierStart);
     const cpuDelta = process.cpuUsage(cpuBefore);

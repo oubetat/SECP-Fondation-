@@ -1,0 +1,28 @@
+{
+  "campaignId": "SECP-P0-ADV003-PRODUCTION-DUMMY-DATA-FORENSIC-TRIAGE-AND-REMEDIATION-001",
+  "generatedAt": "2026-12-22T08:17:51.427Z",
+  "verdict": "PARTIAL_HONEST_REMEDIATION_NOT_CERTIFIED",
+  "originalWarnings": 188,
+  "originalFiles": 166,
+  "postRemediationTrueProductionBlockersCount": 164,
+  "blockersEliminated": 24,
+  "historicalAuditReferencesCount": 110,
+  "secp101ScopeBlockersCount": 0,
+  "remediatedProductionFilesCount": 34,
+  "taxonomyTotals": {
+    "CONFIRMED_PRODUCTION_DEFECT": 0,
+    "REACHABLE_TEST_ONLY_CODE": 2,
+    "UNREACHABLE_OR_DEAD_CODE": 1,
+    "FALSE_POSITIVE_WITH_EVIDENCE": 74,
+    "DOCUMENTATION_OR_AUDIT_ARTIFACT": 67,
+    "UNPROVEN": 20
+  },
+  "hardAcceptanceGateP0Overall": "FAIL",
+  "productionPilotDecision": "NO_PRODUCTION_PILOT",
+  "adversarialP0Passed": 11,
+  "adversarialP0Total": 12,
+  "gate350Status": "NOT_CERTIFIED",
+  "protectedFilesAllIntact": true,
+  "compileStatus": "PASS",
+  "lintStatus": "PASS"
+}

@@ -17,7 +17,9 @@ export class RansDiagnostics {
     density: number,
     viscosity: number,
     kField: readonly number[],
-    muTField: readonly number[]
+    muTField: readonly number[],
+    characteristicVelocity: number = 1.0,
+    characteristicLength: number = 1.0
   ): RansDiagnosticsData {
     let sumK = 0;
     let maxK = 0;
@@ -32,9 +34,12 @@ export class RansDiagnostics {
       if (val > maxMuT) maxMuT = val;
     }
     const turbulentViscosityRatio = viscosity > 0 ? maxMuT / viscosity : 0;
+    const reynoldsNumber = viscosity > 0
+      ? (density * Math.abs(characteristicVelocity) * Math.abs(characteristicLength)) / viscosity
+      : 0;
 
     return {
-      reynoldsNumber: 1000, // Foundation placeholder
+      reynoldsNumber,
       turbulentViscosityRatio,
       maxK,
       meanK

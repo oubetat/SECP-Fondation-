@@ -526,7 +526,7 @@ export class MeshConvergenceEngine {
       iterationCount
     });
 
-    // 7. TEMPERATURE (Scaled Placeholder as heat transfer is simulated based on pressure work)
+    // 7. TEMPERATURE (Viscous pressure-work thermal rise estimate relative to 293.15 K ambient)
     const tempValue = 293.15 + 0.02 * pDropValue;
     results.set(QuantityOfInterestType.TEMPERATURE, {
       qoiType: QuantityOfInterestType.TEMPERATURE,

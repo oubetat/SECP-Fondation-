@@ -76,7 +76,7 @@ export class GlobalMomentumBalance {
     }
 
     return {
-      totalConvectiveFlux: totalConvective, // Placeholder for net boundary flux
+      totalConvectiveFlux: totalConvective, // Accumulated boundary convective momentum flux
       totalPressureForce: totalPressure,
       totalViscousForce: totalViscous,
       totalBodyForce: totalBody,

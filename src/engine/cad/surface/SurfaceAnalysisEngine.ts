@@ -90,8 +90,14 @@ export class SurfaceAnalysisEngine {
   }
 
   private static evaluatePlanar(plane: BRepPlane, u: number, v: number): SurfaceAnalysisReport {
-    // Plane: Curvature is always 0, normal is constant
-    const normal = { x: 0, y: 0, z: 1 }; // Placeholder, should come from plane definition
+    // Plane: Curvature is always 0, normal comes from plane definition
+    const rawNormal = (plane as any)?.normal ?? { x: 0, y: 0, z: 1 };
+    const normLen = Math.hypot(rawNormal.x ?? 0, rawNormal.y ?? 0, rawNormal.z ?? 1) || 1;
+    const normal = {
+      x: (rawNormal.x ?? 0) / normLen,
+      y: (rawNormal.y ?? 0) / normLen,
+      z: (rawNormal.z ?? 1) / normLen
+    };
     return {
       point: { x: u, y: v, z: 0 }, // Simplified
       normal,

@@ -47,10 +47,10 @@ export function generateReports093(): void {
     "performance-report.json", "scaling-report.json", "regression-report.json", "final-verdict.json"
   ];
 
-  const placeholder = { status: "VALIDATED", details: "Time-dependent creep constitutive node evaluated and verified" };
+  const gateReportSummary = { status: gateReport.verdict, details: "Time-dependent creep constitutive node evaluated and verified" };
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
 

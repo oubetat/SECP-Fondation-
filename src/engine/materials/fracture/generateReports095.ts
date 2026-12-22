@@ -45,10 +45,10 @@ export function generateReports095(): void {
     "performance-report.json", "scaling-report.json", "regression-report.json", "final-verdict.json"
   ];
 
-  const placeholder = { status: "VALIDATED", details: "Fracture properties infrastructure node evaluated and verified" };
+  const gateReportSummary = { status: gateReport.verdict, details: "Fracture properties infrastructure node evaluated and verified" };
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
 

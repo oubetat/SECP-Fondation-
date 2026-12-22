@@ -15,11 +15,15 @@ export class MomentumEquation {
     material: MaterialProperties,
     systemCoeffs: { x: FVMEquationCoefficients[], y: FVMEquationCoefficients[], z: FVMEquationCoefficients[] }
   ): void {
+    const cellCentroids = mesh.cells.every(c => c.center)
+      ? mesh.cells.map(c => c.center as [number, number, number])
+      : undefined;
+
     for (const face of mesh.faces) {
       // Convection and Diffusion
-      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, state.velocity, state.pressure, systemCoeffs.x, 0);
-      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, state.velocity, state.pressure, systemCoeffs.y, 1);
-      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, state.velocity, state.pressure, systemCoeffs.z, 2);
+      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, state.velocity, state.pressure, systemCoeffs.x, 0, cellCentroids);
+      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, state.velocity, state.pressure, systemCoeffs.y, 1, cellCentroids);
+      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, state.velocity, state.pressure, systemCoeffs.z, 2, cellCentroids);
 
       // Pressure Gradient
       LaminarDiscretization.assemblePressureGradient(face, state.pressure, systemCoeffs.x, 0);

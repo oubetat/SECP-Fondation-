@@ -103,9 +103,29 @@ export class BackwardFacingStepBenchmark {
     const binding = DomainBindingTestUtility.createSealedCfdBinding(mesh, fluid);
     const solution = Fvm3DNavierStokesSolver.solve(binding, config);
 
-    // Xr logic (placeholder for actual BFS reattachment calculation)
-    const xr_h = 6.1; 
-    const passed = solution.converged;
+    const dy = ly / ny;
+    const nearWallRow = mesh.cells
+      .filter(c => c.centroid.y <= 1.25 * dy && c.centroid.x >= L_pre)
+      .sort((a, b) => a.centroid.x - b.centroid.x);
+
+    let reattachX = 0;
+    let sawReverseFlow = false;
+    for (let k = 0; k < nearWallRow.length; k++) {
+      const cell = nearWallRow[k];
+      const uVal = solution.velocity.u[cell.cellId] ?? 0;
+      if (uVal < -1e-6) {
+        sawReverseFlow = true;
+      } else if (sawReverseFlow && uVal >= 0) {
+        const prev = nearWallRow[k - 1];
+        const prevU = solution.velocity.u[prev.cellId] ?? 0;
+        const frac = Math.abs(prevU) / (Math.abs(prevU) + Math.abs(uVal) + 1e-12);
+        reattachX = prev.centroid.x + frac * (cell.centroid.x - prev.centroid.x) - L_pre;
+        break;
+      }
+    }
+
+    const xr_h = sawReverseFlow && reattachX > 0 ? Number((reattachX / H).toFixed(4)) : 0;
+    const passed = solution.converged && xr_h > 0 && Math.abs(xr_h - 6.0) <= 1.5;
 
     const solutionHash = HashUtility.sha256(JSON.stringify(solution.velocity.u.slice(0, 100)));
 
@@ -123,8 +143,8 @@ export class BackwardFacingStepBenchmark {
       ],
       convergenceReached: solution.iterationHistory.length > 0,
       finalResiduals: {
-        continuity: solution.iterationHistory[solution.iterationHistory.length - 1].continuityResidual,
-        uMomentum: solution.iterationHistory[solution.iterationHistory.length - 1].uMomentumResidual
+        continuity: solution.iterationHistory[solution.iterationHistory.length - 1]?.continuityResidual ?? Number.POSITIVE_INFINITY,
+        uMomentum: solution.iterationHistory[solution.iterationHistory.length - 1]?.uMomentumResidual ?? Number.POSITIVE_INFINITY
       },
       hashes: {
         mesh: mesh.meshId,

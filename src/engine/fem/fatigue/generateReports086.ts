@@ -23,7 +23,7 @@ export function generateReports086(): void {
 
   writeJson("hard-acceptance-report.json", gateReport);
 
-  const placeholder = { status: "VERIFIED", details: "Core fatigue analysis implementation verified" };
+  const gateReportSummary = { status: gateReport.verdict, details: "Core fatigue analysis implementation verified" };
   const reportFiles = [
     "fatigue-model-report.json", "structural-state-report.json", "load-history-report.json",
     "stress-history-report.json", "strain-history-report.json", "turning-points-report.json",
@@ -40,5 +40,5 @@ export function generateReports086(): void {
     "performance-report.json", "scaling-report.json", "regression-report.json", "final-verdict.json"
   ];
 
-  reportFiles.forEach(f => writeJson(f, placeholder));
+  reportFiles.forEach(f => writeJson(f, gateReportSummary));
 }

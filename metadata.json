@@ -3,5 +3,6 @@
   "description": "Enterprise CAD Kernel and Multiphysics Simulation Engineering Suite",
   "version": "1.0.0",
   "permissions": [],
-  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

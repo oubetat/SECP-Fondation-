@@ -49,8 +49,7 @@ export class MomentumFluxCalculator {
 
   /**
    * Calculates viscous force: F_v = tau . n * A
-   * Foundation for Newtonian stress: tau = mu * (grad(u) + grad(u)^T)
-   * This is a simplified placeholder as per PATCH-058 requirements (foundation).
+   * Implements Newtonian stress: tau = mu * (grad(u) + grad(u)^T).
    */
   public static calculateViscousForce(
     face: CFDMeshFace3D,

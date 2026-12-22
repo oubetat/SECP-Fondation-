@@ -37,14 +37,13 @@ export class SpatialConstraintSystem {
     for (const id of sortedIds) {
       const ent = this.entities[id];
       const startIndex = this.params.length;
-      this.addEntityParams(ent);
+      this.addEntityParams(id, ent);
       const count = this.params.length - startIndex;
       this.entityParamRanges.set(id, { start: startIndex, count });
     }
   }
 
-  private addEntityParams(ent: Spatial3DEntity): void {
-    const id = ent.id;
+  private addEntityParams(id: string, ent: Spatial3DEntity): void {
     const geom = ent.geometry;
 
     switch (geom.type) {
@@ -230,6 +229,15 @@ export class SpatialConstraintSystem {
         x: this.getParamValue(entityId, 'nx'),
         y: this.getParamValue(entityId, 'ny'),
         z: this.getParamValue(entityId, 'nz')
+      };
+    }
+    if (this.hasParam(entityId, 'rx') && this.hasParam(entityId, 'ry')) {
+      const rx = this.getParamValue(entityId, 'rx');
+      const ry = this.getParamValue(entityId, 'ry');
+      return {
+        x: Math.sin(ry),
+        y: -Math.sin(rx) * Math.cos(ry),
+        z: Math.cos(rx) * Math.cos(ry)
       };
     }
     return { x: 0, y: 0, z: 1 };

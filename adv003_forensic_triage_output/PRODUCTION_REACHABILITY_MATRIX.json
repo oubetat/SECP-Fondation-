@@ -1,0 +1,1710 @@
+{
+  "generatedAt": "2026-12-22T08:17:51.427Z",
+  "entrypoints": [
+    "src/main.tsx",
+    "src/App.tsx",
+    "server.ts"
+  ],
+  "totalReachableFilesFromEntrypoints": 143,
+  "uniqueFindingFilesEvaluated": 142,
+  "productionReachableFindingFiles": 1,
+  "unreferencedFindingFiles": 4,
+  "files": [
+    {
+      "file": "src/engine/adse/p10/SensorRegistry.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 4,
+      "importers": [
+        "src/engine/adse/p10/ADSEP10Engine.ts",
+        "src/engine/adse/p10/MeasurementEngine.ts",
+        "src/engine/adse/p10/SensorGovernanceEngine.ts",
+        "src/engine/adse/p10/SensorPersistenceEngine.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p11/FailureRegistry.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/adse/p11/ADSEP11Engine.ts",
+        "src/engine/adse/p11/FailureGovernanceEngine.ts",
+        "src/engine/adse/p11/ReliabilityPersistenceEngine.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p6/ADSEP6ForensicAuditEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/adse/p6/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/adse/p6/ThermalConsistencyEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/adse/p6/ADSEP6ThermalEngine.ts",
+        "src/engine/adse/p6/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p6/ThermalInterfaceEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 5,
+      "importers": [
+        "src/engine/adse/p6/ADSEP6ThermalEngine.ts",
+        "src/engine/adse/p6/ThermalConsistencyEngine.ts",
+        "src/engine/adse/p6/ThermalImpactAnalyzer.ts",
+        "src/engine/adse/p6/ThermalPersistenceEngine.ts",
+        "src/engine/adse/p6/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p6/ThermalMaterialBindingEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 5,
+      "importers": [
+        "src/engine/adse/p6/ADSEP6ThermalEngine.ts",
+        "src/engine/adse/p6/ThermalConsistencyEngine.ts",
+        "src/engine/adse/p6/ThermalPersistenceEngine.ts",
+        "src/engine/adse/p6/ThermalRegistry.ts",
+        "src/engine/adse/p6/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p6/ThermalRegistry.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 8,
+      "importers": [
+        "src/engine/adse/p6/ADSEP6ThermalEngine.ts",
+        "src/engine/adse/p6/ThermalBoundaryEngine.ts",
+        "src/engine/adse/p6/ThermalConsistencyEngine.ts",
+        "src/engine/adse/p6/ThermalImpactAnalyzer.ts",
+        "src/engine/adse/p6/ThermalInterfaceEngine.ts",
+        "src/engine/adse/p6/ThermalPathEngine.ts",
+        "src/engine/adse/p6/ThermalPersistenceEngine.ts",
+        "src/engine/adse/p6/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p7/ADSEP7ForensicAuditEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/adse/p7/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/adse/p7/PowerConsistencyEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/adse/p7/ADSEP7PowerEngine.ts",
+        "src/engine/adse/p7/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p7/PowerRegistry.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 9,
+      "importers": [
+        "src/engine/adse/p7/ADSEP7PowerEngine.ts",
+        "src/engine/adse/p7/PowerBudgetEngine.ts",
+        "src/engine/adse/p7/PowerConsistencyEngine.ts",
+        "src/engine/adse/p7/PowerConversionAndStorageEngine.ts",
+        "src/engine/adse/p7/PowerImpactAnalyzer.ts",
+        "src/engine/adse/p7/PowerPersistenceEngine.ts",
+        "src/engine/adse/p7/PowerThermalCouplingEngine.ts",
+        "src/engine/adse/p7/PowerTopologyEngine.ts",
+        "src/engine/adse/p7/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p7/PowerTopologyEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 5,
+      "importers": [
+        "src/engine/adse/p7/ADSEP7PowerEngine.ts",
+        "src/engine/adse/p7/PowerBudgetEngine.ts",
+        "src/engine/adse/p7/PowerConsistencyEngine.ts",
+        "src/engine/adse/p7/PowerPersistenceEngine.ts",
+        "src/engine/adse/p7/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p8/ControlRegistry.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 7,
+      "importers": [
+        "src/engine/adse/p8/ADSEP8ControlEngine.ts",
+        "src/engine/adse/p8/ADSEP8ForensicAuditEngine.ts",
+        "src/engine/adse/p8/ControlArchitectureEngine.ts",
+        "src/engine/adse/p8/ControlExecutionEngine.ts",
+        "src/engine/adse/p8/ControlPersistenceEngine.ts",
+        "src/engine/adse/p8/index.ts",
+        "src/engine/release/__tests__/ADV003RemediationAdversarial.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p9/CommunicationRegistry.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 13,
+      "importers": [
+        "src/engine/adse/p9/ADSEP9CommunicationEngine.ts",
+        "src/engine/adse/p9/ADSEP9ForensicAuditEngine.ts",
+        "src/engine/adse/p9/CommunicationAnalysisEngine.ts",
+        "src/engine/adse/p9/CommunicationArchitectureEngine.ts",
+        "src/engine/adse/p9/CommunicationExecutionEngine.ts",
+        "src/engine/adse/p9/CommunicationFlowEngine.ts",
+        "src/engine/adse/p9/CommunicationGovernanceEngine.ts",
+        "src/engine/adse/p9/CommunicationImpactAnalyzer.ts",
+        "src/engine/adse/p9/CommunicationLinkEngine.ts",
+        "src/engine/adse/p9/CommunicationPersistenceEngine.ts",
+        "src/engine/adse/p9/CommunicationResultInvalidationEngine.ts",
+        "src/engine/adse/p9/CommunicationVerificationEngine.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/adse/p9/CommunicationVerificationEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/adse/p9/ADSEP9CommunicationEngine.ts",
+        "src/engine/adse/p9/CommunicationGovernanceEngine.ts",
+        "src/engine/adse/p9/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/assembly/joints/JointConstraintSolver.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 7,
+      "importers": [
+        "src/components/AssemblyWorkspace.tsx",
+        "src/engine/assembly/joints/HardAcceptanceGate227.ts",
+        "src/engine/assembly/joints/JointAdversarialRunner.ts",
+        "src/engine/assembly/kinematics/CanonicalKinematicsPipeline.ts",
+        "src/verification/patch033/__tests__/PATCH-033-MateCanonicalization.test.ts",
+        "src/verification/patch034/__tests__/PATCH-034-TransformRegeneration.test.ts",
+        "src/verification/patch035/__tests__/PATCH-035-AssemblyVerification.test.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/audit/CapabilityTruthMatrixEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/patch336/__tests__/PATCH-062-CapabilityTruthMatrix.test.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/audit/FrontendBackendReconciliationAuditEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/patch336/__tests__/PATCH-061-FrontendBackendReconciliationAudit.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/audit/PhantomAdversarialQualificationEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/patch336/__tests__/PATCH-064-PhantomAdversarialQualification.test.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/audit/FinalEngineeringClosureEngine.ts",
+        "src/verification/patch336/__tests__/PATCH-064-ZeroHiddenCapabilityAudit.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/patch336/__tests__/PATCH-063-ZeroPhantomCapabilityAudit.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/benchmark/cad/CADBenchmarkMetrics.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/benchmark/cad/CADBenchmarkRunner.ts",
+        "src/engine/benchmark/cad/HardAcceptanceGate171.ts",
+        "src/engine/benchmark/cad/__tests__/CADBenchmarkAntiFabrication.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/cad/direct/GeometricIntentRecognizer.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/cad/direct/DirectModelingEngine.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/cad/mold/MoldEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/cad/mold/MoldTruthAcceptanceGate.ts",
+        "src/verification/patch040/__tests__/PATCH-042-MoldTruth.test.ts",
+        "src/verification/post005/__tests__/POST-005-EngineeringCapability.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cad/mold/MoldTruthAcceptanceGate.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/patch040/__tests__/PATCH-042-MoldTruth.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/cad/reverse_engineering/ParametricReconstructionTruthGate.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/components/ParametricFeatureWorkbenchPanel.tsx",
+        "src/verification/patch040/__tests__/PATCH-047-ParametricReconstruction.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/cad/reverse_engineering/ReverseEngineeringTruthGate.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/patch040/__tests__/PATCH-046-ReverseEngineeringTruth.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/cad/surface/FillSurfaceBuilder.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/cad/surface/SurfaceEngine.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cad/surface/SheetMetalEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/cad/surface/SheetMetalTruthAcceptanceGate.ts",
+        "src/engine/patch035/FabricationEngineeringEngine.ts",
+        "src/verification/patch040/__tests__/PATCH-040-SheetMetalTruth.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cad/surface/SheetMetalTruthAcceptanceGate.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/patch040/__tests__/PATCH-040-SheetMetalTruth.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/cad/surface/SurfaceAnalysisEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/cad/surface/DeviationGapEngine.ts",
+        "src/engine/cad/surface/RealSurfaceEvaluationAcceptanceGate.ts",
+        "src/engine/patch035/IndustrialDesignEngine.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/cad/surface/SurfaceEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/cad-kernel/evaluator/SurfaceEvaluator.ts",
+        "src/engine/cad/surface/HardAcceptanceGate202.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cad-kernel/boolean/BooleanSplitter.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 4,
+      "importers": [
+        "src/engine/cad-kernel/boolean/AdvancedBooleanEngine.ts",
+        "src/engine/cad-kernel/boolean/BooleanAssembler.ts",
+        "src/engine/cad-kernel/boolean/BooleanEngine.ts",
+        "src/engine/cad-kernel/boolean/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cad-kernel/brep/BRepMutationGate277.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 16,
+      "importers": [
+        "src/engine/cad-kernel/healing/SurfaceSewingEngine.ts",
+        "src/engine/cad-kernel/history/DraftShellRibThinAcceptanceGate.ts",
+        "src/engine/cad-kernel/history/__tests__/CanonicalBRepMutationGate277.test.ts",
+        "src/engine/cad-kernel/history/__tests__/DraftShellRibThinCanonicalConvergence.test.ts",
+        "src/engine/cad-kernel/history/__tests__/HoleCanonicalConvergence.test.ts",
+        "src/engine/tool-qualification/__tests__/PROMPT-056-ForensicRootCauseTruth.test.ts",
+        "src/engine/viewport/DraftAction277.ts",
+        "src/engine/viewport/ExtrudeAction277.ts",
+        "src/engine/viewport/HoleAction277.ts",
+        "src/engine/viewport/LoftAction277.ts",
+        "src/engine/viewport/RevolveAction277.ts",
+        "src/engine/viewport/RibAction277.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/cad-kernel/brep/HoleEvaluator.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/cad-kernel/__tests__/WP04FeatureQualification.test.ts",
+        "src/engine/cad-kernel/history/FeatureExecution.ts",
+        "src/engine/cad-kernel/history/__tests__/HoleCanonicalConvergence.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cad-kernel/evaluator/SurfaceEvaluator.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/cad-kernel/history/FeatureExecution.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/cad-kernel/history/FeatureExecution.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 11,
+      "importers": [
+        "src/engine/cad-kernel/__tests__/CADKernelPhase1Qualification.test.ts",
+        "src/engine/cad-kernel/history/FeatureHistoryValidator.ts",
+        "src/engine/cad-kernel/history/FeatureRegenerator.ts",
+        "src/engine/cad-kernel/history/FeatureRegistry277.ts",
+        "src/engine/cad-kernel/history/__tests__/CanonicalEvaluatorRouting277.test.ts",
+        "src/engine/cad-kernel/history/__tests__/FeatureHistoryAdversarial.test.ts",
+        "src/engine/cad-kernel/history/__tests__/RealParametricMirror.test.ts",
+        "src/engine/cad-kernel/history/index.ts",
+        "src/engine/cad-kernel/parametric/ParametricRegenerationEngine.ts",
+        "src/engine/regeneration-proof/RegenerationNegativeProofs.ts",
+        "src/engine/tool-qualification/__tests__/PROMPT-056-ForensicRootCauseTruth.test.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/cad-kernel/registry/DesignToolContractRegistry.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 6,
+      "importers": [
+        "src/engine/cad-kernel/registry/CapabilityTruthGate.ts",
+        "src/engine/capabilities/CanonicalCapabilityResolver.ts",
+        "src/engine/capabilities/CapabilityMatrixAuditor.ts",
+        "src/engine/tool-qualification/ToolE2EQualificationEngine.ts",
+        "src/engine/tool-qualification/__tests__/PROMPT-056-ForensicRootCauseTruth.test.ts",
+        "src/verification/patch325c/__tests__/PATCH-325C-12CreationToolsCanonicalBinding.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/cad-kernel/ui/CanonicalDocumentUIAdapter.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 6,
+      "importers": [
+        "src/components/ParametricFeatureWorkbenchPanel.tsx",
+        "src/components/SketchEditorPanel.tsx",
+        "src/engine/validation/__tests__/FinalClosureAdversarial.test.ts",
+        "src/engine/validation/__tests__/RegenerationRuntimeIntegrity.test.ts",
+        "src/engine/viewport/FeatureManagementAction277.ts",
+        "src/engine/workbench/__tests__/WorkbenchProductionGovernanceForensics.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cam/DroneCAMAdapter.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 5,
+      "importers": [
+        "src/components/drone/DroneCAMWorkbench.tsx",
+        "src/components/drone/DroneEvidenceWorkbench.tsx",
+        "src/verification/verify-drone-cam-chassis.ts",
+        "src/verification/verify-drone-manufacturing-closure.ts",
+        "src/verification/verify-drone-reference-project.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/certification/Gate350P1RealBindings.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/certification/__tests__/Gate350P1RealBindings.test.ts",
+        "src/engine/reproducibility/__tests__/ExternalAttestationDurableReplayRevocation.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/certification/truth/CompetitiveCapabilityMatrix.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 6,
+      "importers": [
+        "src/components/certification/CompetitiveCapabilityMatrixPanel.tsx",
+        "src/engine/certification/Gate350P0CriticalBindings.ts",
+        "src/engine/certification/__tests__/Gate350P0CriticalBindings.test.ts",
+        "src/engine/certification/truth/__tests__/CompetitiveCapabilityMatrix.test.ts",
+        "src/engine/trust/__tests__/CanonicalTrustConsumptionContract.test.ts",
+        "src/engine/trust/__tests__/LegacyTrustContainmentParity.test.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/certification/truth/IndependentAuditPackage.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/components/certification/IndependentAuditPackagePanel.tsx",
+        "src/engine/certification/truth/__tests__/IndependentAuditPackage.test.ts",
+        "src/engine/industrial-os/HardAcceptanceGate190.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/cfd3d/conservation/momentum/GlobalMomentumBalance.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/cfd3d/conservation/momentum/HardAcceptanceGate058.ts",
+        "src/engine/cfd3d/conservation/momentum/__tests__/MomentumConservation.test.ts",
+        "src/engine/cfd3d/conservation/momentum/index.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/cfd3d/conservation/momentum/MomentumFluxCalculator.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 5,
+      "importers": [
+        "src/engine/cfd3d/conservation/momentum/HardAcceptanceGate058.ts",
+        "src/engine/cfd3d/conservation/momentum/MomentumConservationVerification.ts",
+        "src/engine/cfd3d/conservation/momentum/__tests__/MomentumAdversarial.test.ts",
+        "src/engine/cfd3d/conservation/momentum/__tests__/MomentumConservation.test.ts",
+        "src/engine/cfd3d/conservation/momentum/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/MeshConvergenceEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 9,
+      "importers": [
+        "src/components/cfd/MeshConvergenceWorkspace.tsx",
+        "src/components/cfd/TransientWorkspace.tsx",
+        "src/components/cfd/TurbulenceWorkspace.tsx",
+        "src/components/cfd/ValidationGateWorkspace.tsx",
+        "src/engine/cfd3d/solvers/HardAcceptanceGate247.ts",
+        "src/engine/cfd3d/solvers/HardAcceptanceGate248.ts",
+        "src/engine/cfd3d/solvers/rans/RansSolver248.ts",
+        "src/engine/cfd3d/solvers/transient/HardAcceptanceGate249.ts",
+        "src/engine/cfd3d/solvers/validation/ValidationGate250.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/laminar/ContinuityEquation.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/cfd3d/solvers/laminar/index.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/laminar/EnergyEquationAdapter.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/cfd3d/solvers/laminar/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarIteration.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/cfd3d/solvers/laminar/LaminarSolver.ts",
+        "src/engine/cfd3d/solvers/laminar/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarPressureVelocityCoupling.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/cfd3d/solvers/laminar/LaminarIteration.ts",
+        "src/engine/cfd3d/solvers/laminar/index.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarVerification.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/cfd3d/solvers/laminar/index.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/rans/RansTransportEquation.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/cfd3d/solvers/rans/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/crossdomain/CrossDomainConflictEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 5,
+      "importers": [
+        "src/components/PluginSdkPanel.tsx",
+        "src/engine/crossdomain/CrossDomainPersistenceService.ts",
+        "src/engine/crossdomain/tests/M9CrossDomainAdversarial.test.ts",
+        "src/engine/engineering_ai/__tests__/M10EngineeringIntelligenceAuthority.test.ts",
+        "src/engine/execution/CoreExecutionAuthority.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/custody/generateReports167.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/testRunner.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/digital_thread/EvidenceProvenanceAntiSpoofEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 8,
+      "importers": [
+        "src/engine/digital_thread/QuantitativeLossProfiler.ts",
+        "src/engine/digital_thread/__tests__/Phase3LossAccounting002Audit.test.ts",
+        "src/engine/digital_thread/__tests__/Phase3LossAccounting003AntiSpoof.test.ts",
+        "src/engine/digital_thread/__tests__/QuantitativeLossProfiler.test.ts",
+        "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts",
+        "src/engine/manufacturing/__tests__/WP_PHY_01_CMMAcquisitionBoundary.test.ts",
+        "src/engine/manufacturing/metrology/CMMHardwareAcquisitionAdapter.ts",
+        "src/engine/validation/__tests__/ResidualFailureAndTrustConsumerAdversarial.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/digital_thread/IndependentEvidenceAntiSpoofOracle.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/digital_thread/__tests__/Phase3LossAccounting003AntiSpoof.test.ts",
+        "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/digital_twin/RealTimeTelemetryEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/digital_twin/HardAcceptanceGate330.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/drawing/DrawingProductionGate285.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 0,
+      "importers": [],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/drone/production/Drone001BAdversarialEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/drone/__tests__/SECP-DRONE-001B-ProductionKernelIntegration.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/drone/production/Drone001BProductionTelemetry.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 4,
+      "importers": [
+        "src/engine/drone/production/Drone001BAdversarialEngine.ts",
+        "src/engine/drone/production/Drone001BEvidenceClosureEngine.ts",
+        "src/engine/drone/production/Drone001BProductionKernelEngine.ts",
+        "src/verification/drone/__tests__/SECP-DRONE-001B-ProductionKernelIntegration.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/eco/ECOEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/eco/HardAcceptanceGate116.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/engineering_ai/copilot/EngineeringCopilotCore.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/engineering_ai/copilot/HardAcceptanceGate138.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/engineering_ai/failure_detection/AIFailureDetectionService.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/components/AIFailureDetectionWorkbenchPanel.tsx",
+        "src/engine/engineering_ai/failure_detection/HardAcceptanceGate311.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/engineering_ai/optimization/DesignOptimizationEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/engineering_ai/optimization/HardAcceptanceGate136.ts",
+        "src/engine/engineering_ai/optimization/OptimizationVerificationGate.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/engineering_ai/simulation/Auditors.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/engineering_ai/simulation/SimulationDiagnosticEngine.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/epc/architecture/EPC018Verifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/epc/__tests__/EPC018.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/epc/dependency/EngineeringDependencyGraphService.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/epc/EPC007Verifier.ts",
+        "src/engine/epc/airframe/EPC019Verifier.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/epc/mission/EPC016Verifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/epc/__tests__/EPC016.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/epc/mission/MissionValidator.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/epc/__tests__/EPC016.test.ts",
+        "src/engine/epc/mission/EPC016Verifier.ts",
+        "src/engine/epc/mission/IndustrialDroneProofCase.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/epc/optimization/EPC029Verifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/epc/__tests__/EPC029.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/epc/propulsion/EPC023Verifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/epc/__tests__/EPC023.test.ts",
+        "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts",
+        "src/engine/validation/__tests__/ResidualFailureAndTrustConsumerAdversarial.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/epc/structural/EPC020Verifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/epc/__tests__/EPC020.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/evidence/EngineeringHashChainGate.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/evidence/__tests__/EngineeringHashChain.gate.test.ts",
+        "src/verification/p6/P6-002-CanonicalEvidenceIdentity.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/evidence/EvidenceVerificationGate.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/evidence/__tests__/EvidenceVerification.gate.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/evidence/integrity/EvidenceIntegrityProofSuite.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/patch336/__tests__/PATCH-060-EvidenceIntegrityProof.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/evidence/integrity/IndependentEvidenceIntegrityVerifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 8,
+      "importers": [
+        "src/engine/evidence/integrity/EvidenceIntegrityProofSuite.ts",
+        "src/verification/p6/P6-001-EvidenceAuthority.test.ts",
+        "src/verification/p6/P6-002-CanonicalEvidenceIdentity.test.ts",
+        "src/verification/p6/P6-012-TamperDetection.test.ts",
+        "src/verification/p6/P6-013-CrossRevisionMismatch.test.ts",
+        "src/verification/p6/P6-015-020-SecurityGates.test.ts",
+        "src/verification/p6/P6-023-VirtualGates.test.ts",
+        "src/verification/patch336/__tests__/PATCH-060-EvidenceIntegrityProof.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/fem/buckling/generateReports085.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/fem/buckling/__tests__/BucklingAnalysis.test.ts",
+        "src/engine/fem/buckling/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/fem/core/runUpgrade001Campaign.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 0,
+      "importers": [],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/fem/fatigue/generateReports086.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/fem/fatigue/__tests__/FatigueAnalysis.test.ts",
+        "src/engine/fem/fatigue/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/fem/kinematics/generateReports082.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/fem/kinematics/__tests__/LargeDeformation.test.ts",
+        "src/engine/fem/kinematics/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/fem/modal/generateReports084.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/fem/modal/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/fem/solvers/benchmarks/LinearSolverBenchmarks.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/fem/solvers/HardAcceptanceGate237.ts",
+        "src/engine/fem/solvers/index.ts"
+      ],
+      "classification": "REACHABLE_TEST_ONLY_CODE"
+    },
+    {
+      "file": "src/engine/fem/sparse/benchmarks/SparseMatrixBenchmarks.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/fem/sparse/HardAcceptanceGate236.ts",
+        "src/engine/fem/sparse/index.ts"
+      ],
+      "classification": "REACHABLE_TEST_ONLY_CODE"
+    },
+    {
+      "file": "src/engine/fem/thermal/ThermalElementIntegrator.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/fem/thermal/HardAcceptanceGate083.ts",
+        "src/engine/fem/thermal/__tests__/ThermalFEM.test.ts",
+        "src/engine/fem/thermal/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/fem/thermal/generateReports083.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/fem/thermal/__tests__/ThermalFEM.test.ts",
+        "src/engine/fem/thermal/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/fem/validation/generateReports088.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/fem/validation/__tests__/StructuralValidation.test.ts",
+        "src/engine/fem/validation/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/fem/verification/generateReports087.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/fem/verification/__tests__/StructuralVerification.test.ts",
+        "src/engine/fem/verification/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/interop/iges-fidelity/IGESFidelityEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/interop/iges-fidelity/__tests__/IGESFidelity.test.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 6,
+      "importers": [
+        "src/components/interop/CrossOrganizationPanel.tsx",
+        "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts",
+        "src/engine/epc/__tests__/SolverAndEvidenceAdversarial.test.ts",
+        "src/engine/interop/organization/HardAcceptanceGate169.ts",
+        "src/engine/interop/organization/__tests__/Gate169SignatureValidation.test.ts",
+        "src/engine/validation/__tests__/ResidualFailureAndTrustConsumerAdversarial.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/manufacturing/features/generateReports101.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/manufacturing/features/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/manufacturing/kinematics/generateReports103.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/manufacturing/kinematics/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/manufacturing/metrology/CMMHardwareAcquisitionAdapter.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts",
+        "src/engine/manufacturing/__tests__/WP_PHY_01_CMMAcquisitionBoundary.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/manufacturing/metrology/IndependentCMMAcquisitionOracle.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts",
+        "src/engine/manufacturing/__tests__/WP_PHY_01_CMMAcquisitionBoundary.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/manufacturing/state/generateReports097.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/manufacturing/state/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/manufacturing/toolLibrary/generateReports102.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/manufacturing/toolLibrary/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/MaterialTestBattery266.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/materials/HardAcceptanceGate266.ts",
+        "src/engine/materials/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/materials/creep/generateReports093.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/creep/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/fatigue/generateReports094.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/fatigue/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/fracture/generateReports095.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/fracture/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/generateReports089.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/generateReports090.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/heattreatment/generateReports096.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/heattreatment/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/plasticity/PlasticityEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/materials/plasticity/HardAcceptanceGate092.ts",
+        "src/engine/materials/plasticity/MaterialPointDriver.ts",
+        "src/engine/materials/plasticity/index.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/materials/plasticity/generateReports092.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/plasticity/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/provenance/generateReports098.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/provenance/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/qualification/generateReports100.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/qualification/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/temperature/generateReports091.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/temperature/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/materials/uncertainty/generateReports099.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/materials/uncertainty/index.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/patch035/FabricationEngineeringEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/verification/patch035/Patch035IndustrialBattery.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/persistence-proof/PersistenceNegativeProofs.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 3,
+      "importers": [
+        "src/engine/validation/HardAcceptanceGate057.ts",
+        "src/engine/validation/HardAcceptanceGateP0.ts",
+        "src/engine/validation/__tests__/HardAcceptanceGate057.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/persistence-proof/PersistenceProofVerifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 5,
+      "importers": [
+        "src/engine/persistence-proof/PersistenceNegativeProofs.ts",
+        "src/engine/persistence-proof/PersistencePositiveProofs.ts",
+        "src/engine/validation/DisasterRecoveryProofEngine.ts",
+        "src/engine/validation/HardAcceptanceGateP0.ts",
+        "src/engine/validation/__tests__/HardAcceptanceGate057.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/physics/electromagnetics/MagnetostaticSolver3D.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/physics/multiphysics/UnifiedPhysicsSolver3D.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/physics/materials/MaterialTypes.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 4,
+      "importers": [
+        "src/engine/physics/materials/MaterialModel.ts",
+        "src/engine/physics/materials/__tests__/MaterialAdversarial.test.ts",
+        "src/engine/physics/materials/__tests__/MaterialModel.test.ts",
+        "src/engine/physics/materials/index.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/physics/multiphysics/UnifiedPhysicsSolver3D.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 0,
+      "importers": [],
+      "classification": "UNREACHABLE_OR_DEAD_CODE"
+    },
+    {
+      "file": "src/engine/physics/thermal/IndependentAdjudicationAuditor004E.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/physics/electromagnetics/__tests__/AdjudicationAudit004E.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/predictive_engineering/IndependentPredictionVerifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/predictive_engineering/HardAcceptanceGate129.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/quality-metrology/MetrologyEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 16,
+      "importers": [
+        "src/engine/crossdomain/__tests__/IndustrialTruthChainAudit.test.ts",
+        "src/engine/crossdomain/__tests__/IndustrialTruthChainReconciliation.test.ts",
+        "src/engine/engineering_ai/__tests__/M10EvidenceBindingCrossDomainTruth.test.ts",
+        "src/engine/forensic/__tests__/ForensicTruthHardeningProofSuite.test.ts",
+        "src/engine/manufacturing-release/CertificateEngine.ts",
+        "src/engine/security/__tests__/SecurityBoundaryContainment.test.ts",
+        "src/engine/trust/CyberPhysicalCanonicalAdapter.ts",
+        "src/engine/trust/__tests__/AlternateAuthorityAdversarial.test.ts",
+        "src/engine/trust/__tests__/AuthoritativeCertificateBoundaryAdversarial.test.ts",
+        "src/engine/trust/__tests__/PhysicalEvidenceChain.test.ts",
+        "src/engine/trust/__tests__/PostCpis007CanonicalBinding.test.ts",
+        "src/engine/trust/__tests__/TrustAuthoritySealAdversarial.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/regeneration-proof/RegenerationNegativeProofs.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/validation/HardAcceptanceGate058.ts",
+        "src/engine/validation/__tests__/HardAcceptanceGate058.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/reproducibility/IndependentReproductionOracle.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 7,
+      "importers": [
+        "src/components/benchmark/ReproduciblePackagePanel.tsx",
+        "src/engine/reproducibility/HardAcceptanceGate183.ts",
+        "src/engine/reproducibility/ReproductionCryptographicAuthority.ts",
+        "src/engine/reproducibility/__tests__/ExternalAttestationDurableReplayRevocation.test.ts",
+        "src/engine/reproducibility/__tests__/Gate183RemediationAdversarial.test.ts",
+        "src/engine/reproducibility/__tests__/PersistentAttestationTamperRollbackResilience.test.ts",
+        "src/engine/trust/__tests__/ExternalMonotonicTrustAuthorityQualification.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/reproducibility/ReproducibilityEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/reproducibility/__tests__/EPC012.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/revision/BranchVariantEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/components/BranchVariantDesignPanel.tsx"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/revision/EcoManagementEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/components/EcoManagementPanel.tsx",
+        "src/engine/revision/ApprovalWorkflowEngine.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/round-trip/RoundTripNegativeProofs.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/validation/HardAcceptanceGate055.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/runtime_telemetry/IndependentRuntimeVerifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/runtime_telemetry/HardAcceptanceGate127.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/runtime_telemetry/RuntimeIdentityService.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/runtime_telemetry/HardAcceptanceGate127.ts",
+        "src/engine/runtime_telemetry/IndependentRuntimeVerifier.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/security/ProductionSecurityAuditEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 6,
+      "importers": [
+        "src/components/ProductionSecurityAuditDashboard.tsx",
+        "src/engine/security/HardAcceptanceGate347.ts",
+        "src/engine/validation/FactoryAcceptanceTestEngine.ts",
+        "src/engine/validation/FailureInjectionEngine.ts",
+        "src/engine/validation/SecurityProductionProofEngine.ts",
+        "src/engine/validation/SiteAcceptanceTestEngine.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/semantics/CapabilitySuccessValidators.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 5,
+      "importers": [
+        "src/engine/semantics/SuccessAuditMatrix.ts",
+        "src/engine/semantics/SuccessSemanticsNegativeProofs.ts",
+        "src/engine/semantics/SuccessSemanticsPositiveProofs.ts",
+        "src/engine/semantics/__tests__/SuccessSemantics.adversarial.test.ts",
+        "src/engine/semantics/__tests__/SuccessSemantics.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/semantics/SuccessSemanticsNegativeProofs.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/semantics/__tests__/SuccessSemantics.test.ts",
+        "src/engine/validation/HardAcceptanceGate052.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/state_sync/IndependentStateVerifier.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/state_sync/HardAcceptanceGate128.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/sync/SyncNegativeProofs.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/sync/__tests__/StateSyncEngine.test.ts",
+        "src/engine/validation/HardAcceptanceGate054.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/telemetry/EngineeringTelemetryEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 8,
+      "importers": [
+        "src/engine/kernel/EngineeringOS.ts",
+        "src/engine/telemetry/useEngineeringToolContext.ts",
+        "src/verification/verify-all-user-facing-tabs-mutation.ts",
+        "src/verification/verify-canonical-dynamic-truth-battery.ts",
+        "src/verification/verify-mutation-impact-matrix.ts",
+        "src/verification/verify-no-implicit-benchmark-battery.ts",
+        "src/verification/verify-post-ux-0061-default-factory-runtime.ts",
+        "src/verification/verify-real-reset-forensic.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/telemetry/EngineeringToolContext.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 8,
+      "importers": [
+        "src/components/CamPanel.tsx",
+        "src/engine/telemetry/CanonicalMetricsRegistry.ts",
+        "src/engine/telemetry/DerivedArtifactRegistry.ts",
+        "src/engine/telemetry/EngineeringDependencyGraph.ts",
+        "src/engine/telemetry/EngineeringEvidenceResolver.ts",
+        "src/engine/telemetry/EngineeringTelemetryEngine.ts",
+        "src/engine/telemetry/ToolContextResolver.ts",
+        "src/engine/telemetry/useEngineeringToolContext.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/telemetry/useEngineeringToolContext.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 6,
+      "importers": [
+        "src/components/AssemblyEnginePanel.tsx",
+        "src/components/BomPanel.tsx",
+        "src/components/CamPanel.tsx",
+        "src/components/FluidPowerPanel.tsx",
+        "src/components/SimulationCaePanel.tsx",
+        "src/components/SketcherPanel.tsx"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/tool-qualification/ToolNegativeProofs.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 1,
+      "importers": [
+        "src/engine/validation/HardAcceptanceGate056.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/topology/TopologyLineageProofEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 17,
+      "importers": [
+        "src/engine/topology/TopologyAdversarialRebindingSuite.ts",
+        "src/engine/topology/TopologyLineageProofVerifier.ts",
+        "src/engine/topology/__tests__/CanonicalDerivedArtifactBindingSuite.ts",
+        "src/engine/topology/__tests__/ProductionConsumerEnforcementSuite.ts",
+        "src/verification/p4/P4ExecutableConvergence.test.ts",
+        "src/verification/p5/P5-001-CADAssemblyAssociativity.test.ts",
+        "src/verification/p5/P5-002-CADFEMAssociativity.test.ts",
+        "src/verification/p5/P5-003-CADCFDAssociativity.test.ts",
+        "src/verification/p5/P5-004-CADCAMAssociativity.test.ts",
+        "src/verification/p5/P5-005-CrossDomainDependencyGraph.test.ts",
+        "src/verification/p6/P6-006-AssemblyEvidence.test.ts",
+        "src/verification/patch040/PATCH040-HierarchicalAssembly.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/trust/CanonicalTrustConsumptionContract.ts",
+      "exists": true,
+      "productionReachable": true,
+      "importerCount": 18,
+      "importers": [
+        "server.ts",
+        "src/components/ProductionCertificationDashboard.tsx",
+        "src/engine/certification/Gate350P0CriticalBindings.ts",
+        "src/engine/certification/Gate350P1RealBindings.ts",
+        "src/engine/certification/HardAcceptanceGate163.ts",
+        "src/engine/certification/HardAcceptanceGate164.ts",
+        "src/engine/certification/HardAcceptanceGate165.ts",
+        "src/engine/certification/HardAcceptanceGate166.ts",
+        "src/engine/certification/HardAcceptanceGate350.ts",
+        "src/engine/certification/SimulationCertificateEngine.ts",
+        "src/engine/certification/truth/EngineeringTruthCertificateEngine.ts",
+        "src/engine/certification/truth/EngineeringTruthCertificateVerifier.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/trust/ExternalMonotonicTrustAuthorityContract.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 4,
+      "importers": [
+        "src/engine/reproducibility/HardAcceptanceGate183.ts",
+        "src/engine/reproducibility/IndependentReproductionOracle.ts",
+        "src/engine/reproducibility/PersistentExternalAttestationStateAuthority.ts",
+        "src/engine/trust/__tests__/ExternalMonotonicTrustAuthorityQualification.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/validation/baseline/BaselineTruthEvidence.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/validation/baseline/BaselineTruthCollector.ts",
+        "src/engine/validation/baseline/__tests__/BaselineTruth.test.ts"
+      ],
+      "classification": "UNPROVEN"
+    },
+    {
+      "file": "src/engine/validation/baseline/BaselineTruthReport.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 0,
+      "importers": [],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/verification/DroneProofGate.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/components/verification/DroneProofGatePanel.tsx",
+        "src/engine/verification/__tests__/DroneProofGate.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/verification/DroneProofReport.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 7,
+      "importers": [
+        "src/components/verification/DroneProofGatePanel.tsx",
+        "src/components/verification/DroneProofReportPanel.tsx",
+        "src/engine/verification/DroneProofGate.ts",
+        "src/engine/verification/EngineeringProofHierarchy.ts",
+        "src/engine/verification/__tests__/DroneProofGate.test.ts",
+        "src/engine/verification/__tests__/DroneProofReport.test.ts",
+        "src/engine/verification/__tests__/EngineeringProofHierarchy.test.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    },
+    {
+      "file": "src/engine/verification/portal/IndependentVerificationEngine.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 8,
+      "importers": [
+        "src/components/verification/VerificationPortal.tsx",
+        "src/engine/epc/__tests__/SignatureAuthorityRemediationAdversarial.test.ts",
+        "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts",
+        "src/engine/validation/HardAcceptanceGateP0.ts",
+        "src/engine/validation/SecurityProductionProofEngine.ts",
+        "src/engine/validation/__tests__/ResidualFailureAndTrustConsumerAdversarial.test.ts",
+        "src/engine/verification/portal/HardAcceptanceGate168.ts",
+        "src/engine/verification/portal/__tests__/IndependentVerificationCrypto.test.ts"
+      ],
+      "classification": "FALSE_POSITIVE_WITH_EVIDENCE"
+    },
+    {
+      "file": "src/engine/viewport/HoleAction277.ts",
+      "exists": true,
+      "productionReachable": false,
+      "importerCount": 2,
+      "importers": [
+        "src/engine/cad-kernel/history/__tests__/HoleCanonicalConvergence.test.ts",
+        "src/engine/viewport/CanonicalIntentDispatcher277.ts"
+      ],
+      "classification": "DOCUMENTATION_OR_AUDIT_ARTIFACT"
+    }
+  ]
+}

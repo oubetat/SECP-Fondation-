@@ -12,6 +12,24 @@
  *   `backendStatus === 'PROVISIONED'` or `externalRootAnchorVerified === true`
  *   in this unprovisioned runtime.
  * - Does NOT create a second trust authority or producer registry.
+ *
+ * KNOWN LIMITATION (current unprovisioned runtime — fail-closed by design):
+ * 1. `externalRootAnchorVerified` is hardcoded to `false` for all registered authorities.
+ * 2. `isProductionAuthoritative` ALWAYS returns `false` for every authority candidate.
+ * 3. `PRODUCTION` authorities with `backendStatus === 'PROVISIONED'` or
+ *    `externalRootAnchorVerified === true` are unconditionally rejected.
+ * 4. Global `authorityId` uniqueness is NOT enforced here (multiple ephemeral `TEST_ONLY`
+ *    instances share the default ID `SECP-TEST-ONLY-TRUST-AUTHORITY` across test suites);
+ *    instance identity is isolated strictly via the private `WeakMap`.
+ *
+ * REQUIRED CHANGES WHEN REAL PKI/KMS/HSM IS PROVISIONED:
+ * - Update BOTH `CanonicalAuthorityBrand.ts` and `TrustedProducerAuthority.ts` together
+ *   (never relax the guard with a bare boolean environment variable alone).
+ * - Verify the external root anchor cryptographically before storing
+ *   `externalRootAnchorVerified: record.externalRootAnchorVerified`.
+ * - Enforce global `authorityId` uniqueness for `PRODUCTION` authorities against the
+ *   provisioned external registry/KMS key namespace.
+ * - Re-verify `validateCanonicalAuthorityPort` consumers and Gate350 bindings.
  */
 
 import type {
@@ -62,6 +80,7 @@ export function registerCanonicalAuthorityBrand(
     );
   }
 
+  // Intentionally stored as false in this unprovisioned runtime; see KNOWN LIMITATION header.
   CANONICAL_AUTHORITY_BRANDS.set(
     instance,
     Object.freeze({
@@ -105,7 +124,12 @@ export interface CanonicalAuthorityPortValidation {
 /**
  * Validates any runtime `trustAuthority` candidate passed into a consumer
  * (gate, certification engine, verifier, API, or UI).
- * Strictly rejects spoofed duck-typed objects and inconsistent status claims.
+ * Strictly rejects spoofed duck-typed objects, prototype clones, Proxies,
+ * throwing `getStatus()` implementations, and inconsistent status claims.
+ *
+ * @returns `isProductionAuthoritative: false` for ALL authorities in the current
+ *          unprovisioned runtime until external PKI/KMS/HSM is provisioned and
+ *          this module is updated alongside `TrustedProducerAuthority.ts`.
  */
 export function validateCanonicalAuthorityPort(candidate: unknown): CanonicalAuthorityPortValidation {
   if (candidate === undefined || candidate === null) {
@@ -136,7 +160,17 @@ export function validateCanonicalAuthorityPort(candidate: unknown): CanonicalAut
     });
   }
 
-  const status = statusFn.call(candidate);
+  let status: Record<string, unknown>;
+  try {
+    status = statusFn.call(candidate);
+  } catch (err) {
+    return Object.freeze({
+      valid: false,
+      backendStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      reason: `Trust authority getStatus() threw: ${err instanceof Error ? err.message : String(err)}`
+    });
+  }
   if (
     !status ||
     status.authorityId !== brand.authorityId ||

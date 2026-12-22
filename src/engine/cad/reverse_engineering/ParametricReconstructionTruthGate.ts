@@ -39,7 +39,7 @@ export class ParametricReconstructionTruthGate {
     // and geometric/topological references to be considered an engineering feature.
     if (!candidate.parameters || candidate.parameters.length === 0) return false;
     
-    // A canonical feature must resolve references. For mock/test purposes we enforce references array exists.
+    // A canonical feature must resolve non-empty geometric references.
     if (!candidate.references || candidate.references.length === 0) return false;
     
     // We map supported features. If it's a known unsupported one, return false.

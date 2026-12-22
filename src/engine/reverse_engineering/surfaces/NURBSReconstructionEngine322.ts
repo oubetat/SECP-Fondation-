@@ -92,12 +92,112 @@ export class NURBSReconstructionEngine322 {
   }
 
   /**
-   * Evaluate Surface at (u,v) parameters
+   * Evaluate Surface at (u,v) parameters using tensor-product rational Cox-de Boor B-spline basis
    */
   public evaluate(surface: NURBSSurface, u: number, v: number): Point3D {
-    // In a real implementation, this uses De Boor's algorithm or similar
-    // Placeholder logic for the evaluator framework
-    return { x: u * 100, y: v * 100, z: 0 };
+    const numU = surface.controlPoints.length;
+    const numV = numU > 0 ? surface.controlPoints[0].length : 0;
+    if (numU === 0 || numV === 0) {
+      throw new Error('INVALID_NURBS_SURFACE: Empty control point net');
+    }
+
+    const uMin = surface.domainU?.[0] ?? surface.knotsU[surface.degreeU];
+    const uMax = surface.domainU?.[1] ?? surface.knotsU[surface.knotsU.length - surface.degreeU - 1];
+    const vMin = surface.domainV?.[0] ?? surface.knotsV[surface.degreeV];
+    const vMax = surface.domainV?.[1] ?? surface.knotsV[surface.knotsV.length - surface.degreeV - 1];
+
+    const uClamped = Math.max(uMin, Math.min(uMax, u));
+    const vClamped = Math.max(vMin, Math.min(vMax, v));
+
+    const basisU = this.computeBSplineBasis(surface.degreeU, surface.knotsU, numU, uClamped);
+    const basisV = this.computeBSplineBasis(surface.degreeV, surface.knotsV, numV, vClamped);
+
+    let sumX = 0;
+    let sumY = 0;
+    let sumZ = 0;
+    let weightSum = 0;
+
+    for (let i = 0; i < numU; i++) {
+      const nu = basisU[i];
+      if (nu === 0) continue;
+      for (let j = 0; j < numV; j++) {
+        const nv = basisV[j];
+        if (nv === 0) continue;
+        const cp = surface.controlPoints[i][j];
+        const w = cp.weight > 0 ? cp.weight : 1.0;
+        const rationalBasis = nu * nv * w;
+        sumX += rationalBasis * cp.x;
+        sumY += rationalBasis * cp.y;
+        sumZ += rationalBasis * cp.z;
+        weightSum += rationalBasis;
+      }
+    }
+
+    if (Math.abs(weightSum) < 1e-15) {
+      throw new Error('INVALID_NURBS_WEIGHT_SUM: Zero basis weight sum during surface evaluation');
+    }
+
+    return {
+      x: sumX / weightSum,
+      y: sumY / weightSum,
+      z: sumZ / weightSum
+    };
+  }
+
+  private computeBSplineBasis(degree: number, knots: number[], cpCount: number, t: number): number[] {
+    const N = new Array<number>(cpCount).fill(0);
+    if (knots.length !== cpCount + degree + 1) {
+      throw new Error(`INVALID_KNOT_VECTOR: Expected length ${cpCount + degree + 1}, got ${knots.length}`);
+    }
+
+    const tStart = knots[degree];
+    const tEnd = knots[cpCount];
+    if (Math.abs(t - tEnd) < 1e-14 || t >= tEnd) {
+      N[cpCount - 1] = 1.0;
+      return N;
+    }
+
+    const span = this.findKnotSpan(cpCount - 1, degree, t < tStart ? tStart : t, knots);
+    const left = new Array<number>(degree + 1).fill(0);
+    const right = new Array<number>(degree + 1).fill(0);
+    const localN = new Array<number>(degree + 1).fill(0);
+    localN[0] = 1.0;
+
+    for (let j = 1; j <= degree; j++) {
+      left[j] = t - knots[span + 1 - j];
+      right[j] = knots[span + j] - t;
+      let saved = 0.0;
+      for (let r = 0; r < j; r++) {
+        const denom = right[r + 1] + left[j - r];
+        const temp = Math.abs(denom) > 1e-15 ? localN[r] / denom : 0.0;
+        localN[r] = saved + right[r + 1] * temp;
+        saved = left[j - r] * temp;
+      }
+      localN[j] = saved;
+    }
+
+    for (let j = 0; j <= degree; j++) {
+      const idx = span - degree + j;
+      if (idx >= 0 && idx < cpCount) {
+        N[idx] = localN[j];
+      }
+    }
+    return N;
+  }
+
+  private findKnotSpan(nMax: number, degree: number, t: number, knots: number[]): number {
+    if (t >= knots[nMax + 1]) return nMax;
+    if (t <= knots[degree]) return degree;
+    let low = degree;
+    let high = nMax + 1;
+    let mid = Math.floor((low + high) / 2);
+    while (t < knots[mid] || t >= knots[mid + 1]) {
+      if (t < knots[mid]) high = mid;
+      else low = mid;
+      mid = Math.floor((low + high) / 2);
+      if (high - low <= 1) break;
+    }
+    return mid;
   }
 
   /**

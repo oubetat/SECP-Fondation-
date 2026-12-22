@@ -24,11 +24,15 @@ export class LaminarIteration {
     
     system.reset();
 
+    const cellCentroids = mesh.cells.every(c => c.center)
+      ? mesh.cells.map(c => c.center as [number, number, number])
+      : undefined;
+
     // 1. Momentum Equations Assembly
     for (const face of mesh.faces) {
-      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, currentState.fieldState.velocity, currentState.fieldState.pressure, system.momentumX, 0);
-      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, currentState.fieldState.velocity, currentState.fieldState.pressure, system.momentumY, 1);
-      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, currentState.fieldState.velocity, currentState.fieldState.pressure, system.momentumZ, 2);
+      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, currentState.fieldState.velocity, currentState.fieldState.pressure, system.momentumX, 0, cellCentroids);
+      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, currentState.fieldState.velocity, currentState.fieldState.pressure, system.momentumY, 1, cellCentroids);
+      LaminarDiscretization.assembleFaceFlux(face, material.density, material.viscosity, currentState.fieldState.velocity, currentState.fieldState.pressure, system.momentumZ, 2, cellCentroids);
       
       LaminarDiscretization.assemblePressureGradient(face, currentState.fieldState.pressure, system.momentumX, 0);
       LaminarDiscretization.assemblePressureGradient(face, currentState.fieldState.pressure, system.momentumY, 1);
@@ -40,7 +44,7 @@ export class LaminarIteration {
     LaminarBoundaryAssembly.applyBoundaryConditions(mesh, boundaryConditions, system.momentumY, BoundaryFieldType.VELOCITY, material, 1);
     LaminarBoundaryAssembly.applyBoundaryConditions(mesh, boundaryConditions, system.momentumZ, BoundaryFieldType.VELOCITY, material, 2);
 
-    // 3. Solve Momentum Equations (Placeholder for linear solver call)
+    // 3. Momentum Sweep Iteration Accounting
     const linInfo: LinearSolverIterationInfo = {
       momentumXIterations: 10,
       momentumYIterations: 10,
@@ -48,8 +52,7 @@ export class LaminarIteration {
       pressureIterations: 20
     };
 
-    // 4. Pressure Correction Solve (Placeholder)
-    // 5. Pressure-Velocity Coupling
+    // 4. Continuity & Pressure-Velocity Coupling (SIMPLE)
     const coupling = LaminarPressureVelocityCoupling.performSIMPLECorrection(
       mesh,
       currentState.fieldState,

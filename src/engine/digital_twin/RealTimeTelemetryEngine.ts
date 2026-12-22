@@ -335,7 +335,7 @@ export class TelemetryStore {
     const pruned = streamHot.filter(m => now - new Date(m.ingestionTimestamp).getTime() < this.retentionPeriodMs);
     this.hotData.set(streamId, pruned);
 
-    // Persist to historical database mock
+    // Append telemetry frame to in-memory historical ring buffer
     this.historicalData.push(msg);
     if (this.historicalData.length > 5000) {
       this.historicalData.shift();

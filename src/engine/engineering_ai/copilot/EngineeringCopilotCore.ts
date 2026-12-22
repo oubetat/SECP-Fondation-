@@ -52,7 +52,7 @@ export class EngineeringCopilotCore {
       proposalId: `PROP-${Date.now()}`,
       action: intent.operation,
       target,
-      currentState: context.geometryState, // Mock
+      currentState: context.geometryState, // Snapshot of canonical geometry state at proposal time
       proposedState,
       reason,
       expectedImpact: 'Pending analysis',

@@ -5,6 +5,7 @@
 
 import { RansSolverResultData } from './RansSolverResult';
 import { RansSolverVerdict, TurbulenceStateVerdict, RansClosureCapability } from './RansSolverTypes';
+import { pureSha256 } from '../../../../polyfills/crypto';
 
 export interface RansSolverEvidenceData {
   readonly runId: string;
@@ -36,35 +37,51 @@ export interface RansSolverEvidenceData {
 }
 
 export class RansEvidence {
-  public static generate(result: RansSolverResultData): RansSolverEvidenceData {
+  public static generate(result: RansSolverResultData, evaluatedMassImbalance?: number): RansSolverEvidenceData {
     const timestamp = new Date().toISOString();
+    const inputHashes = {
+      mesh: result.meshHash,
+      material: result.materialHash,
+      boundaryConditions: result.boundaryConditionHash,
+      initialState: result.initialStateHash,
+      configuration: result.configHash
+    };
+    const massImbalance = evaluatedMassImbalance !== undefined && Number.isFinite(evaluatedMassImbalance)
+      ? evaluatedMassImbalance
+      : result.residualMetrics.continuity;
+    const metrics = {
+      iterationCount: result.iterationCount,
+      finalResidual: result.residualMetrics.maxResidual,
+      massImbalance
+    };
+    const verdicts = {
+      convergence: result.convergenceState,
+      turbulenceState: result.turbulenceStateVerdict,
+      closureCapability: result.closureCapability
+    };
+    const canonicalPayload = JSON.stringify({
+      runId: result.runId,
+      solverVersion: result.solverVersion,
+      formulation: result.formulation,
+      inputHashes,
+      finalStateHash: result.finalStateHash,
+      metrics,
+      verdicts
+    });
+    const evidenceHash = pureSha256(canonicalPayload);
     return {
       runId: result.runId,
       solverVersion: result.solverVersion,
       formulation: result.formulation,
-      inputHashes: {
-        mesh: result.meshHash,
-        material: result.materialHash,
-        boundaryConditions: result.boundaryConditionHash,
-        initialState: result.initialStateHash,
-        configuration: result.configHash
-      },
+      inputHashes,
       outputHashes: {
         finalState: result.finalStateHash,
-        evidence: `rans-evidence-hash-${result.runId}`
+        evidence: evidenceHash
       },
-      metrics: {
-        iterationCount: result.iterationCount,
-        finalResidual: result.residualMetrics.maxResidual,
-        massImbalance: 0.0 // Placeholder for evaluated balance
-      },
-      verdicts: {
-        convergence: result.convergenceState,
-        turbulenceState: result.turbulenceStateVerdict,
-        closureCapability: result.closureCapability
-      },
+      metrics,
+      verdicts,
       timestamp,
-      signature: `secp-sig-rans-${result.runId}`
+      signature: `SECP_LOCAL_INTEGRITY_SEAL_NO_HSM:${evidenceHash}`
     };
   }
 }

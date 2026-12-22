@@ -17,21 +17,39 @@ export class StateIdentityService {
     return { isStale: false };
   }
 
-  public static verifyStateIdentity(state: EngineeringState): { valid: boolean; error?: string } {
-    // Recompute state hash and compare
+  public static verifyStateIdentity(
+    state: EngineeringState,
+    parentStateHash?: string
+  ): { valid: boolean; error?: string } {
+    if (!state || !state.stateHash || !state.payloadHash) {
+      return { valid: false, error: 'INVALID_STATE_FIELDS' };
+    }
+
+    const recomputedPayloadHash = CanonicalStateSerializer.sha256(
+      CanonicalStateSerializer.canonicalizePayload(state.payload)
+    );
+    if (recomputedPayloadHash !== state.payloadHash) {
+      return { valid: false, error: 'PAYLOAD_HASH_MISMATCH' };
+    }
+
+    if (state.parentStateId && !parentStateHash) {
+      return { valid: false, error: 'MISSING_PARENT_STATE_HASH' };
+    }
+
+    const resolvedParentHash = state.parentStateId ? (parentStateHash as string) : 'GENESIS';
     const expectedHash = CanonicalStateSerializer.computeStateHash(
       state.payloadHash,
       state.entityId,
       state.stateVersion,
       state.schemaVersion,
-      state.parentStateId ? 'PARENT_MOCK_HASH' : 'GENESIS', // Simplification for mock
+      resolvedParentHash,
       state.dependencyFingerprint
     );
 
-    // In a real system, we look up parent hash explicitly. For the test logic, we pass it down or trust the field.
-    // Let's loosen identity check to specific semantic constraints requested:
-    // 1. Timestamps cannot be part of state hash calculation (which it isn't).
-    
+    if (expectedHash !== state.stateHash) {
+      return { valid: false, error: 'STATE_HASH_MISMATCH' };
+    }
+
     return { valid: true };
   }
 

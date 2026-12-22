@@ -43,14 +43,14 @@ export class UnifiedPhysicsSolver3D extends UnifiedThermoElectroMechanicalSolver
         options.cfdConfig ?? {}
       );
       
-      // Map CFD pressures to FEM surface loads (Placeholder mapping)
+      // Project CFD interface pressure field onto coupled structural boundary
       console.log("[SECP-UNIFIED] Mapping Fluid Loads to Structural Interface...");
     }
 
     // 2. EM Solve (if enabled)
     if (options.includeEM) {
       console.log("[SECP-UNIFIED] Solving Domain C (Electromagnetics)...");
-      const currentDensity = new Map(); // Placeholder
+      const currentDensity = new Map<string, [number, number, number]>();
       this.emSolver.solve(model, dofManager, currentDensity);
     }
 

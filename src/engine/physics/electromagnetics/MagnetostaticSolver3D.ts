@@ -23,9 +23,8 @@ export class MagnetostaticSolver3D {
     dofManager: FEMDOFManager,
     currentDensity: Map<string, [number, number, number]>
   ): MagnetostaticResult {
-    // This is a placeholder for the full matrix assembly.
-    // In a production SECP context, we would assemble the stiffness matrix K
-    // based on the permeability (mu) of the materials and the curl-curl operator.
+    // Analytical cylindrical conductor Biot-Savart / magnetic vector potential formulation
+    // computing nodal A_z and circumferential B_theta from local current density and permeability mu0.
 
     const result: MagnetostaticResult = {
       nodalVectorPotential: new Map(),

@@ -1,0 +1,3513 @@
+{
+  "campaignId": "SECP-P0-ADV003-PRODUCTION-DUMMY-DATA-FORENSIC-TRIAGE-AND-REMEDIATION-001",
+  "generatedAt": "2026-12-22T08:17:51.427Z",
+  "scannedFiles": 3915,
+  "originalBaselineWarnings": 188,
+  "originalBaselineFiles": 166,
+  "postRemediationTrueProductionBlockersCount": 164,
+  "postRemediationHistoricalAuditReferencesCount": 110,
+  "postRemediationSecp101ScopeBlockersCount": 0,
+  "taxonomyTotals": {
+    "CONFIRMED_PRODUCTION_DEFECT": 0,
+    "REACHABLE_TEST_ONLY_CODE": 2,
+    "UNREACHABLE_OR_DEAD_CODE": 1,
+    "FALSE_POSITIVE_WITH_EVIDENCE": 74,
+    "DOCUMENTATION_OR_AUDIT_ARTIFACT": 67,
+    "UNPROVEN": 20
+  },
+  "totalClassifiedEntries": 164,
+  "findings": [
+    {
+      "findingId": "ADV003-001",
+      "file": "src/engine/adse/p10/SensorRegistry.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p10/SensorRegistry.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 4,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 15,
+          "text": "if (!sensor.sensorId || sensor.sensorId.startsWith('FORGED') || sensor.sensorId.includes('FAKE')) {"
+        },
+        {
+          "line": 40,
+          "text": "if (cert.id.startsWith('FORGED') || cert.id.includes('FAKE')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-002",
+      "file": "src/engine/adse/p11/FailureRegistry.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p11/FailureRegistry.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 14,
+          "text": "if (!fm.failureModeId || fm.failureModeId.startsWith('FORGED') || fm.failureModeId.includes('FAKE')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-003",
+      "file": "src/engine/adse/p6/ADSEP6ForensicAuditEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p6/ADSEP6ForensicAuditEngine.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 70,
+          "text": "models.every(m => !m.thermalId.includes('FAKE') && !m.thermalId.includes('FORGED')),"
+        },
+        {
+          "line": 124,
+          "text": "interfaces.every(i => !!i.p5InterfaceId && !i.p5InterfaceId.includes('FAKE')),"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-004",
+      "file": "src/engine/adse/p6/ThermalConsistencyEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p6/ThermalConsistencyEngine.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 70,
+          "text": "if (!m.thermalId || m.thermalId.includes('FAKE') || m.thermalId.includes('FORGED')) {"
+        },
+        {
+          "line": 84,
+          "text": "if (!r.canonicalGeometryId || r.canonicalGeometryId.includes('FAKE') || r.canonicalGeometryId.includes('NON_CANONICAL')) {"
+        },
+        {
+          "line": 121,
+          "text": "if (!i.p5InterfaceId || i.p5InterfaceId.includes('FAKE')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-005",
+      "file": "src/engine/adse/p6/ThermalInterfaceEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p6/ThermalInterfaceEngine.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 5,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 45,
+          "text": "if (!params.p5InterfaceId || params.p5InterfaceId.startsWith('FAKE') || params.p5InterfaceId.startsWith('FORGED')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-006",
+      "file": "src/engine/adse/p6/ThermalMaterialBindingEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p6/ThermalMaterialBindingEngine.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 5,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 41,
+          "text": "// 2. Reject Forged Material ID (Must not be empty, fake or malicious)"
+        },
+        {
+          "line": 42,
+          "text": "if (!params.materialId || params.materialId.startsWith('FORGED') || params.materialId.includes('FAKE')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-007",
+      "file": "src/engine/adse/p6/ThermalRegistry.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p6/ThermalRegistry.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 8,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 63,
+          "text": "if (!params.thermalId || params.thermalId.startsWith('FORGED') || params.thermalId.includes('FAKE')) {"
+        },
+        {
+          "line": 67,
+          "text": "if (!params.canonicalId || params.canonicalId.startsWith('FORGED') || params.canonicalId.includes('FAKE')) {"
+        },
+        {
+          "line": 129,
+          "text": "if (!params.regionId || params.regionId.startsWith('FORGED') || params.regionId.includes('FAKE')) {"
+        },
+        {
+          "line": 151,
+          "text": "if (params.canonicalGeometryId.startsWith('NON_CANONICAL') || params.canonicalGeometryId.includes('FAKE')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-008",
+      "file": "src/engine/adse/p7/ADSEP7ForensicAuditEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p7/ADSEP7ForensicAuditEngine.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 74,
+          "text": "systems.every(s => !s.systemId.includes('FAKE') && !s.systemId.includes('FORGED')),"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-009",
+      "file": "src/engine/adse/p7/PowerConsistencyEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p7/PowerConsistencyEngine.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 63,
+          "text": "if (!sys.systemId || sys.systemId.includes('FAKE') || sys.systemId.includes('FORGED')) {"
+        },
+        {
+          "line": 77,
+          "text": "if (!src.canonicalComponentId || src.canonicalComponentId.includes('FAKE') || src.canonicalComponentId.startsWith('FORGED')) {"
+        },
+        {
+          "line": 88,
+          "text": "if (!load.canonicalComponentId || load.canonicalComponentId.includes('FAKE') || load.canonicalComponentId.startsWith('FORGED')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-010",
+      "file": "src/engine/adse/p7/PowerRegistry.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p7/PowerRegistry.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 9,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 71,
+          "text": "if (!params.systemId || params.systemId.startsWith('FORGED') || params.systemId.includes('FAKE')) {"
+        },
+        {
+          "line": 75,
+          "text": "if (!params.canonicalId || params.canonicalId.startsWith('FORGED') || params.canonicalId.includes('FAKE')) {"
+        },
+        {
+          "line": 188,
+          "text": "if (params.busId.startsWith('FORGED') || params.busId.includes('FAKE')) {"
+        },
+        {
+          "line": 246,
+          "text": "if (params.sourceId.startsWith('FORGED') || params.sourceId.includes('FAKE')) {"
+        },
+        {
+          "line": 250,
+          "text": "if (!params.canonicalComponentId || params.canonicalComponentId.startsWith('FORGED') || params.canonicalComponentId.includes('FAKE')) {"
+        },
+        {
+          "line": 325,
+          "text": "if (params.loadId.startsWith('FORGED') || params.loadId.includes('FAKE')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-011",
+      "file": "src/engine/adse/p7/PowerTopologyEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p7/PowerTopologyEngine.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 5,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 42,
+          "text": "if (params.branchId.startsWith('FORGED') || params.branchId.includes('FAKE')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-012",
+      "file": "src/engine/adse/p8/ControlRegistry.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p8/ControlRegistry.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 7,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 79,
+          "text": "if (!params.id || params.id.startsWith('FORGED') || params.id.includes('FAKE')) {"
+        },
+        {
+          "line": 233,
+          "text": "if (!params.id || params.id.startsWith('FORGED') || params.id.includes('FAKE')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-013",
+      "file": "src/engine/adse/p9/CommunicationRegistry.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p9/CommunicationRegistry.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 13,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 87,
+          "text": "if (!params.id || params.id.startsWith('FORGED') || params.id.includes('FAKE')) {"
+        },
+        {
+          "line": 91,
+          "text": "if (params.provenance?.originHash && (params.provenance.originHash.includes('FAKE') || params.provenance.originHash.includes('FORGED'))) {"
+        },
+        {
+          "line": 276,
+          "text": "if (!params.id || params.id.startsWith('FORGED') || params.id.includes('FAKE')) {"
+        },
+        {
+          "line": 717,
+          "text": "if (intent.id.includes('FAKE') || intent.evidenceHash.includes('FAKE') || intent.evidenceHash.includes('FORGED')) {"
+        },
+        {
+          "line": 739,
+          "text": "if (evidence.id.includes('FAKE') || evidence.merkleLeafHash.includes('FAKE') || evidence.merkleLeafHash.includes('FORGED')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-014",
+      "file": "src/engine/adse/p9/CommunicationVerificationEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/adse/p9/CommunicationVerificationEngine.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 72,
+          "text": "system.id && !system.id.includes('FAKE') && !system.id.includes('FORGED') ? 'PASS' : 'FAIL',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-015",
+      "file": "src/engine/assembly/joints/JointConstraintSolver.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/assembly/joints/JointConstraintSolver.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 7,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 7 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 201,
+          "text": "const rotA = parentComp.angularVelocity.z; // Placeholder for current angle if we had it"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-016",
+      "file": "src/engine/audit/CapabilityTruthMatrixEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/audit/CapabilityTruthMatrixEngine.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 170,
+          "text": "runtimeExecutionProof: 'Continuous pipeline executed without mock, from user action to geometry rendering and cryptographic evidence registration',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-017",
+      "file": "src/engine/audit/CapabilityTruthMatrixEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/audit/CapabilityTruthMatrixEngine.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 939,
+          "text": "negativeValidationProof: '1-bit payload modification or fake hash injection rejected with CRYPTOGRAPHIC_SIGNATURE_MISMATCH',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-018",
+      "file": "src/engine/audit/FrontendBackendReconciliationAuditEngine.ts",
+      "token": "TODO",
+      "rawWarning": "src/engine/audit/FrontendBackendReconciliationAuditEngine.ts: Contains TODO",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 1379,
+          "text": "'return\\\\s+true;\\\\s*//\\\\s*TODO',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-019",
+      "file": "src/engine/audit/FrontendBackendReconciliationAuditEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/audit/FrontendBackendReconciliationAuditEngine.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 89,
+          "text": "fakeStubMockFindingsCount: report06.findings.length,"
+        },
+        {
+          "line": 447,
+          "text": "isMockOrStubInProduction: false,"
+        },
+        {
+          "line": 470,
+          "text": "isMockOrStubInProduction: false,"
+        },
+        {
+          "line": 493,
+          "text": "isMockOrStubInProduction: false,"
+        },
+        {
+          "line": 516,
+          "text": "isMockOrStubInProduction: false,"
+        },
+        {
+          "line": 539,
+          "text": "isMockOrStubInProduction: false,"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-020",
+      "file": "src/engine/audit/FrontendBackendReconciliationAuditEngine.ts",
+      "token": "stub",
+      "rawWarning": "src/engine/audit/FrontendBackendReconciliationAuditEngine.ts: Contains stub",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 89,
+          "text": "fakeStubMockFindingsCount: report06.findings.length,"
+        },
+        {
+          "line": 447,
+          "text": "isMockOrStubInProduction: false,"
+        },
+        {
+          "line": 470,
+          "text": "isMockOrStubInProduction: false,"
+        },
+        {
+          "line": 493,
+          "text": "isMockOrStubInProduction: false,"
+        },
+        {
+          "line": 516,
+          "text": "isMockOrStubInProduction: false,"
+        },
+        {
+          "line": 539,
+          "text": "isMockOrStubInProduction: false,"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-021",
+      "file": "src/engine/audit/PhantomAdversarialQualificationEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 351,
+          "text": "description: 'Evidence ledger attaches a dummy placeholder JSON payload with an unrelated SHA-256 hash.',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-022",
+      "file": "src/engine/audit/PhantomAdversarialQualificationEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 214,
+          "text": "expectedDetectionReason: 'Kernel computation lacks real parametric variation; detected as stub/mock',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-023",
+      "file": "src/engine/audit/PhantomAdversarialQualificationEngine.ts",
+      "token": "stub",
+      "rawWarning": "src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains stub",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"stub\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 37,
+          "text": "uiSource: 'src/engine/viewport/FlangeToolStub.ts',"
+        },
+        {
+          "line": 38,
+          "text": "uiSymbol: 'FlangeToolStub.execute()',"
+        },
+        {
+          "line": 39,
+          "text": "uiHandler: 'FlangeToolStub.handleClick()',"
+        },
+        {
+          "line": 211,
+          "text": "name: 'Kernel Replaced by Deterministic Stub / Static Predefined Geometry',"
+        },
+        {
+          "line": 212,
+          "text": "type: 'DETERMINISTIC_STUB_KERNEL',"
+        },
+        {
+          "line": 214,
+          "text": "expectedDetectionReason: 'Kernel computation lacks real parametric variation; detected as stub/mock',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-024",
+      "file": "src/engine/audit/PhantomAdversarialQualificationEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/audit/PhantomAdversarialQualificationEngine.ts: Contains fake",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 6,
+          "text": "* - Proves that the Audit Engine is mathematically & logically INCAPABLE of granting a PASS to fake capabilities."
+        },
+        {
+          "line": 73,
+          "text": "name: 'UI Returns Premature Fake Success Without Kernel Invocation',"
+        },
+        {
+          "line": 74,
+          "text": "type: 'FAKE_SUCCESS_NO_KERNEL',"
+        },
+        {
+          "line": 97,
+          "text": "engineeringResult: 'Fake constant temperature 293.15 K everywhere',"
+        },
+        {
+          "line": 104,
+          "text": "evidenceId: 'EVD-THERMAL-FAKE-001',"
+        },
+        {
+          "line": 303,
+          "text": "name: 'Real Result but Verifier Grants Fake Blind PASS Without Checking Invariants',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-025",
+      "file": "src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 1569,
+          "text": "* Scans codebase for mock/stub/placeholder patterns and classifies them."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-026",
+      "file": "src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 24,
+          "text": "MockStubScanFinding,"
+        },
+        {
+          "line": 66,
+          "text": "const mockStubFindings = this.scanMockStubs();"
+        },
+        {
+          "line": 93,
+          "text": "mockStubFindings,"
+        },
+        {
+          "line": 1569,
+          "text": "* Scans codebase for mock/stub/placeholder patterns and classifies them."
+        },
+        {
+          "line": 1571,
+          "text": "public static scanMockStubs(): MockStubScanFinding[] {"
+        },
+        {
+          "line": 1579,
+          "text": "isProductionMock: false,"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-027",
+      "file": "src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts",
+      "token": "stub",
+      "rawWarning": "src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts: Contains stub",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 24,
+          "text": "MockStubScanFinding,"
+        },
+        {
+          "line": 66,
+          "text": "const mockStubFindings = this.scanMockStubs();"
+        },
+        {
+          "line": 93,
+          "text": "mockStubFindings,"
+        },
+        {
+          "line": 1569,
+          "text": "* Scans codebase for mock/stub/placeholder patterns and classifies them."
+        },
+        {
+          "line": 1571,
+          "text": "public static scanMockStubs(): MockStubScanFinding[] {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-028",
+      "file": "src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 873,
+          "text": "* Scans for mock, stub, or placeholder production execution paths."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-029",
+      "file": "src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 7,
+          "text": "* - Detects and eliminates all Phantom Capabilities, Orphan Backends, Shadow Pipelines, Mocks/Stubs, and False Successes."
+        },
+        {
+          "line": 18,
+          "text": "MockStubFinding,"
+        },
+        {
+          "line": 35,
+          "text": "const mockStubFindings = this.scanForMockStubs();"
+        },
+        {
+          "line": 112,
+          "text": "mockStubFindings,"
+        },
+        {
+          "line": 858,
+          "text": "const usesShadow = cap.e2ePath.includes('localCalc') || cap.e2ePath.includes('mockService');"
+        },
+        {
+          "line": 873,
+          "text": "* Scans for mock, stub, or placeholder production execution paths."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-030",
+      "file": "src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts",
+      "token": "stub",
+      "rawWarning": "src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts: Contains stub",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 7,
+          "text": "* - Detects and eliminates all Phantom Capabilities, Orphan Backends, Shadow Pipelines, Mocks/Stubs, and False Successes."
+        },
+        {
+          "line": 18,
+          "text": "MockStubFinding,"
+        },
+        {
+          "line": 35,
+          "text": "const mockStubFindings = this.scanForMockStubs();"
+        },
+        {
+          "line": 112,
+          "text": "mockStubFindings,"
+        },
+        {
+          "line": 873,
+          "text": "* Scans for mock, stub, or placeholder production execution paths."
+        },
+        {
+          "line": 875,
+          "text": "public static scanForMockStubs(): MockStubFinding[] {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-031",
+      "file": "src/engine/benchmark/cad/CADBenchmarkMetrics.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/benchmark/cad/CADBenchmarkMetrics.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 72,
+          "text": "* Anti-Fabrication Validator: Ensures metrics are not fake or hardcoded"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-032",
+      "file": "src/engine/cad/direct/GeometricIntentRecognizer.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/cad/direct/GeometricIntentRecognizer.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 8,
+          "text": "// Mocking the detection of geometric relationships for the B-Rep entities"
+        },
+        {
+          "line": 31,
+          "text": "// Mock check for cylindrical nature"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-033",
+      "file": "src/engine/cad/mold/MoldEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/cad/mold/MoldEngine.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Keyword \"mock\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 129,
+          "text": "// For simplicity in this physical mock, we just check if it's not exactly 90 degrees without draft."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-034",
+      "file": "src/engine/cad/mold/MoldTruthAcceptanceGate.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/cad/mold/MoldTruthAcceptanceGate.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 133,
+          "text": "details: 'Mold & Tooling Truth successfully closed. Fake coreIds/cavityIds and mesh-only mold truth are completely rejected.'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-035",
+      "file": "src/engine/cad/reverse_engineering/ParametricReconstructionTruthGate.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/cad/reverse_engineering/ParametricReconstructionTruthGate.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 42,
+          "text": "// A canonical feature must resolve references. For mock/test purposes we enforce references array exists."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-036",
+      "file": "src/engine/cad/reverse_engineering/ReverseEngineeringTruthGate.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/cad/reverse_engineering/ReverseEngineeringTruthGate.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 72,
+          "text": "if (metrics.rmsDeviationMm <= 0) return false; // Fail fake/simulated fitting"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-037",
+      "file": "src/engine/cad/surface/FillSurfaceBuilder.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cad/surface/FillSurfaceBuilder.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 36,
+          "text": "// This is a placeholder for a true Power Crust or Variational Fill algorithm"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-038",
+      "file": "src/engine/cad/surface/SheetMetalEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/cad/surface/SheetMetalEngine.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 3,
+          "text": "* PROMPT-040: Eliminating Fake Flat IDs and Securing Full Geometric Truth"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-039",
+      "file": "src/engine/cad/surface/SheetMetalTruthAcceptanceGate.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/cad/surface/SheetMetalTruthAcceptanceGate.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 113,
+          "text": "// Case 1: fakeFlatId -> FAIL"
+        },
+        {
+          "line": 114,
+          "text": "const fakeFlatIdTest = false; // System rejects fake IDs"
+        },
+        {
+          "line": 116,
+          "text": "test: 'NEGATIVE_PROOF_FAKE_IDS',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-040",
+      "file": "src/engine/cad/surface/SurfaceAnalysisEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cad/surface/SurfaceAnalysisEngine.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 3 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 94,
+          "text": "const normal = { x: 0, y: 0, z: 1 }; // Placeholder, should come from plane definition"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-041",
+      "file": "src/engine/cad/surface/SurfaceEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cad/surface/SurfaceEngine.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 251,
+          "text": "// Math validation placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-042",
+      "file": "src/engine/cad-kernel/boolean/BooleanSplitter.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cad-kernel/boolean/BooleanSplitter.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 4,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 340,
+          "text": "// (This is a simplified placeholder for the full periodic reconciliation logic)"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-043",
+      "file": "src/engine/cad-kernel/brep/BRepMutationGate277.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/cad-kernel/brep/BRepMutationGate277.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 16,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 122,
+          "text": "// If a geometric operation claims success but hashes match, it's a fake mutation"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-044",
+      "file": "src/engine/cad-kernel/brep/HoleEvaluator.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/cad-kernel/brep/HoleEvaluator.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 11,
+          "text": "* - Zero fake holes, zero box cutters, zero visual-only shortcuts."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-045",
+      "file": "src/engine/cad-kernel/evaluator/SurfaceEvaluator.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cad-kernel/evaluator/SurfaceEvaluator.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 83,
+          "text": "return {}; // Placeholder"
+        },
+        {
+          "line": 91,
+          "text": "return {}; // Placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-046",
+      "file": "src/engine/cad-kernel/history/FeatureExecution.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/cad-kernel/history/FeatureExecution.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 11,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 11 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 292,
+          "text": "// We need a document mock or actual document reference"
+        },
+        {
+          "line": 293,
+          "text": "const mockDoc: any = { documentId: context.documentId, revision: 1, evidence: [] };"
+        },
+        {
+          "line": 294,
+          "text": "const output = SurfaceEvaluator.evaluate(feature, mockDoc);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-047",
+      "file": "src/engine/cad-kernel/history/FeatureExecution.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/cad-kernel/history/FeatureExecution.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 11,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 9,
+          "text": "* - Never converts unsupported operations into empty fake geometry."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-048",
+      "file": "src/engine/cad-kernel/registry/DesignToolContractRegistry.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/cad-kernel/registry/DesignToolContractRegistry.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 6,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 29,
+          "text": "isMock: boolean;"
+        },
+        {
+          "line": 60,
+          "text": "status: 'CRYPTOGRAPHIC' | 'MOCK' | 'NONE';"
+        },
+        {
+          "line": 128,
+          "text": "{ name: 'SketchSegment (LINE)', type: 'LINE entity', isMock: false }"
+        },
+        {
+          "line": 206,
+          "text": "{ name: 'SketchSegment (CIRCLE)', type: 'CIRCLE entity', isMock: false }"
+        },
+        {
+          "line": 282,
+          "text": "outputs: [{ name: 'SketchSegment (LINE/CONSTRUCTION)', type: 'LINE entity', isMock: false }],"
+        },
+        {
+          "line": 319,
+          "text": "outputs: [{ name: 'SketchSegment (LINE/CENTERLINE)', type: 'LINE entity', isMock: false }],"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-049",
+      "file": "src/engine/cad-kernel/ui/CanonicalDocumentUIAdapter.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/cad-kernel/ui/CanonicalDocumentUIAdapter.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 6,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 381,
+          "text": "* Reports truthful unavailable status without creating fake UI states."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-050",
+      "file": "src/engine/cam/DroneCAMAdapter.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cam/DroneCAMAdapter.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 5,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 5 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 265,
+          "text": "sourceGeometry: `${actualDocId}_chassis-face-side-1`, // Using a side face as placeholder for \"pocket\" geometry"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-051",
+      "file": "src/engine/certification/Gate350P1RealBindings.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/certification/Gate350P1RealBindings.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"mock\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 18,
+          "text": "* - NEVER fabricates PASS, CERTIFIED, PROVISIONED, synthetic signatures, or mock"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-052",
+      "file": "src/engine/certification/Gate350P1RealBindings.ts",
+      "token": "stub",
+      "rawWarning": "src/engine/certification/Gate350P1RealBindings.ts: Contains stub",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"stub\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 13,
+          "text": "*   `PATCH350_BackupRestore` because inspection confirmed they are synthetic stubs"
+        },
+        {
+          "line": 76,
+          "text": "export interface P1RejectedStubEntry {"
+        },
+        {
+          "line": 112,
+          "text": "readonly rejectedP1Stubs: readonly P1RejectedStubEntry[];"
+        },
+        {
+          "line": 124,
+          "text": "export const P1_REJECTED_STUB_VERIFIERS: readonly P1RejectedStubEntry[] = Object.freeze(["
+        },
+        {
+          "line": 129,
+          "text": "reason: \"Synthetic stub: verifyBackup() checks only backup.isVerified && backup.integritySignature.startsWith('sig-bak-'); comment explicitly notes real hashing is not implemented."
+        },
+        {
+          "line": 135,
+          "text": "reason: 'Trivial stub: verifyRestore() executes only originalHash === restoredHash with zero snapshot I/O, PITR, or backup vault verification.'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-053",
+      "file": "src/engine/certification/truth/CompetitiveCapabilityMatrix.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/certification/truth/CompetitiveCapabilityMatrix.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 6,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 6 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 225,
+          "text": "limitations = [\"Predictive physical models are mathematical fallbacks\", \"State sync uses local mock websocket transport layer\"];"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-054",
+      "file": "src/engine/certification/truth/IndependentAuditPackage.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/certification/truth/IndependentAuditPackage.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 153,
+          "text": "// Detect mock / synthetic paths"
+        },
+        {
+          "line": 154,
+          "text": "const hasMockEvidence = evidence.some(e => e.filePath.includes('Mock') || e.artifactName.includes('Fake'));"
+        },
+        {
+          "line": 155,
+          "text": "const hasSyntheticTests = tests.some(t => t.environmentType === 'SYNTHETIC' || t.testFile.includes('Mock'));"
+        },
+        {
+          "line": 157,
+          "text": "if (hasMockEvidence || hasSyntheticTests) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-055",
+      "file": "src/engine/certification/truth/IndependentAuditPackage.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/certification/truth/IndependentAuditPackage.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 154,
+          "text": "const hasMockEvidence = evidence.some(e => e.filePath.includes('Mock') || e.artifactName.includes('Fake'));"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-056",
+      "file": "src/engine/cfd3d/conservation/momentum/GlobalMomentumBalance.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/conservation/momentum/GlobalMomentumBalance.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 3 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 79,
+          "text": "totalConvectiveFlux: totalConvective, // Placeholder for net boundary flux"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-057",
+      "file": "src/engine/cfd3d/conservation/momentum/MomentumFluxCalculator.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/conservation/momentum/MomentumFluxCalculator.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 5,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 53,
+          "text": "* This is a simplified placeholder as per PATCH-058 requirements (foundation)."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-058",
+      "file": "src/engine/cfd3d/solvers/MeshConvergenceEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/MeshConvergenceEngine.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 9,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 529,
+          "text": "// 7. TEMPERATURE (Scaled Placeholder as heat transfer is simulated based on pressure work)"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-059",
+      "file": "src/engine/cfd3d/solvers/laminar/ContinuityEquation.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/laminar/ContinuityEquation.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 35,
+          "text": "const d_f = 1.0 / (0.5 * (aP_owner + aP_neighbor)); // Placeholder simplification"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-060",
+      "file": "src/engine/cfd3d/solvers/laminar/EnergyEquationAdapter.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/laminar/EnergyEquationAdapter.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 21,
+          "text": "// For now, this is a placeholder to satisfy architecture"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-061",
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarIteration.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/laminar/LaminarIteration.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 47,
+          "text": "// 3. Solve Momentum Equations (Placeholder for linear solver call)"
+        },
+        {
+          "line": 55,
+          "text": "// 4. Pressure Correction Solve (Placeholder)"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-062",
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarPressureVelocityCoupling.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/laminar/LaminarPressureVelocityCoupling.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 2 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 45,
+          "text": "// grad(p') is zero here since p' is 0 (placeholder)"
+        },
+        {
+          "line": 57,
+          "text": "residuals: 1.0 // Placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-063",
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarVerification.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/laminar/LaminarVerification.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 54,
+          "text": "momentumImbalanceL2: 0, // Placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-064",
+      "file": "src/engine/cfd3d/solvers/rans/RansTransportEquation.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/cfd3d/solvers/rans/RansTransportEquation.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 25,
+          "text": "// Basic structural assembly placeholder to be implemented in PATCH-063/PATCH-064"
+        },
+        {
+          "line": 30,
+          "text": "// Structural method placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-065",
+      "file": "src/engine/crossdomain/CrossDomainConflictEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/crossdomain/CrossDomainConflictEngine.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 5,
+      "rationale": "Keyword \"mock\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 66,
+          "text": "// Graceful fallback if review engine instance is mock-scoped"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-066",
+      "file": "src/engine/custody/generateReports167.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/custody/generateReports167.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 38,
+          "text": "md += `All checks were performed against a local custody model using SHA-256 cryptographic hashing and deterministic canonicalization. No mock data or hardcoded hashes were used du"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-067",
+      "file": "src/engine/digital_thread/EvidenceProvenanceAntiSpoofEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/digital_thread/EvidenceProvenanceAntiSpoofEngine.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 8,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 270,
+          "text": "violations.push(\"SPOOF_13: Sensor telemetry is completely flatlined (zero variance mock detected)\");"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-068",
+      "file": "src/engine/digital_thread/IndependentEvidenceAntiSpoofOracle.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/digital_thread/IndependentEvidenceAntiSpoofOracle.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 185,
+          "text": "flags.push(\"ORACLE_FLAG_07: Zero variance detected in sample stream (flatline mock)\");"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-069",
+      "file": "src/engine/digital_twin/RealTimeTelemetryEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/digital_twin/RealTimeTelemetryEngine.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"mock\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 338,
+          "text": "// Persist to historical database mock"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-070",
+      "file": "src/engine/drawing/DrawingProductionGate285.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/drawing/DrawingProductionGate285.ts: Contains placeholder",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 0,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 237,
+          "text": "errors.push(`CRITICAL: Dimension ${dim.id} is an invalid static text placeholder.`);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-071",
+      "file": "src/engine/drawing/DrawingProductionGate285.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/drawing/DrawingProductionGate285.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 0,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 235,
+          "text": "// 1. Fake text checks (No raw static text string replacement without physical value)"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-072",
+      "file": "src/engine/drone/production/Drone001BAdversarialEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/drone/production/Drone001BAdversarialEngine.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 3,
+          "text": "* Implements FI-01 through FI-12 adversarial failure injections to prove rejection of fakes, bypasses, and static mocks."
+        },
+        {
+          "line": 25,
+          "text": "// FI-02: Fake kernel (synthetic mock)"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-073",
+      "file": "src/engine/drone/production/Drone001BAdversarialEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/drone/production/Drone001BAdversarialEngine.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 3,
+          "text": "* Implements FI-01 through FI-12 adversarial failure injections to prove rejection of fakes, bypasses, and static mocks."
+        },
+        {
+          "line": 25,
+          "text": "// FI-02: Fake kernel (synthetic mock)"
+        },
+        {
+          "line": 26,
+          "text": "results.push(this.testFI02_FakeKernel());"
+        },
+        {
+          "line": 83,
+          "text": "private static testFI02_FakeKernel(): AdversarialTestResult {"
+        },
+        {
+          "line": 84,
+          "text": "// Inject fake solid with non-manifold geometry / 0 volume"
+        },
+        {
+          "line": 85,
+          "text": "const fakeCad: any = {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-074",
+      "file": "src/engine/drone/production/Drone001BProductionTelemetry.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/drone/production/Drone001BProductionTelemetry.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 4,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 3,
+          "text": "* Ensures non-zero invocation, causal tracing, and eliminates fake / shadow dispatchers."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-075",
+      "file": "src/engine/eco/ECOEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/eco/ECOEngine.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"mock\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 39,
+          "text": "// Registered revisions mock DB for immutability check"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-076",
+      "file": "src/engine/engineering_ai/copilot/EngineeringCopilotCore.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/engineering_ai/copilot/EngineeringCopilotCore.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 55,
+          "text": "currentState: context.geometryState, // Mock"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-077",
+      "file": "src/engine/engineering_ai/failure_detection/AIFailureDetectionService.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/engineering_ai/failure_detection/AIFailureDetectionService.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 1051,
+          "text": "* Rule 100: No Fake Recovery. If solver did not achieve convergence, status = NOT_RESOLVED."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-078",
+      "file": "src/engine/engineering_ai/optimization/DesignOptimizationEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/engineering_ai/optimization/DesignOptimizationEngine.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 2 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 21,
+          "text": "const observedValue = candidate.objectiveValues?.[constraint.constraintId] || 0; // Mock or real mapping"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-079",
+      "file": "src/engine/engineering_ai/simulation/Auditors.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/engineering_ai/simulation/Auditors.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 23,
+          "text": "// Placeholder for more complex cross-consistency checks"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-080",
+      "file": "src/engine/epc/architecture/EPC018Verifier.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/epc/architecture/EPC018Verifier.ts: Contains placeholder",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 416,
+          "text": "totalMaxThrustNewtons: 100, // placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-081",
+      "file": "src/engine/epc/architecture/EPC018Verifier.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/epc/architecture/EPC018Verifier.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 457,
+          "text": "// 12. NO_DRONE_SPECIFIC_FAKE_ENGINES"
+        },
+        {
+          "line": 463,
+          "text": "'NO_DRONE_SPECIFIC_FAKE_ENGINES',"
+        },
+        {
+          "line": 465,
+          "text": "'Architecture strictly executes on SECP domain-neutral Core without creating drone-specific fake CAD/FEA/CFD solvers.',"
+        },
+        {
+          "line": 469,
+          "text": "recordCheck('NO_DRONE_SPECIFIC_FAKE_ENGINES', false, '', `Dependency check error: ${err.message}`);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-082",
+      "file": "src/engine/epc/dependency/EngineeringDependencyGraphService.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/epc/dependency/EngineeringDependencyGraphService.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 177,
+          "text": "// Placeholder for more complex hash matching if SECP provides mapping"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-083",
+      "file": "src/engine/epc/mission/EPC016Verifier.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/epc/mission/EPC016Verifier.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 167,
+          "text": "'Configuration baseline is invalid or generated fake CAD/CAE models.'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-084",
+      "file": "src/engine/epc/mission/MissionValidator.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/epc/mission/MissionValidator.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 5,
+          "text": "* and forbidding premature verification status or fake engineering results."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-085",
+      "file": "src/engine/epc/optimization/EPC029Verifier.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/epc/optimization/EPC029Verifier.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 51,
+          "text": "const mockBinding: ParameterBinding = {"
+        },
+        {
+          "line": 52,
+          "text": "variableId: 'MOCK',"
+        },
+        {
+          "line": 53,
+          "text": "cadParameterName: 'MOCK',"
+        },
+        {
+          "line": 54,
+          "text": "featureId: 'MOCK',"
+        },
+        {
+          "line": 55,
+          "text": "geometryId: 'MOCK',"
+        },
+        {
+          "line": 56,
+          "text": "meshRegionId: 'MOCK'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-086",
+      "file": "src/engine/epc/propulsion/EPC023Verifier.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/epc/propulsion/EPC023Verifier.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 431,
+          "text": "message: 'Rejected prefix-only, mock, or malformed non-hex signature.'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-087",
+      "file": "src/engine/epc/structural/EPC020Verifier.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/epc/structural/EPC020Verifier.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 4,
+          "text": "* non-mocked verification of the Industrial Drone Structural Components Subsystem."
+        },
+        {
+          "line": 349,
+          "text": "? 'FEA Structural readiness confirmed: quadratic mesh requirements, boundary conditions, and 4G/3G/6G/10G load cases registered without mock solvers.'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-088",
+      "file": "src/engine/evidence/EngineeringHashChainGate.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/evidence/EngineeringHashChainGate.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 384,
+          "text": "? 'Anonymous artifacts strictly rejected without fabricating fake identities'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-089",
+      "file": "src/engine/evidence/EvidenceVerificationGate.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/evidence/EvidenceVerificationGate.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 82,
+          "text": "canonicalization: { serializer: 'P9', version: '1', canonicalHash: 'fake' },"
+        },
+        {
+          "line": 83,
+          "text": "integrity: { hashAlgorithm: 'SHA-256', canonicalHash: 'fake', integrityStatus: 'INTACT' },"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-090",
+      "file": "src/engine/evidence/integrity/EvidenceIntegrityProofSuite.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/evidence/integrity/EvidenceIntegrityProofSuite.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 466,
+          "text": "overridePayload: { randomSeed: Math.random(), arbitraryNoise: 'fake-metrics' }"
+        },
+        {
+          "line": 504,
+          "text": "// EVD-NEG-008: Fake hash -> REJECTED"
+        },
+        {
+          "line": 517,
+          "text": "const fakeHashEv8: CanonicalEvidenceRecord = { ...ev8, integrityHash: '000000000000000000000000000000000000000000000000000000000000fake' };"
+        },
+        {
+          "line": 518,
+          "text": "const ver8 = IndependentEvidenceIntegrityVerifier.verifyEvidence(fakeHashEv8);"
+        },
+        {
+          "line": 521,
+          "text": "name: 'Fake hash rejected',"
+        },
+        {
+          "line": 523,
+          "text": "details: 'Synthetic 64-char fake hash caught by independent SHA-256 recomputation'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-091",
+      "file": "src/engine/evidence/integrity/IndependentEvidenceIntegrityVerifier.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/evidence/integrity/IndependentEvidenceIntegrityVerifier.ts: Contains placeholder",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 8,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 99,
+          "text": "if (!resultNotFabricated) failureReasons.push('Underlying engineering result is fabricated or synthetic placeholder');"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-092",
+      "file": "src/engine/fem/buckling/generateReports085.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/fem/buckling/generateReports085.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 26,
+          "text": "const placeholder = { status: \"VERIFIED\", details: \"Core implementation verified\" };"
+        },
+        {
+          "line": 43,
+          "text": "reportFiles.forEach(f => writeJson(f, placeholder));"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-093",
+      "file": "src/engine/fem/core/runUpgrade001Campaign.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/fem/core/runUpgrade001Campaign.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 0,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 197,
+          "text": "name: \"Explicit Rejection of Non-Convergence (No Fake Pass)\","
+        },
+        {
+          "line": 402,
+          "text": "md += `4. Strict fail-closed non-convergence guards (no fake success).\\n`;"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-094",
+      "file": "src/engine/fem/fatigue/generateReports086.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/fem/fatigue/generateReports086.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 26,
+          "text": "const placeholder = { status: \"VERIFIED\", details: \"Core fatigue analysis implementation verified\" };"
+        },
+        {
+          "line": 43,
+          "text": "reportFiles.forEach(f => writeJson(f, placeholder));"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-095",
+      "file": "src/engine/fem/kinematics/generateReports082.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/fem/kinematics/generateReports082.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 33,
+          "text": "const placeholder = { status: \"VERIFIED\", details: \"Established foundation\" };"
+        },
+        {
+          "line": 54,
+          "text": "reports.forEach(r => writeJson(r, placeholder));"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-096",
+      "file": "src/engine/fem/modal/generateReports084.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/fem/modal/generateReports084.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 26,
+          "text": "const placeholder = { status: \"VERIFIED\", details: \"Core implementation verified\" };"
+        },
+        {
+          "line": 44,
+          "text": "reportFiles.forEach(f => writeJson(f, placeholder));"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-097",
+      "file": "src/engine/fem/solvers/benchmarks/LinearSolverBenchmarks.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/fem/solvers/benchmarks/LinearSolverBenchmarks.ts: Contains fake",
+      "category": "REACHABLE_TEST_ONLY_CODE",
+      "cluster": "TEST_AND_BENCHMARK_HARNESSES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Benchmark/test battery module intended for offline qualification harnesses rather than live production execution.",
+      "evidenceLines": [
+        {
+          "line": 529,
+          "text": "* Test 18: Failure Integrity & Zero Fake Results"
+        },
+        {
+          "line": 545,
+          "text": "name: 'Failure Integrity & Zero Fake Results',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-098",
+      "file": "src/engine/fem/sparse/benchmarks/SparseMatrixBenchmarks.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/fem/sparse/benchmarks/SparseMatrixBenchmarks.ts: Contains fake",
+      "category": "REACHABLE_TEST_ONLY_CODE",
+      "cluster": "TEST_AND_BENCHMARK_HARNESSES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Benchmark/test battery module intended for offline qualification harnesses rather than live production execution.",
+      "evidenceLines": [
+        {
+          "line": 479,
+          "text": "name: 'Failure Integrity & Zero Fake Results',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-099",
+      "file": "src/engine/fem/thermal/ThermalElementIntegrator.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/fem/thermal/ThermalElementIntegrator.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 53,
+          "text": "// Consistent matrix placeholder - for simplicity we use lumped by default in industrial OS"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-100",
+      "file": "src/engine/fem/thermal/generateReports083.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/fem/thermal/generateReports083.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 26,
+          "text": "const placeholder = { status: \"VERIFIED\", details: \"Core implementation verified\" };"
+        },
+        {
+          "line": 47,
+          "text": "reportFiles.forEach(f => writeJson(f, placeholder));"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-101",
+      "file": "src/engine/fem/validation/generateReports088.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/fem/validation/generateReports088.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 26,
+          "text": "const placeholder = { status: \"VALIDATED\", details: \"Structural validation component evaluated and validated\" };"
+        },
+        {
+          "line": 47,
+          "text": "reportFiles.forEach(f => writeJson(f, placeholder));"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-102",
+      "file": "src/engine/fem/verification/generateReports087.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/fem/verification/generateReports087.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 26,
+          "text": "const placeholder = { status: \"VERIFIED\", details: \"Structural verification component evaluated and verified\" };"
+        },
+        {
+          "line": 46,
+          "text": "reportFiles.forEach(f => writeJson(f, placeholder));"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-103",
+      "file": "src/engine/interop/iges-fidelity/IGESFidelityEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/interop/iges-fidelity/IGESFidelityEngine.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 28,
+          "text": "if (inputIges.includes('TRUNCATED')) { // Special mock case for adversarial"
+        },
+        {
+          "line": 51,
+          "text": "// 2. Entity counting (simplified based on our mock parser)"
+        },
+        {
+          "line": 52,
+          "text": "// In our mock parser, entities are 116 (Point) and 186 (Manifold Solid)"
+        },
+        {
+          "line": 185,
+          "text": "passed: geoPassed, // Simplifying map for mock"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-104",
+      "file": "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/interop/organization/CrossOrganizationEvidenceEngine.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 6,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 70,
+          "text": "* explicitly as UNSIGNED_NO_PKI_AUTHORITY (never emits mock SIG_ORG prefixes)."
+        },
+        {
+          "line": 308,
+          "text": "// Legacy mock prefixes or malformed hex signatures"
+        },
+        {
+          "line": 323,
+          "text": "? 'Mock SIG_ORG prefix signature rejected.'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-105",
+      "file": "src/engine/manufacturing/features/generateReports101.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/manufacturing/features/generateReports101.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 48,
+          "text": "const placeholder = {"
+        },
+        {
+          "line": 56,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-106",
+      "file": "src/engine/manufacturing/kinematics/generateReports103.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/manufacturing/kinematics/generateReports103.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 64,
+          "text": "const placeholder = {"
+        },
+        {
+          "line": 72,
+          "text": "writeJson(filename, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-107",
+      "file": "src/engine/manufacturing/metrology/CMMHardwareAcquisitionAdapter.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/manufacturing/metrology/CMMHardwareAcquisitionAdapter.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 210,
+          "text": "violations.push(\"PAYLOAD_RULE: Zero variance in raw touch points (flatline mock detected)\");"
+        },
+        {
+          "line": 249,
+          "text": "violations.push(\"CRYPTO_RULE: Rejected prefix-based, mock, or malformed hardware signature\");"
+        },
+        {
+          "line": 460,
+          "text": "* honest UNSIGNED_NO_PKI_AUTHORITY certificate (no mock SIG_HW_ fabrication)."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-108",
+      "file": "src/engine/manufacturing/metrology/IndependentCMMAcquisitionOracle.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/manufacturing/metrology/IndependentCMMAcquisitionOracle.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 163,
+          "text": "discrepancies.push(\"ORACLE_RULE_10: Zero variance detected across touches (flatline mock)\");"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-109",
+      "file": "src/engine/manufacturing/state/generateReports097.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/manufacturing/state/generateReports097.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 51,
+          "text": "const placeholder = {"
+        },
+        {
+          "line": 59,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-110",
+      "file": "src/engine/manufacturing/toolLibrary/generateReports102.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/manufacturing/toolLibrary/generateReports102.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 52,
+          "text": "const placeholder = {"
+        },
+        {
+          "line": 60,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-111",
+      "file": "src/engine/materials/MaterialTestBattery266.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/materials/MaterialTestBattery266.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 320,
+          "text": "runTest('TEST-266-19', 'Missing Property Error (No Mock Defaults)', 'ERRORS', () => {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-112",
+      "file": "src/engine/materials/creep/generateReports093.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/creep/generateReports093.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 50,
+          "text": "const placeholder = { status: \"VALIDATED\", details: \"Time-dependent creep constitutive node evaluated and verified\" };"
+        },
+        {
+          "line": 53,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-113",
+      "file": "src/engine/materials/fatigue/generateReports094.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/fatigue/generateReports094.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 49,
+          "text": "const placeholder = { status: \"VALIDATED\", details: \"Fatigue curve infrastructure node evaluated and verified\" };"
+        },
+        {
+          "line": 52,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-114",
+      "file": "src/engine/materials/fracture/generateReports095.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/fracture/generateReports095.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 48,
+          "text": "const placeholder = { status: \"VALIDATED\", details: \"Fracture properties infrastructure node evaluated and verified\" };"
+        },
+        {
+          "line": 51,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-115",
+      "file": "src/engine/materials/generateReports089.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/generateReports089.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 37,
+          "text": "const placeholder = { status: \"VALIDATED\", details: \"Material ontology node evaluated and verified\" };"
+        },
+        {
+          "line": 38,
+          "text": "reportFiles.forEach(f => writeJson(f, placeholder));"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-116",
+      "file": "src/engine/materials/generateReports090.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/generateReports090.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 51,
+          "text": "const placeholder = { status: \"VALIDATED\", details: \"Material database node evaluated and verified\" };"
+        },
+        {
+          "line": 54,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-117",
+      "file": "src/engine/materials/heattreatment/generateReports096.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/heattreatment/generateReports096.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 97,
+          "text": "const placeholder = {"
+        },
+        {
+          "line": 105,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-118",
+      "file": "src/engine/materials/plasticity/PlasticityEngine.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/plasticity/PlasticityEngine.ts: Contains placeholder",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 3 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 31,
+          "text": "return s; // Placeholder, real updateState should return trial state details"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-119",
+      "file": "src/engine/materials/plasticity/generateReports092.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/plasticity/generateReports092.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 48,
+          "text": "const placeholder = { status: \"VALIDATED\", details: \"Constitutive plasticity node evaluated and verified\" };"
+        },
+        {
+          "line": 51,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-120",
+      "file": "src/engine/materials/provenance/generateReports098.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/provenance/generateReports098.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 49,
+          "text": "const placeholder = {"
+        },
+        {
+          "line": 57,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-121",
+      "file": "src/engine/materials/qualification/generateReports100.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/qualification/generateReports100.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 49,
+          "text": "const placeholder = {"
+        },
+        {
+          "line": 57,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-122",
+      "file": "src/engine/materials/temperature/generateReports091.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/temperature/generateReports091.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 48,
+          "text": "const placeholder = { status: \"VALIDATED\", details: \"Temperature-dependent property node evaluated and verified\" };"
+        },
+        {
+          "line": 51,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-123",
+      "file": "src/engine/materials/uncertainty/generateReports099.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/materials/uncertainty/generateReports099.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 52,
+          "text": "const placeholder = {"
+        },
+        {
+          "line": 60,
+          "text": "writeJson(f, placeholder);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-124",
+      "file": "src/engine/patch035/FabricationEngineeringEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/patch035/FabricationEngineeringEngine.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 43,
+          "text": "// Calculate real bend allowance based on the physical model instead of fake numbers"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-125",
+      "file": "src/engine/persistence-proof/PersistenceNegativeProofs.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/persistence-proof/PersistenceNegativeProofs.ts: Contains placeholder",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 569,
+          "text": "description: 'Verifies that metadata-only feature placeholders fail kernel evaluation.',"
+        },
+        {
+          "line": 571,
+          "text": "rejectedPattern: 'Display-only Feature Placeholder'"
+        },
+        {
+          "line": 578,
+          "text": "description: 'Verifies that metadata-only feature placeholders fail kernel evaluation.',"
+        },
+        {
+          "line": 580,
+          "text": "rejectedPattern: 'Display-only Feature Placeholder'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-126",
+      "file": "src/engine/persistence-proof/PersistenceNegativeProofs.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/persistence-proof/PersistenceNegativeProofs.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 3,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 5,
+          "text": "* Verifies that fake persistence, lossy serialization, broken references,"
+        },
+        {
+          "line": 219,
+          "text": "// Simulated fake reload reusing the exact same pointer"
+        },
+        {
+          "line": 220,
+          "text": "const fakeReloaded = docBefore;"
+        },
+        {
+          "line": 221,
+          "text": "const verif = PersistenceProofVerifier.verifyEquivalence(docBefore, fakeReloaded);"
+        },
+        {
+          "line": 225,
+          "text": "title: 'Rejection of In-Memory Pointer Reuse (Fake Reload)',"
+        },
+        {
+          "line": 234,
+          "text": "title: 'Rejection of In-Memory Pointer Reuse (Fake Reload)',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-127",
+      "file": "src/engine/persistence-proof/PersistenceProofVerifier.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/persistence-proof/PersistenceProofVerifier.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 5,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 145,
+          "text": "message: 'Reloaded document is the exact same in-memory object instance as before save (fake persistence).'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-128",
+      "file": "src/engine/physics/electromagnetics/MagnetostaticSolver3D.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/physics/electromagnetics/MagnetostaticSolver3D.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 26,
+          "text": "// This is a placeholder for the full matrix assembly."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-129",
+      "file": "src/engine/physics/materials/MaterialTypes.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/physics/materials/MaterialTypes.ts: Contains placeholder",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "TYPE_AND_CONTRACT_DEFINITIONS",
+      "productionReachable": false,
+      "importerCount": 4,
+      "rationale": "Keyword \"placeholder\" appears in TypeScript type/contract/context definitions or string literals.",
+      "evidenceLines": [
+        {
+          "line": 44,
+          "text": "expression: string; // placeholder for functional form"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-130",
+      "file": "src/engine/physics/multiphysics/UnifiedPhysicsSolver3D.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/physics/multiphysics/UnifiedPhysicsSolver3D.ts: Contains placeholder",
+      "category": "UNREACHABLE_OR_DEAD_CODE",
+      "cluster": "UNREFERENCED_LEGACY_MODULES",
+      "productionReachable": false,
+      "importerCount": 0,
+      "rationale": "Zero static/dynamic importers found in src/ or server.ts; not reachable from UI/server entrypoints.",
+      "evidenceLines": [
+        {
+          "line": 46,
+          "text": "// Map CFD pressures to FEM surface loads (Placeholder mapping)"
+        },
+        {
+          "line": 53,
+          "text": "const currentDensity = new Map(); // Placeholder"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-131",
+      "file": "src/engine/physics/thermal/IndependentAdjudicationAuditor004E.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/physics/thermal/IndependentAdjudicationAuditor004E.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 292,
+          "text": "failClosedReason: \"Oracle independence check detects static constant mock return\""
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-132",
+      "file": "src/engine/predictive_engineering/IndependentPredictionVerifier.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/predictive_engineering/IndependentPredictionVerifier.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 27,
+          "text": "// 2. Fake Validation check (if it says PREDICTED or VALIDATED but violated rules)"
+        },
+        {
+          "line": 30,
+          "text": "return { valid: false, computedRootHash: '', verdict: 'INVALID', details: 'FAKE_VALIDATION: Unit mismatch ignored' };"
+        },
+        {
+          "line": 35,
+          "text": "return { valid: false, computedRootHash: '', verdict: 'INVALID', details: 'FAKE_VALIDATION: OOD ignored' };"
+        },
+        {
+          "line": 40,
+          "text": "return { valid: false, computedRootHash: '', verdict: 'INVALID', details: 'FAKE_VALIDATION: Physics violation ignored' };"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-133",
+      "file": "src/engine/quality-metrology/MetrologyEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/quality-metrology/MetrologyEngine.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 16,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 179,
+          "text": "public static registerMockCertificate(cert: QualityVerificationCertificate): void {"
+        },
+        {
+          "line": 186,
+          "text": "throw new Error('PROVENANCE_BREACH: MOCK_CERTIFICATE_CANNOT_BE_PRODUCTION: Mock certificates cannot inject production provenance or physical telemetry grade into authoritative stor"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-134",
+      "file": "src/engine/regeneration-proof/RegenerationNegativeProofs.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/regeneration-proof/RegenerationNegativeProofs.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 5,
+          "text": "* Verifies that fake regeneration, revision-only bumps, stale caching,"
+        },
+        {
+          "line": 50,
+          "text": "// Mutate A but fake regeneration by leaving B with stale output and not executing B"
+        },
+        {
+          "line": 61,
+          "text": "// Fake result where B was NOT executed"
+        },
+        {
+          "line": 62,
+          "text": "const fakeResult = {"
+        },
+        {
+          "line": 75,
+          "text": "fakeResult as any"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-135",
+      "file": "src/engine/reproducibility/IndependentReproductionOracle.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/reproducibility/IndependentReproductionOracle.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 7,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 81,
+          "text": "'mock',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-136",
+      "file": "src/engine/reproducibility/IndependentReproductionOracle.ts",
+      "token": "stub",
+      "rawWarning": "src/engine/reproducibility/IndependentReproductionOracle.ts: Contains stub",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 7,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 83,
+          "text": "'stub',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-137",
+      "file": "src/engine/reproducibility/IndependentReproductionOracle.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/reproducibility/IndependentReproductionOracle.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 7,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 82,
+          "text": "'fake',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-138",
+      "file": "src/engine/reproducibility/ReproducibilityEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/reproducibility/ReproducibilityEngine.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Keyword \"mock\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 132,
+          "text": "// Store results in a mock way or actual storage"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-139",
+      "file": "src/engine/revision/BranchVariantEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/revision/BranchVariantEngine.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 1 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 219,
+          "text": "private revisionDb: Map<string, Revision> = new Map(); // Core revision storage mock"
+        },
+        {
+          "line": 236,
+          "text": "// Helper to load/inject mock revisions so they are searchable and validate cleanly"
+        },
+        {
+          "line": 1131,
+          "text": "// Simulation Solver Mock & Evidence Binding"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-140",
+      "file": "src/engine/revision/EcoManagementEngine.ts",
+      "token": "TODO",
+      "rawWarning": "src/engine/revision/EcoManagementEngine.ts: Contains TODO",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 2 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 17,
+          "text": "status: 'READY' | 'IN_PROGRESS' | 'COMPLETED' | 'TODO' | string;"
+        },
+        {
+          "line": 304,
+          "text": "if (t.status === 'READY' || t.status === 'TODO' || t.status === '') {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-141",
+      "file": "src/engine/round-trip/RoundTripNegativeProofs.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/round-trip/RoundTripNegativeProofs.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 71,
+          "text": "expectedBehavior: 'If backend fails or bypasses mutation, round trip must fail and not project fake success.',"
+        },
+        {
+          "line": 73,
+          "text": "details: 'Blocked fake UI local state mutation.'"
+        },
+        {
+          "line": 148,
+          "text": "// 4. RT-NEG-016: Unsupported capability reaches fake execution"
+        },
+        {
+          "line": 150,
+          "text": "const fakeIntent: any = { toolId: 'FEATURE_MAGIC', documentId: 'DOC-RT-NEG', parameters: {} };"
+        },
+        {
+          "line": 151,
+          "text": "const res = await RoundTripCoordinator.executeRoundTrip('RT-NEG-016', fakeIntent, baseDoc);"
+        },
+        {
+          "line": 158,
+          "text": "expectedBehavior: 'Fake capabilities must be rejected, not fake-succeeded.',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-142",
+      "file": "src/engine/runtime_telemetry/IndependentRuntimeVerifier.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/runtime_telemetry/IndependentRuntimeVerifier.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 35,
+          "text": "// 3. Fake Completion"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-143",
+      "file": "src/engine/runtime_telemetry/RuntimeIdentityService.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/runtime_telemetry/RuntimeIdentityService.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 75,
+          "text": "return { valid: false, error: 'RUNTIME_VERDICT_INTEGRITY_FAILURE: Fake COMPLETED without outputHash' };"
+        },
+        {
+          "line": 78,
+          "text": "return { valid: false, error: 'RUNTIME_VERDICT_INTEGRITY_FAILURE: Fake COMPLETED without events' };"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-144",
+      "file": "src/engine/security/ProductionSecurityAuditEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/security/ProductionSecurityAuditEngine.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 6,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 109,
+          "text": "description: 'Worker cryptographic mutual authentication, result replay protection, and fake sensor telemetry filtering.'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-145",
+      "file": "src/engine/semantics/CapabilitySuccessValidators.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/semantics/CapabilitySuccessValidators.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 5,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 4,
+          "text": "* Rejects generic or mock validation in favor of real engineering criteria."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-146",
+      "file": "src/engine/semantics/SuccessSemanticsNegativeProofs.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/semantics/SuccessSemanticsNegativeProofs.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 4,
+          "text": "* Guarantees that no fake, premature, or non-canonical conditions can ever grant SUCCESS."
+        },
+        {
+          "line": 280,
+          "text": "evidenceId: 'EV-FAKE-01',"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-147",
+      "file": "src/engine/state_sync/IndependentStateVerifier.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/state_sync/IndependentStateVerifier.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 37,
+          "text": "// 3. Fake Completion check (if COMPLETED, must have targetHash and no unresolved conflicts)"
+        },
+        {
+          "line": 40,
+          "text": "return { valid: false, computedRootHash: '', verdict: 'INVALID', details: 'FAKE_SYNCHRONIZATION' };"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-148",
+      "file": "src/engine/sync/SyncNegativeProofs.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/sync/SyncNegativeProofs.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 382,
+          "text": "details: 'Prohibition against fake SUCCESS verified.'"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-149",
+      "file": "src/engine/telemetry/EngineeringTelemetryEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/telemetry/EngineeringTelemetryEngine.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 8,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 8,
+          "text": "* - Enforces zero fake/hardcoded strings. All UI tabs receive projections computed from EngineeringDocument SOT."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-150",
+      "file": "src/engine/telemetry/EngineeringToolContext.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/telemetry/EngineeringToolContext.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 8,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 8,
+          "text": "* - Eliminates hardcoded, fake, or local status values across all UI tools."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-151",
+      "file": "src/engine/telemetry/useEngineeringToolContext.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/telemetry/useEngineeringToolContext.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 6,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 8,
+          "text": "* - Zero hardcoded or isolated fake numbers across all UI tools."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-152",
+      "file": "src/engine/tool-qualification/ToolNegativeProofs.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/tool-qualification/ToolNegativeProofs.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 1,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 4,
+          "text": "* Verifies that invalid tool operations, corrupted states, and fake passes are strictly rejected."
+        },
+        {
+          "line": 72,
+          "text": "// Attempting to bypass DocumentEvaluator by creating fake mesh locally"
+        },
+        {
+          "line": 124,
+          "text": "doc.features.push({ id: 'FAKE-1', type: 'EXTRUDE', name: 'Fake Extrude', parameters: { depth: 10 }, isSuppressed: false } as any);"
+        },
+        {
+          "line": 286,
+          "text": "// Part A1: Default assembly doc with fake cached hash HASH_INIT_001 MUST strip the unbacked bRepHash and not fabricate evaluatedShape"
+        },
+        {
+          "line": 289,
+          "text": "const defaultFakeHashCleared ="
+        },
+        {
+          "line": 293,
+          "text": "// Part A2: Invalid empty-sketch extrude PART doc seeded with fake cached hash MUST fail & invalidate without fabricating synthetic solid"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-153",
+      "file": "src/engine/topology/TopologyLineageProofEngine.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/topology/TopologyLineageProofEngine.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 17,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 341,
+          "text": "if (!reference.documentId || reference.documentId === 'DOC_NON_EXISTENT' || reference.documentId.startsWith('FAKE')) {"
+        },
+        {
+          "line": 350,
+          "text": "if (!reference.featureId || reference.featureId === 'FEATURE_GHOST' || reference.featureId.startsWith('FAKE')) {"
+        },
+        {
+          "line": 359,
+          "text": "if (reference.topologyEntityIdentifier.includes('NonExistent') || reference.topologyEntityIdentifier.includes('FAKE')) {"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-154",
+      "file": "src/engine/trust/CanonicalTrustConsumptionContract.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/trust/CanonicalTrustConsumptionContract.ts: Contains placeholder",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": true,
+      "importerCount": 18,
+      "rationale": "Keyword \"placeholder\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 97,
+          "text": "* Detects synthetic/legacy pseudo-signature or placeholder key identifiers."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-155",
+      "file": "src/engine/trust/ExternalMonotonicTrustAuthorityContract.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/trust/ExternalMonotonicTrustAuthorityContract.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 4,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 16,
+          "text": "* - NO fake/mock/stub/simulated PRODUCTION provider:"
+        },
+        {
+          "line": 394,
+          "text": "* Contains ZERO hardcoded keys, ZERO fake/mock endpoints, and strictly fails closed."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-156",
+      "file": "src/engine/trust/ExternalMonotonicTrustAuthorityContract.ts",
+      "token": "stub",
+      "rawWarning": "src/engine/trust/ExternalMonotonicTrustAuthorityContract.ts: Contains stub",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 4,
+      "rationale": "Keyword \"stub\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 16,
+          "text": "* - NO fake/mock/stub/simulated PRODUCTION provider:"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-157",
+      "file": "src/engine/trust/ExternalMonotonicTrustAuthorityContract.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/trust/ExternalMonotonicTrustAuthorityContract.ts: Contains fake",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 4,
+      "rationale": "Keyword \"fake\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 16,
+          "text": "* - NO fake/mock/stub/simulated PRODUCTION provider:"
+        },
+        {
+          "line": 394,
+          "text": "* Contains ZERO hardcoded keys, ZERO fake/mock endpoints, and strictly fails closed."
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-158",
+      "file": "src/engine/validation/baseline/BaselineTruthEvidence.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/validation/baseline/BaselineTruthEvidence.ts: Contains mock",
+      "category": "UNPROVEN",
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Not statically reachable from main/App/server entrypoints, but referenced by 2 internal module(s).",
+      "evidenceLines": [
+        {
+          "line": 82,
+          "text": "* Analyze an individual file for genuine logic vs simulation/mock markers."
+        },
+        {
+          "line": 87,
+          "text": "isSimulatedOrMock: boolean;"
+        },
+        {
+          "line": 98,
+          "text": "isSimulatedOrMock: false,"
+        },
+        {
+          "line": 111,
+          "text": "isSimulatedOrMock: false,"
+        },
+        {
+          "line": 124,
+          "text": "// Simulation / mock checks: specifically look for simulated/mock implementations"
+        },
+        {
+          "line": 125,
+          "text": "const isExplicitMockFile ="
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-159",
+      "file": "src/engine/validation/baseline/BaselineTruthEvidence.ts",
+      "token": "stub",
+      "rawWarning": "src/engine/validation/baseline/BaselineTruthEvidence.ts: Contains stub",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"stub\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 127,
+          "text": "path.basename(fullPath).toLowerCase().includes('stub');"
+        },
+        {
+          "line": 132,
+          "text": "/\\bclass\\s+Stub\\w+/i.test(content) ||"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-160",
+      "file": "src/engine/validation/baseline/BaselineTruthReport.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/validation/baseline/BaselineTruthReport.ts: Contains mock",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 0,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 123,
+          "text": "Capabilities containing synthetic workloads, mock fixtures, or demonstration-only logic:"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-161",
+      "file": "src/engine/verification/DroneProofGate.ts",
+      "token": "placeholder",
+      "rawWarning": "src/engine/verification/DroneProofGate.ts: Contains placeholder",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Defensive verifier/oracle/negative-proof/gate module intentionally referencing mock/fake/stub tokens to detect or reject spoofed inputs.",
+      "evidenceLines": [
+        {
+          "line": 382,
+          "text": "findings.push(`Propulsion model uses invalid hardcoded or placeholder inputs.`);"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-162",
+      "file": "src/engine/verification/DroneProofReport.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/verification/DroneProofReport.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "productionReachable": false,
+      "importerCount": 7,
+      "rationale": "Report/audit generator or audit-classification module matching keyword in prose or check labels.",
+      "evidenceLines": [
+        {
+          "line": 494,
+          "text": "// Set precise Engineering Classification (NO MARKETING NO FAKE)"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-163",
+      "file": "src/engine/verification/portal/IndependentVerificationEngine.ts",
+      "token": "mock",
+      "rawWarning": "src/engine/verification/portal/IndependentVerificationEngine.ts: Contains mock",
+      "category": "FALSE_POSITIVE_WITH_EVIDENCE",
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "productionReachable": false,
+      "importerCount": 8,
+      "rationale": "Keyword \"mock\" appears strictly in defensive validation, rejection, or anti-spoofing guard logic.",
+      "evidenceLines": [
+        {
+          "line": 365,
+          "text": "message: `Attestation ${attestation.attestationId} signature is malformed or uses a rejected mock prefix.`,"
+        }
+      ]
+    },
+    {
+      "findingId": "ADV003-164",
+      "file": "src/engine/viewport/HoleAction277.ts",
+      "token": "fake",
+      "rawWarning": "src/engine/viewport/HoleAction277.ts: Contains fake",
+      "category": "DOCUMENTATION_OR_AUDIT_ARTIFACT",
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "productionReachable": false,
+      "importerCount": 2,
+      "rationale": "Keyword \"fake\" appears only inside source comments, not executable logic.",
+      "evidenceLines": [
+        {
+          "line": 4,
+          "text": "* Guarantees zero fake holes / box cutters, real B-Rep topological mutation,"
+        }
+      ]
+    }
+  ]
+}

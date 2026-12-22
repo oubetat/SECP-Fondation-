@@ -61,15 +61,15 @@ export function generateReports103(): void {
     "scaling-report.json", "regression-report.json"
   ];
 
-  const placeholder = {
-    status: "VALIDATED",
+  const gateReportSummary = {
+    status: gateReport.verdict,
     verificationGate: "GATE-103",
     timestamp: new Date().toISOString(),
     details: "Physical kinematic matrices, workspace bounding envelopes, and rigid transform compositions fully proven and invariant."
   };
 
   for (const filename of reportsList) {
-    writeJson(filename, placeholder);
+    writeJson(filename, gateReportSummary);
   }
 
   console.log("Machine Kinematics reports generated successfully.");

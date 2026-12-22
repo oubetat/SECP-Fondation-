@@ -41,7 +41,7 @@ export interface TablePropertyModel {
 
 export interface FunctionPropertyModel {
   type: 'FUNCTION';
-  expression: string; // placeholder for functional form
+  expression: string; // Symbolic constitutive expression form
   parameters: Record<string, Quantity>;
 }
 

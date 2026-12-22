@@ -49,15 +49,15 @@ export function generateReports102(): void {
     "scaling-report.json", "regression-report.json", "final-verdict.json"
   ];
 
-  const placeholder = {
-    status: "VALIDATED",
+  const gateReportSummary = {
+    status: gateReport.verdict,
     details: "Tool library configuration and physical semantics fully established under PATCH-102 specifications",
     timestamp: new Date().toISOString()
   };
 
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
 

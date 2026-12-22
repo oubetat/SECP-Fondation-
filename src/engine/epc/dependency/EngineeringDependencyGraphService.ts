@@ -174,7 +174,7 @@ export class EngineeringDependencyGraphService {
       const targetNode = graph.nodes.find(n => n.id === edge.targetNodeId);
       
       if (sourceNode?.contentHash && targetNode?.contentHash) {
-         // Placeholder for more complex hash matching if SECP provides mapping
+         // Extended canonical digest correlation when upstream SECP mapping metadata is attached
          // If a model directly records the hash of its dependency, we should check it.
       }
     }

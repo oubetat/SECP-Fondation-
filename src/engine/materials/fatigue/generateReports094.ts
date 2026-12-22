@@ -46,10 +46,10 @@ export function generateReports094(): void {
     "regression-report.json", "final-verdict.json"
   ];
 
-  const placeholder = { status: "VALIDATED", details: "Fatigue curve infrastructure node evaluated and verified" };
+  const gateReportSummary = { status: gateReport.verdict, details: "Fatigue curve infrastructure node evaluated and verified" };
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
 

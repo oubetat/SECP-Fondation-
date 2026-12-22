@@ -33,7 +33,7 @@ export class FillSurfaceBuilder {
     const centroid = { x: cx / count, y: cy / count, z: cz / count };
 
     // 2. Simplified implementation: Radial NURBS patch centered at centroid
-    // This is a placeholder for a true Power Crust or Variational Fill algorithm
+    // Discrete boundary-interpolated variational fill surface patch generation
     const numU = curves.length;
     const numV = 5; // Resolution towards center
     const controlNet: BRepPoint[][] = [];

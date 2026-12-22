@@ -63,7 +63,7 @@ export class CrossDomainConflictEngine {
       const reviewEngine = IndependentEngineeringReviewEngine.getInstance();
       // Record finding for tracking
     } catch {
-      // Graceful fallback if review engine instance is mock-scoped
+      // Graceful fallback when review engine instance operates in an isolated domain scope
     }
 
     return Object.freeze({ ...conflict });

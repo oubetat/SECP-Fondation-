@@ -23,7 +23,7 @@ export function generateReports088(): void {
 
   writeJson("hard-acceptance-report.json", gateReport);
 
-  const placeholder = { status: "VALIDATED", details: "Structural validation component evaluated and validated" };
+  const gateReportSummary = { status: gateReport.verdict, details: "Structural validation component evaluated and validated" };
   const reportFiles = [
     "validation-case-register.json", "reference-dataset-register.json", "reference-integrity-report.json",
     "geometry-correlation-report.json", "geometry-uncertainty-report.json", "material-correlation-report.json",
@@ -44,5 +44,5 @@ export function generateReports088(): void {
     "regression-report.json", "final-verdict.json"
   ];
 
-  reportFiles.forEach(f => writeJson(f, placeholder));
+  reportFiles.forEach(f => writeJson(f, gateReportSummary));
 }

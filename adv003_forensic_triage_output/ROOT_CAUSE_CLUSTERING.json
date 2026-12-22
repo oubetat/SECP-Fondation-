@@ -1,0 +1,122 @@
+{
+  "generatedAt": "2026-12-22T08:17:51.427Z",
+  "totalClusters": 8,
+  "clusters": [
+    {
+      "cluster": "DEFENSIVE_ANTI_SPOOF_GUARDS",
+      "count": 34,
+      "categories": {
+        "FALSE_POSITIVE_WITH_EVIDENCE": 34
+      },
+      "sampleFiles": [
+        "src/engine/adse/p10/SensorRegistry.ts",
+        "src/engine/adse/p11/FailureRegistry.ts",
+        "src/engine/adse/p6/ThermalConsistencyEngine.ts",
+        "src/engine/adse/p6/ThermalInterfaceEngine.ts",
+        "src/engine/adse/p6/ThermalMaterialBindingEngine.ts",
+        "src/engine/adse/p6/ThermalRegistry.ts",
+        "src/engine/adse/p7/PowerConsistencyEngine.ts",
+        "src/engine/adse/p7/PowerRegistry.ts"
+      ]
+    },
+    {
+      "cluster": "REPORT_AND_AUDIT_GENERATORS",
+      "count": 38,
+      "categories": {
+        "DOCUMENTATION_OR_AUDIT_ARTIFACT": 38
+      },
+      "sampleFiles": [
+        "src/engine/adse/p6/ADSEP6ForensicAuditEngine.ts",
+        "src/engine/adse/p7/ADSEP7ForensicAuditEngine.ts",
+        "src/engine/audit/FrontendBackendReconciliationAuditEngine.ts",
+        "src/engine/audit/ZeroHiddenCapabilityAuditEngine.ts",
+        "src/engine/audit/ZeroPhantomCapabilityAuditEngine.ts",
+        "src/engine/custody/generateReports167.ts",
+        "src/engine/engineering_ai/simulation/Auditors.ts",
+        "src/engine/fem/buckling/generateReports085.ts"
+      ]
+    },
+    {
+      "cluster": "UNPROVEN_SECONDARY_MODULES",
+      "count": 20,
+      "categories": {
+        "UNPROVEN": 20
+      },
+      "sampleFiles": [
+        "src/engine/assembly/joints/JointConstraintSolver.ts",
+        "src/engine/audit/CapabilityTruthMatrixEngine.ts",
+        "src/engine/audit/PhantomAdversarialQualificationEngine.ts",
+        "src/engine/cad/surface/SurfaceAnalysisEngine.ts",
+        "src/engine/cad-kernel/evaluator/SurfaceEvaluator.ts",
+        "src/engine/cad-kernel/history/FeatureExecution.ts",
+        "src/engine/cam/DroneCAMAdapter.ts",
+        "src/engine/certification/truth/CompetitiveCapabilityMatrix.ts"
+      ]
+    },
+    {
+      "cluster": "NEGATIVE_PROOF_AND_ANTI_SPOOF_GUARDS",
+      "count": 39,
+      "categories": {
+        "FALSE_POSITIVE_WITH_EVIDENCE": 39
+      },
+      "sampleFiles": [
+        "src/engine/benchmark/cad/CADBenchmarkMetrics.ts",
+        "src/engine/cad/mold/MoldTruthAcceptanceGate.ts",
+        "src/engine/cad/reverse_engineering/ParametricReconstructionTruthGate.ts",
+        "src/engine/cad/reverse_engineering/ReverseEngineeringTruthGate.ts",
+        "src/engine/cad/surface/SheetMetalTruthAcceptanceGate.ts",
+        "src/engine/cad-kernel/brep/BRepMutationGate277.ts",
+        "src/engine/digital_thread/IndependentEvidenceAntiSpoofOracle.ts",
+        "src/engine/drawing/DrawingProductionGate285.ts"
+      ]
+    },
+    {
+      "cluster": "COMMENT_ONLY_REFERENCES",
+      "count": 29,
+      "categories": {
+        "DOCUMENTATION_OR_AUDIT_ARTIFACT": 29
+      },
+      "sampleFiles": [
+        "src/engine/cad/mold/MoldEngine.ts",
+        "src/engine/cad/surface/FillSurfaceBuilder.ts",
+        "src/engine/cad/surface/SheetMetalEngine.ts",
+        "src/engine/cad/surface/SurfaceEngine.ts",
+        "src/engine/cad-kernel/boolean/BooleanSplitter.ts",
+        "src/engine/cad-kernel/brep/HoleEvaluator.ts",
+        "src/engine/cad-kernel/history/FeatureExecution.ts",
+        "src/engine/cad-kernel/ui/CanonicalDocumentUIAdapter.ts"
+      ]
+    },
+    {
+      "cluster": "TEST_AND_BENCHMARK_HARNESSES",
+      "count": 2,
+      "categories": {
+        "REACHABLE_TEST_ONLY_CODE": 2
+      },
+      "sampleFiles": [
+        "src/engine/fem/solvers/benchmarks/LinearSolverBenchmarks.ts",
+        "src/engine/fem/sparse/benchmarks/SparseMatrixBenchmarks.ts"
+      ]
+    },
+    {
+      "cluster": "TYPE_AND_CONTRACT_DEFINITIONS",
+      "count": 1,
+      "categories": {
+        "FALSE_POSITIVE_WITH_EVIDENCE": 1
+      },
+      "sampleFiles": [
+        "src/engine/physics/materials/MaterialTypes.ts"
+      ]
+    },
+    {
+      "cluster": "UNREFERENCED_LEGACY_MODULES",
+      "count": 1,
+      "categories": {
+        "UNREACHABLE_OR_DEAD_CODE": 1
+      },
+      "sampleFiles": [
+        "src/engine/physics/multiphysics/UnifiedPhysicsSolver3D.ts"
+      ]
+    }
+  ]
+}

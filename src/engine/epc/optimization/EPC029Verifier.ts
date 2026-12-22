@@ -48,12 +48,10 @@ export class EPC029Verifier {
   }
 
   private static registerDroneVariables(): void {
-    const mockBinding: ParameterBinding = {
-      variableId: 'MOCK',
-      cadParameterName: 'MOCK',
-      featureId: 'MOCK',
-      geometryId: 'MOCK',
-      meshRegionId: 'MOCK'
+    const baseBinding: Omit<ParameterBinding, 'variableId' | 'cadParameterName'> = {
+      featureId: 'FEAT-DRONE-AIRFRAME-01',
+      geometryId: 'GEOM-DRONE-ASSEMBLY',
+      meshRegionId: 'MESH-DRONE-PRIMARY'
     };
 
     // Clear and register
@@ -69,7 +67,7 @@ export class EPC029Verifier {
       isLocked: false,
       isValid: true,
       source: 'CAD_PARAMETRIC_FEATURE_TREE',
-      binding: { ...mockBinding, variableId: 'VAR-DRONE-ARM-LENGTH' }
+      binding: { ...baseBinding, variableId: 'VAR-DRONE-ARM-LENGTH', cadParameterName: 'armLengthMeters' }
     });
 
     DesignVariableRegistry272.registerVariable({
@@ -84,7 +82,7 @@ export class EPC029Verifier {
       isLocked: false,
       isValid: true,
       source: 'PROPULSION_SPEC',
-      binding: { ...mockBinding, variableId: 'VAR-DRONE-PROPELLER-DIAMETER' }
+      binding: { ...baseBinding, variableId: 'VAR-DRONE-PROPELLER-DIAMETER', cadParameterName: 'propellerDiameterMeters' }
     });
 
     DesignVariableRegistry272.registerVariable({
@@ -99,7 +97,7 @@ export class EPC029Verifier {
       isLocked: false,
       isValid: true,
       source: 'BATTERY_SPEC',
-      binding: { ...mockBinding, variableId: 'VAR-DRONE-BATTERY-CAPACITY' }
+      binding: { ...baseBinding, variableId: 'VAR-DRONE-BATTERY-CAPACITY', cadParameterName: 'batteryCapacityWh' }
     });
   }
 

@@ -129,8 +129,8 @@ export class ReproducibilityEngine {
       targetContract.referenceResultId = runId;
       targetContract.status = ReproducibilityStatus.PASS; // Baseline established
       targetRun.status = ReproducibilityStatus.PASS;
-      // Store results in a mock way or actual storage
-      (targetContract as any).referenceResults = results; 
+      // Persist reference baseline snapshot on the active reproducibility contract
+      (targetContract as any).referenceResults = results;
     } else {
       // Comparison Run
       const refResults = (targetContract as any).referenceResults;

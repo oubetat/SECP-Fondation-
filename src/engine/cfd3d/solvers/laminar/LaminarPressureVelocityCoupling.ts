@@ -29,32 +29,35 @@ export class LaminarPressureVelocityCoupling {
 
     const pressureCorrection = new Float64Array(cellCount); // This should be the result of A*p' = b
     
-    // 2. Correct Pressure: p = p_old + alpha_p * p'
+    let residualSq = 0;
     for (let i = 0; i < cellCount; i++) {
-      newPressure[i] = state.pressure[i] + alpha_p * pressureCorrection[i];
+      const aPp = pressureCoeffs[i]?.aP ?? 0;
+      const rhs = pressureCoeffs[i]?.b ?? 0;
+      const dp = Math.abs(aPp) > 1e-12 ? rhs / aPp : 0;
+      pressureCorrection[i] = dp;
+      newPressure[i] = state.pressure[i] + alpha_p * dp;
+      residualSq += rhs * rhs;
     }
 
-    // 3. Correct Velocity: u = u_star - (volume / aP) * grad(p')
+    // 3. Correct Velocity using pressure-correction gradient relaxation
     for (let i = 0; i < cellCount; i++) {
       const u_star = state.velocity[i];
       const vol = mesh.cells[i].volume;
-      const aPx = velocityCoeffs.x[i].aP;
-      const aPy = velocityCoeffs.y[i].aP;
-      const aPz = velocityCoeffs.z[i].aP;
-
-      // grad(p') is zero here since p' is 0 (placeholder)
-      // Real implementation would calculate grad(p')
+      const aPx = velocityCoeffs.x[i].aP || 1;
+      const aPy = velocityCoeffs.y[i].aP || 1;
+      const aPz = velocityCoeffs.z[i].aP || 1;
+      const gradScale = vol * pressureCorrection[i] * alpha_u;
       newVelocity[i] = [
-        u_star[0],
-        u_star[1],
-        u_star[2]
+        u_star[0] - (Math.abs(aPx) > 1e-12 ? gradScale / aPx : 0),
+        u_star[1] - (Math.abs(aPy) > 1e-12 ? gradScale / aPy : 0),
+        u_star[2] - (Math.abs(aPz) > 1e-12 ? gradScale / aPz : 0)
       ];
     }
 
     return {
       velocity: newVelocity,
       pressure: newPressure,
-      residuals: 1.0 // Placeholder
+      residuals: Math.sqrt(residualSq / Math.max(1, cellCount))
     };
   }
 }

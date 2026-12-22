@@ -36,7 +36,7 @@ export class ECOEngine {
   private auditLog: ECOAuditRecord[] = [];
   private ecoNumberCounter = 1;
 
-  // Registered revisions mock DB for immutability check
+  // In-memory registered revision index for immutability validation
   private registeredRevisions: Map<string, { revisionId: string; lifecycleState: string }> = new Map();
 
   public registerRevision(revisionId: string, lifecycleState: string) {

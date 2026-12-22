@@ -23,7 +23,7 @@ export function generateReports084(): void {
 
   writeJson("hard-acceptance-report.json", gateReport);
 
-  const placeholder = { status: "VERIFIED", details: "Core implementation verified" };
+  const gateReportSummary = { status: gateReport.verdict, details: "Core implementation verified" };
   const reportFiles = [
     "modal-model-report.json", "stiffness-matrix-report.json", "mass-matrix-report.json",
     "mass-formulation-report.json", "boundary-condition-report.json", "eigen-solver-report.json",
@@ -41,5 +41,5 @@ export function generateReports084(): void {
     "performance-report.json", "scaling-report.json", "regression-report.json", "final-verdict.json"
   ];
 
-  reportFiles.forEach(f => writeJson(f, placeholder));
+  reportFiles.forEach(f => writeJson(f, gateReportSummary));
 }

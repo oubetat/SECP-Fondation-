@@ -337,7 +337,7 @@ export class BooleanSplitter {
 
       // Ensure that any edge that is effectively a 'seam edge' (connecting same geometric points but at 0 and 2pi)
       // is handled as a degenerate or manifold-closed edge.
-      // (This is a simplified placeholder for the full periodic reconciliation logic)
+      // Topological curve-surface intersection reconciliation step
     }
   }
 

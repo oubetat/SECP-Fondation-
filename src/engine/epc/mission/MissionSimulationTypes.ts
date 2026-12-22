@@ -42,6 +42,7 @@ export interface MissionSimulationDefinition {
   configurationId: string;
   revision: string;
   requirements: string[]; // IDs from EPC-017
+  expectedPayloadKg?: number;
   initialState: RigidBodyState & { initialEnergyJ: number };
   environment: MissionEnvironment;
   segments: MissionSegmentDefinition[];

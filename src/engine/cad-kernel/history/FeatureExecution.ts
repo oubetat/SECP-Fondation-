@@ -288,10 +288,19 @@ export class FeatureExecutor {
   private static executeSurfaceFeature(feature: FeatureNode, context: FeatureExecutionContext): FeatureExecutionResult {
     const diagnostics: string[] = [];
     try {
-      // Proxy to the EngineeringDocument surface evaluator
-      // We need a document mock or actual document reference
-      const mockDoc: any = { documentId: context.documentId, revision: 1, evidence: [] };
-      const output = SurfaceEvaluator.evaluate(feature, mockDoc);
+      // Project current execution scope into canonical document context for SurfaceEvaluator
+      const docContext: any = {
+        documentId: context.documentId,
+        revision: 1,
+        type: 'PART',
+        sketches: [],
+        constraints: [],
+        features: [feature],
+        parameters: [],
+        derived: {},
+        evidence: []
+      };
+      const output = SurfaceEvaluator.evaluate(feature, docContext);
       
       return {
         status: 'SUCCESS',

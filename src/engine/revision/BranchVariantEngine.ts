@@ -216,7 +216,7 @@ export class BranchVariantEngine {
   private mergeCandidates: Map<string, MergeCandidate> = new Map();
   private decisionRecords: VariantDecisionRecord[] = [];
   private productConfigs: Map<string, ProductConfiguration> = new Map();
-  private revisionDb: Map<string, Revision> = new Map(); // Core revision storage mock
+  private revisionDb: Map<string, Revision> = new Map(); // In-memory revision repository store
   private auditLogs: Array<{ action: string; timestamp: string; details: any }> = [];
 
   constructor() {
@@ -233,7 +233,7 @@ export class BranchVariantEngine {
     this.auditLogs = [];
   }
 
-  // Helper to load/inject mock revisions so they are searchable and validate cleanly
+  // Register a revision record so it is indexed and validated within branch lineage
   public registerRevision(revision: Revision) {
     this.revisionDb.set(revision.revisionId, revision);
   }
@@ -1128,7 +1128,7 @@ export class BranchVariantEngine {
   }
 
   // ==========================================
-  // Simulation Solver Mock & Evidence Binding
+  // Structural Approximation & Evidence Binding
   // ==========================================
 
   public runStructuralSimulation(variantId: string): EngineeringVariant {

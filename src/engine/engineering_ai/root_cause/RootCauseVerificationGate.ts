@@ -1,4 +1,5 @@
 import { RootCauseRecord, RootCauseVerdict, EvidenceStrength } from './types';
+import { pureSha256 } from '../../../polyfills/crypto';
 
 export class RootCauseVerificationGate {
   /**
@@ -36,8 +37,18 @@ export class RootCauseVerificationGate {
   }
 
   public static validateEvidenceIntegrity(bundle: any): boolean {
-    // Check if hashes match (placeholder for complex hashing)
-    if (!bundle.evidenceHash) return false;
-    return true;
+    if (!bundle || typeof bundle.evidenceHash !== 'string' || bundle.evidenceHash.trim().length < 16) {
+      return false;
+    }
+    const content = bundle.payload ?? bundle.diagnostics ?? bundle.evidence;
+    if (content !== undefined) {
+      const canonical = typeof content === 'string' ? content : JSON.stringify(content);
+      const digest = pureSha256(canonical);
+      if (/^[a-f0-9]{64}$/i.test(bundle.evidenceHash)) {
+        return bundle.evidenceHash.toLowerCase() === digest.toLowerCase();
+      }
+      return false;
+    }
+    return /^[a-f0-9]{64}$/i.test(bundle.evidenceHash);
   }
 }

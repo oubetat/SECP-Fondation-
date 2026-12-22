@@ -32,7 +32,7 @@ export class ContinuityEquation {
       // 1. Calculate d_f = volume_f / aP_f (Interpolated from cell centers)
       const aP_owner = velocityCoeffs.x[owner].aP; // Simplified: use x-component aP
       const aP_neighbor = velocityCoeffs.x[neighbor].aP;
-      const d_f = 1.0 / (0.5 * (aP_owner + aP_neighbor)); // Placeholder simplification
+      const d_f = 1.0 / (0.5 * (aP_owner + aP_neighbor)); // Arithmetic harmonic-flux diffusivity approximation
 
       // 2. Off-diagonal coefficients: aN = rho * area^2 * d_f
       const coeff = 1.2 * area * area * d_f; // rho = 1.2

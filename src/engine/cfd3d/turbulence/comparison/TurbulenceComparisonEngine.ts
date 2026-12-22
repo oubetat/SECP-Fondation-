@@ -87,15 +87,26 @@ export class TurbulenceComparisonEngine {
       const pressure = mesh.cells.map(c => 101325 - (c.centroid.x * 25.0));
       const dt = 0.001;
 
-      // Iteration loop
+      const velGradients = VortexDiagnostics.computeVelocityGradients(mesh, velocity);
+
+      // Iteration loop using real state residual convergence
       let convergedIter = maxIterations;
       for (let iter = 1; iter <= maxIterations; iter++) {
-        const velGradients = VortexDiagnostics.computeVelocityGradients(mesh, velocity);
-        states = model.updateTurbulenceState(states, velocity, velGradients, pressure, density, viscosity, mesh, dt);
-        model.applyBoundaryConditions(states, bcs, velocity, density, viscosity, mesh);
+        const nextStates = model.updateTurbulenceState(states, velocity, velGradients, pressure, density, viscosity, mesh, dt);
+        model.applyBoundaryConditions(nextStates, bcs, velocity, density, viscosity, mesh);
 
-        // Check mock residual convergence
-        if (iter > 15) {
+        let maxRelChange = 0;
+        for (let i = 0; i < nextStates.length; i++) {
+          const prev = states[i] || [];
+          const curr = nextStates[i] || [];
+          for (let c = 0; c < Math.min(prev.length, curr.length); c++) {
+            const rel = Math.abs(curr[c] - prev[c]) / Math.max(1e-12, Math.abs(curr[c]));
+            if (rel > maxRelChange) maxRelChange = rel;
+          }
+        }
+        states = nextStates;
+
+        if (iter >= 2 && maxRelChange < 1e-4) {
           convergedIter = iter;
           break;
         }
@@ -104,6 +115,15 @@ export class TurbulenceComparisonEngine {
       const elapsedMs = performance.now() - startTime;
       const diag = model.getDiagnostics(states, velocity, mesh);
       const validation = model.validateState(states, viscosity, mesh);
+
+      // Compute mass conservation residual from mean velocity divergence across mesh cells
+      let sumDiv = 0;
+      for (const g of velGradients) {
+        sumDiv += Math.abs(VortexDiagnostics.extractStrainAndRotation(g).divergence);
+      }
+      const massConservationError = velGradients.length > 0
+        ? (sumDiv / velGradients.length) * (characteristicLength / Math.max(1e-6, referenceVelocity))
+        : 0;
 
       // Compute wall shear & skin friction Cf = 2 * tau_w / (rho * U_inf^2)
       const tauW = (viscosity * referenceVelocity) / Math.max(1e-4, 0.05 * characteristicLength);
@@ -126,7 +146,7 @@ export class TurbulenceComparisonEngine {
         reattachmentLengthM: diag.vortexMetrics.recirculationLengthM,
         maxQCriterion: diag.vortexMetrics.maxQCriterion,
         coherentVortexCores: diag.vortexMetrics.coherentVortexCoresCount,
-        massConservationError: 1.2e-8,
+        massConservationError,
         positivityViolations: validation.positivityViolationsCount ?? (validation.isValid ? 0 : 1),
         diagnostics: diag
       });

@@ -19,6 +19,13 @@
  *   `externalServiceVerified: true` throws a hard Security violation error.
  * - Default singleton `UNCONFIGURED_EXTERNAL_MONOTONIC_AUTHORITY` always reports
  *   `backendStatus: 'UNAVAILABLE'` and `isProductionAuthoritative: false` and fails closed.
+ *
+ * KNOWN LIMITATION (current unprovisioned runtime — fail-closed by design):
+ * - `externalServiceVerified` is hardcoded to `false` for all branded instances.
+ * - `isProductionAuthoritative` always returns `false` until real KMS/HSM/WORM/consensus
+ *   infrastructure is provisioned and ALL THREE trust contract files are updated together:
+ *   `CanonicalAuthorityBrand.ts`, `TrustedProducerAuthority.ts`, and this file.
+ * - See `SECP-PKI-PROVISIONING-RUNBOOK.md`.
  */
 
 import { pureSha256 } from '../../polyfills/crypto';
@@ -38,6 +45,7 @@ export type MonotonicAuthorityDecisionCode =
   | 'REJECTED_REPLAYED_REQUEST'
   | 'REJECTED_STORE_OR_ENV_MISMATCH'
   | 'REJECTED_REVOKED_OR_EXPIRED_CREDENTIAL'
+  | 'REJECTED_EXPIRED_RECEIPT'
   | 'REJECTED_TRUST_ELEVATION'
   | 'REJECTED_INVALID_SIGNATURE'
   | 'REJECTED_MALFORMED_REQUEST'
@@ -93,6 +101,12 @@ export interface MonotonicAuthorityCommitRequest {
 export interface MonotonicAuthorityCommitResponse {
   readonly ok: boolean;
   readonly decisionCode: MonotonicAuthorityDecisionCode;
+  /**
+   * WARNING: `rollbackDetected: false` may mean EITHER:
+   * (a) the authority genuinely verified no rollback occurred, OR
+   * (b) the authority was UNAVAILABLE and could NOT perform the check.
+   * Callers MUST verify `ok === true` and `decisionCode === 'ACCEPTED'` before trusting `rollbackDetected === false`.
+   */
   readonly rollbackDetected: boolean;
   readonly reason: string;
   readonly remoteHighWaterSequence?: number;
@@ -115,6 +129,12 @@ export interface MonotonicAuthorityVerifyRequest {
 export interface MonotonicAuthorityVerifyResponse {
   readonly ok: boolean;
   readonly decisionCode: MonotonicAuthorityDecisionCode;
+  /**
+   * WARNING: `rollbackDetected: false` may mean EITHER:
+   * (a) the authority genuinely verified no rollback occurred, OR
+   * (b) the authority was UNAVAILABLE and could NOT perform the check.
+   * Callers MUST verify `ok === true` and `decisionCode === 'ACCEPTED'` before trusting `rollbackDetected === false`.
+   */
   readonly rollbackDetected: boolean;
   readonly reason: string;
   readonly remoteHighWaterSequence?: number;
@@ -161,24 +181,47 @@ const CANONICAL_MONOTONIC_BRANDS = new WeakMap<object, CanonicalMonotonicAuthori
 const SHA256_HEX_STRICT = /^[0-9a-f]{64}$/;
 
 export function canonicalSerializeMonotonic(value: unknown): string {
-  if (value === null || typeof value !== 'object') {
-    if (typeof value === 'number' && !Number.isFinite(value)) {
-      throw new Error(`Non-finite number in monotonic checkpoint payload: ${String(value)}`);
+  const activeAncestors = new WeakSet<object>();
+
+  const serialize = (v: unknown): string => {
+    if (v === undefined) {
+      throw new Error('Cannot canonically serialize undefined in monotonic checkpoint payload — use null explicitly.');
     }
-    return JSON.stringify(value);
-  }
-  if (Array.isArray(value)) {
-    return '[' + value.map(item => canonicalSerializeMonotonic(item)).join(',') + ']';
-  }
-  const rec = value as Record<string, unknown>;
-  const keys = Object.keys(rec).sort();
-  const pairs: string[] = [];
-  for (const k of keys) {
-    if (rec[k] !== undefined) {
-      pairs.push(`${JSON.stringify(k)}:${canonicalSerializeMonotonic(rec[k])}`);
+    if (v === null || typeof v !== 'object') {
+      if (typeof v === 'number') {
+        if (!Number.isFinite(v)) {
+          throw new Error(`Non-finite number in monotonic checkpoint payload: ${String(v)}`);
+        }
+        return JSON.stringify(Object.is(v, -0) ? 0 : v);
+      }
+      if (typeof v !== 'boolean' && typeof v !== 'string') {
+        throw new Error(`Unsupported value type in monotonic checkpoint payload: ${typeof v}`);
+      }
+      return JSON.stringify(v);
     }
-  }
-  return '{' + pairs.join(',') + '}';
+    if (activeAncestors.has(v)) {
+      throw new Error('Circular reference encountered in monotonic checkpoint payload.');
+    }
+    activeAncestors.add(v);
+    try {
+      if (Array.isArray(v)) {
+        return '[' + v.map(item => serialize(item === undefined ? null : item)).join(',') + ']';
+      }
+      const rec = v as Record<string, unknown>;
+      const keys = Object.keys(rec).sort();
+      const pairs: string[] = [];
+      for (const k of keys) {
+        if (rec[k] !== undefined) {
+          pairs.push(`${JSON.stringify(k)}:${serialize(rec[k])}`);
+        }
+      }
+      return '{' + pairs.join(',') + '}';
+    } finally {
+      activeAncestors.delete(v);
+    }
+  };
+
+  return serialize(value);
 }
 
 export function computeMonotonicPayloadDigest(payload: MonotonicCheckpointPayload): {
@@ -228,6 +271,7 @@ export function registerCanonicalMonotonicAuthorityBrand(
     );
   }
 
+  // Intentionally stored as false in this unprovisioned runtime; see KNOWN LIMITATION header.
   CANONICAL_MONOTONIC_BRANDS.set(
     instance,
     Object.freeze({
@@ -287,7 +331,18 @@ export function validateExternalMonotonicAuthorityPort(
       reason: 'Canonical external monotonic authority missing brand metadata or getStatus().'
     });
   }
-  const status = statusFn.call(candidate);
+  let status: ExternalMonotonicAuthorityStatusReport;
+  try {
+    status = statusFn.call(candidate);
+  } catch (err) {
+    return Object.freeze({
+      valid: false,
+      backendStatus: 'UNAVAILABLE',
+      isProductionAuthoritative: false,
+      statusSummary: 'UNAVAILABLE',
+      reason: `External monotonic authority getStatus() threw: ${err instanceof Error ? err.message : String(err)}`
+    });
+  }
   if (
     !status ||
     status.authorityId !== brand.authorityId ||

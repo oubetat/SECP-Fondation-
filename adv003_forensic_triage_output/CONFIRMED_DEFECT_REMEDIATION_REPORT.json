@@ -1,0 +1,249 @@
+{
+  "generatedAt": "2026-12-22T08:17:51.427Z",
+  "totalRemediatedFiles": 34,
+  "batches": {
+    "batch1_integrity_and_crypto": 7,
+    "batch2_physics_control_and_epc": 14,
+    "batch3_geometry_cfd_and_root_cause": 13
+  },
+  "remediations": [
+    {
+      "file": "src/engine/cfd3d/HashUtility.ts",
+      "batch": 1,
+      "defect": "Weak/non-cryptographic hash",
+      "remediation": "Replaced with pureSha256 (FIPS 180-4 SHA-256)",
+      "verification": "ADV003RemediationAdversarial #1 PASS"
+    },
+    {
+      "file": "src/engine/validation/IndependentComparisonEngine.ts",
+      "batch": 1,
+      "defect": "Weak evidence hash",
+      "remediation": "Deterministic pureSha256 over canonical comparisonResults",
+      "verification": "ADV003RemediationAdversarial #2 PASS"
+    },
+    {
+      "file": "src/engine/manufacturing/simulation/DeviationAuditor.ts",
+      "batch": 1,
+      "defect": "Non-deterministic Math.random deviation metrics",
+      "remediation": "Deterministic 100-point AABB deviation audit with DeviationAuditContext",
+      "verification": "ADV003RemediationAdversarial #3 PASS"
+    },
+    {
+      "file": "src/engine/manufacturing/simulation/ToolpathSimulationEngine.ts",
+      "batch": 1,
+      "defect": "Missing stateTrace/tolerance wiring and optimistic failure gate",
+      "remediation": "Passes stateTrace & tolerances; 6 real fail-closed gate checks",
+      "verification": "ADV003RemediationAdversarial #4 PASS"
+    },
+    {
+      "file": "src/engine/interop/certification/CertificationEngine.ts",
+      "batch": 1,
+      "defect": "Fake SHA256-RSA-MOCK label",
+      "remediation": "Honest SECP_LOCAL_INTEGRITY_SEAL_NO_HSM / SHA256-CANONICAL-SEAL identity",
+      "verification": "ADV003RemediationAdversarial #5 & CertificationEngine.test.ts 4/4 PASS"
+    },
+    {
+      "file": "src/engine/state_sync/StateIdentityService.ts",
+      "batch": 1,
+      "defect": "Unverified payloadHash and optional parentStateHash gap",
+      "remediation": "Enforced PAYLOAD_HASH_MISMATCH, MISSING_PARENT_STATE_HASH, computeStateHash check",
+      "verification": "ADV003RemediationAdversarial #6 PASS"
+    },
+    {
+      "file": "src/engine/evidence/ledger/EvidenceLineageResolver.ts",
+      "batch": 1,
+      "defect": "Stub lineage resolution",
+      "remediation": "Delegates cleanly to query.getEvidenceLineage(evidenceId) with input validation",
+      "verification": "ADV003RemediationAdversarial #7 & EngineeringEvidenceLedger.test.ts 5/5 PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/turbulence/diagnostics/VortexDiagnostics.ts",
+      "batch": 2,
+      "defect": "Static/dummy turbulence diagnostics",
+      "remediation": "Implemented computeVelocityGradients, extractStrainAndRotation, validateTurbulenceStates, computeDiagnostics",
+      "verification": "ADV003RemediationAdversarial #8 PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/turbulence/models/rans/KOmegaSSTModel.ts",
+      "batch": 2,
+      "defect": "Hardcoded turbulence state update",
+      "remediation": "Gradient-driven SST eddy viscosity and k-omega production/dissipation",
+      "verification": "ADV003RemediationAdversarial #8 PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/turbulence/models/rans/KOmegaModel.ts",
+      "batch": 2,
+      "defect": "Hardcoded turbulence state update",
+      "remediation": "Gradient-driven standard k-omega update",
+      "verification": "Build & lint PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/turbulence/models/rans/KEpsilonModel.ts",
+      "batch": 2,
+      "defect": "Hardcoded turbulence state update",
+      "remediation": "Gradient-driven k-epsilon update",
+      "verification": "ADV003RemediationAdversarial #8 PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/turbulence/models/les/SmagorinskyLillyModel.ts",
+      "batch": 2,
+      "defect": "Hardcoded SGS viscosity update",
+      "remediation": "Strain-rate Smagorinsky-Lilly SGS eddy viscosity",
+      "verification": "Build & lint PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/turbulence/models/transition/GammaReThetaTransitionModel.ts",
+      "batch": 2,
+      "defect": "Hardcoded transition intermittency",
+      "remediation": "Physics-coupled transition intermittency update",
+      "verification": "Build & lint PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/turbulence/comparison/TurbulenceComparisonEngine.ts",
+      "batch": 2,
+      "defect": "Hardcoded convergence/mass conservation values",
+      "remediation": "Real maxRelChange convergence + divergence-based massConservationError",
+      "verification": "ADV003RemediationAdversarial #8 PASS"
+    },
+    {
+      "file": "src/engine/benchmark/cfd/TurbulenceQualificationBattery176.ts",
+      "batch": 2,
+      "defect": "Fallback || 0.74 and hardcoded PASS overrides",
+      "remediation": "Removed optimistic fallback/PASS overrides for honest scoring",
+      "verification": "Build & lint PASS"
+    },
+    {
+      "file": "src/engine/benchmark/cfd/HardAcceptanceGate176.ts",
+      "batch": 2,
+      "defect": "Weak hash label/digest",
+      "remediation": "Replaced with pureSha256",
+      "verification": "Build & lint PASS"
+    },
+    {
+      "file": "src/engine/digital_twin/SensorIntegrationEngine.ts",
+      "batch": 2,
+      "defect": "Fake/noisy spectrum output",
+      "remediation": "Hann-windowed DFT with coherent-gain amplitude correction",
+      "verification": "ADV003RemediationAdversarial #9 PASS"
+    },
+    {
+      "file": "src/engine/adse/p8/ControlExecutionEngine.ts",
+      "batch": 2,
+      "defect": "Stub control loop dynamics",
+      "remediation": "Real PID/LQR/gain laws, anti-windup clamping, plant ODE step",
+      "verification": "ADV003RemediationAdversarial #10 PASS"
+    },
+    {
+      "file": "src/engine/epc/mission/MissionSimulationTypes.ts",
+      "batch": 2,
+      "defect": "Missing expectedPayloadKg contract field",
+      "remediation": "Added optional expectedPayloadKg?: number",
+      "verification": "EPC028.test.ts 4/4 PASS"
+    },
+    {
+      "file": "src/engine/epc/mission/MissionSimulationEngine.ts",
+      "batch": 2,
+      "defect": "Broken payloadProps.componentCount check",
+      "remediation": "Validated finite positive mass against expectedMassKg",
+      "verification": "EPC028.test.ts 4/4 PASS"
+    },
+    {
+      "file": "src/engine/assembly/shaft/ShaftStandardRegistry.ts",
+      "batch": 2,
+      "defect": "Placeholder shaft standard lookups",
+      "remediation": "Real ISO 286 / DIN 6885-1 / DIN 471 / ISO 261/724 tables with input guards",
+      "verification": "ADV003RemediationAdversarial #11 PASS"
+    },
+    {
+      "file": "src/engine/fem/core/EngineeringOptimizationEngine.ts",
+      "batch": 3,
+      "defect": "Dummy element volume = 1.0 in mass calculation",
+      "remediation": "Real geometric volume computation for 2/3/4/8-node elements",
+      "verification": "ADV003RemediationAdversarial #15 & MaterialOptimizationV10.test.ts 15/15 PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/mesh/CfdMesh.ts",
+      "batch": 3,
+      "defect": "Stub face area and cell volume calculations",
+      "remediation": "Polygon fan face area/normal + Gauss divergence / 5-tet hex volume",
+      "verification": "ADV003RemediationAdversarial #12 & HardAcceptanceGate241 6/6 PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/adaptive/CompressibleShockSensor.ts",
+      "batch": 3,
+      "defect": "Placeholder shock sensor",
+      "remediation": "Least-squares 3x3 velocity gradient & Ducros shock sensor",
+      "verification": "ADV003RemediationAdversarial #13 PASS"
+    },
+    {
+      "file": "src/engine/reverse_engineering/surfaces/NURBSReconstructionEngine322.ts",
+      "batch": 3,
+      "defect": "Placeholder surface evaluation",
+      "remediation": "Rational tensor-product Cox-de Boor B-spline evaluation",
+      "verification": "ADV003RemediationAdversarial #14 & nurbsReconstruction.test.ts 6/6 PASS"
+    },
+    {
+      "file": "src/engine/physics/mesh/MeshQualityEngine.ts",
+      "batch": 3,
+      "defect": "Missing/stub hexahedron aspect ratio",
+      "remediation": "Implemented computeHexahedronAspectRatio",
+      "verification": "ADV003RemediationAdversarial #12 PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarDiscretization.ts",
+      "batch": 3,
+      "defect": "Hardcoded cell distance",
+      "remediation": "Optional cellCentroids Euclidean distance computation",
+      "verification": "ADV003RemediationAdversarial #16 PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/laminar/MomentumEquation.ts",
+      "batch": 3,
+      "defect": "Did not forward cellCentroids",
+      "remediation": "Passes cellCentroids to LaminarDiscretization",
+      "verification": "Build & lint PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/laminar/LaminarIteration.ts",
+      "batch": 3,
+      "defect": "Did not forward cellCentroids",
+      "remediation": "Passes cellCentroids to MomentumEquation/LaminarDiscretization",
+      "verification": "Build & lint PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts",
+      "batch": 3,
+      "defect": "Hardcoded reattachment length/pass",
+      "remediation": "Near-wall u sign-reversal scan and honest passed evaluation",
+      "verification": "Build & lint PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/rans/RansDiagnostics.ts",
+      "batch": 3,
+      "defect": "Hardcoded Reynolds number",
+      "remediation": "Computes real Re = rho * U * L / mu",
+      "verification": "ADV003RemediationAdversarial #16 PASS"
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/rans/RansEvidence.ts",
+      "batch": 3,
+      "defect": "Placeholder evidence hash, signature, and massImbalance",
+      "remediation": "Real pureSha256 digest, SECP_LOCAL_INTEGRITY_SEAL_NO_HSM seal, continuity residual",
+      "verification": "ADV003RemediationAdversarial #16 PASS"
+    },
+    {
+      "file": "src/engine/gcs3d/ViewportDragController.ts",
+      "batch": 3,
+      "defect": "Stateless stub drag controller",
+      "remediation": "Stateful drag tracking, fixed-entity guards, distance-constraint projection",
+      "verification": "ADV003RemediationAdversarial #16 PASS"
+    },
+    {
+      "file": "src/engine/engineering_ai/root_cause/RootCauseVerificationGate.ts",
+      "batch": 3,
+      "defect": "Broken/weak evidence hash check & relative import path",
+      "remediation": "Fixed polyfills/crypto import path and enforced pureSha256 integrity validation",
+      "verification": "ADV003RemediationAdversarial #16 PASS"
+    }
+  ]
+}

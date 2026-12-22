@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-22T08:17:51.427Z",
+  "validator": {
+    "file": "src/engine/release/ProductionArtifactValidator.ts",
+    "modified": false,
+    "scannedFiles": 3915,
+    "todoCount": 16,
+    "fixmeCount": 4,
+    "placeholderCount": 95,
+    "mockCount": 152,
+    "stubCount": 19,
+    "fakeCount": 189,
+    "trueProductionBlockersCount": 164,
+    "historicalAuditReferencesCount": 110,
+    "secp101ScopeBlockersCount": 0,
+    "outOfScopeArchitecturalBlockersCount": 164,
+    "deltaFromOriginal188": -24
+  },
+  "hardAcceptanceGateP0": {
+    "overallStatus": "FAIL",
+    "productionPilotDecision": "NO_PRODUCTION_PILOT",
+    "backupTrustStatus": "UNPROVEN",
+    "isProductionAuthoritative": false,
+    "adversarialP0Suite": {
+      "totalScenarios": 12,
+      "passedScenarios": 11,
+      "failedScenarios": 1,
+      "advP0003": {
+        "id": "ADV-P0-003",
+        "name": "Test Entity Leakage Audit",
+        "passed": false,
+        "reason": "ProductionArtifactValidator reported 164 blockers across 3915 files."
+      }
+    },
+    "criticalFailures": [
+      "Production authentication not production-qualified (SIGNATURE_INVALID/PRODUCTION_AUTHORITY_UNAVAILABLE)",
+      "Backup cryptographic verification not production-qualified (UNPROVEN/UNPROVEN)",
+      "Restore verification not production-qualified (UNPROVEN/UNPROVEN)",
+      "Disaster recovery readiness verification failed",
+      "Proof failed: Cannot restore system from backup",
+      "Proof failed: 164 dummy/mock blockers found in production paths",
+      "Adversarial P0 suite failed 1 scenarios."
+    ],
+    "deterministicReplay": {
+      "passed": true,
+      "replayHash1": "1c11dc2480ac322cce4b8ac5bd5bd7fc3f180d63d0393e9a4b0af4b72f5e254a",
+      "replayHash2": "1c11dc2480ac322cce4b8ac5bd5bd7fc3f180d63d0393e9a4b0af4b72f5e254a"
+    },
+    "provenanceSha256": "e5e7644d009db4e6c283f0b4f80affdc4f1fde3ec58da6d3bd062f682bb4ebd5"
+  },
+  "gate350Status": "NOT_CERTIFIED",
+  "geminiServerSideAudit": {
+    "status": "COMPLETE_AND_VERIFIED",
+    "serverRoutes": [
+      "/api/copilot/generate",
+      "/api/material/explore"
+    ],
+    "envVar": "process.env.GEMINI_API_KEY",
+    "metadataMajorCapabilityAdded": "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  }
+}

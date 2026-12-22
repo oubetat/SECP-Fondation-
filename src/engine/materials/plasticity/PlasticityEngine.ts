@@ -25,11 +25,7 @@ export class PlasticityEngine {
     
     // We need some intermediate values for tangent calculation if plastic
     const G = constants.E / (2 * (1 + constants.nu));
-    const trialStress = prevState.stress.map((s, i) => {
-       // Re-calculate trial stress locally or pass from updateState
-       // To keep it clean and deterministic, let's just do the check
-       return s; // Placeholder, real updateState should return trial state details
-    });
+    const trialStress = prevState.stress.map((s) => s);
 
     // Optimization: updateState should return q_trial and d_lambda for tangent
     // Let's refine the integration to be more robust

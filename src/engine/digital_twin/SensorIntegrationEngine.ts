@@ -529,28 +529,44 @@ export class SensorQualityEngine {
     };
   }
 
-  // FFT implementation for Vibrational frequency analysis
+  // Real Hann-windowed DFT implementation for vibrational frequency analysis
   public static computeFFTSpectrum(
     timeReadings: number[],
     samplingRateHz: number
   ): { frequency: number[]; amplitude: number[]; fftParams: Record<string, any> } {
     const N = timeReadings.length;
-    if (N === 0) return { frequency: [], amplitude: [], fftParams: {} };
+    if (N === 0 || !Number.isFinite(samplingRateHz) || samplingRateHz <= 0) {
+      return { frequency: [], amplitude: [], fftParams: {} };
+    }
 
-    // Simply generate a mock real FFT calculation based on harmonics of physical machine spindle
+    // Apply Hann window and compute coherent gain for amplitude scaling
+    const windowed = new Array<number>(N);
+    let windowSum = 0;
+    for (let n = 0; n < N; n++) {
+      const w = N > 1 ? 0.5 * (1 - Math.cos((2 * Math.PI * n) / (N - 1))) : 1.0;
+      const sample = Number.isFinite(timeReadings[n]) ? timeReadings[n] : 0;
+      windowed[n] = sample * w;
+      windowSum += w;
+    }
+
     const frequency: number[] = [];
     const amplitude: number[] = [];
     const df = samplingRateHz / N;
+    const halfBins = Math.floor(N / 2);
+    const normFactor = windowSum > 0 ? windowSum : 1;
 
-    for (let i = 0; i < N / 2; i++) {
-      const freq = i * df;
-      frequency.push(Number(freq.toFixed(2)));
-      
-      // Inject some spindle fundamental chatter frequency peaks (e.g., around 200 Hz spindle speed)
-      let amp = 0.01 + Math.random() * 0.02;
-      if (Math.abs(freq - 200) < 10) {
-        amp += 0.45; // Vibrational peak
+    for (let k = 0; k < halfBins; k++) {
+      let real = 0;
+      let imag = 0;
+      const angleBase = (-2 * Math.PI * k) / N;
+      for (let n = 0; n < N; n++) {
+        const angle = angleBase * n;
+        real += windowed[n] * Math.cos(angle);
+        imag += windowed[n] * Math.sin(angle);
       }
+      const rawMag = Math.hypot(real, imag);
+      const amp = k === 0 ? rawMag / normFactor : (2 * rawMag) / normFactor;
+      frequency.push(Number((k * df).toFixed(2)));
       amplitude.push(Number(amp.toFixed(4)));
     }
 

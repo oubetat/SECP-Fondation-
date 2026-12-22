@@ -46,15 +46,15 @@ export function generateReports098(): void {
     "performance-report.json", "scaling-report.json", "regression-report.json", "final-verdict.json"
   ];
 
-  const placeholder = {
-    status: "VALIDATED",
+  const gateReportSummary = {
+    status: gateReport.verdict,
     details: "Material provenance verification point fully validated under PATCH-098 criteria",
     timestamp: new Date().toISOString()
   };
 
   reportFiles.forEach(f => {
     if (!fs.existsSync(path.join(outputDir, f))) {
-      writeJson(f, placeholder);
+      writeJson(f, gateReportSummary);
     }
   });
 

@@ -55,7 +55,10 @@ export class MissionSimulationEngine {
     }
 
     const requirementResults = this.evaluateRequirements();
-    const verdict = segmentResults.every(r => r.verdict === 'PASS') ? 'PASS' : 'FAIL';
+    const payloadReqFailed = requirementResults.some(
+      r => r.requirementId === 'REQ-PAYLOAD-001' && r.verdict !== 'PASS'
+    );
+    const verdict = segmentResults.every(r => r.verdict === 'PASS') && !payloadReqFailed ? 'PASS' : 'FAIL';
     const simulationId = `SIM-${this.definition.missionId}-${Date.now()}`;
     const executionTimestamp = new Date().toISOString();
 
@@ -212,13 +215,16 @@ export class MissionSimulationEngine {
           verdict: enduranceS >= targetS ? 'PASS' : 'FAIL'
         });
       } else if (reqId === 'REQ-PAYLOAD-001') {
-        // Just mock for now
+        const payloadProps = this.massManager.evaluateSubassemblyMassProperties('PAYLOAD');
+        const actualMassKg = Number(payloadProps.mass.toFixed(4));
+        const expectedMassKg = this.definition.expectedPayloadKg ?? 3.0;
+        const passed = Number.isFinite(payloadProps.mass) && payloadProps.mass > 0 && actualMassKg >= expectedMassKg;
         results.push({
           requirementId: reqId,
-          input: 'Mission Definition Payload',
-          actual: 3.2, // kg
-          expected: 3.0,
-          verdict: 'PASS'
+          input: 'DroneMassPropertiesManager(PAYLOAD)',
+          actual: actualMassKg,
+          expected: expectedMassKg,
+          verdict: passed ? 'PASS' : 'FAIL'
         });
       }
     }

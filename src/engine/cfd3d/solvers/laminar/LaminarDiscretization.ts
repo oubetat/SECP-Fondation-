@@ -18,7 +18,8 @@ export class LaminarDiscretization {
     u_field: readonly Vector3D[],
     p_field: readonly number[],
     coeffs: FVMEquationCoefficients[],
-    componentIndex: number // 0 for X, 1 for Y, 2 for Z
+    componentIndex: number, // 0 for X, 1 for Y, 2 for Z
+    cellCentroids?: readonly Vector3D[]
   ): void {
     const owner = face.ownerCellId;
     const neighbor = face.neighborCellId;
@@ -44,9 +45,19 @@ export class LaminarDiscretization {
     const convectiveCoeffOwner = Math.max(massFlux, 0);
     const convectiveCoeffNeighbor = Math.max(-massFlux, 0);
 
-    // 3. Diffusive Flux: mu * grad(u) . n * area
-    // Simplified central difference for orthogonal mesh
-    const dist = 1.0; // Assume unit distance for placeholder, should be calculated from centroids
+    // 3. Diffusive Flux: mu * grad(u) . n * area using centroid-to-centroid distance
+    const cOwner = cellCentroids?.[owner];
+    const cNeighbor = cellCentroids?.[neighbor];
+    let dist = Math.max(1e-12, Math.sqrt(Math.max(area, 0)));
+    if (cOwner && cNeighbor) {
+      const dx = cNeighbor[0] - cOwner[0];
+      const dy = cNeighbor[1] - cOwner[1];
+      const dz = cNeighbor[2] - cOwner[2];
+      const centerDist = Math.hypot(dx, dy, dz);
+      if (centerDist > 1e-12) {
+        dist = centerDist;
+      }
+    }
     const diffusiveCoeff = (mu * area) / dist;
 
     // 4. Matrix updates (A x = b)
