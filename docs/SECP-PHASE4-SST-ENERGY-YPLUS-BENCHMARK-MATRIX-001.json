@@ -1,0 +1,532 @@
+{
+  "missionId": "SECP-PHASE4-SST-ENERGY-BALANCE-YPLUS-AND-REFERENCE-BENCHMARK-VERIFICATION-001",
+  "generatedAt": "2026-12-23T10:07:15.287Z",
+  "doctrine": [
+    "TAMPER-EVIDENT AND FAIL-CLOSED",
+    "ZERO COSMETIC CLOSURE",
+    "READ-ONLY GATE350"
+  ],
+  "productionCapable": false,
+  "laminarPoiseuilleLiveRefinement": {
+    "ReH": 20,
+    "exactUc": 1.5,
+    "exactDpDx": 2.999999999999999,
+    "exactTauW": 0.3,
+    "exactCf": 0.6,
+    "rows": [
+      {
+        "grid": "16x8",
+        "converged": true,
+        "iterations": 74,
+        "Uc": 1.4560766327870724,
+        "ucErrPct": 2.9282244808618367,
+        "dpdx": 2.915379511025822,
+        "dpdxErrPct": 2.8206829658059105,
+        "tauW": 0.2915379511025822,
+        "cf": 0.5830759022051644,
+        "massErrPct": 0.1160656501065539,
+        "mxErrPct": 0.20584169764787907,
+        "myLocalErrPct": 17.032947369304292,
+        "myGlobalErrPct": 0.00024170274378304063,
+        "myAbsImbN": 2.9930389133791137e-7,
+        "myWallCancelRatio": 0.000001486024709416704,
+        "energyErrPct": 6.415628370671207,
+        "enforcerDecision": "ACCEPT"
+      },
+      {
+        "grid": "32x16",
+        "converged": true,
+        "iterations": 218,
+        "Uc": 1.4906466729267966,
+        "ucErrPct": 0.6235551382135569,
+        "dpdx": 2.9896645226617866,
+        "dpdxErrPct": 0.34451591127375,
+        "tauW": 0.2989664522661787,
+        "cf": 0.5979329045323574,
+        "massErrPct": 0.18574783275373738,
+        "mxErrPct": 0.175299156958761,
+        "myLocalErrPct": 22.507720213220974,
+        "myGlobalErrPct": 0.00044856835106591364,
+        "myAbsImbN": 5.762817909472104e-7,
+        "myWallCancelRatio": 0.0000021219428481911647,
+        "energyErrPct": 2.5020245956457234,
+        "enforcerDecision": "ACCEPT"
+      },
+      {
+        "grid": "48x24",
+        "converged": false,
+        "iterations": 350,
+        "Uc": 1.4992250209372746,
+        "ucErrPct": 0.05166527084835929,
+        "dpdx": 2.9331174133384508,
+        "dpdxErrPct": 2.229419555384945,
+        "tauW": 0.2933117413338451,
+        "cf": 0.5866234826676902,
+        "massErrPct": 0.2500760446006411,
+        "mxErrPct": 1.4938693363987388,
+        "myLocalErrPct": 176.05372187814464,
+        "myGlobalErrPct": 0.0036225067254393433,
+        "myAbsImbN": 0.000004646526262638013,
+        "myWallCancelRatio": 0.0000016917923483751113,
+        "energyErrPct": 0.14546986867729977,
+        "enforcerDecision": "ACCEPT"
+      }
+    ]
+  },
+  "poiseuilleBenchmarkZBoundaryAudit": {
+    "geometry": "1.0 x 0.2 x 0.1 m (40x20x5)",
+    "note": "Existing PoiseuilleFlowBenchmark.ts sets bcTopBottom=WALL (3D 2:1 rectangular duct, Boussinesq exact Uc/Ub=1.9918) while checking target 1.5 with loose threshold 0.35.",
+    "comparison": [
+      {
+        "zBoundary": "WALL",
+        "converged": true,
+        "iterations": 115,
+        "centerU": 1.9010218359354052,
+        "errVs2DPlatePct": 26.73478906236035,
+        "errVs3DRectDuct2to1Pct": 4.557594340023839
+      },
+      {
+        "zBoundary": "SYMMETRY",
+        "converged": false,
+        "iterations": 150,
+        "centerU": 1.4902695633928909,
+        "errVs2DPlatePct": 0.6486957738072767,
+        "errVs3DRectDuct2to1Pct": 25.17975884160604
+      }
+    ]
+  },
+  "sst3dDuctRefinement": {
+    "ReH": 27389.60313024036,
+    "developingLengthNote": "Short duct (L/H=10) with uniform inlet profile; Dean (1978) correlation is shown strictly as a published fully-developed textbook reference, NOT a fabricated benchmark pass.",
+    "dean1978Reference": {
+      "Cf": 0.005674484646229851,
+      "UcOverUb": 1.1369306512563162
+    },
+    "rows": [
+      {
+        "grid": "8x4",
+        "converged": true,
+        "iterations": 90,
+        "continuityLinf": 0.00000128067257902004,
+        "momentumLinf": 0.00007795990370177654,
+        "massErrPct": 0.03597685619553785,
+        "mx": {
+          "convectiveFluxN": -0.004196709861812656,
+          "pressureForceN": 0.02781269162951876,
+          "viscousForceN": -0.023076139643838187,
+          "bodyForceN": 0,
+          "netForceN": 0.0005398421238679181,
+          "momentumFluxImbalanceN": 0.0005398421238679181,
+          "directionalConservationError": 0.005282382618754325,
+          "referenceScaleN": 0.10219670986181269,
+          "globalReferenceScaleN": 0.10219670986181269,
+          "globalScaleRelativeError": 0.005282382618754325,
+          "opposingWallPressureMagnitudeN": 0,
+          "wallForceCancellationRatio": 0,
+          "lowReferenceDenominator": false,
+          "passed": true
+        },
+        "my": {
+          "convectiveFluxN": 0.00009051593051658648,
+          "pressureForceN": -0.00011857109156819621,
+          "viscousForceN": 0.0000014227434458778318,
+          "bodyForceN": 0,
+          "netForceN": -0.000026632417605731894,
+          "momentumFluxImbalanceN": 0.000026632417605731894,
+          "directionalConservationError": 0.22461138928129248,
+          "referenceScaleN": 0.00011857109156819621,
+          "globalReferenceScaleN": 0.10219670986181269,
+          "globalScaleRelativeError": 0.00026059955982676397,
+          "opposingWallPressureMagnitudeN": 0.4044205976369823,
+          "wallForceCancellationRatio": 0.0002931875682420817,
+          "lowReferenceDenominator": true,
+          "passed": false
+        },
+        "mz": {
+          "convectiveFluxN": 0,
+          "pressureForceN": 0,
+          "viscousForceN": 0,
+          "bodyForceN": 0,
+          "netForceN": 0,
+          "momentumFluxImbalanceN": 0,
+          "directionalConservationError": 0,
+          "referenceScaleN": 0.000001,
+          "globalReferenceScaleN": 0.10219670986181269,
+          "globalScaleRelativeError": 0,
+          "opposingWallPressureMagnitudeN": 0,
+          "wallForceCancellationRatio": 0,
+          "lowReferenceDenominator": true,
+          "passed": true
+        },
+        "energy": {
+          "convectiveEnergyFluxW": -0.012501385702603146,
+          "pressureWorkW": 0.05562538325903752,
+          "viscousDissipationW": 0.026889258373955026,
+          "molecularViscousDissipationW": 0.000579872126575574,
+          "turbulentViscousDissipationW": 0.026309386247379465,
+          "pressureWorkInletW": 0.05562538325903752,
+          "pressureWorkOutletW": 0,
+          "kineticEnergyInflowW": 0.09800000000000003,
+          "kineticEnergyOutflowW": 0.11050138570260318,
+          "tkeConvectiveFluxW": -0.006423348926232751,
+          "tkeDissipationW": 0.023644148432937682,
+          "totalEnergyBalanceWithTkeW": 0.012476628070688368,
+          "relativeEnergyErrorWithTke": 0.1065462617964704,
+          "heatFluxW": 0,
+          "sourceTermsW": 0,
+          "totalEnergyBalanceW": 0.01623473918247935,
+          "energyResidual": 0.01623473918247935,
+          "energyImbalanceW": 0.01623473918247935,
+          "relativeEnergyError": 0.14691887417749272,
+          "unphysicalEnergyCreationDetected": false,
+          "unphysicalEnergyDestructionDetected": false,
+          "worstCell": {
+            "cellId": 0,
+            "region": "internal",
+            "equation": "MASS_CONTINUITY",
+            "errorMagnitude": 0,
+            "coordinates": {
+              "x": 0.125,
+              "y": 0.025,
+              "z": 0.05
+            }
+          },
+          "passed": false
+        },
+        "enforcerDecision": "REJECT",
+        "yPlusFromTurbulence": {
+          "min": 147.86702385872923,
+          "max": 186.17633369062466,
+          "mean": 173.74394747231375,
+          "areaWeightedMean": 173.74394747231366,
+          "p95": 186.17633369062466,
+          "wallFaceCount": 16,
+          "wallDistanceMin": 0.024999999999999994,
+          "wallDistanceMax": 0.025,
+          "source": "LIVE_WALL_SOLUTION"
+        },
+        "wallTreatmentFromTurbulence": {
+          "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+          "requiredYPlusRegime": "LOG_LAW_RANGE_30_TO_300",
+          "measuredYPlus": {
+            "min": 147.86702385872923,
+            "mean": 173.74394747231375,
+            "max": 186.17633369062466,
+            "p95": 186.17633369062466
+          },
+          "compatible": true,
+          "explanation": "SST turbulence model applies log-law wall functions for y+ > 11.225. Measured mean y+ (173.74) resides within the valid logarithmic boundary layer regime [30, 300]."
+        },
+        "solverViscousLogLawN": 0.005068194210555983,
+        "solverViscousMatrixConsistentN": 0.023076139643838187,
+        "developed": {
+          "Uc": 2.3519734555773404,
+          "UcOverUb": 1.1759867277886702,
+          "dpdxPaM": 0.8820427656090573,
+          "tauW_fromDpDx": 0.08820427656090574,
+          "cf_fromDpDx": 0.036001745535063565,
+          "deanCf": 0.005674484646229851,
+          "deanUcOverUb": 1.1369306512563162,
+          "cfRatioToDean": 6.344496069609292,
+          "ucOverUbErrVsDeanPct": 3.43522065213008
+        }
+      },
+      {
+        "grid": "16x8",
+        "converged": true,
+        "iterations": 99,
+        "continuityLinf": 1.5785772587869045e-7,
+        "momentumLinf": 0.0000229671179311579,
+        "massErrPct": 0.02099842579625705,
+        "mx": {
+          "convectiveFluxN": -0.014794277808637055,
+          "pressureForceN": 0.04758113629947392,
+          "viscousForceN": -0.032632941144253955,
+          "bodyForceN": 0,
+          "netForceN": 0.00015391734658291162,
+          "momentumFluxImbalanceN": 0.00015391734658291162,
+          "directionalConservationError": 0.001364584707426759,
+          "referenceScaleN": 0.11279427780863709,
+          "globalReferenceScaleN": 0.11279427780863709,
+          "globalScaleRelativeError": 0.001364584707426759,
+          "opposingWallPressureMagnitudeN": 0,
+          "wallForceCancellationRatio": 0,
+          "lowReferenceDenominator": false,
+          "passed": true
+        },
+        "my": {
+          "convectiveFluxN": 0.00016017618942361738,
+          "pressureForceN": -0.0002466991210052468,
+          "viscousForceN": -0.00001930593718100386,
+          "bodyForceN": 0,
+          "netForceN": -0.00010582886876263327,
+          "momentumFluxImbalanceN": 0.00010582886876263327,
+          "directionalConservationError": 0.4289795129038279,
+          "referenceScaleN": 0.0002466991210052468,
+          "globalReferenceScaleN": 0.11279427780863709,
+          "globalScaleRelativeError": 0.0009382467871480051,
+          "opposingWallPressureMagnitudeN": 0.5995766186085719,
+          "wallForceCancellationRatio": 0.00041145553937336246,
+          "lowReferenceDenominator": true,
+          "passed": false
+        },
+        "mz": {
+          "convectiveFluxN": 0,
+          "pressureForceN": 0,
+          "viscousForceN": 0,
+          "bodyForceN": 0,
+          "netForceN": 0,
+          "momentumFluxImbalanceN": 0,
+          "directionalConservationError": 0,
+          "referenceScaleN": 0.000001,
+          "globalReferenceScaleN": 0.11279427780863709,
+          "globalScaleRelativeError": 0,
+          "opposingWallPressureMagnitudeN": 0,
+          "wallForceCancellationRatio": 0,
+          "lowReferenceDenominator": true,
+          "passed": true
+        },
+        "energy": {
+          "convectiveEnergyFluxW": -0.04219338300888334,
+          "pressureWorkW": 0.09516227259894784,
+          "viscousDissipationW": 0.04274308628516688,
+          "molecularViscousDissipationW": 0.000940933035090396,
+          "turbulentViscousDissipationW": 0.041802153250076475,
+          "pressureWorkInletW": 0.09516227259894784,
+          "pressureWorkOutletW": 0,
+          "kineticEnergyInflowW": 0.09800000000000003,
+          "kineticEnergyOutflowW": 0.14019338300888337,
+          "tkeConvectiveFluxW": -0.007077837331175241,
+          "tkeDissipationW": 0.035732158230101625,
+          "totalEnergyBalanceWithTkeW": 0.00921796099369724,
+          "relativeEnergyErrorWithTke": 0.0625544946807971,
+          "heatFluxW": 0,
+          "sourceTermsW": 0,
+          "totalEnergyBalanceW": 0.01022580330489762,
+          "energyResidual": 0.01022580330489762,
+          "energyImbalanceW": 0.01022580330489762,
+          "relativeEnergyError": 0.0729406986651407,
+          "unphysicalEnergyCreationDetected": false,
+          "unphysicalEnergyDestructionDetected": false,
+          "worstCell": {
+            "cellId": 0,
+            "region": "internal",
+            "equation": "MASS_CONTINUITY",
+            "errorMagnitude": 0,
+            "coordinates": {
+              "x": 0.0625,
+              "y": 0.0125,
+              "z": 0.05
+            }
+          },
+          "passed": true
+        },
+        "enforcerDecision": "REJECT",
+        "yPlusFromTurbulence": {
+          "min": 46.35678753921187,
+          "max": 101.06458895010945,
+          "mean": 73.07871448351814,
+          "areaWeightedMean": 73.07871448351813,
+          "p95": 101.00962975671372,
+          "wallFaceCount": 32,
+          "wallDistanceMin": 0.0125,
+          "wallDistanceMax": 0.012500000000000011,
+          "source": "LIVE_WALL_SOLUTION"
+        },
+        "wallTreatmentFromTurbulence": {
+          "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+          "requiredYPlusRegime": "LOG_LAW_RANGE_30_TO_300",
+          "measuredYPlus": {
+            "min": 46.35678753921187,
+            "mean": 73.07871448351814,
+            "max": 101.06458895010945,
+            "p95": 101.00962975671372
+          },
+          "compatible": true,
+          "explanation": "SST turbulence model applies log-law wall functions for y+ > 11.225. Measured mean y+ (73.08) resides within the valid logarithmic boundary layer regime [30, 300]."
+        },
+        "solverViscousLogLawN": 0.003815186111485959,
+        "solverViscousMatrixConsistentN": 0.032632941144253955,
+        "developed": {
+          "Uc": 2.739665002667548,
+          "UcOverUb": 1.369832501333774,
+          "dpdxPaM": 1.6282954244311008,
+          "tauW_fromDpDx": 0.1628295424431101,
+          "cf_fromDpDx": 0.06646103773188167,
+          "deanCf": 0.005674484646229851,
+          "deanUcOverUb": 1.1369306512563162,
+          "cfRatioToDean": 11.712259680892542,
+          "ucOverUbErrVsDeanPct": 20.485141272257867
+        }
+      },
+      {
+        "grid": "24x12",
+        "converged": true,
+        "iterations": 102,
+        "continuityLinf": 1.147145809232209e-7,
+        "momentumLinf": 0.00002062193959405888,
+        "massErrPct": 0.027676772810531273,
+        "mx": {
+          "convectiveFluxN": -0.015200375745997946,
+          "pressureForceN": 0.042550579305154025,
+          "viscousForceN": -0.029588274046310557,
+          "bodyForceN": 0,
+          "netForceN": -0.002238070487154478,
+          "momentumFluxImbalanceN": 0.002238070487154478,
+          "directionalConservationError": 0.01977087507356266,
+          "referenceScaleN": 0.11320037574599796,
+          "globalReferenceScaleN": 0.11320037574599796,
+          "globalScaleRelativeError": 0.01977087507356266,
+          "opposingWallPressureMagnitudeN": 0,
+          "wallForceCancellationRatio": 0,
+          "lowReferenceDenominator": false,
+          "passed": true
+        },
+        "my": {
+          "convectiveFluxN": 0.00028371882064676953,
+          "pressureForceN": -0.0004070112218448391,
+          "viscousForceN": -0.000020635959293830124,
+          "bodyForceN": 0,
+          "netForceN": -0.00014392836049189969,
+          "momentumFluxImbalanceN": 0.00014392836049189969,
+          "directionalConservationError": 0.35362258524352946,
+          "referenceScaleN": 0.0004070112218448391,
+          "globalReferenceScaleN": 0.11320037574599796,
+          "globalScaleRelativeError": 0.0012714477274779546,
+          "opposingWallPressureMagnitudeN": 0.4598562576740344,
+          "wallForceCancellationRatio": 0.0008850835778630329,
+          "lowReferenceDenominator": true,
+          "passed": false
+        },
+        "mz": {
+          "convectiveFluxN": 0,
+          "pressureForceN": 0,
+          "viscousForceN": 0,
+          "bodyForceN": 0,
+          "netForceN": 0,
+          "momentumFluxImbalanceN": 0,
+          "directionalConservationError": 0,
+          "referenceScaleN": 0.000001,
+          "globalReferenceScaleN": 0.11320037574599796,
+          "globalScaleRelativeError": 0,
+          "opposingWallPressureMagnitudeN": 0,
+          "wallForceCancellationRatio": 0,
+          "lowReferenceDenominator": true,
+          "passed": true
+        },
+        "energy": {
+          "convectiveEnergyFluxW": -0.044636239174210876,
+          "pressureWorkW": 0.08510115861030805,
+          "viscousDissipationW": 0.04084677684459976,
+          "molecularViscousDissipationW": 0.0011516757733540165,
+          "turbulentViscousDissipationW": 0.03969510107124578,
+          "pressureWorkInletW": 0.08510115861030805,
+          "pressureWorkOutletW": 0,
+          "kineticEnergyInflowW": 0.09800000000000002,
+          "kineticEnergyOutflowW": 0.1426362391742109,
+          "tkeConvectiveFluxW": -0.006721612803489813,
+          "tkeDissipationW": 0.03445082523743215,
+          "totalEnergyBalanceWithTkeW": -0.0018591943781788023,
+          "relativeEnergyErrorWithTke": 0.012443073554448689,
+          "heatFluxW": 0,
+          "sourceTermsW": 0,
+          "totalEnergyBalanceW": -0.00038185740850258526,
+          "energyResidual": 0.00038185740850258526,
+          "energyImbalanceW": 0.00038185740850258526,
+          "relativeEnergyError": 0.002677141592580817,
+          "unphysicalEnergyCreationDetected": false,
+          "unphysicalEnergyDestructionDetected": false,
+          "worstCell": {
+            "cellId": 0,
+            "region": "internal",
+            "equation": "MASS_CONTINUITY",
+            "errorMagnitude": 0,
+            "coordinates": {
+              "x": 0.041666666666666664,
+              "y": 0.008333333333333333,
+              "z": 0.05
+            }
+          },
+          "passed": true
+        },
+        "enforcerDecision": "REJECT",
+        "yPlusFromTurbulence": {
+          "min": 28.934358264429648,
+          "max": 70.90533553335443,
+          "mean": 43.07301414226848,
+          "areaWeightedMean": 43.07301414226845,
+          "p95": 69.94679700644298,
+          "wallFaceCount": 48,
+          "wallDistanceMin": 0.008333333333333333,
+          "wallDistanceMax": 0.00833333333333336,
+          "source": "LIVE_WALL_SOLUTION"
+        },
+        "wallTreatmentFromTurbulence": {
+          "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+          "requiredYPlusRegime": "LOG_LAW_RANGE_30_TO_300",
+          "measuredYPlus": {
+            "min": 28.934358264429648,
+            "mean": 43.07301414226848,
+            "max": 70.90533553335443,
+            "p95": 69.94679700644298
+          },
+          "compatible": true,
+          "explanation": "SST turbulence model applies log-law wall functions for y+ > 11.225. Measured mean y+ (43.07) resides within the valid logarithmic boundary layer regime [30, 300]."
+        },
+        "solverViscousLogLawN": 0.0031154889555342208,
+        "solverViscousMatrixConsistentN": 0.029588274046310557,
+        "developed": {
+          "Uc": 2.8720778019553985,
+          "UcOverUb": 1.4360389009776993,
+          "dpdxPaM": 0.9885647194703407,
+          "tauW_fromDpDx": 0.09885647194703408,
+          "cf_fromDpDx": 0.04034958038654452,
+          "deanCf": 0.005674484646229851,
+          "deanUcOverUb": 1.1369306512563162,
+          "cfRatioToDean": 7.110703949715139,
+          "ucOverUbErrVsDeanPct": 26.308398792034183
+        }
+      }
+    ]
+  },
+  "gates": {
+    "gate063": {
+      "passed": true,
+      "modelStatus": "UNPROVEN",
+      "productionCapable": false
+    },
+    "gate064": {
+      "passed": true,
+      "modelStatus": "IMPLEMENTED",
+      "productionCapable": false
+    },
+    "pav": {
+      "scannedFiles": 4633,
+      "trueProductionBlockersCount": 297,
+      "defensiveGuardReferencesCount": 114
+    },
+    "gate350": {
+      "verdict": "NOT_CERTIFIED",
+      "passed": false,
+      "passedChecks": 0,
+      "totalChecks": 53,
+      "truthScore": 0,
+      "isProductionAuthoritative": false
+    }
+  },
+  "fileDigests": {
+    "modifiedSource": {
+      "src/engine/cfd3d/Fvm3DTypes.ts": "37c2fdc8150a14e5a77a98edf4d8ec93e7e1e5c72fbd830fd3cc5c2b04915ca9",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "9d4e8cd094b6097fc7c4b1eb056a0985dcd841de2f0dcd7d9dc7e62a680a090f",
+      "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementTypes.ts": "04ff5d348e9939e26cc5824cfd1d0833128263096a01064488e68e8e84e692e2",
+      "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts": "f12db61b5e40e385d87b75a1f4e62aafe8089847a8261e8d9b8d25bf89aaba89"
+    },
+    "protectedReadOnly": {
+      "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71"
+    }
+  }
+}

@@ -17,7 +17,8 @@ export class IndependentRuntimeVerifier {
     job: JobRuntimeTelemetry,
     expectedConfigHash: string,
     claimedRootHash: string,
-    requiredEvents: TelemetryEvent[]
+    requiredEvents: TelemetryEvent[],
+    evidenceDigests?: readonly string[]
   ): VerificationResult {
     
     // 1. Config Mismatch
@@ -38,12 +39,15 @@ export class IndependentRuntimeVerifier {
       return { inputValid: false, computedRootHash: '', verdict: 'INVALID', details: jobCheck.error! };
     }
 
-    // 4. Compute Root Hash
+    // 4. Compute Root Hash from canonical real telemetry & evidence digests
     const sessionHash = CanonicalTelemetrySerializer.sha256(CanonicalTelemetrySerializer.canonicalizeRuntimeSession(session));
     const eventChainHash = events.length > 0 ? events[events.length - 1].eventHash : 'GENESIS';
     const resourceSnapshotHash = CanonicalTelemetrySerializer.sha256(CanonicalTelemetrySerializer.canonicalizeResourceSnapshot(resourceSnapshot));
     const jobHash = CanonicalTelemetrySerializer.sha256(JSON.stringify(job));
-    const evidenceHashes = CanonicalTelemetrySerializer.sha256('MOCK_EVIDENCES');
+    const digests = evidenceDigests && evidenceDigests.length > 0
+      ? [...evidenceDigests].sort()
+      : requiredEvents.map(e => e.eventHash).sort();
+    const evidenceHashes = CanonicalTelemetrySerializer.sha256(JSON.stringify(digests));
 
     const computedRootHash = CanonicalTelemetrySerializer.computeRuntimeRootHash(
       sessionHash,

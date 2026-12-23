@@ -26,6 +26,7 @@ import { EngineeringIdentityFactory } from '../../identity/EngineeringIdentityFa
 import { ToleranceContext, ToleranceOperation } from '../tolerance/ToleranceContext';
 import { ToleranceModel } from '../tolerance/ToleranceModel';
 import { TopoShape, TopoShapeEnum } from '../topology/TopologyContracts';
+import { pureSha256 } from '../../../polyfills/crypto';
 
 // Explicit Regeneration Status types as requested by Section 2
 export type RegenerationStatus =
@@ -433,32 +434,35 @@ export class ParametricRegenerationEngine {
               yAxis: { x: 0, y: 1 },
               normal: { x: 0, y: 0, z: 1 },
             },
-            entities: entities.map((e: any) => ({
-              id: { namespace: 'SECP' as const, schemaVersion: '1.0.0' as const, artifactType: 'GEOMETRY' as const, artifactId: e.id, projectId: e.id },
-              type: e.type,
-              sketchId: { namespace: 'SECP' as const, schemaVersion: '1.0.0' as const, artifactType: 'GEOMETRY' as const, artifactId: featureId, projectId: featureId },
-              construction: false,
-              geometry: { ...e.data, type: e.type },
-              metadata: {},
-              provenance: {
-                id: 'MOCK_PROV_ENTITY',
-                type: 'DESIGN' as const,
-                engineeringIdentityId: 'MOCK_ID_ENTITY',
-                canonicalHash: 'MOCK_HASH_ENTITY',
-                version: '1.0.0',
-                createdAt: '2026-08-18T00:00:00Z',
-                evidenceRefs: [],
-              } as any,
-            })),
+            entities: entities.map((e: any) => {
+              const entityCanonicalHash = pureSha256(JSON.stringify({ featureId, id: e.id, type: e.type, data: e.data }));
+              return {
+                id: { namespace: 'SECP' as const, schemaVersion: '1.0.0' as const, artifactType: 'GEOMETRY' as const, artifactId: e.id, projectId: e.id },
+                type: e.type,
+                sketchId: { namespace: 'SECP' as const, schemaVersion: '1.0.0' as const, artifactType: 'GEOMETRY' as const, artifactId: featureId, projectId: featureId },
+                construction: false,
+                geometry: { ...e.data, type: e.type },
+                metadata: {},
+                provenance: {
+                  id: `prov-ent-${featureId}-${e.id}`,
+                  type: 'DESIGN' as const,
+                  engineeringIdentityId: `id-ent-${featureId}-${e.id}`,
+                  canonicalHash: entityCanonicalHash,
+                  version: '1.0.0',
+                  createdAt: '2026-08-18T00:00:00Z',
+                  evidenceRefs: [],
+                } as any,
+              };
+            }),
             constraints: [],
             version: 1,
             units: 'mm',
             tolerance: this.DEFAULT_TOLERANCE,
             provenance: {
-              id: 'MOCK_PROV_MODEL',
+              id: `prov-model-${featureId}`,
               type: 'DESIGN' as const,
-              engineeringIdentityId: 'MOCK_ID_MODEL',
-              canonicalHash: 'MOCK_HASH_MODEL',
+              engineeringIdentityId: `id-model-${featureId}`,
+              canonicalHash: pureSha256(JSON.stringify({ featureId, name: featureNode.name, entities })),
               version: '1.0.0',
               createdAt: '2026-08-18T00:00:00Z',
               evidenceRefs: [],

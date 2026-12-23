@@ -36,8 +36,20 @@ describe('PATCH-064: SST k-omega Core Tests', () => {
     expect(initialState.fields['omega']).toBeDefined();
     expect(initialState.wallDistance).toBeDefined();
 
-    const finalState = model.evaluate(initialState);
+    const shearedInitialState = {
+      ...initialState,
+      gradients: {
+        ...initialState.gradients,
+        grad_U: [[
+          [0, 0.005, 0] as const,
+          [0, 0, 0] as const,
+          [0, 0, 0] as const
+        ]]
+      }
+    };
+    const finalState = model.evaluate(shearedInitialState, undefined, material);
     
+    expect(finalState.validity).toBe(true);
     expect(finalState.turbulentViscosity[0]).toBeGreaterThan(0);
     expect(finalState.production[0]).toBeGreaterThan(0);
     expect(finalState.dissipation[0]).toBeGreaterThan(0);

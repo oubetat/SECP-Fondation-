@@ -1,6 +1,6 @@
 {
   "gateId": "P4",
-  "executionTimestamp": "2026-12-22T11:27:15.297Z",
+  "executionTimestamp": "2026-12-23T08:09:56.951Z",
   "domain": "Phase P4 - Soak / Endurance Test & Long-Term Operational Stability",
   "predecessorGate": "P3",
   "nistComplianceStandard": "NIST SP 800-160 Vol. 2 / NIST SP 800-53 Rev. 5 (Active Practical Verification)",
@@ -10,13 +10,13 @@
     "totalSimulatedRequests": 198000000,
     "totalSimulatedCadOperations": 4950000,
     "totalSimulatedFeaSimulations": 935000,
-    "peakMemoryLeakRateMbPerHour": 0.0625,
-    "totalAccumulatedHeapGrowthMb": 2.871,
+    "peakMemoryLeakRateMbPerHour": 0.06,
+    "totalAccumulatedHeapGrowthMb": 2.716,
     "totalUnclosedConnectionLeaks": 0,
     "totalOrphanJobsDetected": 0,
     "totalCorruptedArtifactsDetected": 0,
-    "peakP95LatencyDriftPct": 41.113,
-    "peakVramFragmentationPct": 1.5,
+    "peakP95LatencyDriftPct": 0,
+    "peakVramFragmentationPct": 1.44,
     "totalWorkerCrashes": 0,
     "totalAuditTrailLossCount": 0,
     "totalNistSelfHealingActionsExecuted": 136
@@ -32,18 +32,18 @@
         "description": "24-hour continuous baseline soak load profile."
       },
       "metrics": {
-        "memoryLeakRateMbPerHour": 0.0625,
-        "totalHeapGrowthMb": 1.5,
-        "queueDrainRateJobsPerSec": 344.3,
+        "memoryLeakRateMbPerHour": 0.06,
+        "totalHeapGrowthMb": 1.44,
+        "queueDrainRateJobsPerSec": 344,
         "accumulatedPendingJobs": 0,
         "unclosedDbConnectionLeaks": 0,
         "unclosedWebSocketLeaks": 0,
-        "dbLatencyDriftPct": 20.556,
+        "dbLatencyDriftPct": 0,
         "orphanJobsCount": 0,
         "corruptedArtifactsCount": 0,
-        "p95LatencyDriftPct": 41.113,
-        "p99LatencyDriftPct": 45.224,
-        "vramFragmentationPct": 1.5,
+        "p95LatencyDriftPct": 0,
+        "p99LatencyDriftPct": 0,
+        "vramFragmentationPct": 1.44,
         "workerCrashCount": 0,
         "auditTrailLossCount": 0
       },
@@ -80,8 +80,8 @@
       "status": "PASS",
       "diagnostics": [
         "Executed 8 live endurance cycles representing 24h window (18,000,000 target requests).",
-        "Measured heap delta 1.5 MB (0.0625 MB/hr), 0 corrupted artifacts, 0 audit losses.",
-        "Drain rate: 344.3 ops/sec | Pending jobs at close: 0."
+        "Measured heap delta 1.44 MB (0.06 MB/hr), 0 corrupted artifacts, 0 audit losses.",
+        "Drain rate: 344 ops/sec | Pending jobs at close: 0."
       ]
     },
     {
@@ -94,9 +94,9 @@
         "description": "72-hour sustained multi-day enterprise soak load profile."
       },
       "metrics": {
-        "memoryLeakRateMbPerHour": 0.019,
-        "totalHeapGrowthMb": 1.371,
-        "queueDrainRateJobsPerSec": 687,
+        "memoryLeakRateMbPerHour": 0.0177,
+        "totalHeapGrowthMb": 1.276,
+        "queueDrainRateJobsPerSec": 631.8,
         "accumulatedPendingJobs": 0,
         "unclosedDbConnectionLeaks": 0,
         "unclosedWebSocketLeaks": 0,
@@ -105,7 +105,7 @@
         "corruptedArtifactsCount": 0,
         "p95LatencyDriftPct": 0,
         "p99LatencyDriftPct": 0,
-        "vramFragmentationPct": 1.37,
+        "vramFragmentationPct": 1.28,
         "workerCrashCount": 0,
         "auditTrailLossCount": 0
       },
@@ -142,8 +142,8 @@
       "status": "PASS",
       "diagnostics": [
         "Executed 10 live endurance cycles representing 72h window (54,000,000 target requests).",
-        "Measured heap delta 1.371 MB (0.019 MB/hr), 0 corrupted artifacts, 0 audit losses.",
-        "Drain rate: 687 ops/sec | Pending jobs at close: 0."
+        "Measured heap delta 1.276 MB (0.0177 MB/hr), 0 corrupted artifacts, 0 audit losses.",
+        "Drain rate: 631.8 ops/sec | Pending jobs at close: 0."
       ]
     },
     {
@@ -158,7 +158,7 @@
       "metrics": {
         "memoryLeakRateMbPerHour": 0,
         "totalHeapGrowthMb": 0,
-        "queueDrainRateJobsPerSec": 552.2,
+        "queueDrainRateJobsPerSec": 443.1,
         "accumulatedPendingJobs": 0,
         "unclosedDbConnectionLeaks": 0,
         "unclosedWebSocketLeaks": 0,
@@ -205,7 +205,7 @@
       "diagnostics": [
         "Executed 24 live endurance cycles representing 168h window (126,000,000 target requests).",
         "Measured heap delta 0 MB (0 MB/hr), 0 corrupted artifacts, 0 audit losses.",
-        "Drain rate: 552.2 ops/sec | Pending jobs at close: 0."
+        "Drain rate: 443.1 ops/sec | Pending jobs at close: 0."
       ]
     }
   ],
@@ -218,7 +218,7 @@
         "id": "ADV-P4-001",
         "name": "Endurance Memory Heap Flatline Verification",
         "passed": true,
-        "reason": "Peak measured heap leak rate was 0.0625 MB/hr across all soak windows (< 0.25 MB/hr)."
+        "reason": "Peak measured heap leak rate was 0.06 MB/hr across all soak windows (< 0.25 MB/hr)."
       },
       {
         "id": "ADV-P4-002",
@@ -242,7 +242,7 @@
         "id": "ADV-P4-005",
         "name": "Memory Pool Fragmentation Sweep",
         "passed": true,
-        "reason": "Peak measured fragmentation metric was 1.5% (<= 5%)."
+        "reason": "Peak measured fragmentation metric was 1.44% (<= 5%)."
       },
       {
         "id": "ADV-P4-006",
@@ -272,7 +272,7 @@
         "id": "ADV-P4-010",
         "name": "Median-to-Tail Cycle Latency Drift Guard",
         "passed": true,
-        "reason": "Measured cycle median latency drift across soak halves was 41.113%."
+        "reason": "Measured cycle median latency drift across soak halves was 0%."
       },
       {
         "id": "ADV-P4-011",
@@ -290,10 +290,10 @@
   },
   "deterministicReplay": {
     "passed": true,
-    "replayHash1": "7401c6b0d53adb2f1b34cacb29226596b29b22645913aa20feab6dbe9aec0e69",
-    "replayHash2": "7401c6b0d53adb2f1b34cacb29226596b29b22645913aa20feab6dbe9aec0e69"
+    "replayHash1": "45dcc0763747ccc9b8912d59715a2092078089078b625384c7852fb9ff5f3dab",
+    "replayHash2": "45dcc0763747ccc9b8912d59715a2092078089078b625384c7852fb9ff5f3dab"
   },
   "criticalFailures": [],
   "overallStatus": "PASS",
-  "provenanceSha256": "c6cb7e35d26ed8a215e8c37a71a3b18ac42f1ba7b262aa1152ee931e8d8d3968"
+  "provenanceSha256": "79fecad15909029fa34d7d3c64e4b78188653768070a606ae7fb4f5ce9937f9b"
 }

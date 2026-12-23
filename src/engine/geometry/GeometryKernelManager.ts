@@ -1,6 +1,6 @@
 import { KernelAdapter } from '../kernels/KernelAdapter';
 import { OcctKernelAdapter } from '../kernels/occt/OcctKernelAdapter';
-import { loadOcct, createBrowserMockOcInstance } from '../kernels/occt/loader';
+import { loadOcct } from '../kernels/occt/loader';
 
 export enum KernelStatus {
   READY = 'READY',
@@ -13,7 +13,7 @@ export enum KernelStatus {
 export class GeometryKernelManager {
   private static instance: GeometryKernelManager;
   private static kernelInstance: KernelAdapter | null = null;
-  private static kernelStatus: KernelStatus = KernelStatus.READY;
+  private static kernelStatus: KernelStatus = KernelStatus.INITIALIZING;
 
   public static getInstance(): GeometryKernelManager {
     if (!GeometryKernelManager.instance) {
@@ -28,15 +28,16 @@ export class GeometryKernelManager {
 
   public static async getKernel(): Promise<KernelAdapter> {
     if (!GeometryKernelManager.kernelInstance) {
+      GeometryKernelManager.kernelStatus = KernelStatus.INITIALIZING;
       try {
         const oc = await loadOcct();
         GeometryKernelManager.kernelInstance = new OcctKernelAdapter(oc);
         GeometryKernelManager.kernelStatus = KernelStatus.READY;
       } catch (e) {
-        console.warn('[GeometryKernelManager] Falling back to high-fidelity browser/offline OCCT simulation kernel:', e);
-        const oc = createBrowserMockOcInstance();
-        GeometryKernelManager.kernelInstance = new OcctKernelAdapter(oc);
-        GeometryKernelManager.kernelStatus = KernelStatus.READY;
+        GeometryKernelManager.kernelInstance = null;
+        GeometryKernelManager.kernelStatus = KernelStatus.ERROR;
+        const message = e instanceof Error ? e.message : String(e);
+        throw new Error(`[OCCT_KERNEL_UNAVAILABLE] Real OpenCASCADE WASM kernel failed to load: ${message}`);
       }
     }
     return GeometryKernelManager.kernelInstance;

@@ -101,7 +101,7 @@ export class FailureAnalysisEngine270 {
       sigma3 = hydrostaticStressPa;
     } else {
       const q = (2.0 / 27.0) * Math.pow(I1, 3) - (1.0 / 3.0) * I1 * I2 + I3;
-      const r = Math.sqrt(Math.max(p / 3.0, 0));
+      const r = Math.sqrt(Math.max(p / 9.0, 0));
       const arg = Math.min(Math.max(q / (2.0 * Math.pow(r, 3)), -1.0), 1.0);
       const phi = Math.acos(arg) / 3.0;
 

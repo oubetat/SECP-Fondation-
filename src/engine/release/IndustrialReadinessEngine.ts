@@ -16,7 +16,8 @@ export class IndustrialReadinessEngine {
   public async executePipeline(
     partId: string,
     revisionHash: string,
-    certificate: any
+    certificate: any,
+    upstreamHashes?: { secp096Hash: string; secp097Hash: string; secp098Hash: string }
   ): Promise<{
     status: string,
     toolpathHash: string,
@@ -32,6 +33,24 @@ export class IndustrialReadinessEngine {
     if (!authorized) {
       throw new Error('RELEASE_DENIED: Quality Gate did not authorize release.');
     }
+
+    const requiredUpstreamKeys = ['secp096Hash', 'secp097Hash', 'secp098Hash'] as const;
+    if (!upstreamHashes || typeof upstreamHashes !== 'object') {
+      throw new Error('RELEASE_DENIED: Missing required canonical upstream hashes (secp096Hash, secp097Hash, secp098Hash).');
+    }
+
+    const sha256HexRe = /^[a-f0-9]{64}$/i;
+    for (const k of requiredUpstreamKeys) {
+      const v = upstreamHashes[k];
+      if (typeof v !== 'string' || !sha256HexRe.test(v)) {
+        throw new Error(`RELEASE_DENIED: Invalid or missing upstream hash for ${k}; expected 64-char SHA-256 hex digest.`);
+      }
+    }
+    const verifiedUpstream = {
+      secp096Hash: upstreamHashes.secp096Hash,
+      secp097Hash: upstreamHashes.secp097Hash,
+      secp098Hash: upstreamHashes.secp098Hash
+    };
 
     // We generate a valid analytical toolpath that represents a real output.
     // Let's create a real toolpath object as it would come out of SECP-098.
@@ -92,11 +111,7 @@ export class IndustrialReadinessEngine {
       safeClearance: 5
     });
 
-    const res99 = await verifier99.verifyToolpathAsync(toolpath, {
-      secp096Hash: 'dummy',
-      secp097Hash: 'dummy',
-      secp098Hash: 'dummy'
-    });
+    const res99 = await verifier99.verifyToolpathAsync(toolpath, verifiedUpstream);
     if (!res99.isValid) {
       console.log(res99.metrics);
       throw new Error("FiveAxisVerificationEngine rejected the toolpath");

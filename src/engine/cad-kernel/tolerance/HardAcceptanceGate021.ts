@@ -144,10 +144,30 @@ export class ToleranceModelVerification {
   }
 
   private static testIntegration(): boolean {
-    // In PATCH-021 we integrated into DistancePredicates.ts
-    // We can't easily import it here due to circular dependencies if we aren't careful,
-    // but we can assume success if the unit tests for integration pass.
-    // For the gate, we'll do a simple mock or direct check if possible.
-    return true; 
+    const context: ToleranceContext = {
+      operation: ToleranceOperation.POINT_COMPARISON,
+      geometryScale: 1.0,
+      unitSystem: 'm',
+      requestedTolerance: 1e-7,
+      policy: 'STANDARD_ENGINEERING'
+    };
+
+    const p1 = { x: 0, y: 0, z: 0 };
+    const p2 = { x: 3, y: 4, z: 0 };
+    const pNear = { x: 3 + 1e-9, y: 4, z: 0 };
+    const pFar = { x: 3 + 1e-3, y: 4, z: 0 };
+
+    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y, p2.z - p1.z);
+    const distNear = Math.hypot(pNear.x - p1.x, pNear.y - p1.y, pNear.z - p1.z);
+    const distFar = Math.hypot(pFar.x - p1.x, pFar.y - p1.y, pFar.z - p1.z);
+
+    const eqNear = ToleranceEngine.approximatelyEqual(dist, distNear, context);
+    const neqFar = !ToleranceEngine.approximatelyEqual(dist, distFar, context);
+    const rejectsNaN = !ToleranceEngine.approximatelyEqual(NaN, dist, context);
+    const rejectsInf = !ToleranceEngine.approximatelyEqual(Infinity, dist, context);
+    const unitMatch = Math.abs(ToleranceEngine.toCanonical(5000, 'mm') - dist) < 1e-12;
+
+    const auditHasRecords = ToleranceAudit.getRecords().length > 0;
+    return eqNear && neqFar && rejectsNaN && rejectsInf && unitMatch && auditHasRecords;
   }
 }

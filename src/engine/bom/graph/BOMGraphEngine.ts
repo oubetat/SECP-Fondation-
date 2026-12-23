@@ -12,6 +12,7 @@ import { BOMValidator } from './BOMValidator';
 import { BOMCanonicalizer } from './BOMCanonicalizer';
 import { BOMRollupEngine } from './BOMRollupEngine';
 import { BOMDependencyGraph } from './BOMDependencyGraph';
+import { pureSha256 } from '../../../polyfills/crypto';
 
 export class BOMGraphEngine {
   public static createSnapshot(bom: BOMGraphData): BOMForensicSnapshot {
@@ -20,17 +21,30 @@ export class BOMGraphEngine {
       throw new Error(`BOM validation failed: ${errors.join(', ')}`);
     }
 
-    const canonical = BOMCanonicalizer.canonicalize(bom);
+    BOMCanonicalizer.canonicalize(bom);
     const hash = BOMCanonicalizer.computeHash(bom);
+
+    const sortedNodes = [...bom.nodes]
+      .map(n => `${n.bomNodeId}:${n.partId}@${n.partRevision}:${n.assemblyId}@${n.assemblyRevision}`)
+      .sort();
+    const sortedEdges = [...bom.edges]
+      .map(e => `${e.parentNodeId}->${e.childNodeId}:${e.edgeType}:${e.quantity}`)
+      .sort();
+    const graphHash = pureSha256(JSON.stringify({ nodes: sortedNodes, edges: sortedEdges }));
+    const dependencyHash = pureSha256(JSON.stringify({
+      adjacency: [...bom.edges]
+        .map(e => ({ parent: e.parentNodeId, child: e.childNodeId }))
+        .sort((a, b) => `${a.parent}->${a.child}`.localeCompare(`${b.parent}->${b.child}`))
+    }));
 
     return {
       bomId: bom.bomId,
       bomRevision: bom.bomRevision,
       assemblyRevision: bom.nodes.length > 0 ? bom.nodes[0].assemblyRevision : '1.0',
       configurationId: bom.configurationId,
-      graphHash: 'MOCK_ASSEMBLY_GRAPH_HASH', // Link to PATCH-113
+      graphHash,
       bomHash: hash,
-      dependencyHash: hash, // Simplified for demonstration
+      dependencyHash,
       nodeCount: bom.nodes.length,
       edgeCount: bom.edges.length,
       timestamp: new Date().toISOString(),

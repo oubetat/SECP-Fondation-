@@ -17,6 +17,9 @@ export interface Gate063Evaluation {
   readonly gateId: string;
   readonly patch: string;
   readonly passed: boolean;
+  readonly modelStatus: string;
+  readonly productionCapable: boolean;
+  readonly pdeDiscretizationComplete: boolean;
   readonly criteria: {
     readonly genericModelContractPresent: boolean;
     readonly modelIdentityValid: boolean;
@@ -36,6 +39,8 @@ export interface Gate063Evaluation {
   readonly timestamp: string;
 }
 
+const SHA256_HEX_RE = /^[a-f0-9]{64}$/i;
+
 export class HardAcceptanceGate063 {
   public static async evaluate(): Promise<Gate063Evaluation> {
     const timestamp = new Date().toISOString();
@@ -46,7 +51,11 @@ export class HardAcceptanceGate063 {
 
     const identity = model.getIdentity();
 
-    const mockMesh: CFDMesh3D = { cells: [], faces: [] };
+    const mockMesh: CFDMesh3D = {
+      meshId: 'gate-063-single-cell-mesh',
+      cells: [{ id: 0, volume: 1.0, center: [0.5, 0.5, 0.5] }],
+      faces: []
+    };
     const mockMeanFlow: RansFieldState = {
       stateId: 'gate-063-mean',
       meanVelocity: [[1, 0, 0]],
@@ -59,14 +68,15 @@ export class HardAcceptanceGate063 {
     const mockMaterial: MaterialProperties = { density: 1.2, viscosity: 1.8e-5, isConstant: true };
 
     const initialState = model.initialize(mockMesh, mockMeanFlow, mockMaterial, {});
-    const validation = model.validate(initialState);
-    const transportEquations = model.assembleTransportEquations(mockMesh, initialState);
-    const turbulentViscosity = model.computeTurbulentViscosity(initialState);
-    const reynoldsStress = model.computeReynoldsStress(initialState);
-    const modelDiagnostics = model.diagnostics(initialState);
-    const bounds = ModelBoundChecker.check(initialState);
-    const realizable = RealizabilityChecker.check(initialState);
-    const verifyResult = IndependentTurbulenceModelVerifier.verify(model, initialState);
+    const evaluatedState = model.evaluate(initialState, mockMeanFlow, mockMaterial);
+    const validation = model.validate(evaluatedState);
+    const transportEquations = model.assembleTransportEquations(mockMesh, evaluatedState);
+    const turbulentViscosity = model.computeTurbulentViscosity(evaluatedState);
+    const reynoldsStress = model.computeReynoldsStress(evaluatedState);
+    const modelDiagnostics = model.diagnostics(evaluatedState);
+    const bounds = ModelBoundChecker.check(evaluatedState);
+    const realizable = RealizabilityChecker.check(evaluatedState);
+    const verifyResult = IndependentTurbulenceModelVerifier.verify(model, evaluatedState);
     const replayedState = TurbulenceModelReplay.replayTurbulenceModel(
       identity,
       {},
@@ -75,10 +85,23 @@ export class HardAcceptanceGate063 {
       initialState,
       mockMaterial
     );
+    // Tamper sensitivity check: changing config must change the replayed stateHash
+    const perturbedReplayState = TurbulenceModelReplay.replayTurbulenceModel(
+      identity,
+      { initialK: 2e-5 },
+      mockMesh,
+      mockMeanFlow,
+      initialState,
+      mockMaterial
+    );
+    const ev = model.evidence(evaluatedState);
 
     const criteria = {
       genericModelContractPresent: Boolean(model.modelId),
-      modelIdentityValid: Boolean(identity.implementationHash),
+      modelIdentityValid:
+        SHA256_HEX_RE.test(identity.implementationHash) &&
+        SHA256_HEX_RE.test(identity.equationSetHash) &&
+        SHA256_HEX_RE.test(identity.configurationHash),
       modelRegistryFunctional: registry.list().length > 0,
       capabilitySystemValid: model.capabilities.steady === true,
       requirementsSystemValid: model.requirements.requiredFields.includes('k'),
@@ -87,9 +110,9 @@ export class HardAcceptanceGate063 {
         transportEquations.some(eq => eq.transportedField === 'k') &&
         transportEquations.some(eq => eq.transportedField === 'omega'),
       closureContractValid:
-        turbulentViscosity.length === initialState.turbulentViscosity.length &&
+        turbulentViscosity.length === evaluatedState.turbulentViscosity.length &&
         turbulentViscosity.every(v => Number.isFinite(v) && v >= 0) &&
-        Boolean(reynoldsStress && reynoldsStress.Rxx.length === initialState.turbulentViscosity.length),
+        Boolean(reynoldsStress && reynoldsStress.Rxx.length === evaluatedState.turbulentViscosity.length),
       wallTreatmentContractValid:
         model.capabilities.wallFunctions &&
         model.requirements.requiredWallInformation.includes('wallDistance') &&
@@ -100,12 +123,18 @@ export class HardAcceptanceGate063 {
         validation.valid &&
         typeof modelDiagnostics === 'object' &&
         modelDiagnostics !== null &&
-        model.verify(initialState),
+        model.verify(evaluatedState),
       independentVerificationFunctional: verifyResult.isValid,
       replayFunctional:
-        replayedState.stateHash === initialState.stateHash &&
-        replayedState.validity,
-      evidenceIntegrityValid: Boolean(model.evidence(initialState).modelId)
+        replayedState.stateHash === evaluatedState.stateHash &&
+        replayedState.validity &&
+        perturbedReplayState.stateHash !== evaluatedState.stateHash,
+      evidenceIntegrityValid:
+        Boolean(ev.modelId) &&
+        SHA256_HEX_RE.test(ev.turbulenceStateHash) &&
+        SHA256_HEX_RE.test(ev.verificationHash) &&
+        SHA256_HEX_RE.test(ev.replayHash) &&
+        ev.verdict === 'UNPROVEN'
     };
 
     const passed = Object.values(criteria).every(val => val === true);
@@ -114,6 +143,9 @@ export class HardAcceptanceGate063 {
       gateId: 'HardAcceptanceGate063',
       patch: 'PATCH-063',
       passed,
+      modelStatus: model.status,
+      productionCapable: verifyResult.productionCapable,
+      pdeDiscretizationComplete: verifyResult.pdeDiscretizationComplete,
       criteria,
       timestamp
     };

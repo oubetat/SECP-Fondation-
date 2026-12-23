@@ -633,32 +633,9 @@ export class FeatureExecutor {
       }
     }
 
-    // Fallback if no target solid: return standalone real B-Rep cutter solid
-    const dummyFace = {
-      id: `${feature.id}_dummy_face`,
-      geometry: { type: 'PLANAR', origin: { x: 0, y: 0, z: 0 }, normal: { x: 0, y: 0, z: 1 } },
-      outerLoop: {
-        id: `${feature.id}_dummy_loop`,
-        orientedEdges: [
-          { edge: { startVertex: { geometry: { x: -0.05, y: -0.05, z: 0 } }, endVertex: { geometry: { x: 0.05, y: -0.05, z: 0 } } } } as any,
-          { edge: { startVertex: { geometry: { x: 0.05, y: -0.05, z: 0 } }, endVertex: { geometry: { x: 0.05, y: 0.05, z: 0 } } } } as any,
-          { edge: { startVertex: { geometry: { x: 0.05, y: 0.05, z: 0 } }, endVertex: { geometry: { x: -0.05, y: 0.05, z: 0 } } } } as any,
-          { edge: { startVertex: { geometry: { x: -0.05, y: 0.05, z: 0 } }, endVertex: { geometry: { x: -0.05, y: -0.05, z: 0 } } } } as any
-        ]
-      },
-      innerLoops: []
-    } as any;
-    const dummySolid = {
-      shapeType: 'SOLID',
-      outerShell: { orientedFaces: [{ face: dummyFace, orientation: Orientation.FORWARD }] },
-      innerShells: []
-    } as any;
-
-    const cutter = HoleEvaluator.buildCutterSolid(holeParams, dummySolid, dummyFace, feature.id);
     return {
-      status: 'SUCCESS',
-      outputGeometry: cutter,
-      diagnostics: [`Hole cutter created (dia: ${holeParams.diameter || 8}mm)`],
+      status: 'FAILED',
+      diagnostics: ['MISSING_TARGET_SOLID: Hole feature requires a valid target SOLID input dependency.'],
       dependenciesUsed: feature.dependencyIds,
       toleranceContext: context.toleranceContext
     };

@@ -1,0 +1,184 @@
+{
+  "missionId": "SECP-PHASE4-TURBULENCE-PHYSICS-COMPLETENESS-AND-INDEPENDENT-VALIDATION-001",
+  "blockerId": "#97",
+  "timestamp": "2026-12-23T09:14:00Z",
+  "doctrine": [
+    "TAMPER-EVIDENT AND FAIL-CLOSED",
+    "ZERO COSMETIC CLOSURE",
+    "READ-ONLY GATE350"
+  ],
+  "missionVerdict": "PARTIAL",
+  "productionCertified": false,
+  "pathCorrection": {
+    "promptPath": "src/engine/cfd/GenericTurbulenceModel.ts",
+    "actualPath": "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts",
+    "gate063Disambiguation": {
+      "ransGate063": "src/engine/cfd3d/solvers/rans/HardAcceptanceGate063.ts",
+      "unrelatedManufacturingNcrGate063": "src/engine/validation/HardAcceptanceGate063.ts"
+    }
+  },
+  "isGenericTurbulenceModelProductionCapable": false,
+  "selectedStrategy": "OPTION_B_HONEST_INCOMPLETE_CAPABILITY_WITH_EXACT_DIMENSIONAL_ALGEBRAIC_CLOSURE",
+  "strategyRationale": "GenericTurbulenceModel is a generic two-equation framework contract/reference model without a named physical closure specification. Fabricating arbitrary transport coefficients/PDE closures would invent physics; instead, the dimensional bug in Reynolds stress was fixed, validators/realizability/replay were hardened, and incomplete PDE discretization is explicitly propagated across all consumers.",
+  "capabilityMatrix": [
+    {
+      "component": "Dynamic eddy viscosity mu_t = rho * k / omega [Pa*s]",
+      "location": "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts",
+      "classification": "VERIFIED",
+      "details": "Verified linearly proportional to rho across {0.5, 1.0, 1.225, 998.2} kg/m^3; kinematic nu_t = k / omega [m^2/s] invariant and reported in diagnostics."
+    },
+    {
+      "component": "Dynamic Boussinesq Reynolds stress tau^R_ij = (2/3)*rho*k*delta_ij - 2*mu_t*S_ij [Pa]",
+      "location": "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts:computeReynoldsStress",
+      "classification": "VERIFIED",
+      "details": "Fixed dimensional defect that previously mixed kinematic (2/3)*k [m^2/s^2] with dynamic mu_t*S_ij [Pa]. Now enforces finite positive diagnostics.density and exact incompressible trace = 2*rho*k. Unclipped linear Boussinesq closure remains non-realizable at extreme shear/extension rates (explicitly flagged)."
+    },
+    {
+      "component": "TKE production P_k = 2 * mu_t * S_ij * S_ij [W/m^3] & dissipation D_k = 0.09 * rho * k * omega [W/m^3]",
+      "location": "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts:evaluate",
+      "classification": "VERIFIED",
+      "details": "Verified against independent SI analytical oracles for pure simple shear, pure incompressible extension, and solid-body rotation (S_ij = 0 -> P_k = 0, tau_xy = 0)."
+    },
+    {
+      "component": "RealizabilityChecker (finiteness, length parity, diagonals, Cauchy-Schwarz, 3x3 det(R) >= 0)",
+      "location": "src/engine/cfd3d/solvers/rans/RealizabilityChecker.ts",
+      "classification": "VERIFIED",
+      "details": "Fixed silent NaN bypass and added length parity + full 3x3 Sylvester positive semi-definiteness check with scale-relative rounding tolerance."
+    },
+    {
+      "component": "k-transport and omega-transport FVM PDE discretization & LinearSystem assembly",
+      "location": "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts:assembleTransportEquations",
+      "classification": "INCOMPLETE",
+      "details": "Returns frozen typed TransportEquationPlaceholder[] with discretizationStatus='INCOMPLETE_NO_PDE_DISCRETIZATION', productionCapable=false, missingComponents=[convection, diffusion, sourceLinearization, boundaryConditions, linearSystemAssembly, solverCoupling]."
+    },
+    {
+      "component": "Production CFD execution via GenericTurbulenceModel",
+      "location": "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts",
+      "classification": "UNSUPPORTED",
+      "details": "status=UNPROVEN, isProductionCapable()=false, assertProductionCapable() throws UNSUPPORTED_PRODUCTION_EXECUTION, evidence().failureCodes includes PDE_DISCRETIZATION_INCOMPLETE and UNSUPPORTED_PRODUCTION_EXECUTION."
+    },
+    {
+      "component": "RansMomentumAssembly",
+      "location": "src/engine/cfd3d/solvers/rans/RansMomentumAssembly.ts",
+      "classification": "INCOMPLETE",
+      "details": "Read-only audit finding: diffusion and convection matrix assembly lines 37-38 are comment stubs; no momentum coefficients are assembled."
+    },
+    {
+      "component": "ScalarTransportDiscretizer",
+      "location": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "classification": "INCOMPLETE",
+      "details": "Read-only audit finding (out of edit scope): line 99 overwrites RHS b[i] = ... wiping out boundary flux contributions accumulated on lines 52 & 55; line 50 uses config.gamma instead of laminar mu for wall omega calculation."
+    },
+    {
+      "component": "SstKomegaModel",
+      "location": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "classification": "UNPROVEN",
+      "details": "Read-only audit finding (out of edit scope): uses hardcoded placeholder evidence hashes, Date.now() non-deterministic stateHash, fabricated S=100.0 fallback when gradU is absent (lines 176-177), and claims capabilityStatus='VERIFIED' with placeholder hashes."
+    },
+    {
+      "component": "HardAcceptanceGate063 (RANS contract & replay gate)",
+      "location": "src/engine/cfd3d/solvers/rans/HardAcceptanceGate063.ts",
+      "classification": "VERIFIED",
+      "details": "Fixed proven replay contract mismatch (previously compared evaluatedState.stateHash against unevaluated initialState.stateHash on a 0-cell mesh). Now 14/14 pass with config-perturbation tamper sensitivity, spoofed-identity rejection in TurbulenceModelReplay, SHA-256 evidence checks, and honest modelStatus='UNPROVEN', productionCapable=false, pdeDiscretizationComplete=false."
+    },
+    {
+      "component": "TurbulenceModelRegistry / Comparison / Selector / IndependentVerifier propagation",
+      "location": "src/engine/cfd3d/solvers/rans/",
+      "classification": "VERIFIED",
+      "details": "Propagated productionCapable and pdeDiscretizationStatus/Complete honestly across ComparisonReport, TurbulenceModelSelector.filterProductionCapable(), and IndependentTurbulenceModelVerifier."
+    }
+  ],
+  "verificationRuns": {
+    "vitestTargetedSuite": {
+      "files": 6,
+      "testsPassed": 51,
+      "testsFailed": 0,
+      "suites": [
+        "src/engine/validation/__tests__/Phase4TurbulencePhysicsCompleteness001.test.ts (10/10)",
+        "src/engine/cfd3d/solvers/rans/__tests__/TurbulenceFramework.test.ts (2/2)",
+        "src/engine/cfd3d/solvers/rans/__tests__/TurbulenceAdversarial.test.ts (6/6)",
+        "src/engine/cfd3d/solvers/rans/__tests__/SstKomega.test.ts (2/2)",
+        "src/engine/validation/__tests__/Phase4P0CriticalRemediation.test.ts (22/22)",
+        "src/engine/validation/__tests__/Phase4P0PartialClosure002.test.ts (9/9)"
+      ]
+    },
+    "vitestRansRegression": {
+      "files": 3,
+      "testsPassed": 36,
+      "testsFailed": 0,
+      "suites": [
+        "src/engine/cfd3d/solvers/rans/__tests__/RansAdversarial.test.ts (30/30)",
+        "src/engine/cfd3d/solvers/rans/__tests__/RansFoundation.test.ts (3/3)",
+        "src/engine/cfd3d/solvers/rans/__tests__/SstAdversarial.test.ts (3/3)"
+      ]
+    },
+    "hardAcceptanceGate063Rans": {
+      "passed": true,
+      "passedCriteria": 14,
+      "totalCriteria": 14,
+      "modelStatus": "UNPROVEN",
+      "productionCapable": false,
+      "pdeDiscretizationComplete": false,
+      "replayFunctional": true,
+      "evidenceIntegrityValid": true
+    },
+    "productionArtifactValidatorReadOnly": {
+      "classificationPolicyVersion": "ARTIFACT_CLASSIFICATION_POLICY_V2",
+      "scannedFiles": 4630,
+      "trueProductionBlockers": 298,
+      "defensiveGuardReferences": 114,
+      "historicalAuditReferences": 0,
+      "turbulenceRelatedFindings": [
+        "src/engine/benchmark/turbulence/TurbulenceAntiFabrication.ts: Contains fake",
+        "src/engine/benchmark/turbulence/types.ts: Contains fake",
+        "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts: Contains placeholder",
+        "src/engine/cfd3d/solvers/rans/HardAcceptanceGate063.ts: Contains mock",
+        "src/engine/cfd3d/solvers/rans/TurbulenceModelContract.ts: Contains placeholder"
+      ]
+    },
+    "typeScriptCheck": {
+      "command": "tsc --noEmit",
+      "exitCode": 0,
+      "errors": 0
+    },
+    "productionBuild": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "modulesTransformed": 1697,
+      "durationSeconds": 4.21
+    },
+    "gate350ReadOnly": {
+      "verdict": "NOT_CERTIFIED",
+      "passed": false,
+      "totalChecks": 53,
+      "passedChecks": 0,
+      "failedChecks": 0,
+      "invalidChecks": 0,
+      "unprovenChecks": 53,
+      "maturityTier": "LEVEL_0: Architecture Claim",
+      "trustStatus": "UNPROVEN",
+      "trustAuthorityStatus": "UNAVAILABLE",
+      "isProductionAuthoritative": false
+    }
+  },
+  "sha256": {
+    "protectedFilesUnchanged": {
+      "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71"
+    },
+    "modifiedAndCreatedFiles": {
+      "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts": "d4eaa73fcbb5e5f66393a11aedfd06c6c41b67d208782ebb17e9b271615f453d",
+      "src/engine/cfd3d/solvers/rans/TurbulenceModelContract.ts": "33860aff0ffd65d7d27a1bf157587897ef0993b70d0ce983444d47cfc81746ae",
+      "src/engine/cfd3d/solvers/rans/RealizabilityChecker.ts": "e7ca67e528ee41571bab6fd9cf8517760ed77d18ff957bb1c2fde39388c380af",
+      "src/engine/cfd3d/solvers/rans/TurbulenceModelReplay.ts": "a737fbc5755e1089911fa7c67e8c303d56482ed4243bf6d3b8d90be7e5f01a77",
+      "src/engine/cfd3d/solvers/rans/TurbulenceModelComparison.ts": "214c9ab6a42c157639fdd767a85612f76a4435245c64dd234dd3bec2b14b379f",
+      "src/engine/cfd3d/solvers/rans/TurbulenceModelSelector.ts": "ab4d22d1dc6a272aabb5a8ceb27dd9c27f31a053631bf0edad72a0a5708dc105",
+      "src/engine/cfd3d/solvers/rans/IndependentTurbulenceModelVerifier.ts": "ce846be8748af6921f9aabae216b5b8db748b23f9bbe68b7f84f87f14bf83066",
+      "src/engine/cfd3d/solvers/rans/HardAcceptanceGate063.ts": "8f6e2600a1e42f7e0c606d37368317230cac30886d0d5944e317522aba125e57",
+      "src/engine/validation/__tests__/Phase4TurbulencePhysicsCompleteness001.test.ts": "f31c02b512384c06440fa060e4da38e1e33116445588466e90d06376e522d5cb"
+    }
+  }
+}

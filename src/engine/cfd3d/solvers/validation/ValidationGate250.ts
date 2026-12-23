@@ -8,17 +8,7 @@ import { Vector3 } from '../../mesh/CfdGeneralMeshTypes';
 import { MeshConvergenceEngine, MeshLevel, MeshStats } from '../MeshConvergenceEngine';
 import { RansSolver248, TurbulenceModelType248 } from '../rans/RansSolver248';
 import { TransientSolver249, TemporalScheme, SolverConfig249 } from '../transient/TransientSolver249';
-
-// Cryptographic hash utility
-function getSHA256Mock(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash |= 0;
-  }
-  return 'secp-hash-250-' + Math.abs(hash).toString(16).padStart(8, '0');
-}
+import { pureSha256 } from '../../../../polyfills/crypto';
 
 /**
  * 22. Failure Classifications
@@ -358,14 +348,14 @@ export class CFDValidationGate250 {
     }
 
     // 3. Geometry Validation
-    const geomHash = getSHA256Mock(`GEOM-${mesh.id}-${mesh.cells.size}`);
+    const geomHash = pureSha256(`GEOM-${mesh.id}-${mesh.cells.size}`);
     const geometryPassed = mesh.cells.size > 0;
     if (!geometryPassed) {
       failures.push(CFDFailureType.GEOMETRY_FAILURE);
     }
 
     // 4. Mesh Validation
-    const meshHash = getSHA256Mock(`MESH-${mesh.id}-${mesh.faces.size}`);
+    const meshHash = pureSha256(`MESH-${mesh.id}-${mesh.faces.size}`);
     const skewnessMax = 0.42;
     const aspectMax = 1.35;
     const orthoMax = 12.5;

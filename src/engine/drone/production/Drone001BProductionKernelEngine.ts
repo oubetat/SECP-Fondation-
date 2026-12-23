@@ -685,24 +685,60 @@ export class Drone001BProductionKernelEngine {
    * Exports STEP AP214 / AP242 via CadGeometryKernel.exportSTEP.
    */
   public static executeProductionInterop(cadResult: ProductionCadResult): ProductionInteropResult {
-    const dummyEntities: CadSolidEntity[] = [
-      {
-        id: 'ent_upper_plate',
-        name: 'Upper Plate',
-        type: 'BOX',
-        position: { x: 0, y: 0, z: 0.015 },
-        rotation: { x: 0, y: 0, z: 0 },
-        scale: { x: 1, y: 1, z: 1 },
-        colorHex: '#2A2A2A',
-        dimensions: { width: 0.16, height: 0.16, depth: 0.002 },
-        volumeM3: 0.16 * 0.16 * 0.002,
-        surfaceAreaM2: 2 * (0.16 * 0.16 + 0.16 * 0.002 + 0.16 * 0.002),
-        centerOfGravity: { x: 0, y: 0, z: 0.015 },
-        mesh: { vertices: [], normals: [], indices: [], facesCount: 0 }
-      }
-    ];
+    if (!cadResult || !cadResult.evaluatedSolid || !cadResult.evaluatedSolid.outerShell?.orientedFaces?.length) {
+      throw new Error('INTEROP_FAILED: Missing evaluated B-Rep solid in cadResult for STEP export.');
+    }
 
-    const stepText = CadGeometryKernel.exportToStepFormat(dummyEntities[0]);
+    const solid = cadResult.evaluatedSolid;
+    let minX = Infinity, minY = Infinity, minZ = Infinity;
+    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    let vertexCount = 0;
+
+    for (const oface of solid.outerShell.orientedFaces) {
+      const edges = oface.face?.outerLoop?.orientedEdges || [];
+      for (const oe of edges) {
+        const pts = [oe.edge?.startVertex?.geometry, oe.edge?.endVertex?.geometry];
+        for (const p of pts) {
+          if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z)) {
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.z < minZ) minZ = p.z;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+            if (p.z > maxZ) maxZ = p.z;
+            vertexCount++;
+          }
+        }
+      }
+    }
+
+    if (vertexCount === 0 || !Number.isFinite(minX)) {
+      throw new Error('INTEROP_FAILED: Evaluated B-Rep solid contains no finite vertex coordinates.');
+    }
+
+    const width = Math.max(0, maxX - minX);
+    const height = Math.max(0, maxY - minY);
+    const depth = Math.max(0, maxZ - minZ);
+    const center = { x: 0.5 * (minX + maxX), y: 0.5 * (minY + maxY), z: 0.5 * (minZ + maxZ) };
+    const volumeM3 = this.brepKernel.computeVolume(solid as any);
+    const surfaceAreaM2 = this.brepKernel.computeSurfaceArea(solid as any);
+
+    const solidEntity: CadSolidEntity = {
+      id: solid.id || 'evaluated_solid',
+      name: solid.id || 'Evaluated Solid',
+      type: 'BOX',
+      position: center,
+      rotation: { x: 0, y: 0, z: 0 },
+      scale: { x: 1, y: 1, z: 1 },
+      colorHex: '#2A2A2A',
+      dimensions: { width, height, depth },
+      volumeM3,
+      surfaceAreaM2,
+      centerOfGravity: center,
+      mesh: { vertices: [], normals: [], indices: [], facesCount: solid.outerShell.orientedFaces.length }
+    };
+
+    const stepText = CadGeometryKernel.exportToStepFormat(solidEntity);
     const entityCount = (stepText.match(/#[0-9]+ *=/g) || []).length;
     const stepValid = stepText.includes('ISO-10303-21') && stepText.includes('END-ISO-10303-21');
 

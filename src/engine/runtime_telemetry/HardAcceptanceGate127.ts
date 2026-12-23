@@ -160,7 +160,7 @@ export class HardAcceptanceGate127 {
     const eventChainHash = validEvents[validEvents.length - 1].eventHash;
     const resourceSnapshotHash = CanonicalTelemetrySerializer.sha256(CanonicalTelemetrySerializer.canonicalizeResourceSnapshot(resourceSnap));
     const jobHash = CanonicalTelemetrySerializer.sha256(JSON.stringify(validJob));
-    const evidenceHashes = CanonicalTelemetrySerializer.sha256('MOCK_EVIDENCES');
+    const evidenceHashes = CanonicalTelemetrySerializer.sha256(JSON.stringify(validEvents.map(e => e.eventHash).sort()));
 
     const expectedRootHash = CanonicalTelemetrySerializer.computeRuntimeRootHash(
       sessionHash,

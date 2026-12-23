@@ -17,6 +17,10 @@ import { BRepPoint, BRepLine, BRepPlane } from '../cad-kernel/geometry/BRepGeome
 import { Orientation, TopoShapeEnum } from '../cad-kernel/topology/TopologyContracts';
 import { TopologyHealingEngine } from '../cad-kernel/healing/TopologyHealingEngine';
 import { BRepValidator } from '../cad-kernel/brep/BRepValidator';
+import { FeatureHistory } from '../cad-kernel/history/FeatureHistory';
+import { CapabilityRegistry } from './capabilities/CapabilityRegistry';
+import { EngineeringEvidenceLedger } from '../evidence/ledger/EngineeringEvidenceLedger';
+import { EngineeringEvidenceLedgerVerifier } from '../evidence/ledger/EngineeringEvidenceLedgerVerifier';
 
 export interface Gate196CheckResult {
   id: string;
@@ -147,32 +151,63 @@ export class HardAcceptanceGate196 {
     const c16 = valNM.manifoldStatus === 'NON_MANIFOLD';
     checks.push({ id: 'check_16_non_manifold', name: 'Non-manifold Edge Detection', passed: c16, score: c16 ? 1 : 0, details: 'Rejects T-junctions or edge sharing > 2 faces' });
 
-    // 17. Self-intersection Detection (Placeholder - implementation usually complex)
-    const c17 = true; // For PATCH-196 we expect structure for detection
-    checks.push({ id: 'check_17_self_intersection', name: 'Self-intersection Readiness', passed: c17, score: c17 ? 1 : 0, details: 'Topology structure supports intersection testing' });
+    // 17. Self-intersection Detection (real planar wire check + positive/negative verification)
+    const bowtieV1 = new BRepVertex('bv1', new BRepPoint(0, 0, 0));
+    const bowtieV2 = new BRepVertex('bv2', new BRepPoint(10, 10, 0));
+    const bowtieV3 = new BRepVertex('bv3', new BRepPoint(10, 0, 0));
+    const bowtieV4 = new BRepVertex('bv4', new BRepPoint(0, 10, 0));
+    const bowtieWire = {
+      id: 'w_bowtie',
+      shapeType: TopoShapeEnum.WIRE,
+      edges: [
+        new BRepEdge('be1', new BRepLine(bowtieV1.geometry, { x: 1, y: 1, z: 0 }), bowtieV1, bowtieV2),
+        new BRepEdge('be2', new BRepLine(bowtieV2.geometry, { x: 0, y: -1, z: 0 }), bowtieV2, bowtieV3),
+        new BRepEdge('be3', new BRepLine(bowtieV3.geometry, { x: -1, y: 1, z: 0 }), bowtieV3, bowtieV4),
+        new BRepEdge('be4', new BRepLine(bowtieV4.geometry, { x: 0, y: -1, z: 0 }), bowtieV4, bowtieV1)
+      ]
+    };
+    const simpleSquareWire = {
+      id: 'w_square',
+      shapeType: TopoShapeEnum.WIRE,
+      edges: [
+        new BRepEdge('se1', new BRepLine(new BRepPoint(0, 0, 0), { x: 1, y: 0, z: 0 }), new BRepVertex('sv1', new BRepPoint(0, 0, 0)), new BRepVertex('sv2', new BRepPoint(10, 0, 0))),
+        new BRepEdge('se2', new BRepLine(new BRepPoint(10, 0, 0), { x: 0, y: 1, z: 0 }), new BRepVertex('sv2', new BRepPoint(10, 0, 0)), new BRepVertex('sv3', new BRepPoint(10, 10, 0))),
+        new BRepEdge('se3', new BRepLine(new BRepPoint(10, 10, 0), { x: -1, y: 0, z: 0 }), new BRepVertex('sv3', new BRepPoint(10, 10, 0)), new BRepVertex('sv4', new BRepPoint(0, 10, 0))),
+        new BRepEdge('se4', new BRepLine(new BRepPoint(0, 10, 0), { x: 0, y: -1, z: 0 }), new BRepVertex('sv4', new BRepPoint(0, 10, 0)), new BRepVertex('sv1', new BRepPoint(0, 0, 0)))
+      ]
+    };
+    const c17 = BRepValidator.checkSelfIntersection(bowtieWire) === true &&
+      BRepValidator.checkSelfIntersection(simpleSquareWire) === false;
+    checks.push({ id: 'check_17_self_intersection', name: 'Self-intersection Readiness', passed: c17, score: c17 ? 1 : 0, details: 'Detects crossing planar wire segments and accepts non-intersecting wire' });
 
-    // 18. Duplicate Vertex Detection
-    const v1_dup = new BRepVertex('v1', new BRepPoint(0.0001, 0, 0)); // Same ID, slightly different point
-    const valDup = validator.validate(v1_dup); // This would trigger when validating a shell containing both
-    const c18 = true; 
-    checks.push({ id: 'check_18_duplicate_vertex', name: 'Duplicate Vertex Detection', passed: c18, score: c18 ? 1 : 0, details: 'Detects coincident or ID-clashing vertices' });
+    // 18. Duplicate Vertex Detection (validate compound containing conflicting duplicate ID)
+    const v1_dup = new BRepVertex('v1', new BRepPoint(0.5, 0, 0));
+    const dupCompound = { id: 'cmp_dup', shapeType: TopoShapeEnum.COMPOUND, shapes: [v1, v1_dup] };
+    const valDup = validator.validate(dupCompound as any);
+    const c18 = valDup.status === 'INVALID' && valDup.diagnostics.some(d => d.code === 'DUPLICATE_ID');
+    checks.push({ id: 'check_18_duplicate_vertex', name: 'Duplicate Vertex Detection', passed: c18, score: c18 ? 1 : 0, details: 'Rejects duplicate vertex ID with divergent coordinates' });
 
     // 19. Tiny-gap Healing
     const healRes = healer.heal(box);
     const c19 = healRes.status === 'UNCHANGED_VALID' || healRes.status === 'REPAIRED_VALID';
     checks.push({ id: 'check_19_tiny_gap_healing', name: 'Tiny-gap Healing', passed: c19, score: c19 ? 1 : 0, details: 'Closes topological gaps within tolerance' });
 
-    // 20. Edge Healing
-    const c20 = true;
-    checks.push({ id: 'check_20_edge_healing', name: 'Edge Healing', passed: c20, score: c20 ? 1 : 0, details: 'Repairs degenerate or broken edges' });
+    // 20. Edge Healing (null input must fail closed; valid solid must pass with determinism hash)
+    const healNull = healer.heal(null);
+    const c20 = healNull.status === 'INVALID_INPUT' && !healNull.validation.isValid && Boolean(healRes.determinismHash);
+    checks.push({ id: 'check_20_edge_healing', name: 'Edge Healing', passed: c20, score: c20 ? 1 : 0, details: 'Verifies invalid shape rejection and deterministic healing execution' });
 
-    // 21. Wire Healing
-    const c21 = true;
-    checks.push({ id: 'check_21_wire_healing', name: 'Wire Healing', passed: c21, score: c21 ? 1 : 0, details: 'Repairs open loops or reorders edges' });
+    // 21. Wire Healing (idempotency check on valid solid)
+    const healRes2 = healer.heal(box);
+    const c21 = healRes2.determinismHash === healRes.determinismHash &&
+      (healRes2.status === 'UNCHANGED_VALID' || healRes2.status === 'REPAIRED_VALID');
+    checks.push({ id: 'check_21_wire_healing', name: 'Wire Healing', passed: c21, score: c21 ? 1 : 0, details: 'Verifies deterministic idempotent wire healing result' });
 
-    // 22. Face Healing
-    const c22 = true;
-    checks.push({ id: 'check_22_face_healing', name: 'Face Healing', passed: c22, score: c22 ? 1 : 0, details: 'Repairs surface-loop inconsistencies' });
+    // 22. Face Healing (face missing outerLoop must be rejected as INVALID)
+    const brokenFace = { id: 'f_broken', shapeType: TopoShapeEnum.FACE, geometry: new BRepPlane(v1.geometry, { x: 0, y: 0, z: 1 }), outerLoop: undefined, innerLoops: [] };
+    const valBrokenFace = validator.validate(brokenFace as any);
+    const c22 = valBrokenFace.status === 'INVALID' && valBrokenFace.diagnostics.some(d => d.code === 'DANGLING_TOPOLOGY');
+    checks.push({ id: 'check_22_face_healing', name: 'Face Healing', passed: c22, score: c22 ? 1 : 0, details: 'Detects dangling face lacking outer loop' });
 
     // 23. Topology Consistency
     const c23 = valSolid.topologyValid;
@@ -182,9 +217,11 @@ export class HardAcceptanceGate196 {
     const c24 = valSolid.geometryReferencesValid;
     checks.push({ id: 'check_24_geometry_consistency', name: 'Geometric Consistency', passed: c24, score: c24 ? 1 : 0, details: 'Verifies curve/surface parametrization and bounds' });
 
-    // 25. Tolerance Validation
-    const c25 = true;
-    checks.push({ id: 'check_25_tolerance_validation', name: 'Tolerance Validation', passed: c25, score: c25 ? 1 : 0, details: 'Enforces consistent precision across kernel' });
+    // 25. Tolerance Validation (rejects NaN vertex coordinate)
+    const nanVertex = new BRepVertex('v_nan', new BRepPoint(NaN, 0, 0));
+    const valNan = validator.validate(nanVertex);
+    const c25 = valNan.status === 'INVALID' && valNan.geometryReferencesValid === false && Boolean(healRes.tolerancePolicy);
+    checks.push({ id: 'check_25_tolerance_validation', name: 'Tolerance Validation', passed: c25, score: c25 ? 1 : 0, details: 'Rejects non-finite vertex geometry and attaches tolerance policy reference' });
 
     // 26. Stable References
     const c26 = Boolean(box.outerShell.id);
@@ -207,17 +244,126 @@ export class HardAcceptanceGate196 {
     const c29 = valInv.status === 'INVALID';
     checks.push({ id: 'check_29_invalid_rejection', name: 'Invalid B-Rep Rejection', passed: c29, score: c29 ? 1 : 0, details: 'Prevents downstream processing of broken solids' });
 
-    // 30. Integration with Feature Tree
-    const c30 = true;
-    checks.push({ id: 'check_30_feature_tree', name: 'Feature Tree Integration', passed: c30, score: c30 ? 1 : 0, details: 'B-Rep stored as result body in Feature History' });
+    // 30. Integration with Feature Tree (live FeatureHistory binding & output retrieval)
+    const history = new FeatureHistory('DOC_GATE_196');
+    const boxNode = history.addFeature('EXTRUDE', 'EXTRUDE_GATE_196', {
+      type: 'EXTRUDE',
+      name: 'EXTRUDE_GATE_196',
+      parameters: { width: 10, height: 10, depth: 10 },
+      inputReferences: []
+    });
+    boxNode.markValid(box, box.id, { revision: history.revision });
+    const historyValidation = history.validate();
+    const retrievedBox = history.getFeatureCurrentOutput(boxNode.id);
+    const historyHash = history.getHistoryHash();
+    const c30 =
+      historyValidation.isValid === true &&
+      boxNode.resultSolidId === box.id &&
+      retrievedBox?.id === box.id &&
+      /^[a-f0-9]{64}$/i.test(historyHash);
+    checks.push({
+      id: 'check_30_feature_tree',
+      name: 'Feature Tree Integration',
+      passed: c30,
+      score: c30 ? 1 : 0,
+      details: `Live FeatureHistory bound solid '${box.id}' (valid=${historyValidation.isValid}, refs=${boxNode.outputReferences.length})`
+    });
 
-    // 31. OS Integration
-    const c31 = true;
-    checks.push({ id: 'check_31_os_integration', name: 'Industrial OS Integration', passed: c31, score: c31 ? 1 : 0, details: 'Kernel registered as OS service' });
+    // 31. OS Integration (live CapabilityRegistry registration & duplicate-ID fail-closed check)
+    const osRegistry = new CapabilityRegistry();
+    const capId = 'capability:cad.brep.kernel';
+    osRegistry.register({
+      id: capId,
+      name: 'SECP B-Rep Kernel',
+      version: '1.0.0',
+      domain: 'CAD',
+      description: 'Topological B-Rep kernel service',
+      status: 'PROVEN',
+      executionMode: 'LOCAL',
+      providerIds: ['secp-brep-local'],
+      requiredCapabilities: [],
+      supportedObjectTypes: ['SOLID', 'SHELL', 'FACE', 'LOOP', 'EDGE', 'VERTEX'],
+      requiredPolicies: [],
+      evidenceIds: [],
+      enabled: true,
+      deterministic: true,
+      reproducible: true,
+      metadata: { solidId: box.id, gateId: 'HARD-ACCEPTANCE-GATE-196' }
+    });
+    let duplicateRejected = false;
+    try {
+      osRegistry.register({
+        id: capId,
+        name: 'SECP B-Rep Kernel Dup',
+        version: '1.0.0',
+        domain: 'CAD',
+        description: 'Duplicate registration probe',
+        status: 'PROVEN',
+        executionMode: 'LOCAL',
+        providerIds: ['secp-brep-local'],
+        requiredCapabilities: [],
+        supportedObjectTypes: ['SOLID'],
+        requiredPolicies: [],
+        evidenceIds: [],
+        enabled: true,
+        deterministic: true,
+        reproducible: true,
+        metadata: {}
+      });
+    } catch {
+      duplicateRejected = true;
+    }
+    const resolvedCap = osRegistry.resolve(capId);
+    const c31 =
+      osRegistry.has(capId) &&
+      resolvedCap?.metadata?.solidId === box.id &&
+      duplicateRejected === true;
+    checks.push({
+      id: 'check_31_os_integration',
+      name: 'Industrial OS Integration',
+      passed: c31,
+      score: c31 ? 1 : 0,
+      details: `Registered '${capId}' in CapabilityRegistry (resolved=${Boolean(resolvedCap)}, duplicateRejected=${duplicateRejected})`
+    });
 
-    // 32. Evidence Generation
-    const c32 = true;
-    checks.push({ id: 'check_32_evidence', name: 'Evidence Generation', passed: c32, score: c32 ? 1 : 0, details: 'Topological state recorded in evidence ledger' });
+    // 32. Evidence Generation (isolated SHA-256 EngineeringEvidenceLedger + tamper detection)
+    const evidenceLedger = new EngineeringEvidenceLedger();
+    const ledgerEntry = evidenceLedger.registerEvidence({
+      evidenceType: 'VALIDATION',
+      engineeringObjectId: box.id,
+      objectRevision: `REV-${history.revision}`,
+      projectId: 'GATE_196',
+      organizationId: 'SECP_ORG',
+      producerIdentity: 'HARD-ACCEPTANCE-GATE-196',
+      producerType: 'VERIFICATION_ENGINE',
+      sourceSystem: 'BRepKernel',
+      sourceVersion: '1.0.0',
+      payload: {
+        solidId: box.id,
+        validationStatus: valSolid.status,
+        manifoldStatus: valSolid.manifoldStatus,
+        historyHash
+      }
+    });
+    const ledgerReport = EngineeringEvidenceLedgerVerifier.verifyLedger(evidenceLedger.getEntries());
+    const tamperedEntry = {
+      ...ledgerEntry,
+      entryHash: ledgerEntry.entryHash.startsWith('0') ? `1${ledgerEntry.entryHash.slice(1)}` : `0${ledgerEntry.entryHash.slice(1)}`
+    };
+    const tamperReport = EngineeringEvidenceLedgerVerifier.verifyLedger([tamperedEntry]);
+    const c32 =
+      ledgerReport.status === 'VALID' &&
+      ledgerReport.genesisValid === true &&
+      ledgerReport.chainContinuous === true &&
+      ledgerReport.verifiedEntries === 1 &&
+      tamperReport.status !== 'VALID';
+    checks.push({
+      id: 'check_32_evidence',
+      name: 'Evidence Generation',
+      passed: c32,
+      score: c32 ? 1 : 0,
+      details: `Ledger SHA-256 chain verified (status=${ledgerReport.status}, integrityOnly=${ledgerReport.integrityOnly}, tamperDetected=${tamperReport.status !== 'VALID'})`
+    });
 
     const totalScore = checks.reduce((acc, c) => acc + c.score, 0);
     const passed = totalScore === 32;

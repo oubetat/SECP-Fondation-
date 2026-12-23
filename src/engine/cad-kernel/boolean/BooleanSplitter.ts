@@ -79,7 +79,8 @@ export class BooleanSplitter {
 
     // Post-process to stitch topology across face boundaries (A and B combined)
     const allSplitFaces = [...splitFacesA, ...splitFacesB];
-    BooleanSplitter.stitchSplitFaces(allSplitFaces, model, vRegistry, eRegistry);
+    const stitchDiagnostics = BooleanSplitter.stitchSplitFaces(allSplitFaces, model, vRegistry, eRegistry);
+    diagnostics.push(...stitchDiagnostics);
 
     return {
       splitFacesA,
@@ -93,7 +94,8 @@ export class BooleanSplitter {
     model: GeometricToleranceModel,
     vRegistry: ToleranceAwareVertexRegistry,
     eRegistry: ToleranceAwareEdgeRegistry
-  ) {
+  ): BooleanDiagnostic[] {
+    const diagnostics: BooleanDiagnostic[] = [];
     // First pass: identify and merge vertices across all faces using the canonical registry
     for (const record of records) {
       if (record.face.outerLoop) {
@@ -118,7 +120,8 @@ export class BooleanSplitter {
 
     // Handle Periodic Seams (Spherical/Cylindrical)
     // If a face is periodic, vertices on the U=0 and U=2pi seams must be reconciled
-    this.reconcilePeriodicSeams(records, vRegistry, eRegistry, model);
+    const seamDiagnostics = this.reconcilePeriodicSeams(records, vRegistry, eRegistry, model);
+    diagnostics.push(...seamDiagnostics);
 
     // Second pass: Vertex insertion (ensuring coincident points from other faces are inserted)
     // We collect all canonical vertices to use as a point cloud for splitting
@@ -184,6 +187,8 @@ export class BooleanSplitter {
         record.face = this.buildFaceFromVertices(record.face.id, newPts, record.face.geometry, vRegistry, eRegistry, record.face.outerLoop);
       }
     }
+
+    return diagnostics;
   }
 
   /**
@@ -325,20 +330,124 @@ export class BooleanSplitter {
     vRegistry: ToleranceAwareVertexRegistry,
     eRegistry: ToleranceAwareEdgeRegistry,
     model: GeometricToleranceModel
-  ) {
-    // Collect all vertices that lie on periodic boundaries
-    // For spheres/cylinders, we check if the UV projection of a vertex maps to a seam.
-    // However, the canonical registry already merges based on 3D distance.
-    // This method ensures that edges crossing or touching the seam are properly canonicalized.
-    
+  ): BooleanDiagnostic[] {
+    const diagnostics: BooleanDiagnostic[] = [];
+
     for (const record of records) {
       const surface = record.face.geometry;
       if (!surface || !surface.isPeriodic) continue;
 
-      // Ensure that any edge that is effectively a 'seam edge' (connecting same geometric points but at 0 and 2pi)
-      // is handled as a degenerate or manifold-closed edge.
-      // Topological curve-surface intersection reconciliation step
+      const loop = record.face.outerLoop;
+      if (!loop || !Array.isArray(loop.orientedEdges) || loop.orientedEdges.length === 0) {
+        diagnostics.push({
+          code: 'UNSUPPORTED_PERIODIC_TOPOLOGY',
+          severity: 'ERROR',
+          entityId: record.face.id,
+          entityType: 'FACE',
+          message: `Periodic face '${record.face.id}' lacks a valid outer loop for seam reconciliation.`
+        });
+        continue;
+      }
+
+      // Check whether the periodic surface provides valid finite UV parameterization
+      let hasValidUvDomain = false;
+      if (typeof surface.evaluate === 'function' && typeof surface.domain === 'function') {
+        try {
+          const dom = surface.domain();
+          hasValidUvDomain =
+            dom !== null &&
+            typeof dom === 'object' &&
+            Number.isFinite(dom.uMin) &&
+            Number.isFinite(dom.uMax) &&
+            Number.isFinite(dom.vMin) &&
+            Number.isFinite(dom.vMax) &&
+            dom.uMax > dom.uMin &&
+            dom.vMax > dom.vMin;
+        } catch {
+          hasValidUvDomain = false;
+        }
+      }
+
+      if (!hasValidUvDomain) {
+        diagnostics.push({
+          code: 'UNSUPPORTED_PERIODIC_TOPOLOGY',
+          severity: 'WARNING',
+          entityId: record.face.id,
+          entityType: 'FACE',
+          message: `Periodic surface '${surface.type ?? 'UNKNOWN'}' on face '${record.face.id}' lacks valid finite UV seam parameterization; seam reconciliation is limited to 3D tolerance merging.`
+        });
+      }
+
+      const reconciledEdges = [];
+      let mergedVertexCount = 0;
+      let collapsedSeamEdgeCount = 0;
+
+      for (const oe of loop.orientedEdges) {
+        const edge = oe.edge;
+        if (!edge || !edge.startVertex || !edge.endVertex) continue;
+
+        const origStartId = edge.startVertex.id;
+        const origEndId = edge.endVertex.id;
+
+        const canonStart = vRegistry.getCanonicalVertex(edge.startVertex.geometry);
+        const canonEnd = vRegistry.getCanonicalVertex(edge.endVertex.geometry);
+
+        if (canonStart.id !== origStartId) mergedVertexCount++;
+        if (canonEnd.id !== origEndId) mergedVertexCount++;
+
+        const isDegenerateSeamEdge =
+          canonStart === canonEnd ||
+          BooleanTolerance.isZeroLengthEdge(canonStart.geometry, canonEnd.geometry, model);
+
+        if (isDegenerateSeamEdge) {
+          collapsedSeamEdgeCount++;
+          continue;
+        }
+
+        const canonEdge = eRegistry.getCanonicalEdge(canonStart, canonEnd);
+        const orientation = canonEdge.startVertex === canonStart ? oe.orientation : (
+          oe.orientation === Orientation.FORWARD ? Orientation.REVERSED : Orientation.FORWARD
+        );
+        reconciledEdges.push({ edge: canonEdge, orientation });
+      }
+
+      loop.orientedEdges = reconciledEdges;
+
+      if (mergedVertexCount > 0) {
+        diagnostics.push({
+          code: 'PERIODIC_SEAM_VERTICES_RECONCILED',
+          severity: 'INFO',
+          entityId: record.face.id,
+          entityType: 'FACE',
+          message: `Canonicalized ${mergedVertexCount} coincident periodic seam vertex reference(s) on face '${record.face.id}'.`,
+          details: { mergedVertexCount, tolerance: model.absoluteLength }
+        });
+      }
+
+      if (collapsedSeamEdgeCount > 0) {
+        diagnostics.push({
+          code: 'PERIODIC_SEAM_EDGE_COLLAPSED',
+          severity: 'INFO',
+          entityId: record.face.id,
+          entityType: 'FACE',
+          message: `Collapsed ${collapsedSeamEdgeCount} degenerate zero-length seam edge(s) on face '${record.face.id}'.`,
+          details: { collapsedSeamEdgeCount, remainingEdges: reconciledEdges.length }
+        });
+      }
+
+      if (reconciledEdges.length < 3) {
+        diagnostics.push({
+          code: 'UNSUPPORTED_PERIODIC_TOPOLOGY',
+          severity: 'WARNING',
+          entityId: record.face.id,
+          entityType: 'FACE',
+          message: `Periodic face '${record.face.id}' retains ${reconciledEdges.length} edge(s) after seam collapse; full analytic UV seam splitting is unsupported for sub-3-edge closed periodic loops.`,
+          details: { remainingEdges: reconciledEdges.length, collapsedSeamEdgeCount }
+        });
+      }
     }
+
+    return diagnostics;
   }
 
   private static buildFaceFromVertices(
@@ -349,11 +458,6 @@ export class BooleanSplitter {
     eRegistry: ToleranceAwareEdgeRegistry,
     originalLoop?: Loop
   ): Face {
-    const dummyCurve = {
-      evaluate: (t: number) => ({ x: t, y: 0, z: 0 }),
-      domain: () => ({ uMin: 0, uMax: 1 })
-    };
-
     // Determine if we need to reverse the pts to match originalLoop orientation
     let finalPts = [...pts];
     if (originalLoop && pts.length >= 3) {

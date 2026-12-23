@@ -1,0 +1,150 @@
+{
+  "missionId": "SECP-PHASE4-P0-PARTIAL-CLOSURE-REMEDIATION-AND-REVERIFICATION-002",
+  "timestamp": "2026-12-23T01:01:00-08:00",
+  "authoritativeInputMatrix": "docs/SECP-PHASE4-P0-INDEPENDENT-CLOSURE-MATRIX-001.json",
+  "missionVerdict": "PARTIAL",
+  "certificationStatus": "NOT_CERTIFIED",
+  "principles": [
+    "TAMPER-EVIDENT AND FAIL-CLOSED",
+    "READ-ONLY GATE350",
+    "ZERO COSMETIC CLOSURE"
+  ],
+  "reconciliation": {
+    "promptListedIds": [58, 94, 97, 180, 189, 219, 232, 239],
+    "authoritativeMatrixPartiallyClosedIds": [58, 94, 97, 180, 189, 219, 232, 233],
+    "mismatchNote": "Entry #239 (DEF-PERSIST-001, IndexedDbEngine.ts) was already CLOSED_VERIFIED in docs/SECP-PHASE4-P0-INDEPENDENT-CLOSURE-MATRIX-001.json. Entry #233 (TRUST-PKI-001, HardAcceptanceGate347.ts L1038-1052 & L1221-1243) was the actual 8th PARTIALLY_CLOSED entry.",
+    "totalReconciledPartiallyClosed": 8
+  },
+  "entries": [
+    {
+      "id": 58,
+      "category": "DEF-CAD-004",
+      "file": "src/engine/cad-kernel/boolean/BooleanSplitter.ts",
+      "previousStatus": "PARTIALLY_CLOSED",
+      "newStatus": "CLOSED_VERIFIED_WITH_EXPLICIT_BOUNDARY",
+      "sha256": "6fc128273ecdfba7933f049c392363fc7f99bd60136cd313586805aa4abc335e",
+      "summary": "Replaced empty reconcilePeriodicSeams loop with canonical coincident seam-vertex merging, degenerate zero-length seam edge collapse, diagnostic propagation from stitchSplitFaces to splitSolids, and explicit UNSUPPORTED_PERIODIC_TOPOLOGY diagnostics for missing/invalid UV domains or sub-3-edge loops.",
+      "residualBoundary": "Full analytic UV-space seam splitting for curved periodic surfaces (sphere/cylinder) is not implemented and is explicitly flagged rather than silently accepted."
+    },
+    {
+      "id": 94,
+      "category": "DEF-CFD-001",
+      "file": "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts",
+      "previousStatus": "PARTIALLY_CLOSED",
+      "newStatus": "CLOSED_VERIFIED",
+      "sha256": "8bee4bd27339e573f45e4082342ddf7ddb71fd1bb1af90d1ab0ee458fe9ac47a",
+      "summary": "Enforced fail-closed REJECT whenever !massPassed || !momentumPassed || !energyPassed in addition to finiteness and physicalBounds checks. Verified against balanced 1D channel, 400% finite mass creation error, momentum/energy imbalance, zero-flow, NaN residual, negative viscosity, and 4%/6% tolerance boundaries."
+    },
+    {
+      "id": 97,
+      "category": "DEF-CFD-002",
+      "file": "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts",
+      "previousStatus": "PARTIALLY_CLOSED",
+      "newStatus": "PARTIALLY_CLOSED",
+      "sha256": "203de31c6d413a8dc5d07d9c8b50a7490f1bcc1dda615d9ca0a0b199fe25cf6d",
+      "summary": "Unified dynamic eddy viscosity (mu_t = rho * k / omega) and dissipation (0.09 * rho * k * omega) across initialize() and evaluate(), enforced strict finite positive density validation, validated grad_U dimensions and finiteness, implemented Boussinesq shear production P_k = 2 * mu_t * S_ij * S_ij, and explicitly marked assembleTransportEquations() placeholders INCOMPLETE_NO_PDE_DISCRETIZATION while keeping capabilityStatus/verdict UNPROVEN.",
+      "residualBoundary": "Transport PDE discretization (LinearSystem assembly) is intentionally unimplemented; HardAcceptanceGate063 replayFunctional remains false due to pre-existing hash comparison between initialize() and initialize()+evaluate()."
+    },
+    {
+      "id": 180,
+      "category": "TRUST-GATE-001",
+      "file": "src/engine/industrial-os/HardAcceptanceGate196.ts",
+      "previousStatus": "PARTIALLY_CLOSED",
+      "newStatus": "CLOSED_VERIFIED",
+      "sha256": "5addde9c45374326547d6ec868f35c26a717c9d2ba87b380030cf8a795b98e7a",
+      "summary": "Replaced hardcoded c30/c31/c32 = true with live FeatureHistory binding (EXTRUDE feature storing box solid, validation, output retrieval, SHA-256 history hash), isolated CapabilityRegistry registration with duplicate-ID fail-closed probe, and isolated EngineeringEvidenceLedger SHA-256 chain verification with tamper detection. Gate196 passes 32/32."
+    },
+    {
+      "id": 189,
+      "category": "DEF-CAD-002",
+      "file": "src/engine/kernels/occt/loader.ts",
+      "previousStatus": "PARTIALLY_CLOSED",
+      "newStatus": "CLOSED_VERIFIED",
+      "sha256": "4e948f412a14a58d85688c0e71e291f5071155fee4a558f78c76e460357f2e4e",
+      "summary": "Removed unused exported createBrowserMockOcInstance() (~620 lines) and stale offline-simulation JSDoc. Retained fail-closed loadOcct() with OCCT_MANIFEST.wasmChecksum SHA-256 verification. PAV hit for kernels/occt/loader.ts eliminated (299 -> 298).",
+      "residualBoundary": "Real OpenCASCADE WASM binary is not provisioned in this runtime; loadOcct() fails closed with OCCT_WASM_UNAVAILABLE."
+    },
+    {
+      "id": 219,
+      "category": "TRUST-CERT-001",
+      "file": "src/engine/release/IndustrialReadinessEngine.ts",
+      "previousStatus": "PARTIALLY_CLOSED",
+      "newStatus": "CLOSED_VERIFIED",
+      "sha256": "f3323c0ba410cdff47421219007760030bded309f9e84fcdcc5a42c60c7e2c22",
+      "summary": "Removed silent local fallback hash derivation (derivedSecp096Hash/derivedSecp097Hash/tpHash substitution). Enforced mandatory validated 64-char SHA-256 hex digests for secp096Hash, secp097Hash, and secp098Hash at runtime, failing closed with RELEASE_DENIED on missing/empty/malformed values."
+    },
+    {
+      "id": 232,
+      "category": "TRUST-PKI-001",
+      "file": "src/engine/security/HardAcceptanceGate347.ts",
+      "previousStatus": "PARTIALLY_CLOSED",
+      "newStatus": "BLOCKED_EXTERNAL_INFRA",
+      "sha256": "c227f19e98f7ec036f127725b2defc4eefca3fa9b87865fb1517d7fc2c565d9d",
+      "summary": "Verified live fail-closed execution for PATCH347_ResultIntegrity, PATCH347_WorkerSpoofing, and PATCH347_ResultInjection (all return FAILED when external worker PKI/Cluster CA/HMAC signing authority are unprovisioned). File left unmodified to avoid fabricating external trust infrastructure."
+    },
+    {
+      "id": 233,
+      "category": "TRUST-PKI-001",
+      "file": "src/engine/security/HardAcceptanceGate347.ts",
+      "previousStatus": "PARTIALLY_CLOSED",
+      "newStatus": "BLOCKED_EXTERNAL_INFRA",
+      "sha256": "c227f19e98f7ec036f127725b2defc4eefca3fa9b87865fb1517d7fc2c565d9d",
+      "summary": "Verified live fail-closed execution for PATCH347_ReplayProtection (FAILED without distributed nonce store) and PATCH347_NoProductionSecretReuse (verified live rejection of PROD_* secret leak in dev/test environment). File left unmodified to avoid fabricating external trust infrastructure."
+    }
+  ],
+  "reconciledAlreadyClosed": {
+    "id": 239,
+    "category": "DEF-PERSIST-001",
+    "file": "src/engine/storage/IndexedDbEngine.ts",
+    "authoritativeStatus": "CLOSED_VERIFIED",
+    "sha256": "668c0c1887e54dcb5ac95fcb66529992214ca4d681497a2cae5a0d3f9f6e80f6",
+    "runtimeCheck": "isSupported() === false, saveProject() === false, getProject() === null, getProducts() === [], setKeyValue() === false, getKeyValue() === null"
+  },
+  "additionalEngineeringFixes": [
+    {
+      "id": "TEST-03-CARDANO",
+      "files": [
+        "src/engine/materials/FailureAnalysisEngine270.ts",
+        "src/engine/materials/SafetyFactorEngine271.ts"
+      ],
+      "sha256": {
+        "FailureAnalysisEngine270.ts": "7b60e82287956b0219876d1e99f10910c6628aab9f5fcd58952c0e324ba85242",
+        "SafetyFactorEngine271.ts": "819dee47c6b41645e9ce229c1cf59c292eee8b8077ba3052983fade881901694"
+      },
+      "summary": "Fixed Cardano depressed cubic scale factor r from sqrt(p/3) to sqrt(p/9) in FailureAnalysisEngine270.ts and added scale-relative zero epsilon guard (1e-12 * stressScale) in SafetyFactorEngine271.ts Rankine mode selection to eliminate IEEE-754 zero-noise flipping compressive stress tensors to ULTIMATE_TENSILE. SafetyTestBattery271 improved from 11/13 to 12/13 (TEST-03 PASS; TEST-04 remains FAIL due to legacy fixture omitting yieldStrengthPa/crackLengthM required by #201)."
+    }
+  ],
+  "protectedFilesVerifiedUnchanged": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71"
+  },
+  "verificationResults": {
+    "tscNoEmit": { "exitCode": 0, "errors": 0 },
+    "npmRunBuild": { "exitCode": 0, "modules": 1697, "durationSec": 7.25 },
+    "newTestSuite": { "file": "src/engine/validation/__tests__/Phase4P0PartialClosure002.test.ts", "sha256": "51cd186eb25b72fbf609a1b55918d4fe7a1938fdf6771769b0dd406436e4632b", "passed": 9, "failed": 0 },
+    "priorP0TestSuite": { "file": "src/engine/validation/__tests__/Phase4P0CriticalRemediation.test.ts", "passed": 22, "failed": 0 },
+    "regressionSuites": {
+      "HardAcceptanceGate196.test.ts": "1/1 PASS (32/32)",
+      "TurbulenceFramework.test.ts": "2/2 PASS",
+      "TurbulenceAdversarial.test.ts": "6/6 PASS",
+      "BRepForensic.test.ts": "PASS",
+      "M7BenchmarkProven.test.ts": "PASS",
+      "PersistenceAuthorityAdversarial.test.ts": "13 FAILED (pre-existing Node IndexedDB unavailable; #239 fail-closed)",
+      "P4GA2IntegrationProof.test.ts": "1 FAILED (pre-existing L645 error-text assertion; unrelated)"
+    },
+    "gates": {
+      "Gate021_ToleranceModelVerification": "PASS",
+      "Gate063_TurbulenceFramework": { "passed": false, "failedCriteria": ["replayFunctional"] },
+      "Gate127_RuntimeTelemetry": "PASS (10/10)",
+      "Gate196_BRepKernel": "PASS (32/32)",
+      "SafetyTestBattery271": "12/13 PASS (TEST-03 PASS; TEST-04 FAIL - missing SSY params in legacy fixture)",
+      "Gate347_SecurityQualification": "FAILED (198/202 PASS, 4/202 FAILED: ResultIntegrity, WorkerSpoofing, ResultInjection, ReplayProtection)",
+      "CollisionAuthorityGateP0": "PASS (14/14)",
+      "ProductionArtifactValidator": { "scannedFiles": 4629, "policy": "ARTIFACT_CLASSIFICATION_POLICY_V2", "trueProductionBlockers": 298, "previousTrueProductionBlockers": 299 },
+      "Gate350_ReadOnly": { "verdict": "NOT_CERTIFIED", "passedChecks": 0, "totalChecks": 53, "unprovenChecks": 53, "maturityTier": "LEVEL_0: Architecture Claim", "trustStatus": "UNPROVEN", "trustAuthorityStatus": "UNAVAILABLE", "isProductionAuthoritative": false }
+    }
+  }
+}

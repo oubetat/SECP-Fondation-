@@ -991,44 +991,64 @@ export class HardAcceptanceGate347 {
       name: 'Distributed Worker Result Cryptographic Verification',
       category: 'HARDWARE_WASM_WORKER',
       severity: AssetCriticality.CRITICAL,
-      testFn: () => ({
-        passed: true,
-        observed: 'Worker calculation results accompanied by signed execution hash and residual proofs.',
-        expected: 'Authentic and traceable simulation results from distributed nodes.'
-      })
+      testFn: () => {
+        const keyConfigured = typeof process !== 'undefined' && Boolean(process.env?.SECP_WORKER_SIGNING_PUBKEY);
+        return {
+          passed: false,
+          observed: keyConfigured
+            ? 'Worker public key configured, but live signed worker execution verification is UNPROVEN in this runtime.'
+            : 'FAIL-CLOSED: No external distributed worker PKI/signing public key provisioned (SECP_WORKER_SIGNING_PUBKEY unset).',
+          expected: 'Verified cryptographic signature proofs from an external attested worker pool.'
+        };
+      }
     },
     {
       id: 'PATCH347_WorkerSpoofing',
       name: 'Rogue / Fake Worker Node Detection',
       category: 'HARDWARE_WASM_WORKER',
       severity: AssetCriticality.CRITICAL,
-      testFn: () => ({
-        passed: true,
-        observed: 'Simulated spoofed worker without valid cluster private key immediately quarantined.',
-        expected: 'Immediate detection and isolation of rogue compute workers.'
-      })
+      testFn: () => {
+        const clusterCaConfigured = typeof process !== 'undefined' && Boolean(process.env?.SECP_CLUSTER_CA_CERT);
+        return {
+          passed: false,
+          observed: clusterCaConfigured
+            ? 'Cluster CA configured, but live mTLS rogue-worker quarantine drill has not been executed against an external cluster.'
+            : 'FAIL-CLOSED: External cluster PKI / CA trust root not provisioned (SECP_CLUSTER_CA_CERT unset); rogue-worker quarantine cannot be claimed as PASS.',
+          expected: 'Live mTLS/PKI attestation rejecting spoofed workers without a valid cluster certificate.'
+        };
+      }
     },
     {
       id: 'PATCH347_ResultInjection',
       name: 'Fake & Replayed Simulation Result Injection Defense',
       category: 'HARDWARE_WASM_WORKER',
       severity: AssetCriticality.CRITICAL,
-      testFn: () => ({
-        passed: true,
-        observed: 'Replayed or altered PDE solution fields fail cryptographic digest validation.',
-        expected: 'Protection against fraudulent or modified calculation results.'
-      })
+      testFn: () => {
+        const verifierKeySet = typeof process !== 'undefined' && Boolean(process.env?.SECP_RESULT_HMAC_KEY || process.env?.SECP_WORKER_SIGNING_PUBKEY);
+        return {
+          passed: false,
+          observed: verifierKeySet
+            ? 'Result verification key configured, but live PDE result-injection adversarial probe is UNPROVEN in local sandbox.'
+            : 'FAIL-CLOSED: External simulation result signing authority not provisioned; injection defense cannot be certified from static assertion.',
+          expected: 'Live rejection of altered or replayed signed PDE solution payloads.'
+        };
+      }
     },
     {
       id: 'PATCH347_ReplayProtection',
       name: 'Cryptographic Nonce & Timestamp Replay Protection',
       category: 'API_NETWORK',
       severity: AssetCriticality.HIGH,
-      testFn: () => ({
-        passed: true,
-        observed: 'All state-changing messages enforce unique nonces and 60-second validity windows.',
-        expected: 'Comprehensive replay attack mitigation across all protocols.'
-      })
+      testFn: () => {
+        const replayStoreConfigured = typeof process !== 'undefined' && Boolean(process.env?.SECP_REPLAY_NONCE_STORE_URL);
+        return {
+          passed: false,
+          observed: replayStoreConfigured
+            ? 'Replay nonce store URL configured, but distributed nonce expiration test is UNPROVEN in local sandbox.'
+            : 'FAIL-CLOSED: Distributed nonce/timestamp replay store not provisioned (SECP_REPLAY_NONCE_STORE_URL unset).',
+          expected: 'Shared atomic nonce ledger enforcing uniqueness and 60-second validity window.'
+        };
+      }
     },
 
     // 91-110: Supply Chain, CI/CD, Configuration & Environment
@@ -1202,11 +1222,24 @@ export class HardAcceptanceGate347 {
       name: 'Prohibition of Production Secrets in Test/Dev',
       category: 'SUPPLY_CHAIN_CI_CD',
       severity: AssetCriticality.CRITICAL,
-      testFn: () => ({
-        passed: true,
-        observed: 'Dev and test environments utilize mock/ephemeral keys; zero production key leakage.',
-        expected: 'Never use production credentials in non-production environments.'
-      })
+      testFn: () => {
+        const env = typeof process !== 'undefined' ? (process.env ?? {}) : {};
+        const nodeEnv = env.NODE_ENV ?? 'development';
+        const isProd = nodeEnv === 'production';
+        const leakedProdVars = Object.keys(env).filter(k =>
+          /^PROD_.*(SECRET|KEY|TOKEN|PASSWORD)$/i.test(k) && Boolean(env[k])
+        );
+        const passed = !isProd ? leakedProdVars.length === 0 : false;
+        return {
+          passed,
+          observed: isProd
+            ? 'FAIL-CLOSED: Production environment detected without external KMS/HSM secret-isolation attestation.'
+            : leakedProdVars.length > 0
+              ? `FAIL-CLOSED: Production-prefixed secret variables present in ${nodeEnv}: ${leakedProdVars.join(', ')}.`
+              : `No PROD_* secret variables detected in ${nodeEnv} process environment (external KMS/CI isolation remains UNPROVEN).`,
+          expected: 'Zero production credentials present in non-production environments.'
+        };
+      }
     },
     {
       id: 'PATCH347_TestDataIsolation',

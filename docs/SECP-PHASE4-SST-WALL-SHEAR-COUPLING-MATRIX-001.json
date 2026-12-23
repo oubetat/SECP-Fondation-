@@ -1,0 +1,597 @@
+{
+  "missionId": "SECP-PHASE4-SST-WALL-SHEAR-COUPLING-AND-CONSERVATION-CONSISTENCY-001",
+  "generatedAt": "2026-12-23T10:48:38.649Z",
+  "doctrine": [
+    "TAMPER-EVIDENT AND FAIL-CLOSED",
+    "ZERO COSMETIC CLOSURE",
+    "READ-ONLY GATE350",
+    "productionCapable = false"
+  ],
+  "gridStudies": [
+    {
+      "label": "short_8x4_loglaw",
+      "grid": "8x4",
+      "L_over_H": 10,
+      "converged": true,
+      "iterations": 30,
+      "pressureDropPa": 0.28794576750529,
+      "uCenterExitMS": 2.080740501860181,
+      "wallShearParity": {
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "postViscousFxN": 0.005583678698464077,
+        "matrixConsistentViscousFxN": 0.005583678698464077,
+        "enforcementViscousFxOnFluidN": -0.005583678698464077,
+        "maxAbsDifferenceN": 0
+      },
+      "yPlus": {
+        "min": 180.1911497768107,
+        "max": 185.38711811444895,
+        "mean": 182.7293166222978,
+        "areaWeightedMean": 182.72931662229777,
+        "p95": 185.38711811444895,
+        "wallFaceCount": 16,
+        "wallDistanceMin": 0.024999999999999994,
+        "wallDistanceMax": 0.025,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "wallTreatmentEvidence": {
+        "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+        "effectiveWallMode": "LOG_LAW_WALL_FUNCTIONS",
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "requiredYPlusRegime": "LOG_LAW_RANGE_30_TO_300",
+        "yPlusBounds": {
+          "min": 30,
+          "max": 300
+        },
+        "measuredYPlus": {
+          "min": 180.1911497768107,
+          "mean": 182.7293166222978,
+          "max": 185.38711811444895,
+          "p95": 185.38711811444895
+        },
+        "wallRegime": "LOG_LAW_LAYER",
+        "transitionalWallFaces": 0,
+        "viscousSublayerWallFaces": 0,
+        "excessiveYPlusWallFaces": 0,
+        "incompatibleWallFaces": 0,
+        "compatible": true,
+        "explanation": "Unified equilibrium log-law wall functions applied identically across momentum predictor (mu_wall = mu*y+*kappa/ln(E*y+)), conservation audit, and post-processing. Measured y+ in [180.19, 185.39] (mean 182.73) lies inside [30, 300]."
+      },
+      "conservation": {
+        "decision": "ACCEPT",
+        "rejectionReason": null,
+        "massRelativeError": 0.00009280946615482542,
+        "momentumRelativeError": {
+          "mx": 0.000019269548928326372,
+          "my": 0.14821409247242345,
+          "myGlobalScale": 0.0000015096600885172216,
+          "mz": 0
+        },
+        "mechanicalEnergy": {
+          "convectiveFluxW": -0.0005041706524594597,
+          "pressureWorkW": 0.011517830700211602,
+          "viscousDissipationW": 0.010980367742735683,
+          "molecularViscousDissipationW": 0.001090387847221716,
+          "turbulentViscousDissipationW": 0.00988997989551397,
+          "relativeError": 0.00033797863375673986,
+          "relativeErrorWithTke": 0.09447180053050365
+        },
+        "tkeFullBudget": {
+          "convectiveFluxW": 0.00016277805644431453,
+          "inletDiffusiveFluxW": 0,
+          "productionW": 0.0006704812183509852,
+          "dissipationW": 0.0007318906484528239,
+          "wallDiffusiveFluxW": -0.0001623828880043628,
+          "imbalanceW": -0.00006101426166188698,
+          "relativeError": 0.08336527019557871
+        }
+      },
+      "dean1978Audit": {
+        "correlation": "DEAN_1978_2D_CHANNEL",
+        "formula": "Cf = 0.073 * Re_H^(-0.25)",
+        "channelHeightM": 0.2,
+        "channelLengthM": 2,
+        "channelWidthM": 0.1,
+        "lengthToHeightRatio": 10,
+        "widthToHeightRatio": 0.5,
+        "hasSpanwiseSymmetryBC": true,
+        "reynoldsBulkH": 27389.60313024036,
+        "deanReferenceCf": 0.005674484646229851,
+        "measuredGlobalCf": 0.005697631324963343,
+        "measuredExitCf": 0.005560435278231102,
+        "globalRelativeErrorPercent": 0.4079080335316433,
+        "exitRelativeErrorPercent": 2.009863011516369,
+        "checks": {
+          "reynoldsInValidRange": true,
+          "aspectRatioOrSymmetry2DValid": true,
+          "hydrodynamicallyDevelopedLength": false
+        },
+        "flowDevelopmentClassification": "DEVELOPING_ENTRANCE_FLOW",
+        "eligibleForDeanBenchmarkPass": false,
+        "reasons": [
+          "Short duct L/H=10.0 < 40.0 is hydrodynamically DEVELOPING flow; domain-averaged Cf includes high entrance boundary-layer shear and CANNOT be treated as a Dean (1978) developed benchmark pass."
+        ]
+      }
+    },
+    {
+      "label": "short_16x8_loglaw",
+      "grid": "16x8",
+      "L_over_H": 10,
+      "converged": true,
+      "iterations": 57,
+      "pressureDropPa": 0.3247821556444684,
+      "uCenterExitMS": 2.1162057388486706,
+      "wallShearParity": {
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "postViscousFxN": 0.0060770194669938216,
+        "matrixConsistentViscousFxN": 0.0060770194669938216,
+        "enforcementViscousFxOnFluidN": -0.0060770194669938216,
+        "maxAbsDifferenceN": 0
+      },
+      "yPlus": {
+        "min": 91.08710182929927,
+        "max": 100.53429545647295,
+        "mean": 95.27629293526662,
+        "areaWeightedMean": 95.27629293526655,
+        "p95": 100.53205918299425,
+        "wallFaceCount": 32,
+        "wallDistanceMin": 0.0125,
+        "wallDistanceMax": 0.012500000000000011,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "wallTreatmentEvidence": {
+        "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+        "effectiveWallMode": "LOG_LAW_WALL_FUNCTIONS",
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "requiredYPlusRegime": "LOG_LAW_RANGE_30_TO_300",
+        "yPlusBounds": {
+          "min": 30,
+          "max": 300
+        },
+        "measuredYPlus": {
+          "min": 91.08710182929927,
+          "mean": 95.27629293526662,
+          "max": 100.53429545647295,
+          "p95": 100.53205918299425
+        },
+        "wallRegime": "LOG_LAW_LAYER",
+        "transitionalWallFaces": 0,
+        "viscousSublayerWallFaces": 0,
+        "excessiveYPlusWallFaces": 0,
+        "incompatibleWallFaces": 0,
+        "compatible": true,
+        "explanation": "Unified equilibrium log-law wall functions applied identically across momentum predictor (mu_wall = mu*y+*kappa/ln(E*y+)), conservation audit, and post-processing. Measured y+ in [91.09, 100.53] (mean 95.28) lies inside [30, 300]."
+      },
+      "conservation": {
+        "decision": "ACCEPT",
+        "rejectionReason": null,
+        "massRelativeError": 0.00004433360388536871,
+        "momentumRelativeError": {
+          "mx": 0.0005640792471455008,
+          "my": 1.1048867067218517,
+          "myGlobalScale": 0.000012841640651412706,
+          "mz": 0
+        },
+        "mechanicalEnergy": {
+          "convectiveFluxW": -0.0014027842471139584,
+          "pressureWorkW": 0.012991286225778737,
+          "viscousDissipationW": 0.011652357065922709,
+          "molecularViscousDissipationW": 0.0019859755958568526,
+          "turbulentViscousDissipationW": 0.009666381470065856,
+          "relativeError": 0.0006423873107939006,
+          "relativeErrorWithTke": 0.08767574218050404
+        },
+        "tkeFullBudget": {
+          "convectiveFluxW": 0.00020238885862868526,
+          "inletDiffusiveFluxW": 0,
+          "productionW": 0.0009942077721115537,
+          "dissipationW": 0.0010459184437565752,
+          "wallDiffusiveFluxW": -0.0001835290564047701,
+          "imbalanceW": -0.0000328508694211063,
+          "relativeError": 0.03140863383488813
+        }
+      },
+      "dean1978Audit": {
+        "correlation": "DEAN_1978_2D_CHANNEL",
+        "formula": "Cf = 0.073 * Re_H^(-0.25)",
+        "channelHeightM": 0.2,
+        "channelLengthM": 2,
+        "channelWidthM": 0.1,
+        "lengthToHeightRatio": 10,
+        "widthToHeightRatio": 0.5,
+        "hasSpanwiseSymmetryBC": true,
+        "reynoldsBulkH": 27389.60313024036,
+        "deanReferenceCf": 0.005674484646229851,
+        "measuredGlobalCf": 0.006201040272442671,
+        "measuredExitCf": 0.005722597606298532,
+        "globalRelativeErrorPercent": 9.279355907019072,
+        "exitRelativeErrorPercent": 0.847882461020433,
+        "checks": {
+          "reynoldsInValidRange": true,
+          "aspectRatioOrSymmetry2DValid": true,
+          "hydrodynamicallyDevelopedLength": false
+        },
+        "flowDevelopmentClassification": "DEVELOPING_ENTRANCE_FLOW",
+        "eligibleForDeanBenchmarkPass": false,
+        "reasons": [
+          "Short duct L/H=10.0 < 40.0 is hydrodynamically DEVELOPING flow; domain-averaged Cf includes high entrance boundary-layer shear and CANNOT be treated as a Dean (1978) developed benchmark pass."
+        ]
+      }
+    },
+    {
+      "label": "short_24x12_loglaw",
+      "grid": "24x12",
+      "L_over_H": 10,
+      "converged": true,
+      "iterations": 83,
+      "pressureDropPa": 0.3415867963198522,
+      "uCenterExitMS": 2.129125347762085,
+      "wallShearParity": {
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "postViscousFxN": 0.006208963319545396,
+        "matrixConsistentViscousFxN": 0.006208963319545396,
+        "enforcementViscousFxOnFluidN": -0.006208963319545396,
+        "maxAbsDifferenceN": 0
+      },
+      "yPlus": {
+        "min": 59.42345036958644,
+        "max": 70.52716888897382,
+        "mean": 64.14726496598325,
+        "areaWeightedMean": 64.14726496598318,
+        "p95": 69.81770293845018,
+        "wallFaceCount": 48,
+        "wallDistanceMin": 0.008333333333333333,
+        "wallDistanceMax": 0.00833333333333336,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "wallTreatmentEvidence": {
+        "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+        "effectiveWallMode": "LOG_LAW_WALL_FUNCTIONS",
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "requiredYPlusRegime": "LOG_LAW_RANGE_30_TO_300",
+        "yPlusBounds": {
+          "min": 30,
+          "max": 300
+        },
+        "measuredYPlus": {
+          "min": 59.42345036958644,
+          "mean": 64.14726496598325,
+          "max": 70.52716888897382,
+          "p95": 69.81770293845018
+        },
+        "wallRegime": "LOG_LAW_LAYER",
+        "transitionalWallFaces": 0,
+        "viscousSublayerWallFaces": 0,
+        "excessiveYPlusWallFaces": 0,
+        "incompatibleWallFaces": 0,
+        "compatible": true,
+        "explanation": "Unified equilibrium log-law wall functions applied identically across momentum predictor (mu_wall = mu*y+*kappa/ln(E*y+)), conservation audit, and post-processing. Measured y+ in [59.42, 70.53] (mean 64.15) lies inside [30, 300]."
+      },
+      "conservation": {
+        "decision": "ACCEPT",
+        "rejectionReason": null,
+        "massRelativeError": 0.00026361387455994974,
+        "momentumRelativeError": {
+          "mx": 0.001210605027896866,
+          "my": 1.0896085810516773,
+          "myGlobalScale": 0.000016108408017957148,
+          "mz": 0
+        },
+        "mechanicalEnergy": {
+          "convectiveFluxW": -0.0022012345567932468,
+          "pressureWorkW": 0.013663471852794089,
+          "viscousDissipationW": 0.011655583597235085,
+          "molecularViscousDissipationW": 0.0027173110797947537,
+          "turbulentViscousDissipationW": 0.00893827251744033,
+          "relativeError": 0.0019295800305200407,
+          "relativeErrorWithTke": 0.07634080210778368
+        },
+        "tkeFullBudget": {
+          "convectiveFluxW": 0.00022897070686941304,
+          "inletDiffusiveFluxW": 0,
+          "productionW": 0.0012063364406655346,
+          "dissipationW": 0.001287566541654617,
+          "wallDiffusiveFluxW": -0.00017005902853466068,
+          "imbalanceW": -0.00002231842265433003,
+          "relativeError": 0.01733380134719036
+        }
+      },
+      "dean1978Audit": {
+        "correlation": "DEAN_1978_2D_CHANNEL",
+        "formula": "Cf = 0.073 * Re_H^(-0.25)",
+        "channelHeightM": 0.2,
+        "channelLengthM": 2,
+        "channelWidthM": 0.1,
+        "lengthToHeightRatio": 10,
+        "widthToHeightRatio": 0.5,
+        "hasSpanwiseSymmetryBC": true,
+        "reynoldsBulkH": 27389.60313024036,
+        "deanReferenceCf": 0.005674484646229851,
+        "measuredGlobalCf": 0.006335676856678968,
+        "measuredExitCf": 0.005537499288567013,
+        "globalRelativeErrorPercent": 11.652022195326857,
+        "exitRelativeErrorPercent": 2.4140581251524265,
+        "checks": {
+          "reynoldsInValidRange": true,
+          "aspectRatioOrSymmetry2DValid": true,
+          "hydrodynamicallyDevelopedLength": false
+        },
+        "flowDevelopmentClassification": "DEVELOPING_ENTRANCE_FLOW",
+        "eligibleForDeanBenchmarkPass": false,
+        "reasons": [
+          "Short duct L/H=10.0 < 40.0 is hydrodynamically DEVELOPING flow; domain-averaged Cf includes high entrance boundary-layer shear and CANNOT be treated as a Dean (1978) developed benchmark pass."
+        ]
+      }
+    },
+    {
+      "label": "short_64x32_transitional_buffer",
+      "grid": "64x32",
+      "L_over_H": 10,
+      "converged": true,
+      "iterations": 196,
+      "pressureDropPa": 0.3130573539001165,
+      "uCenterExitMS": 2.13470330814613,
+      "wallShearParity": {
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "postViscousFxN": 0.005707081461099883,
+        "matrixConsistentViscousFxN": 0.005707081461099883,
+        "enforcementViscousFxOnFluidN": -0.005707081461099883,
+        "maxAbsDifferenceN": 0
+      },
+      "yPlus": {
+        "min": 20.434772435519427,
+        "max": 30.257334503887517,
+        "mean": 22.918260333447904,
+        "areaWeightedMean": 22.91826033344797,
+        "p95": 28.939315724122494,
+        "wallFaceCount": 128,
+        "wallDistanceMin": 0.003124999999999989,
+        "wallDistanceMax": 0.003125,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "wallTreatmentEvidence": {
+        "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+        "effectiveWallMode": "LOG_LAW_WALL_FUNCTIONS",
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "requiredYPlusRegime": "LOG_LAW_RANGE_30_TO_300",
+        "yPlusBounds": {
+          "min": 30,
+          "max": 300
+        },
+        "measuredYPlus": {
+          "min": 20.434772435519427,
+          "mean": 22.918260333447904,
+          "max": 30.257334503887517,
+          "p95": 28.939315724122494
+        },
+        "wallRegime": "TRANSITIONAL_BUFFER",
+        "transitionalWallFaces": 126,
+        "viscousSublayerWallFaces": 0,
+        "excessiveYPlusWallFaces": 0,
+        "incompatibleWallFaces": 126,
+        "compatible": false,
+        "explanation": "INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): Buffer/transitional near-wall regime detected (5 < y+ < 30) on 126/128 wall faces (y+ in [20.43, 30.26], mean 22.92). Standard log-law wall functions require 30 <= y+ <= 300."
+      },
+      "conservation": {
+        "decision": "REJECT",
+        "rejectionReason": "INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): Buffer/transitional near-wall regime detected (5 < y+ < 30) on 126/128 wall faces (y+ in [20.43, 30.26], mean 22.92). Standard log-law wall functions require 30 <= y+ <= 300.",
+        "massRelativeError": 0.0011085140209719934,
+        "momentumRelativeError": {
+          "mx": 0.005933447465336103,
+          "my": 1.0954101128476532,
+          "myGlobalScale": 0.000019004495250732263,
+          "mz": 0
+        },
+        "mechanicalEnergy": {
+          "convectiveFluxW": -0.003389098931210907,
+          "pressureWorkW": 0.01252229415600467,
+          "viscousDissipationW": 0.010336107473362229,
+          "molecularViscousDissipationW": 0.004914927004539326,
+          "turbulentViscousDissipationW": 0.00542118046882291,
+          "relativeError": 0.011864315407168185,
+          "relativeErrorWithTke": 0.023161941194702666
+        },
+        "tkeFullBudget": {
+          "convectiveFluxW": 0.0002563924748443604,
+          "inletDiffusiveFluxW": 0,
+          "productionW": 0.0019442331533916532,
+          "dissipationW": 0.0021154305239772155,
+          "wallDiffusiveFluxW": -0.00009467337157499337,
+          "imbalanceW": -0.000009478267316195444,
+          "relativeError": 0.004480538220832409
+        }
+      },
+      "dean1978Audit": {
+        "correlation": "DEAN_1978_2D_CHANNEL",
+        "formula": "Cf = 0.073 * Re_H^(-0.25)",
+        "channelHeightM": 0.2,
+        "channelLengthM": 2,
+        "channelWidthM": 0.1,
+        "lengthToHeightRatio": 10,
+        "widthToHeightRatio": 0.5,
+        "hasSpanwiseSymmetryBC": true,
+        "reynoldsBulkH": 27389.60313024036,
+        "deanReferenceCf": 0.005674484646229851,
+        "measuredGlobalCf": 0.005823552511326425,
+        "measuredExitCf": 0.004585905097195627,
+        "globalRelativeErrorPercent": 2.6269850812904174,
+        "exitRelativeErrorPercent": 19.183760586214305,
+        "checks": {
+          "reynoldsInValidRange": true,
+          "aspectRatioOrSymmetry2DValid": true,
+          "hydrodynamicallyDevelopedLength": false
+        },
+        "flowDevelopmentClassification": "DEVELOPING_ENTRANCE_FLOW",
+        "eligibleForDeanBenchmarkPass": false,
+        "reasons": [
+          "Short duct L/H=10.0 < 40.0 is hydrodynamically DEVELOPING flow; domain-averaged Cf includes high entrance boundary-layer shear and CANNOT be treated as a Dean (1978) developed benchmark pass."
+        ]
+      }
+    },
+    {
+      "label": "long_40x8_dean_eligible",
+      "grid": "40x8",
+      "L_over_H": 50,
+      "converged": true,
+      "iterations": 316,
+      "pressureDropPa": 1.3945264389949619,
+      "uCenterExitMS": 2.2115387853071167,
+      "wallShearParity": {
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "postViscousFxN": 0.026216451880605077,
+        "matrixConsistentViscousFxN": 0.026216451880605077,
+        "enforcementViscousFxOnFluidN": -0.026216451880605077,
+        "maxAbsDifferenceN": 0
+      },
+      "yPlus": {
+        "min": 85.71477471509252,
+        "max": 99.56658962405177,
+        "mean": 88.46107204941383,
+        "areaWeightedMean": 88.46107204941397,
+        "p95": 98.13715047957237,
+        "wallFaceCount": 80,
+        "wallDistanceMin": 0.0125,
+        "wallDistanceMax": 0.012500000000000011,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "wallTreatmentEvidence": {
+        "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+        "effectiveWallMode": "LOG_LAW_WALL_FUNCTIONS",
+        "wallShearSource": "UNIFIED_LOG_LAW_WALL_FUNCTION",
+        "requiredYPlusRegime": "LOG_LAW_RANGE_30_TO_300",
+        "yPlusBounds": {
+          "min": 30,
+          "max": 300
+        },
+        "measuredYPlus": {
+          "min": 85.71477471509252,
+          "mean": 88.46107204941383,
+          "max": 99.56658962405177,
+          "p95": 98.13715047957237
+        },
+        "wallRegime": "LOG_LAW_LAYER",
+        "transitionalWallFaces": 0,
+        "viscousSublayerWallFaces": 0,
+        "excessiveYPlusWallFaces": 0,
+        "incompatibleWallFaces": 0,
+        "compatible": true,
+        "explanation": "Unified equilibrium log-law wall functions applied identically across momentum predictor (mu_wall = mu*y+*kappa/ln(E*y+)), conservation audit, and post-processing. Measured y+ in [85.71, 99.57] (mean 88.46) lies inside [30, 300]."
+      },
+      "conservation": {
+        "decision": "ACCEPT",
+        "rejectionReason": null,
+        "massRelativeError": 0.004085876149931843,
+        "momentumRelativeError": {
+          "mx": 0.0020790294308657533,
+          "my": 0.6477772995906798,
+          "myGlobalScale": 0.0000064854430723577776,
+          "mz": 0
+        },
+        "mechanicalEnergy": {
+          "convectiveFluxW": -0.004371819639473001,
+          "pressureWorkW": 0.05578105755979849,
+          "viscousDissipationW": 0.051420957344662246,
+          "molecularViscousDissipationW": 0.008515454462111952,
+          "turbulentViscousDissipationW": 0.04290550288255026,
+          "relativeError": 0.00011447900777805119,
+          "relativeErrorWithTke": 0.33385102562852975
+        },
+        "tkeFullBudget": {
+          "convectiveFluxW": -0.00019681443885356093,
+          "inletDiffusiveFluxW": 0,
+          "productionW": 0.009457629686497285,
+          "dissipationW": 0.008229422839930556,
+          "wallDiffusiveFluxW": -0.001092598914916355,
+          "imbalanceW": -0.00006120650720318728,
+          "relativeError": 0.0064716540224208806
+        }
+      },
+      "dean1978Audit": {
+        "correlation": "DEAN_1978_2D_CHANNEL",
+        "formula": "Cf = 0.073 * Re_H^(-0.25)",
+        "channelHeightM": 0.2,
+        "channelLengthM": 10,
+        "channelWidthM": 0.1,
+        "lengthToHeightRatio": 50,
+        "widthToHeightRatio": 0.5,
+        "hasSpanwiseSymmetryBC": true,
+        "reynoldsBulkH": 27389.60313024036,
+        "deanReferenceCf": 0.005674484646229851,
+        "measuredGlobalCf": 0.005350296302164309,
+        "measuredExitCf": 0.0051049613615040965,
+        "globalRelativeErrorPercent": 5.713088752137765,
+        "exitRelativeErrorPercent": 10.036564027081265,
+        "checks": {
+          "reynoldsInValidRange": true,
+          "aspectRatioOrSymmetry2DValid": true,
+          "hydrodynamicallyDevelopedLength": true
+        },
+        "flowDevelopmentClassification": "FULLY_DEVELOPED",
+        "eligibleForDeanBenchmarkPass": true,
+        "reasons": []
+      }
+    }
+  ],
+  "adversarialRejections": {
+    "lowReOnHighYPlusMesh_16x8": {
+      "decision": "REJECT",
+      "rejectionReason": "INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): WALL_RESOLVED_LOW_RE requires viscous sublayer resolution y+ <= 5.0 (ideal y+ <= 1), but measured y+ ranges [38.85, 41.11] (mean 39.86, 32/32 incompatible faces).",
+      "mxError": 0.05035242233834054
+    },
+    "viscousSublayerUnderLogLaw": {
+      "compatible": false,
+      "dominantRegime": "VISCOUS_SUBLAYER",
+      "yPlusMean": 4.137451142478931,
+      "explanation": "INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): Viscous sublayer mesh (y+ <= 5) detected on 16/16 faces under LOG_LAW_WALL_FUNCTIONS mode (y+ in [4.14, 4.14]). Use WALL_RESOLVED_LOW_RE instead."
+    },
+    "excessiveYPlusUnderLogLaw": {
+      "compatible": false,
+      "dominantRegime": "EXCESSIVE_YPLUS",
+      "yPlusMean": 784.4324229185405,
+      "explanation": "INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): Excessive y+ > 300 detected on 16/16 faces (y+ in [784.43, 784.43]), outside log-law range [30, 300]."
+    },
+    "narrow3DDuctWithoutSymmetryDeanAudit": {
+      "correlation": "DEAN_1978_2D_CHANNEL",
+      "formula": "Cf = 0.073 * Re_H^(-0.25)",
+      "channelHeightM": 0.2,
+      "channelLengthM": 10,
+      "channelWidthM": 0.2,
+      "lengthToHeightRatio": 50,
+      "widthToHeightRatio": 1,
+      "hasSpanwiseSymmetryBC": false,
+      "reynoldsBulkH": 27389.60313024036,
+      "deanReferenceCf": 0.005674484646229851,
+      "measuredGlobalCf": 0.005723836837449445,
+      "measuredExitCf": 0.0057238368374495354,
+      "globalRelativeErrorPercent": 0.8697211164785451,
+      "exitRelativeErrorPercent": 0.8697211164801347,
+      "checks": {
+        "reynoldsInValidRange": true,
+        "aspectRatioOrSymmetry2DValid": false,
+        "hydrodynamicallyDevelopedLength": true
+      },
+      "flowDevelopmentClassification": "FULLY_DEVELOPED",
+      "eligibleForDeanBenchmarkPass": false,
+      "reasons": [
+        "Channel W/H=1.00 < 7.0 without spanwise SYMMETRY BCs (3D sidewall effects invalidate 2D Dean correlation)."
+      ]
+    }
+  },
+  "readOnlyGates": {
+    "HardAcceptanceGate063": {
+      "passed": true,
+      "productionCapable": false
+    },
+    "HardAcceptanceGate064": {
+      "passed": true,
+      "productionCapable": false
+    }
+  },
+  "protectedFileSha256": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71"
+  }
+}

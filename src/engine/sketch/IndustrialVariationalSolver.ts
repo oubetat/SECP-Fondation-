@@ -22,6 +22,7 @@ import { SketchEntity } from './SketchEntity';
 
 import { PointGeometry } from './SketchPoint';
 import { LineGeometry } from './SketchLine';
+import { pureSha256 } from '../../polyfills/crypto';
 
 export interface SolveResult {
   sketch: IndustrialSketchDefinition;
@@ -86,25 +87,32 @@ export class IndustrialVariationalSolver {
 
     // --- FULL GCS INTEGRATION ---
     // 1. Build SketchModel for GCS Solver
+    const sketchContentHash = pureSha256(JSON.stringify({
+      id: sketch.id,
+      revision: sketch.revision,
+      entities: sketch.entities,
+      constraints: sketch.constraints
+    }));
+
     const sketchId: EngineeringIdentity = {
       projectId: sketch.id,
       objectType: EngineeringObjectType.GEOMETRY,
-      revisionId: 'rev-01',
+      revisionId: `rev-${sketch.revision ?? 1}`,
       createdBy: 'system',
-      identityId: 'sketch-id',
-      objectVersion: 1,
-      contentHash: 'hash',
+      identityId: `sketch-${sketch.id}`,
+      objectVersion: sketch.revision ?? 1,
+      contentHash: sketchContentHash,
       timestamp: new Date().toISOString(),
       classification: IdentityClassification.INTERNAL,
       tags: []
     };
 
-    const mockProv: ProvenanceNode = {
-      id: 'prov-01',
+    const derivedProvenance: ProvenanceNode = {
+      id: `prov-${sketch.id}-${sketchContentHash.slice(0, 12)}`,
       type: 'DESIGN',
       engineeringIdentityId: sketch.id,
-      canonicalHash: 'hash-01',
-      version: '1.0',
+      canonicalHash: sketchContentHash,
+      version: `${sketch.revision ?? 1}.0`,
       createdAt: new Date().toISOString(),
       evidenceRefs: []
     };
@@ -112,19 +120,22 @@ export class IndustrialVariationalSolver {
     const gcsEntities: SketchEntity[] = [];
     const gcsConstraints: SketchConstraint[] = [];
 
-    // Helper to make EngineeringIdentity
-    const makeId = (projId: string): EngineeringIdentity => ({
-      projectId: projId,
-      objectType: EngineeringObjectType.GEOMETRY,
-      revisionId: 'rev-01',
-      createdBy: 'system',
-      identityId: `ent-${projId}`,
-      objectVersion: 1,
-      contentHash: 'hash',
-      timestamp: new Date().toISOString(),
-      classification: IdentityClassification.INTERNAL,
-      tags: []
-    });
+    // Helper to make EngineeringIdentity with real deterministic SHA-256 contentHash
+    const makeId = (projId: string): EngineeringIdentity => {
+      const entityPayload = sketch.entities[projId] ?? sketch.constraints[projId] ?? { id: projId, sketchHash: sketchContentHash };
+      return {
+        projectId: projId,
+        objectType: EngineeringObjectType.GEOMETRY,
+        revisionId: `rev-${sketch.revision ?? 1}`,
+        createdBy: 'system',
+        identityId: `ent-${projId}`,
+        objectVersion: sketch.revision ?? 1,
+        contentHash: pureSha256(JSON.stringify(entityPayload)),
+        timestamp: new Date().toISOString(),
+        classification: IdentityClassification.INTERNAL,
+        tags: []
+      };
+    };
 
     // Translate High-Level Entities to GCS Entities
     for (const [id, entity] of Object.entries(sketch.entities)) {
@@ -138,7 +149,7 @@ export class IndustrialVariationalSolver {
           construction: false,
           geometry: { type: 'POINT', x: entity.x, y: entity.y },
           metadata: {},
-          provenance: mockProv
+          provenance: derivedProvenance
         });
 
         // If POINT isFixed, add a GCS FIX constraint
@@ -150,7 +161,7 @@ export class IndustrialVariationalSolver {
             references: [{ entityId, target: 'ENTITY' }],
             parameters: { value: entity.x, valueY: entity.y } as any,
             driving: true,
-            provenance: mockProv
+            provenance: derivedProvenance
           });
         }
       } else if (entity.type === 'LINE') {
@@ -168,7 +179,7 @@ export class IndustrialVariationalSolver {
               end: { x: ep.x, y: ep.y }
             } as any,
             metadata: {},
-            provenance: mockProv
+            provenance: derivedProvenance
           });
 
           // Constrain LINE start to POINT start
@@ -182,7 +193,7 @@ export class IndustrialVariationalSolver {
             ],
             parameters: {},
             driving: true,
-            provenance: mockProv
+            provenance: derivedProvenance
           });
 
           // Constrain LINE end to POINT end
@@ -196,7 +207,7 @@ export class IndustrialVariationalSolver {
             ],
             parameters: {},
             driving: true,
-            provenance: mockProv
+            provenance: derivedProvenance
           });
         }
       } else if (entity.type === 'CIRCLE') {
@@ -213,7 +224,7 @@ export class IndustrialVariationalSolver {
               radius: entity.radius
             } as any,
             metadata: {},
-            provenance: mockProv
+            provenance: derivedProvenance
           });
 
           // Constrain CIRCLE center to POINT center
@@ -227,7 +238,7 @@ export class IndustrialVariationalSolver {
             ],
             parameters: {},
             driving: true,
-            provenance: mockProv
+            provenance: derivedProvenance
           });
         }
       } else if (entity.type === 'ARC') {
@@ -251,7 +262,7 @@ export class IndustrialVariationalSolver {
               endAngle
             } as any,
             metadata: {},
-            provenance: mockProv
+            provenance: derivedProvenance
           });
 
           // Constrain ARC center to POINT center
@@ -265,7 +276,7 @@ export class IndustrialVariationalSolver {
             ],
             parameters: {},
             driving: true,
-            provenance: mockProv
+            provenance: derivedProvenance
           });
 
           // Constrain ARC start/end to points (Distance constraints to center enforce arc radius)
@@ -279,7 +290,7 @@ export class IndustrialVariationalSolver {
             ],
             parameters: {},
             driving: true,
-            provenance: mockProv
+            provenance: derivedProvenance
           });
 
           gcsConstraints.push({
@@ -292,7 +303,7 @@ export class IndustrialVariationalSolver {
             ],
             parameters: {},
             driving: true,
-            provenance: mockProv
+            provenance: derivedProvenance
           });
         }
       }
@@ -321,7 +332,7 @@ export class IndustrialVariationalSolver {
                         valueY: (entity as any).y || 0 
                     } as any,
                     driving: true,
-                    provenance: mockProv
+                    provenance: derivedProvenance
                 });
             }
           }
@@ -340,7 +351,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -355,7 +366,7 @@ export class IndustrialVariationalSolver {
               references: [{ entityId: makeId(lineId), target: 'ENTITY' }],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           } else if (constraint.entityIds.length === 2) {
             const [p1Id, p2Id] = constraint.entityIds;
@@ -369,7 +380,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -384,7 +395,7 @@ export class IndustrialVariationalSolver {
               references: [{ entityId: makeId(lineId), target: 'ENTITY' }],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           } else if (constraint.entityIds.length === 2) {
             const [p1Id, p2Id] = constraint.entityIds;
@@ -398,7 +409,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -416,7 +427,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -434,7 +445,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -449,7 +460,7 @@ export class IndustrialVariationalSolver {
               references: [{ entityId: makeId(lineId), target: 'ENTITY' }],
               parameters: { value: val },
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           } else if (constraint.entityIds.length === 2) {
             const [p1Id, p2Id] = constraint.entityIds;
@@ -463,7 +474,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: { value: val },
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -478,7 +489,7 @@ export class IndustrialVariationalSolver {
               references: [{ entityId: makeId(entId), target: 'ENTITY' }],
               parameters: { value: val },
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -493,7 +504,7 @@ export class IndustrialVariationalSolver {
               references: [{ entityId: makeId(entId), target: 'ENTITY' }],
               parameters: { value: val },
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -511,7 +522,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: { value: val },
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -529,7 +540,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -547,7 +558,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -565,7 +576,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -583,7 +594,7 @@ export class IndustrialVariationalSolver {
               ],
               parameters: {},
               driving: true,
-              provenance: mockProv
+              provenance: derivedProvenance
             });
           }
           break;
@@ -620,7 +631,7 @@ export class IndustrialVariationalSolver {
         policyId: 'STRICT_INDUSTRIAL',
         version: '1.0.0'
       },
-      provenance: mockProv,
+      provenance: derivedProvenance,
       metadata: {}
     };
 

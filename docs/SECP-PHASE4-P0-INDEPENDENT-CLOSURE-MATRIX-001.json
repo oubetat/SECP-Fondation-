@@ -1,0 +1,504 @@
+{
+  "auditId": "SECP-PHASE4-P0-INDEPENDENT-FORENSIC-CLOSURE-AUDIT-001",
+  "auditDateUtc": "2026-12-23T08:45:00Z",
+  "auditMode": "READ-ONLY / NO CODE MODIFICATIONS / ZERO COSMETIC CLOSURE",
+  "auditMissionVerdict": "PASS",
+  "underlyingP0RemediationPosture": "PARTIAL",
+  "platformProductionCertificationStatus": {
+    "gate": "HardAcceptanceGate350",
+    "verdict": "NOT_CERTIFIED",
+    "passedChecks": 0,
+    "totalChecks": 53,
+    "failedChecks": 0,
+    "invalidChecks": 0,
+    "unprovenChecks": 53,
+    "truthScore": 0,
+    "maturityTier": "LEVEL_0: Architecture Claim",
+    "isProductionAuthoritative": false,
+    "trustStatus": "UNPROVEN",
+    "trustAuthorityStatus": "UNAVAILABLE"
+  },
+  "baselineManifest": {
+    "path": "docs/SECP-PHASE4-BLOCKER-319-INVENTORY-MANIFEST.json",
+    "sha256": "122333cef9b0a8681e8a58e52c143e174d0614bd4b0e3487dec367edabf9072c",
+    "totalBaselineEntries": 319,
+    "baselineP0Count": 24,
+    "baselineUniqueFiles": 246
+  },
+  "remediationReport": {
+    "path": "docs/SECP-PHASE4-P0-CRITICAL-BLOCKER-REMEDIATION-AND-INDEPENDENT-VERIFICATION-001.md",
+    "sha256": "d27e63e72154ded44e4b624c96462ed5aa0455cd56528b19f53e8b51cc72ff52",
+    "totalFilesModifiedOrAdded": 27,
+    "breakdown": {
+      "p0UniqueSourceFilesModified": 23,
+      "supportSourceFilesModified": [
+        "src/engine/manufacturing/ProductionManufacturingTypes.ts",
+        "src/engine/runtime_telemetry/HardAcceptanceGate127.ts"
+      ],
+      "newTestFilesAdded": [
+        "src/engine/validation/__tests__/Phase4P0CriticalRemediation.test.ts"
+      ],
+      "documentationAdded": [
+        "docs/SECP-PHASE4-P0-CRITICAL-BLOCKER-REMEDIATION-AND-INDEPENDENT-VERIFICATION-001.md"
+      ],
+      "protectedFilesModified": 0,
+      "p1OrP2SourceFilesModifiedBeyondSupportingGate127": 0
+    }
+  },
+  "protectedFilesIntegrity": [
+    {
+      "file": "src/engine/certification/HardAcceptanceGate350.ts",
+      "sha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "unchanged": true
+    },
+    {
+      "file": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "sha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "unchanged": true
+    },
+    {
+      "file": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "sha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "unchanged": true
+    },
+    {
+      "file": "src/engine/certification/Gate350P1RealBindings.ts",
+      "sha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "unchanged": true
+    },
+    {
+      "file": "src/engine/release/ProductionArtifactValidator.ts",
+      "sha256": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+      "unchanged": true
+    }
+  ],
+  "pavReconciliation": {
+    "policyVersion": "ARTIFACT_CLASSIFICATION_POLICY_V2",
+    "scannedFiles": 4628,
+    "baselineCount": 319,
+    "currentCount": 299,
+    "delta": -20,
+    "currentUniqueFiles": 230,
+    "p0EntriesRemovedFromPAV": 19,
+    "p0EntriesRemainingInPAV": [
+      {
+        "index": 97,
+        "rawEntry": "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts: Contains placeholder",
+        "reasonRemaining": "Type identifier TransportEquationPlaceholder imported/referenced at L16 and L195"
+      },
+      {
+        "index": 183,
+        "rawEntry": "src/engine/industrial-os/workflows/EngineeringWorkflowEngine.ts: Contains dummy",
+        "reasonRemaining": "Comment text 'never fabricate dummyObject' at L540"
+      },
+      {
+        "index": 189,
+        "rawEntry": "src/engine/kernels/occt/loader.ts: Contains mock",
+        "reasonRemaining": "Exported createBrowserMockOcInstance() and Mock* classes remain at L56-677"
+      },
+      {
+        "index": 232,
+        "rawEntry": "src/engine/security/HardAcceptanceGate347.ts: Contains fake",
+        "reasonRemaining": "Security test titles contain 'Fake' (e.g. 'Rogue / Fake Worker Node Detection')"
+      },
+      {
+        "index": 239,
+        "rawEntry": "src/engine/storage/IndexedDbEngine.ts: Contains mock",
+        "reasonRemaining": "clearMockStore() no-op compatibility method & comment remain at L27-28"
+      }
+    ],
+    "nonP0EntriesRemovedFromPAV": [
+      {
+        "index": 228,
+        "rawEntry": "src/engine/runtime_telemetry/HardAcceptanceGate127.ts: Contains mock",
+        "originalClassification": "TEST_ONLY",
+        "originalPriority": "P2",
+        "reasonRemoved": "Supporting fix for #230 replaced SHA256('MOCK_EVIDENCES') in HardAcceptanceGate127.ts L163 with sorted validEvents hashes"
+      }
+    ],
+    "newEntriesIntroduced": [],
+    "arithmeticProof": "319 - 19 (P0 removed) - 1 (P2 #228 removed) + 0 (new) = 299"
+  },
+  "verdictCounts": {
+    "CLOSED_VERIFIED": 16,
+    "PARTIALLY_CLOSED": 8,
+    "NOT_CLOSED": 0,
+    "REGRESSION": 0,
+    "UNPROVEN": 0,
+    "TOTAL": 24
+  },
+  "p0AuditMatrix": [
+    {
+      "index": 3,
+      "ruleId": "DEF-ASM-001",
+      "filePath": "src/engine/assembly/kinematics/KinematicDOFEngine.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "baselineSha256": "f949b61323db... (from manifest)",
+      "currentSha256": "ff11b2e26b6d37ee2bb65c245efb45afb2e8e13948143511c2a09b02d3b7e8eb",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Replaced synthetic mockSingularValues with cyclic Jacobi eigendecomposition on smaller Gram matrix (J^T J / J J^T); verified against independent oracle on diag(5,2,1), rank-1 [[1,2],[2,4]], NaN fail-closed, and dense 3x2/2x3 [[3,-1.6],[4,1.2],[0,0]] -> sv=[5,2], cond=2.5."
+    },
+    {
+      "index": 46,
+      "ruleId": "TRUST-PROV-001",
+      "filePath": "src/engine/bom/graph/BOMGraphEngine.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "74e559f1e4ceffd5a99cd7959463a0da7238c6d371306543261bed255fd22eb5",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Replaced MOCK_ASSEMBLY_GRAPH_HASH & dependencyHash reuse with canonical pureSha256 over sorted nodes/edges and sorted adjacency list. pureSha256 verified bit-exact against Node OpenSSL SHA-256."
+    },
+    {
+      "index": 58,
+      "ruleId": "DEF-CAD-004",
+      "filePath": "src/engine/cad-kernel/boolean/BooleanSplitter.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "237481ec22a5621c0b2b49f7f384220e3c96110bab9a496b5b9dcb0d943e5687",
+      "inCurrentPAV": false,
+      "fixType": "DEAD_ARTIFACT_REMOVAL",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "PARTIALLY_CLOSED",
+      "evidence": "Removed unused dummyCurve placeholder object, eliminating P0 token hit; however reconcilePeriodicSeams() loop body remains an empty no-op and P0 test is source-grep-only."
+    },
+    {
+      "index": 63,
+      "ruleId": "DEF-CAD-003",
+      "filePath": "src/engine/cad-kernel/brep/IndependentBRepValidator.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "defd0dea174b78ebcc7d5a558c72a9ae0a99d6bc1a1ddcc3aab90c7c56099f1d",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Replaced hardcoded 1000.0/600.0 with tetrahedral divergence-theorem signed volume & fan-triangulated surface area. Independent vertex-bounds oracle matches canonical cube and asymmetric 3x4x5 box (V=60, A=94); BRepForensic.test.ts passes 4/4."
+    },
+    {
+      "index": 66,
+      "ruleId": "DEF-CAD-005",
+      "filePath": "src/engine/cad-kernel/history/FeatureExecution.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "6ea484435dc40dbc2d0e1bd61037fb87429ee7949a9c01c5d8180230b870ac7f",
+      "inCurrentPAV": false,
+      "fixType": "FAIL_CLOSED",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Removed dummyFace/dummySolid synthesis in executeHole(); returns FAILED with MISSING_TARGET_SOLID diagnostic when target SOLID dependency is missing."
+    },
+    {
+      "index": 68,
+      "ruleId": "TRUST-PROV-002",
+      "filePath": "src/engine/cad-kernel/parametric/ParametricRegenerationEngine.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "642df59083e716e87d2bec92084e1ab2da9406d3d37976e427b958f304736307",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Replaced MOCK_PROV_*, MOCK_ID_*, MOCK_HASH_* with deterministic pureSha256 digests bound to featureId/entity/name inputs. Note: P0 test checks source absence rather than runtime execution."
+    },
+    {
+      "index": 70,
+      "ruleId": "TRUST-GATE-002",
+      "filePath": "src/engine/cad-kernel/tolerance/HardAcceptanceGate021.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "9ee235c08d572b3d00e5352a7b2c2c0f198bd54f7aefd6af0b5369a9c7a8e0b5",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Replaced hardcoded return true in testIntegration() with live ToleranceEngine distance comparison, NaN/Infinity rejection, unit conversion (5000mm === 5m), and audit record checks. ToleranceModelVerification.evaluate() passes 9/9."
+    },
+    {
+      "index": 94,
+      "ruleId": "DEF-CFD-001",
+      "filePath": "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "3ed22d1ca39c1adab0f705f2a2d6c48d8e1a227a2ce38f9f907ee521f8970fe7",
+      "inCurrentPAV": false,
+      "fixType": "PARTIAL_PHYSICS_FAIL_CLOSED",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "PARTIALLY_CLOSED",
+      "evidence": "Replaced momentumDirDummy and zeroed energy fluxes with real convective/pressure boundary fluxes and physicalBounds rejection on NaN/rho<=0. Audit caught residual defect: finite conservation violations (400% mass imbalance = 48 kg/s, massPassed=false, momentumPassed=false, energyPassed=false) still return decision='ACCEPT' at L296-308."
+    },
+    {
+      "index": 97,
+      "ruleId": "DEF-CFD-002",
+      "filePath": "src/engine/cfd3d/solvers/rans/GenericTurbulenceModel.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "fe4179b1d3193f08d34c5fb82e4adf697d3d77dbab1dce4400850fd203a9edf2",
+      "inCurrentPAV": true,
+      "fixType": "PARTIAL_PHYSICS_AND_PROVENANCE",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "PARTIALLY_CLOSED",
+      "evidence": "Replaced dummy hashes, unconditional validate/verify=true, and zero Reynolds stresses with pureSha256, strict field bounds, Boussinesq Rij, and honest verdict='UNPROVEN'. Audit found: rho mismatch between initialize() (rho*k/omega=2.45 at rho=1.225) and evaluate() (k/omega=2.0), production stays zero, and TransportEquationPlaceholder[] remains at L16/L195."
+    },
+    {
+      "index": 102,
+      "ruleId": "SEC-HASH-001",
+      "filePath": "src/engine/cfd3d/solvers/validation/ValidationGate250.ts",
+      "originalClassification": "REAL_SECURITY_BLOCKER",
+      "originalPriority": "P0",
+      "currentSha256": "21a6f1973fb4a32b4b43cbc922027c69314d44bb35d16c4f03b37c0bb66bf8ac",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Removed weak 32-bit getSHA256Mock / 'secp-hash-250-' and replaced with pureSha256 (verified matching OpenSSL SHA-256). Note: P0 test verifies via source inspection rather than runtime executePipeline()."
+    },
+    {
+      "index": 127,
+      "ruleId": "DEF-CAD-009",
+      "filePath": "src/engine/drone/production/Drone001BProductionKernelEngine.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "d52db6bd8208f11a12ff8a0e121fda0df2e99ef4a5baf1a1812f5e4f735a2733",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Replaced hardcoded dummyEntities box in executeProductionInterop() with real bounds, center, volume, surface area, and face count from cadResult.evaluatedSolid; fails closed with INTEROP_FAILED when solid missing/empty."
+    },
+    {
+      "index": 172,
+      "ruleId": "DEF-CAD-001",
+      "filePath": "src/engine/geometry/GeometryKernelManager.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "b13a8efca3ba2600392efa5e53b589e99f3a9711f7e07c5285eb2e5b2964ef76",
+      "inCurrentPAV": false,
+      "fixType": "FAIL_CLOSED",
+      "dependsOnUnavailableInfra": true,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Removed createBrowserMockOcInstance() import & fallback; clears instance, sets KernelStatus.ERROR, and throws [OCCT_KERNEL_UNAVAILABLE]. External opencascade.js WASM remains absent for positive CAD kernel initialization."
+    },
+    {
+      "index": 180,
+      "ruleId": "TRUST-GATE-001",
+      "filePath": "src/engine/industrial-os/HardAcceptanceGate196.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "a9ddbd55d7b7e6203871884e05dbb8995900509759352b38af62a864da1507fc",
+      "inCurrentPAV": false,
+      "fixType": "PARTIAL_REAL_GATE_CHECKS",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "PARTIALLY_CLOSED",
+      "evidence": "c17, c18, c20, c21, c22, c25 replaced with live BRepValidator and TopologyHealingEngine checks (32/32 PASS). Audit found c30, c31, c32 at L244-253 remain hardcoded `true` literals in the same evaluate() method."
+    },
+    {
+      "index": 183,
+      "ruleId": "SEC-AUTHZ-001",
+      "filePath": "src/engine/industrial-os/workflows/EngineeringWorkflowEngine.ts",
+      "originalClassification": "REAL_SECURITY_BLOCKER",
+      "originalPriority": "P0",
+      "currentSha256": "48244d64578516602157af635458772c1296a9ebef1f4872ec240e3d04300376",
+      "inCurrentPAV": true,
+      "fixType": "REAL_CAPABILITY_AND_FAIL_CLOSED",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Removed fabricated dummyObject fallback; enforces canonical resolution via objectResolver or metadata, validates string id/objectType/status, fails closed with [WORKFLOW_OBJECT_NOT_FOUND]/[WORKFLOW_OBJECT_INVALID]. PAV still hits comment text 'dummyObject' at L540."
+    },
+    {
+      "index": 189,
+      "ruleId": "DEF-CAD-002",
+      "filePath": "src/engine/kernels/occt/loader.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "571584eec470036ed53bcc795542ec720ddf392a59c28b1c4b02dc2f2fc7bb8b",
+      "inCurrentPAV": true,
+      "fixType": "FAIL_CLOSED_PARTIAL",
+      "dependsOnUnavailableInfra": true,
+      "auditVerdict": "PARTIALLY_CLOSED",
+      "evidence": "loadOcct() now strictly fails closed ([OCCT_WASM_UNAVAILABLE] / [OCCT_WASM_INTEGRITY_MISMATCH]), and no source caller invokes the mock fallback; however export function createBrowserMockOcInstance() (~620 lines) remains exported at L56-677 and triggers PAV."
+    },
+    {
+      "index": 190,
+      "ruleId": "TRUST-PROV-005",
+      "filePath": "src/engine/manufacturing/ProductionDFMDecisionEngine.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "33768718dcd85cdbc8bdb47a7328fe253898f61419fbefb614ac69a2e1d6782e",
+      "supportFile": "src/engine/manufacturing/ProductionManufacturingTypes.ts",
+      "supportSha256": "8ef34999fc72c1fca0dca7b9fd528a0f0fb55d6191c487a191b253aa59007697",
+      "inCurrentPAV": false,
+      "fixType": "FAIL_CLOSED",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Removed f-dummy/p-dummy fallback on empty features; sets tool=null, status='UNMANUFACTURABLE', and NO_MANUFACTURING_FEATURES warning. Supporting type updated cleanly."
+    },
+    {
+      "index": 201,
+      "ruleId": "DEF-MAT-001",
+      "filePath": "src/engine/materials/SafetyFactorEngine271.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "a5e27499fd7a9e16c7bdcf415418538615abadd89edde1e799aaea36e9b0af73",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY_AND_FAIL_CLOSED",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Removed hardcoded 276e6/0.005 SSY constants; enforces analytical r_p=(1/3pi)(K_I/Sy)^2 <= a/5 check and fails closed with INVALID (MISSING_FRACTURE_SSY_PARAMETERS / SSY_CONDITION_VIOLATED). Verified numerically."
+    },
+    {
+      "index": 207,
+      "ruleId": "TRUST-PROV-004",
+      "filePath": "src/engine/parametric-cad/CADPackageEngine.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "5aeb40b62191a92165fa52b0d541dd5eaa0fc7dec4f8c5bdc310451c5b2e00ca",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Removed dummyPart & literal assembly-fingerprint- prefix; hashes assembly id, name, sorted partIds, and mates using pureSha256."
+    },
+    {
+      "index": 219,
+      "ruleId": "TRUST-CERT-001",
+      "filePath": "src/engine/release/IndustrialReadinessEngine.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "e598e1c522cee400a49283292ab7d3d02c42f30237e0cf0b6b8c13411651154a",
+      "inCurrentPAV": false,
+      "fixType": "PARTIAL_PROVENANCE",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "PARTIALLY_CLOSED",
+      "evidence": "Removed literal secp096Hash/097/098:'dummy' strings and added strict 64-hex validation when upstreamHashes is passed; however omitting upstreamHashes falls back to hashing local hardcoded config/synthetic toolpath, and P0 test did not test malformed upstreamHashes rejection."
+    },
+    {
+      "index": 230,
+      "ruleId": "TRUST-TEL-001",
+      "filePath": "src/engine/runtime_telemetry/IndependentRuntimeVerifier.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "727e59f64513fd54766cb699a96e86f993eb8370393919b2e520d6b96f821a6d",
+      "supportFile": "src/engine/runtime_telemetry/HardAcceptanceGate127.ts",
+      "supportSha256": "3ecd0c4b22945c0a1cba1c2d2f592e0b4c25824c1d23cbcd121bc010d630879a",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Replaced SHA256('MOCK_EVIDENCES') with sorted real evidenceDigests / requiredEvents eventHash list hashed via CanonicalTelemetrySerializer.sha256; synced Gate127 (10/10 PASS) and proved legacy mock hash yields MISMATCH."
+    },
+    {
+      "index": 232,
+      "ruleId": "TRUST-PKI-001",
+      "filePath": "src/engine/security/HardAcceptanceGate347.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "c227f19e98f7ec036f127725b2defc4eefca3fa9b87865fb1517d7fc2c565d9d",
+      "inCurrentPAV": true,
+      "fixType": "FAIL_CLOSED",
+      "dependsOnUnavailableInfra": true,
+      "auditVerdict": "PARTIALLY_CLOSED",
+      "evidence": "PATCH347_ResultIntegrity, WorkerSpoofing, ResultInjection now honestly fail closed (FAILED) without external PKI/CA provisioning (Gate347=198/202 FAILED). Sibling Gate347 checks remain static passed:true, and external PKI/CA infra is absent."
+    },
+    {
+      "index": 233,
+      "ruleId": "TRUST-PKI-001",
+      "filePath": "src/engine/security/HardAcceptanceGate347.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "c227f19e98f7ec036f127725b2defc4eefca3fa9b87865fb1517d7fc2c565d9d",
+      "inCurrentPAV": false,
+      "fixType": "FAIL_CLOSED",
+      "dependsOnUnavailableInfra": true,
+      "auditVerdict": "PARTIALLY_CLOSED",
+      "evidence": "PATCH347_ReplayProtection now fails closed without SECP_REPLAY_NONCE_STORE_URL, and NoProductionSecretReuse inspects process.env live. Distributed replay store and external KMS/HSM remain unprovisioned."
+    },
+    {
+      "index": 236,
+      "ruleId": "TRUST-PROV-003",
+      "filePath": "src/engine/sketch/IndustrialVariationalSolver.ts",
+      "originalClassification": "REAL_TRUST_OR_AUTHORITY_GAP",
+      "originalPriority": "P0",
+      "currentSha256": "5603bf0097518ae6727582d69b4a41937add9c9c7c89e3bc2e796c54d36f4c73",
+      "inCurrentPAV": false,
+      "fixType": "REAL_CAPABILITY",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Replaced contentHash:'hash' and all 29 instances of mockProv (prov-01/hash-01) with deterministic pureSha256 hashes bound to sketch and entity/constraint payloads."
+    },
+    {
+      "index": 239,
+      "ruleId": "DEF-PERSIST-001",
+      "filePath": "src/engine/storage/IndexedDbEngine.ts",
+      "originalClassification": "REAL_PRODUCTION_DEFECT",
+      "originalPriority": "P0",
+      "currentSha256": "668c0c1887e54dcb5ac95fcb66529992214ca4d681497a2cae5a0d3f9f6e80f6",
+      "inCurrentPAV": true,
+      "fixType": "FAIL_CLOSED",
+      "dependsOnUnavailableInfra": false,
+      "auditVerdict": "CLOSED_VERIFIED",
+      "evidence": "Removed __SECP_MOCK_INDEXED_DB__ volatile RAM fallback; isSupported() checks window.indexedDB accurately; Node calls fail closed returning false/null/[]. M7BenchmarkProven.test.ts passes 3/3; PersistenceAuthorityAdversarial.test.ts fails 13 tests due to reliance on Node volatile RAM mock. clearMockStore() stub/comment triggers PAV entry."
+    }
+  ],
+  "verificationRuns": {
+    "p0IndependentSuite": {
+      "command": "timeout 90 npx vitest run src/engine/validation/__tests__/Phase4P0CriticalRemediation.test.ts",
+      "exitCode": 0,
+      "passed": 22,
+      "failed": 0,
+      "duration": "7.29s"
+    },
+    "typescript": {
+      "command": "timeout 90 ./node_modules/.bin/tsc --noEmit",
+      "exitCode": 0,
+      "errors": 0
+    },
+    "productionBuild": {
+      "command": "timeout 90 npm run build",
+      "exitCode": 0,
+      "duration": "14.02s"
+    },
+    "regressionSuite6Files": {
+      "command": "timeout 90 npx vitest run src/engine/cad-kernel/brep/__tests__/BRepForensic.test.ts src/engine/industrial-os/__tests__/HardAcceptanceGate196.test.ts src/engine/cfd3d/solvers/rans/__tests__/TurbulenceFramework.test.ts src/engine/cfd3d/solvers/rans/__tests__/TurbulenceAdversarial.test.ts src/engine/industrial-os/__tests__/P4GA2IntegrationProof.test.ts src/engine/plugins/PersistenceAuthorityAdversarial.test.ts",
+      "exitCode": 1,
+      "filesPassed": 4,
+      "filesFailed": 2,
+      "testsPassed": 43,
+      "testsFailed": 14,
+      "notes": "13 failures in PersistenceAuthorityAdversarial (removed Node RAM mock fallback) + 1 failure in P4GA2IntegrationProof (Workflow expects object resolver fail-closed) + M7BenchmarkProven.test.ts passed 3/3"
+    },
+    "gate021": { "verdict": "PASS", "evidenceHash": "380666805a20360859c60924747b02af1cbedc51162295e67436bc6121d15c54" },
+    "gate127": { "verdict": "PASS", "passed": 10, "total": 10, "score": 100 },
+    "gate196": { "passed": true, "totalScore": 32, "maxScore": 32 },
+    "safetyTestBattery271": {
+      "passed": 11,
+      "failed": 2,
+      "total": 13,
+      "failureBreakdown": {
+        "TEST-03": "PROVEN_PRE_EXISTING — FailureAnalysisEngine270.ts (unchanged since baseline 08:05:20) Cardano cubic uses p/3 instead of p/9 at L104, yielding sigma1=+156.835 MPa on [0,-250e6,0]",
+        "TEST-04": "LEGACY_FIXTURE_CONTRACT_CHANGE — SafetyTestBattery271 omits yieldStrengthPa & crackLengthM required by #201 fail-closed LEFM SSY validation"
+      }
+    },
+    "gate347": {
+      "verdict": "FAILED",
+      "passedCount": 198,
+      "failedCount": 4,
+      "totalTests": 202,
+      "criticalPassed": false,
+      "auditMerkleRoot": "329388e5fad03742f1e5a43e48aed831ea96f59d287ea19b2202cb53a07764a7",
+      "failedIds": [
+        "PATCH347_ResultIntegrity",
+        "PATCH347_WorkerSpoofing",
+        "PATCH347_ResultInjection",
+        "PATCH347_ReplayProtection"
+      ]
+    },
+    "collisionGateP0": { "allPassed": true, "passedGates": 14, "totalGates": 14 }
+  }
+}

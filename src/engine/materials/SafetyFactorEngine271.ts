@@ -78,6 +78,8 @@ export class SafetyFactorEngine271 {
       thicknessDevMm?: number;
       filletRadiusDevMm?: number;
     };
+    yieldStrengthPa?: number;
+    crackLengthM?: number;
     elementId?: string;
   }): SafetyAssessment {
     const {
@@ -234,12 +236,17 @@ export class SafetyFactorEngine271 {
       // Compression vs Tension selection
       if (demand.stressTensor) {
         const principal = FailureAnalysisEngine270.calculatePrincipalStresses(demand.stressTensor);
-        if (principal.sigma1 > 0) {
+        const stressScale = Math.max(Math.abs(principal.sigma1), Math.abs(principal.sigma2), Math.abs(principal.sigma3), 1);
+        const zeroEps = stressScale * 1e-12;
+        if (principal.sigma1 > zeroEps) {
           governingMode = 'ULTIMATE_TENSILE';
           calculatedFoS = effectiveAllowable / principal.sigma1;
-        } else {
+        } else if (principal.sigma3 < -zeroEps) {
           governingMode = 'ULTIMATE_COMPRESSIVE';
           calculatedFoS = effectiveAllowable / Math.abs(principal.sigma3);
+        } else {
+          governingMode = demand.value >= 0 ? 'ULTIMATE_TENSILE' : 'ULTIMATE_COMPRESSIVE';
+          calculatedFoS = Number.POSITIVE_INFINITY;
         }
       } else {
         governingMode = demand.value >= 0 ? 'ULTIMATE_TENSILE' : 'ULTIMATE_COMPRESSIVE';
@@ -251,17 +258,37 @@ export class SafetyFactorEngine271 {
       governingMode = 'FRACTURE';
       const KI = demand.value; // Applied K_I in Pa*sqrt(m)
       const KIC = effectiveAllowable; // K_IC in Pa*sqrt(m)
-      calculatedFoS = KIC / Math.abs(KI);
-      safetyMargin = KIC - KI; // Fracture Margin formulation: K_IC - K_I
-      marginFormula = 'Fracture Margin = K_IC - K_I';
-
-      // SSY Small Scale Yielding validation check: r_p = (1 / 3*pi) * (K_I / S_y)^2 <= crackLength / 5
-      const mockYieldPa = allowable.value > 1e6 ? 276e6 : 250;
-      const rp = (1.0 / (3.0 * Math.PI)) * Math.pow(KI / mockYieldPa, 2);
-      const mockCrackLength = 0.005; // 5 mm default
-      if (rp > mockCrackLength / 5.0) {
+      if (!Number.isFinite(KI) || KI <= 0 || !Number.isFinite(KIC) || KIC <= 0) {
+        calculatedFoS = NaN;
+        safetyMargin = NaN;
+        marginFormula = 'Fracture Margin = K_IC - K_I';
         classification = 'INVALID';
-        validityStatus = 'SSY_CONDITION_VIOLATED: Plastic zone size r_p exceeds a/5';
+        validityStatus = 'INVALID_FRACTURE_INPUTS: K_I and K_IC must be positive finite values';
+      } else {
+        calculatedFoS = KIC / Math.abs(KI);
+        safetyMargin = KIC - KI; // Fracture Margin formulation: K_IC - K_I
+        marginFormula = 'Fracture Margin = K_IC - K_I';
+
+        // SSY Small Scale Yielding validation check: r_p = (1 / 3*pi) * (K_I / S_y)^2 <= crackLength / 5
+        const yieldStrengthPa = params.yieldStrengthPa;
+        const crackLengthM = params.crackLengthM;
+        if (
+          typeof yieldStrengthPa !== 'number' ||
+          !Number.isFinite(yieldStrengthPa) ||
+          yieldStrengthPa <= 0 ||
+          typeof crackLengthM !== 'number' ||
+          !Number.isFinite(crackLengthM) ||
+          crackLengthM <= 0
+        ) {
+          classification = 'INVALID';
+          validityStatus = 'MISSING_FRACTURE_SSY_PARAMETERS: Real yieldStrengthPa and crackLengthM are required for SSY validation';
+        } else {
+          const rp = (1.0 / (3.0 * Math.PI)) * Math.pow(KI / yieldStrengthPa, 2);
+          if (rp > crackLengthM / 5.0) {
+            classification = 'INVALID';
+            validityStatus = 'SSY_CONDITION_VIOLATED: Plastic zone size r_p exceeds a/5';
+          }
+        }
       }
     } else if (methodId === 'FATIGUE_SAFETY_DAMAGE') {
       governingMode = 'FATIGUE';

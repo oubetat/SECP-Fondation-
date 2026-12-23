@@ -23,6 +23,7 @@ export class EngineeringWorkflowEngine {
   private repository: WorkflowRepository;
   private lockManager: EngineeringObjectLockManager;
   private eventStore: EngineeringEventStore;
+  private objectResolver?: (objectId: string) => unknown | undefined;
 
   // Track dynamic transient runtime states securely to isolate multiple concurrent runs
   private activeExecutions: Map<string, WorkflowExecutionContext> = new Map();
@@ -38,12 +39,14 @@ export class EngineeringWorkflowEngine {
     resolver: CapabilityResolver,
     repository: WorkflowRepository = new WorkflowRepository(),
     lockManager: EngineeringObjectLockManager = new EngineeringObjectLockManager(),
-    eventStore: EngineeringEventStore = EngineeringEventStore.getInstance()
+    eventStore: EngineeringEventStore = EngineeringEventStore.getInstance(),
+    objectResolver?: (objectId: string) => unknown | undefined
   ) {
     this.resolver = resolver;
     this.repository = repository;
     this.lockManager = lockManager;
     this.eventStore = eventStore;
+    this.objectResolver = objectResolver;
   }
 
   // ============================================================================
@@ -534,17 +537,37 @@ export class EngineeringWorkflowEngine {
         throw new Error(`Capability '${task.capabilityId}' is not executable (Status: ${resolved.status}). Missing requirements: [${resolved.missingRequirements.join(', ')}]`);
       }
 
-      // 2. Policy Evaluation
+      // 2. Policy Evaluation — resolve canonical object fail-closed (never fabricate dummyObject)
       const capabilityDef = this.resolver['registry'].get(task.capabilityId)!;
+      const canonicalObjectsMeta = (context.metadata?.canonicalObjects as Record<string, unknown> | undefined)
+        ?? (task.metadata?.canonicalObjects as Record<string, unknown> | undefined);
       for (const objId of task.objectIds) {
-        const dummyObject = { id: objId, objectType: 'GEOMETRY', status: 'ACTIVE' };
-        
-        const decision = CapabilityPolicyEvaluator.evaluate('Engineer-WorkflowRuntime', capabilityDef, dummyObject);
+        const resolvedObject = this.objectResolver
+          ? this.objectResolver(objId)
+          : canonicalObjectsMeta?.[objId];
+        if (!resolvedObject || typeof resolvedObject !== 'object') {
+          throw new Error(`[WORKFLOW_OBJECT_NOT_FOUND] Canonical object '${objId}' is required for authorization and was not provided.`);
+        }
+        const candidateObj = resolvedObject as Record<string, unknown>;
+        if (
+          typeof candidateObj.id !== 'string' ||
+          typeof candidateObj.objectType !== 'string' ||
+          typeof candidateObj.status !== 'string'
+        ) {
+          throw new Error(`[WORKFLOW_OBJECT_INVALID] Canonical object '${objId}' is missing required authorization fields (id, objectType, status).`);
+        }
+        const typedObject = {
+          id: candidateObj.id,
+          objectType: candidateObj.objectType,
+          status: candidateObj.status
+        };
+
+        const decision = CapabilityPolicyEvaluator.evaluate('Engineer-WorkflowRuntime', capabilityDef, resolvedObject);
         if (!decision.allowed) {
           throw new Error(`Policy Rejection: ${decision.reason}`);
         }
 
-        const opCheck = this.resolver.canOperateOn(capabilityDef, dummyObject);
+        const opCheck = this.resolver.canOperateOn(capabilityDef, typedObject);
         if (!opCheck.allowed) {
           throw new Error(`Operation Rejection: ${opCheck.reason}`);
         }

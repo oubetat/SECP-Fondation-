@@ -20,25 +20,16 @@ const STORES = {
 export class IndexedDbEngine {
   private static dbPromise: Promise<IDBDatabase | null> | null = null;
 
-  // Use globalThis to guarantee that multiple bundler-isolated instances of this module share the exact same store
-  private static get mockStore(): Map<string, any> {
-    const g = globalThis as any;
-    if (!g.__SECP_MOCK_INDEXED_DB__) {
-      g.__SECP_MOCK_INDEXED_DB__ = new Map<string, any>();
-    }
-    return g.__SECP_MOCK_INDEXED_DB__;
-  }
-
   public static isSupported(): boolean {
-    return true; // Return true to always support the unified persistence API
+    return typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
   }
 
   public static clearMockStore(): void {
-    this.mockStore.clear();
+    // No-op: silent volatile in-memory mock fallback has been removed (fail-closed persistence).
   }
 
   private static getDB(): Promise<IDBDatabase | null> {
-    if (typeof window === 'undefined' || typeof window.indexedDB === 'undefined') {
+    if (!this.isSupported()) {
       return Promise.resolve(null);
     }
 
@@ -81,8 +72,7 @@ export class IndexedDbEngine {
   public static async saveProduct(product: ProductRecord): Promise<boolean> {
     const db = await this.getDB();
     if (!db) {
-      this.mockStore.set(`product:${product.id}`, JSON.parse(JSON.stringify(product)));
-      return true;
+      return false;
     }
 
     return new Promise((resolve) => {
@@ -105,10 +95,7 @@ export class IndexedDbEngine {
   public static async saveProducts(products: ProductRecord[]): Promise<boolean> {
     const db = await this.getDB();
     if (!db) {
-      for (const p of products) {
-        this.mockStore.set(`product:${p.id}`, JSON.parse(JSON.stringify(p)));
-      }
-      return true;
+      return false;
     }
 
     return new Promise((resolve) => {
@@ -135,13 +122,7 @@ export class IndexedDbEngine {
   public static async getProducts(): Promise<ProductRecord[]> {
     const db = await this.getDB();
     if (!db) {
-      const list: ProductRecord[] = [];
-      for (const [key, value] of this.mockStore.entries()) {
-        if (key.startsWith('product:')) {
-          list.push(JSON.parse(JSON.stringify(value)));
-        }
-      }
-      return list;
+      return [];
     }
 
     return new Promise((resolve) => {
@@ -168,8 +149,7 @@ export class IndexedDbEngine {
   public static async getProduct(id: string): Promise<ProductRecord | null> {
     const db = await this.getDB();
     if (!db) {
-      const val = this.mockStore.get(`product:${id}`);
-      return val ? JSON.parse(JSON.stringify(val)) : null;
+      return null;
     }
 
     return new Promise((resolve) => {
@@ -194,8 +174,7 @@ export class IndexedDbEngine {
   public static async deleteProduct(id: string): Promise<boolean> {
     const db = await this.getDB();
     if (!db) {
-      this.mockStore.delete(`product:${id}`);
-      return true;
+      return false;
     }
 
     return new Promise((resolve) => {
@@ -215,8 +194,7 @@ export class IndexedDbEngine {
   public static async saveProject(project: SecpCadProjectData): Promise<boolean> {
     const db = await this.getDB();
     if (!db) {
-      this.mockStore.set(`project:${project.projectId}`, JSON.parse(JSON.stringify(project)));
-      return true;
+      return false;
     }
 
     return new Promise((resolve) => {
@@ -236,20 +214,7 @@ export class IndexedDbEngine {
   public static async getProject(projectId?: string): Promise<SecpCadProjectData | null> {
     const db = await this.getDB();
     if (!db) {
-      if (projectId) {
-        const val = this.mockStore.get(`project:${projectId}`);
-        return val ? JSON.parse(JSON.stringify(val)) : null;
-      } else {
-        const list: SecpCadProjectData[] = [];
-        for (const [key, value] of this.mockStore.entries()) {
-          if (key.startsWith('project:')) {
-            list.push(JSON.parse(JSON.stringify(value)));
-          }
-        }
-        if (list.length === 0) return null;
-        list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-        return list[0];
-      }
+      return null;
     }
 
     return new Promise((resolve) => {
@@ -281,8 +246,7 @@ export class IndexedDbEngine {
   public static async setKeyValue(key: string, value: any): Promise<boolean> {
     const db = await this.getDB();
     if (!db) {
-      this.mockStore.set(`kv:${key}`, JSON.parse(JSON.stringify(value)));
-      return true;
+      return false;
     }
 
     return new Promise((resolve) => {
@@ -301,8 +265,7 @@ export class IndexedDbEngine {
   public static async getKeyValue<T>(key: string): Promise<T | null> {
     const db = await this.getDB();
     if (!db) {
-      const val = this.mockStore.get(`kv:${key}`);
-      return val !== undefined ? (JSON.parse(JSON.stringify(val)) as T) : null;
+      return null;
     }
 
     return new Promise((resolve) => {

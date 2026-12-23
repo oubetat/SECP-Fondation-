@@ -25,8 +25,22 @@ export class TurbulenceModelReplay {
       throw new Error(`Turbulence model not found for replay: ${identity.modelId}@${identity.version}`);
     }
 
+    const stateId = turbulenceState?.modelIdentity;
+    if (
+      !stateId ||
+      stateId.modelId !== identity.modelId ||
+      stateId.version !== identity.version ||
+      stateId.implementationHash !== identity.implementationHash ||
+      stateId.equationSetHash !== identity.equationSetHash ||
+      stateId.configurationHash !== identity.configurationHash
+    ) {
+      throw new Error(
+        `[TURBULENCE_REPLAY_IDENTITY_MISMATCH] Replay identity does not match turbulenceState.modelIdentity for ${identity.modelId}@${identity.version}`
+      );
+    }
+
     // Deterministic execution replay
     const replayedInitialState = model.initialize(mesh, meanState, materialState, config);
-    return model.evaluate(replayedInitialState);
+    return model.evaluate(replayedInitialState, meanState, materialState);
   }
 }

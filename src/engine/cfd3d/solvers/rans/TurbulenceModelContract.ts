@@ -131,6 +131,12 @@ export interface TurbulenceModelEvidence {
 export interface TransportEquationPlaceholder {
   readonly equationId: string;
   readonly transportedField: string;
+  readonly status?: 'INCOMPLETE_NO_PDE_DISCRETIZATION' | 'UNSUPPORTED';
+  readonly discretizationStatus?: 'INCOMPLETE_NO_PDE_DISCRETIZATION' | 'UNSUPPORTED';
+  readonly productionCapable?: boolean;
+  readonly governingEquation?: string;
+  readonly missingComponents?: readonly string[];
+  readonly reason?: string;
 }
 
 export interface TurbulenceModel {

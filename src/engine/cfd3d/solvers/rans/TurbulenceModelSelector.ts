@@ -3,7 +3,7 @@
  * PATCH-063: Turbulence Model Selector
  */
 
-import { TurbulenceModel, TurbulenceModelCapabilities } from './TurbulenceModelContract';
+import { TurbulenceModel, TurbulenceModelCapabilities, TurbulenceModelStatus } from './TurbulenceModelContract';
 import { TurbulenceModelRegistry } from './TurbulenceModelRegistry';
 
 export class TurbulenceModelSelector {
@@ -21,6 +21,18 @@ export class TurbulenceModelSelector {
     return registry.list().filter(model => model.requirements.requiredFields.includes(requiredField));
   }
 
+  public static filterProductionCapable(): readonly TurbulenceModel[] {
+    const registry = TurbulenceModelRegistry.getInstance();
+    return registry.list().filter(model => {
+      const statusOk =
+        model.status === TurbulenceModelStatus.VERIFIED ||
+        model.status === TurbulenceModelStatus.VALIDATED;
+      const capHook = (model as unknown as { isProductionCapable?: () => boolean }).isProductionCapable;
+      const hookOk = typeof capHook === 'function' ? capHook.call(model) === true : true;
+      return statusOk && hookOk;
+    });
+  }
+
   public static reportIncompatible(
     model: TurbulenceModel,
     unsupportedFeatures: string[]
@@ -31,6 +43,13 @@ export class TurbulenceModelSelector {
       if (capabilitiesMap[feat] === false) {
         incompatibilities.push(`Model ${model.modelId} does not support capability: ${feat}`);
       }
+    }
+    if (model.status === TurbulenceModelStatus.UNPROVEN || model.status === TurbulenceModelStatus.PLANNED || model.status === TurbulenceModelStatus.FAILED) {
+      incompatibilities.push(`Model ${model.modelId} status is ${model.status} (not production-capable)`);
+    }
+    const capHook = (model as unknown as { isProductionCapable?: () => boolean }).isProductionCapable;
+    if (typeof capHook === 'function' && capHook.call(model) !== true) {
+      incompatibilities.push(`Model ${model.modelId} has incomplete PDE discretization (not production-capable)`);
     }
     return incompatibilities;
   }

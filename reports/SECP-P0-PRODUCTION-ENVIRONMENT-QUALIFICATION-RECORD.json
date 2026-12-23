@@ -1,6 +1,6 @@
 {
   "gateId": "P0",
-  "executionTimestamp": "2026-12-22T11:28:58.121Z",
+  "executionTimestamp": "2026-12-23T08:13:10.809Z",
   "domain": "Phase P0 - Production Environment Qualification",
   "predecessorGate": "SECP-FINAL",
   "environmentQualification": {
@@ -14,7 +14,7 @@
     },
     "productionObjectStorage": {
       "passed": true,
-      "details": "STEP AP242 object storage payload verified (7376 bytes, SHA-256 d0c93e4810af8ddd...) with tamper mismatch sensitivity."
+      "details": "STEP AP242 object storage payload verified (7376 bytes, SHA-256 b2ea567a8cadbff8...) with tamper mismatch sensitivity."
     },
     "productionQueue": {
       "passed": true,
@@ -168,8 +168,8 @@
   },
   "deterministicReplay": {
     "passed": true,
-    "replayHash1": "bb3ab5fa28076198761edd3b26328bcc98a7c5bef04beb3b7bef81b0af176839",
-    "replayHash2": "bb3ab5fa28076198761edd3b26328bcc98a7c5bef04beb3b7bef81b0af176839"
+    "replayHash1": "f5a574f9e0207c98d0a2a37eda08c520ff281953fc1aa4003db5095bbc4391d2",
+    "replayHash2": "f5a574f9e0207c98d0a2a37eda08c520ff281953fc1aa4003db5095bbc4391d2"
   },
   "criticalFailures": [
     "Production authentication not production-qualified (SIGNATURE_INVALID/PRODUCTION_AUTHORITY_UNAVAILABLE)",
@@ -184,5 +184,5 @@
   "productionPilotDecision": "NO_PRODUCTION_PILOT",
   "backupTrustStatus": "REJECTED",
   "isProductionAuthoritative": false,
-  "provenanceSha256": "e4be3645632fb307543639ac401b877d4d2928c80b76a783f00b350e7d5289a5"
+  "provenanceSha256": "ae1f6cf9e9a29e5c0fd86b50582f4808bde0993d57a38b84708098976ba313c7"
 }

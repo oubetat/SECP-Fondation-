@@ -1,6 +1,6 @@
 {
   "gateId": "P8",
-  "executionTimestamp": "2026-12-22T11:27:32.214Z",
+  "executionTimestamp": "2026-12-23T08:11:19.945Z",
   "domain": "Phase P8 - Site Acceptance Testing (SAT) System Acceptance Gate",
   "predecessorGate": "P7",
   "overallArchitectureStatus": {
@@ -38,7 +38,7 @@
     "antiFabricationProvenanceHash": "1f6f88b2860a45ee564d4dd9f00597ea931b98283c2922359ca8201ab7159610"
   },
   "satSummary": {
-    "executionTimestamp": "2026-12-22T11:27:32.215Z",
+    "executionTimestamp": "2026-12-23T08:11:19.946Z",
     "satEnvironment": "CUSTOMER_EMULATED_PLANT_ENVIRONMENT",
     "siteAcceptanceStatus": "SAT_SYSTEM_QUALIFIED (PENDING_PHYSICAL_HARDWARE_ATTESTATION)",
     "domainsSummary": {
@@ -81,20 +81,20 @@
         "networkProfile": "WAN_REMOTE_PLANT_300MS",
         "simulatedLatencyMs": 310,
         "simulatedJitterMs": 42,
-        "optimisticUiResponseMs": 0.863,
+        "optimisticUiResponseMs": 0.977,
         "dataConsistencyVerified": true,
         "passed": true,
-        "details": "Reconciled 6/6 jittered telemetry packets in 0.863ms."
+        "details": "Reconciled 6/6 jittered telemetry packets in 0.977ms."
       },
       {
         "testId": "LAT-SAT-002",
         "networkProfile": "EDGE_CELLULAR_JITTER_150MS",
         "simulatedLatencyMs": 165,
         "simulatedJitterMs": 85,
-        "optimisticUiResponseMs": 0.494,
+        "optimisticUiResponseMs": 0.484,
         "dataConsistencyVerified": true,
         "passed": true,
-        "details": "Reconciled 6/6 jittered telemetry packets in 0.494ms."
+        "details": "Reconciled 6/6 jittered telemetry packets in 0.484ms."
       }
     ],
     "identityResult": {
@@ -188,7 +188,7 @@
         "realDataVolumeMb": 450,
         "workflowStepsCompleted": 6,
         "totalWorkflowSteps": 6,
-        "totalExecutionTimeMs": 19.406,
+        "totalExecutionTimeMs": 18.397,
         "e2eSuccess": true,
         "details": "Executed OIDC verification -> TLS proxy check -> STEP B-Rep round-trip -> FEA -> 5-axis CAM -> audit release."
       },
@@ -199,7 +199,7 @@
         "realDataVolumeMb": 320,
         "workflowStepsCompleted": 5,
         "totalWorkflowSteps": 5,
-        "totalExecutionTimeMs": 0.37,
+        "totalExecutionTimeMs": 0.386,
         "e2eSuccess": true,
         "details": "Executed multi-tenant ABAC checks -> chunked CAD resume -> buffered telemetry flush -> DLQ recovery -> audit release."
       }
@@ -207,7 +207,7 @@
     "overallSatStatus": "PASS",
     "backupTrustStatus": "TEST_ONLY",
     "isProductionAuthoritative": false,
-    "satProvenanceHash": "98e8185a28731a5aeefaef8eb2bdf64af5e7f7928a46d15521c03aa6f1119c69"
+    "satProvenanceHash": "46f100b0ed8569596125675159578c5d4310866bc6d0c9f288e89aa6cfac0a43"
   },
   "adversarialP8Suite": {
     "totalScenarios": 12,
@@ -266,13 +266,13 @@
         "id": "ADV-P8-009",
         "name": "Customer Site E2E Real User Operations in Customer Site Environment (WF-001)",
         "passed": true,
-        "reason": "Completed 6/6 E2E workflow steps in 19.406ms."
+        "reason": "Completed 6/6 E2E workflow steps in 18.397ms."
       },
       {
         "id": "ADV-P8-010",
         "name": "Customer Site E2E Real Data Operations with Network Drops in Customer Plant (WF-002)",
         "passed": true,
-        "reason": "Completed 5/5 E2E workflow steps in 0.37ms."
+        "reason": "Completed 5/5 E2E workflow steps in 0.386ms."
       },
       {
         "id": "ADV-P8-011",
@@ -290,10 +290,10 @@
   },
   "deterministicReplay": {
     "passed": true,
-    "replayHash1": "1cdc2f9d0acb16a96f7f19f722edc962c9db18737e4e1871e34df8e8e3b0c2a4",
-    "replayHash2": "1cdc2f9d0acb16a96f7f19f722edc962c9db18737e4e1871e34df8e8e3b0c2a4"
+    "replayHash1": "e036be627e3fabcdd551f8b4d86ace910bf6dc3f2076c2ed4004e98c5792036c",
+    "replayHash2": "e036be627e3fabcdd551f8b4d86ace910bf6dc3f2076c2ed4004e98c5792036c"
   },
   "criticalFailures": [],
   "overallStatus": "PASS",
-  "provenanceSha256": "57166177877635ee5f8b498441768f28a01a48804d1be46b5a39c5f80d16f3bb"
+  "provenanceSha256": "d5d25c69762cb76bc5ad4f82b63d132d58bbf03aff4d613b283b51d027801950"
 }
