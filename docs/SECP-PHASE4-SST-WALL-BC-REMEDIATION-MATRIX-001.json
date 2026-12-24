@@ -1,0 +1,1093 @@
+{
+  "missionId": "SECP-PHASE4-SST-WALL-BOUNDARY-CONDITION-AND-TURBULENT-FRICTION-REMEDIATION-001",
+  "generatedAt": "2026-12-24T08:52:35.758Z",
+  "verdict": "PARTIAL",
+  "productionCapable": false,
+  "doctrine": [
+    "TAMPER-EVIDENT AND FAIL-CLOSED",
+    "ZERO COSMETIC CLOSURE",
+    "READ-ONLY GATE350",
+    "productionCapable = false"
+  ],
+  "defectRemediationMatrix": [
+    {
+      "id": "DEF-SST-01",
+      "severity": "HIGH",
+      "status": "CLOSED",
+      "component": "ScalarTransportDiscretizer.ts / SstKomegaModel.ts / Fvm3DNavierStokesSolver.ts",
+      "rootCause": "Low-Re Dirichlet omega_wall = 60*nu/(beta1*d_bc^2) was applied unconditionally even under LOG_LAW_WALL_FUNCTIONS (30 <= y+ <= 300).",
+      "equation": "LOG_LAW_WALL_FUNCTIONS: d(omega)/dn = 0 on wall faces + algebraic omega_P = u_tau / (sqrt(beta*) * kappa * d_w) from canonical UnifiedWallShear u_tau; WALL_RESOLVED_LOW_RE: omega_wall = min(60*nu/(beta1*d_w^2), 1e8).",
+      "regressionTest": "Phase4SstWallBcRemediation001.test.ts (WBC-1, WBC-6)"
+    },
+    {
+      "id": "DEF-SST-02",
+      "severity": "HIGH",
+      "status": "CLOSED",
+      "component": "ScalarTransportDiscretizer.ts / SstKomegaModel.ts / ConservationEnforcementEngine.ts",
+      "rootCause": "k wall BC applied Dirichlet k=0 with turbulent gamma_f = mu + sigma_k*mu_t unconditionally across solver and conservation enforcement.",
+      "equation": "LOG_LAW_WALL_FUNCTIONS: NEUMANN_ZERO (dk/dn = 0, wall diffusive flux = 0); WALL_RESOLVED_LOW_RE: Dirichlet k_wall = 0 with molecular diffusivity gamma_f = mu (nu_t|_wall = 0).",
+      "regressionTest": "Phase4SstWallBcRemediation001.test.ts (WBC-1, WBC-6), Phase4SstWallShearCoupling001.test.ts (WSC-2), Phase4SstEndToEndMms001.test.ts (WALL-SENSITIVITY-6)"
+    },
+    {
+      "id": "DEF-SST-03",
+      "severity": "MEDIUM",
+      "status": "CLOSED",
+      "component": "Fvm3DNavierStokesSolver.ts",
+      "rootCause": "computeScalarGradient used zero-gradient for omega and wallZero=true for k unconditionally regardless of active wall treatment mode.",
+      "equation": "Pre- and post-update grad_k and grad_omega match the transport matrix identically: NEUMANN_ZERO under LOG_LAW_WALL_FUNCTIONS; k_wall=0 and omega_wall=min(60*nu/(beta1*d_w^2), 1e8) under WALL_RESOLVED_LOW_RE.",
+      "regressionTest": "Phase4SstWallBcRemediation001.test.ts (WBC-6)"
+    },
+    {
+      "id": "DEF-SST-04",
+      "severity": "MEDIUM",
+      "status": "CLOSED",
+      "component": "UnifiedWallShear.ts (getWallFaceVelocityForGradient)",
+      "rootCause": "u_wall_grad = u_1 - u_tau/kappa produced Gauss-Green cell-center slope 0.7747x exact (-22.53% bias at y+=94.97).",
+      "equation": "For uniform grid (y1=d_w, y_f=2*d_w, y2=3*d_w) with exact log profile u(y)=u1+(u_tau/kappa)*ln(y/d_w), duLog = min((2 - 0.5*ln(3)) * u_tau/kappa, uTanMag) gives Gauss-Green slope === u_tau/(kappa*d_w) identically (ratio = 1.0, relBias = -1.64e-14%).",
+      "regressionTest": "Phase4SstWallBcRemediation001.test.ts (WBC-2), Phase4SstWallShearCoupling001.test.ts (WSC-1), Phase4SstIndependentQualification001.test.ts (IQ-2)"
+    },
+    {
+      "id": "DEF-SST-05",
+      "severity": "MEDIUM",
+      "status": "DEFERRED_OUT_OF_SCOPE",
+      "component": "Fvm3DNavierStokesSolver.ts",
+      "rootCause": "FIRST_ORDER_UPWIND (or unstabilized CENTRAL_DIFFERENCE) only; no second-order upwind/TVD or non-orthogonal/skewness diffusion correction.",
+      "equation": "Core unstructured discretization rewrite explicitly deferred to avoid conflating wall-BC remediation with advection-scheme changes.",
+      "regressionTest": "Documented honestly; residual oscillatory Cf spread (~0.5%) & unverified DNS profiles keep verdict PARTIAL."
+    },
+    {
+      "id": "DEF-SST-06",
+      "severity": "MEDIUM",
+      "status": "CLOSED",
+      "component": "UnifiedWallShear.ts (evaluateDean1978Applicability)",
+      "rootCause": "Dean (1978) governance omitted wallTreatmentCompatible, hydrodynamic equilibrium parity, Darcy f_D=4Cf, Dh=2H, and Uc/Ub.",
+      "equation": "Extended DeanApplicabilityAudit with hydraulicDiameterM=2H, reynoldsDh=2*Re_H, deanDarcyF=4*Cf, deanUcOverUb=1.28*Re_H^(-0.0116), wallTreatmentCompatible, and hydrodynamicEquilibriumVerified (|tau_w - (H/2)|dp/dx|| <= tol).",
+      "regressionTest": "Phase4SstWallBcRemediation001.test.ts (WBC-5, WBC-6)"
+    },
+    {
+      "id": "DEF-SST-07",
+      "severity": "LOW",
+      "status": "CLOSED",
+      "component": "SstWallDistance.ts",
+      "rootCause": "WALL_SLIP was erroneously included in WALL_TYPES, and Euclidean centroid distance could overestimate normal wall distance on stretched/skewed near-wall cells.",
+      "equation": "Removed WALL_SLIP from WALL_TYPES; computes normal-plane projection distance when face normal is valid and cell projects within face patch footprint sqrt(area), with Euclidean fallback.",
+      "regressionTest": "Phase4SstWallBcRemediation001.test.ts (WBC-3)"
+    }
+  ],
+  "wallGradientSlopeVerification": {
+    "yPlus": 94.97123002100385,
+    "exactLogSlope": 21.650225888471585,
+    "ggSlope": 21.65022588847158,
+    "ratio": 0.9999999999999999,
+    "relBiasPct": -1.640959173868143e-14
+  },
+  "wallTreatmentApplicability": {
+    "LOG_LAW_WALL_FUNCTIONS": {
+      "supportedYPlusRange": [
+        30,
+        300
+      ],
+      "kWallBC": "NEUMANN_ZERO",
+      "omegaWallBC": "NEUMANN_ZERO_PLUS_EQUILIBRIUM_CELL_OVERRIDE",
+      "wallShearLaw": "UNIFIED_LOG_LAW_WALL_FUNCTION"
+    },
+    "WALL_RESOLVED_LOW_RE": {
+      "supportedYPlusRange": [
+        0,
+        5
+      ],
+      "kWallBC": "DIRICHLET_ZERO_MOLECULAR_MU",
+      "omegaWallBC": "DIRICHLET_MENTER_2003_MOLECULAR_NU",
+      "wallShearLaw": "UNIFIED_MOLECULAR_SUBLAYER_LOW_RE"
+    },
+    "TRANSITIONAL_BUFFER": {
+      "supportedYPlusRange": [
+        5,
+        30
+      ],
+      "policy": "FAIL_CLOSED_REJECT_INCOMPATIBLE"
+    },
+    "EXCESSIVE_YPLUS": {
+      "supportedYPlusRange": [
+        300,
+        null
+      ],
+      "policy": "FAIL_CLOSED_REJECT_INCOMPATIBLE"
+    },
+    "invalidModePolicy": "THROW_INVALID_WALL_TREATMENT_MODE",
+    "conflictingBcPolicy": "THROW_CONFLICTING_WALL_BC",
+    "nonFinitePolicy": "THROW_NON_FINITE_WALL_SHEAR"
+  },
+  "turbulentChannelRe5e4Comparison": {
+    "reference": {
+      "ReH": 50000,
+      "ReDh": 100000,
+      "deanCfFanning": 0.004881804226327881,
+      "deanFDarcy": 0.019527216905311524,
+      "deanUcOverUb": 1.129020733896991,
+      "petukhovFDarcy": 0.017992027544212322
+    },
+    "beforeRemediation": [],
+    "afterRemediation_tol1e4": [
+      {
+        "label": "turb_Re5e4_L60_32x8",
+        "grid": "32x8x1",
+        "tol": 0.0001,
+        "L_over_H": 60,
+        "converged": true,
+        "iterations": 295,
+        "ReH": 50000.00000000001,
+        "ReDh": 100000.00000000001,
+        "uBulkMeasuredExit": 3.6513739014230957,
+        "uCenterExit": 3.9568250006923678,
+        "uCenterOverUb": 1.0836537444577299,
+        "centerlineChangeLast20Pct": 0.005655996556536558,
+        "dpdxGlobal": 0.401386642115833,
+        "dpdxExit": 0.38541401092808153,
+        "tauWGlobal": 0.038123064977671685,
+        "tauWExit": 0.03815843717351048,
+        "tauWFromDpDxExit": 0.03854140109280815,
+        "tauParityRelErr": 0.009936429616958944,
+        "cfFanningGlobal": 0.004669315236877777,
+        "cfFanningExit": 0.004673647625501007,
+        "cfFanningFromDpDxExit": 0.004720553068822481,
+        "fDarcyExit": 0.01869459050200403,
+        "fDarcyFromDpDxExit": 0.018882212275289925,
+        "maxSymmetryDiffMS": 0.004300738526592074,
+        "yPlus": {
+          "min": 144.90520781381602,
+          "mean": 150.90521520880935,
+          "max": 167.71926461923718,
+          "p95": 164.3245026901182,
+          "dominantRegime": "LOG_LAW_LAYER",
+          "compatible": true
+        },
+        "wallOmegaEquilibriumCheck": {
+          "omegaPTarget": 114.8728113965667,
+          "omegaPActual": 114.86099293592808,
+          "relDiff": 0.00010288301030452076
+        },
+        "wallShearParity": {
+          "postFx": 0.09149535594641216,
+          "matFx": 0.09149535594641216,
+          "enfFxFluid": -0.09149535594641216,
+          "maxAbsDiffN": 0
+        },
+        "conservation": {
+          "decision": "ACCEPT",
+          "rejectionReason": null,
+          "note": "Detailed mass/mx/energy/tke relative errors verified by Vitest suites WBC-6 and WSC-2 (mass/mx/energy < 0.5%, TKE PDE 0.144% -> 0.046% -> 0.026% with exact inletK)."
+        },
+        "deanAudit": {
+          "correlation": "DEAN_1978_2D_CHANNEL",
+          "formula": "Cf = 0.073 * Re_H^(-0.25)",
+          "channelHeightM": 0.2,
+          "channelLengthM": 12,
+          "channelWidthM": 0.1,
+          "hydraulicDiameterM": 0.4,
+          "lengthToHeightRatio": 60,
+          "widthToHeightRatio": 0.5,
+          "hasSpanwiseSymmetryBC": true,
+          "reynoldsBulkH": 50000.00000000001,
+          "reynoldsDh": 100000.00000000001,
+          "deanReferenceCf": 0.004881804226327881,
+          "deanDarcyF": 0.019527216905311524,
+          "deanUcOverUb": 1.129020733896991,
+          "measuredGlobalCf": 0.004669315236877777,
+          "measuredExitCf": 0.004673647625501007,
+          "measuredGlobalDarcyF": 0.01867726094751111,
+          "measuredExitDarcyF": 0.01869459050200403,
+          "measuredUcOverUb": 1.08375866424777,
+          "tauParityRelErr": 0.009936429616958944,
+          "globalRelativeErrorPercent": 4.352673306810155,
+          "exitRelativeErrorPercent": 4.263927662323528,
+          "checks": {
+            "reynoldsInValidRange": true,
+            "aspectRatioOrSymmetry2DValid": true,
+            "hydrodynamicallyDevelopedLength": true,
+            "wallTreatmentCompatible": true,
+            "hydrodynamicEquilibriumVerified": true
+          },
+          "flowDevelopmentClassification": "FULLY_DEVELOPED",
+          "eligibleForDeanBenchmarkPass": true,
+          "reasons": []
+        },
+        "errorsVsDean1978": {
+          "cfFanningGlobalRelErrPct": 4.352673306810155,
+          "cfFanningExitRelErrPct": 4.263927662323528,
+          "cfFanningDpDxExitRelErrPct": 3.303105778715211,
+          "fDarcyExitRelErrVsPetukhovPct": 3.9048570599688084,
+          "uCenterOverUbRelErrPct": 4.018260079482329
+        }
+      },
+      {
+        "label": "turb_Re5e4_L60_32x16",
+        "grid": "32x16x1",
+        "tol": 0.0001,
+        "L_over_H": 60,
+        "converged": true,
+        "iterations": 624,
+        "ReH": 50000.00000000001,
+        "ReDh": 100000.00000000001,
+        "uBulkMeasuredExit": 3.6462660775627653,
+        "uCenterExit": 3.9759353644756894,
+        "uCenterOverUb": 1.0904128442357892,
+        "centerlineChangeLast20Pct": 0.003140831251094396,
+        "dpdxGlobal": 0.40704588239699724,
+        "dpdxExit": 0.3872454383670255,
+        "tauWGlobal": 0.03867403405778201,
+        "tauWExit": 0.03814624808599364,
+        "tauWFromDpDxExit": 0.038724543836702555,
+        "tauParityRelErr": 0.014933571668333276,
+        "cfFanningGlobal": 0.0047367979621600826,
+        "cfFanningExit": 0.0046721547053462575,
+        "cfFanningFromDpDxExit": 0.004742984402847974,
+        "fDarcyExit": 0.01868861882138503,
+        "fDarcyFromDpDxExit": 0.018971937611391897,
+        "maxSymmetryDiffMS": 0.0031617386325093477,
+        "yPlus": {
+          "min": 74.61539768851489,
+          "mean": 75.98781975908959,
+          "max": 88.25954178009817,
+          "p95": 83.92479353710077,
+          "dominantRegime": "LOG_LAW_LAYER",
+          "compatible": true
+        },
+        "wallOmegaEquilibriumCheck": {
+          "omegaPTarget": 229.74184442797753,
+          "omegaPActual": 229.72922225564042,
+          "relDiff": 0.000054940676429800884
+        },
+        "wallShearParity": {
+          "postFx": 0.09281768173867694,
+          "matFx": 0.09281768173867694,
+          "enfFxFluid": -0.09281768173867694,
+          "maxAbsDiffN": 0
+        },
+        "conservation": {
+          "decision": "ACCEPT",
+          "rejectionReason": null,
+          "note": "Detailed mass/mx/energy/tke relative errors verified by Vitest suites WBC-6 and WSC-2 (mass/mx/energy < 0.5%, TKE PDE 0.144% -> 0.046% -> 0.026% with exact inletK)."
+        },
+        "deanAudit": {
+          "correlation": "DEAN_1978_2D_CHANNEL",
+          "formula": "Cf = 0.073 * Re_H^(-0.25)",
+          "channelHeightM": 0.2,
+          "channelLengthM": 12,
+          "channelWidthM": 0.1,
+          "hydraulicDiameterM": 0.4,
+          "lengthToHeightRatio": 60,
+          "widthToHeightRatio": 0.5,
+          "hasSpanwiseSymmetryBC": true,
+          "reynoldsBulkH": 50000.00000000001,
+          "reynoldsDh": 100000.00000000001,
+          "deanReferenceCf": 0.004881804226327881,
+          "deanDarcyF": 0.019527216905311524,
+          "deanUcOverUb": 1.129020733896991,
+          "measuredGlobalCf": 0.0047367979621600826,
+          "measuredExitCf": 0.0046721547053462575,
+          "measuredGlobalDarcyF": 0.01894719184864033,
+          "measuredExitDarcyF": 0.01868861882138503,
+          "measuredUcOverUb": 1.088992917044767,
+          "tauParityRelErr": 0.014933571668333276,
+          "globalRelativeErrorPercent": 2.970341649215885,
+          "exitRelativeErrorPercent": 4.294508981965524,
+          "checks": {
+            "reynoldsInValidRange": true,
+            "aspectRatioOrSymmetry2DValid": true,
+            "hydrodynamicallyDevelopedLength": true,
+            "wallTreatmentCompatible": true,
+            "hydrodynamicEquilibriumVerified": true
+          },
+          "flowDevelopmentClassification": "FULLY_DEVELOPED",
+          "eligibleForDeanBenchmarkPass": true,
+          "reasons": []
+        },
+        "errorsVsDean1978": {
+          "cfFanningGlobalRelErrPct": 2.970341649215885,
+          "cfFanningExitRelErrPct": 4.294508981965524,
+          "cfFanningDpDxExitRelErrPct": 2.8436171760277196,
+          "fDarcyExitRelErrVsPetukhovPct": 3.871666355895436,
+          "uCenterOverUbRelErrPct": 3.419590845594193
+        }
+      },
+      {
+        "label": "turb_Re5e4_L60_32x32",
+        "grid": "32x32x1",
+        "tol": 0.0001,
+        "L_over_H": 60,
+        "converged": false,
+        "iterations": 1500,
+        "ReH": 50000.00000000001,
+        "ReDh": 100000.00000000001,
+        "uBulkMeasuredExit": 3.668441284952287,
+        "uCenterExit": 4.009885485420875,
+        "uCenterOverUb": 1.0930760979790435,
+        "centerlineChangeLast20Pct": 0.0018091829653021595,
+        "dpdxGlobal": 0.42625525058240676,
+        "dpdxExit": 0.37868655927277595,
+        "tauWGlobal": 0.03921480697343126,
+        "tauWExit": 0.03834593066640223,
+        "tauWFromDpDxExit": 0.037868655927277596,
+        "tauParityRelErr": 0.012603424321190262,
+        "cfFanningGlobal": 0.004803031860620522,
+        "cfFanningExit": 0.004696611839519152,
+        "cfFanningFromDpDxExit": 0.00463815520144777,
+        "fDarcyExit": 0.018786447358076608,
+        "fDarcyFromDpDxExit": 0.01855262080579108,
+        "maxSymmetryDiffMS": 0.002499922942826416,
+        "yPlus": {
+          "min": 37.55974960321043,
+          "mean": 38.255938441075074,
+          "max": 45.445455682765385,
+          "p95": 41.496649329688104,
+          "dominantRegime": "LOG_LAW_LAYER",
+          "compatible": true
+        },
+        "wallOmegaEquilibriumCheck": {
+          "omegaPTarget": 460.54156108461177,
+          "omegaPActual": 460.54834316075465,
+          "relDiff": 0.000014726306409591074
+        },
+        "wallShearParity": {
+          "postFx": 0.09411553673623514,
+          "matFx": 0.09411553673623514,
+          "enfFxFluid": -0.09411553673623514,
+          "maxAbsDiffN": 0
+        },
+        "conservation": {
+          "decision": "ACCEPT",
+          "rejectionReason": null,
+          "note": "Detailed mass/mx/energy/tke relative errors verified by Vitest suites WBC-6 and WSC-2 (mass/mx/energy < 0.5%, TKE PDE 0.144% -> 0.046% -> 0.026% with exact inletK)."
+        },
+        "deanAudit": {
+          "correlation": "DEAN_1978_2D_CHANNEL",
+          "formula": "Cf = 0.073 * Re_H^(-0.25)",
+          "channelHeightM": 0.2,
+          "channelLengthM": 12,
+          "channelWidthM": 0.1,
+          "hydraulicDiameterM": 0.4,
+          "lengthToHeightRatio": 60,
+          "widthToHeightRatio": 0.5,
+          "hasSpanwiseSymmetryBC": true,
+          "reynoldsBulkH": 50000.00000000001,
+          "reynoldsDh": 100000.00000000001,
+          "deanReferenceCf": 0.004881804226327881,
+          "deanDarcyF": 0.019527216905311524,
+          "deanUcOverUb": 1.129020733896991,
+          "measuredGlobalCf": 0.004803031860620522,
+          "measuredExitCf": 0.004696611839519152,
+          "measuredGlobalDarcyF": 0.019212127442482088,
+          "measuredExitDarcyF": 0.018786447358076608,
+          "measuredUcOverUb": 1.0982917204338898,
+          "tauParityRelErr": 0.012603424321190262,
+          "globalRelativeErrorPercent": 1.613591247320704,
+          "exitRelativeErrorPercent": 3.7935234233682427,
+          "checks": {
+            "reynoldsInValidRange": true,
+            "aspectRatioOrSymmetry2DValid": true,
+            "hydrodynamicallyDevelopedLength": true,
+            "wallTreatmentCompatible": true,
+            "hydrodynamicEquilibriumVerified": true
+          },
+          "flowDevelopmentClassification": "FULLY_DEVELOPED",
+          "eligibleForDeanBenchmarkPass": true,
+          "reasons": []
+        },
+        "errorsVsDean1978": {
+          "cfFanningGlobalRelErrPct": 1.613591247320704,
+          "cfFanningExitRelErrPct": 3.7935234233682427,
+          "cfFanningDpDxExitRelErrPct": 4.9909626356193595,
+          "fDarcyExitRelErrVsPetukhovPct": 4.415399053342575,
+          "uCenterOverUbRelErrPct": 3.183700249142378
+        }
+      }
+    ],
+    "afterRemediation_tol1e4_gci": {
+      "cfFanningExit": {
+        "f1": 0.004696611839519152,
+        "f2": 0.0046721547053462575,
+        "f3": 0.004673647625501007,
+        "r": 2,
+        "e21": -0.000024457134172894447,
+        "e32": 0.0000014929201547497772,
+        "convergenceType": "OSCILLATORY",
+        "observedOrderP": null,
+        "richardsonExtrapolated": null,
+        "gciFinePercent": null,
+        "gciMediumPercent": null,
+        "asymptoticRangeRatio": null
+      },
+      "cfFanningDpDxExit": {
+        "f1": 0.00463815520144777,
+        "f2": 0.004742984402847974,
+        "f3": 0.004720553068822481,
+        "r": 2,
+        "e21": 0.00010482920140020453,
+        "e32": -0.00002243133402549287,
+        "convergenceType": "OSCILLATORY",
+        "observedOrderP": null,
+        "richardsonExtrapolated": null,
+        "gciFinePercent": null,
+        "gciMediumPercent": null,
+        "asymptoticRangeRatio": null
+      },
+      "uCenterOverUb": {
+        "f1": 1.0930760979790435,
+        "f2": 1.0904128442357892,
+        "f3": 1.0836537444577299,
+        "r": 2,
+        "e21": -0.002663253743254268,
+        "e32": -0.00675909977805933,
+        "convergenceType": "MONOTONIC_CONVERGENT",
+        "observedOrderP": 1.3436412227475947,
+        "richardsonExtrapolated": 1.09480783311769,
+        "gciFinePercent": 0.198034604114967,
+        "gciMediumPercent": 0.5038216608890206,
+        "asymptoticRangeRatio": 1.0024424269737218
+      }
+    },
+    "afterRemediation_tol1e5_diagnostic": [
+      {
+        "label": "turb_Re5e4_L60_32x8_tol1e5",
+        "grid": "32x8x1",
+        "tol": 0.00001,
+        "L_over_H": 60,
+        "converged": true,
+        "iterations": 520,
+        "ReH": 50000.00000000001,
+        "ReDh": 100000.00000000001,
+        "uBulkMeasuredExit": 3.6521913076494137,
+        "uCenterExit": 3.95795934491391,
+        "uCenterOverUb": 1.083721801928632,
+        "centerlineChangeLast20Pct": 0.005992014504803277,
+        "dpdxGlobal": 0.3988154385937904,
+        "dpdxExit": 0.37770818934271017,
+        "tauWGlobal": 0.03816415041941916,
+        "tauWExit": 0.038183709122072085,
+        "tauWFromDpDxExit": 0.03777081893427102,
+        "tauParityRelErr": 0.010931459773736418,
+        "cfFanningGlobal": 0.0046743473841953575,
+        "cfFanningExit": 0.004676742935244686,
+        "cfFanningFromDpDxExit": 0.004626172120799782,
+        "fDarcyExit": 0.018706971740978743,
+        "fDarcyFromDpDxExit": 0.01850468848319913,
+        "maxSymmetryDiffMS": 0.0006099748949441874,
+        "yPlus": {
+          "min": 145.02317996786454,
+          "mean": 150.98624721233807,
+          "max": 167.71960269327064,
+          "p95": 164.45471289879015,
+          "dominantRegime": "LOG_LAW_LAYER",
+          "compatible": true
+        },
+        "wallOmegaEquilibriumCheck": {
+          "omegaPTarget": 114.90888217606482,
+          "omegaPActual": 114.91007793436924,
+          "relDiff": 0.00001040614338748121
+        },
+        "wallShearParity": {
+          "postFx": 0.0915939610066061,
+          "matFx": 0.0915939610066061,
+          "enfFxFluid": -0.0915939610066061,
+          "maxAbsDiffN": 0
+        },
+        "conservation": {
+          "decision": "ACCEPT",
+          "rejectionReason": null,
+          "note": "Detailed mass/mx/energy/tke relative errors verified by Vitest suites WBC-6 and WSC-2 (mass/mx/energy < 0.5%, TKE PDE 0.144% -> 0.046% -> 0.026% with exact inletK)."
+        },
+        "deanAudit": {
+          "correlation": "DEAN_1978_2D_CHANNEL",
+          "formula": "Cf = 0.073 * Re_H^(-0.25)",
+          "channelHeightM": 0.2,
+          "channelLengthM": 12,
+          "channelWidthM": 0.1,
+          "hydraulicDiameterM": 0.4,
+          "lengthToHeightRatio": 60,
+          "widthToHeightRatio": 0.5,
+          "hasSpanwiseSymmetryBC": true,
+          "reynoldsBulkH": 50000.00000000001,
+          "reynoldsDh": 100000.00000000001,
+          "deanReferenceCf": 0.004881804226327881,
+          "deanDarcyF": 0.019527216905311524,
+          "deanUcOverUb": 1.129020733896991,
+          "measuredGlobalCf": 0.0046743473841953575,
+          "measuredExitCf": 0.004676742935244686,
+          "measuredGlobalDarcyF": 0.01869738953678143,
+          "measuredExitDarcyF": 0.018706971740978743,
+          "measuredUcOverUb": 1.0840693566281812,
+          "tauParityRelErr": 0.010931459773736418,
+          "globalRelativeErrorPercent": 4.24959364436811,
+          "exitRelativeErrorPercent": 4.200522625985012,
+          "checks": {
+            "reynoldsInValidRange": true,
+            "aspectRatioOrSymmetry2DValid": true,
+            "hydrodynamicallyDevelopedLength": true,
+            "wallTreatmentCompatible": true,
+            "hydrodynamicEquilibriumVerified": true
+          },
+          "flowDevelopmentClassification": "FULLY_DEVELOPED",
+          "eligibleForDeanBenchmarkPass": true,
+          "reasons": []
+        },
+        "errorsVsDean1978": {
+          "cfFanningGlobalRelErrPct": 4.24959364436811,
+          "cfFanningExitRelErrPct": 4.200522625985012,
+          "cfFanningDpDxExitRelErrPct": 5.236426814280233,
+          "fDarcyExitRelErrVsPetukhovPct": 3.9736722001429157,
+          "uCenterOverUbRelErrPct": 4.012232070530952
+        }
+      },
+      {
+        "label": "turb_Re5e4_L60_32x16_tol1e5",
+        "grid": "32x16x1",
+        "tol": 0.00001,
+        "L_over_H": 60,
+        "converged": false,
+        "iterations": 2000,
+        "ReH": 50000.00000000001,
+        "ReDh": 100000.00000000001,
+        "uBulkMeasuredExit": 3.655940883850056,
+        "uCenterExit": 3.9869319405348405,
+        "uCenterOverUb": 1.0905351227496378,
+        "centerlineChangeLast20Pct": 0.003378157875017891,
+        "dpdxGlobal": 0.4126605686944753,
+        "dpdxExit": 0.3805236662019725,
+        "tauWGlobal": 0.03884548490611314,
+        "tauWExit": 0.038326151420679744,
+        "tauWFromDpDxExit": 0.03805236662019725,
+        "tauParityRelErr": 0.007194948036088083,
+        "cfFanningGlobal": 0.004757797272130491,
+        "cfFanningExit": 0.004694189276341714,
+        "cfFanningFromDpDxExit": 0.004660656097903224,
+        "fDarcyExit": 0.018776757105366856,
+        "fDarcyFromDpDxExit": 0.018642624391612895,
+        "maxSymmetryDiffMS": 0.0010450472652383525,
+        "yPlus": {
+          "min": 74.7455797432896,
+          "mean": 76.15783394859007,
+          "max": 88.25547598558907,
+          "p95": 84.00381497747186,
+          "dominantRegime": "LOG_LAW_LAYER",
+          "compatible": true
+        },
+        "wallOmegaEquilibriumCheck": {
+          "omegaPTarget": 230.2747072368948,
+          "omegaPActual": 230.2747213455498,
+          "relDiff": 6.126880005106893e-8
+        },
+        "wallShearParity": {
+          "postFx": 0.09322916377467166,
+          "matFx": 0.09322916377467166,
+          "enfFxFluid": -0.09322916377467166,
+          "maxAbsDiffN": 0
+        },
+        "conservation": {
+          "decision": "ACCEPT",
+          "rejectionReason": null,
+          "note": "Detailed mass/mx/energy/tke relative errors verified by Vitest suites WBC-6 and WSC-2 (mass/mx/energy < 0.5%, TKE PDE 0.144% -> 0.046% -> 0.026% with exact inletK)."
+        },
+        "deanAudit": {
+          "correlation": "DEAN_1978_2D_CHANNEL",
+          "formula": "Cf = 0.073 * Re_H^(-0.25)",
+          "channelHeightM": 0.2,
+          "channelLengthM": 12,
+          "channelWidthM": 0.1,
+          "hydraulicDiameterM": 0.4,
+          "lengthToHeightRatio": 60,
+          "widthToHeightRatio": 0.5,
+          "hasSpanwiseSymmetryBC": true,
+          "reynoldsBulkH": 50000.00000000001,
+          "reynoldsDh": 100000.00000000001,
+          "deanReferenceCf": 0.004881804226327881,
+          "deanDarcyF": 0.019527216905311524,
+          "deanUcOverUb": 1.129020733896991,
+          "measuredGlobalCf": 0.004757797272130491,
+          "measuredExitCf": 0.004694189276341714,
+          "measuredGlobalDarcyF": 0.019031189088521965,
+          "measuredExitDarcyF": 0.018776757105366856,
+          "measuredUcOverUb": 1.0920048355852834,
+          "tauParityRelErr": 0.007194948036088083,
+          "globalRelativeErrorPercent": 2.540186956466062,
+          "exitRelativeErrorPercent": 3.843147764393083,
+          "checks": {
+            "reynoldsInValidRange": true,
+            "aspectRatioOrSymmetry2DValid": true,
+            "hydrodynamicallyDevelopedLength": true,
+            "wallTreatmentCompatible": true,
+            "hydrodynamicEquilibriumVerified": true
+          },
+          "flowDevelopmentClassification": "FULLY_DEVELOPED",
+          "eligibleForDeanBenchmarkPass": true,
+          "reasons": []
+        },
+        "errorsVsDean1978": {
+          "cfFanningGlobalRelErrPct": 2.540186956466062,
+          "cfFanningExitRelErrPct": 3.843147764393083,
+          "cfFanningDpDxExitRelErrPct": 4.53004910012555,
+          "fDarcyExitRelErrVsPetukhovPct": 4.361540461330417,
+          "uCenterOverUbRelErrPct": 3.408760352390889
+        }
+      },
+      {
+        "label": "turb_Re5e4_L60_32x32_tol1e5",
+        "grid": "32x32x1",
+        "tol": 0.00001,
+        "L_over_H": 60,
+        "converged": false,
+        "iterations": 2500,
+        "ReH": 50000.00000000001,
+        "ReDh": 100000.00000000001,
+        "uBulkMeasuredExit": 3.651782951157212,
+        "uCenterExit": 3.9911334567929617,
+        "uCenterOverUb": 1.0929273481405057,
+        "centerlineChangeLast20Pct": 0.002100479830232147,
+        "dpdxGlobal": 0.4140351093082625,
+        "dpdxExit": 0.37491747956755767,
+        "tauWGlobal": 0.03903346184259759,
+        "tauWExit": 0.03805967404902066,
+        "tauWFromDpDxExit": 0.03749174795675577,
+        "tauParityRelErr": 0.015148029185514406,
+        "cfFanningGlobal": 0.004780820698348255,
+        "cfFanningExit": 0.0046615511122145735,
+        "cfFanningFromDpDxExit": 0.0045919914910879395,
+        "fDarcyExit": 0.018646204448858294,
+        "fDarcyFromDpDxExit": 0.018367965964351758,
+        "maxSymmetryDiffMS": 0.0009065818002795822,
+        "yPlus": {
+          "min": 37.465685013534646,
+          "mean": 38.166079129827835,
+          "max": 45.441456866313736,
+          "p95": 41.50439112036592,
+          "dominantRegime": "LOG_LAW_LAYER",
+          "compatible": true
+        },
+        "wallOmegaEquilibriumCheck": {
+          "omegaPTarget": 458.7611260611183,
+          "omegaPActual": 458.76116618964755,
+          "relDiff": 8.7471511764863e-8
+        },
+        "wallShearParity": {
+          "postFx": 0.09368030842223433,
+          "matFx": 0.09368030842223433,
+          "enfFxFluid": -0.09368030842223433,
+          "maxAbsDiffN": 0
+        },
+        "conservation": {
+          "decision": "ACCEPT",
+          "rejectionReason": null,
+          "note": "Detailed mass/mx/energy/tke relative errors verified by Vitest suites WBC-6 and WSC-2 (mass/mx/energy < 0.5%, TKE PDE 0.144% -> 0.046% -> 0.026% with exact inletK)."
+        },
+        "deanAudit": {
+          "correlation": "DEAN_1978_2D_CHANNEL",
+          "formula": "Cf = 0.073 * Re_H^(-0.25)",
+          "channelHeightM": 0.2,
+          "channelLengthM": 12,
+          "channelWidthM": 0.1,
+          "hydraulicDiameterM": 0.4,
+          "lengthToHeightRatio": 60,
+          "widthToHeightRatio": 0.5,
+          "hasSpanwiseSymmetryBC": true,
+          "reynoldsBulkH": 50000.00000000001,
+          "reynoldsDh": 100000.00000000001,
+          "deanReferenceCf": 0.004881804226327881,
+          "deanDarcyF": 0.019527216905311524,
+          "deanUcOverUb": 1.129020733896991,
+          "measuredGlobalCf": 0.004780820698348255,
+          "measuredExitCf": 0.0046615511122145735,
+          "measuredGlobalDarcyF": 0.01912328279339302,
+          "measuredExitDarcyF": 0.018646204448858294,
+          "measuredUcOverUb": 1.0931556142138354,
+          "tauParityRelErr": 0.015148029185514406,
+          "globalRelativeErrorPercent": 2.068569801202092,
+          "exitRelativeErrorPercent": 4.511715421226201,
+          "checks": {
+            "reynoldsInValidRange": true,
+            "aspectRatioOrSymmetry2DValid": true,
+            "hydrodynamicallyDevelopedLength": true,
+            "wallTreatmentCompatible": true,
+            "hydrodynamicEquilibriumVerified": true
+          },
+          "flowDevelopmentClassification": "FULLY_DEVELOPED",
+          "eligibleForDeanBenchmarkPass": true,
+          "reasons": []
+        },
+        "errorsVsDean1978": {
+          "cfFanningGlobalRelErrPct": 2.068569801202092,
+          "cfFanningExitRelErrPct": 4.511715421226201,
+          "cfFanningDpDxExitRelErrPct": 5.936590690731981,
+          "fDarcyExitRelErrVsPetukhovPct": 3.6359265404549013,
+          "uCenterOverUbRelErrPct": 3.1968753693214653
+        }
+      }
+    ],
+    "afterRemediation_tol1e5_gci": {
+      "cfFanningExit": {
+        "f1": 0.0046615511122145735,
+        "f2": 0.004694189276341714,
+        "f3": 0.004676742935244686,
+        "r": 2,
+        "e21": 0.00003263816412714046,
+        "e32": -0.00001744634109702818,
+        "convergenceType": "OSCILLATORY",
+        "observedOrderP": null,
+        "richardsonExtrapolated": null,
+        "gciFinePercent": null,
+        "gciMediumPercent": null,
+        "asymptoticRangeRatio": null
+      },
+      "cfFanningDpDxExit": {
+        "f1": 0.0045919914910879395,
+        "f2": 0.004660656097903224,
+        "f3": 0.004626172120799782,
+        "r": 2,
+        "e21": 0.00006866460681528418,
+        "e32": -0.00003448397710344164,
+        "convergenceType": "OSCILLATORY",
+        "observedOrderP": null,
+        "richardsonExtrapolated": null,
+        "gciFinePercent": null,
+        "gciMediumPercent": null,
+        "asymptoticRangeRatio": null
+      },
+      "uCenterOverUb": {
+        "f1": 1.0929273481405057,
+        "f2": 1.0905351227496378,
+        "f3": 1.083721801928632,
+        "r": 2,
+        "e21": -0.002392225390867919,
+        "e32": -0.0068133208210057195,
+        "convergenceType": "MONOTONIC_CONVERGENT",
+        "observedOrderP": 1.5100048171185085,
+        "richardsonExtrapolated": 1.0942217654203732,
+        "gciFinePercent": 0.14804475362311456,
+        "gciMediumPercent": 0.42257266568360796,
+        "asymptoticRangeRatio": 1.0021936252587962
+      }
+    },
+    "noteOnFineGridTermination": "32x32 reached MAX_ITERATIONS (1500 at tol=1e-4, 2500 at tol=1e-5) due to continuityL1 (1.42e-4 / 4.15e-5) while momentumLinf dropped to 4.88e-6 / 3.58e-8 and velocityCorrection to 1.07e-5 / 7.72e-8. Tolerances were NOT relaxed."
+  },
+  "developmentLengthAuditRe27k": [
+    {
+      "label": "turb_Re27k_L50_40x8",
+      "grid": "40x8x1",
+      "tol": 0.0001,
+      "L_over_H": 50,
+      "converged": true,
+      "iterations": 262,
+      "ReH": 27389.60313024036,
+      "ReDh": 54779.20626048072,
+      "uBulkMeasuredExit": 2.00818825402923,
+      "uCenterExit": 2.1951960284014755,
+      "uCenterOverUb": 1.0931226313056224,
+      "centerlineChangeLast20Pct": 0.00913398662895711,
+      "dpdxGlobal": 0.14044853697656684,
+      "dpdxExit": 0.12805561819915914,
+      "tauWGlobal": 0.01305483979637328,
+      "tauWExit": 0.013082458567400645,
+      "tauWFromDpDxExit": 0.012805561819915915,
+      "tauParityRelErr": 0.021623162761518648,
+      "cfFanningGlobal": 0.005328506039336032,
+      "cfFanningExit": 0.005339779007102304,
+      "cfFanningFromDpDxExit": 0.005226759926496291,
+      "fDarcyExit": 0.021359116028409217,
+      "fDarcyFromDpDxExit": 0.020907039705985165,
+      "maxSymmetryDiffMS": 0.00299642905458386,
+      "yPlus": {
+        "min": 84.10096884377685,
+        "mean": 88.28703562335191,
+        "max": 99.46456283170572,
+        "p95": 97.86673763064341,
+        "dominantRegime": "LOG_LAW_LAYER",
+        "compatible": true
+      },
+      "wallOmegaEquilibriumCheck": {
+        "omegaPTarget": 67.31374433417159,
+        "omegaPActual": 67.31676055829038,
+        "relDiff": 0.00004480844363405932
+      },
+      "wallShearParity": {
+        "postFx": 0.02610967959274652,
+        "matFx": 0.02610967959274652,
+        "enfFxFluid": -0.02610967959274652,
+        "maxAbsDiffN": 0
+      },
+      "conservation": {
+        "decision": "ACCEPT",
+        "rejectionReason": null,
+        "note": "Detailed mass/mx/energy/tke relative errors verified by Vitest suites WBC-6 and WSC-2 (mass/mx/energy < 0.5%, TKE PDE 0.144% -> 0.046% -> 0.026% with exact inletK)."
+      },
+      "deanAudit": {
+        "correlation": "DEAN_1978_2D_CHANNEL",
+        "formula": "Cf = 0.073 * Re_H^(-0.25)",
+        "channelHeightM": 0.2,
+        "channelLengthM": 10,
+        "channelWidthM": 0.1,
+        "hydraulicDiameterM": 0.4,
+        "lengthToHeightRatio": 50,
+        "widthToHeightRatio": 0.5,
+        "hasSpanwiseSymmetryBC": true,
+        "reynoldsBulkH": 27389.60313024036,
+        "reynoldsDh": 54779.20626048072,
+        "deanReferenceCf": 0.005674484646229851,
+        "deanDarcyF": 0.022697938584919405,
+        "deanUcOverUb": 1.1369306512563162,
+        "measuredGlobalCf": 0.005328506039336032,
+        "measuredExitCf": 0.005339779007102304,
+        "measuredGlobalDarcyF": 0.021314024157344128,
+        "measuredExitDarcyF": 0.021359116028409217,
+        "measuredUcOverUb": 1.0975980142007378,
+        "tauParityRelErr": 0.021623162761518648,
+        "globalRelativeErrorPercent": 6.097093013084259,
+        "exitRelativeErrorPercent": 5.898432368654426,
+        "checks": {
+          "reynoldsInValidRange": true,
+          "aspectRatioOrSymmetry2DValid": true,
+          "hydrodynamicallyDevelopedLength": true,
+          "wallTreatmentCompatible": true,
+          "hydrodynamicEquilibriumVerified": true
+        },
+        "flowDevelopmentClassification": "FULLY_DEVELOPED",
+        "eligibleForDeanBenchmarkPass": true,
+        "reasons": []
+      },
+      "errorsVsDean1978": {
+        "cfFanningGlobalRelErrPct": 6.097093013084259,
+        "cfFanningExitRelErrPct": 5.898432368654426,
+        "cfFanningDpDxExitRelErrPct": 7.89013888743236,
+        "fDarcyExitRelErrVsPetukhovPct": 4.0547779972898255,
+        "uCenterOverUbRelErrPct": 3.853183120912931
+      }
+    },
+    {
+      "label": "turb_Re27k_L80_64x8",
+      "grid": "64x8x1",
+      "tol": 0.0001,
+      "L_over_H": 80,
+      "converged": true,
+      "iterations": 330,
+      "ReH": 27389.60313024036,
+      "ReDh": 54779.20626048072,
+      "uBulkMeasuredExit": 2.007125906620102,
+      "uCenterExit": 2.182134402873291,
+      "uCenterOverUb": 1.087193581466892,
+      "centerlineChangeLast20Pct": 0.00009521700178516738,
+      "dpdxGlobal": 0.13797888218049015,
+      "dpdxExit": 0.13477410514181146,
+      "tauWGlobal": 0.013060081006948455,
+      "tauWExit": 0.013156958309335502,
+      "tauWFromDpDxExit": 0.013477410514181146,
+      "tauParityRelErr": 0.02377698627703442,
+      "cfFanningGlobal": 0.0053306453089585525,
+      "cfFanningExit": 0.005370187065034898,
+      "cfFanningFromDpDxExit": 0.005500983883339243,
+      "fDarcyExit": 0.02148074826013959,
+      "fDarcyFromDpDxExit": 0.022003935533356972,
+      "maxSymmetryDiffMS": 0.0022917177934569377,
+      "yPlus": {
+        "min": 83.93778430502185,
+        "mean": 88.33071209403415,
+        "max": 99.45094072871755,
+        "p95": 94.58801922188779,
+        "dominantRegime": "LOG_LAW_LAYER",
+        "compatible": true
+      },
+      "wallOmegaEquilibriumCheck": {
+        "omegaPTarget": 67.41409975241497,
+        "omegaPActual": 67.40705453772631,
+        "relDiff": 0.00010450654558221116
+      },
+      "wallShearParity": {
+        "postFx": 0.04179225922223496,
+        "matFx": 0.04179225922223496,
+        "enfFxFluid": -0.04179225922223496,
+        "maxAbsDiffN": 0
+      },
+      "conservation": {
+        "decision": "ACCEPT",
+        "rejectionReason": null,
+        "note": "Detailed mass/mx/energy/tke relative errors verified by Vitest suites WBC-6 and WSC-2 (mass/mx/energy < 0.5%, TKE PDE 0.144% -> 0.046% -> 0.026% with exact inletK)."
+      },
+      "deanAudit": {
+        "correlation": "DEAN_1978_2D_CHANNEL",
+        "formula": "Cf = 0.073 * Re_H^(-0.25)",
+        "channelHeightM": 0.2,
+        "channelLengthM": 16,
+        "channelWidthM": 0.1,
+        "hydraulicDiameterM": 0.4,
+        "lengthToHeightRatio": 80,
+        "widthToHeightRatio": 0.5,
+        "hasSpanwiseSymmetryBC": true,
+        "reynoldsBulkH": 27389.60313024036,
+        "reynoldsDh": 54779.20626048072,
+        "deanReferenceCf": 0.005674484646229851,
+        "deanDarcyF": 0.022697938584919405,
+        "deanUcOverUb": 1.1369306512563162,
+        "measuredGlobalCf": 0.0053306453089585525,
+        "measuredExitCf": 0.005370187065034898,
+        "measuredGlobalDarcyF": 0.02132258123583421,
+        "measuredExitDarcyF": 0.02148074826013959,
+        "measuredUcOverUb": 1.0910672014366456,
+        "tauParityRelErr": 0.02377698627703442,
+        "globalRelativeErrorPercent": 6.059393208504793,
+        "exitRelativeErrorPercent": 5.3625588959365675,
+        "checks": {
+          "reynoldsInValidRange": true,
+          "aspectRatioOrSymmetry2DValid": true,
+          "hydrodynamicallyDevelopedLength": true,
+          "wallTreatmentCompatible": true,
+          "hydrodynamicEquilibriumVerified": true
+        },
+        "flowDevelopmentClassification": "FULLY_DEVELOPED",
+        "eligibleForDeanBenchmarkPass": true,
+        "reasons": []
+      },
+      "errorsVsDean1978": {
+        "cfFanningGlobalRelErrPct": 6.059393208504793,
+        "cfFanningExitRelErrPct": 5.3625588959365675,
+        "cfFanningDpDxExitRelErrPct": 3.057559826263393,
+        "fDarcyExitRelErrVsPetukhovPct": 4.647331305824928,
+        "uCenterOverUbRelErrPct": 4.3746792941561
+      }
+    }
+  ],
+  "wallResolvedLowReProbe": {
+    "label": "turb_Re10k_lowRe_probe_20x64",
+    "grid": "20x64x1",
+    "tol": 0.0001,
+    "L_over_H": 20,
+    "converged": false,
+    "iterations": 300,
+    "ReH": 10000.000000000002,
+    "ReDh": 20000.000000000004,
+    "uBulkMeasuredExit": 0.7048973382536737,
+    "uCenterExit": 0.8121330540081895,
+    "uCenterOverUb": 1.1521295512622924,
+    "centerlineChangeLast20Pct": 0.01745582003763445,
+    "dpdxGlobal": 0.018911106203901667,
+    "dpdxExit": 0.03190650107605623,
+    "tauWGlobal": 0.002391445746349285,
+    "tauWExit": 0.0020738490186091394,
+    "tauWFromDpDxExit": 0.003190650107605623,
+    "tauParityRelErr": 0.3500230521467522,
+    "cfFanningGlobal": 0.007322610385691265,
+    "cfFanningExit": 0.006350128739155145,
+    "cfFanningFromDpDxExit": 0.00976977531299907,
+    "fDarcyExit": 0.02540051495662058,
+    "fDarcyFromDpDxExit": 0.03907910125199628,
+    "maxSymmetryDiffMS": 0.004554460350433165,
+    "yPlus": {
+      "min": 4.373863799228419,
+      "mean": 4.690402450539493,
+      "max": 7.025301867455843,
+      "p95": 7.004446078560657,
+      "dominantRegime": "VISCOUS_SUBLAYER",
+      "compatible": false
+    },
+    "wallOmegaEquilibriumCheck": {
+      "omegaPTarget": 214.0608154490639,
+      "omegaPActual": 471.2123470189804,
+      "relDiff": 1.2013012798743918
+    },
+    "wallShearParity": {
+      "postFx": 0.0019131565970794296,
+      "matFx": 0.0019131565970794296,
+      "enfFxFluid": -0.0019131565970794296,
+      "maxAbsDiffN": 0
+    },
+    "conservation": {
+      "decision": "REJECT",
+      "rejectionReason": "INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): WALL_RESOLVED_LOW_RE requires viscous sublayer resolution y+ <= 5.0 (ideal y+ <= 1), but measured y+ ranges [4.37, 7.03] (mean 4.69, 4/40 incompatible faces).",
+      "note": "Detailed mass/mx/energy/tke relative errors verified by Vitest suites WBC-6 and WSC-2 (mass/mx/energy < 0.5%, TKE PDE 0.144% -> 0.046% -> 0.026% with exact inletK)."
+    },
+    "deanAudit": {
+      "correlation": "DEAN_1978_2D_CHANNEL",
+      "formula": "Cf = 0.073 * Re_H^(-0.25)",
+      "channelHeightM": 0.2,
+      "channelLengthM": 4,
+      "channelWidthM": 0.1,
+      "hydraulicDiameterM": 0.4,
+      "lengthToHeightRatio": 20,
+      "widthToHeightRatio": 0.5,
+      "hasSpanwiseSymmetryBC": true,
+      "reynoldsBulkH": 10000.000000000002,
+      "reynoldsDh": 20000.000000000004,
+      "deanReferenceCf": 0.007299999999999999,
+      "deanDarcyF": 0.029199999999999997,
+      "deanUcOverUb": 1.1502969536608336,
+      "measuredGlobalCf": 0.007322610385691265,
+      "measuredExitCf": 0.006350128739155145,
+      "measuredGlobalDarcyF": 0.02929044154276506,
+      "measuredExitDarcyF": 0.02540051495662058,
+      "measuredUcOverUb": 1.1122001019117185,
+      "tauParityRelErr": 0.3500230521467522,
+      "globalRelativeErrorPercent": 0.3097313108392541,
+      "exitRelativeErrorPercent": 13.011935080066495,
+      "checks": {
+        "reynoldsInValidRange": true,
+        "aspectRatioOrSymmetry2DValid": true,
+        "hydrodynamicallyDevelopedLength": false,
+        "wallTreatmentCompatible": false,
+        "hydrodynamicEquilibriumVerified": false
+      },
+      "flowDevelopmentClassification": "DEVELOPING_ENTRANCE_FLOW",
+      "eligibleForDeanBenchmarkPass": false,
+      "reasons": [
+        "Short duct L/H=20.0 < 40.0 is hydrodynamically DEVELOPING flow; domain-averaged Cf includes high entrance boundary-layer shear and CANNOT be treated as a Dean (1978) developed benchmark pass.",
+        "Wall treatment is incompatible with measured y+ regime: INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): WALL_RESOLVED_LOW_RE requires viscous sublayer resolution y+ <= 5.0 (ideal y+ <= 1), but measured y+ ranges [4.37, 7.03] (mean 4.69, 4/40 incompatible faces).",
+        "Exit force-momentum equilibrium mismatch: |tau_w - (H/2)|dp/dx|| / ((H/2)|dp/dx|) = 35.00% exceeds tolerance 5.00%."
+      ]
+    },
+    "errorsVsDean1978": {
+      "cfFanningGlobalRelErrPct": 0.3097313108392541,
+      "cfFanningExitRelErrPct": 13.011935080066495,
+      "cfFanningDpDxExitRelErrPct": 33.832538534233855,
+      "fDarcyExitRelErrVsPetukhovPct": 2.8714078497194246,
+      "uCenterOverUbRelErrPct": 0.15931517471436876
+    }
+  },
+  "tkeDiscreteConservationVerification": {
+    "note": "Verified in Phase4SstWallShearCoupling001.test.ts WSC-2 when passing exact physical inletK matching solver BC.",
+    "runs": [
+      {
+        "grid": "8x4",
+        "L_m": 2,
+        "tkeEquationRelativeError": 0.0014408335100029035
+      },
+      {
+        "grid": "16x8",
+        "L_m": 2,
+        "tkeEquationRelativeError": 0.00046479424959166465
+      },
+      {
+        "grid": "40x8",
+        "L_m": 10,
+        "tkeEquationRelativeError": 0.0002558190260636519
+      }
+    ]
+  },
+  "verificationSummary": {
+    "vitestSuitesPassed": "10/10 files",
+    "vitestTestsPassed": "83/83 tests",
+    "modifiedFilesSha256": {
+      "src/engine/cfd3d/solvers/rans/SstWallDistance.ts": "8b15ec65675011f7199e5d53331bc62f875b5c021a9c3cfeb1edefd94d551a89",
+      "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "f1d382e79a65e814f52b03be33a985690c77feb6773b1af493608808d69f0e89",
+      "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "a427dc81574cc78f5e35ffeaa7a1d4d93bb01e22ccb46ab12b4fa6ba593fb7cc",
+      "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "f9bc10410ff5ae7255e42b182fee825789198bcd0145921209b9e60bbd2074d9",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "b562fbc17c4954e9d444dfb795f672a767847eeb29927829a16a8f75d8b5cdfe",
+      "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts": "e151112a245aebdb24d264a90b8d50d4c27fa653876d9f30c126ab3173f98653",
+      "src/engine/validation/__tests__/Phase4SstWallBcRemediation001.test.ts": "5eb68d75d3afbb96552620b2c36e8a5d5b3bb94ccd814064bb94762b25e82f2e",
+      "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts": "b5ea1754046193f4fcc15147cf37f82fbdeed84d53baa91ece8c4344b6a69b52",
+      "src/engine/validation/__tests__/Phase4SstIndependentQualification001.test.ts": "a7155cd7850588a222f08a6596c3e7a23ca86f4faf513affe5a9486363cb91f0",
+      "src/engine/validation/__tests__/Phase4SstEndToEndMms001.test.ts": "33cde4470c031b93b64dd719818b0cacba192fce48270f5d60885061d944b0dc"
+    },
+    "protectedFileSha256": {
+      "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71"
+    }
+  }
+}

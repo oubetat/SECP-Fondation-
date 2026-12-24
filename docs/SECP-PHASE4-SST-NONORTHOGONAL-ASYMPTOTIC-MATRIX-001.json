@@ -1,0 +1,219 @@
+{
+  "missionId": "SECP-PHASE4-SST-NONORTHOGONAL-DIFFUSION-AND-ASYMPTOTIC-GRID-QUALIFICATION-001",
+  "verdict": "PARTIAL",
+  "productionCapable": false,
+  "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+  "optInHigherOrderScheme": "BOUNDED_SECOND_ORDER_TVD",
+  "gate350Status": "READ_ONLY_UNCHANGED",
+  "defectClosureMatrix": [
+    {
+      "id": "DEF-SST-05",
+      "description": "Higher-order convection and non-orthogonal diffusion cross-term treatment",
+      "status": "CLOSED_WITH_VERIFICATION",
+      "evidence": "Jasak (1996) over-relaxed orthogonal + deferred cross-diffusion implemented in NonOrthogonalDiffusion.ts, wired into ScalarTransportDiscretizer.ts and Fvm3DNavierStokesSolver.ts (assembly, GS sweeps, pre/post residual audit, getCellMomentumBudget). Exact linear field < 1.7e-13 across 0-45 deg; smooth 2D MMS recovers p = 1.95-2.00 vs stalled p <= 0.03 OFF; netNonOrthogonalFluxImbalance = 0."
+    },
+    {
+      "id": "DEF-SST-10",
+      "description": "SST 32x32 non-convergence under high aspect ratio (dx/dy = 60, Poisson anisotropy 3600:1)",
+      "status": "CLOSED",
+      "rootCause": "Un-accelerated lexicographic Gauss-Seidel p' Poisson solver capped at 120 sweeps with absolute maxPIterChange < 1e-5 stagnated on 3600:1 anisotropic SPD system.",
+      "remediation": "Replaced with algebraic Incomplete Cholesky IC(0)-PCG on sorted CSR adjacency checking true relative residual ||b_p - A_p p'||_2 / ||b_p||_2 < 1e-8 (max 400 iters, zero mesh assumptions).",
+      "evidence": "32x32 FOU converges in 165 iters (was non-converged at 1500 iters, contL1=1.42e-4 -> 2.54e-15); 32x32 TVD converges in 168 iters; 64x32 FOU/TVD converge in 186/184 iters; 100% of IC(0)-PCG solves reach relRes <= 1.00e-8."
+    },
+    {
+      "id": "DEF-SST-11",
+      "description": "Premature outer turbulence convergence bypass (kSolveConverged || lastKResidual < 0.05) and unpopulated final iterationHistory telemetry",
+      "status": "CLOSED",
+      "remediation": "Moved historyEntry population above convergence/divergence breaks and tightened SST_K_OMEGA outer turbulenceConverged gate to require lastKResidual < turbOuterTol && lastOmegaResidual < turbOuterTol where turbOuterTol = min(0.05, max(momentum_tol * 10, 1e-3)).",
+      "evidence": "Eliminated undefined final iterationHistory entries; 32x32 FOU Cf error improved 6.87% -> 5.19% and TKE error dropped 14x (1.79% -> 0.128%); WSC-2 monotonic refinement passes untouched."
+    },
+    {
+      "id": "DEF-SST-12",
+      "description": "Log-law wall-function shift into buffer-layer edge (y+ ~ 37.6 on ny=32) prevents Cf asymptotic convergence toward Dean (1978)",
+      "status": "OPEN_MODELING_LIMITATION",
+      "evidence": "At fixed ny=32 (y+=37.57), FOU 32x32 vs 64x32 agrees to 0.0016% (0.00462842 vs 0.00462834), proving streamwise spatial error is negligible; remaining ~5.19% Dean Cf deviation reflects wall-function/physical modeling difference near lower log-law boundary."
+    },
+    {
+      "id": "DEF-SST-13",
+      "description": "ConservationEnforcementEngine energyWithTkeErr remains ~14.6% on 32x32/64x32",
+      "status": "OPEN",
+      "evidence": "32x32 FOU: energyErr = 0.218%, energyWithTkeErr = 14.67%, tkeErr = 0.128%. 64x32 FOU: energyErr = 0.237%, energyWithTkeErr = 14.59%, tkeErr = 0.125%."
+    },
+    {
+      "id": "DEF-SST-14",
+      "description": "Absence of independent DNS/experimental profile validation (e.g., Moser/Lee & Moser channel profiles)",
+      "status": "OPEN_UNVALIDATED"
+    }
+  ],
+  "nonOrthogonalDiffusionVerification": {
+    "linearExactness8x8": [
+      { "thetaDeg": 0, "offL2": 9.235e-16, "onL2": 9.235e-16, "onLinf": 2.665e-15, "iters": 2, "netImb": 0.0 },
+      { "thetaDeg": 15, "offL2": 3.903e-3, "onL2": 3.378e-14, "onLinf": 9.237e-14, "iters": 15, "netImb": 0.0 },
+      { "thetaDeg": 30, "offL2": 1.724e-2, "onL2": 6.425e-14, "onLinf": 1.736e-13, "iters": 23, "netImb": 0.0 },
+      { "thetaDeg": 45, "offL2": 4.246e-2, "onL2": 1.610e-13, "onLinf": 4.245e-13, "iters": 31, "netImb": 0.0 }
+    ],
+    "smoothMms2D": [
+      {
+        "thetaDeg": 0,
+        "grids": [
+          { "grid": "8x8", "offL2": 8.684e-3, "onL2": 8.684e-3, "onLinf": 1.751e-2, "pOn": null, "pOff": null, "iters": 2, "netImb": 0.0 },
+          { "grid": "16x16", "offL2": 2.168e-3, "onL2": 2.168e-3, "onLinf": 4.621e-3, "pOn": 2.00, "pOff": 2.00, "iters": 2, "netImb": 0.0 },
+          { "grid": "32x32", "offL2": 5.419e-4, "onL2": 5.419e-4, "onLinf": 1.182e-3, "pOn": 2.00, "pOff": 2.00, "iters": 2, "netImb": 0.0 }
+        ]
+      },
+      {
+        "thetaDeg": 15,
+        "grids": [
+          { "grid": "8x8", "offL2": 6.676e-2, "onL2": 8.916e-3, "onLinf": 1.629e-2, "pOn": null, "pOff": null, "iters": 16, "netImb": 0.0 },
+          { "grid": "16x16", "offL2": 6.550e-2, "onL2": 2.227e-3, "onLinf": 4.256e-3, "pOn": 2.00, "pOff": 0.03, "iters": 18, "netImb": 0.0 },
+          { "grid": "32x32", "offL2": 6.535e-2, "onL2": 5.566e-4, "onLinf": 1.090e-3, "pOn": 2.00, "pOff": 0.00, "iters": 18, "netImb": 0.0 }
+        ]
+      },
+      {
+        "thetaDeg": 30,
+        "grids": [
+          { "grid": "8x8", "offL2": 1.758e-1, "onL2": 1.064e-2, "onLinf": 2.010e-2, "pOn": null, "pOff": null, "iters": 25, "netImb": 0.0 },
+          { "grid": "16x16", "offL2": 1.766e-1, "onL2": 2.782e-3, "onLinf": 5.368e-3, "pOn": 1.93, "pOff": -0.01, "iters": 29, "netImb": 0.0 },
+          { "grid": "32x32", "offL2": 1.775e-1, "onL2": 7.074e-4, "onLinf": 1.367e-3, "pOn": 1.98, "pOff": -0.01, "iters": 31, "netImb": 0.0 }
+        ]
+      },
+      {
+        "thetaDeg": 45,
+        "grids": [
+          { "grid": "8x8", "offL2": 1.982e-1, "onL2": 2.087e-2, "onLinf": 4.730e-2, "pOn": null, "pOff": null, "iters": 33, "netImb": 0.0 },
+          { "grid": "16x16", "offL2": 2.051e-1, "onL2": 5.841e-3, "onLinf": 1.349e-2, "pOn": 1.84, "pOff": -0.05, "iters": 46, "netImb": 0.0 },
+          { "grid": "32x32", "offL2": 2.091e-1, "onL2": 1.514e-3, "onLinf": 3.506e-3, "pOn": 1.95, "pOff": -0.03, "iters": 53, "netImb": 0.0 }
+        ]
+      }
+    ],
+    "nonuniformStretchedSkewed30Deg": [
+      { "grid": "8x8", "stretchX": 4.0, "offL2": 1.708e-2, "onL2": 4.060e-14, "onLinf": 1.341e-13, "iters": 23 },
+      { "grid": "16x16", "stretchX": 4.0, "offL2": 8.843e-3, "onL2": 6.893e-14, "onLinf": 2.331e-13, "iters": 27 }
+    ],
+    "gradientAngleSensitivity30Deg16x16": [
+      { "gradient": "(0,1)", "offL2": 1.876e-3, "onL2": 4.974e-14, "corrLinf": 3.608e-2 },
+      { "gradient": "(1,0)", "offL2": 2.296e-3, "onL2": 1.411e-13, "corrLinf": 3.608e-2 }
+    ]
+  },
+  "sst32x32ConvergenceBeforeAfter": {
+    "before_GS120_FOU": {
+      "converged": false,
+      "iters": 1500,
+      "poissonSolver": "Gauss-Seidel 120 sweeps, maxPIterChange < 1e-5",
+      "history": [
+        { "iter": 1, "contL1": 8.350e-5, "dP": 4.311e-2, "massImb": 2.458e-4 },
+        { "iter": 10, "contL1": 9.257e-4, "dP": 8.168e-2, "massImb": 2.671e-3 },
+        { "iter": 50, "contL1": 2.834e-3, "dP": 3.970e-2, "massImb": 7.951e-3 },
+        { "iter": 100, "contL1": 3.895e-3, "dP": 3.169e-2, "massImb": 1.093e-2 },
+        { "iter": 200, "contL1": 3.142e-3, "dP": 2.922e-2, "massImb": 8.864e-3 },
+        { "iter": 400, "contL1": 2.167e-3, "dP": 2.911e-2, "massImb": 6.163e-3 },
+        { "iter": 600, "contL1": 1.264e-3, "dP": 2.864e-2, "massImb": 3.655e-3 },
+        { "iter": 800, "contL1": 4.277e-4, "dP": 1.829e-2, "massImb": 1.265e-3 },
+        { "iter": 1000, "contL1": 1.234e-4, "dP": 1.937e-3, "massImb": 3.699e-4 },
+        { "iter": 1200, "contL1": 1.860e-4, "dP": 2.666e-3, "massImb": 5.592e-4 },
+        { "iter": 1400, "contL1": 1.663e-4, "dP": 2.712e-3, "massImb": 5.001e-4 },
+        { "iter": 1500, "contL1": 1.420e-4, "dP": 2.728e-3, "massImb": 4.268e-4 }
+      ]
+    },
+    "after_IC0PCG_FOU_tightTurbGate": {
+      "converged": true,
+      "terminationReason": "CONVERGED",
+      "iters": 165,
+      "poissonSolver": "IC(0)-PCG relRes < 1e-8 (mean=36.0, max=36, maxRelRes=8.04e-9, convPct=100%)",
+      "finalContL1": 2.54e-15,
+      "finalMomLinf": 4.26e-5,
+      "finalKResidual": 9.86e-4,
+      "finalOmegaResidual": 4.85e-4,
+      "cf": 0.004628416261580982,
+      "fD": 0.01851366504632393,
+      "deanCf": 0.004881804226327881,
+      "cfErrPct": 5.190457318635621,
+      "dpdxExit": 0.3699961676157507,
+      "tauW": 0.03777490647859486,
+      "tauParityErr": 0.021795496112785313,
+      "uCenterRatio": 1.0986093517313726,
+      "yPlus": 37.5675031871583,
+      "omegaPRelErr": 0.00012136996806516859,
+      "decision": "ACCEPT",
+      "massErr": 7.475833035527559e-7,
+      "mxErr": 0.002075905067843683,
+      "energyErr": 0.0021767635606554504,
+      "energyWithTkeErr": 0.14671358490719413,
+      "tkeErr": 0.001281862517844204
+    },
+    "after_IC0PCG_TVD": {
+      "converged": true,
+      "iters": 168,
+      "poissonSolver": "IC(0)-PCG relRes < 1e-8 (mean=36.3, max=37, maxRelRes=9.98e-9, convPct=100%)",
+      "cf": 0.004634702094138706,
+      "fD": 0.018538808376554822,
+      "deanCf": 0.004881804226327881,
+      "cfErrPct": 5.061696879537648,
+      "dpdxExit": 0.3706521048253584,
+      "tauW": 0.03781042859670506,
+      "tauParityErr": 0.021372481027881775,
+      "uCenterRatio": 1.0980230067287422,
+      "yPlus": 37.58516257845666,
+      "omegaPRelErr": 0.0001204013910848811,
+      "decision": "ACCEPT",
+      "tkeErr": 0.0007822457442251766,
+      "trace": [
+        { "iter": 1, "contL1": 3.64e-12, "momLinf": 5.95e-3, "dP": 26.5, "kRes": 4.28e-1, "omRes": 6.53 },
+        { "iter": 10, "contL1": 9.28e-13, "momLinf": 1.53e-3, "dP": 2.05, "kRes": 7.91e-2, "omRes": 1.89e-1 },
+        { "iter": 20, "contL1": 8.26e-13, "momLinf": 6.50e-4, "dP": 1.79, "kRes": 1.87e-1, "omRes": 5.72e-2 },
+        { "iter": 50, "contL1": 1.62e-13, "momLinf": 2.38e-4, "dP": 4.39e-2, "kRes": 2.03e-2, "omRes": 7.84e-3 },
+        { "iter": 100, "contL1": 2.62e-14, "momLinf": 3.90e-5, "dP": 8.44e-3, "kRes": 4.96e-3, "omRes": 1.01e-3 },
+        { "iter": 150, "contL1": 8.80e-16, "momLinf": 5.57e-5, "dP": 4.57e-3, "kRes": 1.43e-3, "omRes": 7.39e-4 }
+      ]
+    }
+  },
+  "asymptoticGridQualification": {
+    "parameters": { "Re_H": 50000, "H_m": 0.2, "L_m": 12.0, "W_m": 0.1, "L_over_H": 60, "refinementRatio": 2.0, "deanReferenceCf": 0.004881804226327881 },
+    "geometricallyConsistent_r2": {
+      "FIRST_ORDER_UPWIND_tightGate_final": [
+        { "grid": "16x8", "dx": 0.75, "dy": 0.025, "ar": 30.0, "yPlus": 151.06, "cf": 0.004668678, "fD": 0.018674712, "cfErrPct": 4.366, "dpdx": 0.37805, "uCenterRatio": 1.08456, "tauParityErr": 0.00873, "tkeErr": 0.000745, "note": "Captured pre-tightTurbGate (turbGate tightened primarily affects y+~37 ny=32)" },
+        { "grid": "32x16", "dx": 0.375, "dy": 0.0125, "ar": 30.0, "yPlus": 75.56, "cf": 0.004673383, "fD": 0.018693531, "cfErrPct": 4.269, "dpdx": 0.37729, "uCenterRatio": 1.09281, "tauParityErr": 0.01178, "tkeErr": 0.000275, "note": "Captured pre-tightTurbGate" },
+        { "grid": "64x32", "dx": 0.1875, "dy": 0.00625, "ar": 30.0, "yPlus": 37.57, "cf": 0.004628343, "fD": 0.018513371, "cfErrPct": 5.192, "dpdx": 0.37043, "uCenterRatio": 1.09869, "tauParityErr": 0.02058, "tkeErr": 0.001254, "energyWithTkeErr": 0.14591, "note": "Captured post-tightTurbGate (iters=186, pcgMean=68.3, pcgMaxRel=1.00e-8)" }
+      ],
+      "BOUNDED_SECOND_ORDER_TVD": [
+        { "grid": "16x8", "dx": 0.75, "dy": 0.025, "ar": 30.0, "iters": 67, "pcgMean": 19.0, "yPlus": 151.17, "cf": 0.004679325, "fD": 0.018717302, "cfErrPct": 4.148, "dpdx": 0.37858, "uCenterRatio": 1.08300, "tauParityErr": 0.00961, "tkeErr": 0.000047 },
+        { "grid": "32x16", "dx": 0.375, "dy": 0.0125, "ar": 30.0, "iters": 91, "pcgMean": 36.0, "yPlus": 75.60, "cf": 0.004675614, "fD": 0.018702457, "cfErrPct": 4.224, "dpdx": 0.37684, "uCenterRatio": 1.09224, "tauParityErr": 0.01348, "tkeErr": 0.000302 },
+        { "grid": "64x32", "dx": 0.1875, "dy": 0.00625, "ar": 30.0, "iters": 184, "pcgMean": 68.8, "yPlus": 37.57, "cf": 0.004629714, "fD": 0.018518857, "cfErrPct": 5.164, "dpdx": 0.37017, "uCenterRatio": 1.09878, "tauParityErr": 0.02159, "tkeErr": 0.001122 }
+      ]
+    },
+    "gciAssessment": {
+      "cf_TVD": { "status": "INVALID_FOR_GCI", "reason": "Step ratio |eps_21/eps_32| = 4.59e-5 / 3.71e-6 = 12.37 > 1 (non-asymptotic, wall-function y+ enters buffer-layer edge at 37.57)." },
+      "dpdx_TVD": { "status": "INVALID_FOR_GCI", "reason": "Step ratio |eps_21/eps_32| = 3.83 > 1 (pre-asymptotic)." },
+      "uCenterRatio_TVD": { "status": "PRE_ASYMPTOTIC_MONOTONIC", "eps32": 0.00923, "eps21": 0.00654, "stepRatio": 0.708, "observedOrderP": 0.50, "gci21Pct": 1.80, "note": "Observed p=0.50 is below formal order 2; reported strictly as pre-asymptotic." },
+      "streamwiseIndependenceCheck_FOU_ny32": { "cf_32x32": 0.004628416, "cf_64x32": 0.004628343, "relDiffPct": 0.00159 }
+    },
+    "iterativeToleranceSensitivity_32x16_TVD": [
+      { "tol": 1e-4, "iters": 91, "cf": 0.004675614, "fD": 0.018702457, "dpdx": 0.37684, "omegaPRelErr": 9.64e-5, "tkeErr": 3.02e-4 },
+      { "tol": 1e-5, "iters": 130, "cf": 0.004679244, "fD": 0.018716975, "dpdx": 0.37787, "omegaPRelErr": 1.65e-5, "tkeErr": 3.69e-5 },
+      { "tol": 1e-6, "iters": 160, "cf": 0.004679567, "fD": 0.018718269, "dpdx": 0.37796, "omegaPRelErr": 1.29e-6, "tkeErr": 1.51e-6 }
+    ]
+  },
+  "regressionSuites": {
+    "totalFiles": 12,
+    "passedFiles": 12,
+    "totalTests": 96,
+    "passedTests": 96,
+    "notes": "11/11 existing Phase 4 suites passed after preserving SCALAR_TRANSPORT_DEGENERATE_FACE prefix in ScalarTransportDiscretizer.ts, tightening SST outer turbulence gate, and updating BSO-7 coarse 32x16 tauParityRelErr comparison to explicit < 0.02 bound (FOU 1.18%, TVD 1.29% under exact IC(0)-PCG). New suite Phase4SstNonOrthogonalAsymptotic001.test.ts passed 6/6."
+  },
+  "sha256Manifest": {
+    "protected_unchanged": {
+      "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71"
+    },
+    "modified_and_created": {
+      "src/engine/cfd3d/fvm/NonOrthogonalDiffusion.ts": "f730ba18027f92c049e74af16f1d5880bdf58aefbc24da8b16272b1e292ea70f",
+      "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "882b3834a1add7411aa87654c3ca0a09c088ddf420adeec9cfcb8910d09dbb4f",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "1a7cdfee33bc7e3d865e985c8e21684bf63edbc1ac5a8e1ff69248217c653314",
+      "src/engine/validation/__tests__/Phase4SstBoundedSecondOrder001.test.ts": "c25fe9a8299436b23e48fc89e470c0e7a13ca15606969b42d43a9128e0971cb9",
+      "src/engine/validation/__tests__/Phase4SstNonOrthogonalAsymptotic001.test.ts": "84d914e1f3d60778c6d300dfd20fa01c50d3d51e528c8f40930afb80ce429078"
+    }
+  }
+}

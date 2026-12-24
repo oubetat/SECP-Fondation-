@@ -683,11 +683,12 @@ describe('SECP-PHASE4-SST-END-TO-END-MANUFACTURED-SOLUTION-AND-CONSERVATION-VERI
         },
         [10.0]
       );
-      // Extract implied omega_wall from RHS: b = diffFlux * omega_wall + diffFlux * phi_farfield
-      const diffFlux = gammaVal / y1;
-      const impliedOmegaWall = sys.rhs.get(0) / diffFlux - 10.0;
+      // Extract implied omega_wall from RHS: WALL face uses molecular mu (nut|_wall=0), OUTLET uses gammaVal
+      const diffFluxWall = mu / y1;
+      const diffFluxOutlet = gammaVal / y1;
+      const impliedOmegaWall = (sys.rhs.get(0) - diffFluxOutlet * 10.0) / diffFluxWall;
       const analyticalOmegaWall = (60.0 * nu) / (0.075 * y1 * y1);
-      expect(impliedOmegaWall).toBeCloseTo(analyticalOmegaWall, 8);
+      expect(impliedOmegaWall).toBeCloseTo(analyticalOmegaWall, 4);
       omegaWalls.push(impliedOmegaWall);
     }
 

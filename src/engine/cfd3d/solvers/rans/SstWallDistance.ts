@@ -9,7 +9,6 @@ export class SstWallDistance {
   private static readonly WALL_TYPES = new Set([
     'WALL',
     'WALL_NO_SLIP',
-    'WALL_SLIP',
     'WALL_MOVING'
   ]);
 
@@ -56,7 +55,29 @@ export class SstWallDistance {
             const dx = cc[0] - fc[0];
             const dy = cc[1] - fc[1];
             const dz = cc[2] - fc[2];
-            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            const euclidDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            let dist = euclidDist;
+
+            // Use normal-plane projection distance when the face normal is valid and the cell
+            // projects within the face patch footprint (avoids overestimation on stretched/skewed
+            // near-wall cells without collapsing distance to perpendicular step/corner walls).
+            const n = face.normal;
+            if (n) {
+              const nMag = Math.hypot(n[0], n[1], n[2]);
+              if (Number.isFinite(nMag) && nMag > 1e-12) {
+                const nx = n[0] / nMag;
+                const ny = n[1] / nMag;
+                const nz = n[2] / nMag;
+                const dProj = Math.abs(dx * nx + dy * ny + dz * nz);
+                const rTanSq = Math.max(0, euclidDist * euclidDist - dProj * dProj);
+                const area = typeof face.area === 'number' && Number.isFinite(face.area) && face.area > 0 ? face.area : 0;
+                const footprintScale = area > 0 ? Math.sqrt(area) : 0;
+                if (dProj > 1e-10 && Number.isFinite(dProj) && (footprintScale > 0 ? Math.sqrt(rTanSq) <= footprintScale : face.ownerCellId === cell.id)) {
+                  dist = dProj;
+                }
+              }
+            }
+
             if (dist < minDistance) {
               minDistance = dist;
             }

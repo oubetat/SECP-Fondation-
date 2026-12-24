@@ -1,0 +1,265 @@
+{
+  "taskId": "SECP-PHASE4-SST-WALL-TREATMENT-CF-AND-ENERGY-CONSISTENCY-INVESTIGATION-001",
+  "verdict": "PARTIAL",
+  "productionCapable": false,
+  "gate350Status": "READ_ONLY_UNCHANGED",
+  "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+  "referenceBenchmark": {
+    "geometry": "2D_CHANNEL",
+    "H_m": 0.2,
+    "W_m": 0.1,
+    "Re_H": 50000,
+    "U_b_m_s": 3.65183,
+    "dean1978_Cf": 0.004882,
+    "dean1978_Uc_over_Ub": 1.1290
+  },
+  "continuum1DMenter2003SstBaseline": {
+    "gridN": 300,
+    "y1Plus": 0.062,
+    "Cf": 0.004874,
+    "cfErrorVsDeanPct": -0.17,
+    "Uc_over_Ub": 1.0992,
+    "ucOverUbErrorVsDeanPct": -2.64,
+    "uPlusAt72_7": 15.47,
+    "effectiveB": 5.01,
+    "effectiveE": 7.80,
+    "coreEddyViscosityRatio": "150-177",
+    "interpretation": "Menter (2003) SST PDEs and constants reproduce Dean (1978) Cf within -0.17%; Uc/Ub = 1.099 (-2.64%) is an intrinsic linear Boussinesq eddy-viscosity core shape limit."
+  },
+  "gap1CfRootCauseMatrix": [
+    {
+      "causeId": "GC-1",
+      "mechanism": "Wall-function log-law intercept E_WALL = 9.8 (B = 5.57) vs Menter SST / Pope channel B ~ 5.0-5.2 (E ~ 7.8-8.43)",
+      "estimatedImpactOnCfPct": "3.0 to 3.2",
+      "ablationEvidence": "1D Log-Law (N=16): shifting E=9.8 -> E=8.43 changes Cf from 0.004697 (-3.79%) to 0.004850 (-0.65%); N=8 shifts -3.00% -> +0.17%. E_WALL=9.8 intentionally preserved (no benchmark-chasing tuning).",
+      "remediated": false,
+      "rationale": "Standard Launder-Spalding constant preserved for scientific integrity."
+    },
+    {
+      "causeId": "GC-2",
+      "mechanism": "Discrete 1/y omega-flux truncation at j=0 <-> j=1 (+33% flux overestimation -> omega_1 / omega_1_eq = 1.206-1.209)",
+      "estimatedImpactOnCfPct": "0.7 to 1.5 (and explains 32x16 -> 32x32 Cf drop of ~0.6-0.8%)",
+      "evidence": "Linear finite-differencing of omega ~ 1/y across 3:1 y_1/y_0 ratio inflates omega_1 by +20.9%, suppressing nut/mu (35.9 vs 41.9). Refinement moves this 21% omega inflation closer to the wall (y+=38 vs 76) into steeper shear.",
+      "remediated": false,
+      "rationale": "Structural FVM discretization behavior of 1/y near-wall omega profile under Log-Law coarseness."
+    },
+    {
+      "causeId": "GC-3",
+      "mechanism": "Outer SIMPLE stopping tolerance momentumTol = 1e-4 on 32x32",
+      "estimatedImpactOnCfPct": 0.61,
+      "ablationEvidence": "32x32 L/H=60 tol sweep: 1e-4 (165 iters, Cf=0.004628, -5.19%, tauPar=2.18%, mxErr=0.208%) -> 1e-5 (304 iters, Cf=0.004655, -4.64%, tauPar=0.60%, mxErr=0.016%) -> 1e-6 (457 iters, Cf=0.004658, -4.58%, tauPar=0.46%, mxErr=0.001%).",
+      "remediated": "DOCUMENTED"
+    },
+    {
+      "causeId": "GC-4",
+      "mechanism": "Stretched-grid unweighted internal-face velocity and scalar gradients (0.5*(phi_c+phi_nb) instead of distance-weighted interpWeightOwner)",
+      "estimatedImpactOnCfPct": "0.54 on stretched 32x40 Low-Re mesh (Cf -9.75% -> -9.21%; energyWithTkeErr 1.45% -> 0.99%)",
+      "remediated": true,
+      "filesModified": [
+        "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts"
+      ]
+    },
+    {
+      "causeId": "GC-5",
+      "mechanism": "Low-Re 32x40 stretched mesh (N_half=20, r=1.31, only 6 cells in y+<30) under-resolves steep 1/y^2 Dirichlet omega wall BC (60*nu/(beta1*d_w^2))",
+      "estimatedImpactOnCfPct": "~9.04 residual gap between 32x40 Low-Re (-9.21%) and 1D continuum SST (-0.17%)",
+      "ablationEvidence": "1D Low-Re grid refinement: N_half=20 (y+=1.0) -> N=150 (y+=0.10, -0.66%) -> N=300 (y+=0.062, -0.17%).",
+      "remediated": false,
+      "rationale": "Requires fine 3D wall-resolved meshes (y+ ~ 0.1, >100 cross-stream cells) out of 3D regression runtime budget."
+    }
+  ],
+  "cfAndYPlusComparisonMatrix": [
+    {
+      "caseId": "32x16_FOU_LogLaw_LH60_tol1e-4",
+      "scheme": "FIRST_ORDER_UPWIND",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "yPlus": { "min": 74.71, "mean": 76.06, "max": 88.25 },
+      "compatible": true,
+      "Cf": 0.004673,
+      "cfErrorVsDeanPct": -4.27,
+      "Uc_over_Ub": 1.0928,
+      "tauParityErrPct": 1.18
+    },
+    {
+      "caseId": "32x16_TVD_LogLaw_LH60_tol1e-4",
+      "scheme": "SECOND_ORDER_TVD",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "yPlus": { "mean": 75.79 },
+      "compatible": true,
+      "Cf": 0.004676,
+      "cfErrorVsDeanPct": -4.21,
+      "Uc_over_Ub": 1.0921,
+      "tauParityErrPct": 1.29
+    },
+    {
+      "caseId": "32x16_FOU_LogLaw_LH120_tol1e-4",
+      "scheme": "FIRST_ORDER_UPWIND",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "yPlus": { "mean": 75.95 },
+      "compatible": true,
+      "Cf": 0.004694,
+      "cfErrorVsDeanPct": -3.84,
+      "Uc_over_Ub": 1.0903
+    },
+    {
+      "caseId": "32x24_Stretched_FOU_LogLaw_yp75",
+      "scheme": "FIRST_ORDER_UPWIND",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "yPlus": { "mean": 73.78 },
+      "compatible": true,
+      "Cf": 0.004648,
+      "cfErrorVsDeanPct": -4.79,
+      "Uc_over_Ub": 1.0963
+    },
+    {
+      "caseId": "32x32_Stretched_FOU_LogLaw_yp75",
+      "scheme": "FIRST_ORDER_UPWIND",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "yPlus": { "mean": 73.72 },
+      "compatible": true,
+      "Cf": 0.004639,
+      "cfErrorVsDeanPct": -4.97,
+      "Uc_over_Ub": 1.0973
+    },
+    {
+      "caseId": "32x32_FOU_LogLaw_LH60_tol1e-4",
+      "scheme": "FIRST_ORDER_UPWIND",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "yPlus": { "min": 37.42, "mean": 38.10, "max": 45.44 },
+      "compatible": true,
+      "Cf": 0.004628,
+      "cfErrorVsDeanPct": -5.19,
+      "Uc_over_Ub": 1.0986,
+      "tauParityErrPct": 2.18
+    },
+    {
+      "caseId": "32x32_TVD_LogLaw_LH60_tol1e-4",
+      "scheme": "SECOND_ORDER_TVD",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "yPlus": { "mean": 38.00 },
+      "compatible": true,
+      "Cf": 0.004635,
+      "cfErrorVsDeanPct": -5.06,
+      "Uc_over_Ub": 1.0980,
+      "tauParityErrPct": 2.14
+    },
+    {
+      "caseId": "64x32_FOU_LogLaw_LH60_tol1e-4",
+      "scheme": "FIRST_ORDER_UPWIND",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "yPlus": { "mean": 38.10 },
+      "compatible": true,
+      "Cf": 0.004628,
+      "cfErrorVsDeanPct": -5.19
+    },
+    {
+      "caseId": "32x32_FOU_LogLaw_LH60_tol1e-5",
+      "scheme": "FIRST_ORDER_UPWIND",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "compatible": true,
+      "Cf": 0.004655,
+      "cfErrorVsDeanPct": -4.64,
+      "tauParityErrPct": 0.60
+    },
+    {
+      "caseId": "32x32_FOU_LogLaw_LH60_tol1e-6",
+      "scheme": "FIRST_ORDER_UPWIND",
+      "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+      "compatible": true,
+      "Cf": 0.004658,
+      "cfErrorVsDeanPct": -4.58,
+      "tauParityErrPct": 0.46
+    },
+    {
+      "caseId": "32x40_Stretched_FOU_LowRe_yp1_PostFix",
+      "scheme": "FIRST_ORDER_UPWIND",
+      "wallTreatment": "WALL_RESOLVED_LOW_RE",
+      "yPlus": { "min": 0.94, "mean": 0.97, "max": 1.22 },
+      "compatible": true,
+      "Cf": 0.004432,
+      "cfErrorVsDeanPct": -9.21,
+      "Uc_over_Ub": 1.0984,
+      "preFixCf": 0.004406,
+      "preFixCfErrorVsDeanPct": -9.75
+    }
+  ],
+  "gap2EnergyConsistencyTermByTerm": {
+    "rootCause": "Under LOG_LAW_WALL_FUNCTIONS, wall-function shear power tau_w * u_P * A (wallTotalPowerW) is split by (mu / muWallPaS), isolating subgrid wall-layer dissipation wallFunctionSubgridDissipationW = sum_wall tau_w * u_P * A * (1 - mu/mu_wall) outside resolved interior tkeProductionW. TotalEnergyBalanceWithTkeW omits this subgrid sink, explaining both its large magnitude on Log-Law meshes (25.43% at 32x16, 14.67% at 32x32, 44.27% at 32x16 L/H=120) and its closure (<1.0%) on wall-resolved Low-Re (32x40 y+~1).",
+    "exactAlgebraicIdentity": "totalEnergyBalanceWithTkeW = totalEnergyBalanceW + tkeEquationImbalanceW + (interiorTurbulentDissipationW - tkeProductionW) + wallFunctionSubgridDissipationW - tkeInletDiffusionW - tkeWallDiffusionW",
+    "cases": [
+      {
+        "caseId": "32x16_LogLaw_LH60",
+        "relativeEnergyErrorPct": 0.105,
+        "tkeEquationRelativeErrorPct": 0.028,
+        "relativeEnergyErrorWithTkePct": 25.43,
+        "wallTotalPowerW": 0.26776,
+        "wallFunctionSubgridDissipationW": 0.21113,
+        "interiorTurbulentDissipationW": 0.06415,
+        "tkeProductionW": 0.11840,
+        "tkeDissipationW": 0.11766,
+        "molecularDissipationW": 0.05783
+      },
+      {
+        "caseId": "32x32_LogLaw_LH60",
+        "relativeEnergyErrorPct": 0.218,
+        "tkeEquationRelativeErrorPct": 0.128,
+        "relativeEnergyErrorWithTkePct": 14.67,
+        "wallTotalPowerW": 0.24131,
+        "wallFunctionSubgridDissipationW": 0.15013,
+        "interiorTurbulentDissipationW": 0.08992,
+        "tkeProductionW": 0.14755,
+        "tkeDissipationW": 0.14678,
+        "molecularDissipationW": 0.09364
+      },
+      {
+        "caseId": "32x16_LogLaw_LH120",
+        "relativeEnergyErrorPct": 0.10,
+        "relativeEnergyErrorWithTkePct": 44.27,
+        "scalingObservation": "Wall area doubled -> wallFunctionSubgridDissipationW & relativeEnergyErrorWithTke scale ~2x."
+      },
+      {
+        "caseId": "32x40_LowRe_yp1_PostFix",
+        "relativeEnergyErrorPct": 0.748,
+        "tkeEquationRelativeErrorPct": 0.243,
+        "relativeEnergyErrorWithTkePct": 0.99,
+        "wallTotalPowerW": 0.01528,
+        "wallFunctionSubgridDissipationW": 0.0,
+        "interiorTurbulentDissipationW": 0.17033,
+        "tkeProductionW": 0.16922,
+        "tkeDissipationW": 0.16855,
+        "molecularDissipationW": 0.14497
+      }
+    ]
+  },
+  "verificationSummary": {
+    "newTestsFile": "src/engine/validation/__tests__/Phase4SstWallTreatmentCfEnergy001.test.ts",
+    "newTestsResult": "4/4 PASSED (WCE-1..WCE-4)",
+    "phase4RegressionBatch1": "5/5 files, 28/28 tests PASSED",
+    "phase4RegressionBatch2": "7/7 files, 68/68 tests PASSED",
+    "totalPhase4SuitesPassed": "13/13 files, 100/100 tests PASSED",
+    "compileApplet": "PASSED",
+    "lintApplet": "PASSED (tsc --noEmit exit 0)"
+  },
+  "sha256Manifest": {
+    "protectedFilesUnchanged": {
+      "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71"
+    },
+    "modifiedAndCreatedFiles": {
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "b835a6c25969133f688e317b5f890a8b0f4e5b16276b8b0b111d42f79c69c08c",
+      "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementTypes.ts": "d6bcb7826ab2a32dfb18319911e2d16c842757286572d3d4bc6c315b3d0a81d7",
+      "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts": "a76827473bf21375ad5f3aa9a3ecaace008aabdfb22efa4e31c54e84a8313287",
+      "src/engine/validation/__tests__/Phase4SstWallTreatmentCfEnergy001.test.ts": "0830ee4983be411882ca9ceb7557bee383f624bab42c1601f5891f055385a719"
+    }
+  },
+  "explicitUnprovenItems": [
+    "3D external aerodynamic or separated flows (backward-facing step, periodic hills, airfoil stall)",
+    "Validation against independent DNS (e.g., Moser-Kim-Mansour Re_tau=590/2000) or physical wind/channel experimental datasets",
+    "High-Re 3D wall-resolved Low-Re mesh convergence down to y+ ~ 0.1 across >=150 cross-stream cells",
+    "Algebraic eddy-viscosity defect inside K_EPSILON core turbulence model",
+    "Production certification (productionCapable remains false; Gate350 remains READ-ONLY)"
+  ]
+}

@@ -39,6 +39,8 @@ export interface RansTurbulenceVariables {
   readonly omega?: readonly number[];  // Specific dissipation rate
   readonly epsilon?: readonly number[]; // Dissipation rate
   readonly nuTilda?: readonly number[]; // Spalart-Allmaras variable
+  readonly inletK?: readonly number[];  // Prescribed inlet turbulent kinetic energy
+  readonly inletOmega?: readonly number[]; // Prescribed inlet specific dissipation rate
 }
 
 export interface ReynoldsStressField {
