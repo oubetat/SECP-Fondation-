@@ -1,0 +1,327 @@
+{
+  "missionId": "SECP-PHASE4-CFD-PHYSICAL-BENCHMARK-QUALIFICATION-AND-GEOMETRY-REMEDIATION-001",
+  "generatedAt": "2026-12-25T01:22:00-08:00",
+  "verdict": "PARTIAL — CONFORMAL L-SHAPED BFS MESH AND AUTHORITATIVE REFERENCE COMPARISONS ESTABLISHED, MULTIPLE PHYSICAL CASES REMAIN UNPROVEN",
+  "productionCapable": false,
+  "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+  "thermalQualification": "UNPROVEN",
+  "gate350OrValidatorModified": false,
+  "fvm3DNavierStokesSolverModified": false,
+  "energyEquationSolverModified": false,
+  "tolerancesRelaxed": false,
+  "fabricatedReferenceData": false,
+  "p0AuthoritativeQualificationInventory": [
+    {
+      "benchmarkId": "L3-BFS-3D",
+      "case": "Backward-Facing Step (ER=1.125, Re_H=36,000)",
+      "reference": "Driver & Seegmiller (1985), AIAA J. 23(2), 163-171 / NASA TM-86221 (Xr/H = 6.26 +/- 0.10)",
+      "geometryStatus": "REMEDIATED_CONFORMAL_L_SHAPED_HEX_MESH",
+      "rectangularDuctRejected": true,
+      "physicalVerdict": "NOT_PROVEN",
+      "reason": "L-shaped mesh converges cleanly with monotonic recirculation growth (0.9457 -> 1.4042 -> 1.5638) but coarse uniform FOU meshes underpredict experimental Xr/H = 6.26; asymptotic range ratio = 0.6089 outside [0.9, 1.1]."
+    },
+    {
+      "benchmarkId": "L1-LID-CAVITY-3D",
+      "case": "Lid-Driven Cavity Re=100 (SYMMETRY Z)",
+      "reference": "Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3), 387-411 (u/v centerlines, 15 points each)",
+      "geometryStatus": "VALID_MOVING_LID_BC_VERIFIED",
+      "physicalVerdict": "PARTIAL_NOT_PROVEN_FORMAL_GCI",
+      "reason": "All 3 grids converge STABLE (no PCG BREAKDOWN). 30x30x1 passes Ghia 10% profile target (uRelL2=3.586%, vRelL2=6.854%); 10x10 and 20x20 fail v tolerance. Formal GCI_fine(minU)=4.780%, asymptoticRange=0.4189 outside [0.9, 1.1]."
+    },
+    {
+      "benchmarkId": "L2-FLAT-PLATE-3D",
+      "case": "ZPG Turbulent Flat Plate (Re_L=1.3695e6)",
+      "reference": "Prandtl-Schlichting Cf_avg=0.0042186 & 1/7-power-law Cf_avg=0.0043845 (local Cf_L=0.0035076)",
+      "geometryStatus": "VALID_OPEN_DOMAIN_SYMMETRY_TOP",
+      "physicalVerdict": "PARTIAL_INTEGRAL_CF_VERIFIED_LOCAL_PROFILE_OPEN",
+      "reason": "Corrected formula mismatch (previous code compared plate-averaged drag Cf against local trailing-edge Cf_L). On 50x30x1: Cf_avg=0.0041625 (1.330% vs Prandtl-Schlichting, 5.064% vs 1/7-power-law), y+_mean=259.68 in [30,300], delta_99 grows downstream. On 30x20x1: y+_mean=390.15 outside [30,300] -> NOT_PROVEN. Local Cf(x) and u+(y+) profile qualification remain open."
+    },
+    {
+      "benchmarkId": "L4-NACA0012-SST",
+      "case": "NACA 0012 Airfoil (Re=6e6, Mach=0.15, AoA=10 deg)",
+      "reference": "Ladson, C. L. (1988), NASA TM-4074 / NASA TMR 2DN00 (CL~1.075, CD~0.0119)",
+      "geometryStatus": "OGRID_COARSE_MAX_NONORTH_71DEG_NOT_ACCEPTED",
+      "physicalVerdict": "NOT_PROVEN",
+      "validationScope": "2D_RANS_EXT_AERO_NOT_3D_DNS",
+      "dnsQualified": false,
+      "reason": "Coarse 36x18 O-grid with FOU produces CL=-0.0145 (101.3% error), CD=4.0003 (33,516% error), oscillatory GCI=194.33% (R=-1.4475). Explicitly separated from 3D/DNS qualification."
+    },
+    {
+      "benchmarkId": "TC-CFD-B03",
+      "case": "Energy Conservation & Thermal Coupling",
+      "reference": "First Law of Thermodynamics (coupled enthalpy/temperature PDE required)",
+      "geometryStatus": "BOX_6x4x2_ISOTHERMAL_SOLVER",
+      "physicalVerdict": "UNPROVEN",
+      "reason": "Core solver Fvm3DNavierStokesSolver remains strictly isothermal incompressible; EnergyEquationAdapter.assemble() is a stub and EnergyEquationSolver.ts is uncoupled. Missing: species/enthalpy/T transport in SIMPLE loop, buoyancy/property coupling, thermal wall BCs, conjugate/viscous-heating source terms."
+    }
+  ],
+  "p1BackwardFacingStep": {
+    "reference": "Driver & Seegmiller (1985), AIAA J. 23(2), 163-171 / NASA TM-86221",
+    "spec": {
+      "stepHeightM": 0.0127,
+      "inletHeightM": 0.1016,
+      "upstreamLengthM": 0.0508,
+      "downstreamLengthM": 0.254,
+      "spanM": 0.0127,
+      "expansionRatio": 1.125,
+      "reynoldsStepHeight": 36000,
+      "targetXrOverH": 6.26,
+      "uncertaintyXrOverH": 0.10
+    },
+    "rectangularDuctRejection": {
+      "verdict": "NOT_PROVEN",
+      "computed": "UNSUPPORTED_GEOMETRY_NO_STEP",
+      "passed": false
+    },
+    "refinementLevels": [
+      {
+        "level": "COARSE",
+        "cells": 152,
+        "xrOverH": 0.9457,
+        "converged": true,
+        "continuityResidual": 1.0142740969755048e-15,
+        "uMomentumResidual": 2.7309090087148658e-6,
+        "topologyValid": true,
+        "maxCellClosureError": 0,
+        "meshHash": "9115cfc9a28670bc0d392a6d7faa1db0134366abde4e4daea22158992fcdc474",
+        "solutionHash": "1ed16c84bd3f183618788ca9245a17b385a21464a8ac31c7945b729b849c85d1"
+      },
+      {
+        "level": "MEDIUM",
+        "cells": 342,
+        "xrOverH": 1.4042,
+        "converged": true,
+        "continuityResidual": 8.941631309889505e-16,
+        "uMomentumResidual": 1.3448309210142397e-5,
+        "topologyValid": true,
+        "maxCellClosureError": 0,
+        "meshHash": "6d0acef41fee68d17f16b5480bf9dc140d6dc6785c40b066ab4618101c18d84b",
+        "solutionHash": "97a62ec2cd1f1f981b0e0022df4791c50fe0e264faf4c32d21b0d21465953d37"
+      },
+      {
+        "level": "FINE",
+        "cells": 608,
+        "xrOverH": 1.5638,
+        "converged": true,
+        "continuityResidual": 2.4550471102901115e-15,
+        "uMomentumResidual": 5.16804012007552e-6,
+        "topologyValid": true,
+        "maxCellClosureError": 0,
+        "meshHash": "8b3ea9414868c84049a8250323020b394b59c3fab7d2ab5e0997aff02cba1ec2",
+        "solutionHash": "8e68b7f6c6cce690027c41aa2c39989a7a69c7aa934866f62264bf3fc9e7d634"
+      }
+    ],
+    "gci": {
+      "scalarName": "Xr/H",
+      "computed": true,
+      "meshConverged": false,
+      "observedOrder": 3.6682494591583894,
+      "extrapolatedValue": 1.6490196721311479,
+      "gciFinePercent": 6.811906264479776,
+      "monotonicityRatio": 0.3480916030534356,
+      "asymptoticRange": 0.6088938013625533,
+      "rejectionReason": "Asymptotic range ratio (0.6089) outside [0.9, 1.1]"
+    }
+  },
+  "p2LidDrivenCavityRe100": {
+    "reference": "Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3), 387-411",
+    "refinementLevels": [
+      {
+        "meshSize": "10x10x1",
+        "cells": 100,
+        "converged": true,
+        "iterations": 64,
+        "numericalStatus": "STABLE",
+        "poissonConverged": true,
+        "poissonFailureReason": "NONE",
+        "minU": -0.1483624151349624,
+        "yAtMinU": 0.45,
+        "minV": -0.19160546108594337,
+        "maxV": 0.13461608513628984,
+        "uRelL2Pct": 26.91906108987506,
+        "vRelL2Pct": 32.00302379322559,
+        "passed": false,
+        "meshHash": "461d6449baab5d31af3297d88906cf1141a82cb2de66d156c91302c4106b5141",
+        "solutionHash": "3710cdd12babc90b96cbf9ded5e4d5cd6b56724709da74a98c1e418abcd2e1bf"
+      },
+      {
+        "meshSize": "20x20x1",
+        "cells": 400,
+        "converged": true,
+        "iterations": 185,
+        "numericalStatus": "STABLE",
+        "poissonConverged": true,
+        "poissonFailureReason": "NONE",
+        "minU": -0.1755388146945363,
+        "yAtMinU": 0.475,
+        "minV": -0.2148056874935793,
+        "maxV": 0.15573555769598124,
+        "uRelL2Pct": 5.486734582851627,
+        "vRelL2Pct": 10.639506100762262,
+        "passed": false,
+        "meshHash": "b4a91da5dd1454ea7dde940024576684f80812bb6e30ea30fe991ae147fab5ab",
+        "solutionHash": "d7ae2a28f2ab4e6e5acb9e1509836cef788ae965cf6311acd6eae5721ebc376b"
+      },
+      {
+        "meshSize": "30x30x1",
+        "cells": 900,
+        "converged": true,
+        "iterations": 359,
+        "numericalStatus": "STABLE",
+        "poissonConverged": true,
+        "poissonFailureReason": "NONE",
+        "minU": -0.18634085117511823,
+        "yAtMinU": 0.4833333333333334,
+        "minV": -0.22209561742527842,
+        "maxV": 0.16341278009254684,
+        "uRelL2Pct": 3.586143886630091,
+        "vRelL2Pct": 6.854285710067885,
+        "passed": true,
+        "meshHash": "21027ceeff29a42f0ae0e7f220c97c58641d735382fd71f33b3b5040f32cdc6c",
+        "solutionHash": "67acc9c44d24633524d7a7bb273c53a928beaa12a677622a5adfc02675c8e189"
+      }
+    ],
+    "gciMinU": {
+      "scalarName": "minU_centerline",
+      "computed": true,
+      "meshConverged": false,
+      "observedOrder": 2.275446729181898,
+      "extrapolatedValue": -0.19346686832552124,
+      "gciFinePercent": 4.780230090090502,
+      "monotonicityRatio": 0.3974785716887394,
+      "asymptoticRange": 0.4188858080843826,
+      "rejectionReason": "Asymptotic range ratio (0.4189) outside [0.9, 1.1]"
+    }
+  },
+  "p3ZpgFlatPlate": {
+    "Re_L": 1369480.1565120178,
+    "refCfAvgPrandtlSchlichting": 0.004218574399732869,
+    "refCfAvgOneSeventh": 0.004384505013099997,
+    "refCfLocalL": 0.003507604010479998,
+    "runs": [
+      {
+        "meshSize": "30x20x1",
+        "cells": 600,
+        "converged": true,
+        "iterations": 70,
+        "computedCfAvg": 0.0041636472518652295,
+        "errAvgPS_pct": 1.302031033780461,
+        "errAvg17_pct": 5.03723363469514,
+        "errLocalL_pct": 18.703457956631063,
+        "yPlusMean": 390.1516627508973,
+        "yPlusInLogLawRange": false,
+        "openDomainValid": true,
+        "delta99": { "x025L": 0.0375, "x050L": 0.0375, "x090L": 0.0375 },
+        "passed": false
+      },
+      {
+        "meshSize": "50x30x1",
+        "cells": 1500,
+        "converged": true,
+        "iterations": 99,
+        "computedCfAvg": 0.00416245717653783,
+        "errAvgPS_pct": 1.3302414009479795,
+        "errAvg17_pct": 5.06437638681525,
+        "errLocalL_pct": 18.669529516480925,
+        "yPlusMean": 259.67788087061615,
+        "yPlusInLogLawRange": true,
+        "openDomainValid": true,
+        "delta99": { "x025L": 0.025, "x050L": 0.025, "x090L": 0.041666666666666664 },
+        "passed": true
+      }
+    ]
+  },
+  "p4Naca0012": {
+    "ogrid40x20": {
+      "accepted": false,
+      "cells": 820,
+      "invertedCells": 0,
+      "maxNonOrthDeg": 71.00048802797919,
+      "maxSkewness": 1.116707945235804,
+      "maxClosureErr": 8.224660436631446e-17
+    },
+    "multiGrid36x18": {
+      "verdict": "NOT_PROVEN",
+      "status": "CONVERGED",
+      "validationScope": "2D_RANS_EXT_AERO_NOT_3D_DNS",
+      "dnsQualified": false,
+      "geometryHash": "c57f52f8d3b4920b33c84249deb3dabeb13c56ab6922b0dd5000f2915dba1ddf",
+      "computedCl": -0.01446703440530065,
+      "referenceCl": 1.075,
+      "clRelError": 1.0134577064235355,
+      "computedCd": 4.000304326405077,
+      "referenceCd": 0.0119,
+      "cdRelError": 335.1600274289981,
+      "gciValid": false,
+      "gciRejection": "Non-monotonic mesh convergence (R = -1.4475 [Oscillatory]); Fine grid GCI (194.33%) exceeds 10.0% threshold; Asymptotic range ratio (0.4180) outside [0.9, 1.1]"
+    }
+  },
+  "p5TcCfdB03": {
+    "verdict": "UNPROVEN",
+    "energyStatus": "UNPROVEN",
+    "massImbalancePct": 1.3275944969210256e-13,
+    "missingCouplingRequirements": [
+      "Add temperature/enthalpy scalar transport PDE coupled inside SIMPLE/pressure-velocity loop",
+      "Replace empty stub in EnergyEquationAdapter.assemble() and couple EnergyEquationSolver.ts",
+      "Enforce thermal wall/inlet/outlet boundary conditions (isothermal, heat flux, adiabatic)",
+      "Add viscous dissipation and optional buoyancy (Boussinesq) coupling terms",
+      "Add joint mass-momentum-energy residual convergence and independent thermal benchmark validation"
+    ]
+  },
+  "p6SequentialVerification": [
+    {
+      "stage": "1-2: Geometry, BC & focused benchmark tests",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdPhysicalBenchmarkQualification001.test.ts src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts",
+      "exitCode": 0,
+      "filesPassed": 2,
+      "testsPassed": 12,
+      "durationSeconds": 38.14
+    },
+    {
+      "stage": "3-4: Independent live reference comparisons & mesh refinement",
+      "command": "npx tsx -e \"...\"",
+      "exitCode": 0
+    },
+    {
+      "stage": "5: CFD Phase 4 & Thermal regression suite",
+      "command": "npx vitest run Phase4CfdConvergenceProvenanceRemediation001 Phase4SstWallTreatmentCfEnergy001 Phase4SstEnergyYPlusBenchmark001 Phase4SstWallBcRemediation001 ThermalL4ForensicProof ThermalQualificationBattery Phase4CfdEnergyUnprovenClosure001",
+      "exitCode": 0,
+      "filesPassed": 7,
+      "testsPassed": 55,
+      "durationSeconds": 139.19
+    },
+    {
+      "stage": "6: TypeScript typecheck",
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    {
+      "stage": "7: Production build (compile_applet)",
+      "status": "PASS",
+      "output": "Build succeeded - the applet is compiled"
+    },
+    {
+      "stage": "8: Lint check (lint_applet)",
+      "status": "PASS",
+      "output": "$ timeout 120 tsc --noEmit"
+    }
+  ],
+  "sha256Manifest": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "81e65913447bee052d6fe42692c8b858b1241b5309fec1f155537fa9603f5ad0",
+    "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+    "src/engine/cfd3d/Fvm3DMeshGenerator.ts": "0e504cb66f3ef43ed7461667c45e54982de7a4dd62b1146b2ebc002090a928b8",
+    "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts": "6a8672dd2a0c91f7e133c5a0470dadb21e362dec3582a8e5503479664297e13b",
+    "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "728aa7951274a094fbf02e252880bee05e85590c40e117984cd2759974982cc3",
+    "src/engine/cfd3d/benchmarks/LidDrivenCavityBenchmark.ts": "2bc1d82616b916534c9472773e72c34caca2ea843862e5bbdd8c702d6b945745",
+    "src/engine/cfd3d/benchmarks/ZpgFlatPlateBenchmark.ts": "c9b3401e5dcdd5bd8f36322a0f8e86d87330c0b456c352bf91668ea873f33998",
+    "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "832b0e8ffa297736f47f89a26584d32acbf4727d52cc7fdb9ce92fe138942e9a",
+    "src/engine/cfd3d/truth/CFDTruthTypes.ts": "e23119eaea04f062deeaff985e3e622fd7a26a771ee778172bd9a756ad416bd7",
+    "src/engine/validation/__tests__/Phase4CfdPhysicalBenchmarkQualification001.test.ts": "349d17dc1bdcb9ebeef34fa9802e7502adfae4d8545d587726114f48ec8f201f",
+    "src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts": "9662dacdb9593a54cae0bbb8aa7f0e3e653aed18789968324d9a257148243b57"
+  }
+}

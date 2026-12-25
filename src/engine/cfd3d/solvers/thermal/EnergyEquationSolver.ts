@@ -267,6 +267,22 @@ export class EnergyEquationSolver {
       }
     }
 
+    // Derive actual domain X bounds from boundary face centroids (fallback to boundingBox)
+    let domainXMin = Infinity;
+    let domainXMax = -Infinity;
+    for (const f of mesh.faces) {
+      if (f.neighborCellId === -1 && f.centroid && Number.isFinite(f.centroid.x)) {
+        if (f.centroid.x < domainXMin) domainXMin = f.centroid.x;
+        if (f.centroid.x > domainXMax) domainXMax = f.centroid.x;
+      }
+    }
+    if (!Number.isFinite(domainXMin) || !Number.isFinite(domainXMax) || domainXMax <= domainXMin) {
+      domainXMin = mesh.boundingBox?.min.x ?? 0.0;
+      domainXMax = mesh.boundingBox?.max.x ?? 1.0;
+    }
+    const domainXMid = 0.5 * (domainXMin + domainXMax);
+    const domainXTol = Math.max(1e-6, 1e-4 * Math.max(domainXMax - domainXMin, 1e-12));
+
     const residuals: number[] = [];
     let converged = false;
     let iter = 0;
@@ -335,8 +351,14 @@ export class EnergyEquationSolver {
           let bc: ThermalBoundaryCondition;
 
           const legacyFaceId = 'id' in face ? (face as { id?: number }).id : undefined;
-          const isWest = fCentroid.x < 1e-4 || face.boundaryType === 'INLET' || legacyFaceId === 0;
-          const isEast = fCentroid.x > 1.0 - 1e-4 || face.boundaryType === 'OUTLET' || legacyFaceId === 1;
+          const isWest =
+            face.boundaryType === 'INLET' ||
+            legacyFaceId === 0 ||
+            (face.boundaryType !== 'OUTLET' && fCentroid.x <= domainXMin + domainXTol);
+          const isEast =
+            face.boundaryType === 'OUTLET' ||
+            legacyFaceId === 1 ||
+            (face.boundaryType !== 'INLET' && fCentroid.x >= domainXMax - domainXTol);
 
           if (isWest) {
             bc = leftBC;
@@ -462,8 +484,14 @@ export class EnergyEquationSolver {
         } else {
           // Boundary face value
           const legacyFaceId = 'id' in face ? (face as { id?: number }).id : undefined;
-          const isWest = face.centroid.x < 1e-4 || face.boundaryType === 'INLET' || legacyFaceId === 0;
-          const isEast = face.centroid.x > 1.0 - 1e-4 || face.boundaryType === 'OUTLET' || legacyFaceId === 1;
+          const isWest =
+            face.boundaryType === 'INLET' ||
+            legacyFaceId === 0 ||
+            (face.boundaryType !== 'OUTLET' && face.centroid.x <= domainXMin + domainXTol);
+          const isEast =
+            face.boundaryType === 'OUTLET' ||
+            legacyFaceId === 1 ||
+            (face.boundaryType !== 'INLET' && face.centroid.x >= domainXMax - domainXTol);
           if (isEast) {
             T_face = rightBC.value ?? ambientTemp;
           } else if (isWest) {
@@ -500,8 +528,14 @@ export class EnergyEquationSolver {
         const dPf = Math.max(Math.sqrt(dx * dx + dy * dy + dz * dz), 1e-6);
 
         const legacyFaceId = 'id' in face ? (face as { id?: number }).id : undefined;
-        const isWest = fCentroid.x < 1e-4 || face.boundaryType === 'INLET' || legacyFaceId === 0;
-        const isEast = fCentroid.x > 1.0 - 1e-4 || face.boundaryType === 'OUTLET' || legacyFaceId === 1;
+        const isWest =
+          face.boundaryType === 'INLET' ||
+          legacyFaceId === 0 ||
+          (face.boundaryType !== 'OUTLET' && fCentroid.x <= domainXMin + domainXTol);
+        const isEast =
+          face.boundaryType === 'OUTLET' ||
+          legacyFaceId === 1 ||
+          (face.boundaryType !== 'INLET' && fCentroid.x >= domainXMax - domainXTol);
 
         let bc: ThermalBoundaryCondition;
         if (isWest) {
@@ -522,7 +556,7 @@ export class EnergyEquationSolver {
 
         // Conductive boundary flux
         if (bc.kind === ThermalBCKind.FIXED_TEMPERATURE || bc.kind === ThermalBCKind.CONSTANT_TEMPERATURE) {
-          const T_bc = bc.value ?? (fCentroid.x > 0.5 ? ambientTemp : inletTemp);
+          const T_bc = bc.value ?? (fCentroid.x > domainXMid ? ambientTemp : inletTemp);
           const q_cond = ((k * face.area) / dPf) * (T_bc - T[face.ownerCellId]);
           if (q_cond > 0) energyIn += q_cond;
           else energyOut += Math.abs(q_cond);
@@ -551,8 +585,17 @@ export class EnergyEquationSolver {
       }
     }
 
-    const totalSource = (volumetricSource || []).reduce((acc, v, idx) => acc + v * (mesh.cells[idx]?.volume ?? (1.0 / N)), 0.0);
-    energyIn += totalSource;
+    let totalSourcePos = 0.0;
+    let totalSinkPos = 0.0;
+    if (volumetricSource) {
+      for (let idx = 0; idx < volumetricSource.length; idx++) {
+        const qCell = volumetricSource[idx] * (mesh.cells[idx]?.volume ?? (1.0 / N));
+        if (qCell >= 0) totalSourcePos += qCell;
+        else totalSinkPos += -qCell;
+      }
+    }
+    energyIn += totalSourcePos;
+    energyOut += totalSinkPos;
 
     let storageRate = 0.0;
     if (!isSteady) {

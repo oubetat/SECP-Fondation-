@@ -83,6 +83,7 @@ export interface CFDMeshProvenance {
   sourceRevisionHash: string | number;
   bRepHash: string;
   meshHash: string;
+  contentHash?: string;
   generationTimestamp?: string;
   transformations?: unknown[];
   refinementHistory?: unknown[];
@@ -115,6 +116,10 @@ export interface BoundaryConditionSpec3D {
   inletVelocityMS: Vector3D;      // (u, v, w) at inlet
   outletPressurePa: number;       // Pressure at outlet (Pa)
   wallTurbulenceIntensity?: number; // % intensity
+  inletK?: number;                // Explicit physical inlet turbulent kinetic energy (m^2/s^2)
+  inletOmega?: number;            // Explicit physical inlet specific dissipation rate (1/s)
+  inletEddyViscosityRatio?: number; // Explicit physical inlet mu_t / mu ratio (> 0)
+  inletHydraulicDiameterM?: number; // Explicit physical inlet hydraulic diameter D_h (m)
 }
 
 export interface SolverConfig3D {
@@ -128,6 +133,8 @@ export interface SolverConfig3D {
   turbulenceScheme: 'LAMINAR' | 'K_EPSILON' | 'SST_K_OMEGA';
   upwindScheme: 'FIRST_ORDER_UPWIND' | 'CENTRAL_DIFFERENCE' | 'BOUNDED_SECOND_ORDER_TVD';
   wallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE';
+  poissonMaxIterations?: number;
+  poissonTol?: number;
 }
 
 export interface VelocityField3D {
@@ -195,6 +202,11 @@ export interface CfdIterationLog3D {
   pressureCapActivated?: boolean;
   velocityCap?: number;
   postCapVelocityMax?: number;
+  maxUnclampedVelocityMS?: number;
+  poissonConverged?: boolean;
+  poissonIterations?: number;
+  poissonRelativeResidual?: number;
+  poissonFailureReason?: string;
   nanDetected?: boolean;
   infDetected?: boolean;
 }
@@ -408,6 +420,11 @@ export interface ConvergenceAudit3D {
   faceFluxCorrectionNorm?: number;
   outletScaleFactor?: number;
   wallTreatmentEvidence?: WallTreatmentEvidence3D;
+  poissonConverged?: boolean;
+  poissonIterations?: number;
+  poissonRelativeResidual?: number;
+  poissonFailureReason?: string;
+  poissonFailureCount?: number;
 }
 
 export interface AerodynamicMonitors3D {
@@ -435,6 +452,10 @@ export interface ProvenanceIntegrityReport {
   canonicalGeometryHash: string;
   bRepHash?: string;
   meshHash?: string;
+  meshContentHash?: string;
+  solutionFullHash?: string;
+  bindingSource?: 'EXTERNAL_AUTHORITATIVE_BINDING' | 'DOMAIN_BINDING_TEST_UTILITY' | 'INTERNAL_AUTO_SEALED_TEST_UTILITY';
+  externalTrustVerified?: boolean;
   executionId?: string;
   failureReasons: string[];
 }

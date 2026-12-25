@@ -1,0 +1,178 @@
+{
+  "missionId": "SECP-PHASE4-CFD-WALL-TREATMENT-AND-RELAXATION-REMEDIATION-004",
+  "generatedAt": "2026-12-25T10:45:34Z",
+  "verdict": {
+    "overall": "PARTIAL",
+    "mathematicalCorrectness": "VERIFIED_WITH_PROVEN_RELAXATION_AND_WALL_DEFECTS",
+    "numericalConvergence": "CONVERGED_DESPITE_DOUBLE_RELAXATION_LAG_AND_MIXED_RESIDUAL_REPORTING",
+    "referenceAgreement": "NOT_PROVEN",
+    "physicalQualification": "NOT_PROVEN",
+    "authorizationStatus": "READ_ONLY_AUDIT_COMPLETED_AWAITING_P4_PATCH_AUTHORIZATION"
+  },
+  "preservedInvariants": {
+    "productionCapable": false,
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "thermalQualification": "UNPROVEN",
+    "protectedProductionFilesModified": 0
+  },
+  "p0FrozenBaselines": {
+    "bfs": {
+      "geometry": "6+24x4+8 L-shaped backward-facing step, ER=1.125, Re_H=36000",
+      "rho": 1.225,
+      "mu": 4.321527777777777e-6,
+      "meshCellCentroidHashPrefix": "ac328dbd78d78e00",
+      "inletTurbulence": {
+        "kInlet": 0.375,
+        "omegaInlet": 10629.92,
+        "eddyViscosityRatio": 10.0
+      },
+      "logLawWallFunctions": {
+        "converged": true,
+        "iterations": 193,
+        "solutionStateHashPrefix": "b76dafae2cc50db6",
+        "xrOverH": 1.5897,
+        "yPlus": { "min": 20.15, "max": 851.07, "mean": 491.15, "p95": 824.15 },
+        "wallTreatmentCompatible": false,
+        "compatibleFaces": 25,
+        "incompatibleFaces": 39,
+        "regimeCounts": { "transitionalBuffer": 3, "excessiveYPlus": 36 },
+        "positivity": { "kMin": 0.01084, "kMax": 11.3947, "omegaMin": 33.582, "omegaMax": 7100.47, "nutOverMuMean": 310.47, "nutOverMuMax": 8403.34 }
+      },
+      "wallResolvedLowRe": {
+        "converged": false,
+        "iterations": 200,
+        "solutionStateHashPrefix": "8e38b5dc7fa46a7f",
+        "xrOverH": 2.8350,
+        "yPlus": { "min": 8.37, "max": 136.58, "mean": 92.46 },
+        "wallTreatmentCompatible": false,
+        "compatibleFaces": 0,
+        "incompatibleFaces": 64,
+        "positivity": { "kMin": 0.01076, "kMax": 17.6152, "omegaMin": 391.254, "omegaMax": 7216.48, "nutOverMuMean": 103.75, "nutOverMuMax": 880.55 }
+      }
+    },
+    "naca0012": {
+      "geometry": "36x24 O-grid, c=1.0, AoA=10deg, U_inf=1.0, Re=6e6",
+      "rho": 1.225,
+      "mu": 2.041666666666667e-7,
+      "meshCellCentroidHashPrefix": "ecf6da553c12edaf",
+      "atMaxIterations100": {
+        "converged": false,
+        "iterations": 100,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "solutionStateHashPrefix": "6af187223579f783",
+        "cl": 0.9490,
+        "cd": 0.1577,
+        "kResidual": 0.16144,
+        "omegaResidual": 0.086945,
+        "kLinearResidualLessThan": 1e-3,
+        "omegaLinearResidualLessThan": 1e-4,
+        "yPlus": { "min": 5.14, "max": 197.09, "mean": 91.27 },
+        "wallTreatmentCompatible": false,
+        "transitionalBufferFaces": 8
+      },
+      "atMaxIterations250": {
+        "converged": true,
+        "iterationsToConverge": 217,
+        "terminationReason": "CONVERGED",
+        "cl": 0.94885,
+        "cd": 0.15627,
+        "kResidual": 0.048851,
+        "omegaResidual": 0.008121,
+        "momentumLinf": 3.5662e-7,
+        "continuityL1": 3.9203e-15
+      }
+    }
+  },
+  "provenDefects": [
+    {
+      "id": "DEF-SST-WALL-01",
+      "severity": "HIGH",
+      "location": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts:290-308 and src/engine/cfd3d/solvers/rans/SstKomegaModel.ts:461-470",
+      "statement": "Velocity-derived friction velocity u_tau collapses toward zero at separation/stagnation points (u_tan -> 0) regardless of local turbulent kinetic energy k, causing wall-function omega_P = u_tau / (sqrt(beta*) * kappa * d_w) to fall back to the 1e-4 s^-1 floor instead of an automatic blended wall treatment using u_tau* = C_mu^(1/4) * k^(1/2) or sqrt(omega_vis^2 + omega_log^2).",
+      "evidence": "Phase4CfdWallTreatmentAndRelaxation004.test.ts P1 test: on BFS cell 1 with u_tan=1e-7 m/s and k=10.0, evaluateUnifiedWallFace returns uTau < 1e-4 and tauWallPa < 1e-8, and SstKomegaModel.assembleTransportEquations sets omega_P Dirichlet RHS < 1.0 s^-1 (hitting 1e-4 floor) despite k-based omega_log ~ 8870 s^-1.",
+      "proposedMinimalPatch": "Introduce a single-point automatic/blended omega_P wall treatment option in SstKomegaModel (sqrt(omega_vis^2 + omega_log^2) with k-based friction scale max(u_tau_vel, C_mu^0.25 * sqrt(k)) when operating in SST wall treatment modes) subject to P4 authorization."
+    },
+    {
+      "id": "DEF-SST-WALL-02",
+      "severity": "MEDIUM",
+      "location": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts (dual-branch y+ gate & gradient velocity switch)",
+      "statement": "Neither LOG_LAW_WALL_FUNCTIONS (valid for 30 <= y+ <= 300) nor WALL_RESOLVED_LOW_RE (valid for y+ <= 5) matches all faces on current coarse BFS ([20.15, 851.07]) or NACA 0012 ([5.14, 197.09]) meshes, and getWallFaceVelocityForGradient switches discontinuously at y+ <= 11.225.",
+      "evidence": "P0/P1 audit: BFS LOG_LAW fails 39/64 faces (3 buffer, 36 y+ > 300); BFS WALL_RESOLVED fails 64/64 faces (y+_min = 8.37 > 5); NACA 0012 fails 8 transitional buffer faces (y+_min = 5.14 > 5 and < 30). Test also proves UnifiedWallShear passes 100% when y+ <= 5 under WALL_RESOLVED_LOW_RE (u=0.002 m/s).",
+      "proposedMinimalPatch": "Keep fail-closed strict y+ compatibility audit as-is, and align benchmark meshes or adopt continuous Menter automatic wall treatment (Gerasimov/Knopp blending across buffer layer y+ in [5, 30]) under separate authorized work."
+    },
+    {
+      "id": "DEF-SST-RELAX-01",
+      "severity": "HIGH",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1145-1168 vs src/engine/cfd3d/solvers/rans/SstKomegaModel.ts:488,518 & src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts:776-797",
+      "statement": "Double under-relaxation on SST k and omega plus explicit relaxation lag on wall Dirichlet omega_P overrides. SstKomegaModel applies exact Patankar implicit relaxation (alpha_k=0.7, alpha_omega=0.5) inside ScalarTransportDiscretizer BEFORE Dirichlet cellValueOverrides for omega_P; subsequently Fvm3DNavierStokesSolver applies a second explicit under-relaxation (alpha_k=0.6, alpha_omega=0.6) directly to the GS solution, shrinking the interior step to 0.6x and lagging the exact Dirichlet wall omega_P BC.",
+      "evidence": "Phase4CfdWallTreatmentAndRelaxation004.test.ts P2 test proves: (1) Patankar implicit relaxation satisfies aP_unrel/aP_impl = 0.7 (10 digits), exact RHS delta (12 digits), and exact fixed-point residual invariance (< 1e-11); (2) double explicit relaxation reduces interior step on cell 50 by exact factor 0.60000000 and creates a ~4.0% lag between explicit-relaxed omega[1] and exact Dirichlet wall override omega_P = omImplSys.rhs.get(1) after 10% perturbation.",
+      "proposedMinimalPatch": "In Fvm3DNavierStokesSolver.ts:1145-1168, set explicit post-solve relaxation alpha_k = 1.0 and alpha_omega = 1.0 when Patankar implicit relaxation is already applied by SstKomegaModel/ScalarTransportDiscretizer (leaving nut relaxation controlled separately), eliminating double relaxation and Dirichlet wall BC lag without altering the steady-state fixed point."
+    },
+    {
+      "id": "DEF-SST-RES-02",
+      "severity": "MEDIUM",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1068,1235-1243,2171-2213,2622-2689",
+      "statement": "Inner linear solver residuals (kLinearResidual, omegaLinearResidual) are evaluated by GaussSeidelSolver on the implicitly relaxed system (A_impl * x - b_impl), which understates the unrelaxed linear PDE residual when aP is inflated by 1/alpha_impl, and kLinearResidual is not populated on per-iteration iterationHistory entries.",
+      "evidence": "Phase4CfdWallTreatmentAndRelaxation004.test.ts P2 test proves on a 10% perturbed BFS state that GaussSeidel reports implNormalized < 1e-3 while true unrelaxed normalized residual ||A_unrel*x - b_unrel||_2 / ||b_unrel||_2 remains > 1.0 (and increases further after double explicit relaxation). Outer kResidual / omegaResidual correctly track normalized outer field deltas on convergenceAudit.turbulence.",
+      "proposedMinimalPatch": "Keep outer field-delta metrics explicitly labeled as kFieldUpdate / omegaFieldUpdate, compute and record unrelaxed linear equation residuals alongside relaxed solver residuals in Fvm3DNavierStokesSolver, and include them in iterationHistory entries."
+    }
+  ],
+  "verificationCommands": [
+    {
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxation004.test.ts",
+      "exitCode": 0,
+      "result": "1 file passed, 4/4 tests passed"
+    },
+    {
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+      "exitCode": 0,
+      "result": "1 file passed, 10/10 tests passed"
+    },
+    {
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdBfsRootCauseIsolation002.test.ts",
+      "exitCode": 0,
+      "result": "1 file passed, 4/4 tests passed"
+    },
+    {
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts",
+      "exitCode": 0,
+      "result": "1 file passed, 6/6 tests passed"
+    },
+    {
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdPhysicalBenchmarkQualification001.test.ts src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts",
+      "exitCode": 0,
+      "result": "2 files passed, 12/12 tests passed"
+    },
+    {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "result": "0 TypeScript errors"
+    },
+    {
+      "command": "compile_applet && lint_applet",
+      "exitCode": 0,
+      "result": "Build succeeded and tsc --noEmit lint succeeded"
+    },
+    {
+      "command": "sha256sum (13 protected files + Phase4CfdWallTreatmentAndRelaxation004.test.ts)",
+      "exitCode": 0,
+      "result": "All 13 protected files match baseline byte-for-byte"
+    }
+  ],
+  "sha256Manifest": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "81e65913447bee052d6fe42692c8b858b1241b5309fec1f155537fa9603f5ad0",
+    "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "53bb203bf6a9bcd8e941ed19a8aa54cf9c3a523ca18cddd54be792986a42b88c",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "9edba75888312edb81fc136878f4a6400e927ecaabdbadc0d3103ddf97a98747",
+    "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "f1d382e79a65e814f52b03be33a985690c77feb6773b1af493608808d69f0e89",
+    "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "5e0843b44a08243632defdc66de8ff690186fd801400e4bb516acc740038035b",
+    "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3",
+    "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxation004.test.ts": "369528c473d3c11d57491c4b9df832d2e41c5447ed1dd943f05733d45984639a"
+  }
+}

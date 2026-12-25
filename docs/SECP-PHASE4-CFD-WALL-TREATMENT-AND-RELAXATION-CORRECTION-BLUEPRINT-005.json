@@ -1,0 +1,193 @@
+{
+  "missionId": "SECP-PHASE4-CFD-WALL-TREATMENT-AND-RELAXATION-CORRECTION-BLUEPRINT-005",
+  "generatedAt": "2026-12-25T10:54:38Z",
+  "finalVerdict": "BLUEPRINT_COMPLETE — PATCH_AUTHORIZATION_REQUIRED",
+  "preservedInvariants": {
+    "productionCapable": false,
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "protectedProductionFilesModified": 0
+  },
+  "p0ExactPipeline": [
+    {
+      "stage": 1,
+      "name": "Cell wall distance for SST blending (F1, F2)",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:670-677",
+      "formula": "d_w[c] = max(min_w ||x_c - x_w||_2, 1e-6) (raw Euclidean centroid-to-wall-centroid distance; does NOT call SstWallDistance.compute)"
+    },
+    {
+      "stage": 2,
+      "name": "Velocity & turbulence scalar gradients",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:892-1003",
+      "formula": "Gauss-Green using getWallFaceVelocityForGradient (UnifiedWallShear.ts:358-395) for U; wallZero=isLowReWallMode for k; wallDirichletFn=min(60*nu/(beta1*max(dWall,1e-5)^2), 1e8) for omega in WALL_RESOLVED_LOW_RE and zero-gradient in LOG_LAW_WALL_FUNCTIONS"
+    },
+    {
+      "stage": 3,
+      "name": "SST model evaluation (pre-solve)",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1038-1040 -> SstKomegaModel.ts:208-432",
+      "formula": "Snapshots k_prev, omega_prev; computes F1, F2, nut (Bradshaw limiter), P_k, D_k, P_omega, D_omega, crossDiffusion"
+    },
+    {
+      "stage": 4,
+      "name": "Transport equation assembly & wall overrides",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1043-1056 -> SstKomegaModel.ts:434-627",
+      "formula": "kConfig.relaxation = 0.7; omegaConfig.relaxation = 0.5; in LOG_LAW_WALL_FUNCTIONS sets NEUMANN_ZERO wall faces and populates cellValueOverrides ONLY when ws.uTau > 1e-12 && ws.dWall > 0 using area-weighted mean of max(ws.uTau / (sqrt(beta*) * kappa * d_w), 1e-4)"
+    },
+    {
+      "stage": 5,
+      "name": "Boundary discretization, Patankar implicit relaxation, and Dirichlet override order",
+      "location": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts:549-640,761-797",
+      "formula": "Line 633 uses literal 0.075 for WALL_RESOLVED_LOW_RE omega_wall; lines 776-778 apply Patankar implicit relaxation: aP_impl = aP_u / alpha, b_impl = b_u + ((1-alpha)/alpha)*aP_u*phi_n; lines 782-797 apply cellValueOverrides AFTER relaxation by zeroing row i and setting A_ii = 1.0, b_i = omega_P"
+    },
+    {
+      "stage": 6,
+      "name": "Linear solve & residual evaluation",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1058-1073 -> GaussSeidelSolver.ts:129 -> IterativeSolver.ts:17-48",
+      "formula": "GaussSeidel solves (A_impl * x = b_impl) with absTol=1e-12, relTol=1e-3, maxIter=25; accepts l2/initialL2 <= 1e-3 OR l2/rhsNorm <= 1e-3 on the RELAXED system"
+    },
+    {
+      "stage": 7,
+      "name": "Post-solve clamping & explicit double relaxation",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1145-1168",
+      "formula": "Hardcoded beta_k = 0.6, beta_om = 0.6 applied to ALL cells including Dirichlet wall-override cells: boundPhi = Math.max(rawPhi, 1e-10) (note Math.max(NaN, 1e-10) === NaN); phi^{n+1} = beta * boundPhi + (1 - beta) * phi_prev"
+    },
+    {
+      "stage": 8,
+      "name": "Post-update nut evaluation & relaxation",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1171-1210",
+      "formula": "Recomputes grad_k, grad_omega and calls sstModel.evaluate (does NOT inspect reEvaluated.validity); clips nut <= 1e4 * mu and applies explicit alpha_nut = 0.3"
+    },
+    {
+      "stage": 9,
+      "name": "Residual capture, history logging, and convergence gate",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1230-1243,2171-2230",
+      "formula": "lastKLinearResidual/lastOmegaLinearResidual record relaxed linear residual; lastKResidual/lastOmegaResidual alias outer field updates (max|dPhi|/max(meanPhi,1e-6)); iterationHistory omits linear residuals; gate checks lastKResidual < turbOuterTol && lastOmegaResidual < turbOuterTol without checking kSolveConverged/omegaSolveConverged"
+    }
+  ],
+  "p1DoubleRelaxationProof": {
+    "operatorEquation": "T_{alpha,beta}(phi^n) = phi^n + beta * M_alpha^{-1} * (b_u - A_u * phi^n), where M_alpha = D/alpha + (L + U)",
+    "interiorFixedPointInvariance": "PRESERVED (T_{alpha,beta}(phi) = phi <=> A_u * phi = b_u for frozen coefficients and unclipped fields)",
+    "diagonalLimitRedundancy": "REDUNDANT (for L+U=0, two-stage alpha*beta is algebraically identical to single-stage gamma = alpha*beta: k=0.7*0.6=0.42, omega=0.5*0.6=0.30)",
+    "complementarity": "Implicit alpha strengthens M-matrix diagonal dominance of A_impl; explicit beta < 1 adds no diagonal dominance benefit",
+    "dirichletOverridePreservation": "FAILS (Stage 1 sets omega*[i] = omega_P exactly, residual < 1e-12; Stage 2 blends omega^{n+1}[i] = 0.6*omega_P + 0.4*omega^n[i], producing geometric lag error 0.4 * |omega^n - omega_P| / omega_P per step)",
+    "verdict": "Interior fixed point preserved, interior damping redundant, Dirichlet wall-override enforcement inconsistent per iteration"
+  },
+  "p2WallTreatmentMeasurements": {
+    "stagnationDiscontinuity": {
+      "cell": "BFS cell 1 (downstream_bottom_wall, dWall = 0.0015875 m, k = 10.0)",
+      "atExactZeroUTan": { "uTau": 0.0, "overrideApplied": false, "matrixRowNonZeros": "> 1 (falls back to interior PDE with zero-gradient wall)" },
+      "atNearZeroUTan1eMinus11": { "uTau": 1e-6, "overrideApplied": true, "omegaP": 0.0051213110556302425, "matrixRowNonZeros": 1, "note": "Discontinuous branch jump to ~0.00512 s^-1 vs k-based Menter automatic omega_P > 1000 s^-1" }
+    },
+    "bfsCornerCell0": {
+      "wallFaces": [
+        { "patch": "step_wall", "area": 0.0000403225, "dWall": 0.005291666666666667, "uTau": 0.060394128666431464, "omegaP": 92.78913565036522 },
+        { "patch": "downstream_bottom_wall", "area": 0.00013440833333333333, "dWall": 0.0015875, "uTau": 0.12922661176763042, "omegaP": 661.8096755272029 }
+      ],
+      "currentAreaWeightedAvg": 530.4972,
+      "areaWeightedRms": 582.1545
+    },
+    "wallDistanceParity": {
+      "bfs": { "cells": 336, "maxAllCellDiffPct": 233.333, "meanAllCellDiffPct": 0.932, "worstCellId": 72, "maxFirstLayerDiffPct": 0.0, "meanFirstLayerDiffPct": 0.0 },
+      "naca0012": { "cells": 888, "maxAllCellDiffPct": 170645.611, "meanAllCellDiffPct": 406.191, "worstCellId": 221, "worstCellEuclidM": 0.010719032669651352, "worstCellSstWallDistM": 0.000006277779327651736, "maxFirstLayerDiffPct": 0.8358, "meanFirstLayerDiffPct": 0.0586 }
+    }
+  },
+  "p3ResidualTaxonomy": [
+    { "metric": "r_PDE", "formula": "||b_u - A_u * phi||_2 / ||b_u||_2", "authoritativeFor": "Discrete PDE steady-state equilibrium" },
+    { "metric": "r_lin_impl", "formula": "||b_impl(phi^n) - A_impl * phi*||_2 / ||b_impl(phi^n)||_2", "authoritativeFor": "Inner linear solver convergence on modified relaxed step matrix ONLY" },
+    { "metric": "r_delta_phi", "formula": "||phi^{n+1} - phi^n||_inf / max(mean(phi^{n+1}), eps)", "authoritativeFor": "Iterative movement/stagnation rate ONLY (can be < 0.05 while r_PDE > 0.25 under small alpha)" },
+    { "metric": "r_BC", "formula": "max_{i in W} |phi_i^{n+1} - omega_{P,i}| / max(|omega_{P,i}|, eps)", "authoritativeFor": "Dirichlet wall-adjacent & inlet BC enforcement" },
+    { "metric": "outerTurbulenceGate", "formula": "r_PDE_k < tol && r_PDE_omega < tol && r_BC_omega < tol_BC && kSolveConverged && omegaSolveConverged && r_delta_phi < tol_delta", "authoritativeFor": "Claiming outer SST turbulence convergence" }
+  ],
+  "p5ChangeMatrix": [
+    {
+      "defectId": "DEF-SST-RELAX-01",
+      "priority": "P0",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "lines": "1145-1168",
+      "evidence": "Double-relaxation proof T_{alpha,beta}(phi^n) = phi^n + beta*M_alpha^{-1}*(b_u-A_u*phi^n); Dirichlet wall override residual = 0 after Stage 1, > 0.15 after Stage 2 (beta=0.6).",
+      "proposedMinimalPatch": "Set explicit post-solve beta_k = 1.0 and beta_om = 1.0 when ScalarTransportDiscretizer already applies Patankar implicit relaxation (preserving single-stage implicit alpha_k=0.7, alpha_om=0.5 and exact Dirichlet overrides).",
+      "expectedEffect": "Eliminates wall-BC lag (r_BC -> 0), removes redundant damping (diagonal factor rises from 0.42/0.30 to 0.70/0.50), keeps identical steady-state fixed point.",
+      "regressionTests": ["Phase4CfdCorrectionBlueprint005.test.ts", "Phase4CfdWallTreatmentAndRelaxation004.test.ts", "Phase4CfdSstKomegaMathAudit003.test.ts", "Phase4CfdBfsRootCauseIsolation002.test.ts", "Phase4CfdNaca0012RootCauseAndBfs001.test.ts"],
+      "riskAndRollback": "Low-medium: slightly faster step may trigger mild oscillation on stiff meshes; rollback by restoring beta_k/beta_om or lowering implicit alpha in SstKomegaModel without re-introducing post-override blending."
+    },
+    {
+      "defectId": "DEF-SST-RES-02",
+      "priority": "P0",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "lines": "1058-1073, 1230-1243, 2171-2230",
+      "evidence": "Relaxed residual r_lin_impl < 1e-6 coexists with unrelaxed r_PDE > 1e-2 (and > 0.25 at alpha=0.05); iterationHistory omits linear residuals; convergence gate omits kSolveConverged/omegaSolveConverged.",
+      "proposedMinimalPatch": "Compute unrelaxed r_PDE alongside r_lin_impl (without altering matrix solve), compute r_BC on wall override cells, record all 5 metrics in iterationHistory and convergenceAudit.turbulence, and include linear convergence + r_BC checks in turbulenceConverged.",
+      "expectedEffect": "Eliminates false-positive PDE convergence claims and makes residual trajectories audit-grade.",
+      "regressionTests": ["Phase4CfdCorrectionBlueprint005.test.ts", "Phase4CfdWallTreatmentAndRelaxation004.test.ts"],
+      "riskAndRollback": "Medium: stricter convergence gate may cause previously borderline runs to report MAX_ITERATIONS_REACHED honestly; rollback cleanly via revert."
+    },
+    {
+      "defectId": "DEF-SST-WALL-01",
+      "priority": "P1",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts & src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "lines": "SstKomegaModel.ts:590-601; UnifiedWallShear.ts:282-309",
+      "evidence": "Discontinuous jump from no override at u_tan=0 to omega_P=0.00512 s^-1 at u_tan=1e-11 m/s even with k=10.0 (k-based Menter automatic omega_P > 1000 s^-1).",
+      "proposedMinimalPatch": "Replace velocity-only uTau > 1e-12 guard with continuous Menter automatic wall treatment: u_tau* = max(u_tau_vel, beta*^(1/4)*sqrt(k)), omega_vis = 6*nu/(beta1*d_w^2), omega_log = u_tau*/(sqrt(beta*)*kappa*d_w), omega_P = sqrt(omega_vis^2 + omega_log^2) — no tuning to BFS Xr/H.",
+      "expectedEffect": "Removes stagnation discontinuity and prevents unphysical omega collapse in separation bubbles.",
+      "regressionTests": ["Phase4CfdCorrectionBlueprint005.test.ts", "Phase4CfdSstKomegaMathAudit003.test.ts", "Phase4CfdBfsRootCauseIsolation002.test.ts"],
+      "riskAndRollback": "High physics impact (intentionally changes wall omega_P near separation and buffer layer); gate behind explicit authorization and validate against BFS, NACA 0012, and ZPG flat plate before promoting."
+    },
+    {
+      "defectId": "DEF-SST-WDIST-01",
+      "priority": "P1",
+      "file": "src/engine/cfd3d/solvers/rans/SstWallDistance.ts",
+      "lines": "64-79",
+      "evidence": "Normal-plane footprint heuristic Math.sqrt(rTanSq) <= Math.sqrt(area) collapses wake centerline cell 221 on NACA 0012 to 6.28e-6 m (1707x smaller than true Euclidean distance 0.01072 m) and BFS cell 72 to 0.00159 m (3.33x smaller than 0.00529 m).",
+      "proposedMinimalPatch": "Restrict normal-plane projection strictly to owned wall faces (face.ownerCellId === cell.id) or exact point-to-polygon distance; otherwise use Euclidean distance (preserving Fvm3DNavierStokesSolver safety).",
+      "expectedEffect": "Prevents 1707x wall-distance corruption for any caller invoking SstWallDistance.compute directly (e.g. SstKomegaModel.initialize).",
+      "regressionTests": ["Phase4CfdCorrectionBlueprint005.test.ts", "Phase4CfdSstKomegaMathAudit003.test.ts"],
+      "riskAndRollback": "Low: restores geometric correctness on interior/wake cells without changing first-layer owner wall distance."
+    },
+    {
+      "defectId": "DEF-SST-NAN-01",
+      "priority": "P1",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "lines": "1152-1153, 1185",
+      "evidence": "Math.max(NaN, 1e-10) returns NaN, and reEvaluated.validity from sstModel.evaluate() is ignored inside the outer SIMPLE loop.",
+      "proposedMinimalPatch": "Fail closed (terminationReason = 'DIVERGED', converged = false, break) when !Number.isFinite(rawK) || !Number.isFinite(rawOmega) || !reEvaluated.validity.",
+      "expectedEffect": "Guarantees NaN/Inf cannot propagate silently past the SST update step.",
+      "regressionTests": ["Phase4CfdCorrectionBlueprint005.test.ts"],
+      "riskAndRollback": "Low: only activates on non-finite numerical breakdown."
+    },
+    {
+      "defectId": "DEF-SST-CONST-01",
+      "priority": "P2",
+      "file": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "lines": "633",
+      "evidence": "Hardcoded literal 0.075 instead of SstKomegaConstants.beta1 for low-Re wall omega BC.",
+      "proposedMinimalPatch": "Import and reference SstKomegaConstants.beta1 instead of literal 0.075 (zero numerical change under Menter 2003 constants).",
+      "expectedEffect": "Eliminates duplicate constant risk if SST constants are ever parameterized.",
+      "regressionTests": ["Phase4CfdSstKomegaMathAudit003.test.ts"],
+      "riskAndRollback": "Minimal (zero behavior change with beta1 = 0.075)."
+    }
+  ],
+  "verificationLedger": [
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdCorrectionBlueprint005.test.ts", "exitCode": 0, "result": "1 file passed, 7/7 tests passed" },
+    { "command": "npx tsc --noEmit", "exitCode": 0, "result": "0 TypeScript errors" },
+    { "command": "compile_applet && lint_applet", "exitCode": 0, "result": "Build succeeded and tsc --noEmit lint succeeded" },
+    { "command": "sha256sum (14 protected files + Phase4CfdCorrectionBlueprint005.test.ts)", "exitCode": 0, "result": "13/13 baseline protected files byte-identical + SstWallDistance.ts recorded" }
+  ],
+  "sha256Manifest": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "81e65913447bee052d6fe42692c8b858b1241b5309fec1f155537fa9603f5ad0",
+    "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "53bb203bf6a9bcd8e941ed19a8aa54cf9c3a523ca18cddd54be792986a42b88c",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "9edba75888312edb81fc136878f4a6400e927ecaabdbadc0d3103ddf97a98747",
+    "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "f1d382e79a65e814f52b03be33a985690c77feb6773b1af493608808d69f0e89",
+    "src/engine/cfd3d/solvers/rans/SstWallDistance.ts": "8b15ec65675011f7199e5d53331bc62f875b5c021a9c3cfeb1edefd94d551a89",
+    "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "5e0843b44a08243632defdc66de8ff690186fd801400e4bb516acc740038035b",
+    "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3",
+    "src/engine/validation/__tests__/Phase4CfdCorrectionBlueprint005.test.ts": "382a3a85663c10bb1b7bd5765218fa1a92ec790e185ef65256864009d04fa9d3"
+  }
+}

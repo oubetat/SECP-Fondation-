@@ -1,0 +1,363 @@
+{
+  "missionId": "SECP-PHASE4-CFD-CONVERGENCE-PROVENANCE-AUTHORITY-REMEDIATION-001",
+  "dateUtc": "2026-12-25T08:36:00Z",
+  "verdict": "PARTIAL",
+  "summary": "Remediated P0/P1 convergence authority, domain-size-invariant SST inlet omega derivation, numericalStatus/threshold consistency, full-mesh/full-field SHA-256 provenance integrity, and getCellMomentumBudget operator parity without relaxing thresholds, changing FIRST_ORDER_UPWIND default, altering Gate350 authority, or claiming productionCapable = true.",
+  "hardConstraintsPreserved": {
+    "productionCapable": false,
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "gate350ReadOnlyUntouched": true,
+    "tolerancesRelaxed": false,
+    "cosmeticClosure": false
+  },
+  "rootCauseMatrix": [
+    {
+      "id": "P0-1A",
+      "title": "Standalone IC(0)-PCG pressure Poisson solver & strict SPD fail-closed diagnostics",
+      "rootCause": "Pressure-correction Poisson solve lacked a standalone fail-closed IC(0)-PCG module exposing explicit SPD validation, zero-mean gauge handling without outlet, breakdown detection, and iteration exhaustion reporting.",
+      "remediation": "Created solvePressurePoissonIc0Pcg in src/engine/cfd3d/fvm/PressurePoissonIc0Pcg.ts enforcing positive diagonal & weak diagonal dominance checks, finite RHS/residual checks, IC(0) factorization, zero-mean projection when !hasOutlet, and explicit PoissonFailureReason ('NONE' | 'MAX_ITERATIONS_REACHED' | 'NON_FINITE_RESIDUAL' | 'INVALID_SPD_MATRIX' | 'BREAKDOWN').",
+      "evidence": {
+        "before": "No isolated fail-closed Poisson failure taxonomy guaranteed independent of diagnostic stats capture.",
+        "after": "Phase4CfdConvergenceProvenanceRemediation001 P0-1A passes all 4 checks: maxIterations=1 fails closed (MAX_ITERATIONS_REACHED), converged=true at tol=1e-10, NaN RHS -> NON_FINITE_RESIDUAL, negative/non-dominant diag -> INVALID_SPD_MATRIX."
+      }
+    },
+    {
+      "id": "P0-1B",
+      "title": "Solver convergence authority coupled unconditionally to Poisson PCG outcome",
+      "rootCause": "Poisson status tracking and iteration reporting could remain invisible or uncoupled when capturePoissonStats = false.",
+      "remediation": "Wired Fvm3DNavierStokesSolver.solve unconditionally to solvePressurePoissonIc0Pcg, populating iterationHistory[i].poisson*, convergenceAudit.poisson*, poissonFailureCount, gating pressurePassed on lastPoissonResult.converged, and forcing numericalStatus = 'ILL_CONDITIONED' when Poisson fails.",
+      "evidence": {
+        "before": "When capturePoissonStats = false, Poisson failures did not systematically fail convergenceAudit.pressurePassed and mark ILL_CONDITIONED.",
+        "after": "P0-1B passes with capturePoissonStats = false and poissonMaxIterations = 1: converged=false, pressurePassed=false, poissonFailureReason='MAX_ITERATIONS_REACHED', poissonFailureCount > 0, numericalStatus='ILL_CONDITIONED'."
+      }
+    },
+    {
+      "id": "P0-1C",
+      "title": "Dead pre-clamp velocity explosion branch",
+      "rootCause": "Velocity components were clamped to 20*U_ref before evaluating divergence (>100*U_ref), making the velocity divergence guard dead code.",
+      "remediation": "Track maxUnclampedV prior to velocity clamping, record historyEntry.maxUnclampedVelocityMS, and check maxUnclampedV > 100 * max(U_ref, 1) || |p| > 1e7 before terminating.",
+      "evidence": {
+        "before": "Clamped velocity could never exceed 20*U_ref, suppressing DIVERGED detection on extreme pressure impulses.",
+        "after": "P0-1C verifies under pressure impulse (+/- 5e5 Pa) that converged=false, terminationReason='DIVERGED', numericalStatus='UNSTABLE', while stored field remains safely bounded."
+      }
+    },
+    {
+      "id": "P0-2A",
+      "title": "Domain-size-dependent SST inlet omega derivation replaced with physical specification hierarchy",
+      "rootCause": "SST inlet omega defaulted from mesh.boundingBox characteristic length (1 / L_domain), causing freestream omega to collapse as outer domain size grew and inflating mu_t / mu.",
+      "remediation": "Added exported derivePhysicalInletTurbulence(rho, mu, referenceVelocityMS, bcSpec) with priority EXPLICIT_OMEGA -> EXPLICIT_EDDY_VISCOSITY_RATIO -> EXPLICIT_HYDRAULIC_DIAMETER -> DEFAULT_EDDY_VISCOSITY_RATIO (10.0), zero mesh.boundingBox dependency, and fail-closed validation (INLET_TURBULENCE_INVALID).",
+      "evidence": {
+        "before": "Enlarging domain bounding box collapsed omega_inlet inversely with domain extent.",
+        "after": "P0-2A confirms priority resolution across all 4 modes and rejection of inletOmega <= 0."
+      }
+    },
+    {
+      "id": "P0-2B",
+      "title": "SST domain-size invariance & fail-closed SstKomegaModel inlet validation",
+      "rootCause": "O-grid far-field enlargement degraded freestream omega/nut; SstKomegaModel transport assembly needed strict rejection of invalid explicit inlet arrays.",
+      "remediation": "Bound Fvm3DNavierStokesSolver SST initialization/inlets strictly to derivePhysicalInletTurbulence and added fail-closed checks (SST_INVALID_INLET_BC) in SstKomegaModel.assembleTransportEquations.",
+      "evidence": {
+        "before": "10x bounding box inflation or 4x farFieldRadius growth scaled freestream omega downward.",
+        "after": "P0-2B verifies <1e-12 difference on 10x enlarged duct boundingBox and <20% change on 4x O-grid farFieldRadius (8 -> 32) with farNut/mu < 25. SstKomegaModel throws SST_INVALID_INLET_BC on inletOmega = -1."
+      }
+    },
+    {
+      "id": "P0-3",
+      "title": "Canonical numericalStatus gating & turbulence tolerance parity",
+      "rootCause": "MAX_ITERATIONS_REACHED runs could misreport STABLE, and audit threshold metadata in convergenceAudit.turbulence could diverge from activeTurbTol.",
+      "remediation": "Added computeCanonicalNumericalStatus mapping non-converged -> SENSITIVE, Poisson fail -> ILL_CONDITIONED, diverged -> UNSTABLE, non-finite/bad mesh/bad SPD -> INVALID. Unified audit threshold metadata to activeTurbTol = Math.min(0.05, Math.max(activeMomentumTol * 10, 1e-3)).",
+      "evidence": {
+        "before": "Non-converged runs could carry STABLE status or inconsistent turbulence threshold metadata.",
+        "after": "P0-3 confirms SENSITIVE on 3-iter unconverged run, INVALID on non-finite fields, and exact threshold parity (1e-2 at momentumTol=1e-3; 1e-3 at momentumTol=1e-4)."
+      }
+    },
+    {
+      "id": "P0-4",
+      "title": "Fail-closed provenanceIntegrity & complete mesh/field binary SHA-256 hashing",
+      "rootCause": "Auto-sealed raw meshes and DomainBindingTestUtility bindings could appear undifferentiated from authoritative bindings, and field/mesh hashing truncated beyond sample subsets or incurred JSON serialization overhead.",
+      "remediation": "Added HashUtility.sha256Bytes and HashUtility.hashNumericArrays (binary Float64 DataView), computeFullMeshContentHash(mesh) over all cells and faces, full-field solutionStateHash over cells 0..numCells-1, explicit bindingSource taxonomy ('EXTERNAL_AUTHORITATIVE_BINDING' | 'DOMAIN_BINDING_TEST_UTILITY' | 'INTERNAL_AUTO_SEALED_TEST_UTILITY'), externalTrustVerified gating, and cell-volume/topology tampering detection.",
+      "evidence": {
+        "before": "Cell perturbations past index 100 or raw cell volume tampering could escape hash/provenance detection.",
+        "after": "P0-4 verifies raw mesh and DomainBindingTestUtility get externalTrustVerified=false & valid=false, perturbation at cell #125 alters solutionStateHash, authoritative CAD-CFD binding passes valid=true, and 1.5x cell #5 volume tamper fails with MESH_CONTENT_VOLUME_TAMPERED."
+      }
+    },
+    {
+      "id": "P1",
+      "title": "getCellMomentumBudget operator parity with solver discretization",
+      "rootCause": "Diagnostic momentum balance omitted TVD deferred convection, non-orthogonal cross-diffusion tVec, and WALL_RESOLVED_LOW_RE unified wall shear mode parity.",
+      "remediation": "Updated getCellMomentumBudget to compute distance-weighted gradients, decomposeInternalFaceDiffusionGeometry cross-diffusion, CENTRAL_DIFFERENCE / BOUNDED_SECOND_ORDER_TVD (Van Leer) deferred fluxes, and resolveEffectiveWallTreatmentMode via evaluateUnifiedWallFace.",
+      "evidence": {
+        "before": "Reported momentum budget diverged on skewed grids with TVD and WALL_RESOLVED_LOW_RE.",
+        "after": "P1 verifies non-zero non_orthogonal_cross_diffusion & deferred_convection on skewTan=0.35 mesh with wallMode='WALL_RESOLVED_LOW_RE', upwindScheme='BOUNDED_SECOND_ORDER_TVD', and residual norms < 1e-3 on both interior and wall cells."
+      }
+    }
+  ],
+  "regressionAdjustments": [
+    {
+      "category": "Channel Hydraulic Diameter Specification",
+      "reason": "Internal channel fixtures previously lacked inletHydraulicDiameterM and implicitly relied on removed mesh.boundingBox.max.y heuristic (omega_inlet ~29 s^-1 vs freestream R_mu=10 yielding ~342 s^-1).",
+      "files": [
+        "src/engine/validation/__tests__/Phase4SstBoundedSecondOrder001.test.ts",
+        "src/engine/validation/__tests__/Phase4SstNonOrthogonalAsymptotic001.test.ts",
+        "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts",
+        "src/engine/validation/__tests__/Phase4SstWallTreatmentCfEnergy001.test.ts",
+        "src/engine/validation/__tests__/Phase4SstIndependentQuantitativeClosureAudit001.test.ts"
+      ],
+      "action": "Supplied explicit physical inletHydraulicDiameterM: H (or 0.2) in internal duct test BCs. Zero tolerances relaxed."
+    },
+    {
+      "category": "ADV-TURB-04 Under Exact IC(0)-PCG Projection",
+      "reason": "Exact IC(0)-PCG reduces single-iteration continuity residual to 2.07e-12 while momentum (5.07e-3) and k/eps (0.64/0.92) remain unconverged (converged=false).",
+      "files": [
+        "src/engine/benchmark/turbulence/TurbulenceAdversarialSuite.ts"
+      ],
+      "action": "Updated ADV-TURB-04 to assert !solNonConv.converged && (finalContinuityResidual > 1e-4 || finalMomentumResidual > 1e-4)."
+    }
+  ],
+  "verificationSummary": {
+    "typecheck": {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "errors": 0
+    },
+    "build": {
+      "tool": "compile_applet",
+      "status": "PASSED",
+      "output": "Build succeeded - the applet is compiled"
+    },
+    "lint": {
+      "tool": "lint_applet",
+      "status": "PASSED",
+      "output": "Linting completed successfully ($ timeout 120 tsc --noEmit)"
+    },
+    "vitestSuites": [
+      {
+        "suiteGroup": "Phase 4 Validation Batch A (BoundedSecondOrder, NonOrthogonalAsymptotic, WallShearCoupling)",
+        "filesPassed": 3,
+        "filesTotal": 3,
+        "testsPassed": 18,
+        "testsTotal": 18,
+        "durationSeconds": 116.15,
+        "exitCode": 0
+      },
+      {
+        "suiteGroup": "Phase 4 Validation Batch B (WallTreatmentCfEnergy)",
+        "filesPassed": 1,
+        "filesTotal": 1,
+        "testsPassed": 4,
+        "testsTotal": 4,
+        "durationSeconds": 99.10,
+        "exitCode": 0
+      },
+      {
+        "suiteGroup": "Phase 4 Validation Batch C (IndependentQuantitativeClosureAudit)",
+        "filesPassed": 1,
+        "filesTotal": 1,
+        "testsPassed": 6,
+        "testsTotal": 6,
+        "durationSeconds": 261.87,
+        "exitCode": 0
+      },
+      {
+        "suiteGroup": "Phase 4 Validation Batch D (10 files incl. Phase4CfdConvergenceProvenanceRemediation001 [8/8])",
+        "filesPassed": 10,
+        "filesTotal": 10,
+        "testsPassed": 86,
+        "testsTotal": 86,
+        "durationSeconds": 86.57,
+        "exitCode": 0
+      },
+      {
+        "suiteGroup": "Turbulence Battery, SST, RANS, P4 Executable Convergence (post ADV-TURB-04 fix)",
+        "filesPassed": 6,
+        "filesTotal": 6,
+        "testsPassed": 61,
+        "testsTotal": 61,
+        "durationSeconds": 31.62,
+        "exitCode": 0
+      },
+      {
+        "suiteGroup": "Gate350 & Canonical CAD-CFD Truth/Persistence Adversarial",
+        "filesPassed": 5,
+        "filesTotal": 5,
+        "testsPassed": 74,
+        "testsTotal": 74,
+        "durationSeconds": 4.87,
+        "exitCode": 0
+      },
+      {
+        "suiteGroup": "Conservation Battery, SECP082 Adversarial & Independent Verifier, Gap011 Closure",
+        "filesPassed": 4,
+        "filesTotal": 4,
+        "testsPassed": 32,
+        "testsTotal": 32,
+        "durationSeconds": 26.50,
+        "exitCode": 0
+      },
+      {
+        "suiteGroup": "CFDCADPipeline & SimulationAuthority",
+        "filesPassed": 2,
+        "filesTotal": 2,
+        "testsPassed": 4,
+        "testsTotal": 4,
+        "durationSeconds": 1.75,
+        "exitCode": 0
+      }
+    ],
+    "totalVitestObservedAcrossRuns": {
+      "filesPassed": 32,
+      "filesTotal": 32,
+      "testsPassed": 285,
+      "testsTotal": 285
+    },
+    "runtimeScripts": [
+      {
+        "script": "src/verification/verify-convergence-gate-regression.ts",
+        "exitCode": 0,
+        "result": "PASS"
+      },
+      {
+        "script": "src/verification/verify-canonical-3d-convergence.ts",
+        "exitCode": 0,
+        "result": "PASS (BALL_VALVE, INDUSTRIAL_DRONE, CUSTOM_SOLID, IMPORTED_CYLINDER — zero SOT divergence)"
+      },
+      {
+        "script": "CFDBenchmarkBattery.runCompleteBattery() via npx tsx",
+        "exitCode": 0,
+        "durationSeconds": 288.8,
+        "result": "PASS (passed: 15, failed: 0, unproven: 1 [TC-CFD-B03])"
+      },
+      {
+        "script": "HardAcceptanceGate174.evaluateGate() via npx tsx",
+        "exitCode": 0,
+        "durationSeconds": 290.1,
+        "result": "PASS (verdict: PASS, G174-C01..G174-C08 all true)"
+      }
+    ]
+  },
+  "modifiedAndCreatedFiles": [
+    {
+      "path": "src/engine/cfd3d/fvm/PressurePoissonIc0Pcg.ts",
+      "status": "CREATED",
+      "sha256": "09a44426c979d5c9cca3e65366a2b2805f00b6785e6ce2c8db4ed2ecd6b1bfb5"
+    },
+    {
+      "path": "src/engine/cfd3d/HashUtility.ts",
+      "status": "MODIFIED",
+      "sha256": "0e2250ac0829f8be1c393bf34b08344f9a9e1525ab1f95c72dd32bd23518077c"
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "status": "MODIFIED",
+      "sha256": "e6a04f9e82196b293216f49a5d7b0c2a35c6c5cac2205dc367a4317833e2425f"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "status": "MODIFIED",
+      "sha256": "9edba75888312edb81fc136878f4a6400e927ecaabdbadc0d3103ddf97a98747"
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "status": "MODIFIED",
+      "sha256": "81e65913447bee052d6fe42692c8b858b1241b5309fec1f155537fa9603f5ad0"
+    },
+    {
+      "path": "src/engine/benchmark/turbulence/TurbulenceAdversarialSuite.ts",
+      "status": "MODIFIED",
+      "sha256": "6437ed01af3c42532d4e7da55c08038537ab7aa02b0c50489ec4f1361e31bec1"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4CfdConvergenceProvenanceRemediation001.test.ts",
+      "status": "CREATED",
+      "sha256": "a44f472748f73168a4a767fd9dbd5b0b3dacf7970449d8fcddece8ccd9f624c0"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4SstBoundedSecondOrder001.test.ts",
+      "status": "MODIFIED",
+      "sha256": "e4ebc4de93ee9b8957481fbc5dd182285a0259aed38c6c774e5b9c817ba2d44d"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4SstNonOrthogonalAsymptotic001.test.ts",
+      "status": "MODIFIED",
+      "sha256": "57d42535e67f22553a4009d832caf98dbf00e31c90cef7586222985f90e79242"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts",
+      "status": "MODIFIED",
+      "sha256": "5cfe657fb2a0f4ffaab9df7260415bf7920e5e5678fc83dd93e0886c3a818bca"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4SstWallTreatmentCfEnergy001.test.ts",
+      "status": "MODIFIED",
+      "sha256": "ae51bbd3f924646c0d5bd4a2dd3ef75dc4063fd3f460a4023cbf4258b92e99d4"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4SstIndependentQuantitativeClosureAudit001.test.ts",
+      "status": "MODIFIED",
+      "sha256": "cf8cd91219df9c29240ddee876ba0cb63a9e4796ddea1afaf6339831f9f86860"
+    }
+  ],
+  "readOnlyGate350Manifest": [
+    {
+      "path": "src/engine/certification/HardAcceptanceGate350.ts",
+      "bytes": 43406,
+      "mtimeUtc": "2026-12-25T08:00:49.601718691Z",
+      "sha256": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/certification/Gate350RealNodeBindings.ts",
+      "bytes": 9091,
+      "mtimeUtc": "2026-12-25T08:00:47.071140423Z",
+      "sha256": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/certification/Gate350P0CriticalBindings.ts",
+      "bytes": 57603,
+      "mtimeUtc": "2026-12-25T08:00:46.981678438Z",
+      "sha256": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/certification/Gate350P1RealBindings.ts",
+      "bytes": 39324,
+      "mtimeUtc": "2026-12-25T08:00:47.014023466Z",
+      "sha256": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/release/ProductionArtifactValidator.ts",
+      "bytes": 10683,
+      "mtimeUtc": "2026-12-25T08:00:46.179499609Z",
+      "sha256": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+      "unchanged": true
+    }
+  ],
+  "unprovenRegister": [
+    {
+      "id": "UNPROVEN-01",
+      "area": "Production CFD/SST Qualification",
+      "status": "OPEN (productionCapable = false)",
+      "detail": "External 3D turbulent airfoil/NASA TMR separation & drag-polar validation and full skin-friction uncertainty closure across production geometries remain uncertified."
+    },
+    {
+      "id": "UNPROVEN-02",
+      "area": "TC-CFD-B03 Energy Conservation Benchmark",
+      "status": "UNPROVEN",
+      "detail": "CFDBenchmarkBattery.runCompleteBattery() reports passed=15, failed=0, unproven=1 (TC-CFD-B03 energy transport validation)."
+    },
+    {
+      "id": "UNPROVEN-03",
+      "area": "Single-Process Combined CFDBenchmarkBattery + Gate174 Vitest Runtime",
+      "status": "RUNTIME_TIMEOUT_IN_COMBINED_VITEST",
+      "detail": "Running runCompleteBattery() (~288.8s) and HardAcceptanceGate174.evaluateGate() (~290.1s) sequentially inside one Vitest worker exceeds the 180s/360s runner limits; each passed independently when invoked via npx tsx."
+    },
+    {
+      "id": "UNPROVEN-04",
+      "area": "VCS Diff Verification",
+      "status": "NO_GIT_REPOSITORY",
+      "detail": "Workspace contains no .git directory (git exited 128), so read-only file preservation is established via exact 64-char SHA-256 checksums and pre-edit file timestamps."
+    }
+  ]
+}

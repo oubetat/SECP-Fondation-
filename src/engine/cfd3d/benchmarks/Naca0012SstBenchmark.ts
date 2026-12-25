@@ -9,10 +9,11 @@ import { AirfoilMeshGenerator } from '../mesh/AirfoilMeshGenerator';
 import { Fvm3DNavierStokesSolver } from '../Fvm3DNavierStokesSolver';
 import { GciEngine, GridSolutionEvidence, StrictGciReport } from '../diagnostics/GciEngine';
 import { DomainBindingTestUtility } from '../../crossdomain/DomainBindingTestUtility';
-import { 
-  CFDTruthLevel, 
-  CFDBenchmarkExecutionResult, 
-  CFDBenchmarkRegistryEntry 
+import { LADSON_1988_NACA0012 } from '../../benchmark/cfd/AuthoritativeReferenceData';
+import {
+  CFDTruthLevel,
+  CFDBenchmarkExecutionResult,
+  CFDBenchmarkRegistryEntry
 } from '../truth/CFDTruthTypes';
 
 export class Naca0012SstBenchmark {
@@ -62,7 +63,7 @@ export class Naca0012SstBenchmark {
               passed: report.verdict === 'PASS'
             }
           ],
-          convergenceReached: report.results.iterations > 0,
+          convergenceReached: report.results.status === 'CONVERGED',
           finalResiduals: report.results.convergence,
           hashes: {
             mesh: report.results.hashes.meshHash,
@@ -75,20 +76,34 @@ export class Naca0012SstBenchmark {
     };
   }
 
-  private static solveGridLevel(levelName: 'Fine' | 'Medium' | 'Coarse', nx: number, ny: number, options: { aoa: number; re: number }) {
+  private static solveGridLevel(
+    levelName: 'Fine' | 'Medium' | 'Coarse',
+    nx: number,
+    ny: number,
+    options: { aoa: number; re: number; firstCellHeight?: number; maxIterations?: number }
+  ) {
     console.log(`[SECP-CFD] Executing grid level ${levelName}: nx=${nx}, ny=${ny}`);
 
-    // 1. Generate O-Grid Mesh
-    const fvmMesh = AirfoilMeshGenerator.generateOGrid({
+    const rho = 1.225;
+    const Uinf = 1.0;
+    const chord = 1.0;
+    const spanM = 0.2;
+    const firstCellHeight = options.firstCellHeight ?? 1e-3;
+
+    // 1. Generate O-Grid Mesh with explicit freestream speed & AoA.
+    // AirfoilMeshGenerator.generateOGridWithReport splits far-field faces into INLET/OUTLET directly.
+    const { mesh: fvmMesh, report: meshReport } = AirfoilMeshGenerator.generateOGridWithReport({
       airfoilDesignation: '0012',
-      chord: 1.0,
-      span: 0.2,
+      chord,
+      span: spanM,
       farFieldRadius: 10.0,
       numSurfacePoints: nx,
       numNormalLayers: ny,
       numSpanwiseLayers: 1,
-      firstCellHeight: 1e-4,
-      growthRate: 1.15
+      firstCellHeight,
+      growthRate: 1.15,
+      freestreamSpeedMS: Uinf,
+      angleOfAttackDeg: options.aoa
     });
 
     // 2. Compute Unique Mesh Hash
@@ -98,40 +113,59 @@ export class Naca0012SstBenchmark {
       faces: fvmMesh.faces.length,
       nx,
       ny,
-      sampleCentroids: fvmMesh.cells.slice(0, 10).map(c => [Number(c.centroid.x.toFixed(5)), Number(c.centroid.y.toFixed(5))])
+      aoa: options.aoa,
+      uInf: Uinf,
+      firstCellHeight,
+      allCentroids: fvmMesh.cells.map(c => [Number(c.centroid.x.toFixed(5)), Number(c.centroid.y.toFixed(5)), Number(c.centroid.z.toFixed(5))])
     });
     const meshHash = HashUtility.sha256(meshPayload);
 
-    // 3. Set BCs for AoA
+    // 3. Fail-closed BC verification (replaces former dead FARFIELD mutation loop)
     const aoaRad = (options.aoa * Math.PI) / 180;
-    const cosA = Math.cos(aoaRad);
-    const sinA = Math.sin(aoaRad);
+    const expectedUx = Uinf * Math.cos(aoaRad);
+    const expectedUy = Uinf * Math.sin(aoaRad);
+    let farfieldCount = 0;
+    let inletCount = 0;
+    let outletCount = 0;
+    let wallCount = 0;
+    let maxInletVelErr = 0;
 
     for (const f of fvmMesh.faces) {
       if (f.boundaryType === 'FARFIELD') {
-        const dx = f.centroid.x - 0.5;
-        const dy = f.centroid.y;
-        const dot = dx * cosA + dy * sinA;
-
-        if (dot < 0) {
-          f.boundaryType = 'INLET';
-          f.u_bc = cosA;
-          f.v_bc = sinA;
-          f.w_bc = 0;
-        } else {
-          f.boundaryType = 'OUTLET';
-          f.p_bc = 0;
+        farfieldCount++;
+      } else if (f.boundaryType === 'INLET') {
+        inletCount++;
+        const du = Math.abs((f.u_bc ?? NaN) - expectedUx);
+        const dv = Math.abs((f.v_bc ?? NaN) - expectedUy);
+        const dw = Math.abs((f.w_bc ?? 0) - 0);
+        const err = Math.max(du, dv, dw);
+        if (!Number.isFinite(err)) {
+          throw new Error(`NACA0012_BC_INVALID: Non-finite inlet velocity on face ${f.faceId}`);
         }
+        if (err > maxInletVelErr) maxInletVelErr = err;
+      } else if (f.boundaryType === 'OUTLET') {
+        outletCount++;
+      } else if (f.boundaryType === 'WALL') {
+        wallCount++;
       }
     }
 
-    // 4. Setup Physics & Solver
-    const rho = 1.225;
-    const Uinf = 1.0;
-    const mu = (rho * Uinf * 1.0) / options.re;
+    if (farfieldCount !== 0 || inletCount === 0 || outletCount === 0 || wallCount === 0) {
+      throw new Error(
+        `NACA0012_BC_INVALID: farfield=${farfieldCount}, inlet=${inletCount}, outlet=${outletCount}, wall=${wallCount}`
+      );
+    }
+    if (maxInletVelErr > 1e-6) {
+      throw new Error(
+        `NACA0012_BC_VELOCITY_MISMATCH: max |u_bc - Uinf*(cos a, sin a)| = ${maxInletVelErr} > 1e-6`
+      );
+    }
+
+    // 4. Setup Physics & Solver (keep FIRST_ORDER_UPWIND default & original tolerances)
+    const mu = (rho * Uinf * chord) / options.re;
     const fluid = { densityKgM3: rho, viscosityPaS: mu };
     const config = {
-      maxIterations: 100,
+      maxIterations: options.maxIterations ?? 100,
       continuityTol: 1e-4,
       momentumTol: 1.5e-2,
       underRelaxationVelocity: 0.5,
@@ -141,10 +175,81 @@ export class Naca0012SstBenchmark {
       upwindScheme: 'FIRST_ORDER_UPWIND' as const
     };
 
-    const spanM = 0.2;
-    const referenceAreaM2 = 1.0 * spanM;
+    const referenceAreaM2 = chord * spanM;
     const binding = DomainBindingTestUtility.createSealedCfdBinding(fvmMesh, fluid);
     const solution = Fvm3DNavierStokesSolver.solve(binding, config, undefined, referenceAreaM2, Uinf);
+
+    // Verify solver inflow reference matches requested AoA & Uinf
+    const solverAoA = solution.monitors.reference?.angleOfAttackDeg ?? NaN;
+    const solverUinf = solution.monitors.reference?.Uinf ?? NaN;
+    if (!Number.isFinite(solverAoA) || Math.abs(solverAoA - options.aoa) > 1e-4) {
+      throw new Error(`NACA0012_AOA_MISMATCH: requested=${options.aoa}, solver=${solverAoA}`);
+    }
+    if (!Number.isFinite(solverUinf) || Math.abs(solverUinf - Uinf) > 1e-6) {
+      throw new Error(`NACA0012_UINF_MISMATCH: requested=${Uinf}, solver=${solverUinf}`);
+    }
+
+    // Wind-axis pressure vs viscous decomposition (independent of solver body-axis labels)
+    const cosA = Math.cos(aoaRad);
+    const sinA = Math.sin(aoaRad);
+    const qInf = 0.5 * rho * Uinf * Uinf;
+    const qS = Math.max(qInf * referenceAreaM2, 1e-12);
+    const fp = solution.monitors.forces?.pressure ?? { Fx: 0, Fy: 0, Fz: 0 };
+    const fv = solution.monitors.forces?.viscous ?? { Fx: 0, Fy: 0, Fz: 0 };
+    const dragPressureN = fp.Fx * cosA + fp.Fy * sinA;
+    const dragViscousN = fv.Fx * cosA + fv.Fy * sinA;
+    const liftPressureN = -fp.Fx * sinA + fp.Fy * cosA;
+    const liftViscousN = -fv.Fx * sinA + fv.Fy * cosA;
+    const forceDecomposition = {
+      bodyAxis: { pressure: fp, viscous: fv },
+      windAxis: {
+        dragPressureN,
+        dragViscousN,
+        dragTotalN: dragPressureN + dragViscousN,
+        liftPressureN,
+        liftViscousN,
+        liftTotalN: liftPressureN + liftViscousN
+      },
+      coefficients: {
+        cdPressure: dragPressureN / qS,
+        cdViscous: dragViscousN / qS,
+        cdTotal: (dragPressureN + dragViscousN) / qS,
+        clPressure: liftPressureN / qS,
+        clViscous: liftViscousN / qS,
+        clTotal: (liftPressureN + liftViscousN) / qS
+      },
+      solverReferenceAreaM2: referenceAreaM2,
+      dynamicPressurePa: qInf
+    };
+
+    const bcAudit = {
+      farfieldCount,
+      inletCount,
+      outletCount,
+      wallCount,
+      requestedAoADeg: options.aoa,
+      solverAoADeg: solverAoA,
+      requestedUinfMS: Uinf,
+      solverUinfMS: solverUinf,
+      expectedUx,
+      expectedUy,
+      maxInletVelErr
+    };
+
+    const lastIter = solution.iterationHistory.length > 0
+      ? solution.iterationHistory[solution.iterationHistory.length - 1]
+      : undefined;
+    const residualHistoryTail = solution.iterationHistory.slice(-10).map(h => ({
+      iteration: h.iteration,
+      continuityResidual: h.continuityResidual,
+      uMomentumResidual: h.uMomentumResidual,
+      vMomentumResidual: h.vMomentumResidual,
+      kResidual: h.kResidual,
+      omegaResidual: h.omegaResidual,
+      pressureChange: h.pressureChange,
+      globalMassImbalanceKgS: h.globalMassImbalanceKgS,
+      maxVelocityMS: h.maxVelocityMS
+    }));
 
     // SECP-CFD-FORENSIC-017: Diagnostic Continuation (+50 iters)
     const hotStartConfig = { ...config, maxIterations: 50 };
@@ -199,10 +304,13 @@ export class Naca0012SstBenchmark {
       }
     }
 
+    const wallCoords = fvmMesh.faces
+      .filter(f => f.boundaryType === 'WALL')
+      .map(f => [Number(f.centroid.x.toFixed(6)), Number(f.centroid.y.toFixed(6))]);
     const evidence: GridSolutionEvidence = {
       meshHash,
       solutionStateHash: solution.solutionStateHash || '',
-      geometryHash: fvmMesh.meshId.includes('0012') ? 'naca-0012-analytical-hash' : undefined,
+      geometryHash: HashUtility.sha256(JSON.stringify({ airfoil: 'NACA0012', wallCoords })),
       CL: solution.monitors.liftCoefficientCl,
       CD: solution.monitors.dragCoefficientCd,
       Cm: solution.monitors.pitchingMomentCm,
@@ -225,6 +333,11 @@ export class Naca0012SstBenchmark {
 
     return {
       fvmMesh,
+      meshReport,
+      bcAudit,
+      forceDecomposition,
+      lastIter,
+      residualHistoryTail,
       solution,
       evidence
     };
@@ -236,6 +349,8 @@ export class Naca0012SstBenchmark {
     aoa: number;
     re: number;
     mach: number;
+    firstCellHeight?: number;
+    maxIterations?: number;
   }) {
     console.log(`[SECP-CFD] Starting Forensic Provenance Multi-Grid Benchmark: NACA 0012, AoA=${options.aoa}°, Re=${options.re.toExponential(2)}`);
 
@@ -360,8 +475,29 @@ export class Naca0012SstBenchmark {
       mesh: {
         cells: fineResult.fvmMesh.cells.length,
         faces: fineResult.fvmMesh.faces.length,
-        quality: fineResult.fvmMesh.quality.meshQualityStatus
+        quality: fineResult.fvmMesh.quality.meshQualityStatus,
+        ogridAccepted: fineResult.meshReport.accepted,
+        rejectionReasons: fineResult.meshReport.rejectionReasons,
+        growthRateEffective: fineResult.meshReport.growthRateEffective,
+        maxNonOrthogonalityDeg: fineResult.meshReport.quality.maxNonOrthogonalityDeg,
+        minOrthogonalityDeg: 90 - fineResult.meshReport.quality.maxNonOrthogonalityDeg,
+        maxSkewness: fineResult.meshReport.quality.maxSkewness,
+        maxCellClosureError: fineResult.meshReport.quality.maxCellClosureError,
+        wallDistance: fineResult.meshReport.wallDistance
       },
+      bcAudit: fineResult.bcAudit,
+      forceDecomposition: fineResult.forceDecomposition,
+      residualHistoryTail: fineResult.residualHistoryTail,
+      forceStability: fineSol.convergenceAudit?.forceStability,
+      finalResiduals: fineResult.lastIter
+        ? {
+            continuity: fineResult.lastIter.continuityResidual,
+            uMomentum: fineResult.lastIter.uMomentumResidual,
+            vMomentum: fineResult.lastIter.vMomentumResidual,
+            k: fineResult.lastIter.kResidual,
+            omega: fineResult.lastIter.omegaResidual
+          }
+        : undefined,
       provenance: {
         evidenceStatus: outletScalingInvariant && strictGci.numericallyValid ? 'LIVE_EXECUTION_DERIVED' : 'CONTRADICTORY',
         fixturesPresent: !(fineSol.solutionStateHash && fineSol.forceStateHash && fineSol.totalIterations > 0),
@@ -369,7 +505,28 @@ export class Naca0012SstBenchmark {
         outletScalingDisclosed: true,
         noEvidenceContradictions: outletScalingInvariant
       },
-      verdict: fineSol.converged && strictGci.validated && outletScalingInvariant ? ('PASS' as const) : ('NOT_PROVEN' as const)
+      validationScope: LADSON_1988_NACA0012.validationScope,
+      dnsQualified: false,
+      referenceComparison: {
+        citation: LADSON_1988_NACA0012.citation,
+        expectedRe: LADSON_1988_NACA0012.reynoldsNumber,
+        expectedMach: LADSON_1988_NACA0012.machNumber,
+        expectedAoA: LADSON_1988_NACA0012.angleOfAttackDeg,
+        referenceCl: LADSON_1988_NACA0012.referenceCl,
+        referenceCd: LADSON_1988_NACA0012.referenceCd,
+        computedCl: fineMonitors.liftCoefficientCl,
+        computedCd: fineMonitors.dragCoefficientCd,
+        clRelError: Math.abs(fineMonitors.liftCoefficientCl - LADSON_1988_NACA0012.referenceCl) / LADSON_1988_NACA0012.referenceCl,
+        cdRelError: Math.abs(fineMonitors.dragCoefficientCd - LADSON_1988_NACA0012.referenceCd) / LADSON_1988_NACA0012.referenceCd
+      },
+      verdict:
+        fineSol.converged &&
+        strictGci.validated &&
+        outletScalingInvariant &&
+        Math.abs(fineMonitors.liftCoefficientCl - LADSON_1988_NACA0012.referenceCl) / LADSON_1988_NACA0012.referenceCl <= 0.15 &&
+        Math.abs(fineMonitors.dragCoefficientCd - LADSON_1988_NACA0012.referenceCd) / LADSON_1988_NACA0012.referenceCd <= 0.15
+          ? ('PASS' as const)
+          : ('NOT_PROVEN' as const)
     };
 
     return report;

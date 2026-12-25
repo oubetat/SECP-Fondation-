@@ -110,6 +110,7 @@ export interface EnergyConservationMetrics {
   interiorTurbulentDissipationW?: number;
   wallFunctionSubgridDissipationW?: number;
   wallTotalPowerW?: number;
+  movingWallPowerInputW?: number;
   pressureWorkInletW?: number;
   pressureWorkOutletW?: number;
   kineticEnergyInflowW?: number;

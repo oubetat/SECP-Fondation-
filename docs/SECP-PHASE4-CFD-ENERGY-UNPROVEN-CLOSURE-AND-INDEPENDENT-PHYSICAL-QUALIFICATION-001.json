@@ -1,0 +1,400 @@
+{
+  "missionId": "SECP-PHASE4-CFD-ENERGY-UNPROVEN-CLOSURE-AND-INDEPENDENT-PHYSICAL-QUALIFICATION-001",
+  "generatedAt": "2026-12-25T00:49:10-08:00",
+  "verdict": "PARTIAL — NUMERICAL CLOSURE VERIFIED, PHYSICAL QUALIFICATION INCOMPLETE",
+  "productionCapable": false,
+  "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+  "solverModified": false,
+  "gate350OrValidatorModified": false,
+  "tolerancesRelaxed": false,
+  "priorTurnFailedCommandForensics": [
+    {
+      "index": 1,
+      "command": "git status -s && git diff ...",
+      "exitCode": 128,
+      "rootCause": "No .git repository exists in the workspace.",
+      "resolution": "Not a code or test failure; integrity verified via SHA-256 manifest."
+    },
+    {
+      "index": 2,
+      "command": "npx vitest run src/engine/simulation/__tests__/SimulationAuthority.test.ts src/engine/cfd3d/__tests__/CFDCADPipeline.test.ts",
+      "exitCode": 1,
+      "rootCause": "Incorrect test paths supplied in command.",
+      "resolution": "Re-ran actual paths (src/engine/crossdomain/__tests__/SimulationAuthority.test.ts and src/engine/cad-kernel/cfd/__tests__/CFDCADPipeline.test.ts): 2/2 files, 4/4 tests passed, exit 0."
+    },
+    {
+      "index": 3,
+      "command": "find src -name \"*SimulationAuthority*\" ...",
+      "exitCode": null,
+      "rootCause": "Transient HTTP 429 RESOURCE_EXHAUSTED control-plane error.",
+      "resolution": "Retried via grep -rnE ... -l, exit 0."
+    }
+  ],
+  "p0EnergyVerification": {
+    "tcCfdB03RootCause": {
+      "primaryCause": "Fvm3DNavierStokesSolver is strictly steady-state isothermal incompressible (no temperature, enthalpy, thermal conductivity, or buoyancy PDE). EnergyEquationAdapter.assemble() is an empty stub and EnergyEquationSolver.ts is uncoupled.",
+      "gateConstraint": "HardAcceptanceGate174 check G174-C04 explicitly enforces scores.energyConservationScore === 0 && unprovenCount >= 1, so TC-CFD-B03 must remain UNPROVEN for thermal energy.",
+      "secondaryGaps": [
+        "TC-CFD-B03 configures maxIterations=20 < effectiveMinIterations=30, guaranteeing non-convergence on the exact benchmark configuration.",
+        "CFDConservationAuditor.auditEnergyConservation() returned qualitative UNPROVEN with zero quantitative mechanical energy metrics."
+      ]
+    },
+    "independentAuditorModule": "src/engine/benchmark/cfd/IndependentEnergyLedgerAuditor.ts",
+    "tcCfdB03Exact20Iter": {
+      "mesh": "6x4x2",
+      "maxIterations": 20,
+      "effectiveMinIterations": 30,
+      "converged": false,
+      "numericalStatus": "SENSITIVE",
+      "terminationReason": "MAX_ITERATIONS_REACHED",
+      "checks": {
+        "continuityPassed": true,
+        "continuityL1": 4.2873e-15,
+        "momentumPassed": true,
+        "momentumLinf": 1.9077e-5,
+        "velocityPassed": true,
+        "velocityCorrection": 1.2287e-5,
+        "pressurePassed": true,
+        "forceStabilityPassed": false,
+        "turbulencePassed": true
+      },
+      "mechanicalEnergyLedgerW": {
+        "inletKineticEnergyW": 0.00098000,
+        "outletKineticEnergyW": 0.00130219,
+        "netKineticEnergyFluxW": -0.00032219,
+        "inletPressureWorkCellCenterW": 0.00469050,
+        "inletPressureWorkExtrapolatedW": 0.00531216,
+        "outletPressureWorkW": 0.0,
+        "wallShearPowerTotalW": 0.00314221,
+        "movingWallPowerInputW": 0.0,
+        "interiorMolecularDissipationW": 0.00107427,
+        "totalEffectiveDissipationCellCenterW": 0.00421648,
+        "volumetricSourcesW": 0.0,
+        "volumetricSinksW": 0.0,
+        "storageRateW": 0.0,
+        "mechanicalResidualW": 0.00015183,
+        "mechanicalRelativeErrorPct": 3.237,
+        "mechanicalRelativeErrorExtrapolatedPPct": 14.561
+      },
+      "thermalEnergyLedger": {
+        "thermalEquationCoupled": false,
+        "thermalStatus": "UNPROVEN",
+        "wallHeatTransferW": null,
+        "enthalpyInletW": null,
+        "enthalpyOutletW": null,
+        "thermalResidualW": null
+      },
+      "validationWithIntegrityHash": {
+        "valid": true,
+        "violations": []
+      },
+      "validationWithRequireThermalClosure": {
+        "valid": false,
+        "violations": [
+          "THERMAL_ENERGY_CLOSURE_REQUIRED_BUT_UNPROVEN"
+        ]
+      }
+    },
+    "tcCfdB03Refinement200Iter": [
+      {
+        "mesh": "6x4x2",
+        "cells": 48,
+        "converged": true,
+        "iterations": 30,
+        "continuityL1": 1.5459e-16,
+        "momentumLinf": 3.1073e-7,
+        "deltaPPa": 2.9314,
+        "massErrorPct": 0.0,
+        "mechRelativeErrorCellCenterPct": 3.233,
+        "mechRelativeErrorExtrapPPct": 14.559,
+        "notes": null
+      },
+      {
+        "mesh": "12x8x2",
+        "cells": 192,
+        "converged": false,
+        "iterations": 200,
+        "continuityL1": 2.5471e-16,
+        "momentumLinf": 1.6595e-16,
+        "pressureCorrection": 0.0,
+        "deltaPPa": 3.3400,
+        "massErrorPct": 5.93e-12,
+        "mechRelativeErrorCellCenterPct": 3.047,
+        "mechRelativeErrorExtrapPPct": 11.763,
+        "notes": "DEF-EUC-01 false PCG BREAKDOWN / ILL_CONDITIONED at machine-zero residuals"
+      },
+      {
+        "mesh": "18x12x2",
+        "cells": 432,
+        "converged": true,
+        "iterations": 30,
+        "continuityL1": 7.1386e-17,
+        "momentumLinf": 5.6410e-7,
+        "deltaPPa": 3.4238,
+        "massErrorPct": 4.43e-14,
+        "mechRelativeErrorCellCenterPct": 2.833,
+        "mechRelativeErrorExtrapPPct": 10.488,
+        "notes": null
+      }
+    ],
+    "uncoupledEnergyEquationSolverChecks": [
+      {
+        "case": "1D_conduction_Lx_1.0m",
+        "converged": true,
+        "maxAbsErrorK": 6.52e-11,
+        "energyInW": 20.0,
+        "energyOutW": 20.0,
+        "relativeImbalance": 3.51e-12
+      },
+      {
+        "case": "1D_conduction_Lx_0.4m",
+        "converged": true,
+        "maxAbsErrorK": 3.13e-11,
+        "energyInW": 50.0,
+        "energyOutW": 50.0,
+        "relativeImbalance": 1.71e-12,
+        "defectNote": "Works only because boundaryType === 'OUTLET' short-circuits hardcoded x > 1.0 - 1e-4 check (DEF-EUC-03)."
+      },
+      {
+        "case": "negative_volumetric_sink_minus_5000_W_m3",
+        "energyInW": -4.69e-11,
+        "energyOutW": 0.0,
+        "relativeImbalance": 4.69e-11,
+        "defectNote": "Line 555 adds negative volumetric sinks into energyIn instead of energyOut (DEF-EUC-03)."
+      }
+    ],
+    "movingWallEnergyFixVerification": {
+      "couette_16x16x1": {
+        "movingWallPowerInputW": 0.0005000000000003141,
+        "wallShearPowerW": 0.0000312500000000381,
+        "interiorMolecularDissipationW": 0.00046874999999996204,
+        "residualW": 1.017e-15,
+        "independentAuditorRelErrorPct": 2.034e-10,
+        "legacyConservationEnforcementEngineRelErrorPct": 99.9999999998594,
+        "legacyVerdict": "REJECT (DEF-EUC-02)"
+      },
+      "lidDrivenCavity_20x20x1": {
+        "movingWallPowerInputW": 0.00147274,
+        "wallShearPowerW": 0.00083059,
+        "interiorMolecularDissipationW": 0.00045032,
+        "residualW": 0.00019183,
+        "independentAuditorRelErrorPct": 13.025,
+        "legacyConservationEnforcementEngineRelErrorPct": 100.0,
+        "legacyVerdict": "REJECT (DEF-EUC-02)"
+      }
+    }
+  },
+  "p1IndependentQualificationMatrix": [
+    {
+      "caseId": "QUAL-LAM-POIS-2D",
+      "name": "2D Plane Poiseuille (SYMMETRY Z)",
+      "referenceSource": "Exact analytical parabolic solution (Uc/Ub=1.5, dpdx=3.0)",
+      "geometryAndBC": "L=2.0m, H=0.2m, W=0.1m, Re_H=20, INLET/OUTLET/WALL/SYMMETRY",
+      "meshes": [
+        { "mesh": "16x8x1", "converged": true, "iterations": 30, "Uc": 1.4545, "UcRelErrPct": 3.030, "dpdx": 2.9091, "dpdxRelErrPct": 3.030, "mechErrPct": 1.872 },
+        { "mesh": "32x16x1", "converged": true, "iterations": 32, "Uc": 1.4882, "UcRelErrPct": 0.784, "dpdx": 2.9772, "dpdxRelErrPct": 0.759, "mechErrPct": 1.750 },
+        { "mesh": "48x24x1", "converged": true, "iterations": 52, "Uc": 1.4942, "UcRelErrPct": 0.384, "dpdx": 2.9918, "dpdxRelErrPct": 0.273, "mechErrPct": 1.812 }
+      ],
+      "roacheGciFs125": {
+        "Uc": { "r21": 1.5, "r32": 2.0, "R": 0.1778, "monotonic": true, "observedOrderP": 2.0677, "gciFinePct": 0.3819, "asymptoticRatio": 1.0040 },
+        "dpdx": { "R": 0.2137, "monotonic": true, "observedOrderP": 1.7603, "gciFinePct": 0.5841, "asymptoticRatio": 1.0049 }
+      },
+      "classification": "VERIFIED AGAINST REFERENCE"
+    },
+    {
+      "caseId": "QUAL-LAM-DUCT-3D",
+      "name": "3D Rectangular Duct 2:1 (WALL Z)",
+      "referenceSource": "Shah & London (1978) / Boussinesq series (Uc/Ub=1.9918)",
+      "geometryAndBC": "L=1.0m, H=0.2m, W=0.1m, Re_H=20, INLET/OUTLET/WALL/WALL",
+      "meshes": [
+        { "mesh": "20x10x5", "converged": true, "iterations": 30, "Uc": 1.8651, "relErrVs3DBoussinesqPct": 6.363, "relErrVs2DPlatePct": 24.338, "mechErrPct": 1.147 },
+        { "mesh": "30x15x6", "converged": true, "iterations": 32, "Uc": 1.8665, "relErrVs3DBoussinesqPct": 6.289, "mechErrPct": 1.086 }
+      ],
+      "roacheGciFs125": null,
+      "classification": "VERIFIED NUMERICAL PROPERTY"
+    },
+    {
+      "caseId": "QUAL-LAM-COUETTE",
+      "name": "Planar Couette Flow",
+      "referenceSource": "Exact analytical linear shear (tauW=0.02 Pa)",
+      "geometryAndBC": "Lx=0.5m, Ly=0.05m, Uwall=1.0m/s, Re_H=61.25",
+      "meshes": [
+        { "mesh": "8x8x1", "tauErrPct": 7.41e-12, "profileL2Pct": 2.98e-12, "contL1": 1.35e-16, "momLinf": 2.83e-16, "converged": false, "note": "DEF-EUC-01 BREAKDOWN" },
+        { "mesh": "16x16x1", "tauErrPct": 6.28e-11, "profileL2Pct": 3.63e-11, "contL1": 8.07e-17, "momLinf": 1.14e-13, "converged": false, "note": "DEF-EUC-01 BREAKDOWN" },
+        { "mesh": "24x24x1", "tauErrPct": 0.00100, "profileL2Pct": 0.000297, "contL1": 6.27e-17, "momLinf": 1.88e-7, "converged": false }
+      ],
+      "roacheGciFs125": null,
+      "classification": "VERIFIED NUMERICAL PROPERTY"
+    },
+    {
+      "caseId": "QUAL-LAM-CAVITY-RE100",
+      "name": "Lid-Driven Cavity Re=100 (SYMMETRY Z)",
+      "referenceSource": "Ghia, Ghia & Shin (1982) (minU=-0.21090 at y=0.4531)",
+      "geometryAndBC": "Unit square, SYMMETRY Z, Re=100",
+      "meshes": [
+        { "mesh": "10x10x1", "minU": -0.1484, "yMinU": 0.450, "centerlineL2Pct": 18.737, "contL1": 3.00e-16, "momLinf": 1.08e-13, "converged": false },
+        { "mesh": "20x20x1", "minU": -0.1755, "yMinU": 0.475, "centerlineL2Pct": 12.157, "contL1": 4.46e-16, "momLinf": 5.01e-7, "converged": false, "note": "DEF-EUC-01 BREAKDOWN" },
+        { "mesh": "30x30x1", "minU": -0.1863, "yMinU": 0.483, "centerlineL2Pct": 9.056, "contL1": 5.12e-16, "momLinf": 1.206e-3, "converged": false }
+      ],
+      "roacheGciFs125": {
+        "minU": { "R": 0.3968, "monotonic": true, "observedOrderP": 0.6952, "gciFinePct": 22.222, "asymptoticRatio": 1.0614 }
+      },
+      "classification": "UNPROVEN"
+    },
+    {
+      "caseId": "QUAL-TURB-SST-CHANNEL",
+      "name": "Turbulent SST k-omega Channel Flow",
+      "referenceSource": "Dean (1978) empirical correlation (Cf=0.0048815, Uc/Ub=1.1290)",
+      "geometryAndBC": "Re_H=50,011, L/H=60, H=0.2m, Ub=3.65184m/s, inletHydraulicDiameterM=0.2m, FOU",
+      "meshes": [
+        {
+          "mesh": "LogLaw_32x16_FOU",
+          "converged": true,
+          "iterations": 73,
+          "yPlusMean": 76.09,
+          "yPlusRange": [74.72, 88.24],
+          "Cf": 0.0047475,
+          "CfRelErrPct": -2.745,
+          "UcOverUb": 1.0953,
+          "mechErrCellCenterPct": 0.225,
+          "mechErrExtrapPPct": 2.041,
+          "totalWithTkeErrPct": 25.580,
+          "tkeErrPct": 0.055,
+          "wallSubgridW": 0.2112,
+          "tkeProdWallW": 0.0701,
+          "tkeProdIntW": 0.0482
+        },
+        {
+          "mesh": "LogLaw_32x32_FOU",
+          "converged": true,
+          "iterations": 120,
+          "yPlusMean": 38.13,
+          "yPlusRange": [37.41, 45.44],
+          "Cf": 0.0047694,
+          "CfRelErrPct": -2.297,
+          "UcOverUb": 1.0978,
+          "mechErrCellCenterPct": 0.244,
+          "mechErrExtrapPPct": 2.468,
+          "totalWithTkeErrPct": 15.192,
+          "tkeErrPct": 0.191,
+          "wallSubgridW": 0.1504,
+          "tkeProdWallW": 0.0736,
+          "tkeProdIntW": 0.0736
+        },
+        {
+          "mesh": "LowRe_32x40_FOU",
+          "converged": true,
+          "iterations": 163,
+          "yPlusMean": 0.90,
+          "yPlusRange": [0.88, 1.14],
+          "Cf": 0.0045727,
+          "CfRelErrPct": -6.326,
+          "UcOverUb": 1.1000,
+          "mechErrCellCenterPct": 0.732,
+          "mechErrExtrapPPct": 3.436,
+          "totalWithTkeErrPct": 0.958,
+          "tkeErrPct": 0.212,
+          "intTurbDissUnweightedW": 0.1704,
+          "intTurbDissWeightedW": 0.1648,
+          "wallSubgridW": 0.0
+        }
+      ],
+      "classification": "VERIFIED AGAINST REFERENCE"
+    },
+    {
+      "caseId": "QUAL-UNPROVEN-SUITE",
+      "name": "Remaining Unproven Benchmarks (TC-CFD-B03 thermal, NACA 0012, ZPG Flat Plate, Backward-Facing Step, Low-Re 3D y+~0.1)",
+      "classification": "UNPROVEN",
+      "reasons": [
+        "TC-CFD-B03 thermal equation uncoupled (isothermal solver).",
+        "BackwardFacingStepBenchmark.ts models a plain rectangular block with no step (DEF-EUC-04).",
+        "ZpgFlatPlateBenchmark.ts uses bcSide='WALL' creating a closed channel, not an open ZPG plate (DEF-EUC-04).",
+        "Naca0012SstBenchmark.ts hashes cells.slice(0, 10) and reports convergenceReached from iterations > 0 rather than solution.converged (DEF-EUC-04).",
+        "Low-Re 3D y+~0.1 not independently qualified against DNS."
+      ]
+    }
+  ],
+  "p2AdversarialReview": {
+    "pressureConvergenceCannotMaskFailure": "PASS (P2-1 verified: poissonConverged=true, relRes<1e-8, contL1<1e-4 while momentumPassed=false, turbulencePassed=false, converged=false, numericalStatus=SENSITIVE)",
+    "energyResidualCannotBeOmitted": "PASS (P0-3 verified: omitted mechanicalResidualW, NaN storageRateW, forged zero residual, fabricated thermalStatus=VERIFIED, and tampered SHA-256 hash all fail closed)",
+    "meshRefinementPreservesPhysicalBCs": "PASS (P2-3 verified: kInlet/omegaInlet identical and mdotIn invariant to <1e-12 across 8x4 -> 16x8 refinement)",
+    "provenanceDoesNotImplyPhysicalCorrectness": "PASS (P2-4 verified: valid externalTrustVerified provenance still reports converged=false and SENSITIVE at 3 iterations)",
+    "defectRegister": [
+      {
+        "id": "DEF-EUC-01",
+        "severity": "HIGH",
+        "file": "src/engine/cfd3d/fvm/PressurePoissonIc0Pcg.ts",
+        "lines": "170, 298",
+        "description": "Machine-zero underflow mismatch (bpNorm <= 1e-18 vs rzOld <= 1e-30) causes false BREAKDOWN / ILL_CONDITIONED / converged=false when bpNorm lands in (1e-18, 1e-15) on already-converged machine-zero solutions (TC-CFD-B03 12x8x2, Couette 8x8 & 16x16, Cavity 10x10 & 20x20)."
+      },
+      {
+        "id": "DEF-EUC-02",
+        "severity": "HIGH",
+        "file": "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts",
+        "description": "Omits moving-wall shaft/shear power input F_{wall->fluid} . U_wall, causing 99.9999999998594% false energy error (REJECT) on exact laminar Couette and 100% error on Lid-Driven Cavity."
+      },
+      {
+        "id": "DEF-EUC-03",
+        "severity": "MEDIUM",
+        "file": "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts",
+        "lines": "338-339, 555",
+        "description": "Hardcodes fCentroid.x > 1.0 - 1e-4 for east boundary detection and accumulates negative volumetric sinks (Q_vol < 0) into energyIn instead of energyOut."
+      },
+      {
+        "id": "DEF-EUC-04",
+        "severity": "HIGH",
+        "files": [
+          "BackwardFacingStepBenchmark.ts",
+          "ZpgFlatPlateBenchmark.ts",
+          "Naca0012SstBenchmark.ts",
+          "LidDrivenCavityBenchmark.ts"
+        ],
+        "description": "BFS uses a plain rectangular block (no step); ZPG Flat Plate sets bcSide='WALL' (closed channel); NACA 0012 & Lid-Driven Cavity set convergenceReached from iterations > 0 / history length instead of solution.converged; NACA 0012 hashes only cells.slice(0, 10)."
+      }
+    ]
+  },
+  "verificationExecution": {
+    "vitest": {
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdEnergyUnprovenClosure001.test.ts",
+      "exitCode": 0,
+      "filesPassed": 1,
+      "filesTotal": 1,
+      "testsPassed": 8,
+      "testsTotal": 8,
+      "durationSeconds": 40.58
+    },
+    "lintApplet": {
+      "command": "timeout 120 tsc --noEmit",
+      "status": "PASS"
+    },
+    "compileApplet": {
+      "status": "PASS",
+      "notes": "First parallel run timed out due to concurrent CPU contention alongside Vitest and redundant tsc; clean co-executed compile_applet + lint_applet both succeeded."
+    }
+  },
+  "sha256Manifest": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+    "src/engine/benchmark/cfd/IndependentEnergyLedgerAuditor.ts": "e25b67d5578cdff3fda099c71097bb30dee503b3a37db001b6514cf400588433",
+    "src/engine/validation/__tests__/Phase4CfdEnergyUnprovenClosure001.test.ts": "294bedc1440e2cbf8efd7842b8a2ebd5ed4387b59bc5c94562ce155e998743c8",
+    "src/engine/benchmark/cfd/CFDBenchmarkCaseRegistry.ts": "eeb8949f1cfa9210e986740d0a68fa2b91c243a145599a017b5d1f82508bdafe",
+    "src/engine/benchmark/cfd/CFDConservationAuditor.ts": "8e6d8d85155678629c5dd697ccb568aa48b093faf16b8ccb9f7b026e586d7666",
+    "src/engine/benchmark/cfd/CFDRunner.ts": "3c934d7b0195bcdbc5aa3860e3570fb07916b39fdbd557eaced0710d7bd25f9b",
+    "src/engine/benchmark/cfd/HardAcceptanceGate174.ts": "6b3f25a2b0731df212ac2e98e97f37577647112c5b1cb6a3085c35b83d9b7f4c",
+    "src/engine/cfd3d/fvm/PressurePoissonIc0Pcg.ts": "09a44426c979d5c9cca3e65366a2b2805f00b6785e6ce2c8db4ed2ecd6b1bfb5",
+    "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts": "a76827473bf21375ad5f3aa9a3ecaace008aabdfb22efa4e31c54e84a8313287",
+    "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "9a5cbab61fc7308878af400aead40b9f056b2f4dfa28d4bef8660f19e4e8fa52",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "81e65913447bee052d6fe42692c8b858b1241b5309fec1f155537fa9603f5ad0"
+  },
+  "remainingUnprovenItems": [
+    "TC-CFD-B03 coupled thermal energy conservation (solver is isothermal incompressible)",
+    "Lid-Driven Cavity Re=100 (GCI_fine=22.222%, DEF-EUC-01 breakdown on fine grids, coarse centerline error)",
+    "NACA 0012 SST airfoil validation (benchmark convergence flag & hash defect DEF-EUC-04)",
+    "ZPG turbulent flat plate (closed channel side BC defect DEF-EUC-04)",
+    "Backward-facing step separation/reattachment (missing step geometry DEF-EUC-04)",
+    "Low-Re 3D turbulent channel y+~0.1 vs DNS"
+  ]
+}

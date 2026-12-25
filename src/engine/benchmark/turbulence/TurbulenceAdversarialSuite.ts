@@ -136,17 +136,21 @@ export class TurbulenceAdversarialSuite {
 
     const bindingNonConv = DomainBindingTestUtility.createSealedCfdBinding(mesh, fluid);
     const solNonConv = Fvm3DNavierStokesSolver.solve(bindingNonConv, bcNormal, nonConvConfig);
-    const isNotConverged = !solNonConv.converged && solNonConv.finalContinuityResidual > 1e-4;
+    const isNotConverged =
+      !solNonConv.converged &&
+      (solNonConv.finalContinuityResidual > 1e-4 || solNonConv.finalMomentumResidual > 1e-4);
 
     results.push({
       testId: 'ADV-TURB-04',
       testName: 'Non-Converged Solver State (Iter = 1)',
-      attackVector: 'Single SIMPLE iteration executed; high continuity residual remaining',
+      attackVector: 'Single SIMPLE iteration executed; unconverged flow/turbulence residuals remaining',
       expectedOutcome: 'NOT_CONVERGED',
       actualOutcome: isNotConverged ? 'NOT_CONVERGED' : 'PASS_UNEXPECTED',
       detectedBy: 'Convergence Monitor',
       passed: isNotConverged,
-      details: isNotConverged ? `Correctly reported NOT_CONVERGED (Residual = ${solNonConv.finalContinuityResidual.toExponential(2)})` : 'Failed to detect non-convergence.'
+      details: isNotConverged
+        ? `Correctly reported NOT_CONVERGED (MomResidual = ${solNonConv.finalMomentumResidual.toExponential(2)}, ContResidual = ${solNonConv.finalContinuityResidual.toExponential(2)})`
+        : 'Failed to detect non-convergence.'
     });
 
     // Attack 5: Corrupted Turbulence Field (NaN in nut)

@@ -216,7 +216,7 @@ describe('SECP-PHASE4-SST-WALL-SHEAR-COUPLING-AND-CONSERVATION-CONSISTENCY-001',
       const mesh = buildDuctMesh(nx, ny, length, 0.2, 0.1, 'SYMMETRY');
       const sol = Fvm3DNavierStokesSolver.solve(
         DomainBindingTestUtility.createSealedCfdBinding(mesh, air),
-        { inletVelocityMS: { x: 2.0, y: 0, z: 0 }, outletPressurePa: 0.0, wallTurbulenceIntensity: 5.0 },
+        { inletVelocityMS: { x: 2.0, y: 0, z: 0 }, outletPressurePa: 0.0, wallTurbulenceIntensity: 5.0, inletHydraulicDiameterM: 0.2 },
         {
           maxIterations,
           continuityTol: 1e-4,
@@ -265,7 +265,7 @@ describe('SECP-PHASE4-SST-WALL-SHEAR-COUPLING-AND-CONSERVATION-CONSISTENCY-001',
     const mesh40 = buildDuctMesh(40, 8, 10.0, 0.2, 0.1, 'SYMMETRY');
     const sol40 = Fvm3DNavierStokesSolver.solve(
       DomainBindingTestUtility.createSealedCfdBinding(mesh40, air),
-      { inletVelocityMS: { x: 2.0, y: 0, z: 0 }, outletPressurePa: 0.0, wallTurbulenceIntensity: 5.0 },
+      { inletVelocityMS: { x: 2.0, y: 0, z: 0 }, outletPressurePa: 0.0, wallTurbulenceIntensity: 5.0, inletHydraulicDiameterM: 0.2 },
       {
         maxIterations: 500,
         continuityTol: 1e-4,

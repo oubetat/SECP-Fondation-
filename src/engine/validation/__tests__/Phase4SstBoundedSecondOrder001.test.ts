@@ -712,7 +712,7 @@ describe('SECP-PHASE4-SST-BOUNDED-SECOND-ORDER-CONVECTION-AND-MMS-VERIFICATION-0
       const mesh = buildDuctMesh(nx, ny, L, H, W, 'SYMMETRY');
       const sol = Fvm3DNavierStokesSolver.solve(
         DomainBindingTestUtility.createSealedCfdBinding(mesh, air),
-        { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0.0, wallTurbulenceIntensity: 5.0 },
+        { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0.0, wallTurbulenceIntensity: 5.0, inletHydraulicDiameterM: H },
         {
           maxIterations: 900,
           continuityTol: 1e-4,

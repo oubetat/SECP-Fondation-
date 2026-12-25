@@ -428,7 +428,8 @@ export class Fvm3DMeshGenerator {
         u_bc: f.u_bc,
         v_bc: f.v_bc,
         w_bc: f.w_bc,
-        p_bc: f.p_bc
+        p_bc: f.p_bc,
+        ...(f.patchName !== undefined ? { patchName: f.patchName } : {})
       })),
       quality: { ...mesh.quality },
       boundingBox: {
@@ -679,6 +680,437 @@ export class Fvm3DMeshGenerator {
         meshHash: id,
         generationTimestamp: new Date().toISOString()
       }
+    };
+  }
+
+  /**
+   * Generates a genuine, conformal, watertight L-shaped 3D hexahedral mesh for a
+   * Backward-Facing Step (BFS) channel:
+   *   - Upstream block:   x in [0, upstreamLength], y in [stepHeight, stepHeight + inletHeight]
+   *   - Downstream lower: x in [upstreamLength, upstreamLength + downstreamLength], y in [0, stepHeight]
+   *   - Downstream upper: x in [upstreamLength, upstreamLength + downstreamLength], y in [stepHeight, stepHeight + inletHeight]
+   *   - Solid step void:  x in [0, upstreamLength], y in [0, stepHeight] (no cells generated)
+   *
+   * Face orientation strictly obeys Owner -> Neighbor (internal) and outward normal (boundary).
+   */
+  public static generateBackwardFacingStepMesh(spec: {
+    id?: string;
+    stepHeight: number;
+    inletHeight: number;
+    upstreamLength: number;
+    downstreamLength: number;
+    span: number;
+    nxUpstream: number;
+    nxDownstream: number;
+    nyStep: number;
+    nyInlet: number;
+    nz: number;
+    inletVelocity?: Vector3D;
+    parabolicInlet?: boolean;
+    bcTop?: BoundaryType3D;
+    bcSpanwise?: BoundaryType3D;
+  }): FvmMesh3D {
+    const {
+      stepHeight: H,
+      inletHeight: hInlet,
+      upstreamLength: lPre,
+      downstreamLength: lPost,
+      span: lz,
+      nxUpstream: nxPre,
+      nxDownstream: nxPost,
+      nyStep,
+      nyInlet: nyUpper,
+      nz
+    } = spec;
+
+    if (![H, hInlet, lPre, lPost, lz].every(v => Number.isFinite(v) && v > 0)) {
+      throw new Error('BFS_MESH_INVALID: stepHeight, inletHeight, upstreamLength, downstreamLength, and span must be positive finite numbers.');
+    }
+    if (![nxPre, nxPost, nyStep, nyUpper, nz].every(v => Number.isInteger(v) && v >= 1)) {
+      throw new Error('BFS_MESH_INVALID: nxUpstream, nxDownstream, nyStep, nyInlet, and nz must be positive integers.');
+    }
+
+    const id = spec.id ?? `bfs-lshaped-${nxPre}+${nxPost}x${nyStep}+${nyUpper}x${nz}`;
+    const bcTop: BoundaryType3D = spec.bcTop ?? 'WALL';
+    const bcSpanwise: BoundaryType3D = spec.bcSpanwise ?? 'SYMMETRY';
+    const uInletVec: Vector3D = spec.inletVelocity ?? { x: 1.0, y: 0.0, z: 0.0 };
+
+    const nxTotal = nxPre + nxPost;
+    const nyTotal = nyStep + nyUpper;
+    const totalLength = lPre + lPost;
+    const totalHeight = H + hInlet;
+
+    // 1D coordinate arrays (piecewise uniform, conformal across step plane x=lPre and y=H)
+    const xNodes: number[] = [];
+    for (let i = 0; i <= nxPre; i++) xNodes.push((i / nxPre) * lPre);
+    for (let i = 1; i <= nxPost; i++) xNodes.push(lPre + (i / nxPost) * lPost);
+
+    const yNodes: number[] = [];
+    for (let j = 0; j <= nyStep; j++) yNodes.push((j / nyStep) * H);
+    for (let j = 1; j <= nyUpper; j++) yNodes.push(H + (j / nyUpper) * hInlet);
+
+    const zNodes: number[] = [];
+    for (let k = 0; k <= nz; k++) zNodes.push((k / nz) * lz);
+
+    const cellExists = (i: number, j: number, k: number): boolean => {
+      if (i < 0 || i >= nxTotal || j < 0 || j >= nyTotal || k < 0 || k >= nz) return false;
+      return !(i < nxPre && j < nyStep);
+    };
+
+    const gridToCellId = new Int32Array(nxTotal * nyTotal * nz).fill(-1);
+    const cells: FvmCell3D[] = [];
+    const faces: FvmFace3D[] = [];
+    const gIdx = (i: number, j: number, k: number) => i + j * nxTotal + k * nxTotal * nyTotal;
+
+    // 1. Create active fluid cells only (solid step void has zero cells)
+    for (let k = 0; k < nz; k++) {
+      const dz = zNodes[k + 1] - zNodes[k];
+      const zc = 0.5 * (zNodes[k] + zNodes[k + 1]);
+      for (let j = 0; j < nyTotal; j++) {
+        const dy = yNodes[j + 1] - yNodes[j];
+        const yc = 0.5 * (yNodes[j] + yNodes[j + 1]);
+        for (let i = 0; i < nxTotal; i++) {
+          if (!cellExists(i, j, k)) continue;
+          const dx = xNodes[i + 1] - xNodes[i];
+          const xc = 0.5 * (xNodes[i] + xNodes[i + 1]);
+          const cellId = cells.length;
+          gridToCellId[gIdx(i, j, k)] = cellId;
+          cells.push({
+            cellId,
+            volume: dx * dy * dz,
+            centroid: { x: xc, y: yc, z: zc },
+            faceIds: [],
+            neighborCellIds: [],
+            boundaryFaceIds: [],
+            skewness: 0,
+            aspectRatio: Math.max(dx / dy, dy / dx, dx / dz, dz / dx, dy / dz, dz / dy),
+            nonOrthogonalityDeg: 0,
+            dx,
+            dy,
+            dz
+          });
+        }
+      }
+    }
+
+    const getCell = (i: number, j: number, k: number): number => gridToCellId[gIdx(i, j, k)];
+    let faceCounter = 0;
+
+    // 2. X-Faces (inlet, vertical step wall, outlet, internal)
+    for (let k = 0; k < nz; k++) {
+      const dz = zNodes[k + 1] - zNodes[k];
+      const zc = 0.5 * (zNodes[k] + zNodes[k + 1]);
+      for (let j = 0; j < nyTotal; j++) {
+        const dy = yNodes[j + 1] - yNodes[j];
+        const yc = 0.5 * (yNodes[j] + yNodes[j + 1]);
+        for (let i = 0; i <= nxTotal; i++) {
+          const hasLeft = cellExists(i - 1, j, k);
+          const hasRight = cellExists(i, j, k);
+          if (!hasLeft && !hasRight) continue;
+
+          if (hasLeft && hasRight) {
+            const face: FvmFace3D = {
+              faceId: faceCounter++,
+              area: dy * dz,
+              normal: { x: 1, y: 0, z: 0 },
+              centroid: { x: xNodes[i], y: yc, z: zc },
+              ownerCellId: getCell(i - 1, j, k),
+              neighborCellId: getCell(i, j, k),
+              boundaryType: 'INTERNAL'
+            };
+            faces.push(face);
+            this.wireFaceToCells(face, cells);
+          } else if (hasRight) {
+            if (i === 0) {
+              const normY = (yc - H) / hInlet;
+              const uFace = spec.parabolicInlet
+                ? 6.0 * uInletVec.x * normY * (1.0 - normY)
+                : uInletVec.x;
+              const face: FvmFace3D = {
+                faceId: faceCounter++,
+                area: dy * dz,
+                normal: { x: -1, y: 0, z: 0 },
+                centroid: { x: xNodes[i], y: yc, z: zc },
+                ownerCellId: getCell(i, j, k),
+                neighborCellId: -1,
+                boundaryType: 'INLET',
+                u_bc: uFace,
+                v_bc: uInletVec.y,
+                w_bc: uInletVec.z,
+                patchName: 'inlet'
+              };
+              faces.push(face);
+              this.wireFaceToCells(face, cells);
+            } else {
+              // Vertical step face at x = L_pre, y in [0, H]
+              const face: FvmFace3D = {
+                faceId: faceCounter++,
+                area: dy * dz,
+                normal: { x: -1, y: 0, z: 0 },
+                centroid: { x: xNodes[i], y: yc, z: zc },
+                ownerCellId: getCell(i, j, k),
+                neighborCellId: -1,
+                boundaryType: 'WALL',
+                u_bc: 0.0,
+                v_bc: 0.0,
+                w_bc: 0.0,
+                patchName: 'step_wall'
+              };
+              faces.push(face);
+              this.wireFaceToCells(face, cells);
+            }
+          } else {
+            // Outlet at x = L_pre + L_post, y in [0, H + hInlet]
+            const face: FvmFace3D = {
+              faceId: faceCounter++,
+              area: dy * dz,
+              normal: { x: 1, y: 0, z: 0 },
+              centroid: { x: xNodes[i], y: yc, z: zc },
+              ownerCellId: getCell(i - 1, j, k),
+              neighborCellId: -1,
+              boundaryType: 'OUTLET',
+              p_bc: 0.0,
+              patchName: 'outlet'
+            };
+            faces.push(face);
+            this.wireFaceToCells(face, cells);
+          }
+        }
+      }
+    }
+
+    // 3. Y-Faces (upstream floor, downstream floor, top wall/symmetry, internal)
+    for (let k = 0; k < nz; k++) {
+      const dz = zNodes[k + 1] - zNodes[k];
+      const zc = 0.5 * (zNodes[k] + zNodes[k + 1]);
+      for (let j = 0; j <= nyTotal; j++) {
+        for (let i = 0; i < nxTotal; i++) {
+          const dx = xNodes[i + 1] - xNodes[i];
+          const xc = 0.5 * (xNodes[i] + xNodes[i + 1]);
+          const hasDown = cellExists(i, j - 1, k);
+          const hasUp = cellExists(i, j, k);
+          if (!hasDown && !hasUp) continue;
+
+          if (hasDown && hasUp) {
+            const face: FvmFace3D = {
+              faceId: faceCounter++,
+              area: dx * dz,
+              normal: { x: 0, y: 1, z: 0 },
+              centroid: { x: xc, y: yNodes[j], z: zc },
+              ownerCellId: getCell(i, j - 1, k),
+              neighborCellId: getCell(i, j, k),
+              boundaryType: 'INTERNAL'
+            };
+            faces.push(face);
+            this.wireFaceToCells(face, cells);
+          } else if (hasUp) {
+            const isUpstreamFloor = j === nyStep && i < nxPre;
+            const face: FvmFace3D = {
+              faceId: faceCounter++,
+              area: dx * dz,
+              normal: { x: 0, y: -1, z: 0 },
+              centroid: { x: xc, y: yNodes[j], z: zc },
+              ownerCellId: getCell(i, j, k),
+              neighborCellId: -1,
+              boundaryType: 'WALL',
+              u_bc: 0.0,
+              v_bc: 0.0,
+              w_bc: 0.0,
+              patchName: isUpstreamFloor ? 'upstream_bottom_wall' : 'downstream_bottom_wall'
+            };
+            faces.push(face);
+            this.wireFaceToCells(face, cells);
+          } else {
+            const face: FvmFace3D = {
+              faceId: faceCounter++,
+              area: dx * dz,
+              normal: { x: 0, y: 1, z: 0 },
+              centroid: { x: xc, y: yNodes[j], z: zc },
+              ownerCellId: getCell(i, j - 1, k),
+              neighborCellId: -1,
+              boundaryType: bcTop,
+              ...(bcTop === 'WALL' ? { u_bc: 0.0, v_bc: 0.0, w_bc: 0.0 } : {}),
+              patchName: 'top_wall'
+            };
+            faces.push(face);
+            this.wireFaceToCells(face, cells);
+          }
+        }
+      }
+    }
+
+    // 4. Z-Faces (spanwise front/back, internal)
+    for (let k = 0; k <= nz; k++) {
+      for (let j = 0; j < nyTotal; j++) {
+        const dy = yNodes[j + 1] - yNodes[j];
+        const yc = 0.5 * (yNodes[j] + yNodes[j + 1]);
+        for (let i = 0; i < nxTotal; i++) {
+          if (!cellExists(i, j, 0)) continue;
+          const dx = xNodes[i + 1] - xNodes[i];
+          const xc = 0.5 * (xNodes[i] + xNodes[i + 1]);
+          const isBoundary = k === 0 || k === nz;
+          const ownerId = k === 0 ? getCell(i, j, 0) : getCell(i, j, k - 1);
+          const neighborId = isBoundary ? -1 : getCell(i, j, k);
+          const face: FvmFace3D = {
+            faceId: faceCounter++,
+            area: dx * dy,
+            normal: { x: 0, y: 0, z: k === 0 ? -1 : 1 },
+            centroid: { x: xc, y: yc, z: zNodes[k] },
+            ownerCellId: ownerId,
+            neighborCellId: neighborId,
+            boundaryType: isBoundary ? bcSpanwise : 'INTERNAL',
+            ...(isBoundary && bcSpanwise === 'WALL' ? { u_bc: 0.0, v_bc: 0.0, w_bc: 0.0 } : {}),
+            ...(isBoundary ? { patchName: k === 0 ? 'front_span' : 'back_span' } : {})
+          };
+          faces.push(face);
+          this.wireFaceToCells(face, cells);
+        }
+      }
+    }
+
+    const quality = this.auditMeshQuality(cells, faces);
+    return {
+      meshId: id,
+      cells,
+      faces,
+      quality,
+      boundingBox: {
+        min: { x: 0, y: 0, z: 0 },
+        max: { x: totalLength, y: totalHeight, z: lz }
+      },
+      provenance: {
+        sourceGeometryHash: `bfs-lshaped-H${H}-h${hInlet}-pre${lPre}-post${lPost}`,
+        sourceRevisionHash: 'BFS-CONFORMAL-MULTI-BLOCK-001',
+        bRepHash: `bfs-er-${((totalHeight) / hInlet).toFixed(6)}`,
+        meshHash: id,
+        generationTimestamp: new Date().toISOString()
+      }
+    };
+  }
+
+  /**
+   * Independently validates that a mesh represents a genuine L-shaped backward-facing step
+   * and rejects rectangular-duct substitutions, missing step walls, or non-closed cells.
+   */
+  public static validateBackwardFacingStepTopology(
+    mesh: FvmMesh3D,
+    expected: {
+      stepHeight: number;
+      inletHeight: number;
+      upstreamLength: number;
+      downstreamLength: number;
+    }
+  ): {
+    valid: boolean;
+    isLShaped: boolean;
+    expansionRatio: number;
+    stepVoidCellsFound: number;
+    maxCellClosureError: number;
+    boundaryCounts: {
+      inlet: number;
+      outlet: number;
+      stepWall: number;
+      upstreamFloorWall: number;
+      downstreamFloorWall: number;
+      top: number;
+      spanwise: number;
+    };
+    violations: string[];
+  } {
+    const { stepHeight: H, inletHeight: hInlet, upstreamLength: lPre, downstreamLength: lPost } = expected;
+    const totalHeight = H + hInlet;
+    const totalLength = lPre + lPost;
+    const tol = 1e-6 * Math.max(H, hInlet, lPre, lPost, 1.0);
+    const violations: string[] = [];
+
+    // 1. Check solid step void has zero cells
+    let stepVoidCellsFound = 0;
+    for (const c of mesh.cells) {
+      if (c.centroid.x < lPre - tol && c.centroid.y < H - tol) {
+        stepVoidCellsFound++;
+      }
+    }
+    if (stepVoidCellsFound > 0) {
+      violations.push(`RECTANGULAR_DUCT_SUBSTITUTION: found ${stepVoidCellsFound} fluid cells inside solid step region (x < ${lPre}, y < ${H}).`);
+    }
+
+    // 2. Gauss closedness check on every cell
+    let maxCellClosureError = 0;
+    for (const c of mesh.cells) {
+      let sx = 0, sy = 0, sz = 0, aSum = 0;
+      for (const fId of c.faceIds) {
+        const f = mesh.faces[fId];
+        if (!f) continue;
+        const sign = f.ownerCellId === c.cellId ? 1.0 : -1.0;
+        sx += sign * f.area * f.normal.x;
+        sy += sign * f.area * f.normal.y;
+        sz += sign * f.area * f.normal.z;
+        aSum += f.area;
+      }
+      const relErr = Math.hypot(sx, sy, sz) / Math.max(aSum, 1e-30);
+      if (relErr > maxCellClosureError) maxCellClosureError = relErr;
+    }
+    if (maxCellClosureError > 1e-9) {
+      violations.push(`CELL_NOT_CLOSED: max relative Gauss closure error ${maxCellClosureError.toExponential(3)} exceeds 1e-9.`);
+    }
+
+    // 3. Classify boundary faces strictly by coordinates and outward normals
+    let inlet = 0, outlet = 0, stepWall = 0, upstreamFloorWall = 0, downstreamFloorWall = 0, top = 0, spanwise = 0;
+    let inletMinY = Infinity, outletMinY = Infinity, outletMaxY = -Infinity;
+
+    for (const f of mesh.faces) {
+      if (f.neighborCellId !== -1) continue;
+      if (f.boundaryType === 'INLET') {
+        inlet++;
+        if (f.centroid.y < inletMinY) inletMinY = f.centroid.y;
+        if (f.centroid.y < H - tol) {
+          violations.push(`INLET_BELOW_STEP_HEIGHT: inlet face ${f.faceId} at y=${f.centroid.y} lies below step height H=${H}.`);
+        }
+      } else if (f.boundaryType === 'OUTLET') {
+        outlet++;
+        if (f.centroid.y < outletMinY) outletMinY = f.centroid.y;
+        if (f.centroid.y > outletMaxY) outletMaxY = f.centroid.y;
+      } else if (f.boundaryType === 'WALL' && Math.abs(f.centroid.x - lPre) <= tol && f.centroid.y < H && f.normal.x < -0.99) {
+        stepWall++;
+      } else if (f.boundaryType === 'WALL' && Math.abs(f.centroid.y - H) <= tol && f.centroid.x < lPre && f.normal.y < -0.99) {
+        upstreamFloorWall++;
+      } else if (f.boundaryType === 'WALL' && Math.abs(f.centroid.y) <= tol && f.centroid.x > lPre && f.normal.y < -0.99) {
+        downstreamFloorWall++;
+      } else if (Math.abs(f.centroid.y - totalHeight) <= tol && f.normal.y > 0.99) {
+        top++;
+      } else if (Math.abs(f.normal.z) > 0.99) {
+        spanwise++;
+      }
+    }
+
+    if (inlet === 0) violations.push('MISSING_INLET_FACES');
+    if (outlet === 0) violations.push('MISSING_OUTLET_FACES');
+    if (stepWall === 0) violations.push('MISSING_VERTICAL_STEP_WALL');
+    if (upstreamFloorWall === 0) violations.push('MISSING_UPSTREAM_FLOOR_WALL');
+    if (downstreamFloorWall === 0) violations.push('MISSING_DOWNSTREAM_FLOOR_WALL');
+    if (top === 0) violations.push('MISSING_TOP_BOUNDARY');
+    if (Number.isFinite(inletMinY) && Number.isFinite(outletMinY) && inletMinY - outletMinY <= 0.25 * H) {
+      violations.push('NO_GEOMETRIC_STEP_DROP: inlet minimum Y is not strictly above downstream outlet minimum Y.');
+    }
+    if (Math.abs((mesh.boundingBox.max.x - mesh.boundingBox.min.x) - totalLength) > tol) {
+      violations.push(`DOMAIN_LENGTH_MISMATCH: expected ${totalLength}, got ${mesh.boundingBox.max.x - mesh.boundingBox.min.x}.`);
+    }
+    if (Number.isFinite(outletMaxY) && outletMaxY > totalHeight + tol) {
+      violations.push(`DOMAIN_HEIGHT_MISMATCH: outlet extends above ${totalHeight}.`);
+    }
+    if (!mesh.quality.passed) {
+      violations.push(`MESH_QUALITY_FAILED: status=${mesh.quality.meshQualityStatus}`);
+    }
+
+    const isLShaped = stepVoidCellsFound === 0 && stepWall > 0 && upstreamFloorWall > 0 && downstreamFloorWall > 0 && inletMinY > H - tol;
+    return {
+      valid: violations.length === 0,
+      isLShaped,
+      expansionRatio: totalHeight / hInlet,
+      stepVoidCellsFound,
+      maxCellClosureError,
+      boundaryCounts: { inlet, outlet, stepWall, upstreamFloorWall, downstreamFloorWall, top, spanwise },
+      violations
     };
   }
 }

@@ -30,6 +30,7 @@ import { FvmMesh3D } from '../../Fvm3DTypes';
 import { LinearSystem } from '../../linear-solvers/LinearSystem';
 import { SstIndependentVerifier } from './SstIndependentVerifier';
 import { pureSha256 } from '../../../../polyfills/crypto';
+import { HashUtility } from '../../HashUtility';
 import { RealizabilityChecker } from './RealizabilityChecker';
 import {
   WallTreatmentMode,
@@ -380,25 +381,28 @@ export class SstKomegaModel implements TurbulenceModel {
       reynoldsStress
     });
 
-    const stateHash = pureSha256(JSON.stringify({
-      prev: state.stateHash,
-      density,
-      viscosity,
-      k,
-      omega,
-      wallDist,
-      muT: boundedMuT,
-      F1,
-      F2,
-      production,
-      dissipation,
-      omegaProduction,
-      omegaDissipation,
-      crossDiffusion,
-      reynoldsStress,
-      missingGradUCount,
-      realizable: realizability.realizable
-    }));
+    const stateHash = HashUtility.hashNumericArrays(
+      `${state.stateHash}:${density}:${viscosity}:${missingGradUCount}:${realizability.realizable ? 1 : 0}`,
+      [
+        k,
+        omega,
+        wallDist,
+        boundedMuT,
+        F1,
+        F2,
+        production,
+        dissipation,
+        omegaProduction,
+        omegaDissipation,
+        crossDiffusion,
+        Rxx,
+        Ryy,
+        Rzz,
+        Rxy,
+        Rxz,
+        Ryz
+      ]
+    );
 
     return {
       ...state,
@@ -522,6 +526,16 @@ export class SstKomegaModel implements TurbulenceModel {
     const omegaCellAccum = new Map<number, { weightedSum: number; areaSum: number }>();
     const inletKVar = meanFlow.turbulenceVariables?.inletK;
     const inletOmegaVar = meanFlow.turbulenceVariables?.inletOmega;
+    if (inletKVar !== undefined) {
+      if (!Array.isArray(inletKVar) || inletKVar.length === 0 || !Number.isFinite(inletKVar[0]) || inletKVar[0] < 0) {
+        throw new Error(`[SST_INVALID_INLET_BC] turbulenceVariables.inletK must be a finite non-negative number array, got ${JSON.stringify(inletKVar)}`);
+      }
+    }
+    if (inletOmegaVar !== undefined) {
+      if (!Array.isArray(inletOmegaVar) || inletOmegaVar.length === 0 || !Number.isFinite(inletOmegaVar[0]) || inletOmegaVar[0] <= 0) {
+        throw new Error(`[SST_INVALID_INLET_BC] turbulenceVariables.inletOmega must be a finite positive number array, got ${JSON.stringify(inletOmegaVar)}`);
+      }
+    }
     const hasInletK = Array.isArray(inletKVar) && inletKVar.length > 0 && Number.isFinite(inletKVar[0]);
     const hasInletOmega = Array.isArray(inletOmegaVar) && inletOmegaVar.length > 0 && Number.isFinite(inletOmegaVar[0]);
     const sqrtBetaStar = Math.sqrt(this.constants.betaStar);
@@ -546,8 +560,8 @@ export class SstKomegaModel implements TurbulenceModel {
         } else if (f.boundaryType === 'INLET' || f.boundaryType === 'PRESSURE_INLET' || f.boundaryType === 'FARFIELD' || f.boundaryType === 'PRESSURE_FARFIELD') {
           kBoundaryConditionTypes[f.faceId] = 'DIRICHLET';
           omegaBoundaryConditionTypes[f.faceId] = 'DIRICHLET';
-          kBoundaryValues[f.faceId] = hasInletK ? Math.max(inletKVar[0], 1e-10) : Math.max(k[owner] ?? 1e-4, 1e-10);
-          omegaBoundaryValues[f.faceId] = hasInletOmega ? Math.max(inletOmegaVar[0], 1e-4) : Math.max(omega[owner] ?? 1.0, 1.0);
+          kBoundaryValues[f.faceId] = hasInletK ? Math.max(inletKVar![0], 1e-10) : Math.max(k[owner] ?? 1e-4, 1e-10);
+          omegaBoundaryValues[f.faceId] = hasInletOmega ? Math.max(inletOmegaVar![0], 1e-4) : Math.max(omega[owner] ?? 1.0, 1.0);
           hasTypedBoundary = true;
         } else if (
           effectiveWallMode === 'LOG_LAW_WALL_FUNCTIONS' &&

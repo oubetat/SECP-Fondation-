@@ -513,7 +513,7 @@ describe('SECP-PHASE4-SST-NONORTHOGONAL-DIFFUSION-AND-ASYMPTOTIC-GRID-QUALIFICAT
       Fvm3DNavierStokesSolver.capturePoissonStats = true;
       const sol = Fvm3DNavierStokesSolver.solve(
         DomainBindingTestUtility.createSealedCfdBinding(mesh, air),
-        { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5.0 },
+        { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5.0, inletHydraulicDiameterM: H },
         {
           maxIterations: 1500,
           continuityTol: 1e-4,

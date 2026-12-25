@@ -45,7 +45,7 @@ export interface CFDBenchmarkContract {
   referenceData?: {
     source: string;
     url?: string;
-    type: 'EXPERIMENTAL' | 'DNS' | 'LES' | 'ANALYTICAL';
+    type: 'EXPERIMENTAL' | 'DNS' | 'LES' | 'ANALYTICAL' | 'NUMERICAL_BENCHMARK' | 'ANALYTICAL_EMPIRICAL_CORRELATION';
     variables: string[];
   };
   validationTargets?: {

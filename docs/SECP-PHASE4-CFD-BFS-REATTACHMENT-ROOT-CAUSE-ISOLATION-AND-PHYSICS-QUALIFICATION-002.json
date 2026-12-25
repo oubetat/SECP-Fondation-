@@ -1,0 +1,127 @@
+{
+  "missionId": "SECP-PHASE4-CFD-BFS-REATTACHMENT-ROOT-CAUSE-ISOLATION-AND-PHYSICS-QUALIFICATION-002",
+  "timestamp": "2026-12-25T10:03:00Z",
+  "overallVerdict": "PARTIAL",
+  "qualificationSeparation": {
+    "numericalVerification": "PASS_ON_EXAMINED_CASES (mass conservation <= 2.2e-7, baseline continuity 6.0e-15, deterministic hash stability verified, u=0 vs tau_w=0 extraction consistent within 0.036-0.063 H)",
+    "referenceAgreement": "FAIL (BFS Xr/H = 1.5897 baseline SST / 4.1145 algebraic K_EPSILON+TVD vs Driver & Seegmiller 6.26 +/- 0.10; NACA 0012 CL = 0.9475 [-11.9%] but CD = 0.1561 [13.1x Ladson 0.0119])",
+    "physicalQualification": "NOT_PROVEN (both BFS and NACA 0012 remain NOT_PROVEN)"
+  },
+  "governance": {
+    "productionCapable": false,
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "thermalQualification": "UNPROVEN",
+    "readOnlyFilesUntouched": true
+  },
+  "rootCauseIsolationMatrix": [
+    {
+      "id": "BFS-RC-01",
+      "factor": "Turbulence model (SST_K_OMEGA internal k/omega runaway)",
+      "classification": "PRIMARY_ROOT_CAUSE",
+      "evidence": "On identical 6+24x4+8 mesh & FOU, SST_K_OMEGA drives maxK=11.395 m2/s2 (TI~27.6%), collapses minOmega from 10630 to 33.58 s-1 (316x drop) inside the separated corner right behind the step (x/H=0.42, y/H=0.37), producing maxNut/mu=8403.3 (FOU) and 10000 (TVD clipper) and Xr/H=1.5897. Under algebraic K_EPSILON (Fvm3DNavierStokesSolver.ts lines 836-886, equilibrium mixing-length formula, NOT a 2-eq PDE), maxK=0.731, maxNut/mu=217.5, and Xr/H=3.2356 (FOU) / 4.1145 (TVD). LAMINAR gives Xr/H=3.2810 (FOU) / 4.1331 (TVD)."
+    },
+    {
+      "id": "BFS-RC-02",
+      "factor": "Spatial convection scheme (FOU vs TVD / CDS)",
+      "classification": "SECONDARY_ROOT_CAUSE",
+      "evidence": "Holding mesh (6+24x4+8) & model fixed: K_EPSILON jumps from Xr/H=3.2356 (FOU) to 4.1145 (TVD, +0.879 H / +27.2%) and 4.0388 (CDS); LAMINAR jumps from 3.2810 (FOU) to 4.1331 (TVD, +0.852 H / +26.0%). Under SST_K_OMEGA, TVD does NOT increase Xr/H (1.5897 -> 1.5660) because nut/mu hits the 10,000 clipper and dominates diffusion."
+    },
+    {
+      "id": "BFS-RC-03",
+      "factor": "Near-wall resolution, y+, and uniform unstretched mesh",
+      "classification": "CONTRIBUTING_FACTOR",
+      "evidence": "Fvm3DMeshGenerator.generateBackwardFacingStepMesh uses piecewise-uniform spacing with zero wall clustering. Mean y+ is 491.15 (max 851.07) on 6+24x4+8, 356.40 on 8+32x4+12, and 295.97 on 10+40x6+14. On 10+40x6+14, SST_FOU reaches Xr/H=1.9343 (unconverged at 250 iters, maxNut/mu=7197.6) while KEPS_TVD gives non-monotonic 4.1145 -> 3.9276 -> 3.5569."
+    },
+    {
+      "id": "BFS-RC-04",
+      "factor": "Inlet turbulence intensity & omega specification (OFAT)",
+      "classification": "MINOR_ELIMINATED_AS_PRIMARY",
+      "evidence": "With bcSpec properly supplied as arg 2 (verified distinct solutionStateHash per run): sweeping I=0.6% (nut/mu=0.1), I=1% (nut/mu=1), I=5% (Dh=2H), I=10% (nut/mu=100), and explicit omega=5000 moved Xr/H only within 1.5041-1.6250 (delta=0.121 H) while maxNut/mu remained 7913-9998."
+    },
+    {
+      "id": "BFS-RC-05",
+      "factor": "Inlet velocity profile (1/7th-power BL delta/H=1.5 vs plug)",
+      "classification": "MINOR_ELIMINATED_AS_PRIMARY",
+      "evidence": "Replacing uniform plug inlet with 1/7th-power turbulent BL (delta/H=1.5, matching Driver & Seegmiller mass flux) shifted Xr/H only from 1.5897 to 1.6017 (+0.012 H). Parabolic Poiseuille inlet (parabolicInlet=true, u_max=1.5 U_inf) did not converge and eliminated recirculation (maxNut/mu=10000)."
+    },
+    {
+      "id": "BFS-RC-06",
+      "factor": "Iteration convergence & reattachment extraction method",
+      "classification": "ELIMINATED",
+      "evidence": "Baseline SST_K_OMEGA converges at iteration 193 (identical solutionStateHash b76dafae2cc50db6 at maxIter=200 and 400): Xr/H evolved 2.0018 (50) -> 1.6049 (100) -> 1.5932 (150) -> 1.5897 (193). Cell-center u=0 and UnifiedWallShear tau_w=0 agree within 0.036-0.063 H across all cases (baseline xrU=1.5897, xrTau=1.5394)."
+    },
+    {
+      "id": "BFS-RC-07",
+      "factor": "Reference contract metadata viscosity",
+      "classification": "REMEDIATED_METADATA",
+      "evidence": "BackwardFacingStepBenchmark.contract.physicalParameters.mu previously listed stale air 1.789e-5 while run() computed exact Re_H=36,000 mu=4.3215e-6 Pa.s. Updated contract metadata to compute exact Re_H=36,000 viscosity."
+    }
+  ],
+  "bfsOfatMatrix": [
+    { "id": "BASE_SST_DEFAULT", "cells": 336, "converged": true, "iters": 193, "xrU": 1.5897, "xrTau": 1.5394, "yPlusMean": 491.15, "meanNutRatio": 310.5, "maxNutRatio": 8403.3, "maxK": 11.3947, "minOmega": 33.58, "contRes": 6.016e-15, "momRes": 1.204e-5, "massRelErr": 7.393e-9, "hash": "b76dafae2cc5" },
+    { "id": "SST_TURB_I_0.6PCT_NUTR_0.1", "cells": 336, "converged": true, "iters": 192, "xrU": 1.625, "xrTau": 1.5967, "yPlusMean": 490.14, "meanNutRatio": 267.5, "maxNutRatio": 7913.2, "maxK": 11.1437, "minOmega": 34.52, "contRes": 1.485e-14, "momRes": 2.515e-6, "massRelErr": 1.99e-8, "hash": "71eed1310c35" },
+    { "id": "SST_TURB_I_1PCT_NUTR_1", "cells": 336, "converged": true, "iters": 183, "xrU": 1.6216, "xrTau": 1.5911, "yPlusMean": 490.31, "meanNutRatio": 273.0, "maxNutRatio": 7952.0, "maxK": 11.16, "minOmega": 34.45, "contRes": 1.394e-14, "momRes": 2.557e-6, "massRelErr": 2.424e-8, "hash": "c90033bdb178" },
+    { "id": "SST_TURB_I_5PCT_DH", "cells": 336, "converged": true, "iters": 149, "xrU": 1.5787, "xrTau": 1.522, "yPlusMean": 492.55, "meanNutRatio": 932.6, "maxNutRatio": 8537.1, "maxK": 11.4587, "minOmega": 33.37, "contRes": 2.258e-14, "momRes": 3.348e-6, "massRelErr": 7.957e-8, "hash": "183d750e70dc" },
+    { "id": "SST_TURB_I_10PCT_NUTR_100", "cells": 336, "converged": true, "iters": 133, "xrU": 1.5041, "xrTau": 1.4158, "yPlusMean": 493.77, "meanNutRatio": 472.0, "maxNutRatio": 9998.0, "maxK": 12.1528, "minOmega": 30.52, "contRes": 2.181e-14, "momRes": 4.266e-6, "massRelErr": 2.182e-7, "hash": "a0e5c181bb1c" },
+    { "id": "SST_TURB_EXPLICIT_HIGH_OMEGA", "cells": 336, "converged": true, "iters": 188, "xrU": 1.6228, "xrTau": 1.5932, "yPlusMean": 490.26, "meanNutRatio": 271.1, "maxNutRatio": 7937.1, "maxK": 11.1515, "minOmega": 34.47, "contRes": 1.357e-14, "momRes": 2.505e-6, "massRelErr": 2.25e-8, "hash": "2596d33b704e" },
+    { "id": "INLET_BL_1_7TH_DELTA_1.5H", "cells": 336, "converged": true, "iters": 198, "xrU": 1.6017, "yPlusMean": 440.94, "meanNutRatio": 308.7, "maxNutRatio": 7778.3, "maxK": 9.3165, "minOmega": 29.64, "hash": "d1c9681a75bc" },
+    { "id": "INLET_PARABOLIC_PROFILE", "cells": 336, "converged": false, "iters": 200, "xrU": 0, "yPlusMean": 240.22, "meanNutRatio": 529.5, "maxNutRatio": 10000.0, "maxK": 3.5678, "minOmega": 2.22, "hash": "2614ad85767c" },
+    { "id": "SCHEME_SST_TVD", "cells": 336, "converged": false, "iters": 250, "xrU": 1.566, "yPlusMean": 490.9, "meanNutRatio": 387.0, "maxNutRatio": 10000.0, "maxK": 12.6115, "minOmega": 25.69, "hash": "a52ef9087440" },
+    { "id": "SCHEME_SST_CDS", "cells": 336, "converged": false, "iters": 250, "xrU": 1.706, "xrTau": 1.7321, "yPlusMean": 487.05, "meanNutRatio": 315.8, "maxNutRatio": 7811.0, "maxK": 9.2329, "minOmega": 27.12, "hash": "f42d57c927e4" },
+    { "id": "MODEL_KEPS_FOU", "cells": 336, "converged": true, "iters": 112, "xrU": 3.2356, "xrTau": 3.1731, "yPlusMean": 477.84, "meanNutRatio": 95.1, "maxNutRatio": 217.5, "maxK": 0.7308, "note": "Algebraic equilibrium mixing-length model (NOT 2-eq PDE)", "hash": "e8515fb6f02e" },
+    { "id": "MODEL_KEPS_TVD", "cells": 336, "converged": true, "iters": 114, "xrU": 4.1145, "xrTau": 4.0784, "yPlusMean": 484.23, "meanNutRatio": 95.1, "maxNutRatio": 219.5, "maxK": 0.7089, "hash": "8158483fbfcd" },
+    { "id": "MODEL_KEPS_CDS", "cells": 336, "converged": true, "iters": 114, "xrU": 4.0388, "xrTau": 3.9616, "yPlusMean": 477.61, "meanNutRatio": 95.1, "maxNutRatio": 218.7, "maxK": 0.7151, "hash": "49ef806c8bac" },
+    { "id": "MODEL_LAM_FOU", "cells": 336, "converged": true, "iters": 116, "xrU": 3.281, "xrTau": 3.281, "yPlusMean": 90.26, "meanNutRatio": 0, "maxNutRatio": 0, "hash": "841189fd2a22" },
+    { "id": "MODEL_LAM_TVD", "cells": 336, "converged": true, "iters": 118, "xrU": 4.1331, "xrTau": 4.1331, "yPlusMean": 92.41, "meanNutRatio": 0, "maxNutRatio": 0, "hash": "c212af552476" },
+    { "id": "FINER_KEPS_TVD_8+32x4+12", "cells": 608, "converged": true, "iters": 132, "xrU": 3.9276, "xrTau": 3.9997, "yPlusMean": 352.95, "meanNutRatio": 101.8, "maxNutRatio": 214.6 },
+    { "id": "FINER_KEPS_TVD_10+40x6+14", "cells": 940, "converged": true, "iters": 148, "xrU": 3.5569, "xrTau": 3.5927, "yPlusMean": 298.62, "meanNutRatio": 97.4, "maxNutRatio": 211.6 },
+    { "id": "FINER_SST_FOU_10+40x6+14", "cells": 940, "converged": false, "iters": 250, "xrU": 1.9343, "xrTau": 1.9343, "yPlusMean": 295.97, "meanNutRatio": 200.1, "maxNutRatio": 7197.6, "maxK": 11.494, "omMin": 72.56 },
+    { "id": "INTERACT_BL_TVD_I1PCT", "cells": 336, "converged": false, "iters": 250, "xrU": 1.5868, "yPlusMean": 436.74, "meanNutRatio": 376.6, "maxNutRatio": 9713.0, "maxK": 8.252, "minOmega": 18.06, "hash": "7fcbf5ea325e" }
+  ],
+  "bfsIterationHistory": [
+    { "maxIter": 50, "actualIters": 50, "converged": false, "xrU": 2.0018, "xrTau": 2.044, "contRes": 2.196e-12, "momRes": 4.626e-3, "kRes": 0.1893, "omegaRes": 0.02073 },
+    { "maxIter": 100, "actualIters": 100, "converged": false, "xrU": 1.6049, "xrTau": 1.5637, "contRes": 1.500e-13, "momRes": 5.015e-4, "kRes": 0.00555, "omegaRes": 0.000812 },
+    { "maxIter": 150, "actualIters": 150, "converged": false, "xrU": 1.5932, "xrTau": 1.5449, "contRes": 3.079e-14, "momRes": 4.704e-5, "kRes": 0.00167, "omegaRes": 0.000119 },
+    { "maxIter": 200, "actualIters": 193, "converged": true, "xrU": 1.5897, "xrTau": 1.5394, "contRes": 6.016e-15, "momRes": 1.204e-5, "kRes": 0.000402, "omegaRes": 0.0000276 }
+  ],
+  "naca0012FollowUp36x24": {
+    "cells": 888,
+    "ogridAccepted": false,
+    "bcAudit": { "farfieldCount": 0, "inletCount": 18, "outletCount": 19, "wallCount": 37, "solverAoADeg": 10, "solverUinfMS": 1, "maxInletVelErr": 0 },
+    "convergenceStatus": "NOT_CONVERGED",
+    "iterations": 200,
+    "forceStability": { "passed": true, "clRelativeWindowChange": 0.0018, "cdRelativeWindowChange": 0.00088, "windowSize": 20 },
+    "determinismPassed": true,
+    "CL": 0.947544,
+    "CD": 0.156147,
+    "Cm": 0.049189,
+    "cdPressure": 0.152054,
+    "cdViscous": 0.004093,
+    "finalResiduals": { "continuity": 8.129e-15, "momentum": 7.074e-7, "k": 0.1024, "omega": 0.00894 },
+    "clRelError": 0.1186,
+    "cdRelError": 12.1216,
+    "strictGciValidated": false,
+    "verdict": "NOT_PROVEN"
+  },
+  "verificationCommands": [
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdBfsRootCauseIsolation002.test.ts", "exitCode": 0, "result": "1 file, 4/4 passed (58.31s)" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts", "exitCode": 0, "result": "1 file, 6/6 passed (34.51s)" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdPhysicalBenchmarkQualification001.test.ts src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts", "exitCode": 0, "result": "2 files, 12/12 passed (38.26s)" },
+    { "command": "npx tsc --noEmit", "exitCode": 0, "result": "0 errors" },
+    { "command": "compile_applet", "exitCode": 0, "result": "Build succeeded - the applet is compiled" },
+    { "command": "lint_applet", "exitCode": 0, "result": "Linting completed successfully ($ timeout 120 tsc --noEmit)" }
+  ],
+  "sha256Checksums": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "81e65913447bee052d6fe42692c8b858b1241b5309fec1f155537fa9603f5ad0",
+    "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+    "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "5e0843b44a08243632defdc66de8ff690186fd801400e4bb516acc740038035b",
+    "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3",
+    "src/engine/validation/__tests__/Phase4CfdBfsRootCauseIsolation002.test.ts": "afae8ab63796410d555c114797f68136e27a0f977554a7be075974f7da8cd86e",
+    "src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts": "0592fc1c27edcabe5bbfbc10e9f7218646b6ad282d6cb6c6ff4f9864758a953b"
+  }
+}

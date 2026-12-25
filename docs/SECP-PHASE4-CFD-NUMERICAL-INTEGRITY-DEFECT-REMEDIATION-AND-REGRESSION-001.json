@@ -1,0 +1,157 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NUMERICAL-INTEGRITY-DEFECT-REMEDIATION-AND-REGRESSION-001",
+  "generatedAt": "2026-12-25T01:04:30-08:00",
+  "verdict": "PARTIAL — NUMERICAL INTEGRITY DEFECTS REMEDIATED, INDEPENDENT PHYSICAL QUALIFICATION INCOMPLETE",
+  "productionCapable": false,
+  "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+  "gate350OrValidatorModified": false,
+  "fvm3DNavierStokesSolverModified": false,
+  "tolerancesRelaxed": false,
+  "previousBuildAndCommandFailureForensics": [
+    {
+      "event": "compile_applet timeout in prior mission turn",
+      "rootCause": "Concurrent CPU contention when running Vitest, redundant npx tsc --noEmit, compile_applet, and lint_applet in parallel.",
+      "resolution": "Executed sequentially in this mission: compile_applet passed cleanly in 13s; lint_applet (timeout 120 tsc --noEmit) passed cleanly; standalone npx tsc --noEmit exited 0."
+    },
+    {
+      "event": "git status / diff exit 128 in earlier audit",
+      "rootCause": "No .git repository exists in the workspace.",
+      "resolution": "Integrity tracked via 64-char SHA-256 checksum manifest."
+    },
+    {
+      "event": "Wrong test paths exit 1 & transient HTTP 429 on find",
+      "rootCause": "Incorrect path arguments and transient control-plane rate limit.",
+      "resolution": "Resolved using exact paths and grep."
+    }
+  ],
+  "defectClosureMatrix": [
+    {
+      "defectId": "DEF-EUC-01",
+      "severity": "HIGH",
+      "file": "src/engine/cfd3d/fvm/PressurePoissonIc0Pcg.ts",
+      "rootCause": "Unscaled bpNorm <= 1e-18 and rzOld/pAp <= 1e-30 triggered false BREAKDOWN/ILL_CONDITIONED when small non-zero continuity residuals (~1e-16) met large FVM diagonal entries, causing r^T z and p^T A p to underflow below 1e-30.",
+      "invariant": "Scale-invariant unit-norm RHS scaling (solve A y = rhs / ||rhs||_2, return x = ||rhs||_2 * y) eliminates spurious underflow while preserving SPD/condition properties; exact zero RHS returns converged=true (iter 0); non-finite, negative curvature (INVALID_SPD_MATRIX), nullspace orthogonality (BREAKDOWN), and exhaustion (MAX_ITERATIONS_REACHED) fail closed; convergence check runs BEFORE next preconditioner step / rzNew.",
+      "status": "REMEDIATED_AND_VERIFIED",
+      "before": "TC-CFD-B03 12x8x2: converged=false, ILL_CONDITIONED, 200 iters, BREAKDOWN; Couette 8x8x1: converged=false, ILL_CONDITIONED, 150 iters, BREAKDOWN.",
+      "after": "TC-CFD-B03 12x8x2: converged=true, STABLE, 30 iters, poissonReason=NONE, contL1=3.899e-17, momLinf=5.340e-8; Couette 8x8x1: converged=true, STABLE, 37 iters, poissonReason=NONE; Couette 16x16x1 (tol 1e-10): converged=true, STABLE, 124 iters, poissonReason=NONE."
+    },
+    {
+      "defectId": "DEF-EUC-02",
+      "severity": "HIGH",
+      "files": [
+        "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementTypes.ts",
+        "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts"
+      ],
+      "rootCause": "Omits moving-wall shaft/shear power input W_wall = F_{wall->fluid} . U_wall from mechanical and total-with-TKE energy balances, causing false 99.9999999998594% energy error and REJECT on exact Couette flow.",
+      "invariant": "Include movingWallPowerInputW = sum_wall(dot(forceOnFluidN, U_wall)) in energyBalanceW, energyRefScale, totalEnergyBalanceWithTkeW, energyWithTkeRefScale, and fluxBalance.energyBalance.workDone; preserve zero impact on stationary walls and fail closed on non-finite or corrupted fields.",
+      "status": "REMEDIATED_AND_VERIFIED",
+      "before": "Couette 16x16x1: relativeEnergyError=99.9999999998594%, decision=REJECT.",
+      "after": "Couette 16x16x1 (tol 1e-10): movingWallPowerInputW=0.0005000000001880513 W, relativeEnergyError=4.67e-8%, decision=ACCEPT; non-finite velocity throws NON_FINITE_WALL_SHEAR; corrupted finite velocity returns REJECT."
+    },
+    {
+      "defectId": "DEF-EUC-03",
+      "severity": "MEDIUM",
+      "file": "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts",
+      "rootCause": "Hardcoded east face check fCentroid.x > 1.0 - 1e-4 and midpoint fallback 0.5; accumulated negative volumetric sinks (Q_vol < 0) into energyIn instead of energyOut.",
+      "invariant": "Derive domainXMin, domainXMax, domainXMid, domainXTol dynamically from actual boundary face centroids (fallback to mesh.boundingBox); route Q_vol * V >= 0 to energyIn and |Q_vol * V| for Q_vol < 0 to energyOut.",
+      "status": "REMEDIATED_AND_VERIFIED",
+      "before": "Non-unit domains relied on OUTLET short-circuit; negative sink (-5000 W/m^3) yielded energyIn=-4.69e-11 W, energyOut=0 W.",
+      "after": "Lx=0.4m and Lx=2.5m with WALL BCs (no OUTLET shortcut) match exact analytical linear profile (<1e-6 K) and relImb < 1e-8; negative sink routes to energyOut > 0 with energyIn >= 0 and relImb < 1e-8."
+    },
+    {
+      "defectId": "DEF-EUC-04",
+      "severity": "HIGH",
+      "files": [
+        "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts",
+        "src/engine/cfd3d/benchmarks/ZpgFlatPlateBenchmark.ts",
+        "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts",
+        "src/engine/cfd3d/benchmarks/LidDrivenCavityBenchmark.ts"
+      ],
+      "rootCause": "BFS used a plain rectangular block without a step; ZPG flat plate applied no-slip WALL on top boundary (closed channel); benchmarks derived convergenceReached from iteration count/history length instead of solution.converged; hashes truncated to slice(0, 10) or slice(0, 100).",
+      "invariant": "BFS refuses to pass a mesh lacking an L-shaped step (NOT_PROVEN / UNSUPPORTED_GEOMETRY_NO_STEP); ZPG enforces SYMMETRY top farfield BC matching contract; all 4 benchmarks report true solution convergence and hash full cell/velocity fields.",
+      "status": "REMEDIATED_AND_VERIFIED_WITH_OPEN_GEOMETRY_GAP",
+      "notes": "Code-level truthfulness and ZPG top BC remediated; physical BFS L-shaped mesh generation remains unimplemented (honestly fails closed as NOT_PROVEN)."
+    }
+  ],
+  "sequentialVerification": [
+    {
+      "step": 1,
+      "name": "Focused defect remediation tests",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts src/engine/validation/__tests__/Phase4CfdEnergyUnprovenClosure001.test.ts",
+      "exitCode": 0,
+      "filesPassed": 2,
+      "filesTotal": 2,
+      "testsPassed": 14,
+      "testsTotal": 14,
+      "durationSeconds": 39.22
+    },
+    {
+      "step": 2,
+      "name": "CFD Phase 4 & Thermal regression suite",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdConvergenceProvenanceRemediation001.test.ts src/engine/validation/__tests__/Phase4SstWallTreatmentCfEnergy001.test.ts src/engine/validation/__tests__/Phase4SstEnergyYPlusBenchmark001.test.ts src/engine/validation/__tests__/Phase4SstWallBcRemediation001.test.ts src/engine/cfd3d/solvers/thermal/__tests__/ThermalL4ForensicProof.test.ts src/engine/cfd3d/solvers/thermal/__tests__/ThermalQualificationBattery.test.ts",
+      "exitCode": 0,
+      "filesPassed": 6,
+      "filesTotal": 6,
+      "testsPassed": 47,
+      "testsTotal": 47,
+      "durationSeconds": 123.72
+    },
+    {
+      "step": 3,
+      "name": "TypeScript typecheck",
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    {
+      "step": 4,
+      "name": "Production build (compile_applet)",
+      "status": "PASS",
+      "output": "Build succeeded - the applet is compiled"
+    },
+    {
+      "step": 5,
+      "name": "Lint check (lint_applet)",
+      "status": "PASS",
+      "output": "$ timeout 120 tsc --noEmit"
+    },
+    {
+      "step": 6,
+      "name": "Independent benchmark validation",
+      "exitCode": 0,
+      "results": {
+        "BM_B03_RUNNER": { "verdict": "UNPROVEN", "energyStatus": "UNPROVEN", "massErrPct": 1.3275944969210256e-13 },
+        "BM_B03_12x8x2": { "converged": true, "status": "STABLE", "iters": 30, "poissonConverged": true, "poissonReason": "NONE", "contL1": 3.89927868684171e-17, "momLinf": 5.339594536228635e-8, "mechErrPct": 3.047, "thermalStatus": "UNPROVEN" },
+        "BM_COUETTE_A02_RUNNER": { "verdict": "PASS", "errPct": 0.000010406488726300012 },
+        "BM_COUETTE_16_CEE": { "converged": true, "status": "STABLE", "iters": 124, "decision": "ACCEPT", "mwPowerW": 0.0005000000001880513, "relErrPct": 4.67e-8 },
+        "BM_BFS": { "verdict": "NOT_PROVEN", "computed": "UNSUPPORTED_GEOMETRY_NO_STEP", "passed": false, "convergenceReached": true },
+        "BM_ZPG": { "verdict": "NOT_PROVEN", "computedCf": 0.004162457176538976, "targetCf": 0.00346, "errPct": 20.302, "convergenceReached": true }
+      }
+    }
+  ],
+  "remainingUnprovenPhysicalQualificationItems": [
+    "TC-CFD-B03 coupled thermal energy equation (isothermal solver)",
+    "Backward-facing step L-shaped multi-block mesh generator & Driver & Seegmiller (1985) Xr/H qualification",
+    "ZPG turbulent flat plate (open SYMMETRY top BC yields 20.302% Cf error on coarse 50x30 FOU mesh vs 20% tolerance)",
+    "Lid-driven cavity Re=100 (GCI_fine=22.222% vs Ghia et al. 1982)",
+    "NACA 0012 SST airfoil validation & Low-Re 3D channel y+~0.1 DNS qualification"
+  ],
+  "sha256Manifest": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+    "src/engine/cfd3d/fvm/PressurePoissonIc0Pcg.ts": "2ee3092bafdf785f3b80e26d7e00059ed5a6411fdd8debfdd9f88d19af4313ab",
+    "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementTypes.ts": "297e7c5765081d540d94fec9d0881133a4715c0c1c6ec17e5f8e8f623c8e6337",
+    "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts": "98c33f0bd72fb86140b8288b93bc301f194a08663d7106cc9421bc479416d8af",
+    "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+    "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "1a4d5317e701facca91105961dc2906e4ab5ed80768a2102fa1227c54e2aef5e",
+    "src/engine/cfd3d/benchmarks/ZpgFlatPlateBenchmark.ts": "e0ee0114c6b19339a6f198d619e414b6b795c89e0c912cd5ce7ab9a661e868a4",
+    "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "027026c60b5a1ec8818b06517cb50d0aa4dd6327270d1dcc3d71308de361b21d",
+    "src/engine/cfd3d/benchmarks/LidDrivenCavityBenchmark.ts": "832cad61058b26a4032ccc05aa7f46e0aa18997323d6d882de38dac23924dc45",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "81e65913447bee052d6fe42692c8b858b1241b5309fec1f155537fa9603f5ad0",
+    "src/engine/benchmark/cfd/IndependentEnergyLedgerAuditor.ts": "e25b67d5578cdff3fda099c71097bb30dee503b3a37db001b6514cf400588433",
+    "src/engine/validation/__tests__/Phase4CfdEnergyUnprovenClosure001.test.ts": "2ff7746db06be6dae37d8f5c60dd531938495bc43ffed54d45f31b229ecbe744",
+    "src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts": "df0f9a580ed0abf03b08aec50fd0c6b9869f9cd06010886ad0fb23b59d5df12b"
+  }
+}

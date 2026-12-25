@@ -1,0 +1,180 @@
+{
+  "missionId": "SECP-PHASE4-CFD-SST-KOMEGA-MATHEMATICAL-IMPLEMENTATION-AUDIT-003",
+  "timestamp": "2026-12-25T10:22:00Z",
+  "overallVerdict": "PARTIAL",
+  "separateVerdicts": {
+    "mathematicalImplementationCorrectness": "PASS_MENTER_2003_EXACT",
+    "numericalStability": "PARTIAL",
+    "solverConvergence": "PARTIAL",
+    "referenceAgreement": "FAIL_NOT_PROVEN",
+    "physicalQualification": "NOT_PROVEN"
+  },
+  "preservedConstraints": {
+    "productionCapable": false,
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "thermalQualification": "UNPROVEN",
+    "productionCodeModified": false,
+    "equationsTunedToReference": false,
+    "readOnlyGuardedFilesModified": false
+  },
+  "baselineReadOnlyChecksumsSha256": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "81e65913447bee052d6fe42692c8b858b1241b5309fec1f155537fa9603f5ad0",
+    "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+    "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "5e0843b44a08243632defdc66de8ff690186fd801400e4bb516acc740038035b",
+    "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3",
+    "src/engine/validation/__tests__/Phase4CfdBfsRootCauseIsolation002.test.ts": "afae8ab63796410d555c114797f68136e27a0f977554a7be075974f7da8cd86e",
+    "src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts": "0592fc1c27edcabe5bbfbc10e9f7218646b6ad282d6cb6c6ff4f9864758a953b"
+  },
+  "checksumRefreshNote": "Read-only baseline hashes were recorded prior to Mission 003; no edits were made to any guarded or production file. Final live sha256sum invocation returned transient HTTP 429 from platform exec-stream.",
+  "mathematicalAudit": [
+    {
+      "term": "Model constants",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts",
+      "lines": "23-38",
+      "units": "dimensionless",
+      "status": "EXACT_MENTER_2003",
+      "notes": "sigmaK1=0.85, sigmaK2=1.00, sigmaOmega1=0.50, sigmaOmega2=0.856, beta1=0.075, beta2=0.0828, betaStar=0.09, alpha1=gamma1=5/9, alpha2=gamma2=0.44, a1=0.31, kappa=0.41"
+    },
+    {
+      "term": "Strain rate invariant S",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "lines": "282-295",
+      "units": "s^-1",
+      "status": "EXACT_MENTER_2003"
+    },
+    {
+      "term": "CD_komega",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "lines": "300-307",
+      "units": "kg/(m^3*s^2)",
+      "limiter": "max(..., 1e-10), omega >= 1e-10",
+      "status": "EXACT_MENTER_2003"
+    },
+    {
+      "term": "Blending functions F1, F2",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "lines": "309-320",
+      "units": "dimensionless [0,1]",
+      "status": "EXACT_MENTER_2003"
+    },
+    {
+      "term": "Dynamic turbulent viscosity mu_t with Bradshaw limiter",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "lines": "322-324",
+      "units": "Pa*s",
+      "limiter": "a1*rho*k / max(a1*omega, S*F2); solver outer ceiling 1e4*mu at Fvm3DNavierStokesSolver.ts:1197",
+      "status": "EXACT_MENTER_2003"
+    },
+    {
+      "term": "Production P_k and Destruction D_k",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "lines": "326-332",
+      "units": "W/m^3 = kg/(m*s^3)",
+      "limiter": "min(mu_t*S^2, 10*betaStar*rho*k*omega)",
+      "status": "EXACT_MENTER_2003"
+    },
+    {
+      "term": "Cross-diffusion CD",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "lines": "334-336, 505, 511",
+      "units": "kg/(m^3*s^2)",
+      "signHandling": "max(cd, 0) explicit RHS; min(cd, 0)/max(omega, 1e-10) Patankar implicit sink",
+      "status": "EXACT_MENTER_2003"
+    },
+    {
+      "term": "Omega production P_omega and destruction D_omega",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "lines": "338-344",
+      "units": "kg/(m^3*s^2)",
+      "notes": "p_omega = alpha*rho*pk/mutVal matches OpenFOAM/Menter 2003 clipped P_k_tilde/nu_t formulation"
+    },
+    {
+      "term": "Diffusivities gamma_k, gamma_omega",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "lines": "476-480, 497-501",
+      "units": "Pa*s",
+      "status": "EXACT_MENTER_2003"
+    },
+    {
+      "term": "Wall-function omega_P lock",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "lines": "570-621",
+      "units": "s^-1",
+      "notes": "Exact omega_P = u_tau / (sqrt(betaStar)*kappa*d_w) verified to relErr 6.2e-5..1.4e-4 on non-corner cells 1,2,3; area-weighted across multi-wall corner cell 0 (272.19 vs 346.18)"
+    },
+    {
+      "term": "Scalar transport cellValueOverrides ordering",
+      "file": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "lines": "760-797",
+      "status": "CORRECT",
+      "notes": "Dirichlet cell override applied after Patankar implicit under-relaxation, setting exact row [1, 0, ..., 0] = targetVal"
+    }
+  ],
+  "rootCauseObservations": [
+    {
+      "id": "OBS-01",
+      "severity": "HIGH",
+      "summary": "Under LOG_LAW_WALL_FUNCTIONS on coarse BFS mesh (6+24x4+8, y+~20-121), omega_P uses velocity-based u_tau (not k-based u_tau*), allowing omMin to drop to 33.58 s^-1 (and 11.17 s^-1 on 8+32x4+12), driving nut/mu max to 8,403 (0 clipped cells at convergence) and collapsing Xr/H to 1.5897. Switching only wallTreatment to WALL_RESOLVED_LOW_RE raises omMin 11.6x (391.25), cuts nut/mu max 9.5x (880.55), and increases Xr/H to 2.8350 (still non-converged at 200 iters, kMax=17.62, yPlusMean=42.94)."
+    },
+    {
+      "id": "OBS-02",
+      "severity": "MEDIUM",
+      "summary": "Step corner cell 0 touches both step_wall (area 4.032e-5) and downstream_bottom_wall (area 1.344e-4); area-weighted averaging of omega_P gives 272.19 s^-1 vs 346.18 s^-1 from the bottom wall alone (21.4% difference)."
+    },
+    {
+      "id": "OBS-03",
+      "severity": "MEDIUM",
+      "summary": "Double under-relaxation of k and omega: ScalarTransportDiscretizer applies implicit relaxation (0.7 for k, 0.5 for omega) and Fvm3DNavierStokesSolver.ts:1145-1146 applies explicit relaxation (0.6 for k, 0.6 for omega). On NACA 0012 (36x24, AoA=10), inner linear solves converge in 1 GS sweep (kRes_lin=1.34e-4, omRes_lin=1.10e-6 at iter 100) while outer residuals remain elevated (kRes=0.1614, omRes=0.0869)."
+    },
+    {
+      "id": "OBS-04",
+      "severity": "INFO",
+      "summary": "Realizability audit passes 336/336 cells when evaluated with the solver's exact cellWallDist (Fvm3DNavierStokesSolver.ts:660-677). An earlier probe falsely flagged realizability failure because SstWallDistance.compute(mesh) expects CFDMesh3D and silently returns 0.1 on FvmMesh3D."
+    },
+    {
+      "id": "OBS-05",
+      "severity": "INFO",
+      "summary": "Fvm3DNavierStokesSolver.ts K_EPSILON mode (lines 836-886) is an algebraic equilibrium mixing-length closure, not a two-equation k-epsilon PDE."
+    },
+    {
+      "id": "OBS-06",
+      "severity": "INFO",
+      "summary": "On NACA 0012 and BFS cells where F2=1, the Bradshaw limiter mathematically enforces Rxx = (2/3 - a1)*rho*k > 0 even under extreme extensional strain; non-realizable Boussinesq normal stresses occur only when F2 -> 0 (freestream)."
+    }
+  ],
+  "controlledExperiments": {
+    "bfs_6_24_4_8_ER1125_Re36000": [
+      { "case": "BFS_SST_FOU_LOG_LAW", "converged": true, "iters": 193, "xrU": 1.5897, "xrTau": 1.5394, "kMax": 11.3947, "omMin": 33.582, "nutMuMean": 310.47, "nutMuMax": 8403.34, "clippedCells": 0, "yPlusMean": 121.25, "contRes": 6.016e-15, "momRes": 1.204e-5, "kRes": 4.018e-4, "omRes": 2.758e-5, "realizabilityFailCells": 0, "hash": "b76dafae2cc5" },
+      { "case": "BFS_SST_FOU_WALL_RESOLVED_LOW_RE", "converged": false, "iters": 200, "xrU": 2.8350, "kMax": 17.6152, "omMin": 391.254, "nutMuMean": 103.75, "nutMuMax": 880.55, "yPlusMean": 42.94, "contRes": 2.191e-14, "momRes": 4.967e-5, "kRes": 6.117e-3, "omRes": 2.087e-4, "hash": "8e38b5dc7fa4" },
+      { "case": "BFS_SST_FOU_LOG_LAW_8_32_4_12", "converged": true, "iters": 191, "xrU": 1.5638, "kMax": 12.9099, "omMin": 11.169, "nutMuMean": 224.66, "nutMuMax": 8595.46, "hash": "90c19f8dad95" },
+      { "case": "BFS_SST_FOU_LOG_LAW_10_40_6_14", "converged": false, "iters": 200, "xrU": 2.0079, "kMax": 11.3143, "omMin": 75.861, "nutMuMean": 190.79, "nutMuMax": 6803.65, "hash": "e9becc16303a" },
+      { "case": "BFS_KEPS_ALGEBRAIC_FOU", "converged": true, "iters": 112, "xrU": 3.2356, "xrTau": 3.1731, "kMax": 0.7308, "nutMuMean": 95.09, "nutMuMax": 217.46, "yPlusMean": 85.39, "contRes": 2.250e-16, "momRes": 3.532e-6, "hash": "e8515fb6f02e" },
+      { "case": "BFS_KEPS_ALGEBRAIC_TVD", "converged": true, "iters": 114, "xrU": 4.1144, "xrTau": 4.0784, "kMax": 0.7089, "nutMuMean": 95.15, "nutMuMax": 219.47, "yPlusMean": 108.59, "contRes": 8.352e-15, "momRes": 1.050e-5, "hash": "8158483fbfcd" }
+    ],
+    "naca0012_36x24_aoa10_u1": {
+      "cells": 888,
+      "converged": false,
+      "iters": 100,
+      "contRes": 5.129e-14,
+      "momRes": 4.154e-6,
+      "outerKRes": 0.1614,
+      "outerOmRes": 0.0869,
+      "innerLinearIter100": { "kRes": 1.34e-4, "kSweeps": 1, "kConv": true, "omRes": 1.10e-6, "omSweeps": 1, "omConv": true, "nutRawL2": 2.22e-3, "nutRelL2": 2.22e-3 },
+      "nutMuMax": 2089.3
+    }
+  },
+  "verificationCommands": [
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts", "exitCode": 0, "result": "1/1 file, 10/10 tests passed" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdBfsRootCauseIsolation002.test.ts", "exitCode": 0, "result": "1/1 file, 4/4 tests passed" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts", "exitCode": 0, "result": "1/1 file, 6/6 tests passed" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdPhysicalBenchmarkQualification001.test.ts src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts", "exitCode": 0, "result": "2/2 files, 12/12 tests passed" },
+    { "command": "npx tsc --noEmit", "exitCode": 0, "result": "0 errors" },
+    { "command": "compile_applet", "exitCode": 0, "result": "Build succeeded" },
+    { "command": "lint_applet", "exitCode": 0, "result": "Linting completed successfully (tsc --noEmit)" }
+  ]
+}

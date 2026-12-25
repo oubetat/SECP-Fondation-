@@ -142,10 +142,51 @@ export function computeWeightedScalarGradients(
     boundaryValues?: Record<number, number>;
     boundaryConditionTypes?: Record<number, 'DIRICHLET' | 'NEUMANN_ZERO'>;
     wallTreatmentMode?: 'LAMINAR' | 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE';
+    internalGeom?: Map<number, InternalFaceDiffusionGeometry>;
   }
 ): Vector3D[] {
   const numCells = mesh.cells.length;
   const grads: Vector3D[] = Array.from({ length: numCells }, () => ({ x: 0, y: 0, z: 0 }));
+
+  const geomCache = new Map<number, InternalFaceDiffusionGeometry>();
+  let hasSkewOffset = false;
+
+  const evalBoundaryPhiF = (face: FvmMesh3D['faces'][number], owner: number): number => {
+    const bcTypeOverride = options?.boundaryConditionTypes?.[face.faceId];
+    const hasPrescribedVal =
+      options?.boundaryValues !== undefined &&
+      Object.prototype.hasOwnProperty.call(options.boundaryValues, face.faceId);
+    const isWallFace =
+      !face.boundaryType ||
+      face.boundaryType === 'WALL' ||
+      face.boundaryType === 'WALL_NO_SLIP' ||
+      face.boundaryType === 'WALL_MOVING';
+    const isLogLawWall =
+      isWallFace &&
+      bcTypeOverride === undefined &&
+      !hasPrescribedVal &&
+      options?.wallTreatmentMode === 'LOG_LAW_WALL_FUNCTIONS';
+    const isNeumannZero = bcTypeOverride === 'NEUMANN_ZERO' || isLogLawWall;
+
+    if (hasPrescribedVal) {
+      return options!.boundaryValues![face.faceId];
+    } else if (isNeumannZero) {
+      return phi[owner];
+    } else if (isWallFace && options?.phiName === 'k') {
+      return 0.0;
+    } else if (isWallFace && options?.phiName === 'omega' && options.rho && options.laminarViscosity) {
+      const oc = mesh.cells[owner].centroid;
+      const fc = face.centroid;
+      const dx = fc.x - oc.x;
+      const dy = fc.y - oc.y;
+      const dz = fc.z - oc.z;
+      const dProj = Math.abs(dx * face.normal.x + dy * face.normal.y + dz * face.normal.z);
+      const dBc = dProj >= 1e-10 && Number.isFinite(dProj) ? dProj : Math.hypot(dx, dy, dz);
+      const nu = options.laminarViscosity[owner] / options.rho[owner];
+      return Math.min((60.0 * nu) / (0.075 * Math.pow(Math.max(dBc, 1e-5), 2)), 1e8);
+    }
+    return phi[owner];
+  };
 
   for (const face of mesh.faces) {
     const owner = face.ownerCellId;
@@ -154,53 +195,44 @@ export function computeWeightedScalarGradients(
 
     let phiF: number;
     if (neighbor !== -1) {
-      const oc = mesh.cells[owner].centroid;
-      const nc = mesh.cells[neighbor].centroid;
-      const fc = face.centroid;
-      const dO = Math.hypot(fc.x - oc.x, fc.y - oc.y, fc.z - oc.z);
-      const dN = Math.hypot(fc.x - nc.x, fc.y - nc.y, fc.z - nc.z);
-      const dSum = dO + dN;
-      if (!Number.isFinite(dSum) || dSum <= 1e-12) {
-        throw new Error(`[SCALAR_TRANSPORT_DEGENERATE_FACE] Zero/invalid distance (${dSum}) between cells ${owner} and ${neighbor}`);
-      }
-      // Exact linear interpolation weight on nonuniform meshes
-      phiF = (dN * phi[owner] + dO * phi[neighbor]) / dSum;
-    } else {
-      const bcTypeOverride = options?.boundaryConditionTypes?.[face.faceId];
-      const hasPrescribedVal =
-        options?.boundaryValues !== undefined &&
-        Object.prototype.hasOwnProperty.call(options.boundaryValues, face.faceId);
-      const isWallFace =
-        !face.boundaryType ||
-        face.boundaryType === 'WALL' ||
-        face.boundaryType === 'WALL_NO_SLIP' ||
-        face.boundaryType === 'WALL_MOVING';
-      const isLogLawWall =
-        isWallFace &&
-        bcTypeOverride === undefined &&
-        !hasPrescribedVal &&
-        options?.wallTreatmentMode === 'LOG_LAW_WALL_FUNCTIONS';
-      const isNeumannZero = bcTypeOverride === 'NEUMANN_ZERO' || isLogLawWall;
-
-      if (hasPrescribedVal) {
-        phiF = options!.boundaryValues![face.faceId];
-      } else if (isNeumannZero) {
-        phiF = phi[owner];
-      } else if (isWallFace && options?.phiName === 'k') {
-        phiF = 0.0;
-      } else if (isWallFace && options?.phiName === 'omega' && options.rho && options.laminarViscosity) {
+      let geom = options?.internalGeom?.get(face.faceId);
+      if (!geom) {
         const oc = mesh.cells[owner].centroid;
+        const nc = mesh.cells[neighbor].centroid;
         const fc = face.centroid;
-        const dx = fc.x - oc.x;
-        const dy = fc.y - oc.y;
-        const dz = fc.z - oc.z;
-        const dProj = Math.abs(dx * face.normal.x + dy * face.normal.y + dz * face.normal.z);
-        const dBc = dProj >= 1e-10 && Number.isFinite(dProj) ? dProj : Math.hypot(dx, dy, dz);
-        const nu = options.laminarViscosity[owner] / options.rho[owner];
-        phiF = Math.min((60.0 * nu) / (0.075 * Math.pow(Math.max(dBc, 1e-5), 2)), 1e8);
-      } else {
-        phiF = phi[owner];
+        const dO = Math.hypot(fc.x - oc.x, fc.y - oc.y, fc.z - oc.z);
+        const dN = Math.hypot(fc.x - nc.x, fc.y - nc.y, fc.z - nc.z);
+        const dSum = dO + dN;
+        if (!Number.isFinite(dSum) || dSum <= 1e-12) {
+          throw new Error(`[SCALAR_TRANSPORT_DEGENERATE_FACE] Zero/invalid distance (${dSum}) between cells ${owner} and ${neighbor}`);
+        }
+        try {
+          geom = decomposeInternalFaceDiffusionGeometry(oc, nc, fc, face.normal, face.area, face.faceId);
+        } catch {
+          geom = undefined;
+        }
       }
+      if (geom) {
+        geomCache.set(face.faceId, geom);
+        const wO = geom.interpWeightOwner;
+        phiF = wO * phi[owner] + (1.0 - wO) * phi[neighbor];
+        const skewSq =
+          geom.skewOffset.x * geom.skewOffset.x +
+          geom.skewOffset.y * geom.skewOffset.y +
+          geom.skewOffset.z * geom.skewOffset.z;
+        if (skewSq > 1e-24) {
+          hasSkewOffset = true;
+        }
+      } else {
+        const oc = mesh.cells[owner].centroid;
+        const nc = mesh.cells[neighbor].centroid;
+        const fc = face.centroid;
+        const dO = Math.hypot(fc.x - oc.x, fc.y - oc.y, fc.z - oc.z);
+        const dN = Math.hypot(fc.x - nc.x, fc.y - nc.y, fc.z - nc.z);
+        phiF = (dN * phi[owner] + dO * phi[neighbor]) / (dO + dN);
+      }
+    } else {
+      phiF = evalBoundaryPhiF(face, owner);
     }
 
     const fx = phiF * face.normal.x * face.area;
@@ -224,6 +256,64 @@ export function computeWeightedScalarGradients(
     grads[i].x /= vol;
     grads[i].y /= vol;
     grads[i].z /= vol;
+  }
+
+  if (hasSkewOffset) {
+    // Iterative Gauss-Green skewness correction (grad_f . skewOffset) recovers exact linear gradients on non-collinear/trapezoidal skewed meshes
+    let current = grads;
+    for (let pass = 0; pass < 8; pass++) {
+      const next: Vector3D[] = Array.from({ length: numCells }, () => ({ x: 0, y: 0, z: 0 }));
+      for (const face of mesh.faces) {
+        const owner = face.ownerCellId;
+        const neighbor = face.neighborCellId;
+        if (owner < 0 || owner >= numCells) continue;
+
+        let phiF: number;
+        if (neighbor !== -1) {
+          const geom = geomCache.get(face.faceId);
+          if (geom) {
+            const wO = geom.interpWeightOwner;
+            const wN = 1.0 - wO;
+            const gFx = wO * current[owner].x + wN * current[neighbor].x;
+            const gFy = wO * current[owner].y + wN * current[neighbor].y;
+            const gFz = wO * current[owner].z + wN * current[neighbor].z;
+            phiF =
+              wO * phi[owner] +
+              wN * phi[neighbor] +
+              (gFx * geom.skewOffset.x + gFy * geom.skewOffset.y + gFz * geom.skewOffset.z);
+          } else {
+            const oc = mesh.cells[owner].centroid;
+            const nc = mesh.cells[neighbor].centroid;
+            const fc = face.centroid;
+            const dO = Math.hypot(fc.x - oc.x, fc.y - oc.y, fc.z - oc.z);
+            const dN = Math.hypot(fc.x - nc.x, fc.y - nc.y, fc.z - nc.z);
+            phiF = (dN * phi[owner] + dO * phi[neighbor]) / (dO + dN);
+          }
+        } else {
+          phiF = evalBoundaryPhiF(face, owner);
+        }
+
+        const fx = phiF * face.normal.x * face.area;
+        const fy = phiF * face.normal.y * face.area;
+        const fz = phiF * face.normal.z * face.area;
+        next[owner].x += fx;
+        next[owner].y += fy;
+        next[owner].z += fz;
+        if (neighbor !== -1) {
+          next[neighbor].x -= fx;
+          next[neighbor].y -= fy;
+          next[neighbor].z -= fz;
+        }
+      }
+      for (let i = 0; i < numCells; i++) {
+        const vol = mesh.cells[i].volume;
+        next[i].x /= vol;
+        next[i].y /= vol;
+        next[i].z /= vol;
+      }
+      current = next;
+    }
+    return current;
   }
 
   return grads;
@@ -426,7 +516,8 @@ export class ScalarTransportDiscretizer {
           laminarViscosity: config.laminarViscosity,
           boundaryValues: config.boundaryValues,
           boundaryConditionTypes: config.boundaryConditionTypes,
-          wallTreatmentMode: config.wallTreatmentMode
+          wallTreatmentMode: config.wallTreatmentMode,
+          internalGeom
         })
       : null;
 

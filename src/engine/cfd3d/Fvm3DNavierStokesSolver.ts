@@ -20,6 +20,7 @@ import {
   ContinuityAudit3D,
   ConvergenceAudit3D,
   WallTreatmentEvidence3D,
+  ProvenanceIntegrityReport,
   Vector3D
 } from './Fvm3DTypes';
 import { CfdToCoreBinding } from '../crossdomain/CanonicalDomainBinding';
@@ -48,6 +49,11 @@ import {
   decomposeInternalFaceDiffusionGeometry,
   InternalFaceDiffusionGeometry
 } from './fvm/NonOrthogonalDiffusion';
+import {
+  solvePressurePoissonIc0Pcg,
+  PressurePoissonSolveResult,
+  PoissonFailureReason
+} from './fvm/PressurePoissonIc0Pcg';
 
 import { DomainBindingTestUtility } from '../crossdomain/DomainBindingTestUtility';
 
@@ -101,6 +107,189 @@ export interface PoissonLinearSolveStats {
   residualNormL2: number;
   relativeResidual: number;
   converged: boolean;
+  failureReason: PoissonFailureReason;
+}
+
+export interface PhysicalInletTurbulenceResult {
+  kInlet: number;
+  omegaInlet: number;
+  epsInlet: number;
+  eddyViscosityRatio: number;
+  source: 'EXPLICIT_OMEGA' | 'EXPLICIT_EDDY_VISCOSITY_RATIO' | 'EXPLICIT_HYDRAULIC_DIAMETER' | 'DEFAULT_EDDY_VISCOSITY_RATIO';
+}
+
+const DEFAULT_INLET_EDDY_VISCOSITY_RATIO = 10.0;
+const C_MU_TURB = 0.09;
+
+export function derivePhysicalInletTurbulence(
+  rho: number,
+  mu: number,
+  referenceVelocityMS: number,
+  bcSpec?: BoundaryConditionSpec3D
+): PhysicalInletTurbulenceResult {
+  if (!Number.isFinite(rho) || rho <= 0) {
+    throw new Error(`[INLET_TURBULENCE_INVALID] Fluid density must be finite and positive, got ${rho}`);
+  }
+  if (!Number.isFinite(mu) || mu <= 0) {
+    throw new Error(`[INLET_TURBULENCE_INVALID] Fluid viscosity must be finite and positive, got ${mu}`);
+  }
+  if (!Number.isFinite(referenceVelocityMS)) {
+    throw new Error(`[INLET_TURBULENCE_INVALID] Reference velocity must be finite, got ${referenceVelocityMS}`);
+  }
+
+  if (bcSpec?.wallTurbulenceIntensity !== undefined) {
+    if (!Number.isFinite(bcSpec.wallTurbulenceIntensity) || bcSpec.wallTurbulenceIntensity < 0) {
+      throw new Error(`[INLET_TURBULENCE_INVALID] wallTurbulenceIntensity must be finite and >= 0, got ${bcSpec.wallTurbulenceIntensity}`);
+    }
+  }
+  if (bcSpec?.inletK !== undefined) {
+    if (!Number.isFinite(bcSpec.inletK) || bcSpec.inletK < 0) {
+      throw new Error(`[INLET_TURBULENCE_INVALID] inletK must be finite and >= 0, got ${bcSpec.inletK}`);
+    }
+  }
+  if (bcSpec?.inletOmega !== undefined) {
+    if (!Number.isFinite(bcSpec.inletOmega) || bcSpec.inletOmega <= 0) {
+      throw new Error(`[INLET_TURBULENCE_INVALID] inletOmega must be finite and > 0, got ${bcSpec.inletOmega}`);
+    }
+  }
+  if (bcSpec?.inletEddyViscosityRatio !== undefined) {
+    if (!Number.isFinite(bcSpec.inletEddyViscosityRatio) || bcSpec.inletEddyViscosityRatio <= 0) {
+      throw new Error(`[INLET_TURBULENCE_INVALID] inletEddyViscosityRatio must be finite and > 0, got ${bcSpec.inletEddyViscosityRatio}`);
+    }
+  }
+  if (bcSpec?.inletHydraulicDiameterM !== undefined) {
+    if (!Number.isFinite(bcSpec.inletHydraulicDiameterM) || bcSpec.inletHydraulicDiameterM <= 0) {
+      throw new Error(`[INLET_TURBULENCE_INVALID] inletHydraulicDiameterM must be finite and > 0, got ${bcSpec.inletHydraulicDiameterM}`);
+    }
+  }
+
+  const intensityPct = bcSpec?.wallTurbulenceIntensity ?? 5.0;
+  const uRefTurb = Math.max(Math.abs(referenceVelocityMS), 1e-2);
+  const kInlet = bcSpec?.inletK !== undefined
+    ? bcSpec.inletK
+    : 1.5 * Math.pow(uRefTurb * (intensityPct / 100.0), 2);
+
+  const kSafe = Math.max(kInlet, 1e-10);
+  let omegaInlet: number;
+  let source: PhysicalInletTurbulenceResult['source'];
+
+  if (bcSpec?.inletOmega !== undefined) {
+    omegaInlet = bcSpec.inletOmega;
+    source = 'EXPLICIT_OMEGA';
+  } else if (bcSpec?.inletEddyViscosityRatio !== undefined) {
+    omegaInlet = (rho * kSafe) / (mu * bcSpec.inletEddyViscosityRatio);
+    source = 'EXPLICIT_EDDY_VISCOSITY_RATIO';
+  } else if (bcSpec?.inletHydraulicDiameterM !== undefined) {
+    const lTurb = Math.max(0.07 * bcSpec.inletHydraulicDiameterM, 1e-6);
+    omegaInlet = Math.sqrt(kSafe) / (Math.pow(C_MU_TURB, 0.25) * lTurb);
+    source = 'EXPLICIT_HYDRAULIC_DIAMETER';
+  } else {
+    omegaInlet = (rho * kSafe) / (mu * DEFAULT_INLET_EDDY_VISCOSITY_RATIO);
+    source = 'DEFAULT_EDDY_VISCOSITY_RATIO';
+  }
+
+  const epsInlet = C_MU_TURB * kSafe * omegaInlet;
+  const eddyViscosityRatio = (rho * kSafe) / (mu * omegaInlet);
+
+  return {
+    kInlet,
+    omegaInlet,
+    epsInlet,
+    eddyViscosityRatio,
+    source
+  };
+}
+
+export function computeFullMeshContentHash(mesh: FvmMesh3D): string {
+  const numCells = mesh.cells.length;
+  const numFaces = mesh.faces.length;
+  const cellBytes = numCells * 5 * 8;
+  const faceNumBytes = numFaces * 10 * 8;
+  const btStrings: string[] = new Array(numFaces);
+  for (let f = 0; f < numFaces; f++) {
+    btStrings[f] = mesh.faces[f].boundaryType;
+  }
+  const btBytes = new TextEncoder().encode(btStrings.join('|'));
+  const totalBytes = 16 + cellBytes + faceNumBytes + btBytes.length;
+  const buffer = new ArrayBuffer(totalBytes);
+  const view = new DataView(buffer);
+  let off = 0;
+  view.setFloat64(off, numCells, true); off += 8;
+  view.setFloat64(off, numFaces, true); off += 8;
+  for (let c = 0; c < numCells; c++) {
+    const cell = mesh.cells[c];
+    view.setFloat64(off, cell.cellId, true); off += 8;
+    view.setFloat64(off, cell.volume, true); off += 8;
+    view.setFloat64(off, cell.centroid.x, true); off += 8;
+    view.setFloat64(off, cell.centroid.y, true); off += 8;
+    view.setFloat64(off, cell.centroid.z, true); off += 8;
+  }
+  for (let f = 0; f < numFaces; f++) {
+    const face = mesh.faces[f];
+    view.setFloat64(off, face.faceId, true); off += 8;
+    view.setFloat64(off, face.area, true); off += 8;
+    view.setFloat64(off, face.normal.x, true); off += 8;
+    view.setFloat64(off, face.normal.y, true); off += 8;
+    view.setFloat64(off, face.normal.z, true); off += 8;
+    view.setFloat64(off, face.centroid.x, true); off += 8;
+    view.setFloat64(off, face.centroid.y, true); off += 8;
+    view.setFloat64(off, face.centroid.z, true); off += 8;
+    view.setFloat64(off, face.ownerCellId, true); off += 8;
+    view.setFloat64(off, face.neighborCellId, true); off += 8;
+  }
+  const u8 = new Uint8Array(buffer);
+  u8.set(btBytes, off);
+  return HashUtility.sha256Bytes(u8);
+}
+
+export function computeCanonicalNumericalStatus(params: {
+  converged: boolean;
+  terminationReason: 'CONVERGED' | 'MAX_ITERATIONS_REACHED' | 'DIVERGED' | 'FAILED';
+  finalContinuityResidual: number;
+  finalMomentumResidual: number;
+  poissonConverged: boolean;
+  poissonFailureReason: PoissonFailureReason;
+  hasNonFiniteFields: boolean;
+  meshValid: boolean;
+  allGatesPassed: boolean;
+}): 'STABLE' | 'SENSITIVE' | 'ILL_CONDITIONED' | 'UNSTABLE' | 'INVALID' {
+  const {
+    converged,
+    terminationReason,
+    finalContinuityResidual,
+    finalMomentumResidual,
+    poissonConverged,
+    poissonFailureReason,
+    hasNonFiniteFields,
+    meshValid,
+    allGatesPassed
+  } = params;
+
+  if (
+    hasNonFiniteFields ||
+    !Number.isFinite(finalContinuityResidual) ||
+    !Number.isFinite(finalMomentumResidual) ||
+    !meshValid ||
+    terminationReason === 'FAILED' ||
+    poissonFailureReason === 'INVALID_SPD_MATRIX' ||
+    poissonFailureReason === 'NON_FINITE_RESIDUAL'
+  ) {
+    return 'INVALID';
+  }
+  if (
+    terminationReason === 'DIVERGED' ||
+    finalContinuityResidual > 1.0 ||
+    finalMomentumResidual > 1.0
+  ) {
+    return 'UNSTABLE';
+  }
+  if (!poissonConverged) {
+    return 'ILL_CONDITIONED';
+  }
+  if (finalContinuityResidual > 0.05 || !converged || !allGatesPassed) {
+    return 'SENSITIVE';
+  }
+  return 'STABLE';
 }
 
 export class Fvm3DNavierStokesSolver {
@@ -138,6 +327,7 @@ export class Fvm3DNavierStokesSolver {
     let configOrRefAreaObj: Partial<SolverConfig3D> | BoundaryConditionSpec3D | number | undefined = solverConfigParam;
     let referenceAreaM2: number = typeof refAreaParam === 'number' ? refAreaParam : 1.0;
     let referenceVelocityMS: number = typeof refVelParam === 'number' ? refVelParam : 1.0;
+    const wasExternalBindingSupplied = Boolean(bindingOrMesh && 'executionAuthority' in bindingOrMesh);
 
     if (bindingOrMesh && !('executionAuthority' in bindingOrMesh)) {
       const mesh = bindingOrMesh;
@@ -201,7 +391,21 @@ export class Fvm3DNavierStokesSolver {
 
     if (configOrBcObj && typeof configOrBcObj === 'object' && 'inletVelocityMS' in configOrBcObj) {
       bcSpec = configOrBcObj as BoundaryConditionSpec3D;
-      config = (configOrRefAreaObj as SolverConfig3D) || {
+      const rawCfg = (configOrRefAreaObj && typeof configOrRefAreaObj === 'object') ? (configOrRefAreaObj as Partial<SolverConfig3D>) : undefined;
+      config = rawCfg ? {
+        maxIterations: rawCfg.maxIterations ?? 100,
+        continuityTol: rawCfg.continuityTol ?? 1e-4,
+        momentumTol: rawCfg.momentumTol ?? 1e-4,
+        underRelaxationVelocity: rawCfg.underRelaxationVelocity ?? 0.7,
+        underRelaxationPressure: rawCfg.underRelaxationPressure ?? 0.3,
+        underRelaxationTurbulentViscosity: rawCfg.underRelaxationTurbulentViscosity,
+        useTurbulenceModel: rawCfg.useTurbulenceModel ?? true,
+        turbulenceScheme: rawCfg.turbulenceScheme ?? 'K_EPSILON',
+        upwindScheme: rawCfg.upwindScheme ?? 'FIRST_ORDER_UPWIND',
+        wallTreatment: rawCfg.wallTreatment,
+        poissonMaxIterations: rawCfg.poissonMaxIterations,
+        poissonTol: rawCfg.poissonTol
+      } : {
         maxIterations: 100,
         continuityTol: 1e-4,
         momentumTol: 1e-4,
@@ -235,6 +439,8 @@ export class Fvm3DNavierStokesSolver {
         turbulenceScheme: raw.turbulenceScheme ?? 'K_EPSILON',
         upwindScheme: raw.upwindScheme ?? 'FIRST_ORDER_UPWIND',
         wallTreatment: raw.wallTreatment,
+        poissonMaxIterations: raw.poissonMaxIterations,
+        poissonTol: raw.poissonTol
       };
       if (typeof configOrRefAreaObj === 'number') {
         referenceAreaM2 = configOrRefAreaObj;
@@ -470,20 +676,18 @@ export class Fvm3DNavierStokesSolver {
       cellWallDist[c] = Math.max(minDist, 1e-6);
     }
 
-    // Turbulence fields (k, epsilon, nut) initialized from physical scales
-    const intensity = (bcSpec?.wallTurbulenceIntensity ?? 5.0) / 100.0;
+    // Physical inlet turbulence BCs & initial interior seed (domain-size-invariant, independent of mesh.boundingBox)
     const uRefTurb = Math.max(Math.abs(referenceVelocityMS), Math.abs(initialU), 1e-2);
-    const k_init = 1.5 * Math.pow(uRefTurb * intensity, 2);
-    const charLength = Math.max(mesh.boundingBox.max.y - mesh.boundingBox.min.y, 0.01);
-    const l_turb = Math.max(0.07 * charLength, 1e-4);
-    const eps_init = (Math.pow(0.09, 0.75) * Math.pow(k_init, 1.5)) / l_turb;
-    const omega_init = k_init > 0 ? eps_init / (0.09 * k_init) : 1e-2;
+    const inletTurb = derivePhysicalInletTurbulence(rho, mu, uRefTurb, bcSpec);
+    const k_init = inletTurb.kInlet;
+    const eps_init = inletTurb.epsInlet;
+    const omega_init = inletTurb.omegaInlet;
 
     if (!initialFields?.k) k.fill(k_init);
     if (!initialFields?.eps) eps.fill(eps_init);
     if (!initialFields?.omega) omega_field.fill(omega_init);
     if (!initialFields?.nut) nut.fill(0.0);
-    
+
     if (config.useTurbulenceModel && !initialFields?.nut) {
       if (config.turbulenceScheme === 'K_EPSILON') {
         const C_mu = 0.09;
@@ -578,6 +782,15 @@ export class Fvm3DNavierStokesSolver {
     let lastDissipation = new Array<number>(numCells).fill(0.0);
     let lastMeanMomResL1 = 0.0;
     let lastMomResL2 = 0.0;
+    let lastPoissonResult: PressurePoissonSolveResult = {
+      converged: false,
+      iterations: 0,
+      rhsNormL2: 0.0,
+      residualNormL2: 0.0,
+      relativeResidual: 1.0,
+      failureReason: 'NONE'
+    };
+    let poissonFailureCount = 0;
     let lastForceStability: {
       passed: boolean;
       clDeltaWindow: number;
@@ -700,7 +913,12 @@ export class Fvm3DNavierStokesSolver {
                 u_f = vf.x;
                 v_f = vf.y;
                 w_f = vf.z;
-              } else if (face.boundaryType === 'INLET') {
+              } else if (
+                face.boundaryType === 'INLET' ||
+                face.boundaryType === 'PRESSURE_INLET' ||
+                face.boundaryType === 'FARFIELD' ||
+                face.boundaryType === 'PRESSURE_FARFIELD'
+              ) {
                 u_f = face.u_bc ?? bcSpec?.inletVelocityMS?.x ?? u[c];
                 v_f = face.v_bc ?? bcSpec?.inletVelocityMS?.y ?? v[c];
                 w_f = face.w_bc ?? bcSpec?.inletVelocityMS?.z ?? w[c];
@@ -755,7 +973,12 @@ export class Fvm3DNavierStokesSolver {
                 } else if (wallDirichletFn && isWallBoundaryType(face.boundaryType)) {
                   const dWall = computeNormalWallDistance(cell.centroid, face.centroid, face.normal);
                   phiF = wallDirichletFn(dWall);
-                } else if (face.boundaryType === 'INLET') {
+                } else if (
+                  face.boundaryType === 'INLET' ||
+                  face.boundaryType === 'PRESSURE_INLET' ||
+                  face.boundaryType === 'FARFIELD' ||
+                  face.boundaryType === 'PRESSURE_FARFIELD'
+                ) {
                   phiF = inletValue;
                 } else {
                   phiF = scalarField[c];
@@ -776,15 +999,15 @@ export class Fvm3DNavierStokesSolver {
             ? (dWall: number): number => Math.min((60.0 * nuMol) / (SstKomegaConstants.beta1 * Math.pow(Math.max(dWall, 1e-5), 2)), 1e8)
             : undefined;
 
-          const gradK = computeScalarGradient(k, isLowReWallMode, k_init);
-          const gradOmega = computeScalarGradient(omega_field, false, omega_init, lowReOmegaWallFn);
-          const iterStateHash = HashUtility.sha256(JSON.stringify({ iter, k, omega: omega_field }));
+          const gradK = computeScalarGradient(k, isLowReWallMode, inletTurb.kInlet);
+          const gradOmega = computeScalarGradient(omega_field, false, inletTurb.omegaInlet, lowReOmegaWallFn);
+          const iterStateHash = HashUtility.hashNumericArrays(`iter-${iter}`, [k, omega_field]);
 
           const ransState: RansFieldState = {
             stateId: `state-iter-${iter}`,
             meanVelocity: u.map((ui, i) => [ui, v[i], w[i]] as [number, number, number]),
             meanPressure: p,
-            turbulenceVariables: { k, omega: omega_field, inletK: [k_init], inletOmega: [omega_init] },
+            turbulenceVariables: { k, omega: omega_field, inletK: [inletTurb.kInlet], inletOmega: [inletTurb.omegaInlet] },
             turbulentViscosity: nut,
             gradients: {
               grad_U: gradU,
@@ -954,10 +1177,10 @@ export class Fvm3DNavierStokesSolver {
             },
             gradients: {
               ...turbState.gradients,
-              grad_k: computeScalarGradient(k, isLowReWallMode, k_init),
-              grad_omega: computeScalarGradient(omega_field, false, omega_init, lowReOmegaWallFn)
+              grad_k: computeScalarGradient(k, isLowReWallMode, inletTurb.kInlet),
+              grad_omega: computeScalarGradient(omega_field, false, inletTurb.omegaInlet, lowReOmegaWallFn)
             },
-            stateHash: HashUtility.sha256(JSON.stringify({ iter, phase: 'post', k, omega: omega_field }))
+            stateHash: HashUtility.hashNumericArrays(`post-${iter}`, [k, omega_field])
           };
           const reEvaluated = sstModel.evaluate(postTurbState, ransState, materialProps);
           lastProduction = [...reEvaluated.production];
@@ -1420,153 +1643,48 @@ export class Fvm3DNavierStokesSolver {
       }
 
       // Solve Pressure Correction p' Poisson System via algebraic Incomplete Cholesky IC(0)-PCG
-      // Handles high-aspect-ratio anisotropic grids (e.g., dx/dy = 60 => kappa ~ 3600:1) on arbitrary topologies
-      let bpNormSq = 0.0;
-      for (let c = 0; c < numCells; c++) {
-        pcgR[c] = b_p[c];
-        bpNormSq += b_p[c] * b_p[c];
-      }
-      const bpNorm = Math.sqrt(bpNormSq);
-      const poissonRelTol = 1e-8;
-      const maxPcgIters = 400;
-      let pcgIters = 0;
-      let resNorm = bpNorm;
-      let poissonConverged = bpNorm <= 1e-18;
-
+      const poissonRelTol = config.poissonTol ?? 1e-8;
+      const maxPcgIters = config.poissonMaxIterations ?? 400;
+      const poissonResult = solvePressurePoissonIc0Pcg({
+        numCells,
+        cellDiag: cell_aP_p,
+        faceOffDiag: face_aN_p,
+        rhs: b_p,
+        cellNbStart,
+        cellNbIdx,
+        cellNbFace,
+        cellLowerStart,
+        hasOutlet,
+        relTol: poissonRelTol,
+        maxIterations: maxPcgIters,
+        solutionOut: p_prime,
+        scratch: {
+          icCol,
+          icVal,
+          icDiag,
+          icMap,
+          r: pcgR,
+          z: pcgZ,
+          p: pcgP,
+          ap: pcgAp
+        }
+      });
+      lastPoissonResult = poissonResult;
+      const poissonConverged = poissonResult.converged;
       if (!poissonConverged) {
-        // Compute IC(0) factor L such that A_p ≈ L * L^T
-        for (let c = 0; c < numCells; c++) {
-          let diag = cell_aP_p[c];
-          const adjStart = cellNbStart[c];
-          const adjEnd = cellNbStart[c + 1];
-          let lPtr = cellLowerStart[c];
-          for (let k = adjStart; k < adjEnd; k++) {
-            const j = cellNbIdx[k];
-            if (j >= c) break; // sorted ascending
-            let s = -face_aN_p[cellNbFace[k]];
-            const jLStart = cellLowerStart[j];
-            const jLEnd = cellLowerStart[j + 1];
-            for (let m = jLStart; m < jLEnd; m++) icMap[icCol[m]] = m;
-            const cLStart = cellLowerStart[c];
-            for (let m = cLStart; m < lPtr; m++) {
-              const mj = icMap[icCol[m]];
-              if (mj !== -1) s -= icVal[m] * icVal[mj];
-            }
-            for (let m = jLStart; m < jLEnd; m++) icMap[icCol[m]] = -1;
-            const lij = s / icDiag[j];
-            icCol[lPtr] = j;
-            icVal[lPtr] = lij;
-            lPtr++;
-            diag -= lij * lij;
-          }
-          const minSafeDiag = 1e-12 * Math.max(cell_aP_p[c], 1e-18);
-          icDiag[c] = diag > minSafeDiag ? Math.sqrt(diag) : Math.sqrt(Math.max(cell_aP_p[c], 1e-18));
-        }
-
-        // Apply IC(0) preconditioner: (L L^T) z = r
-        const applyIc0 = (rhs: Float64Array, out: Float64Array): void => {
-          for (let c = 0; c < numCells; c++) {
-            let s = rhs[c];
-            const start = cellLowerStart[c];
-            const end = cellLowerStart[c + 1];
-            for (let k = start; k < end; k++) {
-              s -= icVal[k] * out[icCol[k]];
-            }
-            out[c] = s / icDiag[c];
-          }
-          for (let c = numCells - 1; c >= 0; c--) {
-            const zc = out[c] / icDiag[c];
-            out[c] = zc;
-            const start = cellLowerStart[c];
-            const end = cellLowerStart[c + 1];
-            for (let k = start; k < end; k++) {
-              out[icCol[k]] -= icVal[k] * zc;
-            }
-          }
-        };
-
-        applyIc0(pcgR, pcgZ);
-        if (!hasOutlet) {
-          let avgZ = 0.0;
-          for (let c = 0; c < numCells; c++) avgZ += pcgZ[c];
-          avgZ /= numCells;
-          for (let c = 0; c < numCells; c++) pcgZ[c] -= avgZ;
-        }
-        let rzOld = 0.0;
-        for (let c = 0; c < numCells; c++) {
-          pcgP[c] = pcgZ[c];
-          rzOld += pcgR[c] * pcgZ[c];
-        }
-
-        const absTol = Math.max(poissonRelTol * bpNorm, 1e-18);
-        for (let pIter = 1; pIter <= maxPcgIters; pIter++) {
-          pcgIters = pIter;
-          let pAp = 0.0;
-          for (let c = 0; c < numCells; c++) {
-            let val = cell_aP_p[c] * pcgP[c];
-            const start = cellNbStart[c];
-            const end = cellNbStart[c + 1];
-            for (let k = start; k < end; k++) {
-              val -= face_aN_p[cellNbFace[k]] * pcgP[cellNbIdx[k]];
-            }
-            pcgAp[c] = val;
-            pAp += pcgP[c] * val;
-          }
-          if (!Number.isFinite(pAp) || pAp <= 1e-30) {
-            break;
-          }
-          const alphaC = rzOld / pAp;
-          if (!Number.isFinite(alphaC)) {
-            break;
-          }
-          let rNormSq = 0.0;
-          for (let c = 0; c < numCells; c++) {
-            p_prime[c] += alphaC * pcgP[c];
-            pcgR[c] -= alphaC * pcgAp[c];
-            rNormSq += pcgR[c] * pcgR[c];
-          }
-          resNorm = Math.sqrt(rNormSq);
-          if (resNorm <= absTol) {
-            poissonConverged = true;
-            break;
-          }
-
-          applyIc0(pcgR, pcgZ);
-          if (!hasOutlet) {
-            let avgZ = 0.0;
-            for (let c = 0; c < numCells; c++) avgZ += pcgZ[c];
-            avgZ /= numCells;
-            for (let c = 0; c < numCells; c++) pcgZ[c] -= avgZ;
-          }
-          let rzNew = 0.0;
-          for (let c = 0; c < numCells; c++) rzNew += pcgR[c] * pcgZ[c];
-          if (!Number.isFinite(rzNew) || Math.abs(rzOld) <= 1e-30) {
-            break;
-          }
-          const betaC = rzNew / rzOld;
-          for (let c = 0; c < numCells; c++) {
-            pcgP[c] = pcgZ[c] + betaC * pcgP[c];
-          }
-          rzOld = rzNew;
-        }
-
-        if (!hasOutlet) {
-          let avgP = 0.0;
-          for (let c = 0; c < numCells; c++) avgP += p_prime[c];
-          avgP /= numCells;
-          for (let c = 0; c < numCells; c++) p_prime[c] -= avgP;
-        }
+        poissonFailureCount++;
       }
 
       if (Fvm3DNavierStokesSolver.capturePoissonStats) {
         Fvm3DNavierStokesSolver.poissonDiagnosticCapture.push({
           iteration: iter,
           method: 'IC0_PCG',
-          iterations: pcgIters,
-          rhsNormL2: bpNorm,
-          residualNormL2: resNorm,
-          relativeResidual: bpNorm > 0 ? resNorm / bpNorm : 0,
-          converged: poissonConverged
+          iterations: poissonResult.iterations,
+          rhsNormL2: poissonResult.rhsNormL2,
+          residualNormL2: poissonResult.residualNormL2,
+          relativeResidual: poissonResult.relativeResidual,
+          converged: poissonResult.converged,
+          failureReason: poissonResult.failureReason
         });
       }
 
@@ -1666,6 +1784,7 @@ export class Fvm3DNavierStokesSolver {
         }
       }
 
+      let maxUnclampedV = 0.0;
       for (let c = 0; c < numCells; c++) {
         p[c] += alpha_p * p_prime[c];
         if (Math.abs(p_prime[c]) > maxDeltaP) maxDeltaP = Math.abs(p_prime[c]);
@@ -1701,9 +1820,10 @@ export class Fvm3DNavierStokesSolver {
         v[c] = v_star[c] - dv;
         w[c] = w_star[c] - dw;
 
-        // Velocity magnitude limiter to protect against transient divergence (20x reference velocity)
+        // Track pre-clamp velocity magnitude so true divergence (>100x U_ref) cannot be masked by the 20x limiter
         const maxAllowedSpeed = 20.0 * Math.max(referenceVelocityMS, 1.0);
         const currentSpeed = Math.sqrt(u[c] * u[c] + v[c] * v[c] + w[c] * w[c]);
+        if (currentSpeed > maxUnclampedV) maxUnclampedV = currentSpeed;
         if (currentSpeed > maxAllowedSpeed && currentSpeed > 0) {
           limiters.velocityClamped++;
           const scale = maxAllowedSpeed / currentSpeed;
@@ -2025,7 +2145,7 @@ export class Fvm3DNavierStokesSolver {
       lastNormVelResidual = normVelResidual;
 
       const pressureCorrectionThreshold = 1.0; // PA
-      const pressureCorrectionValid = maxDeltaP < pressureCorrectionThreshold;
+      const pressureCorrectionValid = maxDeltaP < pressureCorrectionThreshold && poissonConverged;
       
       const convergenceTrace = {
         continuity: { value: normalizedContRes, threshold: continuity_tol, passed: normalizedContRes < continuity_tol },
@@ -2040,6 +2160,13 @@ export class Fvm3DNavierStokesSolver {
       lastMaxDefect = maxDefect;
       lastMaxDefectCellId = maxDefectCellId;
       lastMaxV = maxV;
+
+      let iterMinP = Infinity;
+      let iterMaxP = -Infinity;
+      for (let c = 0; c < numCells; c++) {
+        if (p[c] < iterMinP) iterMinP = p[c];
+        if (p[c] > iterMaxP) iterMaxP = p[c];
+      }
 
       const historyEntry = iterationHistory[iterationHistory.length - 1];
       if (historyEntry) {
@@ -2076,8 +2203,13 @@ export class Fvm3DNavierStokesSolver {
         historyEntry.maxNut = maxNut;
         historyEntry.minNut = minNut;
         historyEntry.maxVelocity = maxV;
-        historyEntry.minPressure = Math.min(...p);
-        historyEntry.maxPressure = Math.max(...p);
+        historyEntry.maxUnclampedVelocityMS = maxUnclampedV;
+        historyEntry.minPressure = iterMinP;
+        historyEntry.maxPressure = iterMaxP;
+        historyEntry.poissonConverged = poissonResult.converged;
+        historyEntry.poissonIterations = poissonResult.iterations;
+        historyEntry.poissonRelativeResidual = poissonResult.relativeResidual;
+        historyEntry.poissonFailureReason = poissonResult.failureReason;
       }
 
       const minIterations = 30;
@@ -2085,9 +2217,8 @@ export class Fvm3DNavierStokesSolver {
       const turbOuterTol = Math.min(0.05, Math.max(momentum_tol * 10.0, 1e-3));
       const turbulenceConverged = !isTurbulent || (
         config.turbulenceScheme === 'SST_K_OMEGA'
-          ? (lastKResidual < turbOuterTol && lastOmegaResidual < turbOuterTol)
-          : ((kSolveConverged || lastKResidual < 0.05) &&
-             (config.turbulenceScheme === 'K_EPSILON' || omegaSolveConverged || lastOmegaResidual < 0.05))
+          ? (Number.isFinite(lastKResidual) && Number.isFinite(lastOmegaResidual) && lastKResidual < turbOuterTol && lastOmegaResidual < turbOuterTol)
+          : (Number.isFinite(lastKResidual) && Number.isFinite(lastEpsResidual) && lastKResidual < turbOuterTol && lastEpsResidual < turbOuterTol)
       );
 
       if (iter >= minIterations &&
@@ -2105,8 +2236,8 @@ export class Fvm3DNavierStokesSolver {
         break;
       }
 
-      // Fail-closed divergence detection on unphysical velocity or pressure explosion
-      if (maxV > 100.0 * Math.max(referenceVelocityMS, 1.0) || Math.max(...p) > 1e7 || Math.min(...p) < -1e7) {
+      // Fail-closed divergence detection on unphysical pre-clamp velocity or pressure explosion
+      if (maxUnclampedV > 100.0 * Math.max(referenceVelocityMS, 1.0) || iterMaxP > 1e7 || iterMinP < -1e7) {
         converged = false;
         terminationReason = 'DIVERGED';
         terminationIteration = iter;
@@ -2305,14 +2436,64 @@ export class Fvm3DNavierStokesSolver {
       forceStabilityPassed: lastForceStability?.passed ?? false
     };
 
-    let numericalStatus: 'STABLE' | 'SENSITIVE' | 'ILL_CONDITIONED' | 'UNSTABLE' | 'INVALID' = 'STABLE';
-    if (isNaN(finalContinuityResidual) || !isFinite(finalContinuityResidual)) {
-      numericalStatus = 'INVALID';
-    } else if (finalContinuityResidual > 1.0) {
-      numericalStatus = 'UNSTABLE';
-    } else if (finalContinuityResidual > 0.05) {
-      numericalStatus = 'SENSITIVE';
+    const activeMomentumTol = config.momentumTol || 1e-4;
+    const activeContinuityTol = config.continuityTol || 1e-4;
+    const activeTurbTol = Math.min(0.05, Math.max(activeMomentumTol * 10.0, 1e-3));
+
+    let hasNonFiniteFields = false;
+    for (let c = 0; c < numCells; c++) {
+      if (
+        !Number.isFinite(u[c]) ||
+        !Number.isFinite(v[c]) ||
+        !Number.isFinite(w[c]) ||
+        !Number.isFinite(p[c]) ||
+        (config.turbulenceScheme !== 'LAMINAR' &&
+          (!Number.isFinite(k[c]) || !Number.isFinite(nut[c]) || !Number.isFinite(omega_field[c]) || !Number.isFinite(eps[c])))
+      ) {
+        hasNonFiniteFields = true;
+        break;
+      }
     }
+
+    const continuityPassed = Number.isFinite(finalContinuityResidual) && finalContinuityResidual < activeContinuityTol;
+    const momentumPassed = Number.isFinite(finalMomentumResidual) && finalMomentumResidual < activeMomentumTol;
+    const velocityPassed = Number.isFinite(lastNormVelResidual) && lastNormVelResidual < activeMomentumTol;
+    const pressurePassed =
+      lastHistory !== undefined &&
+      Number.isFinite(lastHistory.pressureChange) &&
+      lastHistory.pressureChange < 1.0 &&
+      lastPoissonResult.converged;
+    const forceStabilityPassedFinal = lastForceStability.passed;
+    const turbulencePassed =
+      config.turbulenceScheme === 'LAMINAR' ||
+      (config.turbulenceScheme === 'SST_K_OMEGA'
+        ? Number.isFinite(lastKResidual) && Number.isFinite(lastOmegaResidual) && lastKResidual < activeTurbTol && lastOmegaResidual < activeTurbTol
+        : Number.isFinite(lastKResidual) && Number.isFinite(lastEpsResidual) && lastKResidual < activeTurbTol && lastEpsResidual < activeTurbTol);
+
+    const meshValid =
+      Boolean(mesh.quality?.hasPositiveVolumes) &&
+      Boolean(mesh.quality?.hasNonzeroAreas) &&
+      Boolean(mesh.quality?.isNeighborConsistent);
+
+    const allGatesPassed =
+      continuityPassed &&
+      momentumPassed &&
+      velocityPassed &&
+      pressurePassed &&
+      forceStabilityPassedFinal &&
+      turbulencePassed;
+
+    const numericalStatus = computeCanonicalNumericalStatus({
+      converged,
+      terminationReason,
+      finalContinuityResidual,
+      finalMomentumResidual,
+      poissonConverged: lastPoissonResult.converged,
+      poissonFailureReason: lastPoissonResult.failureReason,
+      hasNonFiniteFields,
+      meshValid,
+      allGatesPassed
+    });
 
     const velocityField: VelocityField3D = { u, v, w };
     const turbulenceField: TurbulenceField3D = {
@@ -2388,15 +2569,17 @@ export class Fvm3DNavierStokesSolver {
       effectiveMinIterations: 30,
       terminationReason,
       terminationIteration,
-      continuityPassed: finalContinuityResidual < (config.continuityTol || 1e-4),
-      momentumPassed: finalMomentumResidual < (config.momentumTol || 1e-4),
-      velocityPassed: lastNormVelResidual < (config.momentumTol || 1e-4),
-      pressurePassed: (iterationHistory[iterationHistory.length - 1]?.pressureChange ?? 0) < 1.0,
-      forceStabilityPassed: lastForceStability.passed,
-      turbulencePassed:
-        config.turbulenceScheme === 'LAMINAR' ||
-        (((lastHistory?.kSolveConverged ?? false) || (lastKResidual ?? Infinity) < 0.05) &&
-          (config.turbulenceScheme === 'K_EPSILON' || (lastHistory?.omegaSolveConverged ?? false) || (lastOmegaResidual ?? Infinity) < 0.05)),
+      continuityPassed,
+      momentumPassed,
+      velocityPassed,
+      pressurePassed,
+      forceStabilityPassed: forceStabilityPassedFinal,
+      turbulencePassed,
+      poissonConverged: lastPoissonResult.converged,
+      poissonIterations: lastPoissonResult.iterations,
+      poissonRelativeResidual: lastPoissonResult.relativeResidual,
+      poissonFailureReason: lastPoissonResult.failureReason,
+      poissonFailureCount,
       continuity: {
         l1: finalL1,
         l2: finalL2,
@@ -2407,14 +2590,14 @@ export class Fvm3DNavierStokesSolver {
       momentumResidualL1: lastMeanMomResL1,
       momentumResidualL2: lastMomResL2,
       momentumResidualLinf: finalMomentumResidual,
-      momentumTolerance: config.momentumTol || 1e-4,
+      momentumTolerance: activeMomentumTol,
       blockingMomentumMetric: 'MOMENTUM_LINF',
       momentumDetails: {
         value: finalMomentumResidual,
         metricDefinition: "MAX_CELL_MOMENTUM_EQUATION_RESIDUAL_NORMALIZED_LINF",
         normalization: "DIVIDED_BY_GLOBAL_INLET_MOMENTUM_FLUX",
         units: "DIMENSIONLESS",
-        threshold: config.momentumTol || 1e-4,
+        threshold: activeMomentumTol,
         source: "MOMENTUM_DISCRETIZED_GAUSS_SEIDELL_PREDICTOR"
       },
       pressureCorrection: iterationHistory[iterationHistory.length - 1]?.pressureChange ?? 0,
@@ -2433,7 +2616,7 @@ export class Fvm3DNavierStokesSolver {
         metricDefinition: "MAX_CELL_VELOCITY_UPDATE_MAGNITUDE_NORMALIZED",
         normalization: "DIVIDED_BY_REF_VELOCITY_UINF",
         units: "DIMENSIONLESS",
-        threshold: config.momentumTol || 1e-4,
+        threshold: activeMomentumTol,
         source: "ITERATION_VELOCITY_UPDATE"
       },
       turbulence: {
@@ -2469,7 +2652,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_TURBULENT_KINETIC_ENERGY_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_K",
           units: "DIMENSIONLESS",
-          threshold: 1e-2,
+          threshold: activeTurbTol,
           source: "SST_K_FIELD_OUTER_DELTA"
         },
         omegaFieldUpdateDetails: {
@@ -2477,7 +2660,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_SPECIFIC_DISSIPATION_RATE_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_OMEGA",
           units: "DIMENSIONLESS",
-          threshold: 1e-2,
+          threshold: activeTurbTol,
           source: "SST_OMEGA_FIELD_OUTER_DELTA"
         },
         nutFieldUpdateDetails: {
@@ -2485,7 +2668,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_TURBULENT_VISCOSITY_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_NUT",
           units: "DIMENSIONLESS",
-          threshold: 1e-2,
+          threshold: activeTurbTol,
           source: "SST_NUT_FIELD_OUTER_DELTA"
         },
         kDetails: {
@@ -2493,7 +2676,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_TURBULENT_KINETIC_ENERGY_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_K",
           units: "DIMENSIONLESS",
-          threshold: 1e-2,
+          threshold: activeTurbTol,
           source: "SST_K_FIELD_OUTER_DELTA"
         },
         omegaDetails: {
@@ -2501,7 +2684,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_SPECIFIC_DISSIPATION_RATE_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_OMEGA",
           units: "DIMENSIONLESS",
-          threshold: 1e-2,
+          threshold: activeTurbTol,
           source: "SST_OMEGA_FIELD_OUTER_DELTA"
         }
       },
@@ -2520,19 +2703,12 @@ export class Fvm3DNavierStokesSolver {
       wallTreatmentEvidence
     };
 
-    // Deterministic Hashing
-    const solutionStatePayload = JSON.stringify({
-      cells: mesh.cells.length,
-      faces: mesh.faces.length,
-      iterations: finalIter,
-      converged,
-      u: u.slice(0, 100).map(val => Number(val.toFixed(6))),
-      v: v.slice(0, 100).map(val => Number(val.toFixed(6))),
-      p: p.slice(0, 100).map(val => Number(val.toFixed(6))),
-      k: k.slice(0, 100).map(val => Number(val.toFixed(6))),
-      omega: omega_field.slice(0, 100).map(val => Number(val.toFixed(6)))
-    });
-    const solutionStateHash = HashUtility.sha256(solutionStatePayload);
+    // Complete deterministic mesh & full-field solution hashing (all cells 0..numCells-1)
+    const meshContentHash = computeFullMeshContentHash(mesh);
+    const solutionStateHash = HashUtility.hashNumericArrays(
+      `${meshContentHash}:${mesh.cells.length}:${mesh.faces.length}:${finalIter}:${converged ? 1 : 0}:${terminationReason}`,
+      [u, v, w, p, k, omega_field, eps, nut]
+    );
 
     const forceStatePayload = JSON.stringify({
       fxPressure, fyPressure, fzPressure,
@@ -2544,14 +2720,97 @@ export class Fvm3DNavierStokesSolver {
     });
     const forceStateHash = HashUtility.sha256(forceStatePayload);
 
-    const provenanceIntegrity = {
-      valid: true,
+    // Fail-closed Provenance Integrity Verification
+    const failureReasons: string[] = [];
+    const bindingSource: ProvenanceIntegrityReport['bindingSource'] = !wasExternalBindingSupplied
+      ? 'INTERNAL_AUTO_SEALED_TEST_UTILITY'
+      : (resolvedBinding.executionAuthority?.executionContext === 'DOMAIN_BINDING_TEST_UTILITY'
+        ? 'DOMAIN_BINDING_TEST_UTILITY'
+        : 'EXTERNAL_AUTHORITATIVE_BINDING');
+
+    if (bindingSource === 'INTERNAL_AUTO_SEALED_TEST_UTILITY') {
+      failureReasons.push('AUTO_SEALED_BY_SOLVER_NOT_AUTHORITATIVE: Caller passed raw mesh without authoritative CfdToCoreBinding.');
+    } else if (bindingSource === 'DOMAIN_BINDING_TEST_UTILITY') {
+      failureReasons.push('TEST_UTILITY_BINDING_NOT_EXTERNALLY_TRUSTED: Execution context is DOMAIN_BINDING_TEST_UTILITY, not independent certification.');
+    }
+
+    const meshProvVerify = CanonicalDomainBindingEngine.verifyMeshProvenanceBinding(mesh, resolvedBinding);
+    if (!meshProvVerify.valid) {
+      failureReasons.push(...meshProvVerify.errors);
+    }
+
+    if (!meshProv.sourceGeometryHash || String(meshProv.sourceGeometryHash).trim().length === 0) {
+      failureReasons.push('MISSING_SOURCE_GEOMETRY_HASH');
+    }
+    if (!meshProv.bRepHash || String(meshProv.bRepHash).trim().length === 0) {
+      failureReasons.push('MISSING_BREP_HASH');
+    }
+    if (!meshProv.meshHash || String(meshProv.meshHash).trim().length === 0) {
+      failureReasons.push('MISSING_MESH_HASH');
+    }
+    if (meshProv.sourceRevisionHash === undefined || String(meshProv.sourceRevisionHash).trim().length === 0) {
+      failureReasons.push('MISSING_SOURCE_REVISION_HASH');
+    }
+    if (
+      mesh.provenance &&
+      mesh.meshProvenance &&
+      (mesh.provenance.meshHash !== mesh.meshProvenance.meshHash ||
+        mesh.provenance.sourceGeometryHash !== mesh.meshProvenance.sourceGeometryHash ||
+        mesh.provenance.bRepHash !== mesh.meshProvenance.bRepHash ||
+        String(mesh.provenance.sourceRevisionHash) !== String(mesh.meshProvenance.sourceRevisionHash))
+    ) {
+      failureReasons.push('MESH_PROVENANCE_ALIAS_CONFLICT');
+    }
+    if (meshProv.contentHash && meshProv.contentHash !== meshContentHash) {
+      failureReasons.push('MESH_CONTENT_HASH_MISMATCH');
+    }
+
+    // Complete cell & face structural integrity check against reported mesh.quality
+    let actualMinVol = Infinity;
+    let actualMaxVol = -Infinity;
+    let actualHasPosVol = numCells > 0;
+    for (let c = 0; c < numCells; c++) {
+      const vol = mesh.cells[c].volume;
+      if (!Number.isFinite(vol) || vol <= 0) actualHasPosVol = false;
+      if (vol < actualMinVol) actualMinVol = vol;
+      if (vol > actualMaxVol) actualMaxVol = vol;
+    }
+    let actualHasNonzeroArea = mesh.faces.length > 0;
+    let actualIsNeighborConsistent = true;
+    for (let f = 0; f < mesh.faces.length; f++) {
+      const face = mesh.faces[f];
+      if (!Number.isFinite(face.area) || face.area <= 0) actualHasNonzeroArea = false;
+      if (face.ownerCellId < 0 || face.ownerCellId >= numCells || face.neighborCellId >= numCells || face.neighborCellId < -1) {
+        actualIsNeighborConsistent = false;
+      }
+    }
+    if (mesh.quality?.totalCells !== numCells || mesh.quality?.totalFaces !== mesh.faces.length) {
+      failureReasons.push('MESH_QUALITY_COUNT_MISMATCH');
+    }
+    if (!actualHasPosVol || !actualHasNonzeroArea || !actualIsNeighborConsistent) {
+      failureReasons.push('MESH_TOPOLOGY_OR_METRIC_INVALID');
+    }
+    if (
+      mesh.quality &&
+      (Math.abs(mesh.quality.minCellVolume - actualMinVol) > 1e-6 * Math.max(Math.abs(actualMinVol), 1e-12) ||
+        Math.abs(mesh.quality.maxCellVolume - actualMaxVol) > 1e-6 * Math.max(Math.abs(actualMaxVol), 1e-12))
+    ) {
+      failureReasons.push('MESH_CONTENT_VOLUME_TAMPERED');
+    }
+
+    const externalTrustVerified = bindingSource === 'EXTERNAL_AUTHORITATIVE_BINDING' && validation.valid && failureReasons.length === 0;
+    const provenanceIntegrity: ProvenanceIntegrityReport = {
+      valid: validation.valid && failureReasons.length === 0,
       cadRevisionHash: resolvedBinding.revisionId,
       canonicalGeometryHash: resolvedBinding.geometryHash,
-      bRepHash: meshProv?.bRepHash || resolvedBinding.geometryHash,
-      meshHash: meshProv?.meshHash || '',
+      bRepHash: meshProv.bRepHash,
+      meshHash: meshProv.meshHash,
+      meshContentHash,
+      solutionFullHash: solutionStateHash,
+      bindingSource,
+      externalTrustVerified,
       executionId: resolvedBinding.bindingId,
-      failureReasons: []
+      failureReasons
     };
 
     const numericalQualification = {
@@ -2595,7 +2854,13 @@ export class Fvm3DNavierStokesSolver {
     solution: CfdSolution3D,
     cellId: number,
     u_inf: number = 1.0,
-    alpha_u: number = 0.5
+    alpha_u: number = 0.5,
+    options?: {
+      upwindScheme?: SolverConfig3D['upwindScheme'];
+      turbulenceScheme?: SolverConfig3D['turbulenceScheme'];
+      wallTreatment?: SolverConfig3D['wallTreatment'];
+      useTurbulenceModel?: boolean;
+    }
   ) {
     const rho = fluid.densityKgM3;
     const mu = fluid.viscosityPaS;
@@ -2607,8 +2872,23 @@ export class Fvm3DNavierStokesSolver {
     const nut = solution.turbulence?.nut || new Array(mesh.cells.length).fill(0);
     const faceFluxes = solution.faceFluxes || [];
 
-    // Recompute face_dPN and non-orthogonal geometry locally to match solver operator
+    const inferredWallTreatment =
+      options?.wallTreatment ?? solution.convergenceAudit?.wallTreatmentEvidence?.wallTreatment;
+    const inferredTurbulenceScheme: SolverConfig3D['turbulenceScheme'] =
+      options?.turbulenceScheme ?? (solution.flowRegime === 'LAMINAR' ? 'LAMINAR' : 'SST_K_OMEGA');
+    const inferredUseTurbulenceModel =
+      options?.useTurbulenceModel ?? (inferredTurbulenceScheme !== 'LAMINAR');
+    const upwindScheme: SolverConfig3D['upwindScheme'] = options?.upwindScheme ?? 'FIRST_ORDER_UPWIND';
+
+    const wallMode = resolveEffectiveWallTreatmentMode(
+      inferredTurbulenceScheme,
+      inferredUseTurbulenceModel,
+      inferredWallTreatment
+    );
+
     const face_dPN = new Array<number>(mesh.faces.length);
+    const internalDiffGeom: (InternalFaceDiffusionGeometry | null)[] = new Array(mesh.faces.length).fill(null);
+    let hasNonOrthogonalFaces = false;
     for (let f = 0; f < mesh.faces.length; f++) {
       const face = mesh.faces[f];
       const o = face.ownerCellId;
@@ -2623,6 +2903,8 @@ export class Fvm3DNavierStokesSolver {
           face.area,
           f
         );
+        internalDiffGeom[f] = geom;
+        if (geom.isNonOrthogonal) hasNonOrthogonalFaces = true;
         face_dPN[f] = Math.max(geom.dMag * geom.cosTheta, 1e-6);
       } else {
         const dx = face.centroid.x - co.x;
@@ -2633,14 +2915,16 @@ export class Fvm3DNavierStokesSolver {
       }
     }
 
-    let aP = 0.0;
-    let su_conv = 0.0, su_diff = 0.0, su_press = 0.0, su_total = 0.0;
-    let sv_conv = 0.0, sv_diff = 0.0, sv_press = 0.0, sv_total = 0.0;
+    const isMomTvd = upwindScheme === 'BOUNDED_SECOND_ORDER_TVD';
+    const needMomGrads = isMomTvd || hasNonOrthogonalFaces;
+    const gradUMom = needMomGrads ? computeWeightedScalarGradients(mesh, u, { wallTreatmentMode: wallMode }) : null;
+    const gradVMom = needMomGrads ? computeWeightedScalarGradients(mesh, v, { wallTreatmentMode: wallMode }) : null;
+    const gradWMom = needMomGrads ? computeWeightedScalarGradients(mesh, w, { wallTreatmentMode: wallMode }) : null;
 
-    const wallMode = resolveEffectiveWallTreatmentMode(
-      solution.flowRegime === 'LAMINAR' ? 'LAMINAR' : 'SST_K_OMEGA',
-      solution.flowRegime !== 'LAMINAR'
-    );
+    let aP = 0.0;
+    let su_conv = 0.0, su_press = 0.0, su_crossDiff = 0.0, su_deferredConv = 0.0;
+    let sv_conv = 0.0, sv_press = 0.0, sv_crossDiff = 0.0, sv_deferredConv = 0.0;
+    let sw_conv = 0.0, sw_press = 0.0, sw_crossDiff = 0.0, sw_deferredConv = 0.0;
 
     for (const faceId of cell.faceIds) {
       const face = mesh.faces[faceId];
@@ -2667,11 +2951,12 @@ export class Fvm3DNavierStokesSolver {
         : 0.5 * (ownerMu + neighborMu);
 
       const F_f = sign * faceFluxes[faceId];
+      const geom = internalDiffGeom[faceId];
       const d_PN = face_dPN[faceId];
-      const D_f = effMu * Af / Math.max(d_PN, 1e-6);
+      const D_f = geom ? (effMu * geom.eMag) / geom.dMag : effMu * Af / Math.max(d_PN, 1e-6);
 
       const aN = D_f + Math.max(-F_f, 0.0);
-      
+
       if (face.boundaryType !== 'SYMMETRY') {
         aP += D_f + Math.max(F_f, 0.0);
       }
@@ -2679,15 +2964,19 @@ export class Fvm3DNavierStokesSolver {
       if (neighborId !== -1) {
         su_conv += aN * u[neighborId];
         sv_conv += aN * v[neighborId];
+        sw_conv += aN * w[neighborId];
       } else {
         if (face.boundaryType === 'INLET' || isWallBoundaryType(face.boundaryType)) {
           const u_b = face.u_bc ?? 0.0;
           const v_b = face.v_bc ?? 0.0;
+          const w_b = face.w_bc ?? 0.0;
           su_conv += (D_f + Math.max(-F_f, 0.0)) * u_b;
           sv_conv += (D_f + Math.max(-F_f, 0.0)) * v_b;
+          sw_conv += (D_f + Math.max(-F_f, 0.0)) * w_b;
         } else if (face.boundaryType === 'OUTLET') {
           su_conv += aN * u[cellId];
           sv_conv += aN * v[cellId];
+          sw_conv += aN * w[cellId];
         }
       }
 
@@ -2697,17 +2986,73 @@ export class Fvm3DNavierStokesSolver {
 
       su_press -= sign * p_f * n.x * Af;
       sv_press -= sign * p_f * n.y * Af;
+      sw_press -= sign * p_f * n.z * Af;
+
+      if (upwindScheme === 'CENTRAL_DIFFERENCE' && neighborId !== -1) {
+        const beta = 0.5;
+        const absF = Math.abs(F_f);
+        su_deferredConv += 0.5 * beta * absF * (u[cellId] - u[neighborId]);
+        sv_deferredConv += 0.5 * beta * absF * (v[cellId] - v[neighborId]);
+        sw_deferredConv += 0.5 * beta * absF * (w[cellId] - w[neighborId]);
+      } else if (isMomTvd && neighborId !== -1 && gradUMom && gradVMom && gradWMom) {
+        const absF = Math.abs(F_f);
+        if (absF > 1e-15) {
+          const oc = mesh.cells[cellId].centroid;
+          const nc = mesh.cells[neighborId].centroid;
+          const fc = face.centroid;
+          const dC = Math.hypot(fc.x - oc.x, fc.y - oc.y, fc.z - oc.z);
+          const dN = Math.hypot(fc.x - nc.x, fc.y - nc.y, fc.z - nc.z);
+          const cIsUpwind = F_f >= 0.0;
+          const uId = cIsUpwind ? cellId : neighborId;
+          const dId = cIsUpwind ? neighborId : cellId;
+          const xU = cIsUpwind ? oc : nc;
+          const xD = cIsUpwind ? nc : oc;
+          const dU = cIsUpwind ? dC : dN;
+          const dD = cIsUpwind ? dN : dC;
+          const sgn = cIsUpwind ? -1.0 : 1.0;
+
+          const ru = computeTvdFaceReconstruction(u[uId], u[dId], gradUMom[uId], xU, xD, dU, dD, 'VAN_LEER');
+          const rv = computeTvdFaceReconstruction(v[uId], v[dId], gradVMom[uId], xU, xD, dU, dD, 'VAN_LEER');
+          const rw = computeTvdFaceReconstruction(w[uId], w[dId], gradWMom[uId], xU, xD, dU, dD, 'VAN_LEER');
+
+          su_deferredConv += sgn * absF * ru.alpha * (u[dId] - u[uId]);
+          sv_deferredConv += sgn * absF * rv.alpha * (v[dId] - v[uId]);
+          sw_deferredConv += sgn * absF * rw.alpha * (w[dId] - w[uId]);
+        }
+      }
+
+      if (geom && geom.isNonOrthogonal && neighborId !== -1 && gradUMom && gradVMom && gradWMom) {
+        const wO = geom.interpWeightOwner;
+        const wN = 1.0 - wO;
+        const wC = isOwner ? wO : wN;
+        const wNb = isOwner ? wN : wO;
+        const tx = sign * geom.tVec.x;
+        const ty = sign * geom.tVec.y;
+        const tz = sign * geom.tVec.z;
+        su_crossDiff += effMu * ((wC * gradUMom[cellId].x + wNb * gradUMom[neighborId].x) * tx +
+                                 (wC * gradUMom[cellId].y + wNb * gradUMom[neighborId].y) * ty +
+                                 (wC * gradUMom[cellId].z + wNb * gradUMom[neighborId].z) * tz);
+        sv_crossDiff += effMu * ((wC * gradVMom[cellId].x + wNb * gradVMom[neighborId].x) * tx +
+                                 (wC * gradVMom[cellId].y + wNb * gradVMom[neighborId].y) * ty +
+                                 (wC * gradVMom[cellId].z + wNb * gradVMom[neighborId].z) * tz);
+        sw_crossDiff += effMu * ((wC * gradWMom[cellId].x + wNb * gradWMom[neighborId].x) * tx +
+                                 (wC * gradWMom[cellId].y + wNb * gradWMom[neighborId].y) * ty +
+                                 (wC * gradWMom[cellId].z + wNb * gradWMom[neighborId].z) * tz);
+      }
     }
 
     const aP_relaxed = aP / alpha_u;
-    const rhs_u = su_conv + su_press + (1.0 - alpha_u) * aP_relaxed * u[cellId];
-    const rhs_v = sv_conv + sv_press + (1.0 - alpha_u) * aP_relaxed * v[cellId];
-    
+    const rhs_u = su_conv + su_press + su_deferredConv + su_crossDiff + (1.0 - alpha_u) * aP_relaxed * u[cellId];
+    const rhs_v = sv_conv + sv_press + sv_deferredConv + sv_crossDiff + (1.0 - alpha_u) * aP_relaxed * v[cellId];
+    const rhs_w = sw_conv + sw_press + sw_deferredConv + sw_crossDiff + (1.0 - alpha_u) * aP_relaxed * w[cellId];
+
     const res_u = aP_relaxed * u[cellId] - rhs_u;
     const res_v = aP_relaxed * v[cellId] - rhs_v;
+    const res_w = aP_relaxed * w[cellId] - rhs_w;
 
     const norm_u = Math.abs(res_u) / (aP_relaxed * u_inf);
     const norm_v = Math.abs(res_v) / (aP_relaxed * u_inf);
+    const norm_w = Math.abs(res_w) / (aP_relaxed * u_inf);
 
     return {
       cellId,
@@ -2715,23 +3060,40 @@ export class Fvm3DNavierStokesSolver {
       volume: cell.volume,
       u: u[cellId],
       v: v[cellId],
+      w: w[cellId],
       p: p[cellId],
       aP: aP_relaxed,
       rhs_u,
       rhs_v,
+      rhs_w,
       res_u,
       res_v,
+      res_w,
       norm_u,
       norm_v,
+      norm_w,
+      wallMode,
+      upwindScheme,
       terms_u: {
         convection_diffusion_nb: su_conv,
+        deferred_convection: su_deferredConv,
+        non_orthogonal_cross_diffusion: su_crossDiff,
         pressure: su_press,
         relaxation: (1.0 - alpha_u) * aP_relaxed * u[cellId]
       },
       terms_v: {
         convection_diffusion_nb: sv_conv,
+        deferred_convection: sv_deferredConv,
+        non_orthogonal_cross_diffusion: sv_crossDiff,
         pressure: sv_press,
         relaxation: (1.0 - alpha_u) * aP_relaxed * v[cellId]
+      },
+      terms_w: {
+        convection_diffusion_nb: sw_conv,
+        deferred_convection: sw_deferredConv,
+        non_orthogonal_cross_diffusion: sw_crossDiff,
+        pressure: sw_press,
+        relaxation: (1.0 - alpha_u) * aP_relaxed * w[cellId]
       }
     };
   }

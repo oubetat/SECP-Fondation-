@@ -307,7 +307,7 @@ describe('SECP-PHASE4-SST-WALL-TREATMENT-CF-AND-ENERGY-CONSISTENCY-001', () => {
 
     const sol = Fvm3DNavierStokesSolver.solve(
       DomainBindingTestUtility.createSealedCfdBinding(mesh, air),
-      { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5 },
+      { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5, inletHydraulicDiameterM: H },
       {
         maxIterations: 1500,
         continuityTol: 1e-4,
@@ -380,7 +380,7 @@ describe('SECP-PHASE4-SST-WALL-TREATMENT-CF-AND-ENERGY-CONSISTENCY-001', () => {
       const m = buildDuctMesh(nx, ny, L, H, W);
       const s = Fvm3DNavierStokesSolver.solve(
         DomainBindingTestUtility.createSealedCfdBinding(m, air),
-        { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5 },
+        { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5, inletHydraulicDiameterM: H },
         {
           maxIterations: 1000,
           continuityTol: 1e-4,
@@ -472,7 +472,7 @@ describe('SECP-PHASE4-SST-WALL-TREATMENT-CF-AND-ENERGY-CONSISTENCY-001', () => {
     const m = buildDuctMesh(nx, ny, L, H, W);
     const sol = Fvm3DNavierStokesSolver.solve(
       DomainBindingTestUtility.createSealedCfdBinding(m, air),
-      { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5 },
+      { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5, inletHydraulicDiameterM: H },
       {
         maxIterations: 1500,
         continuityTol: 1e-4,
@@ -523,7 +523,7 @@ describe('SECP-PHASE4-SST-WALL-TREATMENT-CF-AND-ENERGY-CONSISTENCY-001', () => {
 
     const solBuf = Fvm3DNavierStokesSolver.solve(
       DomainBindingTestUtility.createSealedCfdBinding(bufMesh, air),
-      { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5 },
+      { inletVelocityMS: { x: Ub, y: 0, z: 0 }, outletPressurePa: 0, wallTurbulenceIntensity: 5, inletHydraulicDiameterM: H },
       {
         maxIterations: 400,
         continuityTol: 1e-4,

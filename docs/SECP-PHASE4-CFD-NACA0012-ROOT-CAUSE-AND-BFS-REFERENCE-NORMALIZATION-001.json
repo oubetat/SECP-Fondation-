@@ -1,0 +1,299 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-ROOT-CAUSE-AND-BFS-REFERENCE-NORMALIZATION-001",
+  "timestamp": "2026-12-25T09:40:00Z",
+  "overallVerdict": "PARTIAL",
+  "summaryVerdict": "NACA 0012 BC/scaling root cause identified and remediated; BFS reference normalization verified exact; physical qualification remains incomplete (NACA 0012 CD/GCI and BFS Xr/H both remain NOT_PROVEN).",
+  "governance": {
+    "productionCapable": false,
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "thermalQualification": "UNPROVEN",
+    "readOnlyFilesUntouched": true
+  },
+  "rootCauseMatrix": [
+    {
+      "id": "RC-NACA-01",
+      "severity": "P0",
+      "component": "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts",
+      "status": "REMEDIATED",
+      "finding": "solveGridLevel() called AirfoilMeshGenerator.generateOGrid() without passing freestreamSpeedMS or angleOfAttackDeg. Generator defaults (speed=10.0 m/s, aoa=0 deg) already converted all FARFIELD faces to INLET/OUTLET, turning the subsequent FARFIELD mutation loop into 100% dead code.",
+      "impact": "Symmetric NACA 0012 solved at AoA=0 deg (CL=-0.0145) and U_inlet=10.0 m/s (Re=6e7 instead of 6e6) while normalizing forces with q_inf at U_ref=1.0 m/s (100x inflation -> CD=4.0003).",
+      "remediation": "Passed freestreamSpeedMS=Uinf and angleOfAttackDeg=options.aoa directly into AirfoilMeshGenerator.generateOGridWithReport(), removed the dead FARFIELD loop, added fail-closed BC and solver inflow reference assertions, and added cdRelError <= 0.15 to the PASS verdict gate."
+    },
+    {
+      "id": "RC-NACA-02",
+      "severity": "P2",
+      "component": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts (READ-ONLY)",
+      "status": "DOCUMENTED",
+      "finding": "Wind-axis total dragForceN/liftForceN projection (lines 2351-2352) and wall normal sign (flip=true, fluid->body) are exact, confirmed by independent closed-body uniform pressure and rotation checks. However, monitor labels pressureDragForceN and viscousDragForceN (lines 2425-2426) store body-axis x components (fxPressure, fxViscous) instead of wind-axis projections.",
+      "remediation": "No edit to read-only solver. Naca0012SstBenchmark now computes and reports an independent wind-axis pressure/viscous forceDecomposition."
+    },
+    {
+      "id": "RC-NACA-03",
+      "severity": "P1",
+      "component": "NACA 0012 coarse FOU physics & convergence",
+      "status": "OPEN_NOT_PROVEN",
+      "finding": "After BC fix, CL rises monotonically toward Ladson (1988) 1.075 (0.9207 -> 0.9475 -> 0.9731, -9.48% error at 54x36). CD drops monotonically (0.1863 -> 0.1561 -> 0.1304), dominated by pressure drag (cdP=0.1268 vs cdV=0.0036) due to coarse FIRST_ORDER_UPWIND numerical diffusion. Medium and Fine grids hit maxIterations=200 on k/omega turbulence residuals (kRes=0.071-0.102, omegaRes=0.009-0.076 > 0.05) while continuity <= 8.9e-15 and momentum <= 1.5e-6.",
+      "impact": "Strict ASME V&V 20 GCI rejects the ladder because Medium and Fine did not satisfy all solver convergence gates. Physical CD exceeds Ladson 0.0119 by >10x. Remains NOT_PROVEN."
+    },
+    {
+      "id": "RC-BFS-01",
+      "severity": "P2",
+      "component": "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts",
+      "status": "VERIFIED_NO_NORMALIZATION_BUG",
+      "finding": "Geometry, ER, Re_H, and Xr/H normalization exactly match Driver & Seegmiller (1985): H=0.0127 m, h_inlet=8H=0.1016 m, h_down=9H=0.1143 m, ER=9/8=1.125, L_pre=4H, L_post=20H, Re_H=36,000 (Re_Dh_inlet=576,000), mu=4.3215e-6 Pa.s, and reattachX=(x_zero - lPre)/H. Note minor static metadata discrepancy in contract.physicalParameters.mu (lists 1.789e-5 while run() computes exact 4.3215e-6).",
+      "remediation": "Documented exact metadata discrepancy; no false adjustment to normalization."
+    },
+    {
+      "id": "RC-BFS-02",
+      "severity": "P1",
+      "component": "BFS SST k-omega physical & mesh modeling",
+      "status": "OPEN_NOT_PROVEN",
+      "finding": "Reproduced Xr/H = 0.9457, 1.4042, 1.5638 (vs 6.26 +/- 0.10) monotonically across refinement. Root causes: (1) excessive eddy-viscosity ratio (maxNutOverMu = 1730.8 -> 5938.6 -> 8595.5, mean = 224.7-310.5) smearing the separated shear layer; (2) coarse unclustered wall spacing (y+_mean = 683.25 -> 468.23 -> 356.40, max up to 1097.8); (3) uniform plug inlet velocity at x/H=-4 with omitted inletK/inletOmega instead of Driver & Seegmiller's developed turbulent BL (delta/H ~ 1.5); (4) FIRST_ORDER_UPWIND diffusion on dx/H=0.625-1.25.",
+      "impact": "BFS remains honestly NOT_PROVEN."
+    }
+  ],
+  "referenceDataManifest": {
+    "naca0012": {
+      "citation": "Ladson (1988), NASA TM-4074",
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.15,
+      "angleOfAttackDeg": 10.0,
+      "referenceCl": 1.075,
+      "referenceCd": 0.0119,
+      "validationScope": "2D_RANS_EXT_AERO_NOT_3D_DNS",
+      "dnsQualified": false
+    },
+    "bfs": {
+      "citation": "Driver & Seegmiller (1985), AIAA J. 23(2), 163-171 / NASA TM-86221",
+      "stepHeightM": 0.0127,
+      "inletHeightM": 0.1016,
+      "downstreamHeightM": 0.1143,
+      "expansionRatio": 1.125,
+      "reynoldsStepHeight": 36000,
+      "reynoldsInletDh": 576000,
+      "targetXrOverH": 6.26,
+      "uncertaintyXrOverH": 0.10
+    }
+  },
+  "naca0012BeforeAfterEvidence": {
+    "beforeBuggy36x18": {
+      "solverAoADeg": 0.0,
+      "solverUinfMS": 10.0,
+      "CL": -0.014467,
+      "CD": 4.000304,
+      "Cm": 0.002615,
+      "note": "Dead FARFIELD loop left defaults AoA=0 deg, U_inlet=10 m/s while q_inf used U_ref=1 m/s."
+    },
+    "meshRefinementLadderFixedBC": [
+      {
+        "level": "Coarse",
+        "grid": "24x16",
+        "cells": 400,
+        "h": 0.05,
+        "ogridAccepted": false,
+        "rejectionReasons": ["effective growth rate 1.739 > 1.3 (numNormalLayers >= 52 gives ~1.15)"],
+        "growthRateEffective": 1.7395,
+        "maxNonOrthogonalityDeg": 39.87,
+        "minOrthogonalityDeg": 50.13,
+        "maxSkewness": 0.641,
+        "maxCellClosureError": 7.742721574897032e-17,
+        "yPlus": { "min": 13.03, "mean": 88.19, "max": 156.77 },
+        "converged": true,
+        "iterations": 128,
+        "solverAoADeg": 10,
+        "solverUinfMS": 1,
+        "CL": 0.920711,
+        "CD": 0.186343,
+        "Cm": 0.051661,
+        "cdPressure": 0.182301,
+        "cdViscous": 0.004042,
+        "clPressure": 0.920913,
+        "clViscous": -0.000202,
+        "residuals": {
+          "continuity": 4.08023632070625e-15,
+          "momentum": 3.949213352814676e-7,
+          "k": 0.047509964856863054,
+          "omega": 0.013350210099312162
+        },
+        "runtimeSec": 13.75
+      },
+      {
+        "level": "Medium",
+        "grid": "36x24",
+        "cells": 888,
+        "h": 0.033558,
+        "ogridAccepted": false,
+        "rejectionReasons": ["effective growth rate 1.411 > 1.3 (numNormalLayers >= 52 gives ~1.15)"],
+        "growthRateEffective": 1.4115,
+        "maxNonOrthogonalityDeg": 40.42,
+        "minOrthogonalityDeg": 49.58,
+        "maxSkewness": 0.3723,
+        "maxCellClosureError": 8.561808892687154e-17,
+        "yPlus": { "min": 12.73, "mean": 92.56, "max": 197.13 },
+        "converged": false,
+        "iterations": 200,
+        "solverAoADeg": 10,
+        "solverUinfMS": 1,
+        "CL": 0.947544,
+        "CD": 0.156147,
+        "Cm": 0.049189,
+        "cdPressure": 0.152054,
+        "cdViscous": 0.004093,
+        "clPressure": 0.947687,
+        "clViscous": -0.000143,
+        "residuals": {
+          "continuity": 8.12898186182472e-15,
+          "momentum": 7.073693409904801e-7,
+          "k": 0.10237744633407748,
+          "omega": 0.008937574204228723
+        },
+        "runtimeSec": 45.56
+      },
+      {
+        "level": "Fine",
+        "grid": "54x36",
+        "cells": 1980,
+        "h": 0.022473,
+        "ogridAccepted": true,
+        "rejectionReasons": [],
+        "growthRateEffective": 1.2395,
+        "maxNonOrthogonalityDeg": 47.18,
+        "minOrthogonalityDeg": 42.82,
+        "maxSkewness": 0.4046,
+        "maxCellClosureError": 1.0818424737855544e-16,
+        "yPlus": { "min": 0.67, "mean": 84.36, "max": 234.11 },
+        "converged": false,
+        "iterations": 200,
+        "solverAoADeg": 10,
+        "solverUinfMS": 1,
+        "CL": 0.973062,
+        "CD": 0.130386,
+        "Cm": 0.049343,
+        "cdPressure": 0.126804,
+        "cdViscous": 0.003583,
+        "clPressure": 0.973036,
+        "clViscous": 0.000026,
+        "residuals": {
+          "continuity": 8.870373681937191e-15,
+          "momentum": 1.4601764549612777e-6,
+          "k": 0.0709026028171785,
+          "omega": 0.07570077967708834
+        },
+        "runtimeSec": 101.33
+      }
+    ],
+    "strictGci": {
+      "CL": { "computed": false, "meshConverged": false, "rejectionReason": "One or more grid levels failed solver convergence." },
+      "CD": { "computed": false, "meshConverged": false, "rejectionReason": "One or more grid levels failed solver convergence." }
+    },
+    "analyticalChecks": {
+      "uniformPressureClosure": { "pConstPa": 1234.5, "sumFx": 5.88418203051333e-15, "sumFy": -8.215650382226158e-15, "sumFz": 0 },
+      "syntheticRotation": { "Fx": 2.0, "Fy": 10.0, "aoaDeg": 10.0, "D": 3.7060972826937193, "L": 9.50078117478822, "normError": 1.7763568394002505e-15 }
+    }
+  },
+  "bfsSensitivityEvidence": [
+    {
+      "label": "COARSE_4+16x2+6",
+      "cells": 152,
+      "dxPostOverH": 1.25,
+      "dyStepOverH": 0.5,
+      "firstCellYOverH": 0.25,
+      "topologyValid": true,
+      "closureError": 0,
+      "converged": true,
+      "iterations": 161,
+      "xrOverH": 0.9457,
+      "yPlus": { "min": 19.42, "mean": 683.25, "max": 1097.8 },
+      "meanNutOverMu": 297.3,
+      "maxNutOverMu": 1730.8,
+      "residuals": {
+        "continuity": 1.0142740969755048e-15,
+        "momentum": 2.7309090087148658e-6,
+        "k": 6.276512644733674e-4,
+        "omega": 1.4985582518160832e-5
+      }
+    },
+    {
+      "label": "MEDIUM_6+24x3+9",
+      "cells": 342,
+      "dxPostOverH": 0.8333,
+      "dyStepOverH": 0.3333,
+      "firstCellYOverH": 0.1667,
+      "topologyValid": true,
+      "closureError": 0,
+      "converged": true,
+      "iterations": 131,
+      "xrOverH": 1.4042,
+      "yPlus": { "min": 13.5, "mean": 468.23, "max": 766.93 },
+      "meanNutOverMu": 261.0,
+      "maxNutOverMu": 5938.6,
+      "residuals": {
+        "continuity": 8.941631309889505e-16,
+        "momentum": 1.3448309210142397e-5,
+        "k": 1.0136172335275727e-4,
+        "omega": 1.4189190698386155e-5
+      }
+    },
+    {
+      "label": "FINE_8+32x4+12",
+      "cells": 608,
+      "dxPostOverH": 0.625,
+      "dyStepOverH": 0.25,
+      "firstCellYOverH": 0.125,
+      "topologyValid": true,
+      "closureError": 0,
+      "converged": true,
+      "iterations": 191,
+      "xrOverH": 1.5638,
+      "yPlus": { "min": 0.97, "mean": 356.4, "max": 594.05 },
+      "meanNutOverMu": 224.7,
+      "maxNutOverMu": 8595.5,
+      "residuals": {
+        "continuity": 2.4550471102901115e-15,
+        "momentum": 5.16804012007552e-6,
+        "k": 6.189550948252872e-4,
+        "omega": 4.3877434362701826e-5
+      }
+    },
+    {
+      "label": "REFINED_6+24x4+8_HIGH_ITERS",
+      "cells": 336,
+      "dxPostOverH": 0.8333,
+      "dyStepOverH": 0.25,
+      "firstCellYOverH": 0.125,
+      "topologyValid": true,
+      "closureError": 0,
+      "converged": true,
+      "iterations": 193,
+      "xrOverH": 1.5897,
+      "yPlus": { "min": 20.15, "mean": 491.15, "max": 851.07 },
+      "meanNutOverMu": 310.5,
+      "maxNutOverMu": 8403.3,
+      "residuals": {
+        "continuity": 6.016440613633813e-15,
+        "momentum": 1.2044332964253339e-5,
+        "k": 4.018082363544544e-4,
+        "omega": 2.7579215537581697e-5
+      }
+    }
+  ],
+  "verificationCommands": [
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts", "exitCode": 0, "result": "1 file, 6/6 passed (35.99s, post-fix rerun)" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdPhysicalBenchmarkQualification001.test.ts src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts", "exitCode": 0, "result": "2 files, 12/12 passed (36.36s)" },
+    { "command": "npx tsc --noEmit", "exitCode": 0, "result": "0 errors" },
+    { "command": "compile_applet", "exitCode": 0, "result": "Build succeeded - the applet is compiled" },
+    { "command": "lint_applet", "exitCode": 0, "result": "Linting completed successfully ($ timeout 120 tsc --noEmit)" }
+  ],
+  "sha256Checksums": {
+    "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+    "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+    "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+    "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+    "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "81e65913447bee052d6fe42692c8b858b1241b5309fec1f155537fa9603f5ad0",
+    "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+    "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3",
+    "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "728aa7951274a094fbf02e252880bee05e85590c40e117984cd2759974982cc3",
+    "src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts": "0592fc1c27edcabe5bbfbc10e9f7218646b6ad282d6cb6c6ff4f9864758a953b"
+  }
+}

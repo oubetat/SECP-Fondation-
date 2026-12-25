@@ -159,6 +159,7 @@ export class ConservationEnforcementEngine {
     let pressureWorkInletW = 0, pressureWorkOutletW = 0;
     let molecularViscousDissipationW = 0, turbulentViscousDissipationW = 0;
     let interiorTurbulentDissipationW = 0, wallFunctionSubgridDissipationW = 0, wallTotalPowerW = 0;
+    let movingWallPowerInputW = 0;
     let tkeInflowW = 0, tkeOutflowW = 0, tkeProductionW = 0, tkeDissipationW = 0;
     let tkeWallDiffusiveFluxW = 0, tkeInletDiffusiveFluxW = 0;
     let wallMassFlux = 0;
@@ -253,6 +254,18 @@ export class ConservationEnforcementEngine {
           fxViscous += wallShear.forceOnFluidN.x;
           fyViscous += wallShear.forceOnFluidN.y;
           fzViscous += wallShear.forceOnFluidN.z;
+
+          // Moving-wall shaft/shear power input into the fluid: W_wall = F_{wall->fluid} . U_wall
+          const uWall = face.u_bc ?? 0.0;
+          const vWall = face.v_bc ?? 0.0;
+          const wWall = face.w_bc ?? 0.0;
+          const mwPower =
+            wallShear.forceOnFluidN.x * uWall +
+            wallShear.forceOnFluidN.y * vWall +
+            wallShear.forceOnFluidN.z * wWall;
+          if (Number.isFinite(mwPower)) {
+            movingWallPowerInputW += mwPower;
+          }
 
           if (turbulence?.k && turbulence.k[owner] !== undefined) {
             if (resolvedWallMode === 'LOG_LAW_WALL_FUNCTIONS') {
@@ -469,11 +482,23 @@ export class ConservationEnforcementEngine {
       passed: momentumPassed
     };
 
-    const energyBalanceW = inflowEnergy - outflowEnergy + pressureWorkW - viscousDissipationW;
+    const energyBalanceW = inflowEnergy - outflowEnergy + pressureWorkW + movingWallPowerInputW - viscousDissipationW;
     const energyImbalanceW = Math.abs(energyBalanceW);
-    const energyRefScale = Math.max(inflowEnergy, outflowEnergy, Math.abs(pressureWorkW), Math.abs(viscousDissipationW), 1e-6);
+    const energyRefScale = Math.max(
+      inflowEnergy,
+      outflowEnergy,
+      Math.abs(pressureWorkW),
+      Math.abs(movingWallPowerInputW),
+      Math.abs(viscousDissipationW),
+      1e-6
+    );
     const relativeEnergyError = Number.isFinite(energyImbalanceW) ? energyImbalanceW / energyRefScale : Infinity;
-    const energyFinite = Number.isFinite(inflowEnergy) && Number.isFinite(outflowEnergy) && Number.isFinite(pressureWorkW) && Number.isFinite(viscousDissipationW);
+    const energyFinite =
+      Number.isFinite(inflowEnergy) &&
+      Number.isFinite(outflowEnergy) &&
+      Number.isFinite(pressureWorkW) &&
+      Number.isFinite(movingWallPowerInputW) &&
+      Number.isFinite(viscousDissipationW);
     const energyPassed = energyFinite && (relativeEnergyError <= 0.1 || energyImbalanceW < 1e-4);
 
     const hasTkeBudget = Boolean(turbulence?.k && turbulence?.omega);
@@ -493,9 +518,16 @@ export class ConservationEnforcementEngine {
       : undefined;
 
     const totalEnergyBalanceWithTkeW = hasTkeBudget
-      ? (inflowEnergy - outflowEnergy + tkeConvectiveFluxW + pressureWorkW - molecularViscousDissipationW - tkeDissipationW)
+      ? (inflowEnergy - outflowEnergy + tkeConvectiveFluxW + pressureWorkW + movingWallPowerInputW - molecularViscousDissipationW - tkeDissipationW)
       : undefined;
-    const energyWithTkeRefScale = Math.max(inflowEnergy + tkeInflowW, outflowEnergy + tkeOutflowW, Math.abs(pressureWorkW), Math.abs(molecularViscousDissipationW + tkeDissipationW), 1e-6);
+    const energyWithTkeRefScale = Math.max(
+      inflowEnergy + tkeInflowW,
+      outflowEnergy + tkeOutflowW,
+      Math.abs(pressureWorkW),
+      Math.abs(movingWallPowerInputW),
+      Math.abs(molecularViscousDissipationW + tkeDissipationW),
+      1e-6
+    );
     const relativeEnergyErrorWithTke = hasTkeBudget && totalEnergyBalanceWithTkeW !== undefined
       ? Math.abs(totalEnergyBalanceWithTkeW) / energyWithTkeRefScale
       : undefined;
@@ -509,6 +541,7 @@ export class ConservationEnforcementEngine {
       interiorTurbulentDissipationW,
       wallFunctionSubgridDissipationW,
       wallTotalPowerW,
+      movingWallPowerInputW,
       pressureWorkInletW,
       pressureWorkOutletW,
       kineticEnergyInflowW: inflowEnergy,
@@ -581,7 +614,7 @@ export class ConservationEnforcementEngine {
         inflowEnergy,
         outflowEnergy,
         heatAddition: 0,
-        workDone: pressureWorkW - viscousDissipationW,
+        workDone: pressureWorkW + movingWallPowerInputW - viscousDissipationW,
         imbalance: energyImbalanceW,
         relError: relativeEnergyError
       }
