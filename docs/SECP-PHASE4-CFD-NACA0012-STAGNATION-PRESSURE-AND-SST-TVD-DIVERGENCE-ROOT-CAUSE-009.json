@@ -1,0 +1,345 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-STAGNATION-PRESSURE-AND-SST-TVD-DIVERGENCE-ROOT-CAUSE-009",
+  "generatedAt": "2026-12-26T02:51:00-08:00",
+  "mode": "READ_ONLY_ROOT_CAUSE_ISOLATION_AND_VERIFICATION",
+  "sourceFilesModified": 0,
+  "finalVerdict": "ROOT_CAUSE_COMPLETE_WITH_EVIDENCE",
+  "verdictNotes": "All required root-cause investigations (P0-P6) are complete with live solver evidence, exact iteration traces, OFAT ablations, and SHA-256 integrity checks. Zero source, test, or prior report files were modified. P0-2B and WSC-2 replacement tests are live-verified designs only and remain uncommitted under the zero-source-modification constraint. Physical qualification remains NOT_PROVEN.",
+  "preservedInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "protectedFilesMatch": "9/9",
+    "patch006FilesMatch": "8/8",
+    "zeroTsFilesModified": true,
+    "temporaryArtifactsRemaining": 0
+  },
+  "p0EvidenceIntegrity": {
+    "protectedFilesUnchanged": {
+      "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+      "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+      "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+      "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "5e0843b44a08243632defdc66de8ff690186fd801400e4bb516acc740038035b",
+      "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3"
+    },
+    "patch006FilesUnchanged": {
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "573d40b56cd2c2ab1d67b5264c02b822acac60b00ec5bfe1032b25a8d0ebcf41",
+      "src/engine/cfd3d/Fvm3DMeshGenerator.ts": "7cdbfb47620c82f78328c698edf7b36a6f86e4e306c91c72ec92a21285c8b347",
+      "src/engine/cfd3d/Fvm3DTypes.ts": "ec1526dcccb783bd73e213ce0ab9828c31f2c8235a2503852e7255ec75ecff26",
+      "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "119cfbc86e49e50ede329d4d9ab090cb11cb6f5c658f4ec8408e76ad86dc50bc",
+      "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "fee1aeee95366f96ea8e78c4a125da79b1594e87a4650f2eb56b8461fdc5c15d",
+      "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "d3c6a4298c0728b6ff84e9cc929bf0e5289194f35dc13e1f37f69d9cc8d68eb6",
+      "src/engine/cfd3d/solvers/rans/SstWallDistance.ts": "71ffa2c9e0d6cb4f1da840f37a289792613debb3dfddb6c7bf36db4839d64127",
+      "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts": "f6f436e71ed7d5a639aee357aaa20a4600f9d319d1ea8af1e987b1b94df0aa94"
+    },
+    "additionalHashesVerified": {
+      "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts": "6a8672dd2a0c91f7e133c5a0470dadb21e362dec3582a8e5503479664297e13b",
+      "src/engine/validation/__tests__/Phase4CfdConvergenceProvenanceRemediation001.test.ts": "a44f472748f73168a4a767fd9dbd5b0b3dacf7970449d8fcddece8ccd9f624c0",
+      "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts": "5cfe657fb2a0f4ffaab9df7260415bf7920e5e5678fc83dd93e0886c3a818bca",
+      "docs/SECP-PHASE4-CFD-PATCH006-INDEPENDENT-QUALIFICATION-AND-REGRESSION-RECONCILIATION-007.json": "f19af5f16546f78d50bac61984b1cad47facea1c8069651a6e7a5087a80ccf7f",
+      "docs/SECP-PHASE4-CFD-PATCH006-INDEPENDENT-QUALIFICATION-AND-REGRESSION-RECONCILIATION-007.md": "4bb4c9726a0acb1b00060a3cce50bf10ed7d43dff412afc8f7046574843f9f44",
+      "docs/SECP-PHASE4-CFD-BFS-NACA0012-GRID-AND-WALL-RESOLUTION-QUALIFICATION-008.json": "81b9e8eeecd6a6d50556fc7670c2a8ceb89bd69253ad0113434784dca9e432d5",
+      "docs/SECP-PHASE4-CFD-BFS-NACA0012-GRID-AND-WALL-RESOLUTION-QUALIFICATION-008.md": "ed6f12251712b578136b38be3d625248b002a192243c5095e92d8b4dd4d13a64"
+    },
+    "pathReconciliation": {
+      "nonExistentPath": "src/engine/cfd3d/benchmarks/AuthoritativeReferenceData.ts",
+      "nonExistentExists": false,
+      "canonicalPath": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+      "canonicalExists": true,
+      "resolution": "Prior read error was caused by referencing the wrong subdirectory; canonical file exists intact and matches SHA-256."
+    },
+    "protectedPathCorrectionNote": "Mission 009 verification matched the canonical BLUEPRINT-005/PATCH-006 protected paths under src/engine/certification/* and src/engine/release/* (9/9 match)."
+  },
+  "p1Naca0012StagnationPressureRootCause": {
+    "observedViolationsUnmodified": [
+      { "case": "24x16_AoA10_FOU", "cl": 0.9241, "cd": 0.1867, "maxCpStatic": 1.5070, "maxCpTotal": 1.8439, "noseCell": [11, 0], "cellsCpStaticGt1": 9, "cellsCpTotalGt1": 198, "cellsCpTotalGt105": 86 },
+      { "case": "24x52_AoA10_FOU", "cl": 0.9897, "cd": 0.1918, "maxCpStatic": 1.5486, "maxCpTotal": 2.1582, "noseCell": [11, 0], "cellsCpStaticGt1": 11, "cellsCpTotalGt1": 694 },
+      { "case": "48x16_AoA10_FOU", "cl": 0.9398, "cd": 0.1383, "maxCpStatic": 1.3036, "maxCpTotal": 2.1239, "noseCell": [23, 0], "cellsCpStaticGt1": 7, "cellsCpTotalGt1": 358 },
+      { "case": "48x32_AoA10_FOU", "cl": 0.9784, "cd": 0.1377, "maxCpStatic": 1.2105, "maxCpTotal": 2.1152, "noseCell": [23, 0], "cellsCpStaticGt1": 9, "cellsCpTotalGt1": 730 },
+      { "case": "96x32_AoA10_FOU", "converged": false, "momRes": 16.8, "cl": 24.51, "maxCpStatic": 1773.6, "minCpStatic": -22785.7, "velClamped": 0, "note": "Diverged/blew up at 250 iters" },
+      { "case": "48x16_AoA0_FOU", "cd": 0.0360, "maxCpStatic": 1.0830, "maxCpTotal": 1.5684, "noseCell": [24, 0], "cellsCpStaticGt1": 6, "cellsCpTotalGt105": 48, "momLinf": 5.46e-9 },
+      { "case": "24x16_AoA10_LAMINAR_Re6e6", "maxCpStatic": 1.4511, "maxCpTotal": 1.6667 },
+      { "case": "24x16_AoA10_SLIP_WALL_LAMINAR_Re6e6", "maxCpStatic": 1.4395, "maxCpTotal": 1.6546 },
+      { "case": "24x16_AoA10_LAMINAR_Re100_h1e-2", "maxCpStatic": 2.0054, "maxCpTotal": 2.0072 },
+      { "case": "BFS_ORTHO_336_CONTROL", "maxCpStatic": 0.0610, "maxCpTotal": 0.8822 }
+    ],
+    "ruledOutHypotheses": [
+      { "hypothesis": "Weighted face pressure interpolation", "evidence": "24x16 maxCpS=1.5366, maxCpT=1.9623 (no fix)" },
+      { "hypothesis": "Rhie-Chow d_f = V_avg/aP", "evidence": "24x16 maxCpS=1.4964, maxCpT=1.8266" },
+      { "hypothesis": "Rhie-Chow e_PN projection", "evidence": "24x16 maxCpS=1.5478, maxCpT=1.9399" },
+      { "hypothesis": "Wall linear pressure extrapolation", "evidence": "24x16 maxCpS=1.5038, maxCpT=1.8337" },
+      { "hypothesis": "Unrelaxed aP in Rhie-Chow", "evidence": "48x16 AoA=0: 1.0784/1.5444 vs 1.0830/1.5684" },
+      { "hypothesis": "Least-Squares gradP", "evidence": "48x16 AoA=0: 1.0678/1.5379" },
+      { "hypothesis": "Non-orthogonal pressure correction", "evidence": "48x16 AoA=0: 1.1895/1.6104" },
+      { "hypothesis": "Force normalization / farfield reference / turbulence model / wall shear / AoA asymmetry", "evidence": "Inlet Cp in [-0.015, +0.022]; violation persists in LAMINAR, WALL_SLIP, and AoA=0." }
+    ],
+    "primaryRootCause": {
+      "findingId": "DEF-M009-P1-FOU-STAGNATION",
+      "location": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1515-1516",
+      "mechanism": "FIRST_ORDER_UPWIND across geometrically stretched radial stagnation rays (g_eff=1.739) injects excessive upwind momentum deceleration bias (+73% above central difference at 48x16 AoA=0 j=1: u[2]-u[1]=0.0659 vs u[1]-u[0]=0.0100 vs CD=0.0380). Poisson pressure enforces continuity by imposing an unphysically strong adverse gradient (Cp_static > 1.0) while keeping |V| elevated, driving Cp_total = Cp + (|V|/Uinf)^2 to 1.57-2.16.",
+      "monotonicAblation_48x16_AoA0": [
+        { "beta": 0.0, "scheme": "FOU", "maxCpStatic": 1.0830, "cellsCpStaticGt1": 6, "maxCpTotal": 1.5684, "cellsCpTotalGt105": 48, "cd": 0.0360 },
+        { "beta": 0.5, "scheme": "CD_DEFAULT", "maxCpStatic": 0.9501, "cellsCpStaticGt1": 0, "maxCpTotal": 1.3638, "cellsCpTotalGt105": 36, "cd": 0.0232 },
+        { "beta": 0.75, "scheme": "CD_0.75", "maxCpStatic": 0.8865, "cellsCpStaticGt1": 0, "maxCpTotal": 1.2140, "cellsCpTotalGt105": 24, "cd": 0.0165 },
+        { "beta": 0.85, "scheme": "CD_0.85", "maxCpStatic": 0.8605, "cellsCpStaticGt1": 0, "maxCpTotal": 1.1340, "cellsCpTotalGt105": 16, "cd": 0.0138 }
+      ],
+      "ablation_48x16_AoA10": {
+        "FOU": { "maxCpStatic": 1.3058, "cellsCpStaticGt1": 7, "maxCpTotal": 2.1228 },
+        "CD_beta05": { "maxCpStatic": 0.9782, "cellsCpStaticGt1": 0, "maxCpTotal": 1.6625 }
+      },
+      "tvdMomOnlyNote": "Van Leer TVD reverts to alpha=0 (FOU) at the stagnation extremum (48x16 AoA=0: maxCpS=1.2029, maxCpT=1.6464). Unweighted pure CD beta=1.0 triggers odd-even oscillations (24x16 maxCpT=6.9602)."
+    },
+    "secondaryRootCauses": {
+      "cdBlendingAndUnweightedMidpoint": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1576 hardcodes beta=0.5 (retaining 50% FOU artificial viscosity) and unweighted 0.5*(u_c+u_nb) across stretched cells.",
+      "leadingEdgeCircumferentialMesh": "24-panel O-grid places nose cells at y=+/-0.0115 with 39.87 deg max non-orthogonality across r_LE=0.0158; even under CD, 24x52 has maxCpT=1.8757 vs 48x16 CD 1.3638.",
+      "missingMajumdarRelaxationCorrection": "Rhie-Chow d_f uses relaxed aP_u = aP_unrelaxed / alpha_u without Majumdar correction, making converged 24x16 stagnation Cp depend on alpha_u (0.8 -> 1.4125, 0.5 -> 1.5072, 0.2 -> 1.6903)."
+    }
+  },
+  "p2SstTvdDivergenceRootCause": {
+    "reproductionConfig": {
+      "geometry": "NACA 0012 O-grid 24x16x1 (400 cells, 1625 faces)",
+      "farFieldRadius": 10.0,
+      "firstCellHeight": 0.001,
+      "growthRate": 1.15,
+      "ogridAccepted": false,
+      "maxNonOrthogonalityDeg": 39.8656,
+      "maxSkewness": 0.6410,
+      "maxAspectRatio": 200.0252,
+      "reynoldsNumber": 6e6,
+      "uInf": 1.0,
+      "rho": 1.225,
+      "mu": 2.041666666666667e-7,
+      "aoaDeg": 10,
+      "upwindScheme": "BOUNDED_SECOND_ORDER_TVD",
+      "turbulenceScheme": "SST_K_OMEGA",
+      "maxIterations": 150
+    },
+    "exactFailureTimeline": {
+      "iter5_firstKClamp": "Cells [11,1] (cid=36, rawK=-2.425e-4, bK=-7.201e-7) and [12,1] (cid=37, rawK=-3.902e-4, bK=-8.812e-7) produce negative linear solutions due to negative RHS bK from TVD deferred correction; silently clamped to 1e-10 at Fvm3DNavierStokesSolver.ts:1265.",
+      "iter8_cid37_preCollapse": {
+        "k": 1e-10, "omega": 207.33, "mut": 5.9086e-13, "Pk": 2.7459e-9, "Pom": 0, "CD": 985.06, "F1": 0,
+        "vol": 8.9734e-6, "srcOmVol": 0.0088394, "tvdNonOrthRhsU": -0.17349,
+        "uDiag": 7.7327e-4, "uRhs": -0.16465, "oDiag": 1.5465e-3, "oRhs": -0.0043328, "gsSolEst": 97.875
+      },
+      "iter9_cid37_firstOmegaNegativeAndClamp": {
+        "k": 1e-10, "omega": 84.127, "mut": 1.4561e-12, "Pk": 4.2863e-9, "Pom": 1586.6, "CD": 1012.5, "F1": 0,
+        "vol": 8.9734e-6, "srcOmVol": 0.023323, "tvdNonOrthRhsU": -0.20967,
+        "uDiag": 6.2771e-4, "uRhs": -0.18635, "oDiag": 1.2554e-3, "oRhs": -0.13354, "gsSolEst": -17.639,
+        "note": "tvdNonOrthRhsU (-0.20967) is 9.0x larger in magnitude than srcOmVol (+0.023323), driving oRhs negative and producing negative rawOmega, silently clamped to 1e-10 at Fvm3DNavierStokesSolver.ts:1266."
+      },
+      "iter10_cid37_exponentialExplosionOnset": {
+        "k": 1e-10, "omega": 1e-10, "mut": 9.1005e-13, "Pk": 1.1025e-20, "Pom": 0, "CD": 1.7013e14, "F1": 0,
+        "vol": 8.9734e-6, "srcOmVol": 1.5267e9, "relaxAdd": 4.7289e-14, "tvdNonOrthRhsU": -0.23785,
+        "uDiag": 4.7289e-4, "uRhs": 1.5267e9, "oDiag": 9.4578e-4, "oRhs": 1.5267e9, "gsSolEst": 1.6142e12,
+        "note": "Division by clamped omega=1e-10 in SST cross-diffusion CD = 2*(1-F1)*rho*sigmaOmega2*(gradK.gradOmega)/max(omega,1e-10) explodes CD to 1.7013e14, creating srcOmVol=1.5267e9 and a 22-order-of-magnitude jump (1e-10 -> 1.6142e12) in a single iteration."
+      },
+      "iter11_cid37_patankarFeedback": {
+        "k": 1e-10, "omega": 1.6142e12, "mut": 7.589e-23, "Pk": 1.1878e-19, "Pom": 0, "CD": 1.3595,
+        "relaxAdd": 2.3715e18, "uDiag": 1.4692e6, "uRhs": 4.9421e8, "tvdNonOrthRhsU": 4.9421e8,
+        "oDiag": 2.9384e6, "oRhs": 2.3715e18, "gsSolEst": 8.0709e11,
+        "neighbor13_1_omega": 1.677e11,
+        "note": "Patankar implicit relaxation stores relaxAdd = ap * omega_prev (~2.37e18) as omega-dependent diagonal scales uDiag up to 1.47e6, while TVD deferred flux propagates huge values to neighbor [13,1] and downstream cells."
+      },
+      "iter150_finalState": {
+        "cid37_omega": 2.6672e43, "cid37_oRhs": 6.4749e80, "cid37_oDiag": 4.8552e37,
+        "globalOmegaMax": 2.4081e66, "globalEpsMax": 0.759375,
+        "kAtFloorCount": 354, "omAtFloorCount": 73, "totalCells": 400,
+        "kPdeResidual": 2.6561e53, "omegaPdeResidual": 3.9833e64,
+        "kResidual": 5.1642, "omegaResidual": 400.0,
+        "kLinearResidual": 1.2437e-22, "omegaLinearResidual": 2.3982e-71,
+        "kSolveConverged": true, "omegaSolveConverged": true,
+        "momLinf": 7.9784e-4, "contL1": 5.5063e-12, "maxUnclampedV": 1.4123,
+        "minPressure": -1.1917, "maxPressure": 0.9082,
+        "poissonConverged": true, "poissonFailureReason": "NONE",
+        "turbulenceClampedCount": 46509, "velocityClamped": 0, "pressureClamped": 0,
+        "converged": false, "terminationReason": "MAX_ITERATIONS_REACHED", "numericalStatus": "INVALID",
+        "nonFiniteOmegaCount": 0, "nonFiniteEpsCount": 0
+      }
+    },
+    "ofatCausalProof": [
+      { "variant": "BASE_TVD (mom TVD + scalar TVD)", "omMax": 2.4081e66, "omPde": 3.9833e64, "kPde": 2.6561e53, "kAtFloor": 354, "blewUp": true },
+      { "variant": "MOM_TVD_SCALAR_FOU", "kAtFloor": 0, "kMin": 1.76e-6, "omMin": 1.19, "omMax": 1410, "omPde": 1.14e-5, "kPde": 1.10e-3, "blewUp": false },
+      { "variant": "MOM_FOU_SCALAR_TVD", "omMax": 2.60e41, "omPde": 2.60e40, "kAtFloor": 343, "blewUp": true },
+      { "variant": "SCALAR_TVD_NO_NONORTH", "omMax": 2.41e66, "blewUp": true, "conclusion": "Non-orthogonal cross-diffusion is NOT the trigger." },
+      { "variant": "SCALAR_TVD_PATANKAR_FULL", "omMax": 1490, "omMin": 1.21e-4, "omPde": 3.95e-5, "kPde": 1.49e-3, "kAtFloor": 7, "blewUp": false, "reductionOrdersOfMagnitude": 63 }
+    ],
+    "noteOnReVariation": "Cross-check at Uinf=87.6 (different Reynolds scaling/wall-layer distance) also exhibited negative omega collapse and eventually terminated with terminationReason=FAILED, kPde=2.5681e63, omPde=6.0581e55 at iter 123, confirming sensitivity across operating speeds."
+  },
+  "p3TerminalStateIntegrityAudit": {
+    "acceptanceCriteriaAudit": [
+      { "criterion": "Finite fields (u,v,w,p,k,omega,eps,nut)", "codeLocation": "Fvm3DNavierStokesSolver.ts:2704-2717", "gap": "Checks Number.isFinite and k>=0, omega>0, nut>=0, but post-clamping at lines 1265-1266 prevents negative rawK/rawOmega from ever being observed; omega=2.41e66 passes as finite." },
+      { "criterion": "Physical bounds (positivity & magnitude)", "codeLocation": "Fvm3DNavierStokesSolver.ts:1262-1266, 2499", "gap": "No upper physical bound check on k, omega, nut, or Cp_total. Silent Math.max(raw, 1e-10) masks M-matrix negativity and seeds CD=1.70e14 blowup." },
+      { "criterion": "PDE residuals (kPdeResidual, omegaPdeResidual)", "codeLocation": "Fvm3DNavierStokesSolver.ts:2461-2478, 2499, 2729-2748", "gap": "Prevents CONVERGED when kPde/omegaPde >= turbOuterTol, but NOT checked in divergence detector (line 2499) nor in computeCanonicalNumericalStatus (lines 290-338). An explosion of omegaPde=3.98e64 reports MAX_ITERATIONS_REACHED." },
+      { "criterion": "Linear solver convergence", "codeLocation": "Fvm3DNavierStokesSolver.ts:1232-1244", "gap": "Gauss-Seidel reports kSolveConverged=true and omegaSolveConverged=true with residuals ~1e-22 / 1e-71 because normalized residual divides by rhsNorm ~1e80." },
+      { "criterion": "Continuity & pressure Poisson", "codeLocation": "Fvm3DNavierStokesSolver.ts:2719, 2723-2727, 331-333", "gap": "Properly enforced and triggers ILL_CONDITIONED on Poisson failure, though decoupled from turbulence blowup." },
+      { "criterion": "Force stability", "codeLocation": "Fvm3DNavierStokesSolver.ts:2362, 2728", "gap": "Enforces clRelChange < 0.02 && cdRelChange < 0.02 over window; blocks CONVERGED on oscillating TVD run." },
+      { "criterion": "Valid benchmark config & wall compatibility", "codeLocation": "Fvm3DNavierStokesSolver.ts:2750-2756, 2863-2864", "gap": "ogridReport.accepted=false sets meshValid=false -> INVALID (even on a converged FOU 24x16 run: conv=true, term=CONVERGED, numericalStatus=INVALID!). Meanwhile wallTreatmentEvidence.compatible=false does NOT block CONVERGED or STABLE." }
+    ],
+    "terminalEnumGapAudit": {
+      "terminationReasonEnum": ["CONVERGED", "MAX_ITERATIONS_REACHED", "DIVERGED", "FAILED"],
+      "numericalStatusEnum": ["STABLE", "SENSITIVE", "ILL_CONDITIONED", "UNSTABLE", "INVALID"],
+      "missingStates": {
+        "STAGNATED": "Does NOT exist in terminationReason or numericalStatus enums.",
+        "INVALID_in_terminationReason": "Exists only on numericalStatus, not on terminationReason.",
+        "NOT_PROVEN": "Exists only at benchmark/qualification level, not in solver enums."
+      },
+      "criticalMisclassificationProof": {
+        "baseTvd24x16Status": "INVALID",
+        "actualReasonForInvalid": "mesh.ogridReport.accepted === false (Fvm3DNavierStokesSolver.ts:2756, 317) — NOT the omega=2.41e66 explosion.",
+        "fou24x16Status": "INVALID (despite converged=true, terminationReason=CONVERGED, momLinf=2.4933e-6)",
+        "counterfactualAcceptedMeshDuringExplosion": {
+          "input": { "converged": false, "terminationReason": "MAX_ITERATIONS_REACHED", "finalContinuityResidual": 5.5063e-12, "finalMomentumResidual": 7.9784e-4, "poissonConverged": true, "hasNonFiniteFields": false, "meshValid": true, "allGatesPassed": false },
+          "returnedStatus": "SENSITIVE"
+        },
+        "divergenceThresholdBlindSpot": "Line 2499 only checks maxUnclampedV > 100*Uref || iterMaxP > 1e7 || iterMinP < -1e7; BASE_TVD had maxUnclampedV=1.4123 and P in [-1.19, +0.91]."
+      }
+    }
+  },
+  "p4ReplacementEvidence_P0_2B": {
+    "status": "READ_ONLY_DESIGN_AND_LIVE_PROOF_UNCOMMITTED",
+    "originalAssertion": "src/engine/validation/__tests__/Phase4CfdConvergenceProvenanceRemediation001.test.ts:528-529",
+    "rootCauseOfOriginalFailure": "Keeping numNormalLayers=6 fixed while increasing farFieldRadius 4x (8 -> 32) moves the outer inlet-adjacent cell centroid 4.21x further downstream (dS=2.2002 m -> dL=9.2590 m). Analytical SST freestream decay omega(s) = omega_in / (1 + beta2 * omega_in * s / Uinf) predicts 60.61 -> 18.03 (ratio 0.297, ~70% physical decay difference). Original solver output: omegaInlet=229.6875, omS=91.2864, omL=68.1014 (relDiffOm=0.2540 > 0.20), nutS=1.4315e-4, nutL=1.3457e-4 (relDiffNut=0.0599 < 0.20).",
+    "liveReplacementProof": {
+      "duct4xMatchedDx_L8_nx16_vs_L32_nx64": { "om8": 17.525097, "om32": 17.525097, "relOm": 1.338e-14, "relNut": 8.658e-14 },
+      "ogridMatchedOuterLayerThickness_R8_ny6_vs_R32_ny42": { "dS": 2.2002, "dL42": 2.1198, "omS": 91.2864, "omL42": 74.9075, "relOm": 0.1794, "relNut": 0.0178, "nutRatioL42": 7.811 },
+      "ogridSweepR32": [
+        { "ny": 10, "dL": 7.4041, "omL": 67.8589, "relOmVsR8": 0.2566, "nutRatio": 7.5005 },
+        { "ny": 12, "dL": 6.6006, "omL": 67.9929, "relOmVsR8": 0.2552, "nutRatio": 7.5166 },
+        { "ny": 14, "dL": 5.9125, "omL": 68.2347, "relOmVsR8": 0.2525, "nutRatio": 7.5344 },
+        { "ny": 20, "dL": 4.4093, "omL": 69.3350, "relOmVsR8": 0.2405, "nutRatio": 7.5930 },
+        { "ny": 26, "dL": 3.4563, "omL": 70.7220, "relOmVsR8": 0.2253, "nutRatio": 7.6530 },
+        { "ny": 32, "dL": 2.8138, "omL": 72.2410, "relOmVsR8": 0.2086, "nutRatio": 7.7140 },
+        { "ny": 42, "dL": 2.1198, "omL": 74.9075, "relOmVsR8": 0.1794, "nutRatio": 7.8110 }
+      ]
+    },
+    "proposedReplacementAssertions": [
+      "Assert derivePhysicalInletTurbulence(rho, mu, Uinf, bc) invariance across farFieldRadius and boundingBox (< 1e-12).",
+      "Assert matched-dx 4x domain length duct (L=8 nx=16 vs L=32 nx=64) inlet-cell omega & nut parity < 1e-10 (measured 1.34e-14 / 8.66e-14).",
+      "Assert O-grid R=8 (ny=6) vs R=32 (ny=42, matched outer radial layer thickness dS=2.2002 vs dL=2.1198) relOm < 0.20 (measured 0.1794), relNut < 0.05 (measured 0.0178), and nutL/mu < 25 (measured 7.811)."
+    ]
+  },
+  "p5ReplacementEvidence_WSC_2": {
+    "status": "READ_ONLY_DESIGN_AND_LIVE_PROOF_UNCOMMITTED",
+    "originalAssertion": "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts:335-336",
+    "rootCauseOfOriginalFailure": "Original test compares unequal domain lengths (L=2.0 vs L=10.0) and unequal stopping tolerances (momTol=1e-4 vs 5e-5). Final momentum residual actually grew across grids (2.563e-6 -> 6.064e-6 -> 1.289e-5), directly driving tkeEquationRelativeError upward (3.485e-6 -> 1.701e-4 -> 2.291e-4) and confounding algebraic stopping error with mesh discretization error.",
+    "originalRunsMeasured": [
+      { "case": "8x4_L2_tol1e-4", "iters": 30, "momLinf": 2.563e-6, "kPde": 3.990e-6, "omPde": 2.264e-8, "tkeErr": 3.4854e-6, "parity1": 0, "parity2": 0, "yPlus": [179.40, 185.36], "wallCompat": true, "decision": "ACCEPT", "status": "STABLE" },
+      { "case": "16x8_L2_tol1e-4", "iters": 37, "momLinf": 6.064e-6, "kPde": 1.362e-4, "omPde": 2.884e-7, "tkeErr": 1.7013e-4, "parity1": 0, "parity2": 0, "yPlus": [88.97, 100.51], "wallCompat": true, "decision": "ACCEPT", "status": "STABLE" },
+      { "case": "40x8_L10_tol5e-5", "iters": 74, "momLinf": 1.289e-5, "kPde": 2.337e-4, "omPde": 5.896e-7, "tkeErr": 2.2911e-4, "parity1": 0, "parity2": 0, "yPlus": [83.92, 99.45], "wallCompat": true, "decision": "ACCEPT", "status": "STABLE" }
+    ],
+    "matchedGeometryMatchedResidualRuns_L10_tol1e-8": [
+      { "grid": "10x4", "iters": 83, "momLinf": 8.606e-9, "kPde": 7.664e-8, "omPde": 1.886e-10, "tkeErr": 2.230e-8, "cd": 0.010396, "viscFx": 0.02547119, "uMaxExit": 2.179157 },
+      { "grid": "20x8", "iters": 108, "momLinf": 1.696e-9, "kPde": 2.295e-8, "omPde": 2.870e-11, "tkeErr": 1.190e-7, "cd": 0.010613, "viscFx": 0.02600100, "uMaxExit": 2.188536 },
+      { "grid": "40x16", "iters": 173, "momLinf": 2.613e-9, "kPde": 2.418e-8, "omPde": 4.042e-11, "tkeErr": 1.602e-7, "cd": 0.010765, "viscFx": 0.02637434, "uMaxExit": 2.200311 }
+    ],
+    "matchedGeometryMatchedResidualRuns_L10_tol1e-6": [
+      { "grid": "10x4", "iters": 62, "momLinf": 4.558e-7, "kPde": 7.908e-6, "omPde": 4.264e-9, "tkeErr": 1.040e-5, "parity1": 0, "parity2": 0, "yPlus": [170.89, 181.70], "wallCompat": true, "decision": "ACCEPT" },
+      { "grid": "20x8", "iters": 84, "momLinf": 1.926e-7, "kPde": 2.140e-6, "omPde": 5.102e-9, "tkeErr": 2.627e-7, "parity1": 0, "parity2": 0, "yPlus": [84.85, 97.65], "wallCompat": true, "decision": "ACCEPT" },
+      { "grid": "40x16", "iters": 141, "momLinf": 2.568e-7, "kPde": 2.569e-6, "omPde": 4.705e-9, "tkeErr": 6.950e-7, "parity1": 0, "parity2": 0, "yPlus": [43.29, 52.90], "wallCompat": true, "decision": "ACCEPT" }
+    ],
+    "proposedReplacementAssertions": [
+      "Run uniform L=10.0, H=0.2, W=0.1 duct refinement 10x4 -> 20x8 -> 40x16 at matched tight momentumTol=1e-8, continuityTol=1e-8.",
+      "Assert wall-shear force parity |postFx - matFx| < 1e-12 and |postFx + enfFxFluid| < 1e-12, compatible=true, decision='ACCEPT', and numericalStatus='STABLE' on all levels.",
+      "Assert kPdeResidual < 1e-6, omegaPdeResidual < 1e-8, and tkeEquationRelativeError < 1e-5 on all levels (replacing invalid monotonic tkeErr assertion that hits post-processing O(1e-7) floor).",
+      "Assert monotonic convergence of physical observables Cd (0.010396 -> 0.010613 -> 0.010765) and uMaxExit (2.1792 -> 2.1885 -> 2.2003)."
+    ]
+  },
+  "p6RootCauseMatrix": [
+    {
+      "findingId": "DEF-M009-P1-FOU-STAGNATION",
+      "sourceFilesAndLocations": ["src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1515-1516"],
+      "reproductionConditions": "NACA 0012 O-grid (24x16, 24x52, 48x16, 48x32), Re=6e6, AoA=0 deg or 10 deg, FIRST_ORDER_UPWIND, SST or LAMINAR.",
+      "rawMeasurements": "48x16 AoA=0: beta=0 (FOU) maxCpS=1.0830, maxCpT=1.5684, CD=0.0360 -> beta=0.5 maxCpS=0.9501, maxCpT=1.3638, CD=0.0232 -> beta=0.85 maxCpS=0.8605, maxCpT=1.1340, CD=0.0138. 48x16 AoA=10: FOU maxCpS=1.3058/2.1228 -> CD maxCpS=0.9782/1.6625.",
+      "mathematicalDerivation": "Across geometrically stretched radial stagnation rays (g_eff=1.739), deceleration differences shrink toward wall (u[2]-u[1]=0.0659 vs u[1]-u[0]=0.0100, +73% over CD=0.0380). FOU injects spurious deceleration momentum flux requiring excess adverse pressure gradient (Cp_s > 1) while maintaining elevated |V|, pushing Cp_t = Cp + |V|^2/Uinf^2 > 1.",
+      "rootCauseClassification": "CONFIRMED_DEFECT",
+      "severity": "CRITICAL",
+      "benchmarkImpact": "Directly drives NACA 0012 unphysical Cp_total=1.57-2.16 overshoot and inflates pressure drag CD by 11-16x relative to Ladson (1988).",
+      "requiredRemediation": "Introduce bounded, metric-weighted higher-order momentum convection (e.g., distance-weighted blended CD / deferred QUICK or MUSCL with stagnation-safe limiting) once approved; preserve FIRST_ORDER_UPWIND default until qualified.",
+      "evidenceConfidence": "HIGH"
+    },
+    {
+      "findingId": "DEF-M009-P1-CD-BLEND-AND-RC-RELAXATION",
+      "sourceFilesAndLocations": ["src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1565,1575-1580"],
+      "reproductionConditions": "NACA 0012 24x16 and 48x16 with CENTRAL_DIFFERENCE or varying underRelaxationVelocity alpha_u in [0.2, 0.5, 0.8].",
+      "rawMeasurements": "alpha_u=0.8 -> maxCpS=1.4125; 0.5 -> 1.5072; 0.2 -> 1.6903. Unweighted beta=1.0 causes odd-even oscillations (24x16 maxCpT=6.9602).",
+      "mathematicalDerivation": "Hardcoded beta=0.5 retains 50% FOU artificial viscosity; unweighted 0.5*(u_c+u_nb) ignores stretching; Rhie-Chow d_f uses aP_u = aP_unrelaxed/alpha_u without Majumdar relaxation correction, coupling converged steady solution to alpha_u.",
+      "rootCauseClassification": "CONFIRMED_DEFECT",
+      "severity": "HIGH",
+      "benchmarkImpact": "Makes converged stagnation pressure alpha_u-dependent and prevents eliminating numerical diffusion under CENTRAL_DIFFERENCE.",
+      "requiredRemediation": "Add Majumdar (1988) relaxation-consistent Rhie-Chow face velocity term and distance-weighted interpolation for stretched grids.",
+      "evidenceConfidence": "HIGH"
+    },
+    {
+      "findingId": "MESH-M009-P1-NACA-LE-RESOLUTION",
+      "sourceFilesAndLocations": ["src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts:204-249"],
+      "reproductionConditions": "NACA 0012 O-grid with 24 surface panels (24x16, 24x52) vs 48 panels (48x16) and 96x32.",
+      "rawMeasurements": "24-panel nose cell y=+/-0.0115 across r_LE=0.0158 with maxNonOrthogonality=39.87 deg; even under CD, 24x52 maxCpT=1.8757 vs 48x16 CD 1.3638. 96x32 FOU diverges (momRes=16.8, maxCpS=1773.6).",
+      "mathematicalDerivation": "Coarse circumferential curvature near r_LE=0.0158 creates high cell skewness/non-orthogonality across the stagnation point, amplifying pressure-velocity decoupling even when convection order improves.",
+      "rootCauseClassification": "MESH_LIMITATION",
+      "severity": "HIGH",
+      "benchmarkImpact": "Prevents asymptotic grid convergence and GCI validity on NACA 0012 and causes 96x32 FOU divergence.",
+      "requiredRemediation": "Improve LE clustering and transition to C-grid or smoothed orthogonal O-grid with verified accepted quality and resolved wall y+.",
+      "evidenceConfidence": "HIGH"
+    },
+    {
+      "findingId": "DEF-M009-P2-TVD-NON-PATANKAR-POS",
+      "sourceFilesAndLocations": [
+        "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts:745-750",
+        "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1265-1266",
+        "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts:559-569"
+      ],
+      "reproductionConditions": "NACA 0012 24x16, Re=6e6, AoA=10 deg, SST_K_OMEGA, BOUNDED_SECOND_ORDER_TVD.",
+      "rawMeasurements": "it=5: rawK=-2.425e-4/-3.902e-4 clamped to 1e-10; it=9 cid=37: tvdNonOrthRhsU=-0.20967 vs srcOmVol=+0.023323 -> gsSolEst=-17.639 clamped to 1e-10; it=10 cid=37: CD=1.7013e14 -> srcOmVol=1.5267e9 -> gsSolEst=1.6142e12; it=150: omMax=2.4081e66, omPde=3.9833e64. OFAT: MOM_TVD_SCALAR_FOU -> omMax=1410 (no blowup); MOM_FOU_SCALAR_TVD -> omMax=2.60e41; SCALAR_TVD_PATANKAR_FULL -> omMax=1490 (-63 orders).",
+      "mathematicalDerivation": "Explicit deferred flux b[upwindId] -= deltaF drives RHS b[i] < 0 ignoring requireNonNegativeScalar/requireStrictlyPositiveScalar M-matrix positivity. Silent Math.max(raw, 1e-10) forces omega=1e-10 into SST cross-diffusion denominator CD = 2(1-F1)rho*sigmaOmega2*(gradK.gradOmega)/max(omega,1e-10), triggering 22-order explosion in one iteration amplified by Patankar relaxAdd=ap*omega_prev.",
+      "rootCauseClassification": "CONFIRMED_DEFECT",
+      "severity": "CRITICAL",
+      "benchmarkImpact": "Renders BOUNDED_SECOND_ORDER_TVD completely unusable/catastrophically unstable for SST k-omega on NACA 0012 O-grids.",
+      "requiredRemediation": "Implement Patankar positive-preserving linearization for TVD deferred convection deltaF when requireNonNegativeScalar/requireStrictlyPositiveScalar is true; guard SST cross-diffusion denominator/magnitude; fail-closed on negative raw scalar solutions before clamping.",
+      "evidenceConfidence": "HIGH"
+    },
+    {
+      "findingId": "DEF-M009-P3-TERMINAL-STATE-BLINDSPOT",
+      "sourceFilesAndLocations": [
+        "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:290-338,1262-1266,2499,2512,2750-2756",
+        "src/engine/cfd3d/Fvm3DTypes.ts:366,474,498"
+      ],
+      "reproductionConditions": "NACA 0012 24x16 TVD (omMax=2.4081e66, omPde=3.9833e64, kPde=2.6561e53) and FOU 24x16 (converged=true, momLinf=2.4933e-6).",
+      "rawMeasurements": "TVD 24x16 reports terminationReason=MAX_ITERATIONS_REACHED, kSolveConverged=true, omSolveConverged=true (linRes=1.24e-22 / 2.40e-71). Status=INVALID only because ogridReport.accepted=false; counterfactual meshValid=true returns SENSITIVE. FOU 24x16 reports converged=true, term=CONVERGED, status=INVALID. STAGNATED missing from enums.",
+      "mathematicalDerivation": "Line 2499 checks only maxUnclampedV > 100*Uref and |P| > 1e7, ignoring scalar turbulence overflow and unrelaxed PDE residuals. GS relative residual divides by rhsNorm ~1e80, falsely reporting linear convergence. Mesh acceptance flag conflates geometry rejection with numerical invalidity.",
+      "rootCauseClassification": "CONFIRMED_DEFECT",
+      "severity": "HIGH",
+      "benchmarkImpact": "Allows catastrophic scalar explosions to exit as MAX_ITERATIONS_REACHED / SENSITIVE rather than DIVERGED / UNSTABLE and labels converged FOU runs INVALID.",
+      "requiredRemediation": "Add turbulence magnitude/PDE-residual divergence guards before termination, add STAGNATED terminal reason, report pre-clamp negativity counts as non-silent failures, and separate meshValidity status from numerical solver stability status.",
+      "evidenceConfidence": "HIGH"
+    },
+    {
+      "findingId": "TEST-M009-P4-P0-2B-CONFOUNDED-DECAY",
+      "sourceFilesAndLocations": ["src/engine/validation/__tests__/Phase4CfdConvergenceProvenanceRemediation001.test.ts:460-532"],
+      "reproductionConditions": "O-grid R=8 vs R=32 with fixed numNormalLayers=6.",
+      "rawMeasurements": "dS=2.2002 m vs dL=9.2590 m (4.21x). Analytic SST decay ratio=0.297; actual omS=91.29 vs omL=68.10 (relDiff=25.4%). Matched-dx duct 4x (L=8 vs L=32): relOm=1.338e-14, relNut=8.658e-14. Matched outer thickness O-grid (R=8 ny=6 vs R=32 ny=42): relOm=0.1794, relNut=0.0178.",
+      "mathematicalDerivation": "Holding ny=6 constant scales outer cell center streamwise distance by 4.21x, confounding physical convective decay omega(s) = omega_in/(1+beta2*omega_in*s/Uinf) with inlet BC domain-size invariance.",
+      "rootCauseClassification": "TEST_DEFECT",
+      "severity": "MEDIUM",
+      "benchmarkImpact": "False-positive failure on Patch-006 test suite; masks the fact that derivePhysicalInletTurbulence is domain-invariant to 1e-14.",
+      "requiredRemediation": "Commit the live-verified replacement P0-2B assertions (matched-dx duct + matched outer radial thickness O-grid) in a subsequent authorized patch mission.",
+      "evidenceConfidence": "HIGH"
+    },
+    {
+      "findingId": "TEST-M009-P5-WSC2-CONFOUNDED-REFINEMENT",
+      "sourceFilesAndLocations": ["src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts:213-339"],
+      "reproductionConditions": "Channel grids 8x4 (L=2, tol=1e-4) -> 16x8 (L=2, tol=1e-4) -> 40x8 (L=10, tol=5e-5).",
+      "rawMeasurements": "Original momLinf increased 2.563e-6 -> 6.064e-6 -> 1.289e-5 while tkeErr increased 3.485e-6 -> 1.701e-4 -> 2.291e-4. Matched L=10 tol=1e-8 (10x4 -> 20x8 -> 40x16): tkeErr=[2.23e-8, 1.19e-7, 1.60e-7], kPde<7.7e-8, omPde<1.9e-10, parity=0, Cd=[0.010396, 0.010613, 0.010765], uMaxExit=[2.1792, 2.1885, 2.2003].",
+      "mathematicalDerivation": "Varying both L/H and stopping residual momLinf dominates tkeEquationRelativeError, preventing measurement of spatial discretization error; at tol=1e-8, tkeErr saturates at ConservationEnforcementEngine post-processing floor ~O(1e-7).",
+      "rootCauseClassification": "TEST_DEFECT",
+      "severity": "MEDIUM",
+      "benchmarkImpact": "False-positive failure on Patch-006 test suite without reflecting a wall-shear coupling defect (force parity is exact 0).",
+      "requiredRemediation": "Commit the live-verified matched-L/H, matched-tight-residual WSC-2 replacement assertions in a subsequent authorized patch mission.",
+      "evidenceConfidence": "HIGH"
+    }
+  ]
+}

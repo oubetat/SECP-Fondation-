@@ -263,10 +263,10 @@ export class Fvm3DMeshGenerator {
             ownerCellId: ownerId,
             neighborCellId: neighborId,
             boundaryType: bType,
-            u_bc: bType === 'INLET' ? inletVelocity.x : (bType === 'WALL' ? 0.0 : undefined),
-            v_bc: bType === 'INLET' ? inletVelocity.y : (bType === 'WALL' ? 0.0 : undefined),
-            w_bc: bType === 'INLET' ? inletVelocity.z : (bType === 'WALL' ? 0.0 : undefined),
-            p_bc: bType === 'OUTLET' ? 0.0 : undefined
+            u_bc: (bType === 'INLET' || bType === 'FARFIELD' || bType === 'PRESSURE_FARFIELD') ? inletVelocity.x : ((bType === 'WALL' || bType === 'WALL_NO_SLIP') ? 0.0 : undefined),
+            v_bc: (bType === 'INLET' || bType === 'FARFIELD' || bType === 'PRESSURE_FARFIELD') ? inletVelocity.y : ((bType === 'WALL' || bType === 'WALL_NO_SLIP') ? 0.0 : undefined),
+            w_bc: (bType === 'INLET' || bType === 'FARFIELD' || bType === 'PRESSURE_FARFIELD') ? inletVelocity.z : ((bType === 'WALL' || bType === 'WALL_NO_SLIP') ? 0.0 : undefined),
+            p_bc: (bType === 'OUTLET' || bType === 'PRESSURE_OUTLET' || bType === 'PRESSURE_INLET') ? 0.0 : undefined
           };
           
           faces.push(face);
@@ -298,10 +298,10 @@ export class Fvm3DMeshGenerator {
             ownerCellId: ownerId,
             neighborCellId: neighborId,
             boundaryType: bType,
-            u_bc: bType === 'INLET' ? inletVelocity.x : (bType === 'WALL' ? 0.0 : undefined),
-            v_bc: bType === 'INLET' ? inletVelocity.y : (bType === 'WALL' ? 0.0 : undefined),
-            w_bc: bType === 'INLET' ? inletVelocity.z : (bType === 'WALL' ? 0.0 : undefined),
-            p_bc: bType === 'OUTLET' ? 0.0 : undefined
+            u_bc: (bType === 'INLET' || bType === 'FARFIELD' || bType === 'PRESSURE_FARFIELD') ? inletVelocity.x : ((bType === 'WALL' || bType === 'WALL_NO_SLIP') ? 0.0 : undefined),
+            v_bc: (bType === 'INLET' || bType === 'FARFIELD' || bType === 'PRESSURE_FARFIELD') ? inletVelocity.y : ((bType === 'WALL' || bType === 'WALL_NO_SLIP') ? 0.0 : undefined),
+            w_bc: (bType === 'INLET' || bType === 'FARFIELD' || bType === 'PRESSURE_FARFIELD') ? inletVelocity.z : ((bType === 'WALL' || bType === 'WALL_NO_SLIP') ? 0.0 : undefined),
+            p_bc: (bType === 'OUTLET' || bType === 'PRESSURE_OUTLET' || bType === 'PRESSURE_INLET') ? 0.0 : undefined
           };
           
           faces.push(face);
@@ -333,10 +333,10 @@ export class Fvm3DMeshGenerator {
             ownerCellId: ownerId,
             neighborCellId: neighborId,
             boundaryType: bType,
-            u_bc: bType === 'INLET' ? inletVelocity.x : (bType === 'WALL' ? 0.0 : undefined),
-            v_bc: bType === 'INLET' ? inletVelocity.y : (bType === 'WALL' ? 0.0 : undefined),
-            w_bc: bType === 'INLET' ? inletVelocity.z : (bType === 'WALL' ? 0.0 : undefined),
-            p_bc: bType === 'OUTLET' ? 0.0 : undefined
+            u_bc: (bType === 'INLET' || bType === 'FARFIELD' || bType === 'PRESSURE_FARFIELD') ? inletVelocity.x : ((bType === 'WALL' || bType === 'WALL_NO_SLIP') ? 0.0 : undefined),
+            v_bc: (bType === 'INLET' || bType === 'FARFIELD' || bType === 'PRESSURE_FARFIELD') ? inletVelocity.y : ((bType === 'WALL' || bType === 'WALL_NO_SLIP') ? 0.0 : undefined),
+            w_bc: (bType === 'INLET' || bType === 'FARFIELD' || bType === 'PRESSURE_FARFIELD') ? inletVelocity.z : ((bType === 'WALL' || bType === 'WALL_NO_SLIP') ? 0.0 : undefined),
+            p_bc: (bType === 'OUTLET' || bType === 'PRESSURE_OUTLET' || bType === 'PRESSURE_INLET') ? 0.0 : undefined
           };
           
           faces.push(face);

@@ -1,0 +1,41 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M018",
+  "CpValidationStatus": "INPUT_MISSING",
+  "syntheticDataPolicy": "Zero fabricated or undocumented digitized experimental Cp(x/c) points included.",
+  "retrievalCheck": {
+    "webSearchExecuted": true,
+    "confirmedExternalSource": "https://turbmodels.larc.nasa.gov/naca0012_val.html",
+    "mirrorUrl": "https://tmbwg.github.io/turbmodels/naca0012_val.html",
+    "reasonStillInputMissing": "Raw multi-column pointwise experimental Cp(x/c) tap tables (with per-point uncertainty) are not bundled inside the repository and cannot be fetched directly into disk artifacts from search summaries alone."
+  },
+  "datasets": [
+    {
+      "id": "LADSON_1988_NACA0012",
+      "citation": "Ladson, C. L. (1988), Effects of Independent Variation of Mach and Reynolds Numbers on the Low-Speed Aerodynamic Characteristics of the NACA 0012 Airfoil Section, NASA TM-4074; NASA TMR 2DN00.",
+      "sourceUrl": "https://turbmodels.larc.nasa.gov/naca0012_val.html",
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.15,
+      "transitionCondition": "Fixed transition (carborundum grit at x/c = 0.05; 80/120/180 grit average in NASA TMR)",
+      "experimentalUncertainty": { "clAbs": 0.015, "cdAbs": 0.0002, "cpPointwise": "INPUT_MISSING" },
+      "surfaceCpTapTableStatus": "INPUT_MISSING",
+      "pointwisePolarFileStatus": "INPUT_MISSING",
+      "summaryBandsBundledInRepo": [
+        { "aoaDeg": 0.0, "clExpected": 0.0, "cdRange": [0.0078, 0.0083], "cdRef": 0.00805 },
+        { "aoaDeg": 2.0, "clRange": [0.21, 0.24], "cdRange": [0.0080, 0.0087], "cdRef": 0.00835 },
+        { "aoaDeg": 5.0, "clRange": [0.54, 0.58], "cdRange": [0.0089, 0.0096], "cdRef": 0.00925 },
+        { "aoaDeg": 10.0, "clRange": [1.06, 1.09], "cdRange": [0.0117, 0.0121], "cdRef": 0.01190 }
+      ]
+    },
+    {
+      "id": "GREGORY_OREILLY_1970_NACA0012",
+      "citation": "Gregory, N. & O'Reilly, C. L. (1970), ARC R&M 3726.",
+      "sourceUrl": "https://turbmodels.larc.nasa.gov/naca0012_val.html",
+      "reynoldsNumber": 3000000,
+      "machNumber": 0.16,
+      "transitionCondition": "Fixed transition near leading edge",
+      "experimentalUncertainty": "INPUT_MISSING",
+      "surfaceCpTapTableStatus": "INPUT_MISSING",
+      "conditionMismatchWarning": "Re=3e6 differs from Ladson Re=6e6; must NOT be combined with Re=6e6 runs without explicit REFERENCE_CONDITION_MISMATCH disclosure."
+    }
+  ]
+}

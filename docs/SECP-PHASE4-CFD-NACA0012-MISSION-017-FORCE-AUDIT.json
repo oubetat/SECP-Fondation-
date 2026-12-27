@@ -1,0 +1,97 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M017",
+  "auditDate": "2026-12-27",
+  "forceIntegrationAudit": {
+    "pressureForce": "VERIFIED",
+    "viscousForce": "VERIFIED",
+    "surfaceNormalClosure": "VERIFIED",
+    "windAxisTransform": "VERIFIED",
+    "referenceArea": "VERIFIED",
+    "independentCdAgreement": "VERIFIED"
+  },
+  "referenceConditions": {
+    "densityKgM3": 1.225,
+    "freestreamVelocityMS": 1.0,
+    "chordM": 1.0,
+    "spanM": 0.2,
+    "referenceAreaPlanformM2": 0.2,
+    "dynamicPressurePa": 0.6125,
+    "reynoldsNumber": 6000000,
+    "dynamicViscosityPaS": 2.041666666666667e-7,
+    "pressureReference": "gauge p_farfield = 0 Pa (pInletMean reported separately per case)"
+  },
+  "caseAudits": [
+    {
+      "label": "aoa10_36x24_c15_FOU_SST",
+      "aoaDeg": 10.0,
+      "bcCounts": { "WALL": 37, "OUTLET": 15, "INLET": 22, "SYMMETRY": 1776 },
+      "indCL": 1.00596,
+      "indCD": 0.13980,
+      "indCDp": 0.13668,
+      "indCDv": 0.00312,
+      "solCL": 1.00596,
+      "solCD": 0.13980,
+      "monCL_raw": 1.00596,
+      "monCD_raw": 0.13980,
+      "pressureForceDiffN": 0.0,
+      "viscousForceDiffN": 0.0,
+      "gaussClosureRel": 2.0e-17,
+      "pInletMeanPa": 0.00451,
+      "massImbalanceRel": 1.82e-16
+    },
+    {
+      "label": "aoa10_36x24_c15_LUW_SST",
+      "aoaDeg": 10.0,
+      "bcCounts": { "WALL": 37, "OUTLET": 15, "INLET": 22, "SYMMETRY": 1776 },
+      "indCL": 1.08494,
+      "indCD": 0.22292,
+      "indCDp": 0.22060,
+      "indCDv": 0.00232,
+      "solCL": 1.08494,
+      "solCD": 0.22292,
+      "monCL_raw": 1.08494,
+      "monCD_raw": 0.22292,
+      "pressureForceDiffN": 0.0,
+      "viscousForceDiffN": 0.0,
+      "gaussClosureRel": 2.0e-17,
+      "pInletMeanPa": 0.00623,
+      "massImbalanceRel": 4.83e-12
+    },
+    {
+      "label": "aoa10_36x24_c15_FOU_LAM",
+      "aoaDeg": 10.0,
+      "note": "Independent probe passed LOG_LAW_WALL_FUNCTIONS to evaluateUnifiedWallFace against a LAMINAR solve, explaining vDiff=0.000309 N; pressureForceDiffN=0 identically.",
+      "indCL": 1.08174,
+      "indCD": 0.18315,
+      "indCDp": 0.18059,
+      "indCDv": 0.00256,
+      "solCL": 1.08168,
+      "solCD": 0.18064,
+      "pressureForceDiffN": 0.0,
+      "viscousForceDiffN_modeMismatchProbe": 0.000309,
+      "gaussClosureRel": 2.0e-17,
+      "pInletMeanPa": 0.00538,
+      "massImbalanceRel": 2.37e-14
+    },
+    {
+      "label": "aoa0_36x32_h002_LUW",
+      "aoaDeg": 0.0,
+      "verifiedByTest": "Phase4Mission017HighAoAAndForceAudit.test.ts M17-01 (<1e-12 parity)",
+      "CL": -0.00010,
+      "CD": 0.00946,
+      "CDp": 0.00318,
+      "CDv": 0.00628,
+      "massImbalanceRel": 3.06e-15
+    },
+    {
+      "label": "aoa10_36x32_h002_FOU",
+      "aoaDeg": 10.0,
+      "verifiedByTest": "Phase4Mission017HighAoAAndForceAudit.test.ts M17-01 (<1e-12 parity)",
+      "CL": 1.01240,
+      "CD": 0.11770,
+      "CDp": 0.11450,
+      "CDv": 0.00320
+    }
+  ],
+  "conclusion": "Force integration, surface normals, reference area, pressure gauge normalization, and wind-axis transforms are verified exact to machine precision (<1e-12 N / 2e-17 Gauss closure). They are definitively ruled out as causes of the AoA=10 deg drag anomaly."
+}

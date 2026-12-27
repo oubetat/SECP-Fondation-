@@ -1,0 +1,41 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M017",
+  "CpValidationStatus": "INPUT_MISSING",
+  "syntheticDataPolicy": "Zero synthetic or digitized-without-uncertainty experimental Cp(x/c) points fabricated.",
+  "datasets": [
+    {
+      "id": "LADSON_1988_NACA0012",
+      "sourcePublication": "Ladson, C. L., Effects of Independent Variation of Mach and Reynolds Numbers on the Low-Speed Aerodynamic Characteristics of the NACA 0012 Airfoil Section, NASA TM-4074 (1988); NASA TMR 2DN00 validation case.",
+      "stableUrl": "https://tmbwg.github.io/turbmodels/naca0012_val.html",
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.15,
+      "transitionCondition": "Fixed transition (carborundum grit at x/c = 0.05) in primary NASA TMR comparison; free-transition runs also exist in TM-4074.",
+      "surfaceRoughness": "Tripped grit strip at 5% chord for fixed-transition dataset",
+      "turbulenceIntensity": "~0.052% nominal NASA TMR freestream reference (nut_inf / mu = 0.009)",
+      "referenceChord": "1.0 (normalized); physical test chord documented in TM-4074",
+      "experimentalUncertainty": "Summary bands only in repository; pointwise experimental error bars not bundled",
+      "surfaceCpTapTableStatus": "INPUT_MISSING",
+      "pointwisePolarFileStatus": "INPUT_MISSING",
+      "aoaBandsUsed": {
+        "0": { "CL": "~0.00", "CD": "0.0080-0.0085 (approximate fixed-transition guidance band)" },
+        "2": { "CL": "0.21-0.23", "CD": "0.0082-0.0090 (approximate guidance band)" },
+        "5": { "CL": "0.54-0.58", "CD": "0.0090-0.0105 (approximate guidance band)" },
+        "10": { "CL": "1.07-1.10", "CD": 0.0119 }
+      }
+    },
+    {
+      "id": "GREGORY_OREILLY_1970_NACA0012",
+      "sourcePublication": "Gregory, N. and O'Reilly, C. L., Low-Speed Aerodynamic Characteristics of NACA 0012 Aerofoil Section, including the Effects of Upper-Surface Roughness Simulating Hoar Frost, ARC R&M 3726 (1970).",
+      "stableUrl": "https://tmbwg.github.io/turbmodels/naca0012_val.html",
+      "reynoldsNumber": 3000000,
+      "machNumber": 0.16,
+      "transitionCondition": "Free and tripped cases (condition mismatch vs Re=6e6 Ladson)",
+      "surfaceRoughness": "Smooth and simulated hoar-frost roughness cases",
+      "turbulenceIntensity": "Not bundled verbatim",
+      "referenceChord": "1.0 (normalized)",
+      "experimentalUncertainty": "Not bundled verbatim",
+      "surfaceCpTapTableStatus": "INPUT_MISSING",
+      "conditionMismatchNote": "Re=3e6 (ARC R&M 3726) differs from Re=6e6 (Ladson 1988); must not be mixed as a single exact validation dataset without explicit Reynolds scaling disclosure."
+    }
+  ]
+}

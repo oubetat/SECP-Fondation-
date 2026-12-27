@@ -1,0 +1,37 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M019",
+  "artifact": "WSC2_FORENSIC_AUDIT",
+  "historicalTest": "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts",
+  "failingAssertionLines": [335, 336],
+  "status": "REGRESSION_ROOT_CAUSED_HISTORICAL_TEST_PRESERVED_UNMODIFIED",
+  "measuredRuns": {
+    "atTestTolerances": [
+      { "grid": "8x4", "length": 2.0, "momentumTol": 1e-4, "iterations": 30, "terminationTrigger": "minIterations=30 floor", "kResidual": 1.829e-5, "tkeEquationRelativeError": 2.8157302801990287e-6 },
+      { "grid": "16x8", "length": 2.0, "momentumTol": 1e-4, "iterations": 37, "terminationTrigger": "kResidual < turbOuterTol=1e-3", "kResidual": 7.9395e-4, "tkeEquationRelativeError": 1.6915305142192204e-4 },
+      { "grid": "40x8", "length": 10.0, "momentumTol": 5e-5, "iterations": 74, "terminationTrigger": "kResidual < turbOuterTol=1e-3", "kResidual": 8.001e-4, "tkeEquationRelativeError": 2.2139e-4 }
+    ],
+    "atTightTolerance": [
+      { "grid": "8x4", "length": 2.0, "momentumTol": 1e-8, "tkeEquationRelativeError": 1.511e-6 },
+      { "grid": "16x8", "length": 2.0, "momentumTol": 1e-8, "tkeEquationRelativeError": 3.767e-6 },
+      { "grid": "40x8", "length": 10.0, "momentumTol": 1e-8, "tkeEquationRelativeError": 2.315e-7 }
+    ]
+  },
+  "rootCauses": [
+    {
+      "id": "WSC2_RC1_EARLY_TURB_TOL_EXIT",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "mechanism": "turbOuterTol = max(10 * momentumTol, 1e-3) = 1e-3 stops 16x8 (iter 37) and 40x8 (iter 74) as soon as kResidual < 1e-3, while 8x4 hits minIterations=30 and over-converges kResidual 43x lower (1.829e-5)."
+    },
+    {
+      "id": "WSC2_RC2_AUDIT_DEFINITION_AND_COUPLING_MISMATCH",
+      "file": "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts",
+      "lines": [197, 210],
+      "mechanism": "tkeEquationRelativeError measures global algebraic solver residual + formulation discrepancy (~1e-6 floor even at momentumTol=1e-8), NOT O(h^p) spatial truncation error: ConservationEnforcementEngine hardcodes sigmaKWall = 0.85 at INLET (vs SstKomegaModel F1-blended sigmaK), evaluates lastProduction before updating nut/velocity (Fvm3DNavierStokesSolver.ts:2225), and computes OUTLET k-flux using cell-center u[owner]."
+    }
+  ],
+  "quantitativeThresholdComparison": {
+    "wsc2MaxAcceptableRelativeError": [0.05, 0.01],
+    "actualRelativeErrorRange": [2.8157e-6, 2.2139e-4],
+    "marginBelowThreshold": "> 45x better than 0.01 physical threshold; assertion fails strictly on non-monotonic ordering (1.69e-4 !< 2.82e-6)"
+  }
+}

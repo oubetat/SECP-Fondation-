@@ -1,0 +1,103 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M019",
+  "artifact": "WALL_COMPATIBILITY",
+  "contractRules": {
+    "LOG_LAW_WALL_FUNCTIONS": { "minYPlus": 30, "maxYPlus": 300, "allowedRatioSpan": 10.0 },
+    "WALL_RESOLVED_LOW_RE": { "maxYPlus": 5 }
+  },
+  "airfoilOGridLowReFeasibility": [
+    {
+      "grid": "36x56",
+      "firstCellHeight": 1.5e-5,
+      "growthRateEffective": 1.2372,
+      "maxNonOrthogonalityDeg": 89.27,
+      "maxSkewness": 33.129,
+      "maxAspectRatio": 13333.4,
+      "ogridQualityAccepted": false,
+      "rejectionReasons": ["max non-orthogonality 89.3 deg > 70", "max skewness 33.13 > 4"]
+    },
+    {
+      "grid": "48x56",
+      "firstCellHeight": 1.5e-5,
+      "growthRateEffective": 1.2372,
+      "maxNonOrthogonalityDeg": 88.72,
+      "maxSkewness": 18.866,
+      "maxAspectRatio": 13333.4,
+      "ogridQualityAccepted": false,
+      "rejectionReasons": ["max non-orthogonality 88.7 deg > 70", "max skewness 18.87 > 4"]
+    },
+    {
+      "grid": "72x60",
+      "firstCellHeight": 1e-5,
+      "growthRateEffective": 1.2272,
+      "maxNonOrthogonalityDeg": 88.09,
+      "maxSkewness": 12.784,
+      "maxAspectRatio": 20000.1,
+      "ogridQualityAccepted": false,
+      "rejectionReasons": ["max non-orthogonality 88.1 deg > 70", "max skewness 12.78 > 4"]
+    }
+  ],
+  "logLawWallFunctionMeasurements": [
+    {
+      "case": "AoA=0_36x32_h0.002_LUW",
+      "terminationReason": "CONVERGED",
+      "cd": 0.009471,
+      "yPlusMin": 0.14,
+      "yPlusMean": 216.25,
+      "yPlusMax": 317.76,
+      "wallFaceCount": 37,
+      "incompatibleWallFaces": 9,
+      "compatible": false,
+      "yPlusMaxToMinRatio": 2270.0
+    },
+    {
+      "case": "AoA=0_36x32_h0.0012_LUW",
+      "terminationReason": "CONVERGED",
+      "cd": 0.009484,
+      "yPlusMin": 0.21,
+      "yPlusMean": 133.03,
+      "yPlusMax": 194.01,
+      "wallFaceCount": 37,
+      "incompatibleWallFaces": 3,
+      "compatible": false,
+      "yPlusMaxToMinRatio": 937.8
+    },
+    {
+      "case": "AoA=10_36x32_h0.002_FOU",
+      "terminationReason": "CONVERGED",
+      "cd": 0.117806,
+      "yPlusMin": 13.58,
+      "yPlusMean": 200.22,
+      "yPlusMax": 450.2,
+      "wallFaceCount": 37,
+      "incompatibleWallFaces": 8,
+      "compatible": false,
+      "yPlusMaxToMinRatio": 33.15
+    },
+    {
+      "case": "AoA=10_36x32_h0.0012_FOU",
+      "terminationReason": "CONVERGED",
+      "cd": 0.11522,
+      "yPlusMin": 22.52,
+      "yPlusMean": 127.66,
+      "yPlusMax": 281.93,
+      "wallFaceCount": 37,
+      "incompatibleWallFaces": 2,
+      "compatible": false,
+      "yPlusMaxToMinRatio": 12.52
+    },
+    {
+      "case": "AoA=10_48x42_h0.002_FOU",
+      "terminationReason": "CONVERGED",
+      "cd": 0.103575,
+      "yPlusMin": 5.65,
+      "yPlusMean": 202.7,
+      "yPlusMax": 474.3,
+      "wallFaceCount": 49,
+      "incompatibleWallFaces": 12,
+      "compatible": false,
+      "yPlusMaxToMinRatio": 83.95
+    }
+  ],
+  "architecturalConclusion": "At Re=6e6 around NACA0012, wall shear ranges from near-zero at leading-edge stagnation to high values at peak suction (y+_max / y+_min >= 12.5x..2270x > 10x width of [30, 300]). Consequently, no uniform first-layer-height O-grid satisfies all-face strict LOG_LAW_WALL_FUNCTIONS compatibility, and AirfoilMeshGenerator rejects WALL_RESOLVED_LOW_RE h1 ~ 1e-5..1.5e-5 grids due to >88 deg non-orthogonality and >12 skewness."
+}

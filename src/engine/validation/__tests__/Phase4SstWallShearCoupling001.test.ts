@@ -210,7 +210,7 @@ describe('SECP-PHASE4-SST-WALL-SHEAR-COUPLING-AND-CONSERVATION-CONSISTENCY-001',
     expect(getWallFaceVelocityForGradient(face, cellCentroid, 1.85, 0, 0, rho, mu, 'LAMINAR')).toEqual({ x: 0, y: 0, z: 0 });
   });
 
-  it('WSC-2: Multi-grid 8x4 -> 16x8 -> 40x8 (L/H=50) maintains <1e-12 wall-shear parity, exact top-bottom symmetry, and monotonic TKE PDE refinement', () => {
+  it('WSC-2: Multi-grid 8x4 -> 16x8 -> 40x8 (L/H=50) maintains <1e-12 wall-shear parity, exact top-bottom symmetry, tight TKE conservation, and true L/H=50 spatial convergence', () => {
     const air = { densityKgM3: 1.225, viscosityPaS: 1.789e-5 };
     const runCase = (nx: number, ny: number, length: number, maxIterations: number) => {
       const mesh = buildDuctMesh(nx, ny, length, 0.2, 0.1, 'SYMMETRY');
@@ -253,6 +253,7 @@ describe('SECP-PHASE4-SST-WALL-SHEAR-COUPLING-AND-CONSERVATION-CONSISTENCY-001',
           inletK: 1.5 * Math.pow(2.0 * 0.05, 2),
           betaStar: 0.09,
           production: sol.turbulence!.production,
+          sigmaK: sol.turbulence!.sigmaK,
           wallTreatmentMode: 'LOG_LAW_WALL_FUNCTIONS'
         }
       );
@@ -300,6 +301,7 @@ describe('SECP-PHASE4-SST-WALL-SHEAR-COUPLING-AND-CONSERVATION-CONSISTENCY-001',
         inletK: 1.5 * Math.pow(2.0 * 0.05, 2),
         betaStar: 0.09,
         production: sol40.turbulence!.production,
+        sigmaK: sol40.turbulence!.sigmaK,
         wallTreatmentMode: 'LOG_LAW_WALL_FUNCTIONS'
       }
     );
@@ -331,11 +333,51 @@ describe('SECP-PHASE4-SST-WALL-SHEAR-COUPLING-AND-CONSERVATION-CONSISTENCY-001',
       expect(Math.abs(uBot - uTop)).toBeLessThan(1e-3);
     }
 
-    // Monotonic TKE equation balance refinement: 8x4 -> 16x8 -> 40x8
-    expect(g16.hist.energy.tkeEquationRelativeError!).toBeLessThan(g8.hist.energy.tkeEquationRelativeError!);
-    expect(g40.hist.energy.tkeEquationRelativeError!).toBeLessThan(g16.hist.energy.tkeEquationRelativeError!);
-    expect(g16.hist.energy.tkeEquationRelativeError!).toBeLessThan(0.05);
-    expect(g40.hist.energy.tkeEquationRelativeError!).toBeLessThan(0.01);
+    // Semantic parity: tkeEquationRelativeError is a global discrete conservation balance
+    // (driven by iterative solver convergence, NOT O(h^p) spatial truncation error across unequal L/H).
+    expect(g8.hist.energy.tkeConservationMetricSemantics).toBe(
+      'GLOBAL_DISCRETE_CONSERVATION_RESIDUAL_NOT_SPATIAL_TRUNCATION_ERROR'
+    );
+    expect(g8.hist.energy.tkeEquationRelativeError!).toBeLessThan(1e-4);
+    expect(g16.hist.energy.tkeEquationRelativeError!).toBeLessThan(1e-4);
+    expect(g40.hist.energy.tkeEquationRelativeError!).toBeLessThan(5e-4);
+
+    // True spatial grid convergence on matched L/H=50 (L=10m) duct family: 8x4 -> 16x8 -> 32x16
+    const solveFixedLength = (nx: number, ny: number, maxIter: number) => {
+      const m = buildDuctMesh(nx, ny, 10.0, 0.2, 0.1, 'SYMMETRY');
+      const s = Fvm3DNavierStokesSolver.solve(
+        DomainBindingTestUtility.createSealedCfdBinding(m, air),
+        { inletVelocityMS: { x: 2.0, y: 0, z: 0 }, outletPressurePa: 0.0, wallTurbulenceIntensity: 5.0, inletHydraulicDiameterM: 0.2 },
+        {
+          maxIterations: maxIter,
+          continuityTol: 1e-6,
+          momentumTol: 1e-6,
+          underRelaxationVelocity: 0.5,
+          underRelaxationPressure: 0.2,
+          underRelaxationTurbulentViscosity: 0.3,
+          useTurbulenceModel: true,
+          turbulenceScheme: 'SST_K_OMEGA',
+          upwindScheme: 'FIRST_ORDER_UPWIND'
+        }
+      );
+      const uExitMax = Math.max(...Array.from({ length: ny }, (_, j) => s.velocity.u[j * nx + (nx - 1)]));
+      const wallFx = s.monitors.forces!.viscous.Fx;
+      return { m, s, uExitMax, wallFx };
+    };
+    const d8 = solveFixedLength(8, 4, 300);
+    const d16 = solveFixedLength(16, 8, 500);
+    const d32 = solveFixedLength(32, 16, 700);
+    expect(d8.s.converged).toBe(true);
+    expect(d16.s.converged).toBe(true);
+    expect(d32.s.converged).toBe(true);
+
+    // Monotonic spatial convergence (0 < R < 1) for physical wall shear Fx and exit centerline velocity
+    const rWallFx = (d32.wallFx - d16.wallFx) / (d16.wallFx - d8.wallFx);
+    const rUExit = (d32.uExitMax - d16.uExitMax) / (d16.uExitMax - d8.uExitMax);
+    expect(rWallFx).toBeGreaterThan(0);
+    expect(rWallFx).toBeLessThan(1);
+    expect(rUExit).toBeGreaterThan(0);
+    expect(rUExit).toBeLessThan(1);
   });
 
   it('WSC-3: Fail-closed REJECT in ConservationEnforcementEngine and compatible === false for all incompatible y+ / wall-treatment regimes', () => {

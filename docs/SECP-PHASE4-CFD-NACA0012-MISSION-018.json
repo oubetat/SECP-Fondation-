@@ -1,0 +1,83 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M018",
+  "title": "NACA0012 Controlled Mesh Convergence, SST Startup Stabilization & Experimental Data Validation",
+  "missionDate": "2026-12-27",
+  "baselineMission": "SECP-PHASE4-CFD-NACA0012-M017",
+  "baselineVerdict": "NUMERICAL_STABILITY_IMPROVED_BUT_VALIDATION_INCOMPLETE",
+  "verdict": "NUMERICAL_STABILITY_IMPROVED_BUT_VALIDATION_INCOMPLETE",
+  "productionSourceFilesModified": [],
+  "remediationDecision": "NO_PRODUCTION_PATCH_JUSTIFIED — No new source defect was demonstrated beyond Mission 016. Single-variable ablations cleanly isolated h1, leading-edge clustering, convection scheme, turbulence model, inlet TI, and eddy-viscosity under-relaxation.",
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "GCI_STATUS": "INVALID",
+    "CpValidationStatus": "INPUT_MISSING"
+  },
+  "baselineChecksumsSha256": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "22c2828302e4369ac55000ffb0547b8e096e4115dd488d2f1a3e2d3cc42f4ae7",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "34523b327a5e678b91dc477cadce1e0224976579409f53856ef75ad5a6b98210",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "87531ac893c2e031db22bcf4c61a1bc05f435d1a41e63872f703de3dbfd4689a",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "802c0286dc668e3d4f30771f18f034ff0d8e2735d1fed154be3c35f1a68aca4c",
+    "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "4aa854a08b22beda92a612f56a001a292e1052dd061727f7556fbf4b37b46c07",
+    "src/engine/validation/__tests__/Phase4Mission016RepairAndValidation.test.ts": "ad7f0d84ec3d0eb1de496052cc647135fc0dd9d2c7e09f8230639fb56453ed1d",
+    "src/engine/validation/__tests__/Phase4Mission017HighAoAAndForceAudit.test.ts": "93a1d0ee06d989328c3e51509cb0f216b508289ef0a92c9258f55bfa689702cd",
+    "src/engine/validation/__tests__/Phase4Mission018ControlledValidation.test.ts": "616a104003b543a240c4091d98ff4449a21ef5d959a1d2a8f35f3a80fdb50c78"
+  },
+  "companionArtifacts": {
+    "ablation": { "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-018-ABLATION.json", "sha256": "ccd09ac9e9770f7fafd340e7841ccc921fb9d4ed9237841c439b3c309ee3b68e" },
+    "gci": { "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-018-GCI.json", "sha256": "36e649a5fe79ef71b28dbf05bc3704881fc7522000c94db97047ee995eeec346" },
+    "cpReference": { "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-018-CP-REFERENCE.json", "sha256": "b4f9a1869a133d2c3b6778541f59621f650fa8d83045cf6d7745b63075f00a9a" },
+    "testResults": { "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-018-TEST-RESULTS.json", "sha256": "df4193a69de63287f109f8319bcc109b3733ff1cf4c1b6fc4e80a08fb0caf58" }
+  },
+  "phaseAReproductionStatus": "REPRODUCED_EXACT",
+  "phaseAMatrix36x32h002LUW": [
+    { "aoaDeg": 0, "term": "CONVERGED", "it": 59, "CL": -0.00010, "CD": 0.00946, "CDp": 0.00318, "CDv": 0.00628, "Cm": 0, "cpMin": -0.4305, "nutMaxOverMu": 283.83, "yPlus": [0.29, 216.17, 317.73], "refBandLadson": "CL~0.00, CD~0.0078-0.0083 (+17.5% vs 0.00805)", "cpStatus": "INPUT_MISSING", "reproducedM017": true },
+    { "aoaDeg": 2, "term": "CONVERGED", "it": 93, "CL": 0.23173, "CD": 0.01039, "CDp": 0.00420, "CDv": 0.00619, "Cm": 0, "cpMin": -0.8492, "nutMaxOverMu": 315.12, "yPlus": [8.82, 221.32, 348.94], "refBandLadson": "CL~0.21-0.24, CD~0.0080-0.0087 (+24.4% vs 0.00835)", "cpStatus": "INPUT_MISSING", "reproducedM017": true },
+    { "aoaDeg": 5, "term": "CONVERGED", "it": 151, "CL": 0.57576, "CD": 0.01533, "CDp": 0.00979, "CDv": 0.00554, "Cm": 0, "cpMin": -1.9074, "nutMaxOverMu": 487.38, "yPlus": [16.71, 229.01, 411.84], "refBandLadson": "CL~0.54-0.58, CD~0.0089-0.0096 (+65.7% vs 0.00925)", "cpStatus": "INPUT_MISSING", "reproducedM017": true },
+    { "aoaDeg": 10, "term": "MAX_ITERATIONS_REACHED", "it": 200, "CL": 0.46935, "CD": 0.11433, "CDp": 0.11095, "CDv": 0.00338, "Cm": 0, "cpMin": -1.4436, "nutMaxOverMu": 10000, "nutClipped": 28, "yPlus": [11.08, 186.85, 387.98], "refBandLadson": "CL~1.06-1.09, CD~0.0117-0.0121 (NOT CONVERGED)", "cpStatus": "INPUT_MISSING", "reproducedM017": true }
+  ],
+  "separateConfigNote": "Mission 017 also reported CD=0.04740 on a DIFFERENT mesh/config (48x40, h1=0.0008, LUW BJ, MAX_ITERATIONS_REACHED). It was NOT merged with the 36x32 h1=0.002 baseline (CD=0.11433) and was not re-run in Mission 018.",
+  "keyClassification": {
+    "confirmedFindings": [
+      "Mission 017 AoA=0/2/5/10 deg results on 36x32 h1=0.002 LUW BJ reproduce verbatim (exact match).",
+      "Single-variable ablations around converged anchor ABL_REF_FOU (CD=0.11803) isolate distinct drivers: h1 (0.010 -> 0.002: -15.6%), LE clustering (c=0 -> 1.5: -25.5%), convection scheme (FOU -> LUW: -22.1%), turbulence model (LAMINAR -> SST: -35.2%). Far-field radius (+0.37%), wake blend (+0.02%), and FOU inlet TI (+0.08%) are negligible.",
+      "On AoA=10 deg 36x32 h1=0.002 LUW BJ, lowering ONLY underRelaxationTurbulentViscosity from 0.3 -> 0.05 reduces CD by -41.5% (0.11433 -> 0.06688), eliminates nut clipping (28 -> 0), lowers nutMax/mu from 10000 -> 2119.83, and restores CL to 1.00646 and cpMin to -3.7758.",
+      "On AoA=10 deg 36x32 h1=0.002 LUW BJ, switching ONLY inlet turbulence to NASA TMR (TI=0.052%, nut/mu=0.009) halves maxK and nutMax/mu (10000 -> 5031.32, clip=0) and lowers CD to 0.08965.",
+      "UnifiedWallShear.ts strictly requires 30 <= y+ <= 300 for LOG_LAW_WALL_FUNCTIONS and y+ <= 5 (ideal <= 1) for WALL_RESOLVED_LOW_RE; 5 < y+ < 30 is explicitly rejected as TRANSITIONAL_BUFFER. Mission 017's 'y+ ~ 1-30' note is retracted.",
+      "Force integration, surface normals, wind-axis transform, and reference area agree to machine precision (pDiff=0 N, vDiff=0 N, gaussClosureRel=2e-17) across every tested case."
+    ],
+    "reproducedFindings": [
+      "REPRO_AoA0 (CONVERGED, CL=-0.00010, CD=0.00946)",
+      "REPRO_AoA2 (CONVERGED, CL=0.23173, CD=0.01039)",
+      "REPRO_AoA5 (CONVERGED, CL=0.57576, CD=0.01533)",
+      "REPRO_AoA10 (MAX_ITERATIONS_REACHED, CL=0.46935, CD=0.11433, nutMax=10000)",
+      "ABL_H1_010 (CONVERGED, CL=1.00596, CD=0.13980)",
+      "ABL_WT_LOWRE mismatch (CDv=0.00054, 0/37 compatible faces)"
+    ],
+    "unprovenHypotheses": [
+      "Whether a converged AoA=10 deg LUW solution on a strictly y+-compatible mesh matches Ladson (1988) CD=0.0119 within experimental uncertainty.",
+      "Whether WSC-2 non-monotonicity (g16=1.69e-4 vs g8=2.82e-6) is benign rounding/iterative tolerance or a subtle wall-shear coupling artifact."
+    ],
+    "missingInputs": [
+      "Raw experimental pointwise Cp(x/c) tap tables and per-point uncertainty bars for Ladson (1988) / NASA TMR 2DN00 and Gregory & O'Reilly (1970).",
+      "Separate turbulenceConvectionScheme control in SolverConfig3D (currently coupled to upwindScheme only for BOUNDED_SECOND_ORDER_TVD)."
+    ],
+    "invalidValidationMethods": [
+      "Claiming valid GCI from G1_24x18 -> G2_32x24 -> G3_44x32 (G1 failed convergence; all 3 violate strict [30, 300] y+ bounds on subset of faces; apparent order 0.44 != 1.0).",
+      "Using 'y+ = 1-30' as a universal mesh target.",
+      "Using WALL_RESOLVED_LOW_RE on y+ ~ 70 meshes.",
+      "Combining Gregory & O'Reilly (Re=3e6) with Ladson (Re=6e6) without Reynolds mismatch disclosure."
+    ],
+    "remainingQualificationBlockers": [
+      "AoA=10 deg LUW BJ still reaches MAX_ITERATIONS_REACHED under all tested startup relaxations and NASA TMR inlet turbulence.",
+      "GCI_STATUS = INVALID.",
+      "CpValidationStatus = INPUT_MISSING.",
+      "Pre-existing AoA=0/2/5 deg drag remains +17.5% to +65.7% above Ladson summary guidance bands.",
+      "Five historical tests remain unmodified: four are pre-Mission-016 obsolete expectations and one (WSC-2) warrants further numerical verification."
+    ]
+  },
+  "recommendedNextMission": "SECP-PHASE4-CFD-NACA0012-M019: Add FOU->LUW continuation and optional alpha_nut ramping (minimal verified numerical control), construct a strictly y+-compatible converged 3-grid family for valid GCI, ingest raw NASA TMR 2DN00 Cp(x/c) files, and resolve WSC-2 non-monotonicity."
+}

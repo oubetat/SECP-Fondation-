@@ -122,6 +122,7 @@ export interface EnergyConservationMetrics {
   tkeInletDiffusiveFluxW?: number;
   tkeEquationImbalanceW?: number;
   tkeEquationRelativeError?: number;
+  tkeConservationMetricSemantics?: 'GLOBAL_DISCRETE_CONSERVATION_RESIDUAL_NOT_SPATIAL_TRUNCATION_ERROR';
   totalEnergyBalanceWithTkeW?: number;
   relativeEnergyErrorWithTke?: number;
   heatFluxW: number;

@@ -58,6 +58,7 @@ export class ConservationEnforcementEngine {
       omega?: readonly number[];
       betaStar?: number;
       production?: readonly number[];
+      sigmaK?: readonly number[];
       wallTreatmentMode?: WallTreatmentMode;
       inletK?: number;
     }
@@ -194,7 +195,8 @@ export class ConservationEnforcementEngine {
           if (turbulence.inletK !== undefined && mesh.cells[owner]?.centroid && face.centroid) {
             const dBc = computeNormalWallDistance(mesh.cells[owner].centroid, face.centroid, face.normal);
             const muEffOwner = (effectiveViscosity && effectiveViscosity[owner] !== undefined) ? effectiveViscosity[owner] : mu;
-            const gammaK = mu + sigmaKWall * Math.max(0, muEffOwner - mu);
+            const sigmaKInlet = turbulence.sigmaK && turbulence.sigmaK[owner] !== undefined ? turbulence.sigmaK[owner] : sigmaKWall;
+            const gammaK = mu + sigmaKInlet * Math.max(0, muEffOwner - mu);
             tkeInletDiffusiveFluxW += (gammaK * area / Math.max(dBc, 1e-6)) * (kIn - Math.max(0, turbulence.k[owner]));
           }
         }
@@ -554,6 +556,7 @@ export class ConservationEnforcementEngine {
         tkeInletDiffusiveFluxW,
         tkeEquationImbalanceW,
         tkeEquationRelativeError,
+        tkeConservationMetricSemantics: 'GLOBAL_DISCRETE_CONSERVATION_RESIDUAL_NOT_SPATIAL_TRUNCATION_ERROR',
         totalEnergyBalanceWithTkeW,
         relativeEnergyErrorWithTke
       } : {}),

@@ -26,7 +26,7 @@
  * Hard acceptance limits are literature defaults (OpenFOAM checkMesh style), NOT tuned to results.
  */
 
-import type { FvmMesh3D, FvmCell3D, FvmFace3D, BoundaryType3D, Vector3D } from '../Fvm3DTypes';
+import type { FvmMesh3D, FvmCell3D, FvmFace3D, BoundaryType3D, WallTreatmentEvidence3D } from '../Fvm3DTypes';
 import { AirfoilGeometryEngine } from '../geometry/AirfoilGeometryEngine';
 import { Fvm3DMeshGenerator } from '../Fvm3DMeshGenerator';
 
@@ -86,6 +86,23 @@ export interface OGridConfig {
   orthogonalBlendExponent?: number;
   /** 0 = far-field points by surface arc length, 1 = uniform in angle. Default 0.6. */
   farFieldUniformBlend?: number;
+  /** Optional smooth leading-edge clustering exponent >= 0 (0 preserves default cosine spacing). */
+  leadingEdgeClusterStrength?: number;
+  /** Optional localized non-uniform first-cell height h1(i) profile to mitigate stagnation/suction y+ span. */
+  localizedWallSpacing?: {
+    /** Smooth Gaussian/raised-cosine multiplier applied around the stagnation / leading-edge region (>= 1). */
+    stagnationMultiplier: number;
+    /** Target stagnation x/c center (default 0.015). */
+    stagnationCenterXc?: number;
+    /** Target stagnation y/c center (default 0.0 for symmetric or -0.025 at +10 deg AoA). */
+    stagnationCenterYc?: number;
+    /** Chordwise Gaussian decay radius (default 0.05). */
+    radiusChordFraction?: number;
+    /** Optional trailing-edge multiplier (>= 1, default 1.0). */
+    trailingEdgeMultiplier?: number;
+    /** Optional custom deterministic per-vertex multiplier >= 0.25 and <= 10. */
+    stationMultiplierFn?: (xOverChord: number, yOverChord: number, isUpper: boolean) => number;
+  };
   /** Throw when the mesh violates a hard limit. Default false for legacy resilience, true if strict specified. */
   strict?: boolean;
   limits?: OGridQualityLimits;
@@ -131,6 +148,22 @@ export interface OGridReport {
   wallAreaM2: number;
   /** chord * span: the correct reference area for Cl/Cd/Cm of this 2-D-extruded foil. */
   planformAreaM2: number;
+  /** Leading-edge curvature resolution diagnostics (Mission 016 Phase E). */
+  leadingEdgeResolution?: {
+    clusterStrength: number;
+    faceCountWithin5PctChord: number;
+    faceCountWithin10PctChord: number;
+    minDsOverChord: number;
+    firstCellHeightOverLeRadius: number;
+  };
+  /** Non-uniform localized first-cell height telemetry when localizedWallSpacing is active. */
+  localizedWallSpacing?: {
+    enabled: boolean;
+    minFirstCellHeight: number;
+    meanFirstCellHeight: number;
+    maxFirstCellHeight: number;
+    maxGrowthRateEffective: number;
+  };
 
   limits: Required<OGridQualityLimits>;
   quality: {
@@ -181,6 +214,7 @@ export class AirfoilMeshGenerator {
     const teGapFracRequested = config.trailingEdgeGapFraction ?? 0.0025;
     const blendExp = config.orthogonalBlendExponent ?? 3.0;
     const lam = config.farFieldUniformBlend ?? 0.6;
+    const leCluster = config.leadingEdgeClusterStrength ?? 0.0;
     const strict = config.strict ?? false;
     const limits: Required<OGridQualityLimits> = { ...OGRID_DEFAULT_LIMITS, ...(config.limits ?? {}) };
     const warnings: string[] = [];
@@ -197,6 +231,7 @@ export class AirfoilMeshGenerator {
     if (!posFinite(blendExp)) fail('orthogonalBlendExponent must be > 0.');
     if (typeof teGapFracRequested !== 'number' || !isFinite(teGapFracRequested) || teGapFracRequested < 0 || teGapFracRequested > 0.05) fail('trailingEdgeGapFraction must be in [0, 0.05].');
     if (typeof lam !== 'number' || !isFinite(lam) || lam < 0 || lam > 1) fail('farFieldUniformBlend must be in [0, 1].');
+    if (typeof leCluster !== 'number' || !isFinite(leCluster) || leCluster < 0 || leCluster > 3.0) fail('leadingEdgeClusterStrength must be in [0, 3].');
     if (!Object.values(limits).every(posFinite)) fail('all quality limits must be positive and finite.');
     if (farFieldRadius <= chord) fail('farFieldRadius must exceed the chord (use >= 10 chords for external aerodynamics).');
 
@@ -212,7 +247,49 @@ export class AirfoilMeshGenerator {
       }
     }
     // Normalise ordering: index 0 = leading edge, last = trailing edge
-    const pts = geo.points[0].x <= geo.points[geo.points.length - 1].x ? geo.points : [...geo.points].reverse();
+    const rawPts = geo.points[0].x <= geo.points[geo.points.length - 1].x ? geo.points : [...geo.points].reverse();
+    // Optional curvature-aware LE clustering (strictly preserves analytical NACA 4-digit surface)
+    let pts = rawPts;
+    if (leCluster > 0) {
+      const mC = parseInt(airfoilDesignation[0], 10) / 100.0;
+      const pC = parseInt(airfoilDesignation[1], 10) / 10.0;
+      const tC = parseInt(airfoilDesignation.substring(2), 10) / 100.0;
+      const clustered = [];
+      for (let i = 0; i <= numPointsHalf; i++) {
+        const u = i / numPointsHalf;
+        const uWarp = Math.pow(u, 1.0 + 0.5 * leCluster);
+        const theta = uWarp * Math.PI;
+        const x = 0.5 * chord * (1.0 - Math.cos(theta));
+        const xc = x / chord;
+        const yt = 5.0 * tC * chord * (
+          0.2969 * Math.sqrt(xc) - 0.1260 * xc - 0.3516 * xc * xc + 0.2843 * xc * xc * xc - 0.1015 * Math.pow(xc, 4)
+        );
+        let yc = 0.0;
+        let dyc_dx = 0.0;
+        if (pC > 0) {
+          if (xc <= pC) {
+            yc = (mC / (pC * pC)) * (2.0 * pC * xc - xc * xc) * chord;
+            dyc_dx = (2.0 * mC / (pC * pC)) * (pC - xc);
+          } else {
+            yc = (mC / Math.pow(1.0 - pC, 2)) * ((1.0 - 2.0 * pC) + 2.0 * pC * xc - xc * xc) * chord;
+            dyc_dx = (2.0 * mC / Math.pow(1.0 - pC, 2)) * (pC - xc);
+          }
+        }
+        const zeta = Math.atan(dyc_dx);
+        clustered.push({
+          x,
+          yUpper: yc + yt * Math.cos(zeta),
+          yLower: yc - yt * Math.cos(zeta),
+          thickness: 2.0 * yt,
+          camber: yc,
+          nxUpper: -Math.sin(zeta),
+          nyUpper: Math.cos(zeta),
+          nxLower: Math.sin(zeta),
+          nyLower: -Math.cos(zeta)
+        });
+      }
+      pts = clustered;
+    }
     const len = pts.length;
     const leX = pts[0].x;
     const teX = pts[len - 1].x;
@@ -302,30 +379,73 @@ export class AirfoilMeshGenerator {
     }
 
     // ---------------------------------------------------------------- radial distribution
-    // d_j = h * S(eps, j), S = sum_{m<j} (1+eps)^m = expm1(j*log1p(eps))/eps  (stable as eps -> 0)
+    // d_j = h_i * S(eps_i, j), S = sum_{m<j} (1+eps_i)^m = expm1(j*log1p(eps_i))/eps_i
     const H = farFieldRadius - 0.5 * chordActual;
     const geomSum = (eps: number, n: number) => (eps < 1e-12 ? n : Math.expm1(n * Math.log1p(eps)) / eps);
-    let eLo = 0.0;
-    let eHi = 4.0;
-    
+    const solveStationRadial = (hLocal: number): { gEffLocal: number; dists: Float64Array } => {
+      let eLo = 0.0;
+      let eHi = 4.0;
+      if (hLocal * nJ >= H) {
+        eLo = 0.0;
+        eHi = 0.0;
+      } else {
+        for (let it = 0; it < 120; it++) {
+          const em = 0.5 * (eLo + eHi);
+          if (hLocal * geomSum(em, nJ) < H) eLo = em; else eHi = em;
+        }
+      }
+      const epsLocal = 0.5 * (eLo + eHi);
+      const d = new Float64Array(nJ + 1);
+      for (let j = 1; j <= nJ; j++) d[j] = hLocal * geomSum(epsLocal, j);
+      d[nJ] = H;
+      return { gEffLocal: 1.0 + epsLocal, dists: d };
+    };
+
+    const locCfg = config.localizedWallSpacing;
+    const stationH1 = new Float64Array(nI);
+    let minH1 = Infinity;
+    let maxH1 = -Infinity;
+    let sumH1 = 0.0;
+    for (let i = 0; i < nI; i++) {
+      let mult = 1.0;
+      if (locCfg) {
+        const xc = (lx[i] - leX) / chordActual;
+        const yc = ly[i] / chordActual;
+        const isUpper = i > len - 1 || ly[i] > 0;
+        if (locCfg.stationMultiplierFn) {
+          const rawM = locCfg.stationMultiplierFn(xc, yc, isUpper);
+          if (!Number.isFinite(rawM) || rawM < 0.25 || rawM > 10.0) {
+            throw new Error(`MESH_CONFIG_INVALID: localizedWallSpacing multiplier out of [0.25, 10] at i=${i}: ${rawM}`);
+          }
+          mult = rawM;
+        } else {
+          const stagMult = Math.max(1.0, locCfg.stagnationMultiplier);
+          const x0 = locCfg.stagnationCenterXc ?? 0.015;
+          const y0 = locCfg.stagnationCenterYc ?? 0.0;
+          const rad = Math.max(locCfg.radiusChordFraction ?? 0.05, 0.01);
+          const dist2 = Math.pow((xc - x0) / rad, 2) + Math.pow((yc - y0) / rad, 2);
+          const wStag = Math.exp(-dist2);
+          const teMult = Math.max(1.0, locCfg.trailingEdgeMultiplier ?? 1.0);
+          const wTe = teMult > 1.0 ? Math.exp(-Math.pow((1.0 - xc) / Math.max(rad, 0.06), 2)) : 0.0;
+          mult = 1.0 + (stagMult - 1.0) * wStag + (teMult - 1.0) * wTe;
+        }
+      }
+      const hi = firstCellHeight * mult;
+      stationH1[i] = hi;
+      if (hi < minH1) minH1 = hi;
+      if (hi > maxH1) maxH1 = hi;
+      sumH1 += hi;
+    }
+
+    const baseRadial = solveStationRadial(firstCellHeight);
+    let gEff = baseRadial.gEffLocal;
+    let maxGEff = baseRadial.gEffLocal;
+
     if (firstCellHeight * nJ >= H) {
       warnings.push(`firstCellHeight*numNormalLayers (${firstCellHeight * nJ}) >= far-field extent (${H}); using uniform radial spacing.`);
-      eLo = 0.0;
-      eHi = 0.0;
-    } else {
-      if (firstCellHeight * geomSum(eHi, nJ) < H) {
-        warnings.push('Growth rate exceeds 5 to reach far field with current layer count; clamping.');
-      }
-      for (let it = 0; it < 200; it++) {
-        const em = 0.5 * (eLo + eHi);
-        if (firstCellHeight * geomSum(em, nJ) < H) eLo = em; else eHi = em;
-      }
+    } else if (firstCellHeight * geomSum(4.0, nJ) < H) {
+      warnings.push('Growth rate exceeds 5 to reach far field with current layer count; clamping.');
     }
-    const epsEff = 0.5 * (eLo + eHi);
-    const gEff = 1.0 + epsEff;
-    const layerDist = new Float64Array(nJ + 1);
-    for (let j = 1; j <= nJ; j++) layerDist[j] = firstCellHeight * geomSum(epsEff, j);
-    layerDist[nJ] = H;
 
     const minLayersForRequested = growthRate - 1.0 > 1e-9
       ? Math.ceil(Math.log1p((H * (growthRate - 1.0)) / firstCellHeight) / Math.log1p(growthRate - 1.0))
@@ -340,11 +460,23 @@ export class AirfoilMeshGenerator {
     // ---------------------------------------------------------------- nodes (2-D, extruded in z)
     const nodeX = new Float64Array(nI * (nJ + 1));
     const nodeY = new Float64Array(nI * (nJ + 1));
+    const stationDists: Float64Array[] = new Array(nI);
+    if (!locCfg) {
+      for (let i = 0; i < nI; i++) stationDists[i] = baseRadial.dists;
+    } else {
+      for (let i = 0; i < nI; i++) {
+        const res = solveStationRadial(stationH1[i]);
+        stationDists[i] = res.dists;
+        if (res.gEffLocal > maxGEff) maxGEff = res.gEffLocal;
+      }
+      gEff = maxGEff;
+    }
+
     for (let j = 0; j <= nJ; j++) {
-      const dj = layerDist[j];
-      const sj = dj / H;
       const beta = Math.pow(j / nJ, blendExp);
       for (let i = 0; i < nI; i++) {
+        const dj = stationDists[i][j];
+        const sj = dj / H;
         const ox = lx[i] + dj * vnx[i];
         const oy = ly[i] + dj * vny[i];
         const rx = lx[i] + sj * (fx[i] - lx[i]);
@@ -709,6 +841,35 @@ export class AirfoilMeshGenerator {
       boundaryFaceCounts: bcCounts,
       wallAreaM2: wallArea,
       planformAreaM2: chordActual * span,
+      leadingEdgeResolution: (() => {
+        const tFrac = parseInt(airfoilDesignation.substring(2), 10) / 100.0;
+        const rLe = 1.1019 * tFrac * tFrac * chordActual;
+        let faces5 = 0, faces10 = 0, minDs = Infinity;
+        for (const f of faces) {
+          if (f.boundaryType !== 'WALL') continue;
+          const xOverC = (f.centroid.x - leX) / chordActual;
+          if (xOverC <= 0.05) faces5++;
+          if (xOverC <= 0.10) faces10++;
+          const ds = f.area / span;
+          if (ds < minDs) minDs = ds;
+        }
+        return {
+          clusterStrength: leCluster,
+          faceCountWithin5PctChord: faces5,
+          faceCountWithin10PctChord: faces10,
+          minDsOverChord: Number.isFinite(minDs) ? minDs / chordActual : 0,
+          firstCellHeightOverLeRadius: rLe > 0 ? firstCellHeight / rLe : Infinity
+        };
+      })(),
+      localizedWallSpacing: locCfg
+        ? {
+            enabled: true,
+            minFirstCellHeight: minH1,
+            meanFirstCellHeight: sumH1 / nI,
+            maxFirstCellHeight: maxH1,
+            maxGrowthRateEffective: maxGEff
+          }
+        : undefined,
       limits,
       quality: {
         minVolume,
@@ -763,5 +924,42 @@ export class AirfoilMeshGenerator {
     } else {
       owner.boundaryFaceIds.push(face.faceId);
     }
+  }
+
+  /**
+   * Explicit fail-closed mesh + solved wall-treatment compatibility validator.
+   * Never bypasses O-grid quality limits (maxNonOrthogonalityDeg <= 70, maxSkewness <= 4)
+   * and never overrides solved y+ compatibility.
+   */
+  public static validateWallTreatmentMeshContract(
+    report: OGridReport,
+    wallTreatmentEvidence: WallTreatmentEvidence3D | undefined,
+    requestedMode: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'LAMINAR'
+  ): { compatible: boolean; rejectionReason?: string } {
+    const reasons: string[] = [];
+    if (!report.accepted) {
+      reasons.push(`OGRID_QUALITY_REJECTED: ${report.rejectionReasons.join('; ')}`);
+    }
+    if (report.quality.maxNonOrthogonalityDeg > report.limits.maxNonOrthogonalityDeg) {
+      reasons.push(
+        `NON_ORTHOGONALITY_EXCEEDED: ${report.quality.maxNonOrthogonalityDeg.toFixed(1)} deg > ${report.limits.maxNonOrthogonalityDeg} deg`
+      );
+    }
+    if (report.quality.maxSkewness > report.limits.maxSkewness) {
+      reasons.push(`SKEWNESS_EXCEEDED: ${report.quality.maxSkewness.toFixed(2)} > ${report.limits.maxSkewness}`);
+    }
+    if (requestedMode !== 'LAMINAR') {
+      if (!wallTreatmentEvidence) {
+        reasons.push(`WALL_TREATMENT_EVIDENCE_MISSING_FOR_${requestedMode}`);
+      } else if (!wallTreatmentEvidence.compatible) {
+        reasons.push(
+          `WALL_TREATMENT_INCOMPATIBLE: ${wallTreatmentEvidence.explanation || requestedMode}`
+        );
+      }
+    }
+    return {
+      compatible: reasons.length === 0,
+      ...(reasons.length > 0 ? { rejectionReason: reasons.join('; ') } : {})
+    };
   }
 }

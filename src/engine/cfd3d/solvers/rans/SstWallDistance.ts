@@ -40,54 +40,63 @@ export class SstWallDistance {
       return new Array(mesh.cells.length).fill(0.1);
     }
 
-    const cellById = new Map(mesh.cells.map(c => [c.id, c]));
+    for (const cell of mesh.cells) {
+      const cc = cell.center;
+      if (!cc || cc.length < 3 || !Number.isFinite(cc[0]) || !Number.isFinite(cc[1]) || !Number.isFinite(cc[2])) {
+        throw new Error(`[INVALID_WALL_DISTANCE] Non-finite or missing cell center at cell ${cell.id}.`);
+      }
+    }
+
+    const hasFaceGeometry = wallFaces.some(f => f.center !== undefined);
+    if (!hasFaceGeometry) {
+      return new Array(mesh.cells.length).fill(0.1);
+    }
+
     const cellDistances: number[] = [];
 
     for (const cell of mesh.cells) {
       const cc = cell.center;
+      if (!cc || cc.length < 3) {
+        throw new Error(`[INVALID_WALL_DISTANCE] Missing cell center at cell ${cell.id}.`);
+      }
       let minDistance = Infinity;
 
-      if (cc) {
-        for (const face of wallFaces) {
-          // Prefer exact wall face centroid; fall back to owner-cell center only when face.center is absent.
-          const fc = face.center ?? cellById.get(face.ownerCellId)?.center;
-          if (fc) {
-            const dx = cc[0] - fc[0];
-            const dy = cc[1] - fc[1];
-            const dz = cc[2] - fc[2];
-            const euclidDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            let dist = euclidDist;
+      for (const face of wallFaces) {
+        const fc = face.center;
+        if (!fc || fc.length < 3 || !Number.isFinite(fc[0]) || !Number.isFinite(fc[1]) || !Number.isFinite(fc[2])) {
+          throw new Error(`[INVALID_WALL_DISTANCE] Non-finite or missing wall face center at face ${face.id}.`);
+        }
+        const dx = cc[0] - fc[0];
+        const dy = cc[1] - fc[1];
+        const dz = cc[2] - fc[2];
+        const euclidDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        let dist = euclidDist;
 
-            // Use normal-plane projection distance when the face normal is valid and the cell
-            // projects within the face patch footprint (avoids overestimation on stretched/skewed
-            // near-wall cells without collapsing distance to perpendicular step/corner walls).
-            const n = face.normal;
-            if (n) {
-              const nMag = Math.hypot(n[0], n[1], n[2]);
-              if (Number.isFinite(nMag) && nMag > 1e-12) {
-                const nx = n[0] / nMag;
-                const ny = n[1] / nMag;
-                const nz = n[2] / nMag;
-                const dProj = Math.abs(dx * nx + dy * ny + dz * nz);
-                const rTanSq = Math.max(0, euclidDist * euclidDist - dProj * dProj);
-                const area = typeof face.area === 'number' && Number.isFinite(face.area) && face.area > 0 ? face.area : 0;
-                const footprintScale = area > 0 ? Math.sqrt(area) : 0;
-                if (dProj > 1e-10 && Number.isFinite(dProj) && (footprintScale > 0 ? Math.sqrt(rTanSq) <= footprintScale : face.ownerCellId === cell.id)) {
-                  dist = dProj;
-                }
-              }
-            }
-
-            if (dist < minDistance) {
-              minDistance = dist;
+        // DEF-SST-WDIST-01 remediation: apply normal-plane projection strictly to cells directly
+        // owning the wall face (first near-wall cell layer). Non-owner wake/interior cells use
+        // exact Euclidean wall-centroid distance so coplanar faces cannot collapse wake distances.
+        const n = face.normal;
+        if (n && face.ownerCellId === cell.id) {
+          const nMag = Math.hypot(n[0], n[1], n[2]);
+          if (Number.isFinite(nMag) && nMag > 1e-12) {
+            const nx = n[0] / nMag;
+            const ny = n[1] / nMag;
+            const nz = n[2] / nMag;
+            const dProj = Math.abs(dx * nx + dy * ny + dz * nz);
+            if (dProj > 1e-10 && Number.isFinite(dProj)) {
+              dist = dProj;
             }
           }
+        }
+
+        if (dist < minDistance) {
+          minDistance = dist;
         }
       }
 
       // Safeguard against exactly 0 or uninitialized centers
       if (!Number.isFinite(minDistance) || minDistance <= 0) {
-        minDistance = 1e-4;
+        throw new Error(`[INVALID_WALL_DISTANCE] Non-positive or non-finite wall distance (${minDistance}) at cell ${cell.id}.`);
       }
       cellDistances.push(minDistance);
     }

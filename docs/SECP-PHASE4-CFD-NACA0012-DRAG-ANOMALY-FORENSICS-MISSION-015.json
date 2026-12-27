@@ -1,0 +1,205 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M015",
+  "title": "Independent Drag Anomaly Root-Cause Investigation (NACA 0012)",
+  "executionMode": "NO_SOLVER_SOURCE_MODIFICATION_FORENSIC_ARTIFACTS_ADDED",
+  "solverSourceModified": false,
+  "protectedFilesModified": false,
+  "rootCauseClassification": "ROOT_CAUSE_ISOLATED_WITH_REPRODUCIBLE_EVIDENCE",
+  "governanceInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "ladsonReferenceCondition": {
+    "citation": "Ladson, C. L. (1988), NASA TM-4074 / NASA TMR 2DN00",
+    "type": "EXPERIMENTAL",
+    "reynoldsNumber": 6000000,
+    "machNumber": 0.15,
+    "angleOfAttackDeg": 10.0,
+    "referenceCl": 1.075,
+    "clRange": [1.06, 1.09],
+    "referenceCd": 0.0119,
+    "cdRange": [0.0117, 0.0121],
+    "surfaceCpTapTableStatus": "INPUT_MISSING",
+    "compressibilityNote": {
+      "prandtlGlauertFactor": 1.01144,
+      "materiality": "NEGLIGIBLE_VS_12X_TO_16X_CD_ERROR"
+    },
+    "meshMismatchNote": "Existing O-grids (24x16..48x24, h1=0.010c, y+=800) are ~1000x-2000x coarser at the wall than NASA TMR 2DN00 RANS meshes (h1~5e-6c, y+<=1)."
+  },
+  "ruledOutHypotheses": [
+    {
+      "id": "H_POST_PROCESSING_OR_WIND_PROJECTION",
+      "hypothesis": "Bug in solver CD aggregation or wind-axis rotation (AoA=10 deg)",
+      "status": "RULED_OUT",
+      "evidence": {
+        "independentPressureForceErrN": 0.0,
+        "windAxisDragCheckErr": "<= 2.78e-17",
+        "windAxisLiftCheckErr": "<= 1.11e-16"
+      }
+    },
+    {
+      "id": "H_SURFACE_NORMALS_OR_GEOMETRY_CLOSURE",
+      "hypothesis": "Inverted wall normals or non-closed airfoil surface loop",
+      "status": "RULED_OUT",
+      "evidence": {
+        "fluidToWallNormalRate": "100%",
+        "gaussClosureRelError": "8.66e-18 to 3.19e-17",
+        "dAlembertConstantPressureCheck": "< 1e-12"
+      }
+    },
+    {
+      "id": "H_REFERENCE_AREA_CHORD_SPAN",
+      "hypothesis": "Incorrect referenceAreaM2 / chord / span normalization",
+      "status": "RULED_OUT",
+      "evidence": {
+        "explicitPlanformAreaM2": 0.2,
+        "fallbackHalfWallAreaBiasIfOmittedPct": "+1.935% to +2.050%"
+      }
+    },
+    {
+      "id": "H_WALL_PRESSURE_ZERO_GRAD_VS_EXTRAP",
+      "hypothesis": "Zero-gradient wall pressure p_wall=p_cell instead of linear wall-normal extrapolation",
+      "status": "RULED_OUT",
+      "evidence": {
+        "aoa10_36x24_CDp_cell": 0.16191,
+        "aoa10_36x24_CDp_extrap": 0.16032,
+        "relativeDeltaPct": -0.98
+      }
+    },
+    {
+      "id": "H_UNIFIED_WALL_SHEAR_NORMAL_LEAKAGE",
+      "hypothesis": "Spurious wall-normal velocity leakage (u.n) in UnifiedWallShear.ts:335-337",
+      "status": "SECONDARY_DEFECT_RULED_OUT_AS_PRIMARY_CD_CAUSE",
+      "evidence": {
+        "vectorMagnitudeShiftAtAoA10Pct": 8.44,
+        "windDragImpactAoA10_36x24": 0.0,
+        "windDragImpactAoA10_36x48": -0.00007,
+        "shareOfTotalCdPct": "< 0.05%"
+      }
+    },
+    {
+      "id": "H_YPLUS_WALL_FUNCTION_ONLY",
+      "hypothesis": "Excessive y+ (~806) alone causes CD=0.1655",
+      "status": "RULED_OUT",
+      "evidence": {
+        "baseline_36x24_h0.010": { "yPlusMean": 805.6, "CD": 0.16554, "CDp": 0.16191, "CDv": 0.00364 },
+        "refinedWall_36x48_h0.002": { "yPlusMean": 157.8, "CD": 0.16457, "CDp": 0.16156, "CDv": 0.00301 },
+        "relativeCdChangePct": -0.59
+      }
+    },
+    {
+      "id": "H_FARFIELD_RADIUS_TRUNCATION",
+      "hypothesis": "Far-field radius R=10c truncation causes 14x drag",
+      "status": "RULED_OUT",
+      "evidence": {
+        "R10_36x24": { "CL": 0.96851, "CD": 0.16554 },
+        "R25_36x32": { "CL": 0.98444, "CD": 0.16823 }
+      }
+    },
+    {
+      "id": "H_TURBULENCE_VISCOSITY_ALONE",
+      "hypothesis": "SST eddy viscosity nut/mu alone creates CD=0.1655",
+      "status": "RULED_OUT",
+      "evidence": {
+        "sst_36x24_Re6e6": { "CL": 0.96851, "CD": 0.16554, "CDp": 0.16191, "CDv": 0.00364 },
+        "laminar_36x24_Re6e6_nut0": { "CL": 1.02686, "CD": 0.18048, "CDp": 0.18042, "CDv": 0.00006 },
+        "keps_36x24_Re6e6": { "CL": 1.01976, "CD": 0.18270, "CDp": 0.17951, "CDv": 0.00319 }
+      }
+    },
+    {
+      "id": "H_TRAILING_EDGE_GAP",
+      "hypothesis": "Finite trailing-edge base wedge creates bluff-body drag",
+      "status": "RULED_OUT",
+      "evidence": {
+        "teGapDefault_0.0025": { "CD": 0.16554, "teBaseBinCDp": 0.0006 },
+        "teGapZero_0.0": { "CD": 0.16554 }
+      }
+    }
+  ],
+  "isolatedRootCauses": [
+    {
+      "rank": 1,
+      "id": "RC1_FOU_NUMERICAL_DIFFUSION_AND_LE_UNDER_RESOLUTION",
+      "title": "First-Order Upwind (FOU) Numerical Diffusion + Coarse Leading-Edge / Chordwise Discretization",
+      "mechanism": [
+        "At AoA=10 deg, CN*sin(10) projects +0.17048 directly onto the drag axis, requiring strong leading-edge suction thrust (CA ~ -0.175, Cp_min ~ -6.0) to cancel it.",
+        "On 24x16..48x24 meshes (only 12-24 faces per side, h1=0.010c vs LE radius 0.01587c), FOU numerical viscosity smears nose acceleration (minCp = -2.206 at x=0.0486 on 36x24 instead of ~ -6.0), leaving CA_total = -0.00871 and triggering premature upper-surface separation across 7/18 upper faces (x/c = 0.543..0.951, uFlow = -0.132, aft Cp stuck in stall plateau -0.567..-0.253).",
+        "Doubling circumferential surface resolution (36->72 on 72x32 FOU) increases leading-edge thrust 4x (CA_LE: -0.0097 -> -0.0389, CA_total: -0.00871 -> -0.03934), deepens minCp (-2.206 -> -2.707), and drops CD from 0.16554 -> 0.13635 (-17.6%).",
+        "Independent proof at AoA=0 deg (zero CN*sin(alpha)): switching purely from FOU to LINEAR_UPWIND (SOU) on the identical 36x24 mesh cuts forebody CA by 73.5% (+0.01888 -> +0.00500) and slashes CDp by 56.3% (0.03138 -> 0.01373); on 54x36 SOU, CDp drops to 0.00862 (-72.5%)."
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "RC2_HIGH_ORDER_INSTABILITY_AND_SST_WAKE_NUT_BLOWUP_AT_HIGH_AOA",
+      "title": "Higher-Order Scheme Non-Convergence + SST Eddy-Viscosity Clipping Blowup (nut/mu = 8,066-10,000) at AoA=10 deg",
+      "mechanism": [
+        "At AoA=10 deg, all non-FOU momentum schemes fail to converge within 180-250 iterations (MAX_ITERATIONS_REACHED): LINEAR_UPWIND exhibits unbounded gradient extrapolation (alphaMin=-785..-4482, CL oscillates between 1.417 at alphaU=0.5 and 0.214 at alphaU=0.35), while BOUNDED_SECOND_ORDER_TVD (CL=1.204..1.489, CD=0.221..0.265) and CENTRAL_DIFFERENCE (CL=0.617, CD=0.138) trigger runaway eddy viscosity.",
+        "In the coarse shear layer / wake at AoA=10 deg, SST nut/mu climbs to 4,645-5,155 (FOU) and 8,066-10,000 (SOU/TVD/CD, hitting the 1e4*mu clip), lowering effective Reynolds number Re_eff = Re/(1 + nut/mu) from 6e6 to ~600 and locking in stalled pressure drag."
+      ]
+    }
+  ],
+  "reproducibleExperiments": [
+    { "id": "aoa10_24x16_FOU", "cells": 400, "h1": 0.015, "R": 10, "scheme": "FIRST_ORDER_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED_UNQUALIFIED", "iters": 68, "CL": 0.95090, "CD": 0.18881, "CDp": 0.18451, "CDv": 0.00430, "yPlusMean": 1254.1, "minCpIn": -1.742, "minCpX": 0.1067 },
+    { "id": "aoa10_36x24_FOU", "cells": 888, "h1": 0.010, "R": 10, "scheme": "FIRST_ORDER_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED", "iters": 119, "CL": 0.96851, "CD": 0.16554, "CDp": 0.16191, "CDv": 0.00364, "CA_p": -0.00871, "CN_sinA": 0.17048, "yPlusMean": 805.6, "nutRatioGlobalMax": 2132.3, "minCpIn": -2.206, "minCpX": 0.0486 },
+    { "id": "aoa10_48x24_FOU", "cells": 1176, "h1": 0.010, "R": 10, "scheme": "FIRST_ORDER_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED", "iters": 143, "CL": 0.97658, "CD": 0.15265, "CDp": 0.14919, "CDv": 0.00347, "yPlusMean": 798.9, "minCpIn": -2.413, "minCpX": 0.0275 },
+    { "id": "aoa10_54x36_FOU", "cells": 1980, "h1": 0.00667, "R": 10, "scheme": "FIRST_ORDER_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED", "iters": 187, "CL": 0.96813, "CD": 0.14925, "CDp": 0.14610, "CDv": 0.00316, "CA_p": -0.02423, "CN_sinA": 0.16996, "yPlusMean": 528.0, "nutRatioGlobalMax": 4645.3, "minCpIn": -2.501, "minCpX": 0.0218 },
+    { "id": "aoa10_72x32_FOU", "cells": 2336, "h1": 0.005, "R": 10, "scheme": "FIRST_ORDER_UPWIND", "turb": "SST_K_OMEGA", "state": "MAX_ITERATIONS_REACHED", "iters": 180, "CL": 0.98363, "CD": 0.13635, "CDp": 0.13348, "CDv": 0.00287, "CA_p": -0.03934, "CN_sinA": 0.17222, "yPlusMean": 383.7, "nutRatioGlobalMax": 5155.3, "minCpIn": -2.707, "minCpX": 0.0236 },
+    { "id": "aoa10_36x48_h0.002_FOU", "cells": 1776, "h1": 0.002, "R": 10, "scheme": "FIRST_ORDER_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED", "iters": 145, "CL": 0.96495, "CD": 0.16457, "CDp": 0.16156, "CDv": 0.00301, "CA_p": -0.00846, "CN_sinA": 0.16988, "yPlusMean": 157.8, "minCpIn": -2.228, "minCpX": 0.0486 },
+    { "id": "aoa10_36x32_R25_FOU", "cells": 1184, "h1": 0.010, "R": 25, "scheme": "FIRST_ORDER_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED", "iters": 133, "CL": 0.98444, "CD": 0.16823, "CDp": 0.16469, "CDv": 0.00354, "CA_p": -0.00873, "CN_sinA": 0.17329, "yPlusMean": 799.8, "nutRatioGlobalMax": 2437.9, "minCpIn": -2.223, "minCpX": 0.0486 },
+    { "id": "aoa10_36x24_LAMINAR_Re6e6", "cells": 888, "h1": 0.010, "R": 10, "scheme": "FIRST_ORDER_UPWIND", "turb": "LAMINAR", "state": "CONVERGED", "iters": 93, "CL": 1.02686, "CD": 0.18048, "CDp": 0.18042, "CDv": 0.00006, "CA_p": -0.00063, "CN_sinA": 0.18104, "nutRatioGlobalMax": 0.0, "minCpIn": -2.188, "minCpX": 0.0486 },
+    { "id": "aoa10_36x24_KEPS_FOU", "cells": 888, "h1": 0.010, "R": 10, "scheme": "FIRST_ORDER_UPWIND", "turb": "K_EPSILON", "state": "CONVERGED", "iters": 86, "CL": 1.01976, "CD": 0.18270, "CDp": 0.17951, "CDv": 0.00319, "CA_p": -0.00026, "CN_sinA": 0.17976, "yPlusMean": 868.5, "nutRatioGlobalMax": 33578.0, "minCpIn": -2.174, "minCpX": 0.0486 },
+    { "id": "aoa10_36x24_TVD", "cells": 888, "h1": 0.010, "R": 10, "scheme": "BOUNDED_SECOND_ORDER_TVD", "turb": "SST_K_OMEGA", "state": "MAX_ITERATIONS_REACHED", "iters": 200, "CL": 1.20413, "CD": 0.22073, "CDp": 0.21856, "CDv": 0.00217, "CA_p": 0.00619, "nutRatioGlobalMax": 9942.3, "minCpIn": -2.403, "minCpX": 0.0486 },
+    { "id": "aoa10_72x32_TVD", "cells": 2336, "h1": 0.005, "R": 10, "scheme": "BOUNDED_SECOND_ORDER_TVD", "turb": "SST_K_OMEGA", "state": "MAX_ITERATIONS_REACHED", "iters": 180, "CL": 1.48853, "CD": 0.26503, "CDp": 0.26386, "CDv": 0.00116, "CA_p": 0.00143, "nutRatioGlobalMax": 10000.0, "minCpIn": -2.765, "minCpX": 0.0123 },
+    { "id": "aoa10_36x24_CD0.5", "cells": 888, "h1": 0.010, "R": 10, "scheme": "CENTRAL_DIFFERENCE", "turb": "SST_K_OMEGA", "state": "MAX_ITERATIONS_REACHED", "iters": 200, "CL": 0.61664, "CD": 0.13777, "CDp": 0.13462, "CDv": 0.00315, "nutRatioGlobalMax": 10000.0, "minCpIn": -1.455, "minCpX": 0.0486 },
+    { "id": "aoa10_36x24_SOU_damp", "cells": 888, "h1": 0.010, "R": 10, "scheme": "LINEAR_UPWIND", "turb": "SST_K_OMEGA", "state": "MAX_ITERATIONS_REACHED", "iters": 250, "CL": 0.21401, "CD": 0.06988, "CDp": 0.06552, "CDv": 0.00436, "nutRatioGlobalMax": 8066.0, "minCpIn": -1.144, "minCpX": 0.0486 },
+    { "id": "aoa0_36x24_FOU", "cells": 888, "h1": 0.010, "R": 8, "scheme": "FIRST_ORDER_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED", "iters": 74, "CL": 0.000001, "CD": 0.03814, "CDp": 0.03138, "CDv": 0.00676 },
+    { "id": "aoa0_36x24_SOU", "cells": 888, "h1": 0.010, "R": 8, "scheme": "LINEAR_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED", "iters": 93, "CL": -0.000006, "CD": 0.02018, "CDp": 0.01373, "CDv": 0.00646 },
+    { "id": "aoa0_54x36_SOU", "cells": 1980, "h1": 0.00667, "R": 10, "scheme": "LINEAR_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED", "iters": 168, "CL": 0.000000, "CD": 0.01447, "CDp": 0.00862, "CDv": 0.00585 },
+    { "id": "aoa2_54x36_SOU", "cells": 1980, "h1": 0.00667, "R": 10, "scheme": "LINEAR_UPWIND", "turb": "SST_K_OMEGA", "state": "CONVERGED", "iters": 151, "CL": 0.22870, "CD": 0.01652, "CDp": 0.01108, "CDv": 0.00545 }
+  ],
+  "proposedPatch016Specification": {
+    "status": "PROPOSED_AWAITING_EXPLICIT_AUTHORIZATION",
+    "items": [
+      {
+        "id": "P16-01",
+        "target": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts:335-337",
+        "change": "Project relative velocity onto the wall-tangential plane (u_tan = (uWall - uCell) - ((uWall - uCell).n) n) when computing forceOnFluidN/forceOnBodyN so spurious wall-normal u.n leakage (~8.4% vector shift) is eliminated."
+      },
+      {
+        "id": "P16-02",
+        "target": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts (momentum gradient limiter for LINEAR_UPWIND / TVD)",
+        "change": "Add slope-limited (Venkatakrishnan / Barth-Jespersen) gradients for LINEAR_UPWIND and fix TVD stagnation fallback so 2nd-order convection converges stably at AoA=10 deg without alphaMin=-4482 overshoot."
+      },
+      {
+        "id": "P16-03",
+        "target": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts & Fvm3DNavierStokesSolver.ts",
+        "change": "Audit and remediate wake/far-field omega decay & eddy-viscosity ratio runaway (nut/mu hitting 1e4 clip), plus optional vortex-circulation far-field BC and leading-edge clustering in AirfoilMeshGenerator."
+      },
+      {
+        "id": "P16-04",
+        "target": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+        "change": "Add verified NASA TMR 2DN00 / Ladson / Gregory & O'Reilly experimental Cp(x/c) pressure tap tables with provenance hashes."
+      }
+    ]
+  },
+  "verificationAndIntegrity": {
+    "tscNoEmit": "EXIT_0",
+    "compileApplet": "PASS",
+    "lintApplet": "PASS",
+    "testsRun": {
+      "Phase4Mission015DragAnomalyForensics": "7/7 PASS (127.37s)",
+      "Phase4CfdWallTreatmentAndRelaxationPatch006": "9/9 PASS (55.05s)"
+    },
+    "sha256Integrity": {
+      "protectedFiles9of9Unchanged": true,
+      "mission013SourceFiles2of2Unchanged": true,
+      "mission014TestUnchanged": true,
+      "newTestFile": {
+        "path": "src/engine/validation/__tests__/Phase4Mission015DragAnomalyForensics.test.ts",
+        "sha256": "a645cd0c433681fb36f63114d61c44735cf566d0ccb52c93b5463ce76e01a183"
+      }
+    }
+  }
+}

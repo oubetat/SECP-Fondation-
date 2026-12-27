@@ -1,0 +1,166 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M019",
+  "artifact": "CONVERGENCE",
+  "baselineGrid": {
+    "grid": "36x32",
+    "cells": 1184,
+    "firstLayerHeight": 0.002,
+    "leadingEdgeClusterStrength": 1.5,
+    "reynoldsNumber": 6000000,
+    "chord": 1.0,
+    "span": 0.2,
+    "farFieldRadius": 10.0
+  },
+  "experiments": [
+    {
+      "id": "M19_A1_FOU_AOA10_ALPHANUT_005",
+      "aoaDeg": 10.0,
+      "scheme": "FIRST_ORDER_UPWIND",
+      "reynoldsNumber": 6000000,
+      "turbulenceModel": "SST_K_OMEGA",
+      "underRelaxation": { "velocity": 0.5, "pressure": 0.2, "turbulentViscosity": 0.05 },
+      "terminationReason": "CONVERGED",
+      "iterations": 217,
+      "forceStabilityPassed": true,
+      "cl": 1.019766,
+      "cd": 0.117806,
+      "residuals": {
+        "continuityL1": 6.7709e-15,
+        "momentumLinf": 2.0323e-6,
+        "pressureCorrection": 1.0231e-3,
+        "velocityCorrection": 8.3069e-4,
+        "kResidual": 4.8492e-2,
+        "omegaResidual": 1.7725e-2
+      },
+      "finding": "Converges via numerical diffusion; upper surface remains attached, yet near-LE nut/mu stays near-laminar (0.1..1.6) and Cd remains ~9.9x experimental (0.0119)."
+    },
+    {
+      "id": "M19_A2_LUW_AOA10_ALPHANUT_030",
+      "aoaDeg": 10.0,
+      "scheme": "LINEAR_UPWIND",
+      "reynoldsNumber": 6000000,
+      "turbulenceModel": "SST_K_OMEGA",
+      "underRelaxation": { "velocity": 0.5, "pressure": 0.2, "turbulentViscosity": 0.3 },
+      "maxIterations": 180,
+      "terminationReason": "MAX_ITERATIONS_REACHED",
+      "forceStabilityPassed": false,
+      "cl": 0.64,
+      "cd": 0.152,
+      "momentumReconstructionDiagnostics": {
+        "totalInternalFaces": 2331,
+        "extremaOvershootFaces": 336,
+        "alphaMin": -15.4,
+        "alphaMax": 17.11
+      },
+      "finding": "Cross-stream BARTH_JESPERSEN limiting on AR~104 boundary-layer cells generates 336/2331 (14.4%) extrema overshoot faces and wild deferred weights."
+    },
+    {
+      "id": "M19_A3_LUW_AOA10_ALPHANUT_005_35IT",
+      "aoaDeg": 10.0,
+      "scheme": "LINEAR_UPWIND",
+      "reynoldsNumber": 6000000,
+      "turbulenceModel": "SST_K_OMEGA",
+      "underRelaxation": { "velocity": 0.5, "pressure": 0.2, "turbulentViscosity": 0.05 },
+      "maxIterations": 35,
+      "terminationReason": "MAX_ITERATIONS_REACHED",
+      "forceStabilityPassed": false,
+      "momentumReconstructionDiagnostics": {
+        "scheme": "LINEAR_UPWIND",
+        "totalInternalFaces": 2331,
+        "smoothFaces": 2004,
+        "extremaLimitedFaces": 327,
+        "extremaOvershootFaces": 378,
+        "alphaMin": -38.9288,
+        "alphaMean": 0.5111,
+        "alphaMax": 125.6045,
+        "fouFallbackFraction": 0.1403
+      }
+    },
+    {
+      "id": "M19_A4_LUW_AOA10_ALPHANUT_005_180IT",
+      "aoaDeg": 10.0,
+      "scheme": "LINEAR_UPWIND",
+      "reynoldsNumber": 6000000,
+      "turbulenceModel": "SST_K_OMEGA",
+      "underRelaxation": { "velocity": 0.5, "pressure": 0.2, "turbulentViscosity": 0.05 },
+      "maxIterations": 180,
+      "terminationReason": "MAX_ITERATIONS_REACHED",
+      "forceStabilityPassed": false,
+      "cl": 0.460961,
+      "cd": 0.106035,
+      "residuals": {
+        "continuityL1": 2.8994e-12,
+        "momentumLinf": 5.3629e-4,
+        "pressureCorrection": 8.8498e-2,
+        "velocityCorrection": 6.9106e-2,
+        "kResidual": 9.3399e-1,
+        "omegaResidual": 7.2925e-1
+      },
+      "finding": "Lowering alphaNut to 0.05 does not restore steady convergence under LINEAR_UPWIND; leading-edge separation and vortex shedding collapse Cl to 0.46."
+    },
+    {
+      "id": "M19_A5_TVD_AOA10_ALPHANUT_005_35IT",
+      "aoaDeg": 10.0,
+      "scheme": "BOUNDED_SECOND_ORDER_TVD",
+      "tvdLimiter": "VAN_LEER",
+      "reynoldsNumber": 6000000,
+      "turbulenceModel": "SST_K_OMEGA",
+      "underRelaxation": { "velocity": 0.5, "pressure": 0.2, "turbulentViscosity": 0.05 },
+      "maxIterations": 35,
+      "terminationReason": "MAX_ITERATIONS_REACHED",
+      "forceStabilityPassed": false,
+      "momentumReconstructionDiagnostics": {
+        "scheme": "BOUNDED_SECOND_ORDER_TVD",
+        "tvdLimiter": "VAN_LEER",
+        "totalInternalFaces": 2331,
+        "smoothFaces": 1765,
+        "extremaLimitedFaces": 566,
+        "extremaOvershootFaces": 0,
+        "alphaMin": 0,
+        "alphaMean": 0.2723,
+        "alphaMax": 0.6546,
+        "fouFallbackFraction": 0.2428
+      },
+      "finding": "Van Leer TVD eliminates 100% of extrema overshoot faces (0 vs 378), yet continues oscillating through 250 iterations, proving overshoots amplify but do not solely cause non-convergence."
+    },
+    {
+      "id": "M19_A6_TVD_HEAVY_RELAX_300IT",
+      "aoaDeg": 10.0,
+      "scheme": "BOUNDED_SECOND_ORDER_TVD",
+      "reynoldsNumber": 6000000,
+      "turbulenceModel": "SST_K_OMEGA",
+      "underRelaxation": { "velocity": 0.25, "pressure": 0.08, "turbulentViscosity": 0.05 },
+      "maxIterations": 300,
+      "terminationReason": "MAX_ITERATIONS_REACHED",
+      "forceStabilityPassed": false,
+      "cl": 1.141,
+      "cd": 0.1193,
+      "residuals": { "velocityCorrection": 7.32e-3, "pressureCorrection": 3.31e-2, "kResidual": 0.159 },
+      "finding": "Even under heavy under-relaxation (0.25/0.08/0.05), steady convergence is not achieved."
+    },
+    {
+      "id": "M19_A7_LAMINAR_RE500_CONTROL_LUW",
+      "aoaDeg": 10.0,
+      "scheme": "LINEAR_UPWIND",
+      "reynoldsNumber": 500,
+      "turbulenceModel": "LAMINAR",
+      "maxIterations": 220,
+      "terminationReason": "CONVERGED",
+      "iterations": 165,
+      "forceStabilityPassed": true,
+      "cl": 0.754,
+      "cd": 0.251,
+      "residuals": { "continuityL1": 2.8992e-14, "momentumLinf": 8.3494e-6, "pressureCorrection": 6.8227e-3, "velocityCorrection": 7.6880e-4 },
+      "finding": "Control run proves the steady LUW SIMPLE solver converges cleanly on the identical 36x32 O-grid when laminar viscosity damps high-Re leading-edge vortex shedding."
+    }
+  ],
+  "provenSourceDefects": [
+    {
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "line": 2355,
+      "defect": "LINEAR_UPWIND passes 'BARTH_JESPERSEN' scalar cell-wise limiting bounded against all neighbors including cross-stream BL neighbors in AR~104 cells, producing 14-16% extremaOvershootFaces with deferred weights in [-38.9, +125.6].",
+      "actionTaken": "DIAGNOSED_AND_DOCUMENTED_NO_COSMETIC_PATCH",
+      "rationale": "Eliminating overshoots via Van Leer TVD (0 overshoot faces) still leaves Re=6e6 AoA=10° oscillating across 250-300 iterations (including frozen nut and refined 60x32 TVD runs), so patching LUW alone would not resolve steady AoA=10° closure while risking perturbation of M16-M18 AoA=0° LUW baselines."
+    }
+  ]
+}

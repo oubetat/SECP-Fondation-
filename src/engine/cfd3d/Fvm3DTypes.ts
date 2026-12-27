@@ -131,10 +131,59 @@ export interface SolverConfig3D {
   underRelaxationTurbulentViscosity?: number; // alpha_nut (default 1.0)
   useTurbulenceModel: boolean;
   turbulenceScheme: 'LAMINAR' | 'K_EPSILON' | 'SST_K_OMEGA';
-  upwindScheme: 'FIRST_ORDER_UPWIND' | 'CENTRAL_DIFFERENCE' | 'BOUNDED_SECOND_ORDER_TVD';
+  upwindScheme: 'FIRST_ORDER_UPWIND' | 'CENTRAL_DIFFERENCE' | 'BOUNDED_SECOND_ORDER_TVD' | 'LINEAR_UPWIND';
   wallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE';
   poissonMaxIterations?: number;
   poissonTol?: number;
+  useMajumdarRhieChow?: boolean;
+  strictPositivityFailClosed?: boolean;
+  centralDifferenceBlendingFactor?: number; // Opt-in beta in (0, 1] for CENTRAL_DIFFERENCE (default 0.5)
+  momentumTvdLimiter?: 'VAN_LEER' | 'MINMOD' | 'SUPERBEE'; // Opt-in Sweby limiter for momentum TVD (default VAN_LEER)
+}
+
+export type LinearSolverAxisStatus = 'CONVERGED' | 'NOT_CONVERGED' | 'INVALID_SYSTEM' | 'BREAKDOWN' | 'DIVERGED';
+export type OuterConvergenceAxisStatus = 'CONVERGED' | 'MAX_ITERATIONS_REACHED' | 'STAGNATED' | 'DIVERGED' | 'FAILED';
+export type TurbulenceFiniteValidityStatus = 'VALID' | 'NOT_APPLICABLE' | 'NON_FINITE' | 'OVERFLOW';
+export type PositivityValidityStatus = 'VALID' | 'NOT_APPLICABLE' | 'NEGATIVE_RAW_DETECTED';
+export type ResidualTrendStatus = 'DECREASING' | 'PLATEAU' | 'OSCILLATING' | 'GROWING' | 'NOT_AVAILABLE';
+export type MeshAcceptanceStatus = 'ACCEPTED' | 'REJECTED';
+export type ConservationValidityStatus = 'PASSED' | 'FAILED';
+export type PhysicalQualificationStatus = 'NOT_PROVEN';
+
+export type CanonicalTerminalState =
+  | 'INVALID_NUMERICAL_STATE'
+  | 'DIVERGED'
+  | 'STAGNATED'
+  | 'MAX_ITERATIONS_REACHED'
+  | 'CONVERGED_UNQUALIFIED'
+  | 'CONVERGED';
+
+export interface RawTurbulencePositivityAudit {
+  rawKMin: number;
+  rawKMax: number;
+  rawOmegaMin: number;
+  rawOmegaMax: number;
+  rawKNegativeCount: number;
+  rawOmegaNegativeCount: number;
+  rawNonFiniteCount: number;
+  rhsBlowupDetected: boolean;
+  turbulenceOverflowDetected: boolean;
+}
+
+export interface TerminalStateContract {
+  terminalState: CanonicalTerminalState;
+  axes: {
+    linearSolver: LinearSolverAxisStatus;
+    outerConvergence: OuterConvergenceAxisStatus;
+    turbulenceFiniteValidity: TurbulenceFiniteValidityStatus;
+    positivityValidity: PositivityValidityStatus;
+    residualTrend: ResidualTrendStatus;
+    meshAcceptance: MeshAcceptanceStatus;
+    conservationValidity: ConservationValidityStatus;
+    physicalQualification: PhysicalQualificationStatus;
+  };
+  reasons: string[];
+  productionCapable: false;
 }
 
 export interface VelocityField3D {
@@ -150,6 +199,8 @@ export interface TurbulenceField3D {
   nut: number[];                  // Turbulent eddy viscosity (Pa.s or m^2/s * rho)
   production?: number[];          // TKE production rate Pk [W/m^3]
   dissipation?: number[];         // TKE dissipation rate Dk = beta* rho k omega [W/m^3]
+  f1?: number[];                  // Per-cell SST blending factor F1 in [0, 1]
+  sigmaK?: number[];              // Per-cell blended turbulent kinetic energy Prandtl inverse sigma_k = F1*sigmaK1 + (1-F1)*sigmaK2
   yPlus?: YPlusEvidence3D;        // Live wall-adjacent y+ statistics mirrored from monitors.yPlus
   wallTreatmentEvidence?: WallTreatmentEvidence3D; // Wall treatment compatibility mirrored from convergenceAudit
 }
@@ -165,6 +216,9 @@ export interface CfdIterationLog3D {
   maxVelocityMS: number;
   kResidual?: number;
   omegaResidual?: number;
+  kPdeResidual?: number;
+  omegaPdeResidual?: number;
+  omegaBcResidual?: number;
   kMin?: number;
   kMax?: number;
   omegaMin?: number;
@@ -209,6 +263,13 @@ export interface CfdIterationLog3D {
   poissonFailureReason?: string;
   nanDetected?: boolean;
   infDetected?: boolean;
+  rawKMin?: number;
+  rawOmegaMin?: number;
+  rawKNegativeCount?: number;
+  rawOmegaNegativeCount?: number;
+  tvdPositivityLimitedFaces?: number;
+  maxTransientPatankarImbalance?: number;
+  rhsBlowupDetected?: boolean;
 }
 
 export interface MomentEvidence3D {
@@ -390,6 +451,9 @@ export interface ConvergenceAudit3D {
     omegaResidual: number;
     kLinearResidual?: number;
     omegaLinearResidual?: number;
+    kPdeResidual?: number;
+    omegaPdeResidual?: number;
+    omegaBcResidual?: number;
     kFieldUpdate?: number;
     omegaFieldUpdate?: number;
     nutFieldUpdate?: number;
@@ -397,6 +461,9 @@ export interface ConvergenceAudit3D {
     omegaDetails?: MetricProvenanceDetails;
     kLinearResidualDetails?: MetricProvenanceDetails;
     omegaLinearResidualDetails?: MetricProvenanceDetails;
+    kPdeResidualDetails?: MetricProvenanceDetails;
+    omegaPdeResidualDetails?: MetricProvenanceDetails;
+    omegaBcResidualDetails?: MetricProvenanceDetails;
     kFieldUpdateDetails?: MetricProvenanceDetails;
     omegaFieldUpdateDetails?: MetricProvenanceDetails;
     nutFieldUpdateDetails?: MetricProvenanceDetails;
@@ -425,6 +492,11 @@ export interface ConvergenceAudit3D {
   poissonRelativeResidual?: number;
   poissonFailureReason?: string;
   poissonFailureCount?: number;
+  terminalState?: CanonicalTerminalState;
+  terminalStateContract?: TerminalStateContract;
+  rawPositivityAudit?: RawTurbulencePositivityAudit;
+  pressureInterpolationAudit?: PressureInterpolationConsistencyAudit3D;
+  momentumReconstructionDiagnostics?: MomentumReconstructionDiagnostics3D;
 }
 
 export interface AerodynamicMonitors3D {
@@ -463,6 +535,10 @@ export interface ProvenanceIntegrityReport {
 export interface NumericalQualificationReport {
   converged: boolean;
   terminationReason: 'CONVERGED' | 'MAX_ITERATIONS_REACHED' | 'DIVERGED' | 'FAILED';
+  terminalState?: CanonicalTerminalState;
+  terminalStateContract?: TerminalStateContract;
+  physicalQualification?: PhysicalQualificationStatus;
+  productionCapable?: false;
   forceStabilityPassed: boolean;
   iterations: number;
   finalContinuityResidual: number;
@@ -487,10 +563,80 @@ export interface CfdSolution3D {
   globalMassImbalanceNorm: number;
   monitors: AerodynamicMonitors3D;
   numericalStatus: 'STABLE' | 'SENSITIVE' | 'ILL_CONDITIONED' | 'UNSTABLE' | 'INVALID';
+  terminalState?: CanonicalTerminalState;
+  terminalStateContract?: TerminalStateContract;
+  physicalQualification?: PhysicalQualificationStatus;
+  productionCapable?: false;
   continuityAudit?: ContinuityAudit3D;
   convergenceAudit?: ConvergenceAudit3D;
   provenanceIntegrity?: ProvenanceIntegrityReport;
   numericalQualification?: NumericalQualificationReport;
+  bernoulliVelocityAudit?: BernoulliAndVelocityConsistencyAudit3D;
   solutionStateHash?: string;
   forceStateHash?: string;
+}
+
+export interface PressureInterpolationConsistencyAudit3D {
+  geometryRule: 'DISTANCE_WEIGHTED_OWNER_NEIGHBOR';
+  assemblyVsResidualMaxDiffPa: number;
+  assemblyVsRhieChowGradMaxDiffPa: number;
+  legacyUnweightedVsWeightedMaxDiffPa: number;
+  legacyWorstFaceId: number;
+  pPrimeGradParityMaxDiffPa: number;
+  poissonToFluxParityMaxDiffKgS: number;
+  weightedInterpolationVerified: boolean;
+}
+
+export interface MomentumReconstructionDiagnostics3D {
+  scheme: SolverConfig3D['upwindScheme'];
+  centralDifferenceBlendingFactor: number | null;
+  tvdLimiter: 'VAN_LEER' | 'MINMOD' | 'SUPERBEE' | null;
+  totalInternalFaces: number;
+  smoothFaces: number;
+  extremaLimitedFaces: number;
+  flatOrZeroFluxFaces: number;
+  extremaOvershootFaces: number;
+  alphaMin: number;
+  alphaMean: number;
+  alphaMax: number;
+  fouFallbackFraction: number;
+  netDeferredFluxImbalance: number;
+}
+
+export interface BernoulliAndVelocityConsistencyAudit3D {
+  referenceDynamicPressurePa: number;
+  inletPressureMeanPa: number;
+  outletPressureMeanPa: number;
+  inletTotalPressureMassAvgPa: number;
+  outletTotalPressureMassAvgPa: number;
+  netMechanicalEnergyFluxW: number;
+  cellCenteredVelocity: {
+    maxCpStatic_pRef0: number;
+    minCpStatic_pRef0: number;
+    maxCpStatic_pInRef: number;
+    maxCpTotal_pRef0: number;
+    minCpTotal_pRef0: number;
+    maxCpTotal_pInRef: number;
+    staticViolationFraction_pRef0: number;
+    totalViolationFraction_pRef0: number;
+    totalViolationFraction_pInRef: number;
+    worstTotalCellId: number;
+    worstTotalSpeedMS: number;
+    worstTotalPressurePa: number;
+  };
+  faceFluxVelocity: {
+    maxCpTotalFaceLsq_pRef0: number;
+    maxCpTotalFaceLsq_pInRef: number;
+    totalViolationFractionFaceLsq_pRef0: number;
+    peakCellFaceLsqSpeedMS: number;
+    peakCellCpTotalFaceLsq_pRef0: number;
+    peakCellVelocityDeltaMS: number;
+    peakCellCpTotalDelta: number;
+    maxVnFaceMinusVnInterpMS: number;
+    worstVnMismatchFaceId: number;
+    maxCellFaceLsqDeltaMS: number;
+    worstVelocityMismatchCellId: number;
+    explicitlySeparated: true;
+  };
+  pressureInterpolationAudit?: PressureInterpolationConsistencyAudit3D;
 }

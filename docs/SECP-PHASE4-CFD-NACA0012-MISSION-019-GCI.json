@@ -1,0 +1,54 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M019",
+  "artifact": "GCI",
+  "gciStatus": "INVALID",
+  "gciQualified": false,
+  "unmetPrerequisites": [
+    "wallTreatmentEvidence.compatible === false on EVERY grid tested (0% pass rate)",
+    "Constant radial firstCellHeight (0.002) violates self-similar 2D radial grid refinement",
+    "Non-uniform cell-count refinement ratios (r32 = 1.2565 vs r21 = 1.3184)",
+    "Second-order schemes (LINEAR_UPWIND, BOUNDED_SECOND_ORDER_TVD) fail steady convergence (MAX_ITERATIONS_REACHED) at AoA=10° Re=6e6"
+  ],
+  "threeGridSeries": [
+    {
+      "seriesId": "AOA10_FOU_EXPLORATORY_NONQUALIFYING",
+      "aoaDeg": 10.0,
+      "scheme": "FIRST_ORDER_UPWIND",
+      "underRelaxationTurbulentViscosity": 0.05,
+      "grids": [
+        { "grid": "24x30", "cells": 750, "firstLayerHeight": 0.002, "ogridAccepted": true, "terminationReason": "CONVERGED", "iterations": 170, "cd": 0.141282, "cl": 1.019318, "yPlusMin": 46.74, "yPlusMean": 190.8, "yPlusMax": 413.5, "incompatibleWallFaces": 5, "wallCompatible": false },
+        { "grid": "36x32", "cells": 1184, "firstLayerHeight": 0.002, "ogridAccepted": true, "terminationReason": "CONVERGED", "iterations": 217, "cd": 0.117806, "cl": 1.019766, "yPlusMin": 13.58, "yPlusMean": 200.22, "yPlusMax": 450.2, "incompatibleWallFaces": 8, "wallCompatible": false },
+        { "grid": "48x42", "cells": 2058, "firstLayerHeight": 0.002, "ogridAccepted": true, "terminationReason": "CONVERGED", "iterations": 284, "cd": 0.103575, "cl": 1.021836, "yPlusMin": 5.65, "yPlusMean": 202.7, "yPlusMax": 474.3, "incompatibleWallFaces": 12, "wallCompatible": false }
+      ],
+      "celikDiagnosticOnlyNonQualifying": {
+        "r32": 1.2565,
+        "r21": 1.3184,
+        "apparentOrderP": 2.7722,
+        "cdExtrapolated21": 0.091219,
+        "gci21Percent": 14.91,
+        "experimentalReferenceCd": 0.0119,
+        "note": "INVALID FOR QUALIFICATION: extrapolates to 0.0912 (7.7x experimental 0.0119) because FOU numerical viscosity and unscaled h1 + wallCompatible=false invalidate asymptotic discretization claims."
+      }
+    },
+    {
+      "seriesId": "AOA0_LUW_EXPLORATORY_NONQUALIFYING",
+      "aoaDeg": 0.0,
+      "scheme": "LINEAR_UPWIND",
+      "underRelaxationTurbulentViscosity": 0.05,
+      "grids": [
+        { "grid": "24x30", "cells": 750, "firstLayerHeight": 0.002, "ogridAccepted": true, "terminationReason": "CONVERGED", "iterations": 106, "cd": 0.011204, "cl": 0.000007, "yPlusMin": 0.14, "yPlusMean": 211.4, "yPlusMax": 308.36, "incompatibleWallFaces": 5, "wallCompatible": false },
+        { "grid": "36x32", "cells": 1184, "firstLayerHeight": 0.002, "ogridAccepted": true, "terminationReason": "CONVERGED", "iterations": 81, "cd": 0.009471, "cl": -0.000024, "yPlusMin": 0.14, "yPlusMean": 216.25, "yPlusMax": 317.76, "incompatibleWallFaces": 9, "wallCompatible": false },
+        { "grid": "48x42", "cells": 2058, "firstLayerHeight": 0.002, "ogridAccepted": true, "terminationReason": "CONVERGED", "iterations": 80, "cd": 0.009244, "cl": -0.000048, "yPlusMin": 0.14, "yPlusMean": 218.82, "yPlusMax": 317.86, "incompatibleWallFaces": 11, "wallCompatible": false }
+      ],
+      "celikDiagnosticOnlyNonQualifying": {
+        "r32": 1.2565,
+        "r21": 1.3184,
+        "apparentOrderP": 9.1201,
+        "cdExtrapolated21": 0.009224,
+        "gci21Percent": 0.27,
+        "experimentalReferenceCd": 0.00805,
+        "note": "INVALID FOR QUALIFICATION: super-asymptotic p=9.12 confirms non-self-similar h1=0.002 radial clustering + wallCompatible=false across all 3 grids."
+      }
+    }
+  ]
+}

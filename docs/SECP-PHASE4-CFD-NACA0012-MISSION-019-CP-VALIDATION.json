@@ -1,0 +1,72 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M019",
+  "artifact": "CP_VALIDATION",
+  "authoritativeReferenceDataInvariant": {
+    "file": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+    "sha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e",
+    "LADSON_1988_NACA0012_surfaceCpTapTableStatus": "INPUT_MISSING",
+    "GREGORY_OREILLY_1970_NACA0012_surfaceCpTapTableStatus": "INPUT_MISSING",
+    "m18Compatibility": "PRESERVED"
+  },
+  "ingestedNasaTmrRawDatasets": {
+    "module": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts",
+    "moduleSha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+    "files": [
+      {
+        "fileName": "CP_Ladson.dat",
+        "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Ladson.dat",
+        "rawFileSha256": "547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8",
+        "citation": "Ladson, Hill, & Johnson, NASA TM 100526 (1987)",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "caveats": ["M=0.3 finite compressibility vs incompressible solver", "Free transition", "Model aspect ratio 1.333 may not be sufficiently 2D"]
+      },
+      {
+        "fileName": "CP_Gregory_expdata.dat",
+        "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat",
+        "rawFileSha256": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c",
+        "citation": "Gregory & O'Reilly, NASA R&M 3726 (Jan 1970)",
+        "reynoldsNumber": 2880000,
+        "caveats": ["Re=2.88M differs from solver Re=6M (REFERENCE_CONDITION_MISMATCH)", "Digitized from photocopy (approximate)", "Upper surface only"]
+      }
+    ]
+  },
+  "quantitativeComparisons36x32h002": [
+    {
+      "cfdCase": "AoA=0_36x32_h0.002_LUW",
+      "convergenceStatus": "CONVERGED",
+      "referenceDataset": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA0",
+      "upperSurface": { "pointCount": 23, "rmseCp": 0.040978, "maxAbsDeltaCp": 0.115966, "prandtlGlauertM03RmseCp": 0.05014, "cfdMinCp": -0.430668, "expMinCp": -0.3644, "cfdTrailingEdgeCp": 0.148009, "expTrailingEdgeCp": 0.0973 },
+      "lowerSurface": { "pointCount": 23, "rmseCp": 0.031829, "maxAbsDeltaCp": 0.120142, "prandtlGlauertM03RmseCp": 0.038584, "cfdMinCp": -0.430788, "expMinCp": -0.3986, "cfdTrailingEdgeCp": 0.148156, "expTrailingEdgeCp": 0.1008 }
+    },
+    {
+      "cfdCase": "AoA=0_36x32_h0.002_LUW",
+      "convergenceStatus": "CONVERGED",
+      "referenceDataset": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA0",
+      "caveat": "REFERENCE_CONDITION_MISMATCH (Re=2.88M vs 6M)",
+      "upperSurface": { "pointCount": 25, "rmseCp": 0.07699, "maxAbsDeltaCp": 0.345379, "cfdMinCp": -0.430668, "expMinCp": -0.41941, "cfdTrailingEdgeCp": 0.148009, "expTrailingEdgeCp": 0.173854 }
+    },
+    {
+      "cfdCase": "AoA=10_36x32_h0.002_FOU_alphaNut0.05",
+      "convergenceStatus": "CONVERGED",
+      "referenceDataset": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA10",
+      "upperSurface": { "pointCount": 23, "rmseCp": 0.381192, "maxAbsDeltaCp": 1.310603, "prandtlGlauertM03RmseCp": 0.34287, "cfdMinCp": -2.694254, "expMinCp": -3.6981, "cfdMinCpXc": 0.020162, "expMinCpXc": 0.0135, "cfdTrailingEdgeCp": -0.216451, "expTrailingEdgeCp": 0.087 },
+      "lowerSurface": { "pointCount": 23, "rmseCp": 0.360836, "maxAbsDeltaCp": 1.721274, "prandtlGlauertM03RmseCp": 0.339175, "cfdTrailingEdgeCp": 0.125694, "expTrailingEdgeCp": 0.1172 },
+      "dragFailureDiagnostic": "Suction peak is attenuated (-2.694 vs -3.698) and upper trailing-edge Cp fails to recover (+0.087 experimental vs -0.216 CFD), directly explaining excess pressure drag (Cd=0.1178 vs 0.0119)."
+    },
+    {
+      "cfdCase": "AoA=10_36x32_h0.002_FOU_alphaNut0.05",
+      "convergenceStatus": "CONVERGED",
+      "referenceDataset": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA10",
+      "caveat": "REFERENCE_CONDITION_MISMATCH (Re=2.88M vs 6M; digitized photocopy)",
+      "upperSurface": { "pointCount": 24, "rmseCp": 1.133635, "maxAbsDeltaCp": 3.130828, "cfdMinCp": -2.694254, "expMinCp": -5.24068 }
+    },
+    {
+      "cfdCase": "AoA=10_36x32_h0.002_LUW_alphaNut0.05_180it",
+      "convergenceStatus": "MAX_ITERATIONS_REACHED_UNCONVERGED_SNAPSHOT",
+      "referenceDataset": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA10",
+      "upperSurface": { "pointCount": 23, "rmseCp": 0.997222, "maxAbsDeltaCp": 2.442415, "cfdMinCp": -1.398962, "expMinCp": -3.6981, "cfdTrailingEdgeCp": -0.650609, "expTrailingEdgeCp": 0.087 },
+      "note": "Unconverged vortex-shedding snapshot collapses suction peak to -1.399 and upper TE Cp to -0.651."
+    }
+  ]
+}

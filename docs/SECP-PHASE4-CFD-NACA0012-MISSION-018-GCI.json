@@ -1,0 +1,63 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M018",
+  "GCI_STATUS": "INVALID",
+  "reasonsInvalid": [
+    "Coarse grid G1_24x18 failed iterative convergence (terminationReason = MAX_ITERATIONS_REACHED at iteration 250, kRes = 0.3414, omegaRes = 3.149).",
+    "Wall-treatment y+ compatibility is NOT satisfied strictly on all faces across G1/G2/G3 (some faces fall in TRANSITIONAL_BUFFER < 30 and some in EXCESSIVE_YPLUS > 300 relative to LOG_LAW_WALL_FUNCTIONS [30, 300]).",
+    "Even diagnostically, the observed order p = ln((0.14234-0.12396)/(0.12396-0.10777)) / ln(1.333) = 0.44 is far below FOU theoretical order 1.0, indicating grids are not yet in the asymptotic range."
+  ],
+  "fixedConditions": {
+    "aoaDeg": 10.0,
+    "topology": "O-grid (AirfoilMeshGenerator.generateOGridWithReport)",
+    "farFieldRadius": 10.0,
+    "firstCellHeight": 0.002,
+    "leadingEdgeClusterStrength": 1.5,
+    "farFieldUniformBlend": 0.6,
+    "convectionScheme": "FIRST_ORDER_UPWIND",
+    "turbulenceModel": "SST_K_OMEGA",
+    "wallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+    "maxIterations": 250
+  },
+  "refinementRatioApprox": 1.333,
+  "grids": [
+    {
+      "id": "GCI_G1_24x18", "ns": 24, "nl": 18, "cells": 456, "gEff": 1.460,
+      "term": "MAX_ITERATIONS_REACHED", "iterations": 250, "converged": false,
+      "CL": 1.00933, "CD": 0.14234, "CDp": 0.13895, "CDv": 0.00339,
+      "cpMin": { "x": 0.0355, "cp": -2.2410 },
+      "nutMaxOverMu": 670.22, "nutClipped": 0, "minOmega": 1.0826, "kRes": 0.3414, "omegaRes": 3.1490, "momLinf": 1.259e-5,
+      "yPlusMinMeanMax": [42.01, 210.14, 422.03], "leMeanYPlus": 301.98,
+      "compatibleWallFaces": 19, "totalWallFaces": 25, "strictCompatible": false
+    },
+    {
+      "id": "GCI_G2_32x24", "ns": 32, "nl": 24, "cells": 800, "gEff": 1.301,
+      "term": "CONVERGED", "iterations": 96, "converged": true,
+      "CL": 1.00066, "CD": 0.12396, "CDp": 0.12071, "CDv": 0.00325,
+      "cpMin": { "x": 0.0131, "cp": -2.5138 },
+      "nutMaxOverMu": 1118.89, "nutClipped": 0, "minOmega": 0.9726, "kRes": 0.0454, "omegaRes": 0.0208, "momLinf": 1.104e-5,
+      "yPlusMinMeanMax": [31.25, 197.07, 438.87], "leMeanYPlus": 286.70,
+      "compatibleWallFaces": 26, "totalWallFaces": 33, "strictCompatible": false
+    },
+    {
+      "id": "GCI_G3_44x32", "ns": 44, "nl": 32, "cells": 1452, "gEff": 1.247,
+      "term": "CONVERGED", "iterations": 155, "converged": true,
+      "CL": 1.00794, "CD": 0.10777, "CDp": 0.10450, "CDv": 0.00327,
+      "cpMin": { "x": 0.0100, "cp": -2.8825 },
+      "nutMaxOverMu": 1496.57, "nutClipped": 0, "minOmega": 0.8831, "kRes": 0.0489, "omegaRes": 0.0161, "momLinf": 2.067e-6,
+      "yPlusMinMeanMax": [12.26, 204.52, 464.49], "leMeanYPlus": 293.45,
+      "compatibleWallFaces": 34, "totalWallFaces": 45, "strictCompatible": false
+    }
+  ],
+  "diagnosticOnlyNonClaimedMetrics": {
+    "note": "NOT a valid GCI claim because G1 failed iterative convergence and y+ strict compatibility failed on all 3 grids.",
+    "deltaCD_G1_G2": 0.01838,
+    "deltaCD_G2_G3": 0.01619,
+    "apparentOrderDiagnosticOnly": 0.44
+  },
+  "wallTreatmentContractNote": {
+    "sourceFile": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+    "LOG_LAW_WALL_FUNCTIONS": "Equilibrium log-law u+ = (1/0.41)*ln(9.8*y+) with linear branch y+ <= 11.225; strict compatibility requires 30.0 <= y+ <= 300.0 on ALL wall faces.",
+    "WALL_RESOLVED_LOW_RE": "Molecular shear mu*dU/dn with nut|_wall=0; strict compatibility requires y+ <= 5.0 (ideal <= 1.0).",
+    "transitionalBufferRule": "5.0 < y+ < 30.0 is explicitly rejected by BOTH modes as TRANSITIONAL_BUFFER. Mission 017 suggestion of 'y+ ~ 1-30' is retracted as invalid."
+  }
+}

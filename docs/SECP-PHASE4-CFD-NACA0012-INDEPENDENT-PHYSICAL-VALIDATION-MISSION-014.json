@@ -1,0 +1,1551 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M014",
+  "title": "Independent Physical Validation of NACA 0012",
+  "executionMode": "READ_ONLY_FIRST_NO_PATCH_APPLIED",
+  "sourceCodeModified": false,
+  "finalClassification": "PHYSICAL_VALIDATION_FAILED",
+  "generatedAt": "2026-12-27T08:35:47.876Z",
+  "governanceInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "statusMatrix": {
+    "softwareIntegrity": "PASS",
+    "mathematicalAndOperatorCorrectness": "PASS_WITH_SECONDARY_FINDING",
+    "numericalConvergence": "PARTIAL_FOU_CONVERGED_SOU_AOA10_MAX_ITER",
+    "gridConvergence": "INVALID",
+    "staticPressureValidation": "INPUT_MISSING",
+    "clValidation": "PARTIAL_FOU_ONLY_NO_PHYSICAL_QUALIFICATION",
+    "cdValidation": "FAIL",
+    "totalPressureValidation": "UNPROVEN_RESIDUAL_OVERSHOOT",
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "productionCapability": false
+  },
+  "p0_referenceDataIntegrity": {
+    "primaryDataset": {
+      "citation": "Ladson, C. L. (1988), NASA TM-4074 / NASA TMR 2DN00",
+      "type": "EXPERIMENTAL",
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.15,
+      "angleOfAttackDeg": 10,
+      "clRange": [
+        1.06,
+        1.09
+      ],
+      "cdRange": [
+        0.0117,
+        0.0121
+      ],
+      "referenceCl": 1.075,
+      "referenceCd": 0.0119,
+      "validationScope": "2D_RANS_EXT_AERO_NOT_3D_DNS"
+    },
+    "sourceFile": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+    "sourceSha256": "6a8672dd2a0c91f7e133c5a0470dadb21e362dec3582a8e5503479664297e13b",
+    "surfaceCpTapDatasetStatus": "INPUT_MISSING",
+    "transitionAssumption": "Fully turbulent boundary layer tripped near leading edge (matches SST intent)",
+    "compressibilityOffset": {
+      "experimentalMach": 0.15,
+      "solverModel": "INCOMPRESSIBLE_M0",
+      "prandtlGlauertFactor": 1.0114434748483472,
+      "gammaM2Over2": 0.01575,
+      "materiality": "NEGLIGIBLE_VS_DRAG_ERROR"
+    },
+    "protectedAndLegacyFileAuditFindings": [
+      "Naca0012SstBenchmark.ts:281 uses p_ref=0.0 instead of inletPressureMeanPa for Cp extraction",
+      "Naca0012SstBenchmark.ts:286 floors u_tan_ref = Math.max(u_rel, Uinf * 0.8) in post-processed cfData",
+      "Naca0012SstBenchmark.ts:361-376 refines nx/ny with constant firstCellHeight across levels",
+      "SECP082CfdBenchmarks.ts:386 hardcodes yPlusActual: 15.4 instead of live solver y+",
+      "Fvm3DNavierStokesSolver.ts:1080 silently replaces omitted or 1.0 referenceAreaM2 with totalWallArea/2.0 (+1.935% to +2.050% bias vs chord*span)",
+      "UnifiedWallShear.ts:335-337 multiplies diffusionConductance by full uCell (including wall-normal u.n), causing ~8.44% spurious wall-normal viscous force vector component at AoA=10 deg (NEW Mission 014 finding)"
+    ]
+  },
+  "p1_p2_ladsonMatchedComparisonsAoA10Re6e6": [
+    {
+      "id": "ladson_24x16_FOU",
+      "mesh": {
+        "ns": 24,
+        "nl": 16,
+        "h1": 0.015,
+        "R": 10,
+        "cells": 400,
+        "accepted": false,
+        "growthRateEffective": 1.4173859521893943
+      },
+      "scheme": "FIRST_ORDER_UPWIND",
+      "terminalState": "CONVERGED_UNQUALIFIED",
+      "converged": true,
+      "iterations": 68,
+      "continuityL1": 2.7160852207355007e-14,
+      "momentumLinf": 0.000002924411007382267,
+      "yPlus": {
+        "min": 97.03684720772837,
+        "max": 2407.2723985584453,
+        "mean": 1254.1389158969314,
+        "areaWeightedMean": 1313.579801691595,
+        "p95": 2219.199395734998,
+        "wallFaceCount": 25,
+        "wallDistanceMin": 0.007017880099879569,
+        "wallDistanceMax": 0.007511069482998601,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "CL": 0.9509025132023498,
+      "clAbsErr": -0.1240974867976502,
+      "clRelErrPct": -11.543952260246531,
+      "CD": 0.18881012301464492,
+      "cdAbsErr": 0.17691012301464493,
+      "cdRelErrPct": 1486.6396891986967,
+      "cdPressure": 0.1845127192505101,
+      "cdViscous": 0.0042974037641348006,
+      "pressureDragSharePct": 97.72395478827082,
+      "viscousDragSharePct": 2.2760452117291803,
+      "Cm": 0.06283914715367471,
+      "maxCpStatic_pRef0": 1.0512342918115414,
+      "maxCpStatic_pInRef": 1.044857428047555,
+      "maxCpTotal_pRef0": 1.4523768850663892,
+      "maxCpTotal_pInRef": 1.446000021302403,
+      "maxCpTotalFaceLsq_pRef0": 1.773819202691211,
+      "maxVnFaceMinusVnInterpMS": 0.22333360913980105,
+      "pctAbovePtRef0": 55.25,
+      "ptLossOverQinf": 0.009179841018488523,
+      "worstTotalPressureCell": {
+        "cellId": 11,
+        "x": 0.0024257510207782926,
+        "y": -0.01454909777937468,
+        "rFromQuarterChord": 0.24800138105224223,
+        "pStaticPa": 0.6435335355227146,
+        "dynamicPressurePa": 0.24604730658044874,
+        "speedMS": 0.633805875875737,
+        "ptPa": 0.8895808421031635,
+        "cpStatic0": 1.050666996771779,
+        "cpTotal0": 1.4523768850663892,
+        "cpTotalIn": 1.446000021302403
+      },
+      "refAreaBiasPctIfOmitted": 1.9348298071834025
+    },
+    {
+      "id": "ladson_36x24_FOU",
+      "mesh": {
+        "ns": 36,
+        "nl": 24,
+        "h1": 0.01,
+        "R": 10,
+        "cells": 888,
+        "accepted": true,
+        "growthRateEffective": 1.257814831401367
+      },
+      "scheme": "FIRST_ORDER_UPWIND",
+      "terminalState": "CONVERGED",
+      "converged": true,
+      "iterations": 119,
+      "continuityL1": 1.0722574155455004e-14,
+      "momentumLinf": 0.0000014059447494914377,
+      "yPlus": {
+        "min": 31.60600111873893,
+        "max": 1828.5387704699328,
+        "mean": 805.6256582082372,
+        "areaWeightedMean": 793.3053039555402,
+        "p95": 1713.9108680495262,
+        "wallFaceCount": 37,
+        "wallDistanceMin": 0.004680772667627675,
+        "wallDistanceMax": 0.005015510627602594,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "CL": 0.968505195197559,
+      "clAbsErr": -0.106494804802441,
+      "clRelErrPct": -9.906493469994512,
+      "CD": 0.16554374020008922,
+      "cdAbsErr": 0.15364374020008922,
+      "cdRelErrPct": 1291.1238672276404,
+      "cdPressure": 0.16190622064517965,
+      "cdViscous": 0.00363751955490953,
+      "pressureDragSharePct": 97.8026837194128,
+      "viscousDragSharePct": 2.1973162805871955,
+      "Cm": 0.06740122579545058,
+      "maxCpStatic_pRef0": 1.0474689019466215,
+      "maxCpStatic_pInRef": 1.0402139973725795,
+      "maxCpTotal_pRef0": 1.7042783300517732,
+      "maxCpTotal_pInRef": 1.697023425477731,
+      "maxCpTotalFaceLsq_pRef0": 1.9967594290728727,
+      "maxVnFaceMinusVnInterpMS": 0.24348316218323127,
+      "pctAbovePtRef0": 55.18018018018018,
+      "ptLossOverQinf": 0.007902214422250652,
+      "worstTotalPressureCell": {
+        "cellId": 17,
+        "x": -0.0007442854277912295,
+        "y": -0.009371299046053438,
+        "rFromQuarterChord": 0.25091934544889954,
+        "pStaticPa": 0.5951156712854756,
+        "dynamicPressurePa": 0.44875480587123545,
+        "speedMS": 0.855956136460785,
+        "ptPa": 1.043870477156711,
+        "cpStatic0": 0.9716174225068989,
+        "cpTotal0": 1.7042783300517732,
+        "cpTotalIn": 1.697023425477731
+      },
+      "refAreaBiasPctIfOmitted": 2.018587060643368
+    },
+    {
+      "id": "ladson_48x24_FOU",
+      "mesh": {
+        "ns": 48,
+        "nl": 24,
+        "h1": 0.01,
+        "R": 10,
+        "cells": 1176,
+        "accepted": true,
+        "growthRateEffective": 1.257814831401367
+      },
+      "scheme": "FIRST_ORDER_UPWIND",
+      "terminalState": "CONVERGED",
+      "converged": true,
+      "iterations": 143,
+      "continuityL1": 1.8827329291259773e-14,
+      "momentumLinf": 0.0000020837758086570707,
+      "yPlus": {
+        "min": 20.198169595961442,
+        "max": 1933.0707093086344,
+        "mean": 798.8999024383776,
+        "areaWeightedMean": 773.7842525522044,
+        "p95": 1671.5237865739616,
+        "wallFaceCount": 49,
+        "wallDistanceMin": 0.004681302898883688,
+        "wallDistanceMax": 0.005080187968642746,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "CL": 0.9765754757698838,
+      "clAbsErr": -0.09842452423011616,
+      "clRelErrPct": -9.15576969582476,
+      "CD": 0.15265062933073104,
+      "cdAbsErr": 0.14075062933073104,
+      "cdRelErrPct": 1182.7783977372355,
+      "cdPressure": 0.14918594494165296,
+      "cdViscous": 0.0034646843890780436,
+      "pressureDragSharePct": 97.73031765131377,
+      "viscousDragSharePct": 2.269682348686228,
+      "Cm": 0.06870990457496562,
+      "maxCpStatic_pRef0": 1.0090516458563115,
+      "maxCpStatic_pInRef": 1.0040639170739598,
+      "maxCpTotal_pRef0": 1.5649385465864858,
+      "maxCpTotal_pInRef": 1.5599508178041341,
+      "maxCpTotalFaceLsq_pRef0": 1.7861825254653276,
+      "maxVnFaceMinusVnInterpMS": 0.23307191779216735,
+      "pctAbovePtRef0": 53.316326530612244,
+      "ptLossOverQinf": 0.007250215730964662,
+      "worstTotalPressureCell": {
+        "cellId": 23,
+        "x": -0.0026893002999951554,
+        "y": -0.0072426650107542895,
+        "rFromQuarterChord": 0.2527930748310941,
+        "pStaticPa": 0.4930024979632187,
+        "dynamicPressurePa": 0.46552236182100404,
+        "speedMS": 0.8718007278590199,
+        "ptPa": 0.9585248597842226,
+        "cpStatic0": 0.8049020374909692,
+        "cpTotal0": 1.5649385465864858,
+        "cpTotalIn": 1.5599508178041341
+      },
+      "refAreaBiasPctIfOmitted": 2.049594042336733
+    },
+    {
+      "id": "ladson_36x24_SOU",
+      "mesh": {
+        "ns": 36,
+        "nl": 24,
+        "h1": 0.01,
+        "R": 10,
+        "cells": 888,
+        "accepted": true,
+        "growthRateEffective": 1.257814831401367
+      },
+      "scheme": "LINEAR_UPWIND",
+      "terminalState": "MAX_ITERATIONS_REACHED",
+      "converged": false,
+      "iterations": 200,
+      "continuityL1": 1.5661637343554588e-12,
+      "momentumLinf": 0.00036194491951212107,
+      "yPlus": {
+        "min": 9.675480396906227,
+        "max": 1513.026421497335,
+        "mean": 859.129047448164,
+        "areaWeightedMean": 946.158571741777,
+        "p95": 1368.4509197653404,
+        "wallFaceCount": 37,
+        "wallDistanceMin": 0.004680772667627675,
+        "wallDistanceMax": 0.005015510627602594,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "CL": 1.4169476084904395,
+      "clAbsErr": 0.3419476084904396,
+      "clRelErrPct": 31.809079859575778,
+      "CD": 0.2698730820266056,
+      "cdAbsErr": 0.25797308202660557,
+      "cdRelErrPct": 2167.84102543366,
+      "cdPressure": 0.2690410299685429,
+      "cdViscous": 0.0008320520580626965,
+      "pressureDragSharePct": 99.69168764375667,
+      "viscousDragSharePct": 0.3083123562433204,
+      "Cm": 0.22547763637474455,
+      "maxCpStatic_pRef0": 1.0952162664630363,
+      "maxCpStatic_pInRef": 1.0863674186376395,
+      "maxCpTotal_pRef0": 1.1964546974481027,
+      "maxCpTotal_pInRef": 1.187605849622706,
+      "maxCpTotalFaceLsq_pRef0": 1.2675321743208003,
+      "maxVnFaceMinusVnInterpMS": 0.30806450785010064,
+      "pctAbovePtRef0": 57.770270270270274,
+      "ptLossOverQinf": 0.008286849040574605,
+      "worstTotalPressureCell": {
+        "cellId": 17,
+        "x": -0.0007442854277912295,
+        "y": -0.009371299046053438,
+        "rFromQuarterChord": 0.25091934544889954,
+        "pStaticPa": 0.4509996571096563,
+        "dynamicPressurePa": 0.28182884507730666,
+        "speedMS": 0.6783278902247991,
+        "ptPa": 0.7328285021869629,
+        "cpStatic0": 0.7363259707912755,
+        "cpTotal0": 1.1964546974481027,
+        "cpTotalIn": 1.187605849622706
+      },
+      "refAreaBiasPctIfOmitted": 2.018587060643368
+    }
+  ],
+  "p1_symmetryChecksAoA0": [
+    {
+      "spec": {
+        "id": "sym0_36x24_FOU",
+        "ns": 36,
+        "nl": 24,
+        "R": 8,
+        "h1": 0.01,
+        "aoa": 0,
+        "re": 6000000,
+        "span": 0.1,
+        "growthRate": 1.25,
+        "farFieldUniformBlend": 0.6,
+        "scheme": "FIRST_ORDER_UPWIND",
+        "maxIterations": 150,
+        "strict": false
+      },
+      "elapsedMs": 34475,
+      "mesh": {
+        "cells": 888,
+        "faces": 3589,
+        "wallCount": 37,
+        "accepted": true,
+        "growthRateEffective": 1.2423548347967197,
+        "firstCellHeight": 0.01,
+        "wallAreaSum": 0.20403717412128675,
+        "refAreaPlanform": 0.1,
+        "refAreaHalfWall": 0.10201858706064337,
+        "refAreaBiasPctIfOmitted": 2.018587060643368
+      },
+      "convergence": {
+        "terminalState": "CONVERGED",
+        "converged": true,
+        "iterations": 74,
+        "continuityL1": 3.360522893761366e-15,
+        "momentumLinf": 8.57394049628172e-7,
+        "globalMassImbalanceKgS": 1.374753371836673e-13
+      },
+      "normals": {
+        "normalIntoWallCount": 37,
+        "normalOutOfWallCount": 0,
+        "minDot": 0.004680772678426592,
+        "closureResidualNorm": 6.510857472447753e-18,
+        "closureRelToWallArea": 3.1910153139924756e-17
+      },
+      "forces": {
+        "solverCL": 0.0000011036592796654214,
+        "solverCD": 0.038135607307510214,
+        "solverCm": 8.672238560643528e-7,
+        "indepPressureCL": 0.0000011204206700594925,
+        "indepPressureCD": 0.03137762141732099,
+        "indepPressureForceErrN": 0,
+        "solverPressureCD": 0.03137762141732099,
+        "solverViscousCD": 0.006757985890189225,
+        "solverPressureCL": 0.0000011204206700594925,
+        "solverViscousCL": -1.6761390394071295e-8,
+        "indepWallFuncViscousCD": 0.006733935835615544,
+        "indepWallFuncViscousCL": -7.654624030969906e-9,
+        "pressureDragSharePct": 82.27906576734037,
+        "viscousDragSharePct": 17.72093423265963,
+        "clIfRefAreaHalfWall": 0.000001081821765488056,
+        "cdIfRefAreaHalfWall": 0.03738103850119105,
+        "windAxisLiftCheckErr": 0,
+        "windAxisDragCheckErr": 0
+      },
+      "yPlus": {
+        "min": 0.8026591924750816,
+        "max": 1488.4109070526015,
+        "mean": 1138.4303757670964,
+        "areaWeightedMean": 1214.6198133751063,
+        "p95": 1488.4086711099123,
+        "wallFaceCount": 37,
+        "wallDistanceMin": 0.004680772678426592,
+        "wallDistanceMax": 0.005015511941132503,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "staticCp": {
+        "pInletMean": 0.0012306259392364772,
+        "pOutletMean": 0,
+        "qInf": 0.6125,
+        "maxCp0_wall": 0.8137920918084779,
+        "minCp0_wall": -0.4248713692245529,
+        "maxCpIn_wall": 0.8117829066015613,
+        "minCpIn_wall": -0.42688055443146955,
+        "stagnationWallIn": {
+          "x": 0.003798061746947995,
+          "y": 0.007469779508886762,
+          "cp0": 0.8137920918084779,
+          "cpIn": 0.8117829066015613
+        },
+        "suctionUpperIn": {
+          "x": 0.14779198679862063,
+          "y": 0.05271085216174934,
+          "cp0": -0.42486988306007994,
+          "cpIn": -0.4268790682669966
+        },
+        "suctionLowerIn": {
+          "x": 0.14779198679862063,
+          "y": -0.05271085216174934,
+          "cp0": -0.4248713692245529,
+          "cpIn": -0.42688055443146955
+        },
+        "lePointsCount": 6,
+        "symMaxErr": 0.000004884269262740715,
+        "symRmsErr": 0.000002939595324750273,
+        "symStationsCompared": 18
+      },
+      "totalPressure": {
+        "ptInletMassAvg": 0.6140574014323474,
+        "ptOutletMassAvg": 0.6125942156648263,
+        "ptLossMassAvgPa": 0.0014631857675211357,
+        "ptLossOverQinf": 0.0023888747224834867,
+        "maxCpStatic0": 0.8137920918084779,
+        "maxCpStaticIn": 0.8117829066015613,
+        "maxCpTotal0": 1.3249383206908996,
+        "maxCpTotalIn": 1.3229291354839827,
+        "minCpTotal0": 0.46140815186409845,
+        "cellsAbovePtRef0": 448,
+        "pctAbovePtRef0": 50.45045045045045,
+        "cellsAbovePtRefIn": 378,
+        "pctAbovePtRefIn": 42.567567567567565,
+        "cellsAbovePtInletMass": 312,
+        "pctAbovePtInletMass": 35.13513513513514,
+        "maxSpeedMS": 1.1700515106601341,
+        "maxSpeedCellCentroid": {
+          "x": 0.09101546727826218,
+          "y": -0.04971761202526672,
+          "z": 0.05
+        },
+        "worstCell": {
+          "cellId": 16,
+          "x": 0.016013901404320414,
+          "y": -0.025817356556631473,
+          "rFromQuarterChord": 0.2354060964282772,
+          "pStaticPa": 0.27445157803430464,
+          "dynamicPressurePa": 0.5370731433888712,
+          "speedMS": 0.9364048866037062,
+          "ptPa": 0.811524721423176,
+          "cpStatic0": 0.44808420903559937,
+          "cpTotal0": 1.3249383206908996,
+          "cpTotalIn": 1.3229291354839827
+        },
+        "diagHelperComparison": {
+          "maxCpTotal0Diff": 0,
+          "maxCpStatic0Diff": 0,
+          "ptInletDiffPa": 0,
+          "ptOutletDiffPa": 7.976687088628864e-10,
+          "maxCpTotalFaceLsq0": 1.3971378763827347,
+          "maxVnFaceMinusVnInterpMS": 0.0828747901088071,
+          "netMechanicalEnergyFluxW": -0.002340719033970755
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "sym0_36x24_SOU",
+        "ns": 36,
+        "nl": 24,
+        "R": 8,
+        "h1": 0.01,
+        "aoa": 0,
+        "re": 6000000,
+        "span": 0.1,
+        "growthRate": 1.25,
+        "farFieldUniformBlend": 0.6,
+        "scheme": "LINEAR_UPWIND",
+        "maxIterations": 150,
+        "strict": false
+      },
+      "elapsedMs": 43325,
+      "mesh": {
+        "cells": 888,
+        "faces": 3589,
+        "wallCount": 37,
+        "accepted": true,
+        "growthRateEffective": 1.2423548347967197,
+        "firstCellHeight": 0.01,
+        "wallAreaSum": 0.20403717412128675,
+        "refAreaPlanform": 0.1,
+        "refAreaHalfWall": 0.10201858706064337,
+        "refAreaBiasPctIfOmitted": 2.018587060643368
+      },
+      "convergence": {
+        "terminalState": "CONVERGED",
+        "converged": true,
+        "iterations": 93,
+        "continuityL1": 5.034637691828665e-16,
+        "momentumLinf": 1.2477180121972667e-7,
+        "globalMassImbalanceKgS": 2.0605581255755452e-14
+      },
+      "normals": {
+        "normalIntoWallCount": 37,
+        "normalOutOfWallCount": 0,
+        "minDot": 0.004680772678426592,
+        "closureResidualNorm": 6.510857472447753e-18,
+        "closureRelToWallArea": 3.1910153139924756e-17
+      },
+      "forces": {
+        "solverCL": -0.0000061103604325528775,
+        "solverCD": 0.020183703649462426,
+        "solverCm": 4.6060216408784255e-7,
+        "indepPressureCL": -0.000006091189338013252,
+        "indepPressureCD": 0.01372558481568569,
+        "indepPressureForceErrN": 0,
+        "solverPressureCD": 0.01372558481568569,
+        "solverViscousCD": 0.0064581188337767366,
+        "solverPressureCL": -0.000006091189338013252,
+        "solverViscousCL": -1.917109453962515e-8,
+        "indepWallFuncViscousCD": 0.006449149342708108,
+        "indepWallFuncViscousCL": -6.082807400816313e-9,
+        "pressureDragSharePct": 68.00330134678359,
+        "viscousDragSharePct": 31.996698653216416,
+        "clIfRefAreaHalfWall": -0.00000598945800819675,
+        "cdIfRefAreaHalfWall": 0.019784339531642933,
+        "windAxisLiftCheckErr": 0,
+        "windAxisDragCheckErr": 0
+      },
+      "yPlus": {
+        "min": 0.4210289794088785,
+        "max": 1499.720499731002,
+        "mean": 1092.3079698772542,
+        "areaWeightedMean": 1182.5595411114425,
+        "p95": 1499.7114569755406,
+        "wallFaceCount": 37,
+        "wallDistanceMin": 0.004680772678426592,
+        "wallDistanceMax": 0.005015511941132503,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "staticCp": {
+        "pInletMean": 0.0008082780429127106,
+        "pOutletMean": 0,
+        "qInf": 0.6125,
+        "maxCp0_wall": 0.8723881125986492,
+        "minCp0_wall": -0.5570800038402205,
+        "maxCpIn_wall": 0.8710684749775672,
+        "minCpIn_wall": -0.5583996414613025,
+        "stagnationWallIn": {
+          "x": 0.003798061746947995,
+          "y": 0.007469779508886762,
+          "cp0": 0.8723881125986492,
+          "cpIn": 0.8710684749775672
+        },
+        "suctionUpperIn": {
+          "x": 0.09198253827414582,
+          "y": 0.04480202557743181,
+          "cp0": -0.5570609640017833,
+          "cpIn": -0.5583806016228653
+        },
+        "suctionLowerIn": {
+          "x": 0.09198253827414582,
+          "y": -0.04480202557743181,
+          "cp0": -0.5570800038402205,
+          "cpIn": -0.5583996414613025
+        },
+        "lePointsCount": 6,
+        "symMaxErr": 0.000035285721501521206,
+        "symRmsErr": 0.000013684960236626474,
+        "symStationsCompared": 18
+      },
+      "totalPressure": {
+        "ptInletMassAvg": 0.6135768979953798,
+        "ptOutletMassAvg": 0.6128043986809789,
+        "ptLossMassAvgPa": 0.0007724993144009318,
+        "ptLossOverQinf": 0.0012612233704505007,
+        "maxCpStatic0": 0.8723881125986492,
+        "maxCpStaticIn": 0.8710684749775672,
+        "maxCpTotal0": 1.1948110715759286,
+        "maxCpTotalIn": 1.1934914339548466,
+        "minCpTotal0": 0.3888876720827041,
+        "cellsAbovePtRef0": 512,
+        "pctAbovePtRef0": 57.65765765765766,
+        "cellsAbovePtRefIn": 410,
+        "pctAbovePtRefIn": 46.171171171171174,
+        "cellsAbovePtInletMass": 374,
+        "pctAbovePtInletMass": 42.11711711711711,
+        "maxSpeedMS": 1.1837723240425182,
+        "maxSpeedCellCentroid": {
+          "x": 0.09101546727826218,
+          "y": -0.04971761202526672,
+          "z": 0.05
+        },
+        "worstCell": {
+          "cellId": 18,
+          "x": -0.0007442854418241505,
+          "y": 0.009371299368775315,
+          "rFromQuarterChord": 0.25091934547497563,
+          "pStaticPa": 0.5343377189666727,
+          "dynamicPressurePa": 0.19748406237358362,
+          "speedMS": 0.5678229996902903,
+          "ptPa": 0.7318217813402563,
+          "cpStatic0": 0.8723881125986492,
+          "cpTotal0": 1.1948110715759286,
+          "cpTotalIn": 1.1934914339548466
+        },
+        "diagHelperComparison": {
+          "maxCpTotal0Diff": 0,
+          "maxCpStatic0Diff": 0,
+          "ptInletDiffPa": 0,
+          "ptOutletDiffPa": 3.9973691023931224e-11,
+          "maxCpTotalFaceLsq0": 1.143486050906537,
+          "maxVnFaceMinusVnInterpMS": 0.1398353491409774,
+          "netMechanicalEnergyFluxW": -0.0012357986230443624
+        }
+      }
+    }
+  ],
+  "p3_baselineAoA2Runs": [
+    {
+      "spec": {
+        "id": "aoa2_24x16_FOU",
+        "ns": 24,
+        "nl": 16,
+        "R": 8,
+        "h1": 0.015,
+        "aoa": 2,
+        "re": 6000000,
+        "span": 0.1,
+        "growthRate": 1.25,
+        "farFieldUniformBlend": 0.6,
+        "scheme": "FIRST_ORDER_UPWIND",
+        "maxIterations": 150,
+        "strict": false
+      },
+      "elapsedMs": 13305,
+      "mesh": {
+        "cells": 400,
+        "faces": 1625,
+        "wallCount": 25,
+        "accepted": false,
+        "growthRateEffective": 1.391033023627962,
+        "firstCellHeight": 0.015,
+        "wallAreaSum": 0.20386965961436682,
+        "refAreaPlanform": 0.1,
+        "refAreaHalfWall": 0.10193482980718341,
+        "refAreaBiasPctIfOmitted": 1.9348298071834025
+      },
+      "convergence": {
+        "terminalState": "CONVERGED_UNQUALIFIED",
+        "converged": true,
+        "iterations": 61,
+        "continuityL1": 1.2561019532044877e-14,
+        "momentumLinf": 0.0000022593251652224595,
+        "globalMassImbalanceKgS": 3.503445905779501e-13
+      },
+      "normals": {
+        "normalIntoWallCount": 25,
+        "normalOutOfWallCount": 0,
+        "minDot": 0.007017881665125505,
+        "closureResidualNorm": 1.7649532655793076e-18,
+        "closureRelToWallArea": 8.657263022451872e-18
+      },
+      "forces": {
+        "solverCL": 0.2028658039458916,
+        "solverCD": 0.054213908879570755,
+        "solverCm": 0.009307923769497439,
+        "indepPressureCL": 0.20278155376661383,
+        "indepPressureCD": 0.04726310978565307,
+        "indepPressureForceErrN": 0,
+        "solverPressureCD": 0.04726310978565307,
+        "solverViscousCD": 0.006950799093917708,
+        "solverPressureCL": 0.20278155376661383,
+        "solverViscousCL": 0.00008425017927778744,
+        "indepWallFuncViscousCD": 0.0068883972715988746,
+        "indepWallFuncViscousCL": -0.00014888077626426294,
+        "pressureDragSharePct": 87.17893758710885,
+        "viscousDragSharePct": 12.821062412891154,
+        "clIfRefAreaHalfWall": 0.19901519856326436,
+        "cdIfRefAreaHalfWall": 0.05318487212086392,
+        "windAxisLiftCheckErr": 2.7755575615628914e-17,
+        "windAxisDragCheckErr": 2.0816681711721685e-17
+      },
+      "yPlus": {
+        "min": 58.665217999287236,
+        "max": 2308.5252176830695,
+        "mean": 1699.8357931717803,
+        "areaWeightedMean": 1843.3842061464811,
+        "p95": 2223.579336950241,
+        "wallFaceCount": 25,
+        "wallDistanceMin": 0.007017881665125505,
+        "wallDistanceMax": 0.007511080107528371,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "staticCp": {
+        "pInletMean": 0.0015052686366295804,
+        "pOutletMean": 0,
+        "qInf": 0.6125,
+        "maxCp0_wall": 0.8104119730463653,
+        "minCp0_wall": -0.621039438430944,
+        "maxCpIn_wall": 0.8079543915988068,
+        "minCpIn_wall": -0.6234970198785025,
+        "stagnationWallIn": {
+          "x": 0.008518543427732922,
+          "y": -0.010951768400208705,
+          "cp0": 0.8104119730463653,
+          "cpIn": 0.8079543915988068
+        },
+        "suctionUpperIn": {
+          "x": 0.19822330470336308,
+          "y": 0.0562478257718989,
+          "cp0": -0.621039438430944,
+          "cpIn": -0.6234970198785025
+        },
+        "suctionLowerIn": {
+          "x": 0.3102952387243698,
+          "y": -0.05920051002973786,
+          "cp0": -0.25658793103176086,
+          "cpIn": -0.2590455124793194
+        },
+        "lePointsCount": 4,
+        "symMaxErr": 0.5330625702314429,
+        "symRmsErr": 0.2643961842201384,
+        "symStationsCompared": 12
+      },
+      "totalPressure": {
+        "ptInletMassAvg": 0.6144520069959243,
+        "ptOutletMassAvg": 0.6123954238692321,
+        "ptLossMassAvgPa": 0.002056583126692213,
+        "ptLossOverQinf": 0.003357686737456674,
+        "maxCpStatic0": 0.8104119730463653,
+        "maxCpStaticIn": 0.8079543915988068,
+        "maxCpTotal0": 1.4712584107659061,
+        "maxCpTotalIn": 1.4688008293183477,
+        "minCpTotal0": 0.6085383144858576,
+        "cellsAbovePtRef0": 178,
+        "pctAbovePtRef0": 44.5,
+        "cellsAbovePtRefIn": 151,
+        "pctAbovePtRefIn": 37.75,
+        "cellsAbovePtInletMass": 143,
+        "pctAbovePtInletMass": 35.75,
+        "maxSpeedMS": 1.269563531702136,
+        "maxSpeedCellCentroid": {
+          "x": 0.105366188146249,
+          "y": 0.05400426850752868,
+          "z": 0.05
+        },
+        "worstCell": {
+          "cellId": 12,
+          "x": 0.002425751105307045,
+          "y": 0.014549100437461692,
+          "rFromQuarterChord": 0.24800138112379683,
+          "pStaticPa": 0.3976154033795004,
+          "dynamicPressurePa": 0.5035303732146172,
+          "speedMS": 0.9066920123439682,
+          "ptPa": 0.9011457765941175,
+          "cpStatic0": 0.6491680055175516,
+          "cpTotal0": 1.4712584107659061,
+          "cpTotalIn": 1.4688008293183477
+        },
+        "diagHelperComparison": {
+          "maxCpTotal0Diff": 0,
+          "maxCpStatic0Diff": 0,
+          "ptInletDiffPa": 0,
+          "ptOutletDiffPa": 3.6488911892007536e-9,
+          "maxCpTotalFaceLsq0": 1.3740088953166372,
+          "maxVnFaceMinusVnInterpMS": 0.12766781617778666,
+          "netMechanicalEnergyFluxW": -0.003286969227586062
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "aoa2_36x24_FOU",
+        "ns": 36,
+        "nl": 24,
+        "R": 8,
+        "h1": 0.01,
+        "aoa": 2,
+        "re": 6000000,
+        "span": 0.1,
+        "growthRate": 1.25,
+        "farFieldUniformBlend": 0.6,
+        "scheme": "FIRST_ORDER_UPWIND",
+        "maxIterations": 150,
+        "strict": false
+      },
+      "elapsedMs": 37354,
+      "mesh": {
+        "cells": 888,
+        "faces": 3589,
+        "wallCount": 37,
+        "accepted": true,
+        "growthRateEffective": 1.2423548347967197,
+        "firstCellHeight": 0.01,
+        "wallAreaSum": 0.20403717412128675,
+        "refAreaPlanform": 0.1,
+        "refAreaHalfWall": 0.10201858706064337,
+        "refAreaBiasPctIfOmitted": 2.018587060643368
+      },
+      "convergence": {
+        "terminalState": "CONVERGED",
+        "converged": true,
+        "iterations": 81,
+        "continuityL1": 2.6925447042169154e-14,
+        "momentumLinf": 0.0000023066248591998216,
+        "globalMassImbalanceKgS": 1.1019987277306048e-12
+      },
+      "normals": {
+        "normalIntoWallCount": 37,
+        "normalOutOfWallCount": 0,
+        "minDot": 0.004680772678426592,
+        "closureResidualNorm": 6.510857472447753e-18,
+        "closureRelToWallArea": 3.1910153139924756e-17
+      },
+      "forces": {
+        "solverCL": 0.20750479863457677,
+        "solverCD": 0.044295511323029384,
+        "solverCm": 0.008115078821730943,
+        "indepPressureCL": 0.20741875876460714,
+        "indepPressureCD": 0.03779120812123522,
+        "indepPressureForceErrN": 0,
+        "solverPressureCD": 0.03779120812123522,
+        "solverViscousCD": 0.006504303201794168,
+        "solverPressureCL": 0.20741875876460714,
+        "solverViscousCL": 0.00008603986996972008,
+        "indepWallFuncViscousCD": 0.0064774249717942725,
+        "indepWallFuncViscousCL": -0.00011329404150718838,
+        "pressureDragSharePct": 85.31611215781912,
+        "viscousDragSharePct": 14.683887842180878,
+        "clIfRefAreaHalfWall": 0.20339901248703715,
+        "cdIfRefAreaHalfWall": 0.04341905980005253,
+        "windAxisLiftCheckErr": 8.326672684688674e-17,
+        "windAxisDragCheckErr": 6.938893903907228e-18
+      },
+      "yPlus": {
+        "min": 44.00105291807023,
+        "max": 1566.657015361145,
+        "mean": 1110.5320862124279,
+        "areaWeightedMean": 1188.203749526115,
+        "p95": 1562.8673003046563,
+        "wallFaceCount": 37,
+        "wallDistanceMin": 0.004680772678426592,
+        "wallDistanceMax": 0.005015511941132503,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "staticCp": {
+        "pInletMean": 0.0011876992916787599,
+        "pOutletMean": 0,
+        "qInf": 0.6125,
+        "maxCp0_wall": 0.9243276393144003,
+        "minCp0_wall": -0.6737184225504149,
+        "maxCpIn_wall": 0.9223885384300269,
+        "minCpIn_wall": -0.6756575234347885,
+        "stagnationWallIn": {
+          "x": 0.003798061746947995,
+          "y": -0.007469779508886762,
+          "cp0": 0.9243276393144003,
+          "cpIn": 0.9223885384300269
+        },
+        "suctionUpperIn": {
+          "x": 0.09198253827414582,
+          "y": 0.04480202557743181,
+          "cp0": -0.6737184225504149,
+          "cpIn": -0.6756575234347885
+        },
+        "suctionLowerIn": {
+          "x": 0.2143030975783651,
+          "y": -0.05768763414939387,
+          "cp0": -0.23394857391991028,
+          "cpIn": -0.23588767480428374
+        },
+        "lePointsCount": 6,
+        "symMaxErr": 0.6750148830185381,
+        "symRmsErr": 0.2935911411529151,
+        "symStationsCompared": 18
+      },
+      "totalPressure": {
+        "ptInletMassAvg": 0.6140888485944369,
+        "ptOutletMassAvg": 0.6124112576119379,
+        "ptLossMassAvgPa": 0.0016775909824989776,
+        "ptLossOverQinf": 0.0027389240530595552,
+        "maxCpStatic0": 0.9243276393144003,
+        "maxCpStaticIn": 0.9223885384300269,
+        "maxCpTotal0": 1.4055020972930161,
+        "maxCpTotalIn": 1.4035629964086427,
+        "minCpTotal0": 0.4098648965134987,
+        "cellsAbovePtRef0": 389,
+        "pctAbovePtRef0": 43.80630630630631,
+        "cellsAbovePtRefIn": 333,
+        "pctAbovePtRefIn": 37.5,
+        "cellsAbovePtInletMass": 312,
+        "pctAbovePtInletMass": 35.13513513513514,
+        "maxSpeedMS": 1.2413086872143726,
+        "maxSpeedCellCentroid": {
+          "x": 0.0910154672782622,
+          "y": 0.04971761202526672,
+          "z": 0.05
+        },
+        "worstCell": {
+          "cellId": 18,
+          "x": -0.0007442854418241505,
+          "y": 0.009371299368775315,
+          "rFromQuarterChord": 0.25091934547497563,
+          "pStaticPa": 0.47400723107404896,
+          "dynamicPressurePa": 0.3868628035179234,
+          "speedMS": 0.7947406749609749,
+          "ptPa": 0.8608700345919724,
+          "cpStatic0": 0.7738893568555901,
+          "cpTotal0": 1.4055020972930161,
+          "cpTotalIn": 1.4035629964086427
+        },
+        "diagHelperComparison": {
+          "maxCpTotal0Diff": 0,
+          "maxCpStatic0Diff": 0,
+          "ptInletDiffPa": 0,
+          "ptOutletDiffPa": 6.248948025699974e-9,
+          "maxCpTotalFaceLsq0": 1.3645569843669891,
+          "maxVnFaceMinusVnInterpMS": 0.10663368958193631,
+          "netMechanicalEnergyFluxW": -0.002682065662374472
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "aoa2_48x24_FOU",
+        "ns": 48,
+        "nl": 24,
+        "R": 8,
+        "h1": 0.01,
+        "aoa": 2,
+        "re": 6000000,
+        "span": 0.1,
+        "growthRate": 1.25,
+        "farFieldUniformBlend": 0.6,
+        "scheme": "FIRST_ORDER_UPWIND",
+        "maxIterations": 150,
+        "strict": false
+      },
+      "elapsedMs": 59691,
+      "mesh": {
+        "cells": 1176,
+        "faces": 4753,
+        "wallCount": 49,
+        "accepted": true,
+        "growthRateEffective": 1.2423548347967197,
+        "firstCellHeight": 0.01,
+        "wallAreaSum": 0.20409918808467348,
+        "refAreaPlanform": 0.1,
+        "refAreaHalfWall": 0.10204959404233674,
+        "refAreaBiasPctIfOmitted": 2.049594042336733
+      },
+      "convergence": {
+        "terminalState": "CONVERGED",
+        "converged": true,
+        "iterations": 94,
+        "continuityL1": 1.5520075847615716e-14,
+        "momentumLinf": 0.000002258512575360059,
+        "globalMassImbalanceKgS": 7.460880329344943e-13
+      },
+      "normals": {
+        "normalIntoWallCount": 49,
+        "normalOutOfWallCount": 0,
+        "minDot": 0.00468130290846247,
+        "closureResidualNorm": 5.568884961154162e-18,
+        "closureRelToWallArea": 2.7285189193618105e-17
+      },
+      "forces": {
+        "solverCL": 0.2082711847174561,
+        "solverCD": 0.0384350202499538,
+        "solverCm": 0.007470820504801535,
+        "indepPressureCL": 0.20821084943915855,
+        "indepPressureCD": 0.03194831403011983,
+        "indepPressureForceErrN": 0,
+        "solverPressureCD": 0.03194831403011983,
+        "solverViscousCD": 0.006486706219833978,
+        "solverPressureCL": 0.20821084943915855,
+        "solverViscousCL": 0.00006033527829760948,
+        "indepWallFuncViscousCD": 0.006469130366471914,
+        "indepWallFuncViscousCL": -0.00010900518053691737,
+        "pressureDragSharePct": 83.12292753418863,
+        "viscousDragSharePct": 16.87707246581137,
+        "clIfRefAreaHalfWall": 0.20408820502612862,
+        "cdIfRefAreaHalfWall": 0.03766308000599051,
+        "windAxisLiftCheckErr": 5.551115123125783e-17,
+        "windAxisDragCheckErr": 6.938893903907228e-18
+      },
+      "yPlus": {
+        "min": 45.244384846472585,
+        "max": 1586.253454625728,
+        "mean": 1117.6024347386474,
+        "areaWeightedMean": 1187.456332812674,
+        "p95": 1536.0283597204377,
+        "wallFaceCount": 49,
+        "wallDistanceMin": 0.00468130290846247,
+        "wallDistanceMax": 0.005080188443311231,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "staticCp": {
+        "pInletMean": 0.0010267039380610307,
+        "pOutletMean": 0,
+        "qInf": 0.6125,
+        "maxCp0_wall": 0.9456472709468859,
+        "minCp0_wall": -0.6748605499500424,
+        "maxCpIn_wall": 0.9439710196194394,
+        "minCpIn_wall": -0.6765368012774889,
+        "stagnationWallIn": {
+          "x": 0.0021387846565474045,
+          "y": -0.0056618412351167845,
+          "cp0": 0.9456472709468859,
+          "cpIn": 0.9439710196194394
+        },
+        "suctionUpperIn": {
+          "x": 0.08515531398108153,
+          "y": 0.04376212271102309,
+          "cp0": -0.6748605499500424,
+          "cpIn": -0.6765368012774889
+        },
+        "suctionLowerIn": {
+          "x": 0.2793291419087275,
+          "y": -0.059706145785398713,
+          "cp0": -0.22927709657871012,
+          "cpIn": -0.2309533479061567
+        },
+        "lePointsCount": 6,
+        "symMaxErr": 0.7254354010390712,
+        "symRmsErr": 0.3073890536842915,
+        "symStationsCompared": 24
+      },
+      "totalPressure": {
+        "ptInletMassAvg": 0.6139062589956973,
+        "ptOutletMassAvg": 0.6124501768781712,
+        "ptLossMassAvgPa": 0.0014560821175261252,
+        "ptLossOverQinf": 0.0023772769265732654,
+        "maxCpStatic0": 0.9456472709468859,
+        "maxCpStaticIn": 0.9439710196194394,
+        "maxCpTotal0": 1.3431206228841497,
+        "maxCpTotalIn": 1.3414443715567033,
+        "minCpTotal0": 0.40081176338489,
+        "cellsAbovePtRef0": 517,
+        "pctAbovePtRef0": 43.96258503401361,
+        "cellsAbovePtRefIn": 445,
+        "pctAbovePtRefIn": 37.84013605442177,
+        "cellsAbovePtInletMass": 421,
+        "pctAbovePtInletMass": 35.79931972789115,
+        "maxSpeedMS": 1.254247761691711,
+        "maxSpeedCellCentroid": {
+          "x": 0.05103844955272548,
+          "y": 0.04066077087966481,
+          "z": 0.05
+        },
+        "worstCell": {
+          "cellId": 24,
+          "x": -0.002689300327345048,
+          "y": 0.007242665234449335,
+          "rFromQuarterChord": 0.2527930748648417,
+          "pStaticPa": 0.49595105664006917,
+          "dynamicPressurePa": 0.32671032487647256,
+          "speedMS": 0.7303455429063838,
+          "ptPa": 0.8226613815165418,
+          "cpStatic0": 0.8097160108409291,
+          "cpTotal0": 1.3431206228841497,
+          "cpTotalIn": 1.3414443715567033
+        },
+        "diagHelperComparison": {
+          "maxCpTotal0Diff": 0,
+          "maxCpStatic0Diff": 0,
+          "ptInletDiffPa": 0,
+          "ptOutletDiffPa": 6.187218071218581e-9,
+          "maxCpTotalFaceLsq0": 1.379605000525028,
+          "maxVnFaceMinusVnInterpMS": 0.08903078100213524,
+          "netMechanicalEnergyFluxW": -0.0023281461806780868
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "aoa2_36x24_SOU",
+        "ns": 36,
+        "nl": 24,
+        "R": 8,
+        "h1": 0.01,
+        "aoa": 2,
+        "re": 6000000,
+        "span": 0.1,
+        "growthRate": 1.25,
+        "farFieldUniformBlend": 0.6,
+        "scheme": "LINEAR_UPWIND",
+        "maxIterations": 150,
+        "strict": false
+      },
+      "elapsedMs": 49480,
+      "mesh": {
+        "cells": 888,
+        "faces": 3589,
+        "wallCount": 37,
+        "accepted": true,
+        "growthRateEffective": 1.2423548347967197,
+        "firstCellHeight": 0.01,
+        "wallAreaSum": 0.20403717412128675,
+        "refAreaPlanform": 0.1,
+        "refAreaHalfWall": 0.10201858706064337,
+        "refAreaBiasPctIfOmitted": 2.018587060643368
+      },
+      "convergence": {
+        "terminalState": "CONVERGED",
+        "converged": true,
+        "iterations": 105,
+        "continuityL1": 7.535194117549796e-15,
+        "momentumLinf": 4.78796749371556e-7,
+        "globalMassImbalanceKgS": 3.0857467189088217e-13
+      },
+      "normals": {
+        "normalIntoWallCount": 37,
+        "normalOutOfWallCount": 0,
+        "minDot": 0.004680772678426592,
+        "closureResidualNorm": 6.510857472447753e-18,
+        "closureRelToWallArea": 3.1910153139924756e-17
+      },
+      "forces": {
+        "solverCL": 0.21956419036777405,
+        "solverCD": 0.023528242747282383,
+        "solverCm": 0.003664912795294492,
+        "indepPressureCL": 0.21942180780377904,
+        "indepPressureCD": 0.017501652329308205,
+        "indepPressureForceErrN": 0,
+        "solverPressureCD": 0.017501652329308205,
+        "solverViscousCD": 0.00602659041797418,
+        "solverPressureCL": 0.21942180780377904,
+        "solverViscousCL": 0.00014238256399509708,
+        "indepWallFuncViscousCD": 0.006024864481055817,
+        "indepWallFuncViscousCL": -0.00006275497803594064,
+        "pressureDragSharePct": 74.38571812308304,
+        "viscousDragSharePct": 25.614281876916955,
+        "clIfRefAreaHalfWall": 0.21521979150452028,
+        "cdIfRefAreaHalfWall": 0.0230627020283043,
+        "windAxisLiftCheckErr": 5.551115123125783e-17,
+        "windAxisDragCheckErr": 3.469446951953614e-18
+      },
+      "yPlus": {
+        "min": 65.03573504189946,
+        "max": 1576.5587307389158,
+        "mean": 1048.4570210557265,
+        "areaWeightedMean": 1135.4518561048226,
+        "p95": 1551.9987334582067,
+        "wallFaceCount": 37,
+        "wallDistanceMin": 0.004680772678426592,
+        "wallDistanceMax": 0.005015511941132503,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "staticCp": {
+        "pInletMean": 0.0006965766145491351,
+        "pOutletMean": 0,
+        "qInf": 0.6125,
+        "maxCp0_wall": 0.99171306651801,
+        "minCp0_wall": -0.8849989262908599,
+        "maxCpIn_wall": 0.9905757985758888,
+        "minCpIn_wall": -0.8861361942329808,
+        "stagnationWallIn": {
+          "x": 0.003798061746947995,
+          "y": -0.007469779508886762,
+          "cp0": 0.99171306651801,
+          "cpIn": 0.9905757985758888
+        },
+        "suctionUpperIn": {
+          "x": 0.048570493857413216,
+          "y": 0.03430603641285442,
+          "cp0": -0.8849989262908599,
+          "cpIn": -0.8861361942329808
+        },
+        "suctionLowerIn": {
+          "x": 0.14779198679862063,
+          "y": -0.05271085216174934,
+          "cp0": -0.2709562381262841,
+          "cpIn": -0.27209350606840516
+        },
+        "lePointsCount": 6,
+        "symMaxErr": 0.9123173090410752,
+        "symRmsErr": 0.3707027855323881,
+        "symStationsCompared": 18
+      },
+      "totalPressure": {
+        "ptInletMassAvg": 0.613528258019528,
+        "ptOutletMassAvg": 0.6126455175443452,
+        "ptLossMassAvgPa": 0.000882740475182886,
+        "ptLossOverQinf": 0.0014412089390740995,
+        "maxCpStatic0": 0.99171306651801,
+        "maxCpStaticIn": 0.9905757985758888,
+        "maxCpTotal0": 1.2042448565929182,
+        "maxCpTotalIn": 1.2031075886507974,
+        "minCpTotal0": 0.22046967687190255,
+        "cellsAbovePtRef0": 419,
+        "pctAbovePtRef0": 47.18468468468468,
+        "cellsAbovePtRefIn": 338,
+        "pctAbovePtRefIn": 38.06306306306306,
+        "cellsAbovePtInletMass": 326,
+        "pctAbovePtInletMass": 36.711711711711715,
+        "maxSpeedMS": 1.2798066756704116,
+        "maxSpeedCellCentroid": {
+          "x": 0.08883861626790235,
+          "y": 0.060707697076602674,
+          "z": 0.05
+        },
+        "worstCell": {
+          "cellId": 17,
+          "x": -0.0007442854418241505,
+          "y": -0.009371299368775315,
+          "rFromQuarterChord": 0.25091934547497563,
+          "pStaticPa": 0.6074242532422811,
+          "dynamicPressurePa": 0.13017572142088144,
+          "speedMS": 0.4610117027526616,
+          "ptPa": 0.7375999746631625,
+          "cpStatic0": 0.99171306651801,
+          "cpTotal0": 1.2042448565929182,
+          "cpTotalIn": 1.2031075886507974
+        },
+        "diagHelperComparison": {
+          "maxCpTotal0Diff": 0,
+          "maxCpStatic0Diff": 0,
+          "ptInletDiffPa": 0,
+          "ptOutletDiffPa": 2.8285174202835606e-10,
+          "maxCpTotalFaceLsq0": 1.2425557125497888,
+          "maxVnFaceMinusVnInterpMS": 0.14921922743323646,
+          "netMechanicalEnergyFluxW": -0.0014112960308805475
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "aoa2_48x24_SOU",
+        "ns": 48,
+        "nl": 24,
+        "R": 8,
+        "h1": 0.01,
+        "aoa": 2,
+        "re": 6000000,
+        "span": 0.1,
+        "growthRate": 1.25,
+        "farFieldUniformBlend": 0.6,
+        "scheme": "LINEAR_UPWIND",
+        "maxIterations": 150,
+        "strict": false
+      },
+      "elapsedMs": 86240,
+      "mesh": {
+        "cells": 1176,
+        "faces": 4753,
+        "wallCount": 49,
+        "accepted": true,
+        "growthRateEffective": 1.2423548347967197,
+        "firstCellHeight": 0.01,
+        "wallAreaSum": 0.20409918808467348,
+        "refAreaPlanform": 0.1,
+        "refAreaHalfWall": 0.10204959404233674,
+        "refAreaBiasPctIfOmitted": 2.049594042336733
+      },
+      "convergence": {
+        "terminalState": "CONVERGED",
+        "converged": true,
+        "iterations": 137,
+        "continuityL1": 2.574592896960152e-15,
+        "momentumLinf": 4.164796299225816e-7,
+        "globalMassImbalanceKgS": 1.2382640485891772e-13
+      },
+      "normals": {
+        "normalIntoWallCount": 49,
+        "normalOutOfWallCount": 0,
+        "minDot": 0.00468130290846247,
+        "closureResidualNorm": 5.568884961154162e-18,
+        "closureRelToWallArea": 2.7285189193618105e-17
+      },
+      "forces": {
+        "solverCL": 0.22103441864997345,
+        "solverCD": 0.01908368301165919,
+        "solverCm": 0.004357640798680256,
+        "indepPressureCL": 0.22090992690770792,
+        "indepPressureCD": 0.013134494078988906,
+        "indepPressureForceErrN": 0,
+        "solverPressureCD": 0.013134494078988906,
+        "solverViscousCD": 0.005949188932670287,
+        "solverPressureCL": 0.22090992690770792,
+        "solverViscousCL": 0.0001244917422655916,
+        "indepWallFuncViscousCD": 0.005957195120945217,
+        "indepWallFuncViscousCL": -0.00005478354813078984,
+        "pressureDragSharePct": 68.8257820619027,
+        "viscousDragSharePct": 31.174217938097293,
+        "clIfRefAreaHalfWall": 0.21659509841682878,
+        "cdIfRefAreaHalfWall": 0.01870040071275742,
+        "windAxisLiftCheckErr": 2.7755575615628914e-17,
+        "windAxisDragCheckErr": 3.469446951953614e-18
+      },
+      "yPlus": {
+        "min": 66.81160355301354,
+        "max": 1593.9174978846127,
+        "mean": 1053.1225133931218,
+        "areaWeightedMean": 1129.2371810105556,
+        "p95": 1523.848680794702,
+        "wallFaceCount": 49,
+        "wallDistanceMin": 0.00468130290846247,
+        "wallDistanceMax": 0.005080188443311231,
+        "source": "LIVE_WALL_SOLUTION"
+      },
+      "staticCp": {
+        "pInletMean": 0.0005666680860128966,
+        "pOutletMean": 0,
+        "qInf": 0.6125,
+        "maxCp0_wall": 0.9677984203831606,
+        "minCp0_wall": -0.8964473289587619,
+        "maxCpIn_wall": 0.9668732479978334,
+        "minCpIn_wall": -0.8973725013440891,
+        "stagnationWallIn": {
+          "x": 0.0021387846565474045,
+          "y": -0.0056618412351167845,
+          "cp0": 0.9677984203831606,
+          "cpIn": 0.9668732479978334
+        },
+        "suctionUpperIn": {
+          "x": 0.05252376592606864,
+          "y": 0.03586245683591539,
+          "cp0": -0.8964473289587619,
+          "cpIn": -0.8973725013440891
+        },
+        "suctionLowerIn": {
+          "x": 0.2228096427478198,
+          "y": -0.05826393197451817,
+          "cp0": -0.22638596145884846,
+          "cpIn": -0.22731113384417562
+        },
+        "lePointsCount": 6,
+        "symMaxErr": 1.0179241121843092,
+        "symRmsErr": 0.37917856199477196,
+        "symStationsCompared": 24
+      },
+      "totalPressure": {
+        "ptInletMassAvg": 0.613378417233351,
+        "ptOutletMassAvg": 0.6126653750372163,
+        "ptLossMassAvgPa": 0.0007130421961346611,
+        "ptLossOverQinf": 0.0011641505243014875,
+        "maxCpStatic0": 0.9677984203831606,
+        "maxCpStaticIn": 0.9668732479978334,
+        "maxCpTotal0": 1.1593376005717428,
+        "maxCpTotalIn": 1.1584124281864157,
+        "minCpTotal0": 0.21054121794939518,
+        "cellsAbovePtRef0": 582,
+        "pctAbovePtRef0": 49.48979591836735,
+        "cellsAbovePtRefIn": 475,
+        "pctAbovePtRefIn": 40.39115646258503,
+        "cellsAbovePtInletMass": 445,
+        "pctAbovePtInletMass": 37.84013605442177,
+        "maxSpeedMS": 1.2780500190210313,
+        "maxSpeedCellCentroid": {
+          "x": 0.05103844955272548,
+          "y": 0.04066077087966481,
+          "z": 0.05
+        },
+        "worstCell": {
+          "cellId": 23,
+          "x": -0.002689300327345048,
+          "y": -0.007242665234449333,
+          "rFromQuarterChord": 0.2527930748648417,
+          "pStaticPa": 0.5927765324846859,
+          "dynamicPressurePa": 0.1173177478655066,
+          "speedMS": 0.4376518938478185,
+          "ptPa": 0.7100942803501925,
+          "cpStatic0": 0.9677984203831606,
+          "cpTotal0": 1.1593376005717428,
+          "cpTotalIn": 1.1584124281864157
+        },
+        "diagHelperComparison": {
+          "maxCpTotal0Diff": 0,
+          "maxCpStatic0Diff": 0,
+          "ptInletDiffPa": 0,
+          "ptOutletDiffPa": 2.0088630758863246e-10,
+          "maxCpTotalFaceLsq0": 1.1707829708661885,
+          "maxVnFaceMinusVnInterpMS": 0.12400389612529569,
+          "netMechanicalEnergyFluxW": -0.0011400957624140354
+        }
+      }
+    }
+  ],
+  "p4_gridConvergenceStudy": {
+    "evaluatedSequence": [
+      {
+        "level": "coarse (3)",
+        "ns": 24,
+        "nl": 16,
+        "h1": 0.015,
+        "R": 8,
+        "cells": 400,
+        "accepted": false,
+        "growthRateEffective": 1.391
+      },
+      {
+        "level": "medium (2)",
+        "ns": 36,
+        "nl": 24,
+        "h1": 0.01,
+        "R": 8,
+        "cells": 888,
+        "accepted": true,
+        "growthRateEffective": 1.2424
+      },
+      {
+        "level": "fine (1)",
+        "ns": 48,
+        "nl": 24,
+        "h1": 0.01,
+        "R": 8,
+        "cells": 1176,
+        "accepted": true,
+        "growthRateEffective": 1.2424
+      }
+    ],
+    "refinementRatios": {
+      "circumferential_r32": 1.5,
+      "circumferential_r21": 1.3333333333333333,
+      "radial_r32": 1.5,
+      "radial_r21": 1,
+      "firstCellHeight_r32": 1.5,
+      "firstCellHeight_r21": 1
+    },
+    "asmeVV20GciStatus": "INVALID",
+    "invalidityReasons": [
+      "Zero radial refinement between medium and fine (nl=24 -> nl=24, r_n=1.0)",
+      "Zero near-wall height refinement between medium and fine (h1=0.010 -> h1=0.010, r_h1=1.0)",
+      "Non-uniform circumferential refinement ratios (r_s=1.50 vs 1.333)",
+      "Coarsest mesh 24x16 fails mesh quality acceptance (gEff=1.3910-1.4174 > 1.30)",
+      "y+ mean = 799-1700 across all evaluated grids (outside both Low-Re y+<=1 and log-law [30, 300])"
+    ],
+    "minimumAdditionalMeshRequirements": {
+      "refinementFactor": "Constant r >= 1.3 (recommended r = 1.5) applied simultaneously to ns, nl, and 1/h1",
+      "farFieldRadius": "R >= 20c to 50c",
+      "growthRate": "<= 1.25 on all 3 grids (accepted=true)",
+      "recommendedWallFunctionTriplet": "36x24 (h1=1e-3c), 54x36 (h1=6.67e-4c), 81x54 (h1=4.44e-4c) targeting 30 <= y+ <= 300",
+      "recommendedLowReTriplet": "h1 ~ 5e-6c at Re=6e6 targeting y+ <= 1 (e.g. 64x48, 96x72, 144x108)"
+    }
+  },
+  "p5_independentChecks": [
+    {
+      "id": "P5-01",
+      "name": "Cp normalization consistency",
+      "status": "PASS",
+      "notes": "Exact analytic stagnation/freestream identity & pInletMean offset verified"
+    },
+    {
+      "id": "P5-02",
+      "name": "Pressure force integration",
+      "status": "PASS",
+      "notes": "0.000e+0 N error vs solver monitors.forces.pressure across all 11 runs"
+    },
+    {
+      "id": "P5-03",
+      "name": "Viscous force integration",
+      "status": "PASS_WITH_FINDING",
+      "notes": "Exact reproduction of UnifiedWallShear (<1e-3); revealed spurious wall-normal u.n leakage (~8.4% vector shift at AoA=10 deg)"
+    },
+    {
+      "id": "P5-04",
+      "name": "Surface normal orientation",
+      "status": "PASS",
+      "notes": "100% fluid->wall normals; Gauss closure residual 8.66e-18 to 3.19e-17"
+    },
+    {
+      "id": "P5-05",
+      "name": "Lift/drag coordinate transform",
+      "status": "PASS",
+      "notes": "Rotation parity <=1.11e-16; documented +1.935% to +2.050% bias if referenceAreaM2 omitted"
+    },
+    {
+      "id": "P5-06",
+      "name": "Experimental data mapping",
+      "status": "FAIL",
+      "notes": "Cp(x/c) INPUT_MISSING; AoA=10 deg CD overshoot +1182.8% to +1486.6% (FOU) and +2167.8% (SOU)"
+    },
+    {
+      "id": "P5-07",
+      "name": "Cp interpolation & AoA=0 symmetry",
+      "status": "PASS_INTERNAL_INPUT_MISSING_EXP",
+      "notes": "AoA=0 FOU CL=1e-6 symRMS=0.00000; SOU CL=-6e-6 symRMS=0.00001; exp Cp table INPUT_MISSING"
+    },
+    {
+      "id": "P5-08",
+      "name": "Grid convergence validity",
+      "status": "UNPROVEN_INVALID",
+      "notes": "GCI formally INVALID (r_n=1.0, r_h1=1.0, gEff>1.3 on 24x16, y+>798)"
+    },
+    {
+      "id": "P5-09",
+      "name": "Total-pressure diagnostic consistency",
+      "status": "PASS_DIAG_UNPROVEN_PHYS",
+      "notes": "Helper parity 0.00e+0 on maxCpTotal0 & ptIn; global Pt_out < Pt_in; local LE overshoot persists in BOTH cell-center (1.16-1.70) and face-LSQ (1.14-2.00)"
+    },
+    {
+      "id": "P5-10",
+      "name": "Solver terminal-state correctness",
+      "status": "PASS",
+      "notes": "CONVERGED on accepted FOU cases; productionCapable=false; physicalQualification=NOT_PROVEN; default=FIRST_ORDER_UPWIND"
+    }
+  ],
+  "p6_regressionAndIntegrity": {
+    "tscNoEmit": "EXIT_0_ZERO_ERRORS",
+    "tests": {
+      "mission014IndependentPhysicalValidation": {
+        "passed": 10,
+        "total": 10,
+        "durationSec": 127.76
+      },
+      "mission013IndependentVerification": {
+        "passed": 10,
+        "total": 10,
+        "durationSec": 331.08
+      },
+      "patch006WallTreatmentAndRelaxation": {
+        "passed": 9,
+        "total": 9,
+        "durationSec": 81.99
+      },
+      "mission010IndependentVerification": {
+        "passed": 10,
+        "total": 10,
+        "durationSec": 179.4
+      },
+      "totalPassed": 39,
+      "totalTests": 39
+    },
+    "sha256Manifest": {
+      "protectedFiles9of9Unchanged": true,
+      "mission013SourceFiles2of2Unchanged": true,
+      "mission011SourceFiles4of4Unchanged": true,
+      "historicalTestFiles3of3Unchanged": true,
+      "newTestFile": {
+        "path": "src/engine/validation/__tests__/Phase4Mission014IndependentPhysicalValidation.test.ts",
+        "sha256": "a177cd5f8c27c6a96e6e34642d865e100ac3fd41408d315a80b49cf5addaa06d"
+      },
+      "protectedFiles": {
+        "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+        "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+        "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+        "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+        "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+        "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+        "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+        "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "5e0843b44a08243632defdc66de8ff690186fd801400e4bb516acc740038035b",
+        "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3"
+      }
+    }
+  }
+}

@@ -92,18 +92,91 @@ export const ARMALY_1983_LAMINAR_BFS = {
 
 /**
  * NASA TMR / Ladson (1988) NACA 0012 experimental tripped dataset (NASA TM-4074).
+ * Note: Raw Cp(x/c) tap tables and full pointwise polar files are NOT embedded verbatim here;
+ * they are flagged explicitly as INPUT_MISSING so validation never fabricates points.
  */
 export const LADSON_1988_NACA0012 = {
   citation: 'Ladson, C. L. (1988), NASA TM-4074 / NASA TMR 2DN00',
+  title: 'Effects of Independent Variation of Mach and Reynolds Numbers on the Low-Speed Aerodynamic Characteristics of the NACA 0012 Airfoil Section',
+  authors: ['Charles L. Ladson'],
+  stableUrl: 'https://tmbwg.github.io/turbmodels/naca0012_val.html',
   type: 'EXPERIMENTAL' as const,
   reynoldsNumber: 6e6,
   machNumber: 0.15,
   angleOfAttackDeg: 10.0,
+  transitionAssumption: 'Fully turbulent boundary layer tripped near leading edge (80, 120, and 180 grit average)',
+  experimentalUncertainty: {
+    clAbs: 0.015,
+    cdAbs: 0.0002,
+    note: 'Spread across 80/120/180 grit tripped datasets in NASA TMR 2DN00'
+  },
+  dataProvenance: 'NASA_TMR_2DN00_SUMMARY_BANDS',
   clRange: [1.06, 1.09] as const,
   cdRange: [0.0117, 0.0121] as const,
   referenceCl: 1.075,
   referenceCd: 0.0119,
+  surfaceCpTapTableStatus: 'INPUT_MISSING' as const,
+  pointwisePolarFileStatus: 'INPUT_MISSING' as const,
+  polarGuidanceBands: [
+    {
+      angleOfAttackDeg: 0.0,
+      clExpected: 0.0,
+      clToleranceAbs: 0.01,
+      cdRange: [0.0078, 0.0083] as const,
+      cdReference: 0.00805,
+      cmExpected: 0.0,
+      provenance: 'NASA_TMR_2DN00_SUMMARY_BAND' as const
+    },
+    {
+      angleOfAttackDeg: 2.0,
+      clRange: [0.21, 0.24] as const,
+      clExpected: 0.225,
+      cdRange: [0.0080, 0.0087] as const,
+      cdReference: 0.00835,
+      cmExpected: 0.0,
+      provenance: 'NASA_TMR_2DN00_APPROXIMATE_BAND_NOT_VERBATIM_TAP' as const
+    },
+    {
+      angleOfAttackDeg: 5.0,
+      clRange: [0.54, 0.58] as const,
+      clExpected: 0.56,
+      cdRange: [0.0089, 0.0096] as const,
+      cdReference: 0.00925,
+      cmExpected: 0.0,
+      provenance: 'NASA_TMR_2DN00_APPROXIMATE_BAND_NOT_VERBATIM_TAP' as const
+    },
+    {
+      angleOfAttackDeg: 10.0,
+      clRange: [1.06, 1.09] as const,
+      clExpected: 1.075,
+      cdRange: [0.0117, 0.0121] as const,
+      cdReference: 0.0119,
+      cmExpected: 0.0,
+      provenance: 'NASA_TMR_2DN00_SUMMARY_BAND' as const
+    }
+  ],
   validationScope: '2D_RANS_EXT_AERO_NOT_3D_DNS' as const
+} as const;
+
+/**
+ * Gregory & O'Reilly (1970) ARC R&M 3726 NACA 0012 experimental pressure dataset provenance.
+ * Tabulated Cp(x/c) tap coordinates are explicitly marked INPUT_MISSING until raw file ingestion.
+ */
+export const GREGORY_OREILLY_1970_NACA0012 = {
+  citation: "Gregory, N. & O'Reilly, C. L. (1970), ARC R&M 3726",
+  title: 'Low-Speed Aerodynamic Characteristics of NACA 0012 Aerofoil Section, Including the Effects of Upper-Surface Roughness Simulating Hoar Frost',
+  authors: ['N. Gregory', "C. L. O'Reilly"],
+  stableUrl: 'https://tmbwg.github.io/turbmodels/naca0012_val.html',
+  type: 'EXPERIMENTAL' as const,
+  reynoldsNumber: 3e6,
+  machNumber: 0.16,
+  transitionAssumption: 'Fixed transition near leading edge (tripped boundary layer)',
+  experimentalUncertainty: {
+    cpNote: 'Preferred by NASA TMR for 2D Cp(x/c) leading-edge suction validation; raw tap table not bundled'
+  },
+  dataProvenance: 'PROVENANCE_METADATA_ONLY',
+  surfaceCpTapTableStatus: 'INPUT_MISSING' as const,
+  conditionMismatchNote: 'Re=3e6 differs from Ladson Re=6e6; comparing Re=6e6 runs directly against Gregory & O’Reilly must be flagged REFERENCE_CONDITION_MISMATCH.'
 } as const;
 
 /**

@@ -1,0 +1,333 @@
+{
+  "missionId": "SECP-PHASE4-CFD-PATCH006-INDEPENDENT-QUALIFICATION-AND-REGRESSION-RECONCILIATION-007",
+  "generatedAt": "2026-12-26T09:18:00Z",
+  "finalVerdict": "QUALIFICATION_PARTIAL",
+  "preservedInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "protectedFilesModified": 0,
+    "patch006FilesModifiedInMission007": 0,
+    "existingTestAssertionsModified": 0
+  },
+  "dimensionalQualification": {
+    "sourceIntegrity": "VERIFIED_INTACT",
+    "mathematicalCorrectness": "VERIFIED_PARTIAL",
+    "numericalStability": "PASS",
+    "linearConvergence": "PASS",
+    "outerIterationConvergence": "PASS_ON_FIXED_VELOCITY_CASES_LIMITED_ON_CONTINUATION_AND_STATIC_PRESSURE_INLET",
+    "massConservation": "PASS",
+    "referenceAgreement": "NOT_PROVEN",
+    "physicalQualification": "NOT_PROVEN",
+    "productionReadiness": "NOT_PRODUCTION_CAPABLE"
+  },
+  "p0IntegrityAndReconciliation": {
+    "protectedFilesMatched": 9,
+    "protectedFilesTotal": 9,
+    "patch006FilesMatched": 8,
+    "patch006FilesTotal": 8,
+    "patch006ReportsVerifiedOnDisk": [
+      "docs/SECP-PHASE4-CFD-WALL-TREATMENT-AND-RELAXATION-PATCH-006.json",
+      "docs/SECP-PHASE4-CFD-WALL-TREATMENT-AND-RELAXATION-PATCH-006.md"
+    ],
+    "priorPatch006ReportDiscrepanciesCorrected": [
+      {
+        "field": "verificationLedger.Phase4CfdWallTreatmentAndRelaxation004.test.ts",
+        "patch006Claim": "3/7",
+        "mission007Observed": "0/4 (4 it() blocks total: P0/P1, P1, P2, P0/P3; all 4 fail due to intentional pre-patch baseline assertions)"
+      },
+      {
+        "field": "verificationLedger.Phase4CfdSstKomegaMathAudit003.test.ts",
+        "patch006Claim": "Not included in Patch-006 ledger batch",
+        "mission007Observed": "8/10 PASS (2 fails: pre-patch BFS Xr/H=1.5897 baseline & NACA 100-iter non-convergence assumption)"
+      }
+    ],
+    "priorPatch006ErrorReconciliation": [
+      "Pre-reset RPC::DEADLINE_EXCEEDED: caused by concurrent heavy TypeScript + Vitest runs; mitigated in Mission 007 by strict sequential execution.",
+      "Initial lint_applet error at SstWallDistance.ts(66,20): TS strict null guard resolved cleanly; verified tsc --noEmit exits 0.",
+      "Initial SstKomega.test.ts failure on geometry-less mock mesh: resolved by hasFaceGeometry check returning 0.1 fallback while preserving strict positivity on geometric walls.",
+      "Initial sha256sum path typo for ProductionArtifactValidator.ts and EnergyEquationSolver.ts: corrected exact paths under src/engine/release/ and src/engine/cfd3d/solvers/thermal/, yielding exit 0."
+    ]
+  },
+  "p1HistoricalRegressionReconciliation": {
+    "totalFilesTested": 19,
+    "filesFullyPassing": 13,
+    "filesWithHistoricalAssertions": 6,
+    "totalTestsExecuted": 127,
+    "testsPassed": 116,
+    "testsFailed": 11,
+    "trueCodeRegressions": 0,
+    "unresolvedFailures": [
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdConvergenceProvenanceRemediation001.test.ts",
+        "testId": "P0-2B (line 528)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "|farOmegaSmall - farOmegaLarge| / farOmegaSmall < 0.20 at maxIterations=2 on R=8 vs R=32 O-grids",
+        "prePatch": "< 0.20 (masked by explicit 0.6 double-relaxation lag)",
+        "postPatchObserved": "0.2540 (farOmS=91.286, farOmL=68.101 at 2 iters; 0.4986 at 30 iters)",
+        "proof": "Outer cell radial thickness scales 4x with R=32 vs R=8, increasing physical freestream residence time for d(omega)/dt = -beta2*omega^2 across the outer cell. Fixed-cell duct invariance (ductA vs ductB) remains < 1e-12 and farNut diff is 6.0% (< 20%)."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts",
+        "testId": "WSC-2 (line 335)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "g16.hist.energy.tkeEquationRelativeError < g8.hist.energy.tkeEquationRelativeError",
+        "prePatch": "Monotonic decrease 8x4 -> 16x8 -> 40x8 under double-relaxation pacing",
+        "postPatchObserved": "8x4: 3.485e-6 (30 iters, kPdeRes=3.99e-6); 16x8: 1.701e-4 (37 iters, kPdeRes=1.36e-4); 40x8: 2.291e-4 (74 iters, kPdeRes=2.34e-4)",
+        "proof": "Coarse 8x4 hits minIterations=30 and solves k deeper than 16x8/40x8 which stop immediately when momentum tolerance is met. All three have < 0.025% TKE imbalance (200x below 0.05 gate); assertion conflated iterative stopping depth with truncation error."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdBfsRootCauseIsolation002.test.ts",
+        "testId": "BFS-002-P2A (line 107)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "xrU closeTo(1.5897, 2), max(nut/mu) > 5000, min(omega) < 100",
+        "prePatch": "Xr/H=1.5897, nut/mu>5000, minOmega<100",
+        "postPatchObserved": "Xr/H=2.6651, nut/mu max=554.20, minOmega=392.27",
+        "proof": "Pinned pre-patch stagnation omega_P collapse and eddy-viscosity runaway."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+        "testId": "BFS comparison (line 482)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "rLog.xrU closeTo(1.5897, 2), kLogMax > 10.0, omLogMin < 50.0",
+        "prePatch": "Xr/H=1.5897, kMax>10, omMin<50",
+        "postPatchObserved": "Xr/H=2.6651, kMax=6.464, omMin=392.27",
+        "proof": "Pinned pre-patch BFS runaway baseline."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+        "testId": "NACA 100-iter inner vs outer residual (line 612)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "sstDiagnosticCapture[100] toBeDefined() (expected NACA 0012 not to converge within 100 iters)",
+        "prePatch": "Did not converge by iter 100 due to double relaxation (converged at iter 217)",
+        "postPatchObserved": "Converges at iteration 71; capture[100] is undefined because loop terminated cleanly",
+        "proof": "Removing DEF-SST-RELAX-01 double relaxation accelerated NACA convergence from 217 to 71 iterations."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxation004.test.ts",
+        "testId": "P0/P1 (line 95)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "solLog.solutionStateHash startsWith('b76dafae2cc50db6')",
+        "prePatch": "b76dafae2cc50db6... (Xr/H=1.5897)",
+        "postPatchObserved": "Hash updated cleanly under Patch-006 (Xr/H=2.6651)",
+        "proof": "Pinned exact pre-patch solution SHA prefix."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxation004.test.ts",
+        "testId": "P1 (line 219)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "sysStag[1].rhs.get(1) < 1.0 at u=1e-7, k=10",
+        "prePatch": "< 1.0 (stagnation collapse DEF-SST-WALL-01)",
+        "postPatchObserved": "8870.3709 (Menter u_tau* = max(u_tau, betaStar^0.25 * sqrt(k)))",
+        "proof": "Explicitly documented the stagnation collapse bug fixed in Patch-006."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxation004.test.ts",
+        "testId": "P2 (line 417)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "|om1AfterDouble - targetOm1|/targetOm1 closeTo(0.04, 3)",
+        "prePatch": "0.04 relative lag against velocity-only targetOm1",
+        "postPatchObserved": "0.020526 against continuous k-coupled Menter targetOm1",
+        "proof": "Expected value assumed pre-patch velocity-only omega_P target."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxation004.test.ts",
+        "testId": "P0/P3 (line 457)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "sol100.converged === false and hash 6af187223579f783...",
+        "prePatch": "converged=false at maxIterations=100",
+        "postPatchObserved": "converged=true at iteration 71",
+        "proof": "Pinned pre-patch 100-iter non-convergence."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdCorrectionBlueprint005.test.ts",
+        "testId": "P2/P4-4 (line 347)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "omSysZero.matrix.rowAccess(1).size > 1 at u=0, k=10",
+        "prePatch": "row size > 1 (omitted from wall Dirichlet override at exact zero velocity)",
+        "postPatchObserved": "row size === 1 (continuous Dirichlet override active at u=0)",
+        "proof": "Explicitly documented pre-patch discontinuity fixed in Patch-006."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdCorrectionBlueprint005.test.ts",
+        "testId": "P2/P4-5 (line 400)",
+        "classification": "OBSOLETE_ASSERTION",
+        "assertion": "omSys.rhs.get(0) closeTo(530.497, 10)",
+        "prePatch": "530.497 (velocity-only area-weighted average)",
+        "postPatchObserved": "1663.0677 (continuous max(omega_vis, omega_log) area-weighted average)",
+        "proof": "Pinned pre-patch corner wall omega_P formula before Menter blending."
+      }
+    ]
+  },
+  "p2BoundaryConditionAudit": {
+    "neighborMinus1Guard": "PASS (neighborId !== -1 checked before boundary branches in Poisson, fluxes, gradients, momentum)",
+    "pressureInlet": {
+      "laminarPoiseuille_dp2Pa_500iter": {
+        "converged": true,
+        "iterations": 77,
+        "maxVelocityMS": 0.5004,
+        "analyticPoiseuilleMaxMS": 0.5000,
+        "relMassImbalance": 2.01e-16
+      },
+      "turbulentChannel_dp2Pa_500iter": {
+        "converged": false,
+        "iterations": 500,
+        "maxVelocityMS": 10.4878,
+        "relMassImbalance": 0.0,
+        "physicalFinding": "PRESSURE_INLET applies static pressure p_bc directly without Bernoulli total-pressure drop p = p0 - 0.5*rho*U^2, so low-friction turbulent channels accelerate to ~10.5 m/s until turbulent wall shear balances dP/L."
+      }
+    },
+    "wallSlipAndSymmetry": {
+      "axisAlignedPlugFlow": { "converged": true, "minU": 2.0, "maxU": 2.0, "wallFacesAudited": 0, "slipWallLeak": 0.0 },
+      "inclined30DegSlip": {
+        "converged": true,
+        "maxSlipFaceFlux": 0.0,
+        "maxSlipNormalCellVel": 1.238e-5,
+        "finding": "Zero normal flux is enforced strictly on boundary faces; zero normal gradient on all velocity components leaves O(1e-5) normal cell-center component on rotated grids."
+      }
+    },
+    "wallMovingCouette": {
+      "converged": true,
+      "iterations": 197,
+      "uProfileBottomToTop": [0.125, 0.375, 0.625, 0.875, 1.125, 1.375, 1.625, 1.875],
+      "analyticMatch": "Exact linear Couette cell-center profile (j+0.5)/8 * 2.0",
+      "relMassImbalance": 0.0
+    },
+    "farfieldAndPressureFarfield": {
+      "converged": true,
+      "iterations": 30,
+      "relMassImbalance": 4.13e-14,
+      "turbulenceDecayNote": "SstKomegaModel.ts:619 classifies FARFIELD/PRESSURE_FARFIELD as DIRICHLET for k/omega; convective outflow uses owner cell (flux >= 0), while boundary diffusion toward inlet values remains active on outflow faces."
+    },
+    "outletBackflow": {
+      "converged": true,
+      "iterations": 38,
+      "outletFluxMin": -0.003431,
+      "outletFluxMax": 0.024931,
+      "relMassImbalance": 1.07e-14
+    },
+    "pureNeumannPoisson": {
+      "converged": true,
+      "iterations": 106,
+      "poissonConverged": true,
+      "relMassImbalance": 0.0
+    }
+  },
+  "p3MassConservationAudit": {
+    "method": "Independent evaluation directly from solved faceFluxes without outlet scaling or velocity substitution",
+    "outletScalingEnabled": false,
+    "cases": [
+      { "case": "Poiseuille (PRESSURE_INLET/OUTLET)", "rawInlet": 0.0172548, "rawOutlet": 0.0172548, "signedBoundaryFlux": -2.82e-18, "relImbalance": 2.01e-16, "sumAbsCellDefect": 7.56e-16 },
+      { "case": "Couette (WALL_MOVING)", "rawInlet": 0.0122500, "rawOutlet": 0.0122500, "signedBoundaryFlux": 0.0, "relImbalance": 0.0, "sumAbsCellDefect": 5.07e-18 },
+      { "case": "Slip Channel (WALL_SLIP)", "rawInlet": 0.0980000, "rawOutlet": 0.0980000, "signedBoundaryFlux": 0.0, "relImbalance": 0.0, "sumAbsCellDefect": 3.14e-17 },
+      { "case": "Mixed Farfield (2.0, 0.5)", "rawInlet": 0.6125000, "rawOutlet": 0.6125000, "signedBoundaryFlux": -2.55e-14, "relImbalance": 4.13e-14, "sumAbsCellDefect": 5.46e-13 },
+      { "case": "Outlet Backflow", "rawInlet": 0.0490000, "rawOutlet": 0.0490000, "signedBoundaryFlux": 0.0, "relImbalance": 1.07e-14, "sumAbsCellDefect": null },
+      { "case": "Pure-Neumann Lid Cavity", "rawInlet": 0.0, "rawOutlet": 0.0, "signedBoundaryFlux": 0.0, "relImbalance": 0.0, "sumAbsCellDefect": 2.39e-17 },
+      { "case": "BFS L-Shaped Baseline", "rawInlet": null, "rawOutlet": null, "signedBoundaryFlux": null, "relImbalance": 4.39e-16, "sumAbsCellDefect": null },
+      { "case": "NACA 0012 (24x16)", "rawInlet": 4.8610885, "rawOutlet": 4.8610885, "signedBoundaryFlux": -1.29e-13, "relImbalance": 2.65e-14, "sumAbsCellDefect": 2.05e-14 },
+      { "case": "NACA 0012 (32x24)", "rawInlet": null, "rawOutlet": null, "signedBoundaryFlux": null, "relImbalance": 1.63e-14, "sumAbsCellDefect": null }
+    ]
+  },
+  "p4BfsQualification": {
+    "benchmarkId": "L3-BFS-3D",
+    "reference": "Driver & Seegmiller (1985), ER=1.125, Re_H=36000, Xr/H=6.26 +/- 0.10",
+    "baseline": {
+      "grid": "6+24 x 4+8 x 1",
+      "converged": true,
+      "iterations": 104,
+      "xrOverH": 2.6651,
+      "relativeErrorVsRef": 0.5743,
+      "massRelImbalance": 4.39e-16,
+      "yPlus": { "min": 18.56, "max": 845.75, "mean": 486.49 },
+      "regimeCounts": { "viscousSublayer": 0, "transitionalBuffer": 1, "logLawLayer": 27, "excessiveYPlus": 36 },
+      "wallTreatmentCompatible": false,
+      "nutOverMuMax": 554.20,
+      "nutOverMuMean": 94.61,
+      "omegaMin": 392.27,
+      "omegaMax": 7100.46,
+      "kPdeResidual": 5.175e-6,
+      "omegaPdeResidual": 1.883e-9,
+      "omegaBcResidual": 0.0
+    },
+    "meshRefinementStudy": {
+      "levels": [
+        { "level": "COARSE", "cells": 152, "xrOverH": 1.3634, "converged": true },
+        { "level": "MEDIUM", "cells": 342, "xrOverH": 2.4272, "converged": true },
+        { "level": "FINE", "cells": 608, "xrOverH": 2.9552, "converged": true }
+      ],
+      "observedOrder": 2.435,
+      "extrapolatedXrOverH": 3.4755,
+      "gciFinePercent": 22.0084,
+      "asymptoticRangeRatio": 0.7337,
+      "meshConverged": false
+    },
+    "verdict": "NOT_PROVEN",
+    "rootCausesOfPhysicalGap": [
+      "Coarse uniform vertical cells yield excessive y+ (up to 845.75) violating wall-function range on 37/64 wall faces.",
+      "FIRST_ORDER_UPWIND false numerical diffusion shortens the shear-layer separation bubble.",
+      "Uniform plug inlet profile u=10.0 without upstream developed boundary layer profile."
+    ]
+  },
+  "p5Naca0012Qualification": {
+    "benchmarkId": "L4-NACA0012-SST",
+    "reference": "Ladson (1988) / NASA TMR, AoA=10 deg, Re=6e6, M=0.15, CL_ref=1.075, CD_ref=0.0119",
+    "gridSweep": [
+      { "grid": "11x10", "cells": 170, "converged": true, "iterations": 38, "CL": 0.9006, "CD": 0.2138, "Cm": 0.0496 },
+      { "grid": "16x11", "cells": 187, "converged": true, "iterations": 39, "CL": 0.9020, "CD": 0.2123, "Cm": 0.0501 },
+      { "grid": "24x16", "cells": 400, "converged": true, "iterations": 71, "CL": 0.9239, "CD": 0.1868, "Cm": 0.0529 },
+      { "grid": "32x24", "cells": 792, "converged": true, "iterations": 90, "CL": 0.9486, "CD": 0.1665, "Cm": 0.0550 }
+    ],
+    "baseline24x16Details": {
+      "clRelError": 0.1405,
+      "cdRelError": 14.6938,
+      "cdPressure": 0.1828,
+      "cdViscous": 0.003918,
+      "pressureCorrectionAmplitudePa": 0.001305,
+      "pressureCorrectionThresholdPa": 0.030625,
+      "continuationClDelta50Iter": 0.002008,
+      "isContinuationStable": false,
+      "kPdeResidual": 3.782e-5,
+      "omegaPdeResidual": 2.144e-7,
+      "omegaBcResidual": 0.0,
+      "yPlus": { "min": 4.59, "max": 156.63, "mean": 85.71 },
+      "wallTreatmentCompatible": false,
+      "ogridAccepted": false,
+      "gci": { "meshConverged": false, "monotonicityRatio": 16.0804, "asymptoticRange": 0.1434 }
+    },
+    "verdict": "NOT_PROVEN"
+  },
+  "p6VerificationLedger": [
+    { "batch": "Build: compile_applet", "exitCode": 0, "summary": "PASS" },
+    { "batch": "Lint: lint_applet (timeout 120 tsc --noEmit)", "exitCode": 0, "summary": "PASS (0 errors)" },
+    { "batch": "Vitest Batch 1 (Patch006 + PhysicalBenchmarkQualification001)", "exitCode": 0, "summary": "2/2 files, 15/15 PASS" },
+    { "batch": "Vitest Batch 2 (SstKomega, SstAdversarial, SECP082*, TurbulenceBattery)", "exitCode": 0, "summary": "5/5 files, 33/33 PASS" },
+    { "batch": "Vitest Batch 3 (Gate350ExecutorBinding, ProductionCertificationFailClosed, Gap011ClosureGate)", "exitCode": 0, "summary": "3/3 files, 25/25 PASS" },
+    { "batch": "Vitest Batch 4 (Phase4Sst3DMomentum001, WallTreatmentCfEnergy001, WallShearCoupling001)", "exitCode": 1, "summary": "2/3 files, 14/15 PASS (1 historical fail WSC-2)" },
+    { "batch": "Vitest Batch 5 (Naca0012RootCause001, BfsRootCause002, SstKomegaMathAudit003)", "exitCode": 1, "summary": "1/3 files, 17/20 PASS (3 historical baseline fails)" },
+    { "batch": "Vitest Batch 6 (WallTreatment004, Blueprint005, ConvergenceProvenance001)", "exitCode": 1, "summary": "0/3 files, 12/19 PASS (7 historical baseline fails)" }
+  ],
+  "sha256Manifest": {
+    "protectedFiles": {
+      "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+      "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+      "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+      "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "5e0843b44a08243632defdc66de8ff690186fd801400e4bb516acc740038035b",
+      "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3"
+    },
+    "patch006Files": {
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "573d40b56cd2c2ab1d67b5264c02b822acac60b00ec5bfe1032b25a8d0ebcf41",
+      "src/engine/cfd3d/Fvm3DMeshGenerator.ts": "7cdbfb47620c82f78328c698edf7b36a6f86e4e306c91c72ec92a21285c8b347",
+      "src/engine/cfd3d/Fvm3DTypes.ts": "ec1526dcccb783bd73e213ce0ab9828c31f2c8235a2503852e7255ec75ecff26",
+      "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "119cfbc86e49e50ede329d4d9ab090cb11cb6f5c658f4ec8408e76ad86dc50bc",
+      "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "fee1aeee95366f96ea8e78c4a125da79b1594e87a4650f2eb56b8461fdc5c15d",
+      "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "d3c6a4298c0728b6ff84e9cc929bf0e5289194f35dc13e1f37f69d9cc8d68eb6",
+      "src/engine/cfd3d/solvers/rans/SstWallDistance.ts": "71ffa2c9e0d6cb4f1da840f37a289792613debb3dfddb6c7bf36db4839d64127",
+      "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts": "f6f436e71ed7d5a639aee357aaa20a4600f9d319d1ea8af1e987b1b94df0aa94"
+    }
+  }
+}

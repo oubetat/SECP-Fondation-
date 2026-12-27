@@ -197,6 +197,10 @@ export function computeNormalWallDistance(
   ) {
     throw new Error('[INVALID_WALL_DISTANCE] Non-finite or missing cell/face centroid or normal.');
   }
+  const normLen = Math.hypot(faceNormal.x, faceNormal.y, faceNormal.z);
+  if (!Number.isFinite(normLen) || normLen <= 1e-12) {
+    throw new Error(`[INVALID_WALL_NORMAL] Degenerate or zero-length face normal (|n|=${normLen}).`);
+  }
   const dx = faceCentroid.x - cellCentroid.x;
   const dy = faceCentroid.y - cellCentroid.y;
   const dz = faceCentroid.z - cellCentroid.z;
@@ -247,9 +251,26 @@ export function evaluateUnifiedWallFace(
     throw new Error(`[INVALID_MATERIAL_PROPERTIES] rho must be > 0 and mu >= 0 (got rho=${rho}, mu=${mu}).`);
   }
   const dWall = computeNormalWallDistance(cellCentroid, face.centroid, face.normal);
+  const normLen = Math.hypot(face.normal.x, face.normal.y, face.normal.z);
+  if (!Number.isFinite(normLen) || normLen <= 1e-12) {
+    throw new Error(
+      `[INVALID_WALL_NORMAL] Degenerate or zero-length face normal on face ${face.faceId}: n=(${face.normal.x}, ${face.normal.y}, ${face.normal.z}).`
+    );
+  }
+  if (Math.abs(normLen - 1.0) > 1e-2) {
+    throw new Error(
+      `[INVALID_WALL_NORMAL] Non-unit face normal on face ${face.faceId}: |n|=${normLen} (expected unit vector).`
+    );
+  }
   const uWall = face.u_bc ?? 0.0;
   const vWall = face.v_bc ?? 0.0;
   const wWall = face.w_bc ?? 0.0;
+
+  if (!Number.isFinite(uWall) || !Number.isFinite(vWall) || !Number.isFinite(wWall)) {
+    throw new Error(
+      `[NON_FINITE_WALL_SHEAR] Non-finite wall boundary velocity on face ${face.faceId}: u_bc=(${uWall}, ${vWall}, ${wWall}).`
+    );
+  }
 
   const du = uCell - uWall;
   const dv = vCell - vWall;
@@ -279,7 +300,7 @@ export function evaluateUnifiedWallFace(
   let tauWallPa = 0.0;
   let muWallPaS = safeMu;
 
-  if (uTanMag > 1e-12) {
+  if (uTanMag > 0.0) {
     if (validatedMode === 'LAMINAR' || validatedMode === 'WALL_RESOLVED_LOW_RE') {
       // No-slip molecular viscous sublayer / laminar wall law: nut|_wall = 0
       tauWallPa = safeMu * (uTanMag / dWall);
@@ -287,23 +308,32 @@ export function evaluateUnifiedWallFace(
       yPlus = nu > 0 ? (uTau * dWall) / nu : 0.0;
       muWallPaS = safeMu;
     } else {
-      // Standard equilibrium log-law wall function with smooth sublayer branch below y+ = 11.225
-      uTau = Math.max(uTanMag * 0.05, 1e-4);
-      for (let it = 0; it < 12; it++) {
-        const ypIter = nu > 0 ? (uTau * dWall) / nu : 0.0;
-        if (ypIter > Y_PLUS_SUBLAYER_LOG_SWITCH) {
-          uTau = (uTanMag * KAPPA) / Math.max(Math.log(E_WALL * ypIter), 0.5);
-        } else {
-          uTau = Math.sqrt(Math.max((nu * uTanMag) / dWall, 1e-12));
-        }
-      }
-      yPlus = nu > 0 ? (uTau * dWall) / nu : 0.0;
-      if (yPlus > Y_PLUS_SUBLAYER_LOG_SWITCH) {
-        tauWallPa = safeRho * uTau * uTau;
-        muWallPaS = Math.max(safeMu, (tauWallPa * dWall) / uTanMag);
-      } else {
+      // Continuous equilibrium log-law wall function with exact linear sublayer branch for y+ <= 11.225
+      const uTauLam = Math.sqrt(Math.max((nu * uTanMag) / dWall, 0.0));
+      const ypLam = nu > 0 ? (uTauLam * dWall) / nu : 0.0;
+      if (ypLam <= Y_PLUS_SUBLAYER_LOG_SWITCH) {
+        uTau = uTauLam;
+        yPlus = ypLam;
         tauWallPa = safeMu * (uTanMag / dWall);
         muWallPaS = safeMu;
+      } else {
+        uTau = Math.max(uTanMag * 0.05, uTauLam);
+        for (let it = 0; it < 12; it++) {
+          const ypIter = nu > 0 ? (uTau * dWall) / nu : 0.0;
+          if (ypIter > Y_PLUS_SUBLAYER_LOG_SWITCH) {
+            uTau = (uTanMag * KAPPA) / Math.max(Math.log(E_WALL * ypIter), 0.5);
+          } else {
+            uTau = uTauLam;
+          }
+        }
+        yPlus = nu > 0 ? (uTau * dWall) / nu : 0.0;
+        if (yPlus > Y_PLUS_SUBLAYER_LOG_SWITCH) {
+          tauWallPa = safeRho * uTau * uTau;
+          muWallPaS = Math.max(safeMu, (tauWallPa * dWall) / uTanMag);
+        } else {
+          tauWallPa = safeMu * (uTanMag / dWall);
+          muWallPaS = safeMu;
+        }
       }
     }
   }
@@ -323,9 +353,11 @@ export function evaluateUnifiedWallFace(
   }
 
   const diffusionConductance = (muWallPaS * face.area) / Math.max(dWall, 1e-6);
-  const forceFluidX = diffusionConductance * (uWall - uCell);
-  const forceFluidY = diffusionConductance * (vWall - vCell);
-  const forceFluidZ = diffusionConductance * (wWall - wCell);
+  // Mission 016 Phase B repair: project relative velocity strictly onto local wall-tangent plane
+  // so any spurious wall-normal velocity component (u_rel . n) cannot generate viscous wall traction.
+  const forceFluidX = -diffusionConductance * uTanX;
+  const forceFluidY = -diffusionConductance * uTanY;
+  const forceFluidZ = -diffusionConductance * uTanZ;
 
   const regime = classifyYPlusRegime(yPlus);
   const compatible = isYPlusCompatibleWithMode(validatedMode, yPlus);

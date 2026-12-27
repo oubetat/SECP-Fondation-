@@ -1,0 +1,210 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-SST-TVD-AND-RHIE-CHOW-REMEDIATION-BLUEPRINT-010",
+  "generatedAt": "2026-12-26T02:58:00-08:00",
+  "missionType": "READ_ONLY_ROOT_CAUSE_REMEDIATION_BLUEPRINT",
+  "basedOnMission": "SECP-PHASE4-CFD-NACA0012-STAGNATION-PRESSURE-AND-SST-TVD-DIVERGENCE-ROOT-CAUSE-009",
+  "sourceFilesModified": 0,
+  "finalVerdict": "BLUEPRINT_COMPLETE",
+  "authorizationGate": "PATCH_AUTHORIZATION_REQUIRED",
+  "preservedInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "protectedFilesCount": 9,
+    "patch006FilesCount": 8,
+    "historicalTestsModified": 0,
+    "productionCertificationFilesModified": 0
+  },
+  "p0SstTvdPositivePreservingTransport": {
+    "rootDefectsMapped": [
+      {
+        "file": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+        "lines": "745-750",
+        "defect": "Explicit deferred TVD flux b[upwindId] -= deltaF; b[downwindId] += deltaF drives RHS b[i] < 0 even when requireNonNegativeScalar/requireStrictlyPositiveScalar are true (lines 92-93 are declared but never enforced)."
+      },
+      {
+        "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+        "lines": "314-317, 345, 351, 544, 564-569, 574",
+        "defect": "CD_komega (line 314) is floored at 1e-10 only for F1 term3; crossDiffusion (line 345) divides directly by max(omega, 1e-10) with NO upper bound; negative cross-diffusion linearization (line 568) divides by max(omega, 1e-10) a SECOND time creating O(1/omega^2) stiffness; omegaProduction (line 351) abruptly drops to 0 when mutVal <= 1e-12."
+      },
+      {
+        "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+        "lines": "1255-1274",
+        "defect": "Silent clamping Math.max(rawK, 1e-10) and Math.max(rawOmega, 1e-10) hides negative raw linear solutions, only increments an aggregate turbulenceClamped counter, and feeds omega=1e-10 back into SstKomegaModel.evaluate() where CD explodes to 1.70e14."
+      }
+    ],
+    "mathematicalDerivation": {
+      "discreteBalance": "For cell P with neighbor N and outward mass flux F_f = rho * u_f · S_f: a_P^FOU phi_P = sum_N a_N^FOU phi_N + Sc*V_P + Sp*phi_P*V_P + sum_f q_f^TVD + sum_f q_f^nonorth, where a_P^FOU = sum_N a_N^FOU + max(F_f, 0)_bc + diff_bc and a_N^FOU = D_f + max(-F_f, 0) >= 0 (guaranteed M-matrix).",
+      "tvdDeferredFlux": "For internal face f from upwind cell U to downwind cell D (|F_f| > 0): deltaF = |F_f| * alpha_f * (phi_D^* - phi_U^*), where 0 <= alpha_f <= 1 is the bounded Sweby weight from computeTvdFaceReconstruction. Conservation identity: contribution to U is -deltaF, contribution to D is +deltaF, exact sum = 0.",
+      "patankarPositivePreservingSplit": {
+        "criterion": "When requireNonNegativeScalar || requireStrictlyPositiveScalar is true, decompose each face deferred contribution s_i = (-deltaF if i=U, +deltaF if i=D) using Patankar's strictly positivity-preserving linearization evaluated at the lagged strictly positive iterate phi_i^* > 0:",
+        "equations": {
+          "if_s_i_ge_0": "Add explicitly to RHS: b[i] += s_i  (preserves b[i] >= 0).",
+          "if_s_i_lt_0": "Move implicitly to diagonal: A[i,i] += (-s_i) / max(phi_i^*, phi_eps_pos)  (preserves A[i,i] > 0, diagonal dominance, and b[i] >= 0)."
+        },
+        "globalConservationProof": {
+          "exactAtFixedPoint": "At steady fixed-point convergence (phi_i = phi_i^*), ( (-s_i)/phi_i^* ) * phi_i = -s_i on the LHS, which equals +s_i on the RHS. Hence sum_{faces} [(-deltaF) + (+deltaF)] = 0 to machine precision (~1e-15).",
+          "importantTransientCaveat": "During outer iterations where phi_i != phi_i^*, face-wise Patankar splitting on U vs D yields transient telescoping residual (s_i * (1 - phi_i/phi_i^*)). To preserve STRICT conservation at every single iteration as well as M-matrix positivity, offer/specify the two-tier formulation: (Tier A - Conservative Flux Limiter Blending, RECOMMENDED PRIMARY): scale alpha_f per cell by Patankar-style positivity factor theta_U = min(1, phi_U^* * a_P_U / max(sum_{outflow, deltaF>0} deltaF, 1e-30)) so b[U] >= 0 symmetrically across BOTH faces (U gets -theta_f*deltaF, D gets +theta_f*deltaF, EXACT conservation = 0 at EVERY iteration!); (Tier B - Patankar Diagonal Split on residual negative deltaF): only when a face cannot be reduced symmetrically (e.g. negative non-orthogonal cross-diffusion qNonOrth), split negative q_i onto diagonal and log transient deferred imbalance explicitly in diagnostics."
+        },
+        "mMatrixPositivityTheorem": "If A has positive diagonal, non-positive off-diagonals, strict or irreducible diagonal dominance, and b >= 0 with at least one Dirichlet/positive source entry, then A is an M-matrix with A^{-1} >= 0, guaranteeing raw phi = A^{-1} b >= 0 (strictly > 0 when b > 0 on connected graph) BEFORE any clamping."
+      },
+      "sourceLinearizationCoefficients": {
+        "kEquation": {
+          "Sc": "max(P_k, 0) >= 0",
+          "Sp": "-betaStar * rho * omega^* <= 0  => moved implicitly to diagonal: A[i,i] += betaStar * rho * omega^* * V_i",
+          "check": "P_k = min(mut * S^2, 10 * betaStar * rho * k^* * omega^*) >= 0. Always preserves b_k >= 0 and M-matrix dominance."
+        },
+        "omegaEquation": {
+          "Sc": "max(P_omega, 0) + max(CD_pos, 0) >= 0",
+          "Sp": "-beta * rho * omega^* + min(CD, 0) / omega^* <= 0  => moved implicitly to diagonal: A[i,i] += (beta * rho * omega^* + max(-CD, 0) / omega^*) * V_i",
+          "pOmegaZeroMutFix": "Replace line 351 (mutVal > 1e-12 ? (alpha*rho*pk)/mutVal : 0) with continuous unclipped limit: when pkRaw <= 10*betaStar*rho*k*omega and mutVal <= 1e-12, use gamma * rho * S^2 (Menter 2003 exact algebraic cancellation of mut); when limiter active, use alpha * 10 * betaStar * rho^2 * k * omega / max(mutVal, 1e-30) bounded by physical Kolmogorov/wall scale."
+        }
+      },
+      "crossDiffusionDenominatorAnalysis": {
+        "formula": "CD = 2 * (1 - F1) * rho * sigmaOmega2 * (gradK · gradOmega) / omega",
+        "failureMechanism": "When rawOmega becomes negative and is clamped to omega_floor = 1e-10 while gradK · gradOmega remains O(1e3), CD scales as O(1/omega_floor) ~ 1e14. Simultaneously Sp_CD = min(CD, 0)/omega scales as O(1/omega_floor^2) ~ 1e20 when gradK · gradOmega < 0.",
+        "distinctionPhysicalVsArbitraryFloor": {
+          "physicalLowerScale": "omega_phys_min = max(1e-6 * U_ref / L_char, (6 * nu) / (beta1 * D_domain^2)) derived from flow turnover time and domain molecular diffusion scale; k_phys_min = 1e-10 * U_ref^2 (negligible TI floor ~0.0008%).",
+          "arbitraryFloorWarning": "A hardcoded constant 1e-10 [1/s] is dimensionally inconsistent and 6-12 orders of magnitude below physical external-flow omega_inf (~1-1000 1/s). Using it inside 1/omega creates an artificial singularity.",
+          "recommendedStabilization": "1. Compute gradK · gradOmega using cell-limited bounded gradients; 2. Evaluate CD denominator with physical scaling max(omega, omega_cd_floor) where omega_cd_floor = max(omega_inlet * 1e-4, 1e-4 * U_ref / L_char) — NOT 1e-10 — and enforce the Menter 2003 F1 positivity floor CD_komega = max(CD_raw, 1e-10) separately from the transport source; 3. Track any cell hitting omega_cd_floor in diagnostics (cdFloorHitCount) instead of masking it."
+        }
+      },
+      "failClosedBehavior": {
+        "preClampCheck": "Inspect rawK and rawOmega IMMEDIATELY after Gauss-Seidel solve (before any Math.max). Record rawKMin, rawOmegaMin, rawKNegativeCount, rawOmegaNegativeCount, firstNegativeCellId, firstNegativeIteration.",
+        "policy": "Zero silent clamping allowed for M-matrix violations. If rawK < 0 or rawOmega <= 0 occurs on a cell despite positive-preserving TVD assembly: (a) immediately mark rawPositivityViolated = true and record cell provenance; (b) if using strict mode (default for qualification) OR if negative count/magnitude exceeds numerical roundoff tolerance (|raw| > 1e-12 * refScale), terminate immediately with numericalState = INVALID_NUMERICAL_STATE and terminationReason = POSITIVITY_VIOLATION (do NOT continue iterating with omega = 1e-10)."
+      }
+    }
+  },
+  "p1SolverTerminalStateIntegrity": {
+    "currentDefectsMapped": [
+      { "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "lines": "290-338", "defect": "computeCanonicalNumericalStatus returns INVALID due to meshValid=false (ogridReport.accepted) even on converged FOU 24x16, and returns SENSITIVE on an accepted mesh even when omega=2.41e66 and omPde=3.98e64." },
+      { "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "lines": "2499, 2512", "defect": "Divergence detector checks only maxUnclampedV > 100*Uref || |P| > 1e7; ignores turbulence overflow, PDE residual blowup, and raw negativity." },
+      { "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "lines": "1232-1244", "defect": "Blindly trusts GaussSeidelSolver normalized residual l2/rhsNorm (which yields 1e-71 when rhsNorm ~ 1e80)." },
+      { "file": "src/engine/cfd3d/linear-solvers/IterativeSolver.ts", "lines": "27, 44-46", "defect": "Normalizes residual solely by rhsNorm with no overflow/scale-growth check and no unrelaxed PDE operator check." },
+      { "file": "src/engine/cfd3d/Fvm3DTypes.ts", "lines": "366, 474, 498", "defect": "Missing STAGNATED, INVALID_NUMERICAL_STATE, and CONVERGED_UNQUALIFIED; conflates mesh acceptance with numerical stability." }
+    ],
+    "canonicalTerminalStateContract": {
+      "independentAxes": [
+        { "axis": "linearSolverStatus", "values": ["CONVERGED", "MAX_ITERATIONS", "STAGNATED", "DIVERGED", "INVALID_SYSTEM"], "rule": "Evaluate momentum, Poisson IC(0)-PCG, k, and omega independently; invalidate if rhsNorm/initialRhsNorm > 1e12 or non-finite." },
+        { "axis": "outerConvergenceStatus", "values": ["CONVERGED", "STAGNATED", "MAX_ITERATIONS_REACHED", "DIVERGED", "NOT_RUN"], "rule": "Require minIterations, continuity, momentum, velocity update, pressure correction, force stability, AND unrelaxed k/omega PDE residuals + omega BC residual <= 1e-9." },
+        { "axis": "turbulenceFiniteValidity", "values": ["VALID", "NON_FINITE", "OVERFLOW_CATASTROPHIC"], "rule": "Check Number.isFinite AND upper physical guard (omega <= 1e12 * max(omegaInlet, omegaWallScale), k <= 1e6 * Uref^2, nut/mu <= 1e7). Any breach overrides mesh acceptance and yields DIVERGED or INVALID_NUMERICAL_STATE." },
+        { "axis": "positivityValidity", "values": ["VALID", "ROUNDOFF_FLOOR_HIT", "RAW_NEGATIVE_VIOLATION"], "rule": "Distinguish raw pre-clamp values (rawK, rawOmega) from post-processed fields. Track exact count, min value, cellId, iteration. RAW_NEGATIVE_VIOLATION blocks CONVERGED and CONVERGED_UNQUALIFIED." },
+        { "axis": "residualTrend", "values": ["DECREASING", "OSCILLATING", "STAGNATED", "GROWING_DIVERGENT"], "rule": "Evaluate log-slope over rolling window (e.g. 20 iters) for momentum, continuity, kPde, omegaPde. Trigger DIVERGED if kPde or omegaPde exceeds max(1e6, 1e6 * initialPdeRes) or grows monotonically by > 1e3x over window." },
+        { "axis": "meshAcceptance", "values": ["ACCEPTED", "REJECTED_GEOMETRY", "REJECTED_WALL_YPLUS", "REJECTED_BOTH"], "rule": "Decouple mesh geometry/ogrid acceptance and wall y+ compatibility from solver numerical stability. Never mark a converged solver run INVALID solely for mesh rejection — use CONVERGED_UNQUALIFIED." },
+        { "axis": "conservationValidity", "values": ["VALID", "MARGINAL", "VIOLATED", "UNCHECKED"], "rule": "Independent global mass, momentum, energy, and TKE equation balance checks (via ConservationEnforcementEngine / raw solved fluxes)." },
+        { "axis": "physicalQualification", "values": ["NOT_PROVEN", "QUALIFIED_INTERNAL_ONLY", "BLOCKED"], "rule": "STRICTLY decoupled from solver convergence. Defaults to NOT_PROVEN unless independent GCI + reference benchmark gates pass." }
+      ],
+      "deterministicTerminalStates": [
+        { "state": "INVALID_NUMERICAL_STATE", "priority": 1, "trigger": "Any non-finite field/residual/source, invalid SPD matrix, raw negative k/omega beyond roundoff, or silent clamp violation in strict mode — REGARDLESS of meshAcceptance." },
+        { "state": "DIVERGED", "priority": 2, "trigger": "maxUnclampedV > 100*Uref, |P| > 1e7, omega > 1e12*omegaScale, k > 1e6*Uref^2, kPde/omegaPde > 1e6, or sustained residual growth > 1e3x — REGARDLESS of meshAcceptance." },
+        { "state": "STAGNATED", "priority": 3, "trigger": "Outer residuals plateau above tolerance with relative change < 1e-4 over stagnation window (e.g., 30 iters) without oscillation/growth." },
+        { "state": "MAX_ITERATIONS_REACHED", "priority": 4, "trigger": "Valid, finite, positive, non-divergent run reaching maxIterations before meeting all outer convergence criteria." },
+        { "state": "CONVERGED_UNQUALIFIED", "priority": 5, "trigger": "All linear/outer/finite/positivity/conservation gates pass, BUT meshAcceptance != ACCEPTED OR wallTreatment compatible == false OR physicalQualification == NOT_PROVEN." },
+        { "state": "CONVERGED", "priority": 6, "trigger": "Reserved strictly for runs passing ALL numerical gates AND meshAcceptance == ACCEPTED AND wall compatible == true AND conservationValidity == VALID. Still does NOT set productionCapable=true or physicalQualification=QUALIFIED without benchmark GCI." }
+      ],
+      "precedenceGuarantee": "Any non-finite or catastrophic turbulence state ALWAYS yields INVALID_NUMERICAL_STATE or DIVERGED (priorities 1-2), never MAX_ITERATIONS_REACHED, SENSITIVE, CONVERGED_UNQUALIFIED, or CONVERGED, regardless of mesh acceptance."
+    }
+  },
+  "p2Naca0012PressureVelocityCoupling": {
+    "currentDefectsMapped": [
+      { "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "lines": "1515-1516, 1575-1580", "defect": "FIRST_ORDER_UPWIND injects +73% deceleration bias on stretched stagnation rays; CENTRAL_DIFFERENCE hardcodes beta=0.5 with unweighted 0.5*(u_c+u_nb) across stretched faces." },
+      { "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "lines": "1565, 1739, 1770-1772, 1779, 1842, 1916, 1926, 2027", "defect": "Unweighted 0.5 arithmetic averaging for p_f, u*_f, gradP_f, aP_f, and p'_f ignores stretching factor g_eff=1.739." },
+      { "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "lines": "1776-1785, 1917-1932", "defect": "Rhie-Chow computes dp_dn_discrete along e_PN ((p_N-p_P)/d_PN) but subtracts dp_dn_average along face normal n_f (gradP · n_f). On non-orthogonal faces (theta up to 39.87 deg at NACA LE), this fails to vanish for an exact linear pressure field p(x)=g·x! Also d_f = (A_f * d_PN)/aP_face != V_f / aP_face on stretched O-grids." },
+      { "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "lines": "1843, 1932", "defect": "Poisson matrix aN_p = rho * A_f^2 / aP_face omits over-relaxed orthogonal conductance |E_f|/|d| and explicit non-orthogonal p' cross-diffusion correction." },
+      { "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "lines": "1633, 1781-1782, 1916-1918", "defect": "Uses relaxed aP_u = aP_unrelaxed / alpha_u inside Rhie-Chow d_f without Majumdar (1988) relaxation-consistency term, making converged Cp_static depend on alpha_u (0.8 -> 1.4125, 0.5 -> 1.5072, 0.2 -> 1.6903)." }
+    ],
+    "mathematicalDerivations": {
+      "faceDistanceWeighting": "Use exact geometric intersection weight w_P = geom.interpWeightOwner = 1 - lambda from NonOrthogonalDiffusion.ts:135 for linear fields: phi_f = w_P * phi_P + (1 - w_P) * phi_N + (grad phi)_f · (x_f - x_int), where skewOffset = x_f - x_int vanishes on non-skewed faces and restores 2nd-order linear exactness on skewed O-grid faces.",
+      "nonOrthogonalPressureGradientConsistency": {
+        "bug": "Current: dp_dn_discrete = (p_N - p_P)/|d_PN| vs dp_dn_average = avg(grad p · n_f). For p(x) = g·x: error = g·(e_PN - n_f) != 0 whenever theta > 0.",
+        "correctedOverRelaxedForm": "Write S_f = E_f + T_f (exact Jasak identity, NonOrthogonalDiffusion.ts:8-10). Then (grad p)_f · S_f = (|E_f|/|d|)(p_N - p_P) + (grad p)_f · T_f. Define compact normal derivative (grad p · n_f)^compact = [(|E_f|/|d|)(p_N - p_P) + (grad p)_f^avg · T_f] / A_f. Check linear field p(x)=g·x: (|E_f|/|d|)(g·d) + g·T_f = g·E_f + g·T_f = g·S_f = A_f(g·n_f) => EXACT ZERO Rhie-Chow discrepancy for any linear pressure field on any non-orthogonal mesh!",
+        "poissonOperatorConsistency": "Assemble Poisson matrix with aN_p^orth = rho * D_f^p * |E_f| / |d| (using D_f^p = V_f / aP_face_unrel or consistent alpha_u-scaled coefficient), and add deferred non-orthogonal flux b_p[P] += rho * D_f^p * (grad p')_f · T_f (skew-symmetric - to N) with optional 1-2 non-orthogonal corrector loops when max(theta) > 25 deg."
+      },
+      "volumeWeightedRhieChowCoefficient": "Replace d_f = (A_f * d_PN) / aP_face with D_f = (w_P * (V_P / aP_P) + (1 - w_P) * (V_N / aP_N)) (or harmonic equivalent), giving exact momentum-equation pressure-gradient sensitivity [m^3·s/kg] independent of cell stretching ratio.",
+      "majumdarRelaxationConsistencyAssessment": {
+        "derivation": "Start from implicitly under-relaxed momentum equation (line 1633-1634): u_P^* = (1 - alpha_u) u_P^{n-1} + alpha_u [ (H(u^*) + b_bc)/aP_P^unrel - (V_P / aP_P^unrel) (grad p)_P ]. Interpolate face velocity with compact pressure gradient replacing interpolated pressure gradient: V_{n,f}^n = w_P V_{n,P}^* + (1-w_P) V_{n,N}^* - alpha_u * (D_f^unrel / A_f) * [ (grad p · n_f)^compact - avg(grad p · n_f) ] + (1 - alpha_u) * [ V_{n,f}^{n-1} - (w_P V_{n,P}^{n-1} + (1-w_P) V_{n,N}^{n-1}) ]. At steady state (V_{n,f}^n = V_{n,f}^{n-1}, u^* = u = u^{n-1}), cancel (1-alpha_u) terms and divide by alpha_u > 0 => V_{n,f} = avg(V_n) - (D_f^unrel / A_f) * [ (grad p · n_f)^compact - avg(grad p · n_f) ].",
+        "isRequired": true,
+        "isRequiredRationale": "MATHEMATICALLY REQUIRED for alpha_u-independence of the converged steady-state discrete solution and consistent with Mission 009's measured drift (alpha_u: 0.8 -> 1.4125, 0.5 -> 1.5072, 0.2 -> 1.6903).",
+        "isSufficient": false,
+        "isSufficientRationale": "NOT SUFFICIENT ALONE to fix NACA 0012 Cp_total = 1.57-2.16. Even at alpha_u=0.8 (near 1.0), FOU on 24x16 still produces maxCpS=1.4125 due to (a) FOU stagnation deceleration bias, (b) unweighted face/gradient interpolation, (c) non-orthogonal Rhie-Chow inconsistency, and (d) coarse 24-panel leading-edge curvature."
+      },
+      "stagnationAndLeadingEdgeTreatment": {
+        "noBenchmarkTuning": "Do NOT tune beta, alpha_u, or alpha_p to fit Ladson (1988) CL/CD. Default solver scheme remains FIRST_ORDER_UPWIND.",
+        "geometricFix": "Separate physics-preserving discretization options: (1) distance-weighted bounded deferred higher-order momentum scheme (opt-in, not default) with stagnation-safe gradient limiting (Venkatakrishnan or Barth-Jespersen style) so extrema do not oscillate like unweighted beta=1.0 CD (6.9602) yet retain lower numerical dissipation than FOU; (2) leading-edge O-grid clustering / C-grid recommendation with verified non-orthogonality < 25 deg and compatible y+."
+      }
+    }
+  },
+  "proposedChangesByFile": [
+    {
+      "file": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "scope": "P0",
+      "changes": [
+        "Implement Tier-A symmetric positivity-preserving TVD flux limiting factor theta_U when requireNonNegativeScalar || requireStrictlyPositiveScalar is true, guaranteeing b[i] >= 0 and EXACT zero net flux imbalance at every iteration.",
+        "Optionally apply Tier-B Patankar diagonal split for negative non-orthogonal cross-diffusion q_i only, recording transient imbalance explicitly.",
+        "Extend ScalarTransportDiagnostics with minRhsB, negativeRhsCount, tvdPositivityLimitedFaces, and maxTransientPatankarImbalance."
+      ],
+      "defaultBehaviorPreserved": "FIRST_ORDER_UPWIND remains default and mathematically unchanged."
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "scope": "P0",
+      "changes": [
+        "Decouple CD_komega floor for F1 blending from cross-diffusion source denominator in line 345; apply physically scaled omega_cd_floor = max(omegaInlet*1e-4, 1e-4*Uref/Lchar) instead of 1e-10 and track cdFloorHitCount.",
+        "Fix line 568 negative cross-diffusion linearization to reuse the bounded CD source and avoid 1/omega^2 singularity.",
+        "Fix line 351 p_omega continuity when mutVal <= 1e-12 using unclipped Menter 2003 limit gamma*rho*S^2."
+      ],
+      "defaultBehaviorPreserved": "SstKomegaConstants.ts untouched (9/9 protected)."
+    },
+    {
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "scope": "P0, P1, P2",
+      "changes": [
+        "P0: Capture rawK/rawOmega min/negative counts and cellIds BEFORE clamping (lines 1255-1274); trigger fail-closed INVALID_NUMERICAL_STATE on genuine negativity.",
+        "P1: Implement canonical multi-axis terminal-state evaluator separating linear/outer convergence, finite/turbulence validity, raw positivity, residual trend, mesh acceptance, conservation validity, and physicalQualification; add turbulence overflow & PDE-residual divergence guards before line 2499; add STAGNATED, INVALID_NUMERICAL_STATE, and CONVERGED_UNQUALIFIED states.",
+        "P2: Add geometry-consistent face interpolation weights (geom.interpWeightOwner + skewOffset), volume-weighted D_f, over-relaxed non-orthogonal compact pressure gradient in Rhie-Chow, Majumdar (1988) relaxation-consistent term (opt-in/flag-guarded initially for regression safety), and consistent Poisson conductance/non-orthogonal p' correction."
+      ],
+      "defaultBehaviorPreserved": "FIRST_ORDER_UPWIND default, productionCapable=false, physicalQualification=NOT_PROVEN, thermalQualification=UNPROVEN."
+    },
+    {
+      "file": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "scope": "P1",
+      "changes": [
+        "Add typed TerminalStateContract fields (linearSolverStatus, outerConvergenceStatus, turbulenceFiniteValidity, positivityValidity, residualTrend, meshAcceptance, conservationValidity, physicalQualification) and extended terminal states while keeping legacy fields backward-compatible."
+      ]
+    },
+    {
+      "file": "src/engine/cfd3d/linear-solvers/IterativeSolver.ts",
+      "scope": "P1",
+      "changes": [
+        "Add scale-growth and non-finite RHS/residual guards so rhsNorm ~ 1e80 cannot report false normalized convergence (1e-71)."
+      ]
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission010IndependentVerification.test.ts (NEW)",
+      "scope": "P3",
+      "changes": [
+        "Add all 10 new independent verification tests without modifying any historical test file."
+      ]
+    }
+  ],
+  "p3IndependentTestMatrix": [
+    { "id": "T01", "name": "TVD positivity preservation", "asserts": "1D/2D sharp step + NACA 24x16 SST+TVD: rawK >= 0, rawOmega > 0, netDeferredFluxImbalance <= 1e-13, omMax bounded (< 1e5 vs prior 2.41e66), omPde < 1e-2." },
+    { "id": "T02", "name": "Raw omega negative-state detection", "asserts": "Adversarial negative RHS injection forces rawOmega < 0 -> solver detects rawOmegaNegativeCount > 0, records exact cellId/iter, returns INVALID_NUMERICAL_STATE (no silent clamp)." },
+    { "id": "T03", "name": "Cross-diffusion denominator adversarial tests", "asserts": "Sweep omega -> [1e-10, 1e-6, 1e-3, 1.0] with large gradK·gradOmega = +/-1e4: CD remains physically bounded, no 1/omega^2 blowup, cdFloorHitCount increments accurately, p_omega continuous across mut=1e-12." },
+    { "id": "T04", "name": "Non-finite turbulence-state terminal rejection", "asserts": "Inject NaN/Infinity/1e60 into k or omega on an ACCEPTED mesh -> MUST return INVALID_NUMERICAL_STATE or DIVERGED, NEVER MAX_ITERATIONS_REACHED, SENSITIVE, or CONVERGED." },
+    { "id": "T05", "name": "Solver status consistency", "asserts": "Verify truth table across all 6 terminal states (INVALID_NUMERICAL_STATE, DIVERGED, STAGNATED, MAX_ITERATIONS_REACHED, CONVERGED_UNQUALIFIED, CONVERGED); verify converged FOU 24x16 with rejected O-grid returns CONVERGED_UNQUALIFIED (not INVALID); verify physicalQualification === NOT_PROVEN on every solver run." },
+    { "id": "T06", "name": "Rhie-Chow relaxation-factor invariance", "asserts": "Solve identical steady NACA 0012 (24x16 & 48x16) and BFS with alpha_u in {0.2, 0.5, 0.8} to momTol=1e-7: with Majumdar term, |maxCpS(0.2) - maxCpS(0.8)| < 1e-4 and |CL(0.2) - CL(0.8)| < 1e-4 (vs prior 0.2778 Cp drift)." },
+    { "id": "T07", "name": "Constant-pressure gradient preservation", "asserts": "Impose exact linear pressure p(x)=gx*x+gy*y on skewed/non-orthogonal mesh (theta=35 deg) with uniform velocity: compact over-relaxed Rhie-Chow correction term equals 0 to <= 1e-12." },
+    { "id": "T08", "name": "Non-orthogonal geometry consistency", "asserts": "Verify exact discrete flux conservation (|sum| <= 1e-14) and zero spurious velocity generation on quiescent hydrostatic/linear-pressure skewed mesh (theta in [0, 35, 60] deg)." },
+    { "id": "T09", "name": "NACA0012 pressure and total-pressure field verification", "asserts": "Verify full-field Cp_static <= 1.0 + tol and Cp_total <= 1.0 + tol (incompressible Bernoulli upper bound) on smooth orthogonal/refined grids under opt-in higher-order momentum scheme, reporting fraction of cells violating Bernoulli rather than single-point CL/CD fitting." },
+    { "id": "T10", "name": "Conservation and mesh-refinement checks", "asserts": "Verify raw mass/momentum/energy/TKE conservation balances, force parity < 1e-12, and matched-geometry matched-residual channel refinement (replacement design for P0-2B and WSC-2)." }
+  ],
+  "risksAndBackwardCompatibility": [
+    { "risk": "Tighter positivity fail-closed behavior breaks legacy callers expecting silent clamping", "mitigation": "Preserve legacy numeric fields on CfdSolution3D, expose diagnostic flags, and verify all Patch-006 tests remain green." },
+    { "risk": "Majumdar term requires persistent previous-iteration face velocity storage", "mitigation": "Track Vn_prev face array initialized from Rhie-Chow fluxes at iter 0; ensure zero NaN on restart." },
+    { "risk": "Non-orthogonal p' correction can slow IC(0)-PCG or destabilize theta > 60 deg", "mitigation": "Keep symmetric SPD implicit matrix (only explicit deferred T_f on RHS) and cap non-orthogonal corrector loops at 2 with under-relaxation." },
+    { "risk": "Distance-weighted CD / higher-order momentum could oscillate on coarse skewed LE cells", "mitigation": "Keep FIRST_ORDER_UPWIND default; gate higher-order momentum behind explicit scheme selection with stagnation-safe limiter." },
+    { "risk": "Protected certification & benchmark files drift", "mitigation": "Touch zero files in src/engine/certification/*, src/engine/release/*, EnergyEquationSolver.ts, SstKomegaConstants.ts, or benchmark runners; re-verify 9/9 SHA-256." }
+  ]
+}

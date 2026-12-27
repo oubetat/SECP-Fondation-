@@ -29,6 +29,7 @@ import {
   decomposeBoundaryFaceDiffusionGeometry,
   InternalFaceDiffusionGeometry
 } from './NonOrthogonalDiffusion';
+import { SstKomegaConstants } from '../solvers/rans/SstKomegaConstants';
 
 export type ScalarConvectionScheme = 'FIRST_ORDER_UPWIND' | 'BOUNDED_SECOND_ORDER_TVD';
 export type TvdLimiterType = 'VAN_LEER' | 'MINMOD' | 'SUPERBEE';
@@ -64,10 +65,15 @@ export interface ScalarTransportDiagnostics {
   readonly maxNonOrthogonalityDeg: number;
   readonly nonOrthogonalCorrectionLinf: number;
   readonly netNonOrthogonalFluxImbalance: number;
+  readonly minRhsB: number;
+  readonly negativeRhsCount: number;
+  readonly tvdPositivityLimitedFaces: number;
+  readonly maxTransientPatankarImbalance: number;
 }
 
 export interface ScalarTransportAssemblyResult {
   readonly system: LinearSystem;
+  readonly unrelaxedSystem: LinearSystem;
   readonly diagnostics: ScalarTransportDiagnostics;
 }
 
@@ -183,7 +189,7 @@ export function computeWeightedScalarGradients(
       const dProj = Math.abs(dx * face.normal.x + dy * face.normal.y + dz * face.normal.z);
       const dBc = dProj >= 1e-10 && Number.isFinite(dProj) ? dProj : Math.hypot(dx, dy, dz);
       const nu = options.laminarViscosity[owner] / options.rho[owner];
-      return Math.min((60.0 * nu) / (0.075 * Math.pow(Math.max(dBc, 1e-5), 2)), 1e8);
+      return Math.min((60.0 * nu) / (SstKomegaConstants.beta1 * Math.pow(Math.max(dBc, 1e-5), 2)), 1e8);
     }
     return phi[owner];
   };
@@ -538,6 +544,22 @@ export class ScalarTransportDiscretizer {
     let nonOrthogonalCorrectionLinf = 0;
     let nonOrthOwnerSum = 0;
     let nonOrthNeighborSum = 0;
+    let tvdPositivityLimitedFaces = 0;
+    let maxTransientPatankarImbalance = 0;
+
+    const preservePositivity = Boolean(config.requireNonNegativeScalar || config.requireStrictlyPositiveScalar);
+    interface BufferedTvdFlux {
+      upwindId: number;
+      downwindId: number;
+      deltaF: number;
+    }
+    interface BufferedNonOrthFlux {
+      owner: number;
+      neighbor: number;
+      qNonOrth: number;
+    }
+    const bufferedTvdFluxes: BufferedTvdFlux[] = [];
+    const bufferedNonOrthFluxes: BufferedNonOrthFlux[] = [];
 
     for (const face of mesh.faces) {
       const owner = face.ownerCellId;
@@ -630,7 +652,7 @@ export class ScalarTransportDiscretizer {
             throw new Error(`[SCALAR_TRANSPORT_INVALID_MU] Invalid laminar viscosity ${muMol} at cell ${owner}`);
           }
           const nu = muMol / config.rho[owner];
-          const omegaWall = (60.0 * nu) / (0.075 * Math.pow(Math.max(d_bc, 1e-5), 2));
+          const omegaWall = (60.0 * nu) / (SstKomegaConstants.beta1 * Math.pow(Math.max(d_bc, 1e-5), 2));
           b[owner] += diffFlux * Math.min(omegaWall, 1e8);
         } else if (config.phiName === 'omega') {
           const phiFarfield = Math.max(phi[owner], 1.0);
@@ -692,12 +714,16 @@ export class ScalarTransportDiscretizer {
         if (!Number.isFinite(qNonOrth)) {
           throw new Error(`[SCALAR_TRANSPORT_NONFINITE_NONORTH_FLUX] Non-finite cross-diffusion flux on face ${face.faceId}`);
         }
-        b[owner] += qNonOrth;
-        b[neighbor] -= qNonOrth;
-        nonOrthOwnerSum += qNonOrth;
-        nonOrthNeighborSum -= qNonOrth;
-        const absQ = Math.abs(qNonOrth);
-        if (absQ > nonOrthogonalCorrectionLinf) nonOrthogonalCorrectionLinf = absQ;
+        if (preservePositivity) {
+          bufferedNonOrthFluxes.push({ owner, neighbor, qNonOrth });
+        } else {
+          b[owner] += qNonOrth;
+          b[neighbor] -= qNonOrth;
+          nonOrthOwnerSum += qNonOrth;
+          nonOrthNeighborSum -= qNonOrth;
+          const absQ = Math.abs(qNonOrth);
+          if (absQ > nonOrthogonalCorrectionLinf) nonOrthogonalCorrectionLinf = absQ;
+        }
       }
 
       // 3. Optional Bounded Second-Order TVD Deferred Correction (exact skew-symmetric conservative RHS)
@@ -744,11 +770,15 @@ export class ScalarTransportDiscretizer {
           if (!Number.isFinite(deltaF)) {
             throw new Error(`[SCALAR_TRANSPORT_NONFINITE_TVD_FLUX] Non-finite TVD correction on face ${face.faceId}`);
           }
-          b[upwindId] -= deltaF;
-          b[downwindId] += deltaF;
-          netDeferredFluxImbalance += (-deltaF) + deltaF;
-          const absDeltaF = Math.abs(deltaF);
-          if (absDeltaF > deferredCorrectionLinf) deferredCorrectionLinf = absDeltaF;
+          if (preservePositivity) {
+            bufferedTvdFluxes.push({ upwindId, downwindId, deltaF });
+          } else {
+            b[upwindId] -= deltaF;
+            b[downwindId] += deltaF;
+            netDeferredFluxImbalance += (-deltaF) + deltaF;
+            const absDeltaF = Math.abs(deltaF);
+            if (absDeltaF > deferredCorrectionLinf) deferredCorrectionLinf = absDeltaF;
+          }
         }
       } else {
         const upwindVal = flux >= 0 ? phi[owner] : phi[neighbor];
@@ -757,7 +787,7 @@ export class ScalarTransportDiscretizer {
       }
     }
 
-    // 4. Source terms (preserving boundary RHS via +=) and Patankar under-relaxation
+    // 4a. Source terms (preserving boundary RHS via +=)
     for (let i = 0; i < numCells; i++) {
       const vol = mesh.cells[i].volume;
       b[i] += config.source[i] * vol;
@@ -771,7 +801,103 @@ export class ScalarTransportDiscretizer {
           b[i] += sp * phi[i] * vol;
         }
       }
+    }
 
+    // 4b. Tier-A symmetric positivity-preserving TVD flux limiting & Tier-B Patankar non-orthogonal splitting
+    // Only applied when requireNonNegativeScalar || requireStrictlyPositiveScalar is active.
+    // Leaves genuine negative adversarial RHS unmasked so negativeRhsCount exposes it.
+    if (preservePositivity && (bufferedTvdFluxes.length > 0 || bufferedNonOrthFluxes.length > 0)) {
+      const relaxFactor = (1.0 - config.relaxation) / config.relaxation;
+      const cellBudget = new Array<number>(numCells);
+      for (let i = 0; i < numCells; i++) {
+        const apBase = matrix.get(i, i);
+        const relaxTerm = relaxFactor * apBase * phi[i];
+        cellBudget[i] = Math.max(b[i] + relaxTerm, 0.0);
+      }
+
+      // Tier-B: Non-orthogonal cross-diffusion deferred flux (apply positive side first; Patankar-split negative excess)
+      const nonOrthOutflow = new Array<number>(numCells).fill(0.0);
+      for (const nf of bufferedNonOrthFluxes) {
+        if (nf.qNonOrth >= 0) {
+          b[nf.owner] += nf.qNonOrth;
+          cellBudget[nf.owner] += nf.qNonOrth;
+          nonOrthOutflow[nf.neighbor] += nf.qNonOrth;
+        } else {
+          const absQ = -nf.qNonOrth;
+          b[nf.neighbor] += absQ;
+          cellBudget[nf.neighbor] += absQ;
+          nonOrthOutflow[nf.owner] += absQ;
+        }
+      }
+      const nonOrthTheta = new Array<number>(numCells).fill(1.0);
+      for (let i = 0; i < numCells; i++) {
+        if (nonOrthOutflow[i] > cellBudget[i] && nonOrthOutflow[i] > 0) {
+          const excess = nonOrthOutflow[i] - cellBudget[i];
+          const phiScale = Math.max(Math.abs(phi[i]), 1e-30);
+          matrix.add(i, i, excess / phiScale);
+          if (excess > maxTransientPatankarImbalance) maxTransientPatankarImbalance = excess;
+          nonOrthTheta[i] = cellBudget[i] / nonOrthOutflow[i];
+        }
+      }
+      for (const nf of bufferedNonOrthFluxes) {
+        let appliedQ: number;
+        if (nf.qNonOrth >= 0) {
+          const qNeg = nf.qNonOrth * nonOrthTheta[nf.neighbor];
+          b[nf.neighbor] -= qNeg;
+          cellBudget[nf.neighbor] = Math.max(cellBudget[nf.neighbor] - qNeg, 0.0);
+          nonOrthOwnerSum += nf.qNonOrth;
+          nonOrthNeighborSum -= qNeg;
+          appliedQ = Math.max(Math.abs(nf.qNonOrth), Math.abs(qNeg));
+        } else {
+          const absQ = -nf.qNonOrth;
+          const qNeg = absQ * nonOrthTheta[nf.owner];
+          b[nf.owner] -= qNeg;
+          cellBudget[nf.owner] = Math.max(cellBudget[nf.owner] - qNeg, 0.0);
+          nonOrthOwnerSum -= qNeg;
+          nonOrthNeighborSum += absQ;
+          appliedQ = Math.max(absQ, qNeg);
+        }
+        if (appliedQ > nonOrthogonalCorrectionLinf) nonOrthogonalCorrectionLinf = appliedQ;
+      }
+
+      // Tier-A: Exact symmetric flux-factor theta_i in [0, 1] for TVD deferred corrections (zero net imbalance = 0)
+      if (bufferedTvdFluxes.length > 0) {
+        const tvdOutflow = new Array<number>(numCells).fill(0.0);
+        for (const tf of bufferedTvdFluxes) {
+          if (tf.deltaF >= 0) {
+            tvdOutflow[tf.upwindId] += tf.deltaF;
+          } else {
+            tvdOutflow[tf.downwindId] += -tf.deltaF;
+          }
+        }
+        const tvdTheta = new Array<number>(numCells).fill(1.0);
+        for (let i = 0; i < numCells; i++) {
+          if (tvdOutflow[i] > cellBudget[i] && tvdOutflow[i] > 0) {
+            tvdTheta[i] = Math.max(0.0, Math.min(1.0, cellBudget[i] / tvdOutflow[i]));
+          }
+        }
+        for (const tf of bufferedTvdFluxes) {
+          const theta = tf.deltaF >= 0 ? tvdTheta[tf.upwindId] : tvdTheta[tf.downwindId];
+          if (theta < 1.0 - 1e-12) tvdPositivityLimitedFaces++;
+          const limitedDeltaF = tf.deltaF * theta;
+          b[tf.upwindId] -= limitedDeltaF;
+          b[tf.downwindId] += limitedDeltaF;
+          netDeferredFluxImbalance += (-limitedDeltaF) + limitedDeltaF;
+          const absD = Math.abs(limitedDeltaF);
+          if (absD > deferredCorrectionLinf) deferredCorrectionLinf = absD;
+        }
+      }
+    }
+
+    const unrelaxedMatrix = new SparseMatrix(numCells, numCells);
+    for (let i = 0; i < numCells; i++) {
+      for (const [col, val] of matrix.rowAccess(i).entries()) {
+        unrelaxedMatrix.set(i, col, val);
+      }
+    }
+    const unrelaxedB = [...b];
+
+    for (let i = 0; i < numCells; i++) {
       // Implicit under-relaxation: (a_P / alpha) * phi_P + Sum(a_N * phi_N) = b + ((1 - alpha) / alpha) * a_P * phi_prev
       const ap = matrix.get(i, i);
       matrix.set(i, i, ap / config.relaxation);
@@ -793,13 +919,32 @@ export class ScalarTransportDiscretizer {
         }
         matrix.set(cellIdx, cellIdx, 1.0);
         b[cellIdx] = targetVal;
+
+        const existingUnrelaxedCols = Array.from(unrelaxedMatrix.rowAccess(cellIdx).keys());
+        for (const col of existingUnrelaxedCols) {
+          unrelaxedMatrix.set(cellIdx, col, 0.0);
+        }
+        unrelaxedMatrix.set(cellIdx, cellIdx, 1.0);
+        unrelaxedB[cellIdx] = targetVal;
       }
+    }
+
+    let minRhsB = Infinity;
+    let negativeRhsCount = 0;
+    for (let i = 0; i < numCells; i++) {
+      if (b[i] < minRhsB) minRhsB = b[i];
+      if (b[i] < 0) negativeRhsCount++;
     }
 
     return {
       system: {
         matrix,
         rhs: new SparseVector(b),
+        initialGuess: new SparseVector(phi)
+      },
+      unrelaxedSystem: {
+        matrix: unrelaxedMatrix,
+        rhs: new SparseVector(unrelaxedB),
         initialGuess: new SparseVector(phi)
       },
       diagnostics: {
@@ -821,7 +966,11 @@ export class ScalarTransportDiscretizer {
         nonOrthogonalFaces,
         maxNonOrthogonalityDeg,
         nonOrthogonalCorrectionLinf,
-        netNonOrthogonalFluxImbalance: nonOrthOwnerSum + nonOrthNeighborSum
+        netNonOrthogonalFluxImbalance: nonOrthOwnerSum + nonOrthNeighborSum,
+        minRhsB: Number.isFinite(minRhsB) ? minRhsB : 0,
+        negativeRhsCount,
+        tvdPositivityLimitedFaces,
+        maxTransientPatankarImbalance
       }
     };
   }

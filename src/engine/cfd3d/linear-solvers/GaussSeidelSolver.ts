@@ -61,6 +61,23 @@ export class GaussSeidelSolver implements LinearSolver {
       };
     }
 
+    if (!rhs.isFinite()) {
+      const initRes: ResidualNorms = { l2: Infinity, linfinity: Infinity, normalized: Infinity };
+      diagnostics.push(SolverDiagnostic.NON_FINITE_SOLUTION);
+      return {
+        solution: new SparseVector(n),
+        status: 'INVALID_SYSTEM',
+        iterations: 0,
+        initialResidual: initRes,
+        finalResidual: initRes,
+        residualHistory: [],
+        convergence: false,
+        diagnostics,
+        solverId: this.id,
+        configurationHash: configHash
+      };
+    }
+
     // Check diagonal elements
     const diag = matrix.getDiagonal();
     for (let i = 0; i < n; i++) {
@@ -85,6 +102,25 @@ export class GaussSeidelSolver implements LinearSolver {
     // Initial state
     const x = system.initialGuess ? system.initialGuess.copy() : new SparseVector(n);
     const initialRes = IterativeSolverUtils.computeResidual(matrix, rhs, x);
+    if (
+      !Number.isFinite(initialRes.norms.l2) ||
+      !Number.isFinite(initialRes.norms.linfinity) ||
+      !Number.isFinite(initialRes.norms.normalized)
+    ) {
+      diagnostics.push(SolverDiagnostic.NON_FINITE_SOLUTION);
+      return {
+        solution: x,
+        status: 'BREAKDOWN',
+        iterations: 0,
+        initialResidual: initialRes.norms,
+        finalResidual: initialRes.norms,
+        residualHistory: [Infinity],
+        convergence: false,
+        diagnostics,
+        solverId: this.id,
+        configurationHash: configHash
+      };
+    }
     const residualHistory: number[] = [initialRes.norms.l2];
 
     if (IterativeSolverUtils.isConverged(initialRes.norms, initialRes.norms, config, 0)) {
@@ -128,6 +164,16 @@ export class GaussSeidelSolver implements LinearSolver {
 
       currentRes = IterativeSolverUtils.computeResidual(matrix, rhs, x);
       residualHistory.push(currentRes.norms.l2);
+
+      if (
+        !Number.isFinite(currentRes.norms.l2) ||
+        !Number.isFinite(currentRes.norms.linfinity) ||
+        !Number.isFinite(currentRes.norms.normalized)
+      ) {
+        diagnostics.push(SolverDiagnostic.NON_FINITE_SOLUTION);
+        status = 'BREAKDOWN';
+        break;
+      }
 
       if (IterativeSolverUtils.isDiverged(currentRes.norms.l2, initialRes.norms.l2, config)) {
         diagnostics.push(SolverDiagnostic.DIVERGENCE_DETECTED);

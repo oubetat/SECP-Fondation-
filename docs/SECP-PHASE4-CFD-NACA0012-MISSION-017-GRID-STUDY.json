@@ -1,0 +1,39 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M017",
+  "wallTreatmentInUse": "LOG_LAW_WALL_FUNCTIONS (Menter automatic near-wall omega_P blending; equilibrium log-law validity ~ 30 <= y+ <= 300)",
+  "GCI_STATUS": "INVALID",
+  "gciInvalidReason": "At AoA=0 deg the 3-grid family {36x24, 48x32, 64x40} uses non-uniform h1 scaling alongside varying y+ regime coverage, and at AoA=10 deg the finest feasible runtime grid (48x40 h1=0.0008) has not achieved full iterative convergence (MAX_ITERATIONS_REACHED). Therefore a formal Roache GCI cannot be validly claimed.",
+  "aoa0ThreeGridRefinement": {
+    "scheme": "LINEAR_UPWIND (Barth-Jespersen) + leadingEdgeClusterStrength=1.5",
+    "monotonic": true,
+    "grids": [
+      { "id": "G1", "ns": 36, "nl": 24, "h1": 0.010, "cells": 888, "gEff": 1.258, "nonOrthoMaxDeg": 44.2, "skewMax": 0.351, "le5Faces": 12, "CL": 0.0, "CD": 0.01290, "CDp": 0.00671, "CDv": 0.00619, "yPlusRange": [0.06, 1457.6], "dominantRegime": "EXCESSIVE_YPLUS" },
+      { "id": "G2", "ns": 48, "nl": 32, "h1": 0.006, "cells": 1568, "gEff": 1.197, "nonOrthoMaxDeg": 48.4, "skewMax": 0.354, "le5Faces": 16, "CL": 0.00019, "CD": 0.01083, "CDp": 0.00511, "CDv": 0.00571 },
+      { "id": "G3", "ns": 64, "nl": 40, "h1": 0.0035, "cells": 2600, "gEff": 1.165, "nonOrthoMaxDeg": 52.0, "skewMax": 0.364, "le5Faces": 22, "CL": 0.00009, "CD": 0.00950, "CDp": 0.00360, "CDv": 0.00590 },
+      { "id": "G_WALL_MATCHED", "ns": 36, "nl": 32, "h1": 0.002, "cells": 1184, "gEff": 1.247, "nonOrthoMaxDeg": 40.37, "skewMax": 0.3654, "le5Faces": 12, "h1OverLeRadius": 0.126, "CL": -0.00010, "CD": 0.00946, "CDp": 0.00318, "CDv": 0.00628, "yPlus": { "min": 0.29, "mean": 216.17, "p95": 317.70, "max": 317.73 }, "regimeCounts": { "viscousSublayer": 1, "transitionalBuffer": 2, "logLawLayer": 28, "excessiveYPlus": 6 }, "dominantRegime": "LOG_LAW_LAYER" }
+    ]
+  },
+  "aoa10WallResolutionSweep": [
+    { "label": "M015 baseline", "ns": 36, "nl": 24, "c": 0.0, "h1": 0.010, "scheme": "FOU", "accepted": true, "gEff": 1.258, "le5": 6, "yPlusMinMeanMax": [31.6, 805.6, 1828.5], "cpMinUpper": -2.20, "maxNutOverMu": 2132.3, "nutClipped": 0, "CL": 0.9682, "CD": 0.16555, "CDp": 0.16191, "CDv": 0.00364, "state": "CONVERGED" },
+    { "label": "M016 LE cluster", "ns": 36, "nl": 24, "c": 1.5, "h1": 0.010, "scheme": "FOU", "accepted": true, "gEff": 1.258, "le5": 12, "yPlusMinMeanMax": [47.5, 889.5, 1925.9], "cpMinUpper": -2.33, "maxNutOverMu": 2775.3, "nutClipped": 0, "CL": 1.0060, "CD": 0.13980, "CDp": 0.13668, "CDv": 0.00312, "state": "CONVERGED" },
+    { "label": "M017 h1=0.002", "ns": 36, "nl": 32, "c": 1.5, "h1": 0.002, "scheme": "FOU", "accepted": true, "gEff": 1.247, "le5": 12, "yPlusMinMeanMax": [10.0, 200.3, 448.9], "cpMinUpper": -2.67, "maxNutOverMu": 1462.5, "nutClipped": 0, "CL": 1.0124, "CD": 0.11770, "CDp": 0.11450, "CDv": 0.00320, "state": "CONVERGED" },
+    { "label": "M017 h1=0.0008 FOU", "ns": 48, "nl": 40, "c": 1.5, "h1": 0.0008, "scheme": "FOU", "accepted": true, "gEff": 1.217, "le5": 16, "yPlusMinMeanMax": [8.8, 89.9, 207.0], "cpMinUpper": -3.07, "maxNutOverMu": 1198.9, "nutClipped": 0, "CL": 1.0167, "CD": 0.09940, "CDp": 0.09560, "CDv": 0.00370, "state": "MAX_ITERATIONS_REACHED" },
+    { "label": "M017 h1=0.0008 LUW", "ns": 48, "nl": 40, "c": 1.5, "h1": 0.0008, "scheme": "LINEAR_UPWIND (BJ)", "accepted": true, "gEff": 1.217, "le5": 16, "yPlusMinMeanMax": [8.2, 98.5, 245.0], "cpMinUpper": -4.42, "maxNutOverMu": 5895.4, "nutClipped": 0, "CL": 0.9629, "CD": 0.04740, "CDp": 0.04340, "CDv": 0.00400, "state": "MAX_ITERATIONS_REACHED" }
+  ],
+  "farFieldSensitivityAoA10": {
+    "R10_CD": 0.1398,
+    "R20_CD": 0.1405,
+    "relativeDeltaPct": 0.5,
+    "acceptedR20": false,
+    "note": "Far-field radius R=10 -> 20 changes CD by only +0.5%, ruling out far-field proximity as the primary anomaly cause."
+  },
+  "lowReWallTreatmentMismatchCheck": {
+    "case": "aoa10_36x32_c15_h002_LOWRE_FOU",
+    "yPlusMinMeanMax": [18.9, 70.1, 97.5],
+    "CD": 0.1110,
+    "CDp": 0.1104,
+    "CDv": 0.0005,
+    "kMax": 0.663,
+    "finding": "WALL_RESOLVED_LOW_RE must NOT be used at y+~70; laminar shear formula underestimates CDv by ~7x."
+  }
+}

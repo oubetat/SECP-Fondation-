@@ -21,15 +21,21 @@ export class IterativeSolverUtils {
   ): { r: SparseVector; norms: ResidualNorms } {
     const Ax = matrix.multVector(x);
     const r = rhs.subtractVector(Ax);
+    if (!rhs.isFinite() || !x.isFinite() || !Ax.isFinite() || !r.isFinite()) {
+      return { r, norms: { l2: Infinity, linfinity: Infinity, normalized: Infinity } };
+    }
     const l2 = r.norm2();
     const linfinity = r.normInf();
     const rhsNorm = rhs.norm2();
+    if (!Number.isFinite(l2) || !Number.isFinite(linfinity) || !Number.isFinite(rhsNorm)) {
+      return { r, norms: { l2: Infinity, linfinity: Infinity, normalized: Infinity } };
+    }
     const normalized = rhsNorm > 1e-14 ? l2 / rhsNorm : l2;
-    return { r, norms: { l2, linfinity, normalized } };
+    return { r, norms: { l2, linfinity, normalized: Number.isFinite(normalized) ? normalized : Infinity } };
   }
 
   /**
-   * Evaluates convergence against configuration policy
+   * Evaluates convergence against configuration policy (strictly rejects non-finite norms)
    */
   public static isConverged(
     norms: ResidualNorms,
@@ -37,6 +43,14 @@ export class IterativeSolverUtils {
     config: SolverConfiguration,
     iteration: number = 1
   ): boolean {
+    if (
+      !Number.isFinite(norms.l2) ||
+      !Number.isFinite(norms.linfinity) ||
+      !Number.isFinite(norms.normalized) ||
+      !Number.isFinite(initialNorms.l2)
+    ) {
+      return false;
+    }
     if (iteration === 0) {
       // Pre-loop verification: Only declare convergence at iteration 0 if residual is strictly at zero precision
       return norms.l2 < 1e-15;
@@ -48,6 +62,19 @@ export class IterativeSolverUtils {
   }
 
   /**
+   * Detects catastrophic growth in RHS norm relative to baseline scale.
+   */
+  public static isRhsScaleBlowup(
+    rhsNorm: number,
+    initialRhsNorm: number,
+    maxGrowthFactor: number = 1e12
+  ): boolean {
+    if (!Number.isFinite(rhsNorm) || !Number.isFinite(initialRhsNorm)) return true;
+    const refScale = Math.max(Math.abs(initialRhsNorm), 1e-12);
+    return rhsNorm > maxGrowthFactor * refScale;
+  }
+
+  /**
    * Evaluates divergence criteria
    */
   public static isDiverged(
@@ -55,7 +82,7 @@ export class IterativeSolverUtils {
     initialL2: number,
     config: SolverConfiguration
   ): boolean {
-    if (!Number.isFinite(currentL2)) return true;
+    if (!Number.isFinite(currentL2) || currentL2 > 1e50) return true;
     if (initialL2 > 0 && currentL2 > config.divergenceThreshold * Math.max(initialL2, 1e-12)) return true;
     return false;
   }

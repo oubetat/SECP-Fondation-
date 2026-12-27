@@ -1,0 +1,91 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M017",
+  "typecheckAndBuild": {
+    "compile_applet": "PASS",
+    "lint_applet_tsc_noEmit": "PASS (0 errors)"
+  },
+  "targetedSuites": [
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission017HighAoAAndForceAudit.test.ts",
+      "sha256": "93a1d0ee06d989328c3e51509cb0f216b508289ef0a92c9258f55bfa689702cd",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission017HighAoAAndForceAudit.test.ts",
+      "exitCode": 0,
+      "passed": 5,
+      "failed": 0,
+      "total": 5
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission016RepairAndValidation.test.ts",
+      "sha256": "ad7f0d84ec3d0eb1de496052cc647135fc0dd9d2c7e09f8230639fb56453ed1d",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission016RepairAndValidation.test.ts",
+      "exitCode": 0,
+      "passed": 17,
+      "failed": 0,
+      "total": 17,
+      "note": "Verified on identical baseline SHA-256 checksums."
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts",
+      "exitCode": 0,
+      "passed": 9,
+      "failed": 0,
+      "total": 9,
+      "note": "Verified on identical baseline SHA-256 checksums."
+    }
+  ],
+  "historicalAndRegressionSuites": [
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission013IndependentVerification.test.ts",
+      "exitCode": 1,
+      "passed": 9,
+      "failed": 1,
+      "total": 10,
+      "classification": "OBSOLETE_PRE_REPAIR_EXPECTATION (left untouched per no-weakening policy)",
+      "failingTest": "M13-T06: expected fouFallbackFraction (0.1548387) === 0; Mission 016 added Barth-Jespersen slope limiting to LINEAR_UPWIND so ~15.5% of faces are legitimately limited near stagnation/extrema."
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission014IndependentPhysicalValidation.test.ts",
+      "exitCode": 1,
+      "passed": 9,
+      "failed": 1,
+      "total": 10,
+      "classification": "OBSOLETE_DEFECT_PARITY_EXPECTATION (left untouched per no-weakening policy)",
+      "failingTest": "P5-03: expected relFullExact (0.0035715) < 1e-3 against legacy buggy UnifiedWallShear formula with normal-velocity leakage; Mission 016 removed the leakage so tangential-only parity holds exactly."
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission015DragAnomalyForensics.test.ts",
+      "exitCode": 1,
+      "passed": 6,
+      "failed": 1,
+      "total": 7,
+      "classification": "OBSOLETE_UNBOUNDED_BASELINE_EXPECTATION (left untouched per no-weakening policy)",
+      "failingTest": "M15-06: expected (cdP_fou - cdP_sou)/cdP_fou (0.523435) > 0.55 on unclustered 36x24 c=0; BJ limiting keeps the c=0 drop at 52.3%, while c=1.5 reaches 78.6%."
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts Phase4SstWallShearCoupling001.test.ts",
+      "exitCode": 1,
+      "passed": 8,
+      "failed": 2,
+      "total": 10,
+      "classification": "HISTORICAL_SNAPSHOT_DIFF",
+      "failingTests": [
+        "BFS xrU = 2.7101 vs pinned pre-M016 value 1.5897 (tol 0.005) after tangential wall-shear fix.",
+        "NACA 0012 omegaResidual = 0.03613 vs pre-M016 lower-bound assertion > 0.05 (improved lower residual)."
+      ]
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts",
+      "exitCode": 1,
+      "passed": 4,
+      "failed": 1,
+      "total": 5,
+      "classification": "HISTORICAL_MONOTONICITY_DIFF",
+      "failingTests": [
+        "WSC-2: g16 tkeEquationRelativeError (1.69e-4) vs g8 (2.82e-6); both < 2e-4 but non-monotonic after tangential projection repair."
+      ]
+    }
+  ],
+  "fullSuiteStatus": "NOT_RUN (targeted CFD suites executed; full repo suite intentionally not claimed)"
+}

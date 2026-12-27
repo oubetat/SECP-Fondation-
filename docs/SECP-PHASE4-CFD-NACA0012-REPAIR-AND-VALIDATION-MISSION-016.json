@@ -1,0 +1,110 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M016",
+  "title": "Real Numerical Repair & Independent Physical Validation (NACA 0012)",
+  "verdict": "REPAIR_IMPLEMENTED_BUT_PHYSICAL_VALIDATION_FAILED",
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "rootCausesConfirmed": [
+    "Unbounded LINEAR_UPWIND gradient reconstruction produced wild limit-cycle oscillations and 352/888 overshoot faces at AoA=10 deg.",
+    "Uniform cosine circumferential spacing under-resolved the NACA 0012 leading edge (only 6 faces within x/c <= 0.05 on 36x24), crushing LE suction and inflating pressure drag.",
+    "UnifiedWallShear.ts leaked wall-normal velocity traction (u_rel · n) into forceOnFluidN/forceOnBodyN.",
+    "SstKomegaModel.ts lacked observable clipping/bound diagnostics (pkLimitedCount, bradshawLimitedCount, maxNutOverMu, kMin, omegaMin).",
+    "AuthoritativeReferenceData.ts lacked full provenance metadata and explicit INPUT_MISSING flags for raw experimental Cp(x/c) tap tables."
+  ],
+  "authorizedFilesModified": [
+    {
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "sha256Pre": "d3c6a4298c0728b6ff84e9cc929bf0e5289194f35dc13e1f37f69d9cc8d68eb6",
+      "sha256Post": "87531ac893c2e031db22bcf4c61a1bc05f435d1a41e63872f703de3dbfd4689a",
+      "summary": "Enforced strictly tangential velocity projection (-diffusionConductance * uTan), eliminated normal-velocity traction leakage, and added fail-closed [INVALID_WALL_NORMAL] / [NON_FINITE_WALL_SHEAR] checks."
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "sha256Pre": "b1501cfc5023097c7fa4e11a74e1824a4fb9e62546b398fe1ec08460391748c8",
+      "sha256Post": "22c2828302e4369ac55000ffb0547b8e096e4115dd488d2f1a3e2d3cc42f4ae7",
+      "summary": "Exported computeCellSlopeLimiters (BARTH_JESPERSEN and VENKATAKRISHNAN), added optional ArrayLike<number> limiterU/V/W to computeMomentumDeferredConvectionTerm, and applied Barth-Jespersen limiting to LINEAR_UPWIND in solve(), post-correction residual audit, and getCellMomentumBudget(). Preserved FIRST_ORDER_UPWIND as default."
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "sha256Pre": "3e72df37b73ec86477058642b9fd5fffd47dc42495d53525966c69e5397365d8",
+      "sha256Post": "34523b327a5e678b91dc477cadce1e0224976579409f53856ef75ad5a6b98210",
+      "summary": "Added observable turbulence diagnostics: pkLimitedCount, bradshawLimitedCount, maxNutOverMu, maxNutOverMuCell, kMin, omegaMin. Did not alter physical Menter-2003 constants or artificially lower nut/mu clip."
+    },
+    {
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "sha256Pre": "564b525aa65750ed4cb49a6a360d0bb7c5a0dbb2bd798fddfc48b0ca373156b9",
+      "sha256Post": "802c0286dc668e3d4f30771f18f034ff0d8e2735d1fed154be3c35f1a68aca4c",
+      "summary": "Added optional leadingEdgeClusterStrength (default 0.0 preserving legacy meshes) and leadingEdgeResolution diagnostics (faceCountWithin5PctChord, faceCountWithin10PctChord, minDsOverChord, firstCellHeightOverLeRadius)."
+    },
+    {
+      "path": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+      "sha256Pre": "6a8672dd2a0c91f7e133c5a0470dadb21e362dec3582a8e5503479664297e13b",
+      "sha256Post": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e",
+      "summary": "Enriched LADSON_1988_NACA0012 and added GREGORY_OREILLY_1970_NACA0012 provenance metadata, stable URLs, uncertainty notes, polar guidance bands, and explicit INPUT_MISSING flags for raw Cp(x/c) tap tables."
+    }
+  ],
+  "newTestFiles": [
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission016RepairAndValidation.test.ts",
+      "sha256": "ad7f0d84ec3d0eb1de496052cc647135fc0dd9d2c7e09f8230639fb56453ed1d",
+      "result": "17/17 PASS"
+    }
+  ],
+  "beforeAfterResults": [
+    { "aoaDeg": 0, "grid": "36x24 (c=0)", "scheme": "FOU (baseline)", "state": "CONVERGED", "CL": 0.0, "CD": 0.03814, "CDp": 0.03138, "CDv": 0.00676, "momLinf": "8.57e-7", "deltaCdVsBase": "0.0%" },
+    { "aoaDeg": 0, "grid": "36x24 (c=0)", "scheme": "LINEAR_UPWIND (BJ)", "state": "CONVERGED", "CL": 0.0, "CD": 0.02146, "CDp": 0.01495, "CDv": 0.00651, "momLinf": "6.07e-7", "deltaCdVsBase": "-43.7%" },
+    { "aoaDeg": 0, "grid": "36x24 (c=1.5)", "scheme": "LINEAR_UPWIND (BJ)", "state": "CONVERGED", "CL": 0.0, "CD": 0.01290, "CDp": 0.00671, "CDv": 0.00619, "momLinf": "1.00e-7", "deltaCdVsBase": "-66.2%" },
+    { "aoaDeg": 0, "grid": "48x32 (c=1.5)", "scheme": "LINEAR_UPWIND (BJ)", "state": "CONVERGED", "CL": 0.00019, "CD": 0.01083, "CDp": 0.00511, "CDv": 0.00571, "momLinf": "1.83e-7", "deltaCdVsBase": "-71.6%" },
+    { "aoaDeg": 0, "grid": "64x40 (c=1.5)", "scheme": "LINEAR_UPWIND (BJ)", "state": "CONVERGED", "CL": 0.00009, "CD": 0.00950, "CDp": 0.00360, "CDv": 0.00590, "momLinf": "1.24e-6", "deltaCdVsBase": "-75.1%" },
+    { "aoaDeg": 2, "grid": "36x24 (c=0)", "scheme": "FOU (baseline)", "state": "CONVERGED", "CL": 0.20731, "CD": 0.04427, "CDp": 0.03779, "CDv": 0.00648, "momLinf": "2.31e-6", "deltaCdVsBase": "0.0%" },
+    { "aoaDeg": 2, "grid": "36x24 (c=0)", "scheme": "LINEAR_UPWIND (BJ)", "state": "CONVERGED", "CL": 0.22509, "CD": 0.02375, "CDp": 0.01772, "CDv": 0.00602, "momLinf": "4.25e-7", "deltaCdVsBase": "-46.4%" },
+    { "aoaDeg": 2, "grid": "36x24 (c=1.5)", "scheme": "LINEAR_UPWIND (BJ)", "state": "CONVERGED", "CL": 0.24067, "CD": 0.01484, "CDp": 0.00909, "CDv": 0.00575, "momLinf": "2.01e-7", "deltaCdVsBase": "-66.5%" },
+    { "aoaDeg": 5, "grid": "36x24 (c=0)", "scheme": "FOU (baseline)", "state": "CONVERGED", "CL": 0.51846, "CD": 0.07038, "CDp": 0.06490, "CDv": 0.00548, "momLinf": "3.32e-7", "deltaCdVsBase": "0.0%" },
+    { "aoaDeg": 5, "grid": "36x24 (c=0)", "scheme": "LINEAR_UPWIND (BJ)", "state": "CONVERGED", "CL": 0.57141, "CD": 0.04900, "CDp": 0.04477, "CDv": 0.00424, "momLinf": "1.96e-6", "deltaCdVsBase": "-30.4%" },
+    { "aoaDeg": 5, "grid": "36x24 (c=1.5)", "scheme": "LINEAR_UPWIND (BJ)", "state": "CONVERGED", "CL": 0.58383, "CD": 0.02973, "CDp": 0.02561, "CDv": 0.00412, "momLinf": "4.17e-6", "deltaCdVsBase": "-57.8%" },
+    { "aoaDeg": 5, "grid": "48x32 (c=1.5)", "scheme": "LINEAR_UPWIND (BJ)", "state": "CONVERGED", "CL": 0.56819, "CD": 0.01987, "CDp": 0.01538, "CDv": 0.00448, "momLinf": "1.70e-6", "deltaCdVsBase": "-71.8%" },
+    { "aoaDeg": 10, "grid": "36x24 (c=0)", "scheme": "FOU (baseline)", "state": "CONVERGED", "CL": 0.96820, "CD": 0.16555, "CDp": 0.16191, "CDv": 0.00364, "momLinf": "1.41e-6", "deltaCdVsBase": "0.0%" },
+    { "aoaDeg": 10, "grid": "36x24 (c=0)", "scheme": "LINEAR_UPWIND (BJ)", "state": "MAX_ITERATIONS_REACHED", "CL": 1.41882, "CD": 0.26917, "CDp": 0.26826, "CDv": 0.00091, "momLinf": "3.47e-4", "deltaCdVsBase": "+62.6%" },
+    { "aoaDeg": 10, "grid": "36x24 (c=1.5)", "scheme": "FOU", "state": "CONVERGED", "CL": 1.00596, "CD": 0.13980, "CDp": 0.13668, "CDv": 0.00312, "momLinf": "2.80e-6", "deltaCdVsBase": "-15.6%" },
+    { "aoaDeg": 10, "grid": "36x24 (c=1.5)", "scheme": "LINEAR_UPWIND (BJ)", "state": "MAX_ITERATIONS_REACHED", "CL": 1.08494, "CD": 0.22292, "CDp": 0.22060, "CDv": 0.00232, "momLinf": "2.70e-4", "deltaCdVsBase": "+34.7%" },
+    { "aoaDeg": 10, "grid": "36x24 (c=1.5)", "scheme": "TVD (VAN_LEER)", "state": "MAX_ITERATIONS_REACHED", "CL": 1.11741, "CD": 0.18645, "CDp": 0.18390, "CDv": 0.00255, "momLinf": "1.09e-4", "deltaCdVsBase": "+12.6%" },
+    { "aoaDeg": 10, "grid": "48x32 (c=1.5)", "scheme": "FOU", "state": "CONVERGED", "CL": 0.99716, "CD": 0.12112, "CDp": 0.11814, "CDv": 0.00298, "momLinf": "3.58e-6", "deltaCdVsBase": "-26.8%" },
+    { "aoaDeg": 10, "grid": "48x32 (c=1.5)", "scheme": "LINEAR_UPWIND (BJ)", "state": "MAX_ITERATIONS_REACHED", "CL": 0.32556, "CD": 0.13280, "CDp": 0.12900, "CDv": 0.00379, "momLinf": "8.87e-4", "deltaCdVsBase": "-19.8%" },
+    { "aoaDeg": 10, "grid": "48x32 (c=1.5)", "scheme": "TVD (VAN_LEER)", "state": "MAX_ITERATIONS_REACHED", "CL": 0.59315, "CD": 0.11988, "CDp": 0.11647, "CDv": 0.00342, "momLinf": "1.86e-4", "deltaCdVsBase": "-27.6%" }
+  ],
+  "gridConvergenceAoA0": {
+    "scheme": "LINEAR_UPWIND (Barth-Jespersen) + leadingEdgeClusterStrength=1.5",
+    "grids": [
+      { "name": "G1", "ns": 36, "nl": 24, "cells": 888, "h1": 0.010, "gEff": 1.258, "nonOrthoMaxDeg": 44.2, "le5Faces": 12, "CD": 0.01290, "CDp": 0.00671, "CDv": 0.00619 },
+      { "name": "G2", "ns": 48, "nl": 32, "cells": 1568, "h1": 0.006, "gEff": 1.197, "nonOrthoMaxDeg": 48.4, "le5Faces": 16, "CD": 0.01083, "CDp": 0.00511, "CDv": 0.00571 },
+      { "name": "G3", "ns": 64, "nl": 40, "cells": 2600, "h1": 0.0035, "gEff": 1.165, "nonOrthoMaxDeg": 52.0, "le5Faces": 22, "CD": 0.00950, "CDp": 0.00360, "CDv": 0.00590 }
+    ],
+    "monotonic": true,
+    "yPlusNote": "G1 AoA=0 y+=[0.06, 1025.6, 1457.6, 1457.6]; far coarser than NASA TMR y+ <= 1."
+  },
+  "experimentalComparison": {
+    "reference": "Ladson (1988), NASA TM-4074 (Re=6e6)",
+    "surfaceCpTapTableStatus": "INPUT_MISSING",
+    "aoa0ReferenceBandCD": "0.0080-0.0085 (G3 achieves 0.00950)",
+    "aoa5ReferenceBandCL": "0.54-0.58 (48x32 LUW achieves 0.56819, CD=0.01987)",
+    "aoa10ReferenceCD": 0.0119,
+    "aoa10AchievedCD": "0.11988-0.22292 (10.1x to 18.7x above reference — FAILED)"
+  },
+  "testSummary": {
+    "Phase4Mission016RepairAndValidation": "17/17 PASS",
+    "Phase4CfdWallTreatmentAndRelaxationPatch006": "9/9 PASS",
+    "Phase4Mission015DragAnomalyForensics": "6/7 PASS (1 pre-patch baseline assertion delta in M15-06: 0.5234 vs >0.55 due to BJ limiting on unclustered c=0; c=1.5 reaches -78.6%)",
+    "Phase4Mission014IndependentPhysicalValidation": "9/10 PASS (1 pre-patch bug-parity assertion delta in P5-03: 0.00357 vs <0.001 because UnifiedWallShear no longer leaks normal velocity)",
+    "Phase4Mission013IndependentVerification": "9/10 PASS (1 pre-patch unbounded assertion delta in M13-T06: fouFallbackFraction=0.1548 vs 0 because BJ limiting is now active)"
+  },
+  "remainingDefects": [
+    "At AoA=10 deg, CD remains 0.11988-0.22292 (10x-19x above Ladson 0.0119) due to coarse wall-normal spacing (y+ up to 1100-1460) and premature unsteady stall on feasible O-grid sizes.",
+    "Higher-order schemes (LINEAR_UPWIND, TVD) still hit MAX_ITERATIONS_REACHED at AoA=10 deg with unsteady limit-cycle oscillations.",
+    "Raw experimental Cp(x/c) tap tables from Ladson (1988) and Gregory & O'Reilly (1970) are INPUT_MISSING in this environment.",
+    "Three historical regression assertions (M13-T06, M14 P5-03, M15-06) remain pinned to pre-patch behavior and were intentionally left untouched rather than weakened."
+  ]
+}

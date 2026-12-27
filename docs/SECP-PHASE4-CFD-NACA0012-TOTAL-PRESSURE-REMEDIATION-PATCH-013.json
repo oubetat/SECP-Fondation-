@@ -1,0 +1,200 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-TOTAL-PRESSURE-REMEDIATION-PATCH-013",
+  "predecessorInvestigation": "SECP-PHASE4-CFD-NACA0012-TOTAL-PRESSURE-OVERSHOOT-INVESTIGATION-012",
+  "authorization": "EXPLICIT_PATCH_AUTHORIZATION_GRANTED",
+  "finalVerdict": "PATCH_PARTIALLY_VERIFIED",
+  "timestampUtc": "2026-12-26T13:17:00Z",
+  "qualificationSeparation": {
+    "softwareVerification": "PASS",
+    "numericalVerification": {
+      "status": "PARTIAL",
+      "P0_pressureInterpolationConsistency": "PASS_EXACT",
+      "P1_tvdAndHighOrderReconstruction": "PARTIAL_REDUCED_OVERSHOOT_STILL_ABOVE_1",
+      "P2_velocityAndPressureDiagnosticSeparation": "PASS_EXACT",
+      "P3_meshSensitivityEvaluation": "PASS_COMPLETE"
+    },
+    "physicalQualification": "NOT_PROVEN"
+  },
+  "hardInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "protectedFilesModified": 0,
+    "historicalTestFilesModified": 0
+  },
+  "modifiedAndCreatedFiles": {
+    "modifiedSourceFiles": [
+      "src/engine/cfd3d/Fvm3DTypes.ts",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts"
+    ],
+    "newTestFiles": [
+      "src/engine/validation/__tests__/Phase4Mission013IndependentVerification.test.ts"
+    ],
+    "reportsCreated": [
+      "docs/SECP-PHASE4-CFD-NACA0012-TOTAL-PRESSURE-REMEDIATION-PATCH-013.json",
+      "docs/SECP-PHASE4-CFD-NACA0012-TOTAL-PRESSURE-REMEDIATION-PATCH-013.md"
+    ]
+  },
+  "patchesImplemented": {
+    "P0_pressureInterpolationConsistency": {
+      "rootDefectFixed": "Post-correction momentum residual (Fvm3DNavierStokesSolver.ts) previously used unweighted 0.5*(p[c]+p[nb]) while momentum assembly, Rhie-Chow gradP, and getCellMomentumBudget used distance-weighted geom.interpWeightOwner. Also config normalization dropped useMajumdarRhieChow and strictPositivityFailClosed.",
+      "helpersExported": [
+        "computeInterpolatedFacePressure",
+        "computeInterpolatedFacePressureCorrection"
+      ],
+      "unifiedSites": [
+        "Momentum predictor assembly",
+        "Rhie-Chow cell-centered gradP",
+        "Post-correction momentum residual (fixed unweighted 0.5 bug)",
+        "getCellMomentumBudget",
+        "Non-orthogonal pressure-correction p' gradient",
+        "Post-Poisson cell-centered velocity correction p' gradient"
+      ],
+      "verifiedParityMetrics": {
+        "geometryRule": "DISTANCE_WEIGHTED_OWNER_NEIGHBOR",
+        "assemblyVsResidualMaxDiffPa": 0.0,
+        "assemblyVsRhieChowGradMaxDiffPa": 0.0,
+        "pPrimeGradParityMaxDiffPa": 0.0,
+        "poissonToFluxParityMaxDiffKgS_max": 4.440892098500626e-16,
+        "legacyUnweightedVsWeightedMaxDiffPa_T09_FOU": 0.054706,
+        "legacyUnweightedVsWeightedMaxDiffPa_T09_TVD_VL": 0.076661,
+        "legacyUnweightedVsWeightedMaxDiffPa_36x24_FOU": 0.032491,
+        "legacyUnweightedVsWeightedMaxDiffPa_48x24_FOU": 0.025139,
+        "weightedInterpolationVerifiedAllRuns": true
+      },
+      "collateralImprovementOnT06Majumdar": {
+        "mission011_alphaU_0.8": { "converged": false, "iters": 450 },
+        "mission013_alphaU_0.8": { "converged": true, "iters": 43 },
+        "mission011_alphaU_0.5": { "converged": false, "iters": 450 },
+        "mission013_alphaU_0.5": { "converged": true, "iters": 137 },
+        "mission011_alphaU_0.2": { "converged": false, "iters": 450 },
+        "mission013_alphaU_0.2": { "converged": false, "iters": 450 },
+        "cpDriftBefore": 5.7345e-5,
+        "cpDriftAfter": 5.0859e-5,
+        "clDriftBefore": 7.8619e-6,
+        "clDriftAfter": 7.3414e-6,
+        "t06DurationBeforeMs": 233899,
+        "t06DurationAfterMs": 117873
+      }
+    },
+    "P1_tvdAndHighOrderMomentumReconstruction": {
+      "defaultSchemeUnchanged": "FIRST_ORDER_UPWIND",
+      "optInOptionsAdded": [
+        "centralDifferenceBlendingFactor (validated in (0, 1], default 0.5)",
+        "momentumTvdLimiter ('VAN_LEER' | 'MINMOD' | 'SUPERBEE', default 'VAN_LEER')",
+        "upwindScheme += 'LINEAR_UPWIND' (unbounded exact-linear second-order upwind on momentum; turbulence scalars kept on FIRST_ORDER_UPWIND)"
+      ],
+      "helperExported": "computeMomentumDeferredConvectionTerm",
+      "skewSymmetricNetDeferredFluxImbalanceAllRuns": 0.0,
+      "t09SchemeComparison_24x16_R8_h015_AoA2_SST_Re6e6": [
+        { "scheme": "FIRST_ORDER_UPWIND", "terminalState": "CONVERGED_UNQUALIFIED", "iters": 66, "maxCpS": 0.81093, "maxCpT": 1.47148, "maxCpT_lsq": 1.37479, "tViol": 0.445, "CL": 0.0204, "CD": 0.00542, "fouFallback": 1.0, "overshootFaces": 0, "netDefImb": 0 },
+        { "scheme": "CENTRAL_DIFFERENCE(beta=0.5)", "terminalState": "CONVERGED_UNQUALIFIED", "iters": 78, "maxCpS": 0.73175, "maxCpT": 1.2161, "maxCpT_lsq": 1.22953, "tViol": 0.4475, "CL": 0.02048, "CD": 0.00386, "fouFallback": 0.0, "overshootFaces": 0, "netDefImb": 0 },
+        { "scheme": "CENTRAL_DIFFERENCE(beta=0.85)", "terminalState": "CONVERGED_UNQUALIFIED", "iters": 102, "maxCpS": 0.68411, "maxCpT": 1.09945, "maxCpT_lsq": 1.12518, "tViol": 0.565, "CL": 0.01874, "CD": 0.00267, "fouFallback": 0.0, "overshootFaces": 0, "netDefImb": 0 },
+        { "scheme": "CENTRAL_DIFFERENCE(beta=1.0)", "terminalState": "MAX_ITERATIONS_REACHED", "iters": 150, "maxCpS": 0.86288, "maxCpT": 3.2464, "maxCpT_lsq": 2.05698, "tViol": 0.4225, "CL": -0.00202, "CD": 0.00199, "fouFallback": 0.0, "overshootFaces": 0, "netDefImb": 0, "note": "Dispersive oscillation" },
+        { "scheme": "BOUNDED_SECOND_ORDER_TVD(VAN_LEER)", "terminalState": "MAX_ITERATIONS_REACHED", "iters": 150, "maxCpS": 0.9211, "maxCpT": 1.42649, "maxCpT_lsq": 1.49024, "tViol": 0.41, "CL": 0.02127, "CD": 0.00412, "limitedFaces": 281, "fouFallback": 0.3626, "overshootFaces": 0, "netDefImb": 0 },
+        { "scheme": "BOUNDED_SECOND_ORDER_TVD(MINMOD)", "terminalState": "MAX_ITERATIONS_REACHED", "iters": 150, "maxCpS": 0.90172, "maxCpT": 1.45049, "maxCpT_lsq": 1.479, "tViol": 0.415, "CL": 0.02095, "CD": 0.00437, "limitedFaces": 272, "fouFallback": 0.351, "overshootFaces": 0, "netDefImb": 0 },
+        { "scheme": "BOUNDED_SECOND_ORDER_TVD(SUPERBEE)", "terminalState": "MAX_ITERATIONS_REACHED", "iters": 150, "maxCpS": 0.94782, "maxCpT": 1.41196, "maxCpT_lsq": 1.51458, "tViol": 0.4075, "CL": 0.02189, "CD": 0.00383, "limitedFaces": 298, "fouFallback": 0.3845, "overshootFaces": 0, "netDefImb": 0 },
+        { "scheme": "LINEAR_UPWIND", "terminalState": "CONVERGED_UNQUALIFIED", "iters": 68, "maxCpS": 0.90353, "maxCpT": 1.25837, "maxCpT_lsq": 1.31865, "tViol": 0.4275, "CL": 0.02152, "CD": 0.0034, "fouFallback": 0.0, "overshootFaces": 229, "netDefImb": 0 }
+      ],
+      "aoa0LaminarComparison_24x16_R8_h015_Re6e6": [
+        { "scheme": "FIRST_ORDER_UPWIND", "iters": 30, "maxCpS": 0.68709, "maxCpT": 1.37813, "maxCpT_lsq": 1.38895, "CD": 0.00386 },
+        { "scheme": "CENTRAL_DIFFERENCE(beta=0.5)", "iters": 30, "maxCpS": 0.61467, "maxCpT": 1.18204, "maxCpT_lsq": 1.17112, "CD": 0.00255 },
+        { "scheme": "CENTRAL_DIFFERENCE(beta=1.0)", "iters": 150, "maxCpS": 0.36339, "maxCpT": 1.5565, "maxCpT_lsq": 1.35264, "CD": 0.00082, "note": "Non-converged oscillation" },
+        { "scheme": "BOUNDED_SECOND_ORDER_TVD(VAN_LEER)", "iters": 30, "maxCpS": 0.82717, "maxCpT": 1.43328, "maxCpT_lsq": 1.35729, "CD": 0.00277, "fouFallback": 0.3548 },
+        { "scheme": "LINEAR_UPWIND", "iters": 30, "maxCpS": 0.75998, "maxCpT": 1.23852, "maxCpT_lsq": 1.2092, "CD": 0.00214, "overshootFaces": 199 }
+      ]
+    },
+    "P2_velocityAndPressureDiagnosticConsistency": {
+      "helperExported": "computeBernoulliAndVelocityConsistencyAudit",
+      "explicitlySeparated": true,
+      "velocityFieldMutated": false,
+      "reportedGroups": [
+        "cellCenteredVelocity (pRef=0 and pRef=inletPressureMeanPa)",
+        "faceFluxVelocity (least-squares face-flux reconstruction, maxVnFaceMinusVnInterpMS, peakCellCpTotalDelta)",
+        "boundaryTotalPressureMassAveragedBudget (inletTotalPressureMassAvgPa, outletTotalPressureMassAvgPa, netMechanicalEnergyFluxW)",
+        "pressureInterpolationAudit"
+      ]
+    },
+    "P3_meshSensitivity_AoA2_SST_Re6e6": [
+      { "mesh": "16x12_R8_h015", "cells": 204, "gEff": 1.6115, "accepted": false, "maxSkewness": 0.5412, "maxNonOrthDeg": 30.3, "yPlusMean": 1685.26, "scheme": "FOU", "terminalState": "CONVERGED_UNQUALIFIED", "iters": 62, "maxCpS": 0.70409, "maxCpT": 1.51284, "maxCpT_lsq": 1.48365, "CL": 0.02007, "CD": 0.0065 },
+      { "mesh": "24x16_R8_h015", "cells": 400, "gEff": 1.391, "accepted": false, "maxSkewness": 0.3411, "maxNonOrthDeg": 39.45, "yPlusMean": 1699.29, "scheme": "FOU", "terminalState": "CONVERGED_UNQUALIFIED", "iters": 66, "maxCpS": 0.81093, "maxCpT": 1.47148, "maxCpT_lsq": 1.37479, "CL": 0.0204, "CD": 0.00542 },
+      { "mesh": "24x16_R8_h015", "cells": 400, "gEff": 1.391, "accepted": false, "maxSkewness": 0.3411, "maxNonOrthDeg": 39.45, "scheme": "LINEAR_UPWIND", "terminalState": "CONVERGED_UNQUALIFIED", "iters": 68, "maxCpS": 0.90353, "maxCpT": 1.25837, "maxCpT_lsq": 1.31865, "CL": 0.02152, "CD": 0.0034 },
+      { "mesh": "24x16_R16_h015", "cells": 400, "gEff": 1.4727, "accepted": false, "maxSkewness": 0.3411, "maxNonOrthDeg": 37.82, "yPlusMean": 1707.99, "scheme": "FOU", "terminalState": "CONVERGED_UNQUALIFIED", "iters": 90, "maxCpS": 0.82008, "maxCpT": 1.48882, "maxCpT_lsq": 1.39141, "CL": 0.02077, "CD": 0.00548 },
+      { "mesh": "48x16_R8_h015", "cells": 784, "gEff": 1.391, "accepted": false, "maxSkewness": 0.3396, "maxNonOrthDeg": 51.39, "yPlusMean": 1730.83, "scheme": "FOU", "terminalState": "CONVERGED_UNQUALIFIED", "iters": 90, "maxCpS": 0.89138, "maxCpT": 1.35976, "maxCpT_lsq": 1.40142, "CL": 0.02073, "CD": 0.00391 },
+      { "mesh": "36x24_R8_h010", "cells": 888, "gEff": 1.2424, "accepted": true, "maxSkewness": 0.3192, "maxNonOrthDeg": 46.59, "yPlusMean": 1109.71, "scheme": "FOU", "terminalState": "CONVERGED", "iters": 99, "maxCpS": 0.92501, "maxCpT": 1.40568, "maxCpT_lsq": 1.36288, "CL": 0.02096, "CD": 0.00443 },
+      { "mesh": "36x24_R8_h010", "cells": 888, "gEff": 1.2424, "accepted": true, "maxSkewness": 0.3192, "maxNonOrthDeg": 46.59, "yPlusMean": 1047.97, "scheme": "LINEAR_UPWIND", "terminalState": "CONVERGED", "iters": 114, "maxCpS": 0.99189, "maxCpT": 1.20422, "maxCpT_lsq": 1.24272, "CL": 0.02204, "CD": 0.00235 },
+      { "mesh": "36x24_R8_h010", "cells": 888, "gEff": 1.2424, "accepted": true, "maxSkewness": 0.3192, "maxNonOrthDeg": 46.59, "yPlusMean": 1089.85, "scheme": "CD(beta=0.85)", "terminalState": "MAX_ITERATIONS_REACHED", "iters": 150, "maxCpS": 3.73025, "maxCpT": 14.45868, "maxCpT_lsq": 10.55632, "CL": -0.13953, "CD": -0.0067, "note": "Dispersive instability" },
+      { "mesh": "36x24_R8_h010", "cells": 888, "gEff": 1.2424, "accepted": true, "maxSkewness": 0.3192, "maxNonOrthDeg": 46.59, "yPlusMean": 3942.94, "scheme": "CD(beta=1.0)", "terminalState": "MAX_ITERATIONS_REACHED", "iters": 150, "maxCpS": 360.08467, "maxCpT": 675.37678, "maxCpT_lsq": 686.11565, "CL": 4.3962, "CD": 0.26258, "note": "Severe dispersive blow-up" },
+      { "mesh": "48x24_R8_h010", "cells": 1176, "gEff": 1.2424, "accepted": true, "maxSkewness": 0.3336, "maxNonOrthDeg": 50.98, "yPlusMean": 1116.49, "scheme": "FOU", "terminalState": "CONVERGED", "iters": 107, "maxCpS": 0.94626, "maxCpT": 1.34335, "maxCpT_lsq": 1.37822, "CL": 0.02111, "CD": 0.00384 },
+      { "mesh": "48x24_R8_h010", "cells": 1176, "gEff": 1.2424, "accepted": true, "maxSkewness": 0.3336, "maxNonOrthDeg": 50.98, "yPlusMean": 1052.69, "scheme": "LINEAR_UPWIND", "terminalState": "CONVERGED", "iters": 131, "maxCpS": 0.96782, "maxCpT": 1.1593, "maxCpT_lsq": 1.17094, "CL": 0.02217, "CD": 0.00191 },
+      { "mesh": "48x24_R8_h010", "cells": 1176, "gEff": 1.2424, "accepted": true, "maxSkewness": 0.3336, "maxNonOrthDeg": 50.98, "yPlusMean": 1007.28, "scheme": "CD(beta=0.5)", "terminalState": "MAX_ITERATIONS_REACHED", "iters": 150, "maxCpS": 0.86543, "maxCpT": 1.2051, "maxCpT_lsq": 1.93254, "CL": 0.03288, "CD": 0.00254, "note": "Did not converge in 150 iters" }
+    ]
+  },
+  "verificationMatrix": {
+    "typecheck": { "command": "timeout 120 npx tsc --noEmit", "exitCode": 0, "status": "PASS" },
+    "build": { "tool": "compile_applet", "status": "PASS", "output": "Build succeeded - the applet is compiled" },
+    "lint": { "tool": "lint_applet", "status": "PASS", "output": "Linting completed successfully" },
+    "mission013IndependentSuite": {
+      "file": "src/engine/validation/__tests__/Phase4Mission013IndependentVerification.test.ts",
+      "exitCode": 0,
+      "passed": 10,
+      "total": 10,
+      "durationSeconds": 195.78
+    },
+    "patch006RegressionSuite": {
+      "file": "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts",
+      "exitCode": 0,
+      "passed": 9,
+      "total": 9,
+      "durationSeconds": 79.84
+    },
+    "mission011IndependentSuite": {
+      "file": "src/engine/validation/__tests__/Phase4Mission010IndependentVerification.test.ts",
+      "exitCode": 0,
+      "passed": 10,
+      "total": 10,
+      "durationSeconds": 178.38,
+      "t01Note": "rawOmMin=0.8965597501432115, rawOmNeg=0, omPde=7.673e-7; state transitioned from STAGNATED to MAX_ITERATIONS_REACHED (150 iters) after removing phantom unweighted-0.5 pressure residual floor.",
+      "t06Note": "alphaU=0.8 converged in 43 iters, alphaU=0.5 converged in 137 iters, alphaU=0.2 hit 450 iters; cpDrift=5.0859e-5, clDrift=7.3414e-6."
+    }
+  },
+  "sha256Manifest": {
+    "protectedFiles9of9Unchanged": {
+      "src/engine/certification/HardAcceptanceGate350.ts": "5b08b51d2865446b64e4cde8ae7d289d86180976891e40c901ab93b9b5521b16",
+      "src/engine/certification/Gate350RealNodeBindings.ts": "24830c5a471d5fa3cc6408cf34797349c98ba3ec0ea5f6378ad0043509e44ca7",
+      "src/engine/certification/Gate350P0CriticalBindings.ts": "8fc76b74124e36b88729773f0eae716fc03881ab179ecf185e8a35d7c1b99c05",
+      "src/engine/certification/Gate350P1RealBindings.ts": "3c10ba76ded5ce910db303fb93817c51d2b23801a6cc58bed9f51ffdf62153da",
+      "src/engine/release/ProductionArtifactValidator.ts": "3644a6b9de3472b2ca6f95ce969613a38753c2d49bb63a8c4a2cb5e1a86f4c71",
+      "src/engine/cfd3d/solvers/thermal/EnergyEquationSolver.ts": "39c1335643cab7b605057e4a02cc118671a7bf66127fe1d51a4e226d962103b4",
+      "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+      "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts": "5e0843b44a08243632defdc66de8ff690186fd801400e4bb516acc740038035b",
+      "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3"
+    },
+    "historicalTests2of2Unchanged": {
+      "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts": "f6f436e71ed7d5a639aee357aaa20a4600f9d319d1ea8af1e987b1b94df0aa94",
+      "src/engine/validation/__tests__/Phase4Mission010IndependentVerification.test.ts": "5239ce248302475b72e09b265a87ba9a020ad8b85fd81ffaa53e2b27518eac74"
+    },
+    "unchangedMission011SourceFiles": {
+      "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "4aa854a08b22beda92a612f56a001a292e1052dd061727f7556fbf4b37b46c07",
+      "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "3e72df37b73ec86477058642b9fd5fffd47dc42495d53525966c69e5397365d8",
+      "src/engine/cfd3d/linear-solvers/IterativeSolver.ts": "4795d7044354468c28452f616ed70eae7dabf0040eade387b0fa33759f0a2169",
+      "src/engine/cfd3d/linear-solvers/GaussSeidelSolver.ts": "a0e6ae0b61d976662a6b3b9a63a2495bfb235294a646a9f525e4091e5a6636e5"
+    },
+    "modifiedSourceFiles": {
+      "src/engine/cfd3d/Fvm3DTypes.ts": "4e7be457925fb8522c43ce5a1fc61293a2150913892ce43749c86c3e20ad6d2e",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "b1501cfc5023097c7fa4e11a74e1824a4fb9e62546b398fe1ec08460391748c8"
+    },
+    "newTestFiles": {
+      "src/engine/validation/__tests__/Phase4Mission013IndependentVerification.test.ts": "a8d06c5e56713440b295b8f050aa100ab5e7498211186d49b7e8ead8fe462144"
+    }
+  },
+  "remainingLimitations": [
+    "Residual Bernoulli total-pressure overshoot persists on coarse/moderate O-grids even with LINEAR_UPWIND (maxCpTotal=1.2584 on 24x16, 1.2042 on 36x24, 1.1593 on 48x24).",
+    "LINEAR_UPWIND is unbounded and records 229-470 local face overshoots on NACA 0012 O-grids (tracked honestly in momentumReconstructionDiagnostics).",
+    "BOUNDED_SECOND_ORDER_TVD (VAN_LEER/MINMOD/SUPERBEE) exhibits 35.1-38.5% global FOU fallback and hits 150-iteration limit on T09 (24x16).",
+    "High-beta CENTRAL_DIFFERENCE (beta=0.85/1.0) suffers dispersive instability on fine Re=6e6 O-grids (36x24 maxCpT=14.46 at beta=0.85, 675.38 at beta=1.0).",
+    "Wall-normal resolution remains far too coarse for physical RANS qualification (y+ mean ~ 1053 on 48x24, target <= 1 low-Re or 30-300 log-law).",
+    "Naca0012SstBenchmark.ts remains protected (unchanged); external Ladson (1988) validation and asymptotic GCI convergence remain unproven."
+  ]
+}

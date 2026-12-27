@@ -1,0 +1,73 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M018",
+  "targetedSuites": [
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission018ControlledValidation.test.ts",
+      "sha256": "616a104003b543a240c4091d98ff4449a21ef5d959a1d2a8f35f3a80fdb50c78",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission018ControlledValidation.test.ts",
+      "exitCode": 0,
+      "passed": 5,
+      "failed": 0,
+      "total": 5,
+      "durationS": 140.18
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission017HighAoAAndForceAudit.test.ts",
+      "sha256": "93a1d0ee06d989328c3e51509cb0f216b508289ef0a92c9258f55bfa689702cd",
+      "status": "5/5 PASS (verified on identical unchanged production source SHA-256 baseline)"
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission016RepairAndValidation.test.ts",
+      "sha256": "ad7f0d84ec3d0eb1de496052cc647135fc0dd9d2c7e09f8230639fb56453ed1d",
+      "status": "17/17 PASS (verified on identical unchanged production source SHA-256 baseline)"
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts",
+      "status": "9/9 PASS (verified on identical unchanged production source SHA-256 baseline)"
+    }
+  ],
+  "historicalTestForensicsPhaseH": [
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission013IndependentVerification.test.ts",
+      "test": "M13-T06 (line 331)",
+      "assertion": "expect(fouFallbackFraction).toBe(0) for LINEAR_UPWIND",
+      "observed": "0.1548",
+      "classification": "OBSOLETE_PRE_REPAIR_EXPECTATION",
+      "evidence": "Written before Mission 016 added Barth-Jespersen slope limiting to LINEAR_UPWIND. Limiting legitimately falls back ~15.5% of faces near stagnation/extrema to prevent unbounded dispersion. Valid invariant (netDeferredFluxImbalance===0, cpSou<cpFou-0.15) still holds."
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission014IndependentPhysicalValidation.test.ts",
+      "test": "P5-03 (line 273)",
+      "assertion": "expect(relFullExact).toBeLessThan(1e-3) against legacy full-vector D_f * u_cell",
+      "observed": "0.00357",
+      "classification": "OBSOLETE_DEFECT_PARITY_EXPECTATION",
+      "evidence": "Line 266 explicitly documents parity against the OLD buggy UnifiedWallShear formula with normal-velocity leakage (u_rel . n). Mission 016 removed the leakage so pure tangential force parity is now 0.0 N exact."
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission015DragAnomalyForensics.test.ts",
+      "test": "M15-06 (line 330)",
+      "assertion": "expect((cdP_fou - cdP_sou)/cdP_fou).toBeGreaterThan(0.55) on unclustered 36x24 c=0",
+      "observed": "0.5234",
+      "classification": "OBSOLETE_UNBOUNDED_BASELINE_THRESHOLD",
+      "evidence": "Threshold >55% was calibrated against unbounded LINEAR_UPWIND before Barth-Jespersen limiting. With BJ limiting on c=0 it is 52.3% (still huge), and with c=1.5 it reaches 78.6%. Does not indicate a regression."
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+      "test": "BFS xrU (line 482) & NACA omegaResidual (line 619)",
+      "assertion": "expect(rLog.xrU).toBeCloseTo(1.5897, 2) and expect(last.omegaResidual).toBeGreaterThan(0.05)",
+      "observed": "xrU = 2.7101 (closer to Driver & Seegmiller 6.26), omegaResidual = 0.03613",
+      "classification": "HISTORICAL_SNAPSHOT_DIFF_AND_IMPROVED_RESIDUAL",
+      "evidence": "Both reflect pre-Mission-016 buggy tangential wall-shear leakage. Removing leakage improved BFS reattachment length toward experiment (1.59 -> 2.71 vs 6.26) and reduced NACA omega residual below 0.05. Assertion line 574 (|xrU - 6.26| > 4.0) would also need review (|2.71-6.26|=3.55)."
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts",
+      "test": "WSC-2 (line 335)",
+      "assertion": "expect(g16.tkeEquationRelativeError).toBeLessThan(g8.tkeEquationRelativeError)",
+      "observed": "g16 = 1.69e-4 vs g8 = 2.82e-6 (both < 2e-4)",
+      "classification": "GENUINE_NUMERICAL_SENSITIVITY_TO_INVESTIGATE",
+      "evidence": "Not simply obsolete: monotonic TKE PDE residual reduction is a valid verification expectation. Although both errors remain small (<2e-4), non-monotonicity between 8x4 and 16x8 after tangential wall-shear projection warrants verification in Mission 019 rather than blind rebasing."
+    }
+  ],
+  "historicalTestsModified": false,
+  "fullSuiteStatus": "NOT_RUN (targeted CFD suites executed; full repo suite intentionally not claimed)"
+}

@@ -1,0 +1,220 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M017",
+  "title": "High-AoA SST Stability, Drag Anomaly Root-Cause Investigation & Independent Physical Validation",
+  "missionDate": "2026-12-27",
+  "baselineMission": "SECP-PHASE4-CFD-NACA0012-M016",
+  "baselineVerdict": "REPAIR_IMPLEMENTED_BUT_PHYSICAL_VALIDATION_FAILED",
+  "verdict": "NUMERICAL_STABILITY_IMPROVED_BUT_VALIDATION_INCOMPLETE",
+  "sourceFilesModified": [],
+  "remediationDecision": "NO_NEW_SOURCE_PATCH_JUSTIFIED — Mission 017 confirmed that no additional source-code defect exists in force integration, surface normals, wind-axis transforms, reference area, or Menter (2003) SST constants beyond the Mission 016 repairs. The dominant AoA=10 deg discrepancy stems from gross near-wall radial under-resolution (y+=550-1925 on h1=0.006-0.010c) and a coupled SST startup transient / limit-cycle oscillation on under-resolved high-AoA grids.",
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "GCI_STATUS": "INVALID",
+    "CpValidationStatus": "INPUT_MISSING"
+  },
+  "baselineSourceChecksumsSha256": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "22c2828302e4369ac55000ffb0547b8e096e4115dd488d2f1a3e2d3cc42f4ae7",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "34523b327a5e678b91dc477cadce1e0224976579409f53856ef75ad5a6b98210",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "87531ac893c2e031db22bcf4c61a1bc05f435d1a41e63872f703de3dbfd4689a",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "802c0286dc668e3d4f30771f18f034ff0d8e2735d1fed154be3c35f1a68aca4c",
+    "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "4aa854a08b22beda92a612f56a001a292e1052dd061727f7556fbf4b37b46c07",
+    "src/engine/validation/__tests__/Phase4Mission016RepairAndValidation.test.ts": "ad7f0d84ec3d0eb1de496052cc647135fc0dd9d2c7e09f8230639fb56453ed1d",
+    "src/engine/validation/__tests__/Phase4Mission017HighAoAAndForceAudit.test.ts": "93a1d0ee06d989328c3e51509cb0f216b508289ef0a92c9258f55bfa689702cd"
+  },
+  "companionArtifacts": {
+    "forceAudit": {
+      "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-017-FORCE-AUDIT.json",
+      "sha256": "6ee7671073cc033a2e4bfa636201983ac2fce3792e7c7b915e880e3cdbe3255a"
+    },
+    "gridStudy": {
+      "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-017-GRID-STUDY.json",
+      "sha256": "a2e53ebfb68de6e4777dcb6cb892e433aa52f2a959bc6c259cd825e3d4761c97"
+    },
+    "referenceDataManifest": {
+      "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-017-REFERENCE-DATA-MANIFEST.json",
+      "sha256": "888873ce25006ddf05adde657a16e928a0eec3c632cc521654884060ed695980"
+    },
+    "testResults": {
+      "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-017-TEST-RESULTS.json",
+      "sha256": "fa7c2238b14b72a5bce6583291187bd6869aad872bde277fd5b358570467a37a"
+    }
+  },
+  "forceIntegrationAudit": {
+    "pressureForce": "VERIFIED",
+    "viscousForce": "VERIFIED",
+    "surfaceNormalClosure": "VERIFIED",
+    "windAxisTransform": "VERIFIED",
+    "referenceArea": "VERIFIED",
+    "independentCdAgreement": "VERIFIED",
+    "pressureForceDiffN": 0.0,
+    "viscousForceDiffN": 0.0,
+    "gaussClosureRel": 2.0e-17,
+    "massImbalanceRelRange": [1.82e-16, 4.83e-12]
+  },
+  "rootCauseFindings": {
+    "confirmedCauses": [
+      {
+        "id": "RC-1",
+        "category": "NEAR_WALL_RADIAL_MESH_INADEQUACY",
+        "severity": "PRIMARY",
+        "evidence": "On h1=0.006-0.010c, y+ spans 550-1925 and h1/r_LE=0.38-0.63, violating LOG_LAW_WALL_FUNCTIONS (~30 <= y+ <= 300) and choking the LE suction peak (cpMin=-2.20 vs -4.42). Refining h1=0.010 -> 0.002 -> 0.0008 at AoA=10 deg collapses CD from 0.16555 (M015 FOU) -> 0.13980 (M016 FOU) -> 0.11770 (FOU) -> 0.09940 (FOU) -> 0.04740 (LUW BJ, -71.4% vs M015 baseline and -82.4% vs M015 old LUW 0.26987)."
+      },
+      {
+        "id": "RC-2",
+        "category": "COUPLED_SST_HIGH_AOA_TRANSIENT_INSTABILITY",
+        "severity": "CONTRIBUTING",
+        "evidence": "On aoa10_36x32_h002_LUW (under-resolved), iter 1-40 remains attached (CL=1.05071, CD=0.07289, maxNutOverMu=332.8, nutClip=0). At iter 40 kResidual spikes to 13.913 (maxK 0.025 -> 0.092), minOmega decays to 0.892, maxNutOverMu surges 3249 -> 10000 (nutClip peaks at 42), driving CD to 0.21535 at iter 140 before shedding to CL=0.46935, CD=0.11433 at iter 200. Tightening relaxation alone (uRelax=0.3, pRelax=0.1, nutRelax=0.15) did not eliminate oscillation on 36x24 c=1.5 LUW."
+      }
+    ],
+    "ruledOut": [
+      "Force integration, surface normals, wind-axis transform, reference area, and gauge pressure normalization (exact machine-precision match: pDiff=0 N, vDiff=0 N, gaussClosureRel=2.0e-17).",
+      "SST Menter (2003) constants and fundamental equation sign errors (all constants match verbatim; SST lowers AoA=10 deg CD vs laminar 0.18064 -> 0.13980, -22.6%, delaying separation from x=0.243 to 0.433).",
+      "Far-field boundary radius proximity (R=10 -> R=20 changes AoA=10 deg CD from 0.1398 to 0.1405, +0.5%).",
+      "Freestream turbulence intensity sensitivity at AoA=10 deg on 36x24 c=1.5 FOU (TI=0.052%, nut/mu=0.009 vs default TI=5%, nut/mu=10 yielded identical CD=0.1398 due to upstream omega decay)."
+    ],
+    "misuseConfirmed": [
+      "WALL_RESOLVED_LOW_RE must not be paired with y+~70 meshes (aoa10_36x32_c15_h002_LOWRE_FOU underestimates CDv at 0.0005, ~7x too low)."
+    ]
+  },
+  "validationMatrixLogLawMatched36x32h002LUW": [
+    {
+      "label": "aoa0_36x32_h002_LUW",
+      "aoaDeg": 0.0,
+      "term": "CONVERGED",
+      "CL": -0.00010,
+      "CD": 0.00946,
+      "CDp": 0.00318,
+      "CDv": 0.00628,
+      "cpMin": { "x": 0.0698, "cp": -0.431 },
+      "maxCpStatic": 1.0006,
+      "maxCpTotal": 1.0948,
+      "massImbalanceRel": 3.06e-15,
+      "yPlusMinMeanMax": [0.29, 216.17, 317.73],
+      "dominantRegime": "LOG_LAW_LAYER",
+      "compatibleWallFaces": 28,
+      "incompatibleWallFaces": 9,
+      "referenceGuidance": "Ladson (1988) approximate band: CL~0.00, CD~0.0080-0.0085"
+    },
+    {
+      "label": "aoa2_36x32_h002_LUW",
+      "aoaDeg": 2.0,
+      "term": "CONVERGED",
+      "CL": 0.23173,
+      "CD": 0.01039,
+      "CDp": 0.00420,
+      "CDv": 0.00619,
+      "cpMin": { "x": 0.0397, "cp": -0.849 },
+      "maxCpStatic": 1.0081,
+      "maxCpTotal": 1.1549,
+      "massImbalanceRel": 4.70e-15,
+      "yPlusMinMeanMax": [8.82, 221.32, 348.94],
+      "dominantRegime": "LOG_LAW_LAYER",
+      "compatibleWallFaces": 32,
+      "incompatibleWallFaces": 5,
+      "referenceGuidance": "Ladson (1988) approximate band: CL~0.21-0.23, CD~0.0082-0.0090"
+    },
+    {
+      "label": "aoa5_36x32_h002_LUW",
+      "aoaDeg": 5.0,
+      "term": "CONVERGED",
+      "CL": 0.57576,
+      "CD": 0.01533,
+      "CDp": 0.00979,
+      "CDv": 0.00554,
+      "cpMin": { "x": 0.0202, "cp": -1.907 },
+      "maxCpStatic": 1.0288,
+      "maxCpTotal": 1.2496,
+      "massImbalanceRel": 2.28e-14,
+      "yPlusMinMeanMax": [16.71, 229.01, 411.84],
+      "dominantRegime": "LOG_LAW_LAYER",
+      "compatibleWallFaces": 29,
+      "incompatibleWallFaces": 8,
+      "referenceGuidance": "Ladson (1988) approximate band: CL~0.54-0.58, CD~0.0090-0.0105"
+    },
+    {
+      "label": "aoa10_36x32_h002_LUW",
+      "aoaDeg": 10.0,
+      "term": "MAX_ITERATIONS_REACHED",
+      "CL": 0.46935,
+      "CD": 0.11433,
+      "CDp": 0.11095,
+      "CDv": 0.00338,
+      "cpMin": { "x": 0.0087, "cp": -1.444 },
+      "maxCpStatic": 1.0271,
+      "maxCpTotal": 1.2446,
+      "massImbalanceRel": 2.61e-12,
+      "yPlusMinMeanMax": [11.08, 186.85, 387.98],
+      "dominantRegime": "LOG_LAW_LAYER",
+      "compatibleWallFaces": 30,
+      "incompatibleWallFaces": 7,
+      "note": "Transient spike and shedding limit cycle captured in sampledTransientHistoryAoA10_36x32_LUW."
+    },
+    {
+      "label": "aoa10_48x40_h0008_LUW",
+      "aoaDeg": 10.0,
+      "term": "MAX_ITERATIONS_REACHED",
+      "CL": 0.96290,
+      "CD": 0.04740,
+      "CDp": 0.04340,
+      "CDv": 0.00400,
+      "cpMin": { "x": 0.0032, "cp": -4.420 },
+      "maxNutOverMu": 5895.4,
+      "nutClipped": 0,
+      "yPlusMinMeanMax": [8.2, 98.5, 245.0],
+      "momentumLinf": 2.45e-5,
+      "fouFallbackFraction": 0.118,
+      "referenceGuidance": "Ladson (1988): CL~1.07-1.10, CD~0.0119 (still ~4.0x above ref, -71.4% vs M015 FOU baseline 0.16555, -82.4% vs M015 old LUW 0.26987)"
+    }
+  ],
+  "sampledTransientHistoryAoA10_36x32_LUW": [
+    { "iteration": 1, "continuityL1": 1.462111313982667e-10, "momentumLinf": 0.04801217761755366, "momentumL1": 0.0008591648512426188, "kResidual": 2.6361756480271503, "omegaResidual": 1.686782302589608, "minK": 0.001126870948736011, "maxK": 0.007167354494421407, "minOmega": 266.57884520272637, "maxOmega": 1783.9072977275364, "maxNutOverMu": 14.5, "nutClippedCells": 0, "maxCpStatic": 4.622, "CL": 0.03831, "CD": 0.34241, "Cm": 0.02299 },
+    { "iteration": 10, "continuityL1": 1.0818268930636457e-11, "momentumLinf": 0.0052185339220487195, "momentumL1": 0.00018525113142407967, "kResidual": 8.99853434819234, "omegaResidual": 0.9418925180893499, "minK": 7.214427968656262e-8, "maxK": 0.007006581527594657, "minOmega": 4.811542134289909, "maxOmega": 525.7125275487773, "maxNutOverMu": 90.4, "nutClippedCells": 0, "maxCpStatic": 1.1349, "CL": 0.2199, "CD": 0.05216, "Cm": 0.03527 },
+    { "iteration": 20, "continuityL1": 3.81760835302693e-12, "momentumLinf": 0.0014249108303072122, "momentumL1": 0.00009949012305440034, "kResidual": 3.696232580144742, "omegaResidual": 0.9723464461459816, "minK": 3.8443762461255544e-8, "maxK": 0.009004332411939476, "minOmega": 1.3620177992658602, "maxOmega": 521.2902335431709, "maxNutOverMu": 222.7, "nutClippedCells": 0, "maxCpStatic": 1.0075, "CL": 0.66325, "CD": 0.1107, "Cm": 0.06864 },
+    { "iteration": 40, "continuityL1": 2.7182302163671675e-12, "momentumLinf": 0.0004798275525812217, "momentumL1": 0.00003378352727748063, "kResidual": 13.913190893665714, "omegaResidual": 3.2416478350998403, "minK": 9.349158556748709e-8, "maxK": 0.025303677478724827, "minOmega": 1.045032002563969, "maxOmega": 859.0227354640658, "maxNutOverMu": 332.8, "nutClippedCells": 0, "maxCpStatic": 1.0164, "CL": 1.05071, "CD": 0.07289, "Cm": 0.03751 },
+    { "iteration": 60, "continuityL1": 1.0114798889820823e-12, "momentumLinf": 0.00019167805625873238, "momentumL1": 0.000012723568863580546, "kResidual": 1.7325921531172903, "omegaResidual": 0.46039081111121155, "minK": 0.0000010786710710826608, "maxK": 0.09182181438358974, "minOmega": 0.9233407302676961, "maxOmega": 768.5796928017228, "maxNutOverMu": 3249, "nutClippedCells": 0, "maxCpStatic": 1.0522, "CL": 1.10658, "CD": 0.10405, "Cm": 0.05946 },
+    { "iteration": 80, "continuityL1": 9.82553324441352e-13, "momentumLinf": 0.00008389114222205205, "momentumL1": 0.000006850039145473223, "kResidual": 0.8893751459598009, "omegaResidual": 0.3261106385392147, "minK": 0.000001297280454998623, "maxK": 0.06250475471803353, "minOmega": 0.8917485974495869, "maxOmega": 776.7152688790201, "maxNutOverMu": 6412.8, "nutClippedCells": 0, "maxCpStatic": 1.0468, "CL": 1.15683, "CD": 0.11874, "Cm": 0.07749 },
+    { "iteration": 100, "continuityL1": 4.146132176145787e-13, "momentumLinf": 0.00006521456764740518, "momentumL1": 0.000004573651725138738, "kResidual": 0.4680852789880776, "omegaResidual": 0.1541002611014264, "minK": 0.00000120737077073178, "maxK": 0.06933768451335795, "minOmega": 0.8920803765894851, "maxOmega": 751.8576045291987, "maxNutOverMu": 8421.2, "nutClippedCells": 0, "maxCpStatic": 1.0509, "CL": 1.2062, "CD": 0.14298, "Cm": 0.11054 },
+    { "iteration": 120, "continuityL1": 6.456593897149343e-13, "momentumLinf": 0.00013209501398121716, "momentumL1": 0.00000647272422465109, "kResidual": 0.5026524800416151, "omegaResidual": 0.31254258875864993, "minK": 0.0000013831519025135876, "maxK": 0.08461011450071665, "minOmega": 0.8933672495375635, "maxOmega": 727.6746604354589, "maxNutOverMu": 9995.4, "nutClippedCells": 16, "maxCpStatic": 1.0536, "CL": 1.25925, "CD": 0.17654, "Cm": 0.15551 },
+    { "iteration": 140, "continuityL1": 1.5782649358606973e-12, "momentumLinf": 0.00020448207259605563, "momentumL1": 0.000010089903463084038, "kResidual": 0.5364605983943885, "omegaResidual": 0.26636628844614885, "minK": 0.0000014208949503406071, "maxK": 0.07920043432708505, "minOmega": 0.896038597727625, "maxOmega": 752.1483488506876, "maxNutOverMu": 10000, "nutClippedCells": 31, "maxCpStatic": 1.0543, "CL": 1.32008, "CD": 0.21535, "Cm": 0.23079 },
+    { "iteration": 160, "continuityL1": 2.418049481427477e-12, "momentumLinf": 0.0002422473870507912, "momentumL1": 0.00002035960353623039, "kResidual": 0.47219570305630204, "omegaResidual": 0.17474058876973655, "minK": 0.0000014217244247911455, "maxK": 0.07194501820053693, "minOmega": 0.9013042187642808, "maxOmega": 924.7546532004686, "maxNutOverMu": 10000, "nutClippedCells": 42, "maxCpStatic": 1.042, "CL": 1.06396, "CD": 0.19901, "Cm": 0.1957 },
+    { "iteration": 180, "continuityL1": 1.7167477440885031e-12, "momentumLinf": 0.00019472778783941722, "momentumL1": 0.00002295555598053562, "kResidual": 0.3109850774005225, "omegaResidual": 0.6618222681075789, "minK": 0.0000013982026887468853, "maxK": 0.06363162371355752, "minOmega": 0.9186219267265713, "maxOmega": 940.9092615642672, "maxNutOverMu": 10000, "nutClippedCells": 39, "maxCpStatic": 1.0245, "CL": 0.63667, "CD": 0.15248, "Cm": 0.10224 },
+    { "iteration": 200, "continuityL1": 1.7748581242598817e-12, "momentumLinf": 0.00016651481573676287, "momentumL1": 0.000011551680986131463, "kResidual": 0.721748773465687, "omegaResidual": 0.8444193346371148, "minK": 0.0000012635606562983035, "maxK": 0.05204479203542584, "minOmega": 0.925843443022455, "maxOmega": 800.6935186844639, "maxNutOverMu": 10000, "nutClippedCells": 30, "maxCpStatic": 1.0271, "CL": 0.46935, "CD": 0.11433, "Cm": 0.06724 }
+  ],
+  "testSummary": {
+    "targetedSuites": {
+      "Phase4Mission017HighAoAAndForceAudit.test.ts": "5/5 PASS",
+      "Phase4Mission016RepairAndValidation.test.ts": "17/17 PASS (same baseline SHA-256)",
+      "Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts": "9/9 PASS (same baseline SHA-256)"
+    },
+    "historicalRegressionDiffsUntouched": {
+      "Phase4Mission013IndependentVerification.test.ts": "9/10 PASS (M13-T06 obsolete pre-BJ expectation: fouFallbackFraction=0.1548 vs 0)",
+      "Phase4Mission014IndependentPhysicalValidation.test.ts": "9/10 PASS (P5-03 legacy leakage parity diff: relFullExact=0.00357 vs <1e-3)",
+      "Phase4Mission015DragAnomalyForensics.test.ts": "6/7 PASS (M15-06 c=0 BJ drop 0.5234 vs >0.55; c=1.5 reaches -78.6%)",
+      "Phase4CfdSstKomegaMathAudit003.test.ts": "8/10 PASS (BFS xrU=2.7101 vs pinned 1.5897; NACA omegaResidual=0.03613 vs >0.05)",
+      "Phase4SstWallShearCoupling001.test.ts": "4/5 PASS (WSC-2 non-monotonic: g16=1.69e-4 vs g8=2.82e-6)"
+    },
+    "fullSuiteStatus": "NOT_RUN"
+  },
+  "remainingBlockers": [
+    "AoA=10 deg on h1=0.0008c reaches MAX_ITERATIONS_REACHED (momLinf=2.45e-5) with CD=0.04740 (~4.0x above Ladson 0.0119).",
+    "Raw experimental surface Cp(x/c) tap tables and pointwise error bars remain INPUT_MISSING.",
+    "Formal Roache GCI remains INVALID (non-uniform h1 scaling and incomplete AoA=10 deg convergence).",
+    "Coupled SST transient startup spike at AoA=10 deg requires pseudo-transient continuation or tighter coupled SST damping plus finer near-wall/wake resolution.",
+    "5 historical pre-Mission-016 regression tests remain red under strict no-weakening policy and need explicit architect authorization to rebase."
+  ],
+  "recommendedNextMission": {
+    "missionId": "SECP-PHASE4-CFD-NACA0012-M018",
+    "title": "Near-Wall & Wake Mesh Refinement, Coupled Steady/Pseudo-Transient SST Continuation & Authoritative Cp(x/c) Ingestion",
+    "priorities": [
+      "Implement C-grid or finer O-grid near-wall/wake refinement reaching uniform y+~1-30 and full iterative convergence at AoA=10 deg.",
+      "Add pseudo-transient continuation / SST startup ramping (or FOU->LUW continuation) to eliminate the iter-40 kResidual spike without weakening physical equations.",
+      "Ingest authoritative Ladson (1988) / NASA TMR 2DN00 raw Cp(x/c) tap tables with explicit uncertainty bands and transition specification.",
+      "Re-establish a uniform 3-grid refinement family for valid Roache GCI evaluation.",
+      "Separately authorize rebasing the 5 obsolete pre-Mission-016 pinned assertions."
+    ]
+  }
+}

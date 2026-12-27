@@ -28,6 +28,14 @@ export interface GridSolutionEvidence {
   meshHash: string;
   solutionStateHash: string;
   geometryHash?: string;
+  canonicalGeometryId?: string;
+  boundaryConditionSignature?: string;
+  convectionScheme?: string;
+  turbulenceScheme?: string;
+  wallTreatmentCompatible?: boolean;
+  forceStabilityPassed?: boolean;
+  firstLayerHeight?: number;
+  maxAspectRatio?: number;
   CL: number;
   CD?: number;
   Cm?: number;
@@ -52,6 +60,14 @@ export interface StrictGciContractData {
     r21: number;
     r32: number;
   };
+  /** Observable scalar to audit ('CL' | 'CD' | 'Cm'). Defaults to 'CL'. */
+  observable?: 'CL' | 'CD' | 'Cm';
+  /** Minimum allowable refinement ratio r21, r32 (ASME V&V 20 suggests >= 1.3; strict hard floor default 1.2). */
+  minRefinementRatio?: number;
+  /** Require wallTreatmentCompatible === true on all 3 turbulent grid levels (default true if provided on any level). */
+  requireWallTreatmentCompatible?: boolean;
+  /** Require self-similar radial firstLayerHeight scaling h1_medium > h1_fine when firstLayerHeight is supplied. */
+  requireSelfSimilarWallSpacing?: boolean;
 }
 
 export interface StrictGciReport {
@@ -60,6 +76,9 @@ export interface StrictGciReport {
   meshConverged: boolean;    // Solutions demonstrate acceptable monotonic grid convergence
   validated: boolean;       // Complete contract passed (computed && numericallyValid && meshConverged)
   valid: boolean;           // Backward compatibility alias (= validated)
+  observable: 'CL' | 'CD' | 'Cm';
+  prerequisitesPassed: boolean;
+  prerequisiteFailureReasons: string[];
   rejectionReason?: string;
   coarse: {
     meshHash: string;
@@ -88,6 +107,7 @@ export interface StrictGciReport {
   };
   observedOrder: number;
   extrapolatedCL: number;
+  extrapolatedObservable: number;
   gciFine: number;
   gciFineFraction: number;
   gciFinePercent: number;
@@ -150,6 +170,20 @@ export class GciEngine {
 
   public static evaluateStrictContract(data: StrictGciContractData): StrictGciReport {
     const { coarse, medium, fine, refinementRatios } = data;
+    const observable = data.observable ?? 'CL';
+    const minRatio = data.minRefinementRatio ?? 1.2;
+
+    const extractObs = (g: GridSolutionEvidence): number => {
+      if (observable === 'CD') return g.CD ?? Number.NaN;
+      if (observable === 'Cm') return g.Cm ?? Number.NaN;
+      return g.CL;
+    };
+
+    const phiFine = extractObs(fine);
+    const phiMedium = extractObs(medium);
+    const phiCoarse = extractObs(coarse);
+
+    const prerequisiteFailureReasons: string[] = [];
 
     const emptyReport = (rejectionReason: string): StrictGciReport => ({
       computed: false,
@@ -157,6 +191,9 @@ export class GciEngine {
       meshConverged: false,
       validated: false,
       valid: false,
+      observable,
+      prerequisitesPassed: false,
+      prerequisiteFailureReasons: prerequisiteFailureReasons.length > 0 ? prerequisiteFailureReasons : [rejectionReason],
       rejectionReason,
       coarse: { meshHash: coarse.meshHash, solutionStateHash: coarse.solutionStateHash, CL: coarse.CL, converged: coarse.converged, iterations: coarse.iterations },
       medium: { meshHash: medium.meshHash, solutionStateHash: medium.solutionStateHash, CL: medium.CL, converged: medium.converged, iterations: medium.iterations },
@@ -164,6 +201,7 @@ export class GciEngine {
       refinementRatios,
       observedOrder: 0,
       extrapolatedCL: 0,
+      extrapolatedObservable: 0,
       gciFine: 0,
       gciFineFraction: 0,
       gciFinePercent: 0,
@@ -171,44 +209,122 @@ export class GciEngine {
       monotonicityRatio: 0
     });
 
-    // 1. Numerical Validity Checks
-    if (!fine.converged || !medium.converged || !coarse.converged) {
-      return emptyReport('One or more grid levels failed solver convergence.');
+    // 1. Strict Convergence & Uniqueness Checks
+    if (!fine.converged) prerequisiteFailureReasons.push('GRID_FINE_NOT_CONVERGED');
+    if (!medium.converged) prerequisiteFailureReasons.push('GRID_MEDIUM_NOT_CONVERGED');
+    if (!coarse.converged) prerequisiteFailureReasons.push('GRID_COARSE_NOT_CONVERGED');
+    if (fine.forceStabilityPassed === false || medium.forceStabilityPassed === false || coarse.forceStabilityPassed === false) {
+      prerequisiteFailureReasons.push('FORCE_STABILITY_FAILED');
     }
 
     if (fine.meshHash === medium.meshHash || medium.meshHash === coarse.meshHash || fine.meshHash === coarse.meshHash) {
-      return emptyReport('Duplicate mesh hashes detected across multi-grid levels.');
+      prerequisiteFailureReasons.push('DUPLICATE_MESH_HASHES');
+    }
+    if (
+      fine.solutionStateHash === medium.solutionStateHash ||
+      medium.solutionStateHash === coarse.solutionStateHash ||
+      fine.solutionStateHash === coarse.solutionStateHash
+    ) {
+      prerequisiteFailureReasons.push('DUPLICATE_SOLUTION_HASHES');
     }
 
-    if (fine.solutionStateHash === medium.solutionStateHash || medium.solutionStateHash === coarse.solutionStateHash) {
-      return emptyReport('Duplicate solution state hashes detected across multi-grid levels.');
+    if (!Number.isFinite(phiFine) || !Number.isFinite(phiMedium) || !Number.isFinite(phiCoarse)) {
+      prerequisiteFailureReasons.push(`NON_FINITE_OBSERVABLE_${observable}`);
     }
 
-    if (!isFinite(fine.CL) || !isFinite(medium.CL) || !isFinite(coarse.CL)) {
-      return emptyReport('Non-finite CL values detected in grid solution evidence.');
+    // 2. Homogeneous Refinement Family & Documented Ratios
+    if (
+      !Number.isFinite(refinementRatios.r21) ||
+      !Number.isFinite(refinementRatios.r32) ||
+      refinementRatios.r21 < minRatio ||
+      refinementRatios.r32 < minRatio
+    ) {
+      prerequisiteFailureReasons.push(
+        `INSUFFICIENT_REFINEMENT_RATIO: r21=${refinementRatios.r21}, r32=${refinementRatios.r32}, min=${minRatio}`
+      );
+    }
+    if (!(fine.cells > medium.cells && medium.cells > coarse.cells)) {
+      prerequisiteFailureReasons.push(`NON_MONOTONIC_CELL_COUNTS: ${coarse.cells} -> ${medium.cells} -> ${fine.cells}`);
+    }
+    if (
+      fine.canonicalGeometryId && medium.canonicalGeometryId && coarse.canonicalGeometryId &&
+      (fine.canonicalGeometryId !== medium.canonicalGeometryId || medium.canonicalGeometryId !== coarse.canonicalGeometryId)
+    ) {
+      prerequisiteFailureReasons.push('INHOMOGENEOUS_GEOMETRY_FAMILY');
+    }
+    if (
+      fine.boundaryConditionSignature && medium.boundaryConditionSignature && coarse.boundaryConditionSignature &&
+      (fine.boundaryConditionSignature !== medium.boundaryConditionSignature || medium.boundaryConditionSignature !== coarse.boundaryConditionSignature)
+    ) {
+      prerequisiteFailureReasons.push('INHOMOGENEOUS_BOUNDARY_CONDITIONS');
+    }
+    if (
+      fine.convectionScheme && medium.convectionScheme && coarse.convectionScheme &&
+      (fine.convectionScheme !== medium.convectionScheme || medium.convectionScheme !== coarse.convectionScheme)
+    ) {
+      prerequisiteFailureReasons.push('INHOMOGENEOUS_CONVECTION_SCHEME');
+    }
+    if (
+      fine.turbulenceScheme && medium.turbulenceScheme && coarse.turbulenceScheme &&
+      (fine.turbulenceScheme !== medium.turbulenceScheme || medium.turbulenceScheme !== coarse.turbulenceScheme)
+    ) {
+      prerequisiteFailureReasons.push('INHOMOGENEOUS_TURBULENCE_SCHEME');
     }
 
-    // 2. Perform GCI Calculations
+    // 3. Wall-Treatment Compatibility & Self-Similar Radial Spacing
+    const hasWallCompatFlags =
+      fine.wallTreatmentCompatible !== undefined ||
+      medium.wallTreatmentCompatible !== undefined ||
+      coarse.wallTreatmentCompatible !== undefined;
+    if (data.requireWallTreatmentCompatible !== false && hasWallCompatFlags) {
+      if (coarse.wallTreatmentCompatible !== true) prerequisiteFailureReasons.push('GRID_COARSE_WALL_TREATMENT_INCOMPATIBLE');
+      if (medium.wallTreatmentCompatible !== true) prerequisiteFailureReasons.push('GRID_MEDIUM_WALL_TREATMENT_INCOMPATIBLE');
+      if (fine.wallTreatmentCompatible !== true) prerequisiteFailureReasons.push('GRID_FINE_WALL_TREATMENT_INCOMPATIBLE');
+    }
+
+    const hasFirstLayerHeights =
+      fine.firstLayerHeight !== undefined &&
+      medium.firstLayerHeight !== undefined &&
+      coarse.firstLayerHeight !== undefined;
+    if (data.requireSelfSimilarWallSpacing !== false && hasFirstLayerHeights) {
+      const hFine = fine.firstLayerHeight!;
+      const hMed = medium.firstLayerHeight!;
+      const hCoarse = coarse.firstLayerHeight!;
+      if (!(hCoarse > hMed && hMed > hFine)) {
+        prerequisiteFailureReasons.push(
+          `NON_SELF_SIMILAR_FIRST_LAYER_HEIGHT: coarse=${hCoarse}, medium=${hMed}, fine=${hFine}`
+        );
+      }
+    }
+
+    if (prerequisiteFailureReasons.length > 0) {
+      return emptyReport(prerequisiteFailureReasons.join('; '));
+    }
+
+    // 4. Perform GCI Calculations
     const calc = this.calculate({
-      phi: [fine.CL, medium.CL, coarse.CL],
+      phi: [phiFine, phiMedium, phiCoarse],
       h: [fine.characteristicLength, medium.characteristicLength, coarse.characteristicLength],
       r: [refinementRatios.r21, refinementRatios.r32]
     });
 
     const computed = true;
-    const numericallyValid = true;
+    const numericallyValid = Number.isFinite(calc.p_order) && calc.p_order > 0 && Number.isFinite(calc.gci_fine);
 
-    // 3. Mesh Convergence Evaluation (ASME V&V 20 Criteria)
+    // 5. Mesh Convergence Evaluation (ASME V&V 20 Criteria)
     // Monotonic convergence requires 0 < R < 1, GCI_fine <= 10%, and 0.9 <= asymptoticRange <= 1.1
     const isMonotonic = calc.monotonicityRatio > 0 && calc.monotonicityRatio < 1.0;
     const isGciAcceptable = calc.gci_fine <= 10.0; // 10% fine grid uncertainty threshold
     const isAsymptoticValid = calc.asymptoticCheck >= 0.9 && calc.asymptoticCheck <= 1.1;
 
-    const meshConverged = isMonotonic && isGciAcceptable && isAsymptoticValid;
+    const meshConverged = numericallyValid && isMonotonic && isGciAcceptable && isAsymptoticValid;
 
     let rejectionReason: string | undefined = undefined;
     if (!meshConverged) {
       const reasons: string[] = [];
+      if (!numericallyValid) {
+        reasons.push(`Invalid GCI arithmetic outcome (p=${calc.p_order}, gci=${calc.gci_fine})`);
+      }
       if (!isMonotonic) {
         reasons.push(`Non-monotonic mesh convergence (R = ${calc.monotonicityRatio.toFixed(4)} ${calc.monotonicityRatio < 0 ? '[Oscillatory]' : '[Divergent]'})`);
       }
@@ -229,13 +345,17 @@ export class GciEngine {
       meshConverged,
       validated,
       valid: validated, // Strict fail-closed alias
+      observable,
+      prerequisitesPassed: true,
+      prerequisiteFailureReasons: [],
       rejectionReason,
       coarse: { meshHash: coarse.meshHash, solutionStateHash: coarse.solutionStateHash, CL: coarse.CL, converged: coarse.converged, iterations: coarse.iterations },
       medium: { meshHash: medium.meshHash, solutionStateHash: medium.solutionStateHash, CL: medium.CL, converged: medium.converged, iterations: medium.iterations },
       fine: { meshHash: fine.meshHash, solutionStateHash: fine.solutionStateHash, CL: fine.CL, converged: fine.converged, iterations: fine.iterations },
       refinementRatios,
       observedOrder: calc.p_order,
-      extrapolatedCL: calc.phi_extrapolated,
+      extrapolatedCL: observable === 'CL' ? calc.phi_extrapolated : fine.CL,
+      extrapolatedObservable: calc.phi_extrapolated,
       gciFine: calc.gciFineFraction,
       gciFineFraction: calc.gciFineFraction,
       gciFinePercent: calc.gciFinePercent,

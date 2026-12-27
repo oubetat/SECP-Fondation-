@@ -40,6 +40,16 @@ import {
   KAPPA
 } from './UnifiedWallShear';
 
+export interface SstTransportAssemblyDetailed {
+  systems: [LinearSystem, LinearSystem];
+  unrelaxedSystems: [LinearSystem, LinearSystem];
+  omegaOverrides: Record<number, number>;
+  diagnostics: [
+    import('../../fvm/ScalarTransportDiscretizer').ScalarTransportDiagnostics,
+    import('../../fvm/ScalarTransportDiscretizer').ScalarTransportDiagnostics
+  ];
+}
+
 export class SstKomegaModel implements TurbulenceModel {
   public readonly modelId = 'rans.sst-k-omega';
   public readonly version = '1.0.0';
@@ -261,11 +271,39 @@ export class SstKomegaModel implements TurbulenceModel {
     const Rxz: number[] = [];
     const Ryz: number[] = [];
     let missingGradUCount = 0;
+    let cdFloorHitCount = 0;
+    let pkLimitedCount = 0;
+    let bradshawLimitedCount = 0;
+    let maxNutOverMu = 0;
+    let maxNutOverMuCell = -1;
+    let kMinSeen = Infinity;
+    let omegaMinSeen = Infinity;
+
+    // Decoupled physical cross-diffusion denominator floor (avoids O(1/omega^2) blowup vs F1's 1e-10 floor)
+    const omegaArr = Array.isArray(meanFlow?.turbulenceVariables?.inletOmega)
+      ? meanFlow!.turbulenceVariables!.inletOmega!
+      : [];
+    const inletOmegaCd = omegaArr.length > 0 && Number.isFinite(omegaArr[0]) && omegaArr[0] > 0 ? omegaArr[0] : 0;
+    const convOmegaScale = (() => {
+      if (!meanFlow?.meanVelocity || meanFlow.meanVelocity.length === 0) return 0;
+      let maxSpeed = 0;
+      for (const vel of meanFlow.meanVelocity) {
+        if (Array.isArray(vel) && vel.length >= 3) {
+          const sp = Math.hypot(vel[0], vel[1], vel[2]);
+          if (Number.isFinite(sp) && sp > maxSpeed) maxSpeed = sp;
+        }
+      }
+      const meanY = wallDist.reduce((a, b) => a + b, 0) / Math.max(wallDist.length, 1);
+      return maxSpeed > 0 && meanY > 0 ? (maxSpeed / meanY) * 1e-4 : 0;
+    })();
+    const omegaCdFloor = Math.max(inletOmegaCd * 1e-4, convOmegaScale, 1e-6);
 
     for (let i = 0; i < size; i++) {
       const ki = k[i];
       const oi = omega[i];
       const y = wallDist[i];
+      if (ki < kMinSeen) kMinSeen = ki;
+      if (oi < omegaMinSeen) omegaMinSeen = oi;
 
       // 1. Strain Rate S = sqrt(2 * S_ij * S_ij) and Vorticity Omega = sqrt(2 * W_ij * W_ij)
       // ZERO fabricated fallback: missing grad_U yields S = 0 and increments missingGradUCount.
@@ -320,25 +358,42 @@ export class SstKomegaModel implements TurbulenceModel {
       F2.push(f2Val);
 
       // 5. Dynamic Turbulent Viscosity with SST Bradshaw limiter [Pa*s]
-      const mutVal = (this.constants.a1 * density * ki) / Math.max(this.constants.a1 * oi, S * f2Val);
+      const a1Omega = this.constants.a1 * oi;
+      const strainF2 = S * f2Val;
+      if (strainF2 > a1Omega) bradshawLimitedCount++;
+      const mutVal = (this.constants.a1 * density * ki) / Math.max(a1Omega, strainF2);
       nextMuT.push(mutVal);
+      if (viscosity > 0) {
+        const ratio = mutVal / viscosity;
+        if (ratio > maxNutOverMu) {
+          maxNutOverMu = ratio;
+          maxNutOverMuCell = i;
+        }
+      }
 
       // 6. Production (with 10*betaStar*rho*k*omega limiter) & Dissipation [W/m^3]
       const pkRaw = mutVal * S * S;
-      const pk = Math.min(pkRaw, 10.0 * this.constants.betaStar * density * ki * oi);
+      const pkCap = 10.0 * this.constants.betaStar * density * ki * oi;
+      if (pkRaw > pkCap) pkLimitedCount++;
+      const pk = Math.min(pkRaw, pkCap);
       production.push(pk);
 
       const dk = this.constants.betaStar * density * ki * oi;
       dissipation.push(dk);
 
-      // 7. Cross-Diffusion (Menter 2003)
-      const cd = 2.0 * (1.0 - f1Val) * density * this.constants.sigmaOmega2 * (1.0 / Math.max(oi, 1e-10)) * gradK_gradOmega;
+      // 7. Cross-Diffusion (Menter 2003) using decoupled physical omegaCdFloor
+      const omegaCdDenom = Math.max(oi, omegaCdFloor);
+      if (oi < omegaCdFloor) cdFloorHitCount++;
+      const cd = 2.0 * (1.0 - f1Val) * density * this.constants.sigmaOmega2 * (1.0 / omegaCdDenom) * gradK_gradOmega;
       crossDiffusion.push(cd);
 
-      // 8. Omega Source Terms: P_omega = (gamma / nu_t) * P_k_tilde (matches gamma * rho * S^2 when unclipped)
+      // 8. Omega Source Terms: continuous across mutVal = 1e-12 using unclipped Menter (2003) limit alpha*rho*S^2
       const alpha = f1Val * this.constants.alpha1 + (1.0 - f1Val) * this.constants.alpha2;
       const beta = f1Val * this.constants.beta1 + (1.0 - f1Val) * this.constants.beta2;
-      const p_omega = mutVal > 1e-12 ? (alpha * density * pk) / mutVal : 0.0;
+      const pkLimit = 10.0 * this.constants.betaStar * density * ki * oi;
+      const p_omega = pkRaw <= pkLimit
+        ? alpha * density * S * S
+        : (mutVal > 1e-12 ? (alpha * density * pkLimit) / mutVal : 0.0);
       const d_omega = beta * density * oi * oi;
       omegaProduction.push(p_omega);
       omegaDissipation.push(d_omega);
@@ -423,6 +478,14 @@ export class SstKomegaModel implements TurbulenceModel {
         omegaDissipation,
         crossDiffusion,
         missingGradUCount,
+        cdFloorHitCount,
+        pkLimitedCount,
+        bradshawLimitedCount,
+        maxNutOverMu,
+        maxNutOverMuCell,
+        kMin: Number.isFinite(kMinSeen) ? kMinSeen : 0,
+        omegaMin: Number.isFinite(omegaMinSeen) ? omegaMinSeen : 0,
+        omegaCdFloor,
         reynoldsStressRealizable: realizability.realizable ? 1 : 0,
         boussinesqRealizabilityViolated: realizability.realizable ? 0 : 1
       },
@@ -442,6 +505,34 @@ export class SstKomegaModel implements TurbulenceModel {
       tvdLimiter?: TvdLimiterType;
     }
   ): LinearSystem[] {
+    return this.assembleTransportEquationsDetailed(
+      mesh,
+      state,
+      meanFlow,
+      material,
+      wallTreatmentMode,
+      convectionOptions
+    ).systems;
+  }
+
+  public assembleTransportEquationsDetailed(
+    mesh: CFDMesh3D | FvmMesh3D,
+    state: TurbulenceModelState,
+    meanFlow: RansFieldState,
+    material: MaterialProperties,
+    wallTreatmentMode?: WallTreatmentMode,
+    convectionOptions?: {
+      convectionScheme?: ScalarConvectionScheme;
+      tvdLimiter?: TvdLimiterType;
+    }
+  ): SstTransportAssemblyDetailed {
+    if (!state || state.validity === false) {
+      throw new Error('[SST_INVALID_STATE] Cannot assemble SST transport equations from invalid TurbulenceModelState.');
+    }
+    const validation = this.validate(state);
+    if (!validation.valid) {
+      throw new Error(`[SST_INVALID_STATE] ${validation.errors.join('; ')}`);
+    }
     if (!Number.isFinite(material.density) || material.density <= 0) {
       throw new Error(`[SST_INVALID_MATERIAL] material.density must be finite and positive, got ${material.density}`);
     }
@@ -454,16 +545,35 @@ export class SstKomegaModel implements TurbulenceModel {
         : 'WALL_RESOLVED_LOW_RE';
 
     const size = state.turbulentViscosity.length;
+    if (!Array.isArray(meanFlow?.meanVelocity) || meanFlow.meanVelocity.length !== size) {
+      throw new Error(`[SST_INVALID_MEAN_FLOW] meanFlow.meanVelocity length mismatch (expected ${size}).`);
+    }
     const k = state.fields['k'] as number[];
     const omega = state.fields['omega'] as number[];
     const density = new Array<number>(size).fill(material.density);
     const laminarViscosity = new Array<number>(size).fill(material.viscosity);
-    const u = meanFlow.meanVelocity.map(v => ({ x: v[0], y: v[1], z: v[2] }));
+    const u = meanFlow.meanVelocity.map((v, idx) => {
+      if (!Array.isArray(v) || v.length < 3 || !Number.isFinite(v[0]) || !Number.isFinite(v[1]) || !Number.isFinite(v[2])) {
+        throw new Error(`[SST_NONFINITE_VELOCITY] Non-finite meanVelocity at cell ${idx}.`);
+      }
+      return { x: v[0], y: v[1], z: v[2] };
+    });
 
     const diag = state.diagnostics || {};
     const F1_arr = Array.isArray(diag.F1) ? diag.F1 : new Array<number>(size).fill(1.0);
     const p_om_arr = Array.isArray(diag.omegaProduction) ? diag.omegaProduction : [];
     const cd_arr = Array.isArray(diag.crossDiffusion) ? diag.crossDiffusion : [];
+    for (let i = 0; i < size; i++) {
+      if (!Number.isFinite(state.production[i]) || !Number.isFinite(F1_arr[i] ?? 1.0)) {
+        throw new Error(`[SST_NONFINITE_SOURCE] Non-finite SST production/blending at cell ${i}.`);
+      }
+      if (
+        (p_om_arr[i] !== undefined && !Number.isFinite(p_om_arr[i])) ||
+        (cd_arr[i] !== undefined && !Number.isFinite(cd_arr[i]))
+      ) {
+        throw new Error(`[SST_NONFINITE_SOURCE] Non-finite SST omega source at cell ${i}.`);
+      }
+    }
     const scalarScheme: ScalarConvectionScheme = convectionOptions?.convectionScheme ?? 'FIRST_ORDER_UPWIND';
     const scalarLimiter: TvdLimiterType = convectionOptions?.tvdLimiter ?? 'VAN_LEER';
 
@@ -484,7 +594,7 @@ export class SstKomegaModel implements TurbulenceModel {
       wallTreatmentMode: effectiveWallMode,
       convectionScheme: scalarScheme,
       tvdLimiter: scalarLimiter,
-      requireNonNegativeScalar: scalarScheme === 'BOUNDED_SECOND_ORDER_TVD',
+      requireNonNegativeScalar: true,
       relaxation: 0.7
     };
 
@@ -508,13 +618,16 @@ export class SstKomegaModel implements TurbulenceModel {
         const f1 = F1_arr[i] ?? 1.0;
         const beta = f1 * this.constants.beta1 + (1.0 - f1) * this.constants.beta2;
         const cd = cd_arr[i] ?? 0.0;
-        return -beta * material.density * oi + Math.min(cd, 0.0) / Math.max(oi, 1e-10);
+        const diagFloor = typeof diag.omegaCdFloor === 'number' && Number.isFinite(diag.omegaCdFloor) && diag.omegaCdFloor > 0
+          ? diag.omegaCdFloor
+          : 1e-6;
+        return -beta * material.density * oi + Math.min(cd, 0.0) / Math.max(oi, diagFloor);
       }),
       laminarViscosity,
       wallTreatmentMode: effectiveWallMode,
       convectionScheme: scalarScheme,
       tvdLimiter: scalarLimiter,
-      requireStrictlyPositiveScalar: scalarScheme === 'BOUNDED_SECOND_ORDER_TVD',
+      requireStrictlyPositiveScalar: true,
       relaxation: 0.5
     };
 
@@ -539,6 +652,8 @@ export class SstKomegaModel implements TurbulenceModel {
     const hasInletK = Array.isArray(inletKVar) && inletKVar.length > 0 && Number.isFinite(inletKVar[0]);
     const hasInletOmega = Array.isArray(inletOmegaVar) && inletOmegaVar.length > 0 && Number.isFinite(inletOmegaVar[0]);
     const sqrtBetaStar = Math.sqrt(this.constants.betaStar);
+    const betaStarQuarter = Math.pow(this.constants.betaStar, 0.25);
+    const nuMol = material.viscosity / material.density;
 
     let hasTypedBoundary = false;
     for (const rawFace of (fvmMesh.faces ?? [])) {
@@ -567,10 +682,10 @@ export class SstKomegaModel implements TurbulenceModel {
           effectiveWallMode === 'LOG_LAW_WALL_FUNCTIONS' &&
           isWallBoundaryType(f.boundaryType as import('../../Fvm3DTypes').BoundaryType3D)
         ) {
-          // DEF-SST-01 / DEF-SST-02: Under equilibrium log-law wall functions,
-          // wall faces carry zero normal diffusive flux (NEUMANN_ZERO) for both k and omega,
-          // and wall-adjacent cell omega_P is fixed algebraically to u_tau / (sqrt(beta*) * kappa * d_w)
-          // using the single canonical UnifiedWallShear u_tau.
+          // Under equilibrium / Menter automatic near-wall treatment, wall faces carry NEUMANN_ZERO
+          // diffusive flux for k and omega, while wall-adjacent cell omega_P is pinned continuously
+          // across separation/stagnation and sublayer/log regimes using u_tau* = max(u_tau, beta*^(1/4)*sqrt(k))
+          // and omega_P = max(omega_vis, omega_log).
           kBoundaryConditionTypes[f.faceId] = 'NEUMANN_ZERO';
           omegaBoundaryConditionTypes[f.faceId] = 'NEUMANN_ZERO';
           hasTypedBoundary = true;
@@ -587,8 +702,12 @@ export class SstKomegaModel implements TurbulenceModel {
               material.viscosity,
               'LOG_LAW_WALL_FUNCTIONS'
             );
-            if (ws.uTau > 1e-12 && ws.dWall > 0) {
-              const omegaP = Math.max(ws.uTau / (sqrtBetaStar * KAPPA * ws.dWall), 1e-4);
+            if (ws.dWall > 0) {
+              const kOwner = Math.max(k[owner], 0.0);
+              const uTauEff = Math.max(ws.uTau, betaStarQuarter * Math.sqrt(kOwner));
+              const omegaLog = uTauEff / (sqrtBetaStar * KAPPA * ws.dWall);
+              const omegaVis = (6.0 * nuMol) / (this.constants.beta1 * ws.dWall * ws.dWall);
+              const omegaP = Math.min(Math.max(Math.max(omegaVis, omegaLog), 1e-4), 1e8);
               const wArea = Math.max(ws.area, 1e-12);
               const prev = omegaCellAccum.get(owner);
               if (prev) {
@@ -612,18 +731,23 @@ export class SstKomegaModel implements TurbulenceModel {
       omegaConfig.includeBoundaryConvection = true;
     }
 
+    const omegaCellOverrides: Record<number, number> = {};
     if (omegaCellAccum.size > 0) {
-      const omegaCellOverrides: Record<number, number> = {};
       for (const [cellIdx, acc] of omegaCellAccum.entries()) {
         omegaCellOverrides[cellIdx] = acc.weightedSum / acc.areaSum;
       }
       omegaConfig.cellValueOverrides = omegaCellOverrides;
     }
 
-    return [
-      ScalarTransportDiscretizer.assemble(fvmMesh, kConfig, k),
-      ScalarTransportDiscretizer.assemble(fvmMesh, omegaConfig, omega)
-    ];
+    const kAssembly = ScalarTransportDiscretizer.assembleWithDiagnostics(fvmMesh, kConfig, k);
+    const omegaAssembly = ScalarTransportDiscretizer.assembleWithDiagnostics(fvmMesh, omegaConfig, omega);
+
+    return {
+      systems: [kAssembly.system, omegaAssembly.system],
+      unrelaxedSystems: [kAssembly.unrelaxedSystem, omegaAssembly.unrelaxedSystem],
+      omegaOverrides: omegaCellOverrides,
+      diagnostics: [kAssembly.diagnostics, omegaAssembly.diagnostics]
+    };
   }
 
   public computeTurbulentViscosity(state: TurbulenceModelState): readonly number[] {

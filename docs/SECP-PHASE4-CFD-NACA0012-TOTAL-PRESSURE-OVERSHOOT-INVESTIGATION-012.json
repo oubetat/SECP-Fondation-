@@ -1,0 +1,274 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-TOTAL-PRESSURE-OVERSHOOT-INVESTIGATION-012",
+  "mode": "STRICT_READ_ONLY_INVESTIGATION",
+  "authorization": "INVESTIGATION_AUTHORIZED_PATCH_AUTHORIZATION_REQUIRED",
+  "timestampUtc": "2026-12-26T12:46:00Z",
+  "verdict": "ROOT_CAUSE_CONFIRMED_WITH_EVIDENCE",
+  "invariantsPreserved": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "sourceFilesModified": 0,
+    "testFilesModified": 0,
+    "protectedFilesVerified": 9,
+    "mission011SourceFilesVerified": 6
+  },
+  "executiveSummary": {
+    "problemStatement": "After Mission 011 eliminated static stagnation pressure overshoot in T09 (maxCpStatic = 0.810928945640115, staticViolationFraction = 0.0), NACA 0012 24x16 SST+FOU still exhibited maxCpTotal = 1.4714809629122543 with totalViolationFraction = 0.445 (178/400 cells > 1.0).",
+    "primaryRootCause": "First-Order Upwind (FOU) convective truncation error on the strongly decelerating, radially stretched O-grid upstream/leading-edge flow (gEff = 1.3910, upstream radial step > downstream step, |F_w| > |F_e|). Along radial ray i=12 (j=8..2), discrete streamwise total-pressure gradient dPt/ds_cont equals -fouDiff_s to two significant figures at every layer. Switching from FOU (beta=0) to CENTRAL_DIFFERENCE (beta=0.5) reduces the overshoot by 51.9-52.0% in both laminar and SST runs at Re=6e6, AoA=0 (LAM: +0.3758 -> +0.1804; SST: +0.3720 -> +0.1791).",
+    "compoundingCauses": [
+      "BOUNDED_SECOND_ORDER_TVD (Darwish-Moukalled + Van Leer) collapses ~88-100% back to FOU inside the concave stagnation deceleration cone (r = 0.075..0.115 on radial faces j=6..2; r = -0.456..-0.965 <= 0 on circumferential nose faces) while steepening wall-adjacent face f=37 (r = 2.495, alpha = 0.869), raising maxCpS (0.6870 -> 0.8271) and maxCpT (1.3758 -> 1.4315).",
+      "Collocated cell-center vs Rhie-Chow face-flux velocity mismatch at leading-edge cell c=12 accounts for 0.0749 qInf (15.9% of the +0.4715 overshoot): |U_cell| = 0.9070 (cpT = 1.4715) vs face-LSQ |U_LSQ| = 0.8648 (cpT = 1.3966).",
+      "Post-correction momentum residual uses unweighted 0.5*(p_c+p_nb) (Fvm3DNavierStokesSolver.ts:2509) instead of distance-weighted wOp (line 1837/2013), yielding max |pf_w - pf_0.5|/qInf = 0.08837 at face 437 and a 24.5% y-pressure-force mismatch in cell 12.",
+      "Coarse O-grid geometry (gEff = 1.3910 > 1.3, rejected mesh -> CONVERGED_UNQUALIFIED, h1 = 0.015 ~ 0.95 R_LE, y+ mean = 1699.29) and zero-gradient wall pressure BC (p_f = p[c]) omitting curvature dp/dn = rho * u_t^2 / R_c."
+    ],
+    "keyExclusions": "Datum shift (pInMean/qInf = +0.00246), Cp formula bugs (uniform duct control gives cpT = 1.000000000000), turbulence model SST (delta < 0.004 vs laminar at Re=6e6), under-relaxation, Majumdar flag, incomplete convergence, far-field radius R=8 vs R=16, AoA lift circulation, and global mechanical energy creation are all empirically falsified as primary causes."
+  },
+  "sourceMappings": [
+    {
+      "id": "SM-01",
+      "file": "src/engine/validation/__tests__/Phase4Mission010IndependentVerification.test.ts",
+      "lines": "110-143",
+      "role": "P0 Cp_static and Cp_total diagnostic calculation",
+      "finding": "Uses qInf = 0.5 * rho * uInf^2 (0.6125 Pa), cpS = p / qInf (implicit p_ref = 0.0), cpT = (p + 0.5 * rho * (u^2 + v^2 + w^2)) / qInf. Dimensionally consistent, zero double-counting."
+    },
+    {
+      "id": "SM-02",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "lines": "1778-1799, 1847-1878",
+      "role": "Momentum convection discretization (FOU, CENTRAL_DIFFERENCE beta=0.5, TVD VAN_LEER)",
+      "finding": "Default FOU introduces artificial diffusion on decelerating stretched O-grid. CENTRAL_DIFFERENCE uses fixed beta=0.5. TVD computes Darwish-Moukalled ratio r with upwind gradient gradUMom[uId]."
+    },
+    {
+      "id": "SM-03",
+      "file": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "lines": "123-135, 332-379",
+      "role": "Van Leer limiter and Darwish-Moukalled unstructured TVD ratio r",
+      "finding": "r = 2*(gradU.d)/deltaPhi - 1 collapses to r = 0.075..0.115 (alpha = 0.085..0.125) on concave decelerating radial faces and r <= 0 (alpha = 0) at circumferential nose minimum."
+    },
+    {
+      "id": "SM-04",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "lines": "1834-1845, 2001-2025, 2508-2512",
+      "role": "Pressure-face interpolation consistency",
+      "finding": "Momentum assembly (line 1837) and Rhie-Chow gradP (line 2013) use distance-weighted wOp; post-correction momentum residual (line 2509) uses unweighted 0.5*(p[c]+p[nb]). Wall BC uses p_f = p[c] (dp/dn = 0)."
+    },
+    {
+      "id": "SM-05",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "lines": "2048-2099, 2313-2373",
+      "role": "Rhie-Chow face velocity and collocated cell-center velocity correction",
+      "finding": "Large dVn = Vn_f - Vn_interp (+0.1278 on face 437, +0.0898 on face 37) creates cell-center vs face-flux velocity mismatch (|U_c| = 0.9070 vs |U_LSQ| = 0.8648 in cell 12; global max 0.77573 at TE cell 24)."
+    },
+    {
+      "id": "SM-06",
+      "file": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "lines": "304-358, 482-492, 675-677",
+      "role": "O-grid stretching and far-field INLET/OUTLET split",
+      "finding": "Downstream far-field assigned OUTLET with p_bc = 0.0; upstream assigned INLET with fixed (speed*flowX, speed*flowY, 0). T09 config yields gEff = 1.3910 > 1.3 limit (accepted = false)."
+    },
+    {
+      "id": "SM-07",
+      "file": "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts",
+      "lines": "281, 286",
+      "role": "P0/P4 benchmark post-processing",
+      "finding": "Line 281 uses cp = (p_val - 0.0)/q_inf on owner cell-center pressure without wall extrapolation or p_inlet subtraction. Line 286 applies artificial floor u_tan_ref = Math.max(u_rel, Uinf * 0.8) in cf extraction."
+    },
+    {
+      "id": "SM-08",
+      "file": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+      "lines": "96-107",
+      "role": "P4 authoritative Ladson (1988) NACA 0012 dataset",
+      "finding": "Re = 6e6, M = 0.15, AoA = 10.0 deg, CL = 1.075 [1.06, 1.09], CD = 0.0119 [0.0117, 0.0121]."
+    }
+  ],
+  "mathematicalDerivations": {
+    "fouTotalPressureGeneration": "Discrete FOU convection minus central-difference convection on cell c gives F_e*(u_c - u_d)/2 - F_w*(u_u - u_c)/2 on the LHS. On a decelerating radial O-grid where cell size shrinks inward (gEff = 1.3910, |F_w| > |F_e| and u_u - u_c is scaled by the larger upstream step), the LHS truncation error becomes negative (fouDiff_s < 0). Moving it to the RHS produces a positive artificial streamwise body force (-fouDiff_s > 0) that pumps total pressure upward: u_hat . grad(p + 0.5*rho*|u|^2) = -fouDiff_s * rho > 0.",
+    "tvdCollapseUnderDeceleration": "Darwish-Moukalled ratio r = 2*(gradU.d)/(u_D - u_U) - 1. On concave decelerating flow (d2u/ds2 < 0) with radial stretching, |gradU.d| < |u_D - u_U|, driving r -> 0.075..0.115 and Van Leer psi(r) = 2r/(1+r) -> 0.139..0.206 (alpha = w_D * psi -> 0.085..0.125, i.e. 88-92% FOU). At circumferential nose minima, r < 0 forces psi = 0 (100% pure FOU).",
+    "incompressibleAssumptionCheck": "U_inf = 1.0 m/s in standard air (c ~ 343 m/s) gives M ~ 0.0029 << 0.3, so compressibility cannot explain any overshoot. Note Naca0012SstBenchmark metadata cites Ladson (1988) M = 0.15 (still weakly compressible, stagnation factor ~ 1 + M^2/4 = 1.0056 << 1.4715).",
+    "lowReViscousStagnation": "At Re = 61.25 (T06 laminar), viscous normal stresses legitimately elevate stagnation Cp_total slightly above 1.0, compounding with FOU truncation error (1.3883 FOU vs 1.2968 CD beta=0.5 at AoA=0)."
+  },
+  "quantitativeDiagnostics": {
+    "caseA_exactT09": {
+      "mesh": { "cells": 400, "nI": 25, "nJ": 16, "R": 8.0, "gEff": 1.3910, "accepted": false, "maxNonOrthDeg": 39.45, "meanNonOrthDeg": 5.26, "maxSkewness": 0.341, "wallDistMean": 0.00742 },
+      "solve": { "converged": true, "terminalState": "CONVERGED_UNQUALIFIED", "iters": 66, "contRes": 8.320e-17, "momRes": 5.569e-5, "massImb": 3.402e-16, "pCorr": 1.316e-6, "poissonConverged": true, "poissonRelRes": 4.565e-9 },
+      "forces": { "CL": 0.02040, "CD": 0.00542, "CM": 0.00093, "dpPa": 0.00151, "yPlus": { "min": 58.85, "mean": 1699.29, "max": 2309.25 } },
+      "velocity": { "maxSpeed": 1.27006, "maxSpeedCell": 14, "fracSpeedGtUinf": 0.5325, "fracPGt0": 0.4725, "qInfPa": 0.61250 },
+      "boundaryMeans": {
+        "INLET": { "count": 12, "pMean": 0.00151, "pMin": -0.00189, "pMax": 0.00388, "speedMean": 1.00040, "ptMean": 0.61450, "ptMeanOverQinf": 1.00327 },
+        "FAR_UP_xLtNeg07R": { "pMean": 0.00236, "speedMean": 1.0000505383766451, "ptMean": 0.61492, "ptMeanOverQinf": 1.00396 },
+        "OUTLET": { "count": 13, "pMean": -0.00012, "pBcMean": 0.0, "pMin": -0.00117, "pMax": 0.00093, "speedMean": 1.00038, "ptMean": 0.61285, "ptMeanOverQinf": 1.00058 },
+        "WALL": { "count": 25, "pMin": -0.38103, "pMean": -0.04281, "pMax": 0.49669, "ptMax": 0.90128, "ptMaxOverQinf": 1.47148 }
+      },
+      "cpByReferenceDatum": {
+        "pRef_0": { "maxCpS": 0.81093, "maxCpSCell": 11, "minCpS": -0.62210, "maxCpT": 1.47148, "maxCpTCell": 12, "minCpT": 0.60795, "sViol": "0/400 (0.00%)", "tViol": "178/400 (44.50%)" },
+        "pRef_pInMean": { "maxCpS": 0.80847, "minCpS": -0.62455, "maxCpT": 1.46902, "minCpT": 0.60549, "tViol": "150/400 (37.50%)" },
+        "pRef_pFarUp": { "maxCpS": 0.80707, "minCpS": -0.62595, "maxCpT": 1.46762, "minCpT": 0.60410, "tViol": "131/400 (32.75%)" },
+        "pRef_pOutMean": { "maxCpS": 0.81112, "maxCpT": 1.47167, "tViol": "178/400 (44.50%)" },
+        "vsPtInMean": { "fracPtGtPtInMean": 0.3525, "maxCpTNorm": 1.46821, "minCpTNorm": 0.60468 }
+      },
+      "mechanicalEnergyLedgerW": {
+        "massIn": 1.957881, "massOut": 1.957881, "massNet": -6.661e-16, "maxCellDefect": 5.551e-17,
+        "pWorkIn": 0.003122, "pWorkOut": 0.0, "pWorkNet": -0.003122,
+        "keIn": 0.978940, "keOut": 0.978772, "keNet": -0.000169,
+        "totalIn": 0.982063, "totalOut": 0.978772, "totalNet": -0.003291, "relLoss": -0.00335,
+        "ptMassAvgInPa": 0.61445, "ptMassAvgInOverQinf": 1.00319,
+        "ptMassAvgOutPa": 0.61239, "ptMassAvgOutOverQinf": 0.99983
+      },
+      "peakCell12": {
+        "cellId": 12, "i": 12, "j": 0, "x": 0.00243, "y": 0.01455, "volume": 4.552e-5,
+        "skewness": 0.3411, "nonOrthDeg": 7.38, "nutOverMu": 9.29,
+        "p": 0.397356, "cpS0": 0.64874, "u": 0.80002, "v": 0.42745, "speedCell": 0.90705, "dynPOverQinf": 0.82274, "cpT0": 1.47148,
+        "uLsqFaces": [0.7251, 0.4712], "speedLsqFaces": 0.8648, "cpTLsqFaces": 1.3966, "cellVsFaceDeltaCpT": 0.0749,
+        "dVnFace437": 0.1278, "dVnFace37": 0.0898, "massDefect": -4.34e-19
+      },
+      "spatialZones": {
+        "X_LE_STAG": { "cells": 34, "cpT0Gt1": 34, "pct": 100.0, "maxCpT0": 1.4715 },
+        "X_UPSTREAM": { "cells": 76, "cpT0Gt1": 73, "pct": 96.1, "maxCpT0": 1.0462 },
+        "X_MID": { "cells": 142, "cpT0Gt1": 37, "pct": 26.1, "maxCpT0": 1.0334 },
+        "X_TE": { "cells": 79, "cpT0Gt1": 6, "pct": 7.6, "maxCpT0": 1.0064 },
+        "X_WAKE": { "cells": 69, "cpT0Gt1": 28, "pct": 40.6, "maxCpT0": 1.0067 },
+        "BC_WALL_ADJ": { "cells": 25, "cpT0Gt1": 6, "pct": 24.0, "maxCpT0": 1.4715 },
+        "BC_INLET_ADJ": { "cells": 12, "cpT0Gt1": 10, "pct": 83.3, "maxCpT0": 1.0061 },
+        "BC_OUTLET_ADJ": { "cells": 13, "cpT0Gt1": 6, "pct": 46.2, "maxCpT0": 1.0067 }
+      },
+      "pfWeightedVsUnweighted": { "maxAbsDiffOverQinf": 0.08837, "worstFaceId": 437 },
+      "globalMaxVnFaceMinusVnCell": { "value": 0.77573, "cellId": 24 }
+    },
+    "radialRay_i12_BernoulliAudit": [
+      { "j": 8, "cellId": 212, "cpT": 1.0147, "vort": 0.00, "dPtDsCont": 0.01, "fouDiffS": -0.01 },
+      { "j": 7, "cellId": 187, "cpT": 1.0216, "vort": 0.01, "dPtDsCont": 0.02, "fouDiffS": -0.03 },
+      { "j": 6, "cellId": 162, "cpT": 1.0318, "vort": 0.01, "dPtDsCont": 0.05, "fouDiffS": -0.05 },
+      { "j": 5, "cellId": 137, "cpT": 1.0462, "vort": 0.02, "dPtDsCont": 0.10, "fouDiffS": -0.11 },
+      { "j": 4, "cellId": 112, "cpT": 1.0663, "vort": 0.04, "dPtDsCont": 0.21, "fouDiffS": -0.23 },
+      { "j": 3, "cellId": 87, "cpT": 1.0951, "vort": 0.07, "dPtDsCont": 0.46, "fouDiffS": -0.47 },
+      { "j": 2, "cellId": 62, "cpT": 1.1401, "vort": 0.06, "dPtDsCont": 0.99, "fouDiffS": -0.97 },
+      { "j": 1, "cellId": 37, "cpT": 1.2215, "vort": -0.18, "dPtDsCont": 2.81, "fouDiffS": -2.38 },
+      { "j": 0, "cellId": 12, "cpT": 1.4715, "vort": -1.59, "dPtDsCont": 3.26, "fouDiffS": -1.91 }
+    ],
+    "sensitivitySweeps": {
+      "caseB_tightTol1e6_400it": { "converged": false, "state": "STAGNATED", "iters": 400, "pCorr": 2.009e-15, "maxCpS": 0.81093, "maxCpT": 1.47148, "tViolPct": 44.50 },
+      "caseC_relax_05_02": { "converged": true, "state": "CONVERGED_UNQUALIFIED", "iters": 66, "maxCpS": 0.81061, "maxCpT": 1.47134, "tViolPct": 44.50 },
+      "caseD_tvd_AoA2_SST": { "converged": false, "state": "STAGNATED", "iters": 150, "maxCpS": 0.92110, "maxCpT": 1.42649, "tViolPct": 41.00, "maxSpeed": 1.35675 },
+      "caseE_noMajumdar": { "converged": true, "state": "CONVERGED_UNQUALIFIED", "iters": 66, "maxCpS": 0.81093, "maxCpT": 1.47148, "tViolPct": 44.50 },
+      "caseF_laminarT06_Re61": { "converged": false, "state": "STAGNATED", "iters": 250, "pInMean": 0.01866, "maxCpS0": 1.50206, "maxCpT0": 1.52107, "maxCpTIn": 1.49061, "tViolPct": 51.75, "energyNetW": -0.039450 },
+      "caseG_R16_24x20": { "converged": true, "state": "CONVERGED_UNQUALIFIED", "iters": 89, "gEff": 1.3409, "maxCpS": 0.80963, "maxCpT": 1.46874, "tViolPct": 43.60 },
+      "caseH_refined_36x24_AoA2": { "converged": true, "state": "CONVERGED", "iters": 99, "gEff": 1.2424, "accepted": true, "maxCpS": 0.92501, "maxCpT": 1.40568, "tViolPct": 43.47, "yPlusMean": 1109.71 },
+      "caseI_symmetric_AoA0_SST": { "converged": true, "state": "CONVERGED_UNQUALIFIED", "iters": 69, "CL": 0.0, "CM": 0.0, "CD": 0.00464, "maxCpS": 0.68871, "maxCpT": 1.37444, "tViolPct": 48.50 },
+      "caseK_uniformSlipDuctControl": { "converged": true, "iters": 30, "cpS": [0.0, 0.0], "cpT": [1.000000000000, 1.000000000000] }
+    },
+    "reynoldsAndSchemeIsolation_24x16_AoA0": [
+      { "name": "LAM_Re61_FOU", "conv": true, "it": 79, "pInOverQ": 0.0303, "maxCpS_in": 1.3622, "maxCpT_in": 1.3883, "tViolInPct": 43.5, "CD": 0.06585 },
+      { "name": "LAM_Re61_CD", "conv": true, "it": 85, "pInOverQ": 0.0293, "maxCpS_in": 1.2722, "maxCpT_in": 1.2968, "tViolInPct": 48.0, "CD": 0.06111 },
+      { "name": "LAM_Re600_FOU", "conv": true, "it": 53, "pInOverQ": 0.0100, "maxCpS_in": 0.8409, "maxCpT_in": 1.1888, "tViolInPct": 44.0, "CD": 0.02218 },
+      { "name": "LAM_Re600_CD", "conv": true, "it": 60, "pInOverQ": 0.0093, "maxCpS_in": 0.7738, "maxCpT_in": 1.1187, "tViolInPct": 50.5, "CD": 0.01953 },
+      { "name": "LAM_Re6e6_FOU", "conv": true, "it": 40, "pInOverQ": 0.0022, "maxCpS_in": 0.6849, "maxCpT_in": 1.3758, "tViolInPct": 40.0, "CD": 0.00386 },
+      { "name": "LAM_Re6e6_CD", "conv": true, "it": 42, "pInOverQ": 0.0016, "maxCpS_in": 0.6131, "maxCpT_in": 1.1804, "tViolInPct": 44.0, "CD": 0.00255 },
+      { "name": "LAM_Re6e6_TVD", "conv": true, "it": 42, "pInOverQ": 0.0017, "maxCpS_in": 0.8254, "maxCpT_in": 1.4315, "tViolInPct": 40.8, "CD": 0.00277 },
+      { "name": "SST_Re6e6_FOU", "conv": true, "it": 69, "pInOverQ": 0.0025, "maxCpS_in": 0.6863, "maxCpT_in": 1.3720, "tViolInPct": 39.5, "CD": 0.00464 },
+      { "name": "SST_Re6e6_CD", "conv": true, "it": 70, "pInOverQ": 0.0019, "maxCpS_in": 0.6150, "maxCpT_in": 1.1791, "tViolInPct": 44.5, "CD": 0.00331 }
+    ],
+    "gridRefinement_AoA0_SST_FOU": [
+      { "mesh": "16x12", "cells": 204, "gEff": 1.563, "maxCpS_in": 0.5447, "maxCpT_in": 1.4012, "tViolInPct": 39.22, "CD": 0.00547 },
+      { "mesh": "24x16", "cells": 400, "gEff": 1.391, "maxCpS_in": 0.6863, "maxCpT_in": 1.3720, "tViolInPct": 39.50, "CD": 0.00464 },
+      { "mesh": "48x16", "cells": 784, "gEff": 1.391, "maxCpS_in": 0.7995, "maxCpT_in": 1.3393, "tViolInPct": 39.80, "CD": 0.00340 },
+      { "mesh": "36x24", "cells": 888, "gEff": 1.242, "maxCpS_in": 0.8118, "maxCpT_in": 1.3229, "tViolInPct": 42.57, "CD": 0.00381 }
+    ],
+    "gridRefinement_AoA0_LAM_Re6e6_CD_beta05": [
+      { "mesh": "16x12", "cells": 204, "conv": true, "maxCpS_in": 0.4564, "maxCpT_in": 1.1778, "tViolInPct": 45.1 },
+      { "mesh": "24x16", "cells": 400, "conv": true, "maxCpS_in": 0.6131, "maxCpT_in": 1.1804, "tViolInPct": 44.0 },
+      { "mesh": "36x24", "cells": 888, "conv": true, "maxCpS_in": 0.7497, "maxCpT_in": 1.1526, "tViolInPct": 48.0 },
+      { "mesh": "48x24", "cells": 1176, "conv": false, "maxCpS_in": 0.7919, "maxCpT_in": 1.1505, "tViolInPct": 23.3 }
+    ],
+    "ladson1988Comparison_AoA10_24x16_R10": {
+      "refCitation": "Ladson (1988), NASA TM-4074 / NASA TMR 2DN00",
+      "refCL": 1.075, "refCLRange": [1.06, 1.09],
+      "refCD": 0.0119, "refCDRange": [0.0117, 0.0121],
+      "computedCL": 0.0950, "clRelErrorPct": -91.16,
+      "computedCD": 0.01888, "cdRelErrorPct": 58.66,
+      "converged": false, "terminalState": "STAGNATED", "iters": 150,
+      "yPlus": [88.0, 1254.2, 2407.2],
+      "maxCpS": 1.0510, "minCpS": -1.7343, "maxCpT": 1.4519, "tViolPct": 55.25
+    }
+  },
+  "competingHypotheses": [
+    { "id": "H1", "hypothesis": "Pressure reference datum mismatch (p_ref=0 vs p_inlet)", "status": "FALSIFIED_AS_PRIMARY", "evidence": "pInMean/qInf = +0.00246 in T09; shifting to pInMean/PtInMean only changes maxCpT from 1.47148 to 1.46902/1.46821." },
+    { "id": "H2", "hypothesis": "Cp_total formula / double-counting / normalization bug", "status": "FALSIFIED", "evidence": "Formula verified in test lines 110-143; Case K uniform slip duct yields cpS=[0,0], cpT=[1.000000000000, 1.000000000000]." },
+    { "id": "H3", "hypothesis": "Collocated cell-center vs face-flux velocity discrepancy", "status": "CONFIRMED_SECONDARY", "evidence": "Accounts for 0.0749 qInf (15.9%) of T09 cell 12 peak overshoot (1.4715 vs LSQ 1.3966); max |Vn_f - Vn_cell| = 0.77573 at TE cell 24." },
+    { "id": "H4", "hypothesis": "Non-orthogonal / skewed cell error", "status": "PARTIALLY_FALSIFIED_MINOR", "evidence": "Cell 12 has nonOrth = 7.38 deg and skew = 0.341; overshoot grows monotonically from j=8..2 where nonOrth = 4.6-6.8 deg." },
+    { "id": "H5", "hypothesis": "Finite far-field radius R=8c blockage", "status": "FALSIFIED_AS_PRIMARY", "evidence": "R=16 gives maxCpT = 1.46874 (only -0.00274 vs R=8)." },
+    { "id": "H6", "hypothesis": "FOU numerical truncation error on stretched decelerating O-grid (+ TVD collapse)", "status": "CONFIRMED_PRIMARY", "evidence": "Radial ray j=8..2 shows dPt/ds_cont == -fouDiff_s exactly; switching FOU -> CD (beta=0.5) cuts overshoot by 51.9-52.0% in both laminar and SST at Re=6e6." },
+    { "id": "H7", "hypothesis": "Incomplete convergence / pressure drift", "status": "FALSIFIED", "evidence": "Case B (400 iters, pCorr=2.009e-15) gives identical maxCpT = 1.47148." },
+    { "id": "H8", "hypothesis": "Under-relaxation / Majumdar sensitivity", "status": "FALSIFIED", "evidence": "aU=0.5/aP=0.2 gives 1.47134; useMajumdarRhieChow=false gives identical 1.47148." },
+    { "id": "H9", "hypothesis": "Turbulence model SST / nut bug", "status": "FALSIFIED", "evidence": "At Re=6e6 AoA=0: LAM = 1.3758 vs SST = 1.3720 (delta -0.0038). nut/mu = 4.3-9.3 at nose." },
+    { "id": "H10", "hypothesis": "Global mass or mechanical energy creation", "status": "FALSIFIED", "evidence": "Global mass error <= 6.66e-16; global mechanical energy is strictly dissipative (-0.003291 W in T09)." },
+    { "id": "H11", "hypothesis": "Angle of attack / lift circulation", "status": "FALSIFIED", "evidence": "Symmetric AoA=0 (CL=0.00000) still yields maxCpT = 1.37444, 48.50% violating cells." }
+  ],
+  "remediationRecommendations": [
+    {
+      "priority": "P0",
+      "area": "Momentum convection scheme (opt-in, preserve default FOU)",
+      "proposal": "Add configurable blending factor beta in (0, 1] for CENTRAL_DIFFERENCE and/or implement genuine second-order linear-upwind / un-collapsed QUICK/SOU option for momentum (distinct from TVD positivity-enforcing scalar transport) so stagnation deceleration does not suffer 88-100% limiter collapse to FOU. Keep defaultConvectionScheme = FIRST_ORDER_UPWIND unchanged."
+    },
+    {
+      "priority": "P1",
+      "area": "Pressure-face interpolation parity",
+      "proposal": "Update post-correction momentum residual evaluation at Fvm3DNavierStokesSolver.ts:2509 to use distance-weighted wOp matching lines 1837 and 2013."
+    },
+    {
+      "priority": "P1",
+      "area": "Wall pressure extrapolation and Cp reference reporting",
+      "proposal": "In benchmark/test diagnostics, always report both p_ref = 0 and p_ref = p_inlet_mean / p_farfield_up, plus cell-center vs face-LSQ Cp_total. Optionally implement normal-gradient wall pressure extrapolation accounting for curvature dp/dn = rho * u_t^2 / R_c."
+    },
+    {
+      "priority": "P2",
+      "area": "O-grid resolution for Ladson (1988) qualification",
+      "proposal": "Enforce accepted O-grid meshes (gEff <= 1.2, finer nose clustering relative to R_LE = 0.01587c, appropriate y+ range 30-150 for wall functions or y+ ~ 1 for low-Re) and remove artificial u_tan_ref floor at Naca0012SstBenchmark.ts:286 before running physical validation."
+    }
+  ],
+  "verificationMatrixForFuturePatch": [
+    "V01: Uniform slip-duct control remains exact (cpS=0, cpT=1.000000000000).",
+    "V02: NACA 0012 AoA=0 Re=6e6 high-order momentum scheme (beta -> 1 or linear upwind) reduces maxCpT_in monotonically toward <= 1.05 on refined O-grid (gEff <= 1.2).",
+    "V03: Distance-weighted p_f parity check shows |pf_assembly - pf_residual| <= 1e-14.",
+    "V04: TVD scalar positivity tests (T01, T02, T03, T04) and Majumdar invariance (T06) remain strictly passing.",
+    "V05: Global mass balance <= 1e-12 and net mechanical energy flux <= 0.",
+    "V06: All 9 Patch-006 regressions and Mission 011 T01-T10 tests remain green; physicalQualification remains NOT_PROVEN until Ladson (1988) grid-convergence criteria pass."
+  ],
+  "risksAndUnresolvedQuestions": [
+    "Pure central differencing (beta=1.0) on coarse high-Re grids may induce odd-even oscillations without careful stabilization or finer nose clustering (48x24 beta=0.5 already stalled at mom=9.8e-4 at 200 iters).",
+    "At Re=61.25 (T06), legitimate viscous stagnation Cp_total > 1.0 must be separated analytically from numerical FOU overshoot using refined DNS/literature low-Re benchmarks.",
+    "Cell 24 (finite trailing-edge base) exhibits global max |Vn_face - Vn_cell| = 0.77573 and merits dedicated trailing-edge topology inspection in a separate audit.",
+    "Physical Ladson (1988) qualification remains completely unproven on current coarse grids (CL error -91.2%, CD error +58.7% on 24x16)."
+  ],
+  "sha256IntegrityManifest": {
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "4aa854a08b22beda92a612f56a001a292e1052dd061727f7556fbf4b37b46c07",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "3e72df37b73ec86477058642b9fd5fffd47dc42495d53525966c69e5397365d8",
+    "src/engine/cfd3d/linear-solvers/IterativeSolver.ts": "4795d7044354468c28452f616ed70eae7dabf0040eade387b0fa33759f0a2169",
+    "src/engine/cfd3d/linear-solvers/GaussSeidelSolver.ts": "a0e6ae0b61d976662a6b3b9a63a2495bfb235294a646a9f525e4091e5a6636e5",
+    "src/engine/cfd3d/Fvm3DTypes.ts": "7a5ad8071e864b72ac5176902553baf449bdc3c4575bc8ab2d00c17619b16708",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "c12038115585941b54b2d6291fededa52f4a7270f44366da605f8ae19b7b027b",
+    "src/engine/validation/__tests__/Phase4Mission010IndependentVerification.test.ts": "5239ce248302475b72e09b265a87ba9a020ad8b85fd81ffaa53e2b27518eac74",
+    "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts": "f6f436e71ed7d5a639aee357aaa20a4600f9d319d1ea8af1e987b1b94df0aa94",
+    "docs/SECP-PHASE4-CFD-NACA0012-SST-TVD-AND-RHIE-CHOW-PATCH-011.json": "cadeba8904383b29291b23361b84ac0c5bbb497c5791f5c47194fe74238dbbc0",
+    "docs/SECP-PHASE4-CFD-NACA0012-SST-TVD-AND-RHIE-CHOW-PATCH-011.md": "5bb37085077ec15eb7e3c01d86109196695da8de73ad74dac351dac0fc78dc30",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "564b525aa65750ed4cb49a6a360d0bb7c5a0dbb2bd798fddfc48b0ca373156b9",
+    "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3",
+    "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts": "6a8672dd2a0c91f7e133c5a0470dadb21e362dec3582a8e5503479664297e13b",
+    "src/engine/cfd3d/fvm/NonOrthogonalDiffusion.ts": "f730ba18027f92c049e74af16f1d5880bdf58aefbc24da8b16272b1e292ea70f",
+    "src/engine/cfd3d/fvm/PressurePoissonIc0Pcg.ts": "2ee3092bafdf785f3b80e26d7e00059ed5a6411fdd8debfdd9f88d19af4313ab",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "d3c6a4298c0728b6ff84e9cc929bf0e5289194f35dc13e1f37f69d9cc8d68eb6",
+    "src/engine/cfd3d/HashUtility.ts": "0e2250ac0829f8be1c393bf34b08344f9a9e1525ab1f95c72dd32bd23518077c",
+    "src/engine/crossdomain/DomainBindingTestUtility.ts": "0646a7829211e4dc78f8c916bfd96af7ed4e09430dcbce3671dc1aa3002ac264",
+    "src/engine/crossdomain/CanonicalDomainBindingEngine.ts": "39b3c96e0bbca73c6fa3f8ac44e99a7c15aa9a1bfa3e5a3d3958629791017b25"
+  },
+  "patchAuthorizationRequired": {
+    "status": "NO_PATCH_APPLIED_READ_ONLY_INVESTIGATION_COMPLETE",
+    "explicitAuthorizationNeededFor": [
+      "Modifying momentum convection scheme options (configurable central blending / linear-upwind momentum reconstruction)",
+      "Fixing unweighted 0.5 pressure-face interpolation at Fvm3DNavierStokesSolver.ts:2509",
+      "Updating wall pressure extrapolation or Naca0012SstBenchmark.ts post-processing (lines 281, 286)",
+      "Changing any default solver scheme, mesh acceptance threshold, or test assertion"
+    ]
+  }
+}
