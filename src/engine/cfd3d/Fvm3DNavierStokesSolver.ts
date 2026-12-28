@@ -35,10 +35,15 @@ import {
   ConservationValidityStatus,
   PressureInterpolationConsistencyAudit3D,
   MomentumReconstructionDiagnostics3D,
-  BernoulliAndVelocityConsistencyAudit3D
+  BernoulliAndVelocityConsistencyAudit3D,
+  PseudoTransientAudit3D,
+  SteadyConvergenceStatus3D,
+  SteadyConvergenceAudit3D,
+  WallFaceCompatibilityLedger3D
 } from './Fvm3DTypes';
 import { CfdToCoreBinding } from '../crossdomain/CanonicalDomainBinding';
 import { CanonicalDomainBindingEngine } from '../crossdomain/CanonicalDomainBindingEngine';
+import { evaluateUnifiedMeshAcceptanceContract } from './mesh/UnifiedMeshAcceptanceContract';
 import { SstKomegaModel } from './solvers/rans/SstKomegaModel';
 import { SstKomegaConstants } from './solvers/rans/SstKomegaConstants';
 import { TurbulenceModelState } from './solvers/rans/TurbulenceModelContract';
@@ -52,6 +57,7 @@ import {
   resolveEffectiveWallTreatmentMode,
   evaluateUnifiedWallFace,
   evaluateMeshWallShearAndAudit,
+  buildWallFaceCompatibilityLedger,
   getWallFaceVelocityForGradient,
   computeNormalWallDistance,
   WallTreatmentMode
@@ -83,6 +89,7 @@ export interface InitialFlowFields3D {
   omega?: number[];
   nut?: number[];
   eps?: number[];
+  meshHash?: string;
 }
 
 export interface SstLinearSolveStatsCapture {
@@ -528,16 +535,17 @@ export function computeMomentumDeferredConvectionTerm(params: {
   alphaAvg: number;
   isSmooth: boolean;
   isExtremaLimited: boolean;
+  isFouFallback: boolean;
   isFlat: boolean;
   isOvershoot: boolean;
 } {
   const { scheme, cellId, neighborId, fluxOutward, mesh, face, u, v, w, gradU, gradV, gradW, limiterU, limiterV, limiterW, centralBlendingBeta, tvdLimiter } = params;
   if (neighborId === -1 || scheme === 'FIRST_ORDER_UPWIND') {
-    return { du: 0.0, dv: 0.0, dw: 0.0, alphaAvg: 0.0, isSmooth: false, isExtremaLimited: false, isFlat: true, isOvershoot: false };
+    return { du: 0.0, dv: 0.0, dw: 0.0, alphaAvg: 0.0, isSmooth: false, isExtremaLimited: false, isFouFallback: true, isFlat: true, isOvershoot: false };
   }
   const absF = Math.abs(fluxOutward);
   if (absF <= 1e-15) {
-    return { du: 0.0, dv: 0.0, dw: 0.0, alphaAvg: 0.0, isSmooth: false, isExtremaLimited: false, isFlat: true, isOvershoot: false };
+    return { du: 0.0, dv: 0.0, dw: 0.0, alphaAvg: 0.0, isSmooth: false, isExtremaLimited: false, isFouFallback: true, isFlat: true, isOvershoot: false };
   }
   if (scheme === 'CENTRAL_DIFFERENCE') {
     const coeff = 0.5 * centralBlendingBeta * absF;
@@ -548,12 +556,13 @@ export function computeMomentumDeferredConvectionTerm(params: {
       alphaAvg: 0.5 * centralBlendingBeta,
       isSmooth: true,
       isExtremaLimited: false,
+      isFouFallback: false,
       isFlat: false,
       isOvershoot: false
     };
   }
   if (!gradU || !gradV || !gradW) {
-    return { du: 0.0, dv: 0.0, dw: 0.0, alphaAvg: 0.0, isSmooth: false, isExtremaLimited: false, isFlat: true, isOvershoot: false };
+    return { du: 0.0, dv: 0.0, dw: 0.0, alphaAvg: 0.0, isSmooth: false, isExtremaLimited: false, isFouFallback: true, isFlat: true, isOvershoot: false };
   }
 
   const oc = mesh.cells[cellId].centroid;
@@ -633,13 +642,18 @@ export function computeMomentumDeferredConvectionTerm(params: {
       Math.abs(incV) <= 1e-15 &&
       Math.abs(incW) <= 1e-15;
     const isLimited = psiU < 1.0 - 1e-12 || psiV < 1.0 - 1e-12 || psiW < 1.0 - 1e-12 || cU.clamped || cV.clamped || cW.clamped;
+    const effAlphaAvg = effACount > 0 ? effASum / effACount : 0.0;
+    // Genuine FOU fallback occurs only when the effective second-order face increment vanishes (alphaAvg <= 1e-12),
+    // NOT when a partial slope limiter (0 < psi < 1) or downwind bound clamp (alpha = 1) modifies the gradient.
+    const isFouFallback = !isFlat && (effACount === 0 || effAlphaAvg <= 1e-12);
     return {
       du: sgn * absF * incU,
       dv: sgn * absF * incV,
       dw: sgn * absF * incW,
-      alphaAvg: effACount > 0 ? effASum / effACount : 0.0,
+      alphaAvg: effAlphaAvg,
       isSmooth: !isFlat && !isLimited,
       isExtremaLimited: !isFlat && isLimited,
+      isFouFallback,
       isFlat,
       isOvershoot: overshoot
     };
@@ -663,6 +677,7 @@ export function computeMomentumDeferredConvectionTerm(params: {
     alphaAvg: (ru.alpha + rv.alpha + rw.alpha) / 3.0,
     isSmooth: !isFlat && !anyLimited,
     isExtremaLimited: !isFlat && anyLimited,
+    isFouFallback: !isFlat && anyLimited,
     isFlat,
     isOvershoot: false
   };
@@ -1089,6 +1104,45 @@ export function computeCanonicalNumericalStatus(params: {
   return 'STABLE';
 }
 
+function buildMomentumWallGradientBoundaryValues(
+  mesh: FvmMesh3D,
+  u: readonly number[],
+  v: readonly number[],
+  w: readonly number[],
+  rho: number,
+  mu: number,
+  wallMode: WallTreatmentMode
+): {
+  wallU: Record<number, number>;
+  wallV: Record<number, number>;
+  wallW: Record<number, number>;
+} {
+  const wallU: Record<number, number> = {};
+  const wallV: Record<number, number> = {};
+  const wallW: Record<number, number> = {};
+  for (let f = 0; f < mesh.faces.length; f++) {
+    const face = mesh.faces[f];
+    if (face.neighborCellId === -1 && isWallBoundaryType(face.boundaryType)) {
+      const owner = face.ownerCellId;
+      if (owner < 0 || owner >= mesh.cells.length) continue;
+      const vf = getWallFaceVelocityForGradient(
+        face,
+        mesh.cells[owner].centroid,
+        u[owner],
+        v[owner],
+        w[owner],
+        rho,
+        mu,
+        wallMode
+      );
+      wallU[face.faceId] = vf.x;
+      wallV[face.faceId] = vf.y;
+      wallW[face.faceId] = vf.z;
+    }
+  }
+  return { wallU, wallV, wallW };
+}
+
 export class Fvm3DNavierStokesSolver {
   public static sstDiagnosticCapture: Record<number, SstIterationDiagnosticCapture> = {};
   public static poissonDiagnosticCapture: PoissonLinearSolveStats[] = [];
@@ -1205,7 +1259,12 @@ export class Fvm3DNavierStokesSolver {
         useMajumdarRhieChow: rawCfg.useMajumdarRhieChow,
         strictPositivityFailClosed: rawCfg.strictPositivityFailClosed,
         centralDifferenceBlendingFactor: rawCfg.centralDifferenceBlendingFactor,
-        momentumTvdLimiter: rawCfg.momentumTvdLimiter
+        momentumTvdLimiter: rawCfg.momentumTvdLimiter,
+        pseudoTransient: rawCfg.pseudoTransient,
+        strictSteadyConvergence: rawCfg.strictSteadyConvergence,
+        sstWallProductionConsistency: rawCfg.sstWallProductionConsistency,
+        consistentMomentumWallGradients: rawCfg.consistentMomentumWallGradients,
+        turbulenceOuterTol: rawCfg.turbulenceOuterTol
       } : {
         maxIterations: 100,
         continuityTol: 1e-4,
@@ -1245,7 +1304,12 @@ export class Fvm3DNavierStokesSolver {
         useMajumdarRhieChow: raw.useMajumdarRhieChow,
         strictPositivityFailClosed: raw.strictPositivityFailClosed,
         centralDifferenceBlendingFactor: raw.centralDifferenceBlendingFactor,
-        momentumTvdLimiter: raw.momentumTvdLimiter
+        momentumTvdLimiter: raw.momentumTvdLimiter,
+        pseudoTransient: raw.pseudoTransient,
+        strictSteadyConvergence: raw.strictSteadyConvergence,
+        sstWallProductionConsistency: raw.sstWallProductionConsistency,
+        consistentMomentumWallGradients: raw.consistentMomentumWallGradients,
+        turbulenceOuterTol: raw.turbulenceOuterTol
       };
       if (typeof configOrRefAreaObj === 'number') {
         referenceAreaM2 = configOrRefAreaObj;
@@ -1272,6 +1336,45 @@ export class Fvm3DNavierStokesSolver {
       );
     }
     const momentumTvdLimiter: TvdLimiterType = assertValidTvdLimiter(config.momentumTvdLimiter ?? 'VAN_LEER');
+    const ptCfg = config.pseudoTransient;
+    const pseudoTransientEnabled = ptCfg?.enabled === true;
+    let pseudoTransientMode: 'LOCAL_CFL' | 'UNIFORM' = 'LOCAL_CFL';
+    let pseudoCfl = 1.0;
+    let pseudoUniformDtS = 0.0;
+    let pseudoMinVelFrac = 0.05;
+    if (pseudoTransientEnabled) {
+      if (ptCfg.mode !== 'LOCAL_CFL' && ptCfg.mode !== 'UNIFORM') {
+        throw new Error(`[CFD_INVALID_PSEUDO_TRANSIENT] Unsupported pseudoTransient.mode "${String(ptCfg.mode)}". Expected LOCAL_CFL or UNIFORM.`);
+      }
+      pseudoTransientMode = ptCfg.mode;
+      if (pseudoTransientMode === 'LOCAL_CFL') {
+        if (typeof ptCfg.cfl !== 'number' || !Number.isFinite(ptCfg.cfl) || ptCfg.cfl <= 0.0) {
+          throw new Error(`[CFD_INVALID_PSEUDO_TRANSIENT] pseudoTransient.cfl must be finite and > 0 for LOCAL_CFL mode, got ${String(ptCfg.cfl)}`);
+        }
+        pseudoCfl = ptCfg.cfl;
+      } else {
+        if (typeof ptCfg.pseudoTimeStepS !== 'number' || !Number.isFinite(ptCfg.pseudoTimeStepS) || ptCfg.pseudoTimeStepS <= 0.0) {
+          throw new Error(`[CFD_INVALID_PSEUDO_TRANSIENT] pseudoTransient.pseudoTimeStepS must be finite and > 0 for UNIFORM mode, got ${String(ptCfg.pseudoTimeStepS)}`);
+        }
+        pseudoUniformDtS = ptCfg.pseudoTimeStepS;
+      }
+      if (ptCfg.minVelocityFraction !== undefined) {
+        if (!Number.isFinite(ptCfg.minVelocityFraction) || ptCfg.minVelocityFraction <= 0.0 || ptCfg.minVelocityFraction > 1.0) {
+          throw new Error(`[CFD_INVALID_PSEUDO_TRANSIENT] pseudoTransient.minVelocityFraction must be finite in (0, 1], got ${String(ptCfg.minVelocityFraction)}`);
+        }
+        pseudoMinVelFrac = ptCfg.minVelocityFraction;
+      }
+    }
+    const strictSteadyConvergence = config.strictSteadyConvergence === true;
+    const sstWallProductionConsistency = config.sstWallProductionConsistency === true;
+    const consistentMomentumWallGradients = config.consistentMomentumWallGradients === true;
+    if (config.turbulenceOuterTol !== undefined) {
+      if (!Number.isFinite(config.turbulenceOuterTol) || config.turbulenceOuterTol <= 0.0 || config.turbulenceOuterTol > 0.1) {
+        throw new Error(
+          `[CFD_INVALID_TURBULENCE_TOL] turbulenceOuterTol must be finite in (0, 0.1], got ${String(config.turbulenceOuterTol)}`
+        );
+      }
+    }
 
     if (bcSpec) {
       for (const face of mesh.faces) {
@@ -1332,6 +1435,234 @@ export class Fvm3DNavierStokesSolver {
         mesh.quality.hasPositiveVolumes = false;
         throw new Error(`NUMERICAL_FAILURE: Degenerate non-positive cell volume in cell ${cell.cellId}: ${cell.volume}`);
       }
+    }
+
+    // M025 Fail-Closed Initialization Gate: reject meshes with ogridReport.accepted === false
+    // BEFORE initializing numerical fields or executing any SIMPLE/turbulence iteration.
+    if (mesh.ogridReport !== undefined && mesh.ogridReport.accepted === false) {
+      const ogridReasons = Array.isArray(mesh.ogridReport.rejectionReasons)
+        ? mesh.ogridReport.rejectionReasons.map((r: unknown) => String(r))
+        : [];
+      const failureReasonsEarly = [
+        'MESH_QUALITY_OR_ACCEPTANCE_INVALID',
+        'OGRID_REPORT_REJECTED',
+        ...ogridReasons
+      ];
+      const zeroVec = new Array<number>(numCells).fill(0.0);
+      const meshContentHashEarly = computeFullMeshContentHash(mesh);
+      const emptyForce = { Fx: 0, Fy: 0, Fz: 0 };
+      let uInflowEarly = 1.0;
+      let vInflowEarly = 0.0;
+      for (const face of mesh.faces) {
+        if (isInflowBoundaryType(face.boundaryType) && face.u_bc !== undefined && face.v_bc !== undefined) {
+          const mag = Math.hypot(face.u_bc, face.v_bc);
+          if (mag > 1e-6) {
+            uInflowEarly = face.u_bc / mag;
+            vInflowEarly = face.v_bc / mag;
+            break;
+          }
+        }
+      }
+      const angleOfAttackDegEarly = (Math.atan2(vInflowEarly, uInflowEarly) * 180) / Math.PI;
+      const lxEarly = Math.max(mesh.boundingBox.max.x - mesh.boundingBox.min.x, 1e-12);
+      const charLenEarly = mesh.ogridReport?.chordActual ?? lxEarly;
+      const dynamicPressureEarly = 0.5 * rho * referenceVelocityMS * referenceVelocityMS;
+      const reEarly = (rho * referenceVelocityMS * charLenEarly) / mu;
+      const flowRefEarly: FlowReferenceEvidence3D = {
+        rho,
+        Uinf: referenceVelocityMS,
+        dynamicPressure: dynamicPressureEarly,
+        chord: charLenEarly,
+        referenceArea: referenceAreaM2,
+        angleOfAttackDeg: angleOfAttackDegEarly
+      };
+      const forcesEarly: ForcesEvidence3D = {
+        pressure: emptyForce,
+        viscous: emptyForce,
+        total: emptyForce,
+        windAxis: { lift: 0, drag: 0 },
+        coefficients: { CL: 0, CD: 0 }
+      };
+      const terminalStateContractEarly = evaluateCanonicalTerminalState({
+        isTurbulent: config.turbulenceScheme !== 'LAMINAR',
+        outerConverged: false,
+        outerTerminationReason: 'FAILED',
+        linearSolverStatus: 'INVALID_SYSTEM',
+        hasNonFiniteFields: false,
+        turbulenceOverflow: false,
+        hasNegativeRawTurbulence: false,
+        rhsBlowupDetected: false,
+        stagnationDetected: false,
+        residualTrend: 'NOT_AVAILABLE',
+        meshAccepted: false,
+        conservationPassed: false,
+        poissonConverged: false,
+        poissonFailureReason: 'NONE',
+        extraReasons: failureReasonsEarly
+      });
+      const wallModeEarly: WallTreatmentMode = resolveEffectiveWallTreatmentMode(
+        config.turbulenceScheme,
+        config.useTurbulenceModel,
+        config.wallTreatment
+      );
+      const steadyAuditEarly: SteadyConvergenceAudit3D = {
+        status: 'MESH_QUALITY_OR_ACCEPTANCE_INVALID',
+        strictModeEnabled: strictSteadyConvergence,
+        converged: false,
+        turbOuterTol: config.turbulenceOuterTol ?? 2e-4,
+        checks: {
+          continuityPassed: false,
+          momentumPassed: false,
+          velocityPassed: false,
+          pressurePassed: false,
+          poissonConverged: false,
+          forceStabilityPassed: false,
+          cmStabilityPassed: false,
+          turbulenceResidualsPassed: false,
+          nutFieldUpdatePassed: false,
+          wallTreatmentCompatible: false,
+          residualTrendNotGrowing: false,
+          zeroNutClipping: false,
+          zeroVelocityOrPressureClipping: false
+        },
+        metrics: {
+          nutFieldUpdate: 0,
+          cmRelativeWindowChange: 0,
+          nutClippedCellsCount: 0,
+          incompatibleWallFaces: 0,
+          residualTrend: 'NOT_AVAILABLE',
+          kResidual: 0,
+          omegaResidual: 0,
+          kPdeResidual: 0,
+          omegaPdeResidual: 0,
+          omegaBcResidual: 0,
+          nutMaxOverMu: 0
+        },
+        failureReasons: failureReasonsEarly
+      };
+      const emptyLedger: WallFaceCompatibilityLedger3D = {
+        wallTreatment: wallModeEarly,
+        totalWallFaces: 0,
+        compatibleWallFaces: 0,
+        incompatibleWallFaces: 0,
+        incompatibleFraction: 0,
+        compatible: false,
+        yPlusStats: { min: 0, mean: 0, p95: 0, max: 0 },
+        regimeCounts: { viscousSublayer: 0, transitionalBuffer: 0, logLawLayer: 0, excessiveYPlus: 0 },
+        worstFaces: [],
+        incompatibleFaceIds: []
+      };
+      const activeMomTolEarly = config.momentumTol || 1e-4;
+      const solHashEarly = HashUtility.hashNumericArrays(
+        `${meshContentHashEarly}:${numCells}:${mesh.faces.length}:0:0:FAILED:OGRID_REPORT_REJECTED`,
+        [zeroVec]
+      );
+      return {
+        mesh,
+        fluid,
+        reynoldsNumber: reEarly,
+        flowRegime: reEarly > 2300 ? 'TURBULENT' : 'LAMINAR',
+        velocity: { u: [...zeroVec], v: [...zeroVec], w: [...zeroVec] },
+        pressure: [...zeroVec],
+        faceFluxes: new Array<number>(mesh.faces.length).fill(0.0),
+        iterationHistory: [],
+        totalIterations: 0,
+        converged: false,
+        finalContinuityResidual: Number.NaN,
+        finalMomentumResidual: Number.NaN,
+        globalMassImbalanceNorm: Number.NaN,
+        monitors: {
+          pressureDropPa: 0,
+          dragForceN: 0,
+          liftForceN: 0,
+          pitchingMomentNm: 0,
+          pressureDragForceN: 0,
+          viscousDragForceN: 0,
+          dragCoefficientCd: 0,
+          liftCoefficientCl: 0,
+          pitchingMomentCm: 0,
+          referenceAreaM2,
+          referenceVelocityMS,
+          forces: forcesEarly,
+          reference: flowRefEarly,
+          forceStabilityPassed: false
+        },
+        numericalStatus: 'INVALID',
+        terminalState: terminalStateContractEarly.terminalState,
+        terminalStateContract: terminalStateContractEarly,
+        physicalQualification: 'NOT_PROVEN' as const,
+        productionCapable: false as const,
+        convergenceAudit: {
+          converged: false,
+          iteration: 0,
+          effectiveMaxIterations: config.maxIterations,
+          effectiveMinIterations: 0,
+          terminationReason: 'FAILED',
+          terminationIteration: 0,
+          continuityPassed: false,
+          momentumPassed: false,
+          velocityPassed: false,
+          pressurePassed: false,
+          forceStabilityPassed: false,
+          turbulencePassed: false,
+          continuity: { l1: Number.NaN, l2: Number.NaN, linf: Number.NaN, maxCellId: -1 },
+          momentum: Number.NaN,
+          momentumResidualL1: Number.NaN,
+          momentumResidualL2: Number.NaN,
+          momentumResidualLinf: Number.NaN,
+          momentumTolerance: activeMomTolEarly,
+          blockingMomentumMetric: 'MOMENTUM_LINF',
+          pressureCorrection: 0,
+          velocityCorrection: 0,
+          turbulence: { kResidual: 0, omegaResidual: 0 },
+          flow: { maxVelocity: 0, minPressure: 0, maxPressure: 0 },
+          limiters: { velocityClamped: 0, pressureClamped: 0, turbulenceClamped: 0 },
+          forceStability: {
+            passed: false,
+            clDeltaWindow: 0,
+            cdDeltaWindow: 0,
+            cmDeltaWindow: 0,
+            clRelativeWindowChange: 0,
+            cdRelativeWindowChange: 0,
+            cmRelativeWindowChange: 0,
+            windowSize: 0
+          },
+          steadyConvergenceStatus: 'MESH_QUALITY_OR_ACCEPTANCE_INVALID',
+          steadyConvergenceAudit: steadyAuditEarly,
+          wallFaceCompatibilityLedger: emptyLedger
+        },
+        provenanceIntegrity: {
+          valid: false,
+          cadRevisionHash: resolvedBinding.revisionId,
+          canonicalGeometryHash: resolvedBinding.geometryHash,
+          bRepHash: meshProv.bRepHash,
+          meshHash: meshProv.meshHash,
+          meshContentHash: meshContentHashEarly,
+          solutionFullHash: solHashEarly,
+          bindingSource: !wasExternalBindingSupplied
+            ? 'INTERNAL_AUTO_SEALED_TEST_UTILITY'
+            : (resolvedBinding.executionAuthority?.executionContext === 'DOMAIN_BINDING_TEST_UTILITY'
+              ? 'DOMAIN_BINDING_TEST_UTILITY'
+              : 'EXTERNAL_AUTHORITATIVE_BINDING'),
+          externalTrustVerified: false,
+          executionId: resolvedBinding.bindingId,
+          failureReasons: failureReasonsEarly
+        },
+        numericalQualification: {
+          converged: false,
+          terminationReason: 'FAILED',
+          terminalState: terminalStateContractEarly.terminalState,
+          terminalStateContract: terminalStateContractEarly,
+          physicalQualification: 'NOT_PROVEN' as const,
+          productionCapable: false as const,
+          forceStabilityPassed: false,
+          iterations: 0,
+          finalContinuityResidual: Number.NaN,
+          finalMomentumResidual: Number.NaN
+        },
+        solutionStateHash: solHashEarly,
+        forceStateHash: HashUtility.sha256('OGRID_REPORT_REJECTED:0_ITERATIONS')
+      };
     }
 
     // Correct boundary face normals to always point outward from the owner cell
@@ -1478,6 +1809,49 @@ export class Fvm3DNavierStokesSolver {
         !isFarfieldOutflowFace(f, bcSpec, referenceVelocityMS)
       ) {
         initialU = Math.max(initialU, f.u_bc);
+      }
+    }
+
+    // M025 Fail-Closed Warm-Start Compatibility Validation
+    if (initialFields !== undefined) {
+      if (initialFields.meshHash !== undefined) {
+        const expectedMeshHash = meshProv.meshHash;
+        const currentContentHash = computeFullMeshContentHash(mesh);
+        if (initialFields.meshHash !== expectedMeshHash && initialFields.meshHash !== currentContentHash) {
+          throw new Error(
+            `[CFD_WARM_START_MESH_MISMATCH] Warm-start meshHash "${initialFields.meshHash}" does not match target meshHash "${expectedMeshHash}" or contentHash "${currentContentHash}".`
+          );
+        }
+      }
+      const warmFieldPairs: [string, number[] | undefined][] = [
+        ['u', initialFields.u],
+        ['v', initialFields.v],
+        ['w', initialFields.w],
+        ['p', initialFields.p],
+        ['k', initialFields.k],
+        ['omega', initialFields.omega],
+        ['nut', initialFields.nut],
+        ['eps', initialFields.eps]
+      ];
+      for (const [name, arr] of warmFieldPairs) {
+        if (arr === undefined) continue;
+        if (!Array.isArray(arr) || arr.length !== numCells) {
+          throw new Error(
+            `[CFD_WARM_START_INCOMPATIBLE] Warm-start field "${name}" length (${Array.isArray(arr) ? arr.length : 'invalid'}) does not match mesh cell count (${numCells}).`
+          );
+        }
+        // Validate finiteness strictly for mean-flow fields here; turbulence fields (k, omega, nut, eps)
+        // are fail-closed by the solver's existing positivity/finiteness guard, returning FAILED / INVALID
+        // (preserving Patch006 P4 return contract).
+        if (name === 'u' || name === 'v' || name === 'w' || name === 'p') {
+          for (let ci = 0; ci < arr.length; ci++) {
+            if (!Number.isFinite(arr[ci])) {
+              throw new Error(
+                `[CFD_WARM_START_INCOMPATIBLE] Warm-start field "${name}" contains non-finite value (${String(arr[ci])}) at cell ${ci}.`
+              );
+            }
+          }
+        }
       }
     }
 
@@ -1661,6 +2035,7 @@ export class Fvm3DNavierStokesSolver {
     const outerResidualHistory: number[] = [];
     let lastPressureInterpolationAudit: PressureInterpolationConsistencyAudit3D | undefined;
     let lastMomentumReconstructionDiag: MomentumReconstructionDiagnostics3D | undefined;
+    let lastPseudoTransientAudit: PseudoTransientAudit3D | undefined;
     let lastKFieldUpdate = 0.0;
     let lastOmegaFieldUpdate = 0.0;
     let lastNutFieldUpdate = 0.0;
@@ -1702,6 +2077,9 @@ export class Fvm3DNavierStokesSolver {
       cmRelativeWindowChange: 0,
       windowSize: 20
     };
+    let lastCmStabilityPassed = false;
+    let lastIterNutClippedCount = 0;
+    let lastIterVelocityClippedCount = 0;
 
     const alpha_u = config.underRelaxationVelocity || 0.7;
     const alpha_p = config.underRelaxationPressure || 0.3;
@@ -1713,6 +2091,7 @@ export class Fvm3DNavierStokesSolver {
       let maxKDelta = 0.0;
       let maxOmegaDelta = 0.0;
       let numberOfNutClippedCells = 0;
+      let iterVelocityClippedCount = 0;
       let meanNut = 0.0;
       let kSolveConverged = false;
       let omegaSolveConverged = false;
@@ -1948,8 +2327,15 @@ export class Fvm3DNavierStokesSolver {
             materialProps,
             wallMode,
             config.upwindScheme === 'BOUNDED_SECOND_ORDER_TVD'
-              ? { convectionScheme: 'BOUNDED_SECOND_ORDER_TVD', tvdLimiter: momentumTvdLimiter }
-              : { convectionScheme: 'FIRST_ORDER_UPWIND' }
+              ? {
+                  convectionScheme: 'BOUNDED_SECOND_ORDER_TVD',
+                  tvdLimiter: momentumTvdLimiter,
+                  wallProductionConsistency: sstWallProductionConsistency
+                }
+              : {
+                  convectionScheme: 'FIRST_ORDER_UPWIND',
+                  wallProductionConsistency: sstWallProductionConsistency
+                }
           );
           sstAssemblyCount++;
           lastTvdPositivityLimitedFaces =
@@ -2290,6 +2676,7 @@ export class Fvm3DNavierStokesSolver {
           }
           nuTUpdateCount++;
           numberOfNutClippedCells = clippedCount;
+          lastIterNutClippedCount = clippedCount;
           meanNut = sumNut / numCells;
           maxNut = Math.max(...nut);
           minNut = Math.min(...nut);
@@ -2329,6 +2716,11 @@ export class Fvm3DNavierStokesSolver {
       // Assemble Momentum Predictor (PHASE 2 & 4 Audit)
       const aP_u = new Array<number>(numCells).fill(0.0);
       const aP_u_unrelaxed = new Array<number>(numCells).fill(0.0);
+      const aTau = new Float64Array(numCells);
+      let iterPtDtMin = Infinity;
+      let iterPtDtMax = -Infinity;
+      let iterPtDtSum = 0.0;
+      let iterPtMaxDiagRatio = 0.0;
       const su_unrelaxed = new Array<number>(numCells).fill(0.0);
       const sv_unrelaxed = new Array<number>(numCells).fill(0.0);
       const sw_unrelaxed = new Array<number>(numCells).fill(0.0);
@@ -2379,9 +2771,19 @@ export class Fvm3DNavierStokesSolver {
       const isMomTvd = config.upwindScheme === 'BOUNDED_SECOND_ORDER_TVD';
       const isMomLinearUpwind = config.upwindScheme === 'LINEAR_UPWIND';
       const needMomGrads = isMomTvd || isMomLinearUpwind || hasNonOrthogonalFaces;
-      const gradUMom = needMomGrads ? computeWeightedScalarGradients(mesh, u, { wallTreatmentMode: wallMode }) : null;
-      const gradVMom = needMomGrads ? computeWeightedScalarGradients(mesh, v, { wallTreatmentMode: wallMode }) : null;
-      const gradWMom = needMomGrads ? computeWeightedScalarGradients(mesh, w, { wallTreatmentMode: wallMode }) : null;
+      const momWallBoundaryValues =
+        needMomGrads && consistentMomentumWallGradients
+          ? buildMomentumWallGradientBoundaryValues(mesh, u, v, w, rho, mu, wallMode)
+          : undefined;
+      const gradUMom = needMomGrads
+        ? computeWeightedScalarGradients(mesh, u, { wallTreatmentMode: wallMode, boundaryValues: momWallBoundaryValues?.wallU })
+        : null;
+      const gradVMom = needMomGrads
+        ? computeWeightedScalarGradients(mesh, v, { wallTreatmentMode: wallMode, boundaryValues: momWallBoundaryValues?.wallV })
+        : null;
+      const gradWMom = needMomGrads
+        ? computeWeightedScalarGradients(mesh, w, { wallTreatmentMode: wallMode, boundaryValues: momWallBoundaryValues?.wallW })
+        : null;
       const limUMom = isMomLinearUpwind && gradUMom ? computeCellSlopeLimiters(mesh, u, gradUMom, 'BARTH_JESPERSEN', { scaleRef: referenceVelocityMS }) : null;
       const limVMom = isMomLinearUpwind && gradVMom ? computeCellSlopeLimiters(mesh, v, gradVMom, 'BARTH_JESPERSEN', { scaleRef: referenceVelocityMS }) : null;
       const limWMom = isMomLinearUpwind && gradWMom ? computeCellSlopeLimiters(mesh, w, gradWMom, 'BARTH_JESPERSEN', { scaleRef: referenceVelocityMS }) : null;
@@ -2391,6 +2793,7 @@ export class Fvm3DNavierStokesSolver {
       const assemblyFaceDeferredSumW = new Float64Array(mesh.faces.length);
       let momSmoothFaces = 0;
       let momExtremaLimitedFaces = 0;
+      let momFouFallbackFaces = 0;
       let momFlatFaces = 0;
       let momOvershootFaces = 0;
       let momAlphaSum = 0.0;
@@ -2405,6 +2808,8 @@ export class Fvm3DNavierStokesSolver {
         // Pure Patankar SIMPLE spatial operator formulation
         // Consistent cell-scaled local Courant under-relaxation via alpha_u
         let aP = 0.0;
+        let cellAbsFluxSum = 0.0;
+        let cellHalfAreaSum = 0.0;
         let su_bc_p = 0.0;
         let sv_bc_p = 0.0;
         let sw_bc_p = 0.0;
@@ -2444,6 +2849,10 @@ export class Fvm3DNavierStokesSolver {
           
           if (!isSlipOrSymmetryBoundaryType(face.boundaryType)) {
             aP += D_f + Math.max(F_f, 0.0);
+          }
+          if (pseudoTransientEnabled) {
+            cellAbsFluxSum += 0.5 * Math.abs(F_f);
+            cellHalfAreaSum += 0.5 * Af;
           }
 
           if (neighborId === -1) {
@@ -2517,8 +2926,11 @@ export class Fvm3DNavierStokesSolver {
             if (isOwner) {
               momInternalFaceCount++;
               if (momDef.isFlat) momFlatFaces++;
-              else if (momDef.isExtremaLimited) momExtremaLimitedFaces++;
-              else if (momDef.isSmooth) momSmoothFaces++;
+              else {
+                if (momDef.isExtremaLimited) momExtremaLimitedFaces++;
+                else if (momDef.isSmooth) momSmoothFaces++;
+                if (momDef.isFouFallback) momFouFallbackFaces++;
+              }
               if (momDef.isOvershoot) momOvershootFaces++;
               if (!momDef.isFlat && config.upwindScheme !== 'FIRST_ORDER_UPWIND') {
                 momActiveFaces++;
@@ -2554,10 +2966,42 @@ export class Fvm3DNavierStokesSolver {
         sv_unrelaxed[c] = sv_bc_p;
         sw_unrelaxed[c] = sw_bc_p;
         aP_u_unrelaxed[c] = aP;
-        aP_u[c] = aP / alpha_u;
-        b_u[c] = su_bc_p + (1.0 - alpha_u) * aP_u[c] * u[c];
-        b_v[c] = sv_bc_p + (1.0 - alpha_u) * aP_u[c] * v[c];
-        b_w[c] = sw_bc_p + (1.0 - alpha_u) * aP_u[c] * w[c];
+        let a_tau_c = 0.0;
+        if (pseudoTransientEnabled) {
+          const cellVol = Math.max(cell.volume, 1e-30);
+          let dt_c: number;
+          if (pseudoTransientMode === 'UNIFORM') {
+            dt_c = pseudoUniformDtS;
+            a_tau_c = (rho * cellVol) / dt_c;
+          } else {
+            const uMinFloor = pseudoMinVelFrac * Math.max(referenceVelocityMS, 1e-3);
+            const fluxScale = Math.max(cellAbsFluxSum, rho * cellHalfAreaSum * uMinFloor, 1e-18);
+            a_tau_c = fluxScale / pseudoCfl;
+            dt_c = (rho * cellVol) / a_tau_c;
+          }
+          aTau[c] = a_tau_c;
+          if (dt_c < iterPtDtMin) iterPtDtMin = dt_c;
+          if (dt_c > iterPtDtMax) iterPtDtMax = dt_c;
+          iterPtDtSum += dt_c;
+          const diagRatio = a_tau_c / Math.max(aP, 1e-18);
+          if (diagRatio > iterPtMaxDiagRatio) iterPtMaxDiagRatio = diagRatio;
+        }
+        const aP_eff = aP + a_tau_c;
+        aP_u[c] = aP_eff / alpha_u;
+        b_u[c] = su_bc_p + a_tau_c * u[c] + (1.0 - alpha_u) * aP_u[c] * u[c];
+        b_v[c] = sv_bc_p + a_tau_c * v[c] + (1.0 - alpha_u) * aP_u[c] * v[c];
+        b_w[c] = sw_bc_p + a_tau_c * w[c] + (1.0 - alpha_u) * aP_u[c] * w[c];
+      }
+      if (pseudoTransientEnabled) {
+        lastPseudoTransientAudit = {
+          enabled: true,
+          mode: pseudoTransientMode,
+          cfl: pseudoTransientMode === 'LOCAL_CFL' ? pseudoCfl : null,
+          pseudoTimeStepMinS: Number.isFinite(iterPtDtMin) ? iterPtDtMin : 0.0,
+          pseudoTimeStepMeanS: numCells > 0 ? iterPtDtSum / numCells : 0.0,
+          pseudoTimeStepMaxS: Number.isFinite(iterPtDtMax) ? iterPtDtMax : 0.0,
+          maxDiagRatio: iterPtMaxDiagRatio
+        };
       }
 
       // Solve intermediate velocity u*, v*, w* via 100 sweeps of Gauss-Seidel
@@ -2723,9 +3167,9 @@ export class Fvm3DNavierStokesSolver {
             dp_dn_average = 0.5 * (gradP_o + gradP_n);
           }
 
-          // Volume-weighted unrelaxed D_f = wO * (V_O / aP_unrel_O) + wN * (V_N / aP_unrel_N)
-          const d_unrel_O = mesh.cells[ownerId].volume / Math.max(aP_u_unrelaxed[ownerId], 1e-12);
-          const d_unrel_N = mesh.cells[nbId].volume / Math.max(aP_u_unrelaxed[nbId], 1e-12);
+          // Volume-weighted unrelaxed D_f = wO * (V_O / (aP_unrel_O + aTau_O)) + wN * (V_N / (aP_unrel_N + aTau_N))
+          const d_unrel_O = mesh.cells[ownerId].volume / Math.max(aP_u_unrelaxed[ownerId] + aTau[ownerId], 1e-12);
+          const d_unrel_N = mesh.cells[nbId].volume / Math.max(aP_u_unrelaxed[nbId] + aTau[nbId], 1e-12);
           const D_f_unrel = wO * d_unrel_O + wN * d_unrel_N;
           const D_f_corr = alpha_u * D_f_unrel;
           faceDfCorr[f] = D_f_corr;
@@ -2760,7 +3204,7 @@ export class Fvm3DNavierStokesSolver {
             const Vn_star = u_star[ownerId] * face.normal.x + v_star[ownerId] * face.normal.y + w_star[ownerId] * face.normal.z;
             baseFaceFlux[f] = rho * Vn_star * face.area;
             faceArithFlux[f] = baseFaceFlux[f];
-            const D_f_bc = alpha_u * (mesh.cells[ownerId].volume / Math.max(aP_u_unrelaxed[ownerId], 1e-12));
+            const D_f_bc = alpha_u * (mesh.cells[ownerId].volume / Math.max(aP_u_unrelaxed[ownerId] + aTau[ownerId], 1e-12));
             faceDfCorr[f] = D_f_bc;
             const d_bc = Math.max(
               Math.hypot(
@@ -3045,6 +3489,7 @@ export class Fvm3DNavierStokesSolver {
         if (currentSpeed > maxUnclampedV) maxUnclampedV = currentSpeed;
         if (currentSpeed > maxAllowedSpeed && currentSpeed > 0) {
           limiters.velocityClamped++;
+          iterVelocityClippedCount++;
           const scale = maxAllowedSpeed / currentSpeed;
           u[c] *= scale;
           v[c] *= scale;
@@ -3065,6 +3510,7 @@ export class Fvm3DNavierStokesSolver {
           throw err;
         }
       }
+      lastIterVelocityClippedCount = iterVelocityClippedCount;
 
       // -------------------------------------------------------------
       // PHASE 10: Final Independent Residual Verification (Post-Correction)
@@ -3086,9 +3532,19 @@ export class Fvm3DNavierStokesSolver {
       let sumAbsMom = 0.0;
       let sumSqMom = 0.0;
 
-      const gradUMomPost = needMomGrads ? computeWeightedScalarGradients(mesh, u, { wallTreatmentMode: wallMode }) : null;
-      const gradVMomPost = needMomGrads ? computeWeightedScalarGradients(mesh, v, { wallTreatmentMode: wallMode }) : null;
-      const gradWMomPost = needMomGrads ? computeWeightedScalarGradients(mesh, w, { wallTreatmentMode: wallMode }) : null;
+      const momWallBoundaryValuesPost =
+        needMomGrads && consistentMomentumWallGradients
+          ? buildMomentumWallGradientBoundaryValues(mesh, u, v, w, rho, mu, wallMode)
+          : undefined;
+      const gradUMomPost = needMomGrads
+        ? computeWeightedScalarGradients(mesh, u, { wallTreatmentMode: wallMode, boundaryValues: momWallBoundaryValuesPost?.wallU })
+        : null;
+      const gradVMomPost = needMomGrads
+        ? computeWeightedScalarGradients(mesh, v, { wallTreatmentMode: wallMode, boundaryValues: momWallBoundaryValuesPost?.wallV })
+        : null;
+      const gradWMomPost = needMomGrads
+        ? computeWeightedScalarGradients(mesh, w, { wallTreatmentMode: wallMode, boundaryValues: momWallBoundaryValuesPost?.wallW })
+        : null;
       const limUMomPost = isMomLinearUpwind && gradUMomPost ? computeCellSlopeLimiters(mesh, u, gradUMomPost, 'BARTH_JESPERSEN', { scaleRef: referenceVelocityMS }) : null;
       const limVMomPost = isMomLinearUpwind && gradVMomPost ? computeCellSlopeLimiters(mesh, v, gradVMomPost, 'BARTH_JESPERSEN', { scaleRef: referenceVelocityMS }) : null;
       const limWMomPost = isMomLinearUpwind && gradWMomPost ? computeCellSlopeLimiters(mesh, w, gradWMomPost, 'BARTH_JESPERSEN', { scaleRef: referenceVelocityMS }) : null;
@@ -3282,6 +3738,10 @@ export class Fvm3DNavierStokesSolver {
           pPrimeGradParityMaxDiffPa <= 1e-14 &&
           poissonToFluxParityMaxDiffKgS <= 1e-14
       };
+      const resolvedFouFallbackFaces =
+        config.upwindScheme === 'FIRST_ORDER_UPWIND'
+          ? momInternalFaceCount
+          : momFouFallbackFaces;
       lastMomentumReconstructionDiag = {
         scheme: config.upwindScheme,
         centralDifferenceBlendingFactor: config.upwindScheme === 'CENTRAL_DIFFERENCE' ? centralBlendingBeta : null,
@@ -3289,6 +3749,8 @@ export class Fvm3DNavierStokesSolver {
         totalInternalFaces: momInternalFaceCount,
         smoothFaces: momSmoothFaces,
         extremaLimitedFaces: momExtremaLimitedFaces,
+        partiallyLimitedFaces: Math.max(0, momExtremaLimitedFaces - momFouFallbackFaces),
+        fouFallbackFaces: resolvedFouFallbackFaces,
         flatOrZeroFluxFaces: momFlatFaces,
         extremaOvershootFaces: momOvershootFaces,
         alphaMin: momActiveFaces > 0 && Number.isFinite(momAlphaMin) ? momAlphaMin : 0.0,
@@ -3297,7 +3759,7 @@ export class Fvm3DNavierStokesSolver {
         fouFallbackFraction: momInternalFaceCount > 0
           ? (config.upwindScheme === 'FIRST_ORDER_UPWIND'
             ? 1.0
-            : (momExtremaLimitedFaces + momFlatFaces) / momInternalFaceCount)
+            : (momFouFallbackFaces + momFlatFaces) / momInternalFaceCount)
           : 0.0,
         netDeferredFluxImbalance
       };
@@ -3407,6 +3869,9 @@ export class Fvm3DNavierStokesSolver {
         cmRelChange = cmDeltaWindow / Math.max(Math.abs(meanCm), 1e-3);
 
         forceStabilityPassed = clRelChange < 0.02 && cdRelChange < 0.02;
+        lastCmStabilityPassed = cmRelChange < 0.02;
+      } else {
+        lastCmStabilityPassed = false;
       }
 
       lastForceStability = {
@@ -3508,6 +3973,12 @@ export class Fvm3DNavierStokesSolver {
         historyEntry.tvdPositivityLimitedFaces = lastTvdPositivityLimitedFaces;
         historyEntry.maxTransientPatankarImbalance = lastMaxTransientPatankarImbalance;
         historyEntry.rhsBlowupDetected = rhsBlowupDetected;
+        if (pseudoTransientEnabled && lastPseudoTransientAudit) {
+          historyEntry.pseudoTimeStepMinS = lastPseudoTransientAudit.pseudoTimeStepMinS;
+          historyEntry.pseudoTimeStepMeanS = lastPseudoTransientAudit.pseudoTimeStepMeanS;
+          historyEntry.pseudoTimeStepMaxS = lastPseudoTransientAudit.pseudoTimeStepMaxS;
+          historyEntry.pseudoTransientMaxDiagRatio = lastPseudoTransientAudit.maxDiagRatio;
+        }
       }
 
       const minIterations = 30;
@@ -3516,6 +3987,9 @@ export class Fvm3DNavierStokesSolver {
         momentum_tol <= 5e-4
           ? Math.min(0.05, Math.max(momentum_tol * 2.0, 1e-7))
           : Math.min(0.05, Math.max(momentum_tol * 10.0, 1e-3));
+      const strictTurbOuterTol =
+        config.turbulenceOuterTol ?? Math.min(0.01, Math.max(momentum_tol * 2.0, 1e-4));
+      const activeLoopTurbTol = strictSteadyConvergence ? strictTurbOuterTol : turbOuterTol;
       const turbulenceConverged = !isTurbulent || (
         !hasInvalidTurbState && (
           config.turbulenceScheme === 'SST_K_OMEGA'
@@ -3527,15 +4001,37 @@ export class Fvm3DNavierStokesSolver {
               Number.isFinite(lastKPdeResidual) &&
               Number.isFinite(lastOmegaPdeResidual) &&
               Number.isFinite(lastOmegaBcResidual) &&
-              lastKResidual < turbOuterTol &&
-              lastOmegaResidual < turbOuterTol &&
-              lastKPdeResidual < turbOuterTol &&
-              lastOmegaPdeResidual < turbOuterTol &&
-              lastOmegaBcResidual <= 1e-9
+              lastKResidual < activeLoopTurbTol &&
+              lastOmegaResidual < activeLoopTurbTol &&
+              lastKPdeResidual < activeLoopTurbTol &&
+              lastOmegaPdeResidual < activeLoopTurbTol &&
+              lastOmegaBcResidual <= 1e-9 &&
+              (!strictSteadyConvergence || (Number.isFinite(lastNutFieldUpdate) && lastNutFieldUpdate < strictTurbOuterTol))
             )
-            : (Number.isFinite(lastKResidual) && Number.isFinite(lastEpsResidual) && lastKResidual < turbOuterTol && lastEpsResidual < turbOuterTol)
+            : (
+              Number.isFinite(lastKResidual) &&
+              Number.isFinite(lastEpsResidual) &&
+              lastKResidual < activeLoopTurbTol &&
+              lastEpsResidual < activeLoopTurbTol
+            )
         )
       );
+
+      let strictExtraGatesPassed = true;
+      if (strictSteadyConvergence) {
+        const resNow = Math.max(normalizedContRes, postCorrMomRes);
+        const histStartIdx = Math.max(0, outerResidualHistory.length - 19);
+        const trendStart = outerResidualHistory.length >= 4 ? outerResidualHistory[histStartIdx] : resNow;
+        const loopTrendGrowing =
+          outerResidualHistory.length >= 4 &&
+          (!Number.isFinite(trendStart) || !Number.isFinite(resNow) || resNow > trendStart * 1.15);
+        strictExtraGatesPassed =
+          lastCmStabilityPassed &&
+          (!isTurbulent || lastIterNutClippedCount === 0) &&
+          iterVelocityClippedCount === 0 &&
+          limiters.pressureClamped === 0 &&
+          !loopTrendGrowing;
+      }
 
       if (iter >= minIterations &&
           convergenceTrace.continuity.passed &&
@@ -3543,13 +4039,21 @@ export class Fvm3DNavierStokesSolver {
           convergenceTrace.velocity.passed &&
           convergenceTrace.pressure.passed &&
           convergenceTrace.forceStability.passed &&
-          turbulenceConverged) {
-        converged = true;
-        terminationReason = 'CONVERGED';
-        terminationIteration = iter;
-        finalContinuityResidual = normalizedContRes;
-        finalMomentumResidual = postCorrMomRes;
-        break;
+          turbulenceConverged &&
+          strictExtraGatesPassed) {
+        let strictWallOk = true;
+        if (strictSteadyConvergence) {
+          const liveWallCheck = evaluateMeshWallShearAndAudit(mesh, u, v, w, rho, mu, wallMode);
+          strictWallOk = liveWallCheck.wallTreatmentEvidence.compatible;
+        }
+        if (strictWallOk) {
+          converged = true;
+          terminationReason = 'CONVERGED';
+          terminationIteration = iter;
+          finalContinuityResidual = normalizedContRes;
+          finalMomentumResidual = postCorrMomRes;
+          break;
+        }
       }
 
       // Fail-closed divergence detection on unphysical pre-clamp velocity or pressure explosion
@@ -3788,6 +4292,11 @@ export class Fvm3DNavierStokesSolver {
     let Mz_viscous = 0.0;
 
     const unifiedWallAudit = evaluateMeshWallShearAndAudit(mesh, u, v, w, rho, mu, wallMode);
+    const wallFaceCompatibilityLedger: WallFaceCompatibilityLedger3D = buildWallFaceCompatibilityLedger(
+      mesh,
+      unifiedWallAudit,
+      12
+    );
     const fxViscous = unifiedWallAudit.forceOnBodyN.x;
     const fyViscous = unifiedWallAudit.forceOnBodyN.y;
     const fzViscous = unifiedWallAudit.forceOnBodyN.z;
@@ -3931,9 +4440,13 @@ export class Fvm3DNavierStokesSolver {
       activeMomentumTol <= 5e-4
         ? Math.min(0.05, Math.max(activeMomentumTol * 2.0, 1e-7))
         : Math.min(0.05, Math.max(activeMomentumTol * 10.0, 1e-3));
+    const strictTurbOuterTol =
+      config.turbulenceOuterTol ?? Math.min(0.01, Math.max(activeMomentumTol * 2.0, 1e-4));
 
     let hasNonFiniteFields = hasInvalidTurbState;
+    let finalMaxNut = 0.0;
     for (let c = 0; c < numCells; c++) {
+      if (nut[c] > finalMaxNut) finalMaxNut = nut[c];
       if (
         !Number.isFinite(u[c]) ||
         !Number.isFinite(v[c]) ||
@@ -3946,6 +4459,7 @@ export class Fvm3DNavierStokesSolver {
         break;
       }
     }
+    const finalNutMaxOverMu = mu > 0 ? finalMaxNut / mu : 0.0;
 
     const continuityPassed = Number.isFinite(finalContinuityResidual) && finalContinuityResidual < activeContinuityTol;
     const momentumPassed = Number.isFinite(finalMomentumResidual) && finalMomentumResidual < activeMomentumTol;
@@ -3956,8 +4470,10 @@ export class Fvm3DNavierStokesSolver {
       Number.isFinite(lastHistory.pressureChange) &&
       lastHistory.pressureChange < finalPressureThreshold &&
       lastPoissonResult.converged;
-    const forceStabilityPassedFinal = lastForceStability.passed;
-    const turbulencePassed =
+    const forceStabilityPassedLegacy = lastForceStability.passed;
+    const cmStabilityPassedFinal = lastCmStabilityPassed;
+
+    const evalTurbulenceResidualsPassed = (tol: number): boolean =>
       config.turbulenceScheme === 'LAMINAR' ||
       (!hasInvalidTurbState && (
         config.turbulenceScheme === 'SST_K_OMEGA'
@@ -3969,22 +4485,208 @@ export class Fvm3DNavierStokesSolver {
             Number.isFinite(lastKPdeResidual) &&
             Number.isFinite(lastOmegaPdeResidual) &&
             Number.isFinite(lastOmegaBcResidual) &&
-            lastKResidual < activeTurbTol &&
-            lastOmegaResidual < activeTurbTol &&
-            lastKPdeResidual < activeTurbTol &&
-            lastOmegaPdeResidual < activeTurbTol &&
+            lastKResidual < tol &&
+            lastOmegaResidual < tol &&
+            lastKPdeResidual < tol &&
+            lastOmegaPdeResidual < tol &&
             lastOmegaBcResidual <= 1e-9
           )
-          : Number.isFinite(lastKResidual) && Number.isFinite(lastEpsResidual) && lastKResidual < activeTurbTol && lastEpsResidual < activeTurbTol
+          : Number.isFinite(lastKResidual) && Number.isFinite(lastEpsResidual) && lastKResidual < tol && lastEpsResidual < tol
       ));
 
-    const meshValid =
-      Boolean(mesh.quality?.hasPositiveVolumes) &&
-      Boolean(mesh.quality?.hasNonzeroAreas) &&
-      Boolean(mesh.quality?.isClosedTopology) &&
-      Boolean(mesh.quality?.isNeighborConsistent) &&
-      !Boolean(mesh.quality?.hasDegenerateCells) &&
-      (mesh.ogridReport === undefined || Boolean(mesh.ogridReport.accepted));
+    const turbulencePassedLegacy = evalTurbulenceResidualsPassed(activeTurbTol);
+    const strictTurbulenceResidualsPassed = evalTurbulenceResidualsPassed(strictTurbOuterTol);
+    const nutFieldUpdatePassed =
+      config.turbulenceScheme !== 'SST_K_OMEGA' ||
+      (Number.isFinite(lastNutFieldUpdate) && lastNutFieldUpdate < strictTurbOuterTol);
+    const wallTreatmentCompatibleFinal = unifiedWallAudit.wallTreatmentEvidence.compatible;
+    const zeroNutClippingFinal = config.turbulenceScheme === 'LAMINAR' || lastIterNutClippedCount === 0;
+    const zeroVelocityOrPressureClippingFinal = lastIterVelocityClippedCount === 0 && limiters.pressureClamped === 0;
+
+    const unifiedMeshContract = evaluateUnifiedMeshAcceptanceContract(mesh);
+    const meshValid = unifiedMeshContract.accepted;
+
+    const residualTrend: ResidualTrendStatus = (() => {
+      if (outerResidualHistory.length < 5) return 'NOT_AVAILABLE';
+      const start = outerResidualHistory[Math.max(0, outerResidualHistory.length - 20)];
+      const end = outerResidualHistory[outerResidualHistory.length - 1];
+      if (!Number.isFinite(start) || !Number.isFinite(end)) return 'GROWING';
+      if (end > start * 1.15) return 'GROWING';
+      if (end < start * 0.9) return 'DECREASING';
+      return stagnationDetected ? 'PLATEAU' : 'OSCILLATING';
+    })();
+    const residualTrendNotGrowing = residualTrend !== 'GROWING';
+
+    const strictAllChecksPassed =
+      continuityPassed &&
+      momentumPassed &&
+      velocityPassed &&
+      pressurePassed &&
+      lastPoissonResult.converged &&
+      meshValid &&
+      forceStabilityPassedLegacy &&
+      cmStabilityPassedFinal &&
+      strictTurbulenceResidualsPassed &&
+      nutFieldUpdatePassed &&
+      wallTreatmentCompatibleFinal &&
+      residualTrendNotGrowing &&
+      zeroNutClippingFinal &&
+      zeroVelocityOrPressureClippingFinal &&
+      !hasNonFiniteFields &&
+      !turbulenceOverflowDetected &&
+      !hasNegativeRawTurbulence &&
+      !rhsBlowupDetected;
+
+    const steadyFailureReasons: string[] = [];
+    if (hasNonFiniteFields) steadyFailureReasons.push('NON_FINITE_FIELDS_DETECTED');
+    if (turbulenceOverflowDetected) steadyFailureReasons.push('TURBULENCE_OVERFLOW_DETECTED');
+    if (hasNegativeRawTurbulence) steadyFailureReasons.push('NEGATIVE_RAW_TURBULENCE_DETECTED');
+    if (rhsBlowupDetected) steadyFailureReasons.push('RHS_BLOWUP_DETECTED');
+    if (!meshValid) {
+      steadyFailureReasons.push('MESH_QUALITY_OR_ACCEPTANCE_INVALID');
+      for (const r of unifiedMeshContract.rejectionReasons) {
+        if (!steadyFailureReasons.includes(r)) steadyFailureReasons.push(r);
+      }
+    }
+    if (!lastPoissonResult.converged) steadyFailureReasons.push(`POISSON_NOT_CONVERGED:${lastPoissonResult.failureReason}`);
+    if (!wallTreatmentCompatibleFinal) {
+      steadyFailureReasons.push(
+        `WALL_TREATMENT_INCOMPATIBLE:${wallFaceCompatibilityLedger.incompatibleWallFaces}/${wallFaceCompatibilityLedger.totalWallFaces}_FACES`
+      );
+    }
+    if (!continuityPassed) steadyFailureReasons.push(`CONTINUITY_RESIDUAL_EXCEEDS_TOL:${finalContinuityResidual.toExponential(3)}>=${activeContinuityTol.toExponential(3)}`);
+    if (!momentumPassed) steadyFailureReasons.push(`MOMENTUM_RESIDUAL_EXCEEDS_TOL:${finalMomentumResidual.toExponential(3)}>=${activeMomentumTol.toExponential(3)}`);
+    if (!velocityPassed) steadyFailureReasons.push(`VELOCITY_UPDATE_EXCEEDS_TOL:${lastNormVelResidual.toExponential(3)}>=${activeMomentumTol.toExponential(3)}`);
+    if (!pressurePassed) steadyFailureReasons.push('PRESSURE_CORRECTION_NOT_CONVERGED');
+    if (!forceStabilityPassedLegacy) steadyFailureReasons.push('CL_CD_WINDOW_NOT_STABLE');
+    if (!cmStabilityPassedFinal) steadyFailureReasons.push(`CM_WINDOW_NOT_STABLE:cmRel=${lastForceStability.cmRelativeWindowChange.toExponential(3)}`);
+    if (!strictTurbulenceResidualsPassed) {
+      steadyFailureReasons.push(
+        `TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=${lastKResidual.toExponential(3)},omRes=${lastOmegaResidual.toExponential(3)},kPde=${lastKPdeResidual.toExponential(3)},omPde=${lastOmegaPdeResidual.toExponential(3)},tol=${strictTurbOuterTol.toExponential(3)}`
+      );
+    }
+    if (!nutFieldUpdatePassed) {
+      steadyFailureReasons.push(`NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=${lastNutFieldUpdate.toExponential(3)}>=${strictTurbOuterTol.toExponential(3)}`);
+    }
+    if (!zeroNutClippingFinal) {
+      steadyFailureReasons.push(`NUT_CLIPPING_ACTIVE:clippedCells=${lastIterNutClippedCount},nutMaxOverMu=${finalNutMaxOverMu.toFixed(1)}`);
+    }
+    if (!zeroVelocityOrPressureClippingFinal) {
+      steadyFailureReasons.push(`VELOCITY_OR_PRESSURE_CLIPPING_ACTIVE:velClip=${lastIterVelocityClippedCount},pClip=${limiters.pressureClamped}`);
+    }
+    if (!residualTrendNotGrowing) {
+      steadyFailureReasons.push('OUTER_RESIDUAL_TREND_GROWING');
+    }
+
+    const steadyConvergenceStatus: SteadyConvergenceStatus3D = (() => {
+      if (!meshValid) {
+        return 'MESH_QUALITY_OR_ACCEPTANCE_INVALID';
+      }
+      if (
+        hasNonFiniteFields ||
+        turbulenceOverflowDetected ||
+        hasNegativeRawTurbulence ||
+        rhsBlowupDetected ||
+        terminationReason === 'DIVERGED' ||
+        terminationReason === 'FAILED' ||
+        !lastPoissonResult.converged
+      ) {
+        return 'NUMERICAL_DIVERGENCE';
+      }
+      if (!wallTreatmentCompatibleFinal) {
+        return 'WALL_TREATMENT_INCOMPATIBLE';
+      }
+      if (
+        config.turbulenceScheme !== 'LAMINAR' &&
+        (
+          !zeroNutClippingFinal ||
+          !nutFieldUpdatePassed ||
+          (!strictTurbulenceResidualsPassed && (
+            residualTrend !== 'DECREASING' ||
+            lastKResidual > 0.05 ||
+            lastOmegaResidual > 0.05 ||
+            lastKPdeResidual > 0.05 ||
+            lastOmegaPdeResidual > 0.05
+          ))
+        )
+      ) {
+        return 'TURBULENCE_INSTABILITY';
+      }
+      if (
+        continuityPassed &&
+        momentumPassed &&
+        velocityPassed &&
+        pressurePassed &&
+        strictTurbulenceResidualsPassed &&
+        (!forceStabilityPassedLegacy || !cmStabilityPassedFinal)
+      ) {
+        return 'FORCES_NOT_STABLE';
+      }
+      if (strictAllChecksPassed) {
+        return 'CONVERGED';
+      }
+      if (!residualTrendNotGrowing || !zeroVelocityOrPressureClippingFinal || stagnationDetected) {
+        return 'STEADY_CONVERGENCE_NOT_ESTABLISHED';
+      }
+      if (terminationReason === 'MAX_ITERATIONS_REACHED' && residualTrend === 'DECREASING') {
+        return 'MAX_ITERATIONS_REACHED';
+      }
+      if (!continuityPassed || !momentumPassed || !velocityPassed || !pressurePassed || !strictTurbulenceResidualsPassed) {
+        return 'RESIDUALS_NOT_CONVERGED';
+      }
+      return 'STEADY_CONVERGENCE_NOT_ESTABLISHED';
+    })();
+
+    if (strictSteadyConvergence && !strictAllChecksPassed) {
+      converged = false;
+      if (terminationReason === 'CONVERGED') {
+        terminationReason = steadyConvergenceStatus === 'NUMERICAL_DIVERGENCE' ? 'DIVERGED' : 'MAX_ITERATIONS_REACHED';
+      }
+    }
+
+    const forceStabilityPassedFinal = strictSteadyConvergence
+      ? (forceStabilityPassedLegacy && cmStabilityPassedFinal)
+      : forceStabilityPassedLegacy;
+    const turbulencePassed = strictSteadyConvergence
+      ? (strictTurbulenceResidualsPassed && nutFieldUpdatePassed && zeroNutClippingFinal)
+      : turbulencePassedLegacy;
+    const effectiveAuditTurbTol = strictSteadyConvergence ? strictTurbOuterTol : activeTurbTol;
+
+    const steadyConvergenceAudit: SteadyConvergenceAudit3D = {
+      status: steadyConvergenceStatus,
+      strictModeEnabled: strictSteadyConvergence,
+      converged: strictSteadyConvergence ? strictAllChecksPassed : converged,
+      turbOuterTol: strictTurbOuterTol,
+      checks: {
+        continuityPassed,
+        momentumPassed,
+        velocityPassed,
+        pressurePassed,
+        poissonConverged: lastPoissonResult.converged,
+        forceStabilityPassed: forceStabilityPassedLegacy,
+        cmStabilityPassed: cmStabilityPassedFinal,
+        turbulenceResidualsPassed: strictTurbulenceResidualsPassed,
+        nutFieldUpdatePassed,
+        wallTreatmentCompatible: wallTreatmentCompatibleFinal,
+        residualTrendNotGrowing,
+        zeroNutClipping: zeroNutClippingFinal,
+        zeroVelocityOrPressureClipping: zeroVelocityOrPressureClippingFinal
+      },
+      metrics: {
+        nutFieldUpdate: lastNutFieldUpdate,
+        cmRelativeWindowChange: lastForceStability.cmRelativeWindowChange,
+        nutClippedCellsCount: lastIterNutClippedCount,
+        incompatibleWallFaces: wallFaceCompatibilityLedger.incompatibleWallFaces,
+        residualTrend,
+        kResidual: lastKResidual,
+        omegaResidual: lastOmegaResidual,
+        kPdeResidual: lastKPdeResidual,
+        omegaPdeResidual: lastOmegaPdeResidual,
+        omegaBcResidual: lastOmegaBcResidual,
+        nutMaxOverMu: finalNutMaxOverMu
+      },
+      failureReasons: steadyFailureReasons
+    };
 
     const allGatesPassed =
       continuityPassed &&
@@ -3992,7 +4694,8 @@ export class Fvm3DNavierStokesSolver {
       velocityPassed &&
       pressurePassed &&
       forceStabilityPassedFinal &&
-      turbulencePassed;
+      turbulencePassed &&
+      (!strictSteadyConvergence || strictAllChecksPassed);
 
     const numericalStatus = computeCanonicalNumericalStatus({
       converged,
@@ -4006,16 +4709,6 @@ export class Fvm3DNavierStokesSolver {
       meshValid,
       allGatesPassed
     });
-
-    const residualTrend: ResidualTrendStatus = (() => {
-      if (outerResidualHistory.length < 5) return 'NOT_AVAILABLE';
-      const start = outerResidualHistory[Math.max(0, outerResidualHistory.length - 20)];
-      const end = outerResidualHistory[outerResidualHistory.length - 1];
-      if (!Number.isFinite(start) || !Number.isFinite(end)) return 'GROWING';
-      if (end > start * 1.15) return 'GROWING';
-      if (end < start * 0.9) return 'DECREASING';
-      return stagnationDetected ? 'PLATEAU' : 'OSCILLATING';
-    })();
 
     const finalRawConservationPassed = Number.isFinite(globalMassImbalanceNorm) && globalMassImbalanceNorm < 0.05;
     const terminalStateContract = evaluateCanonicalTerminalState({
@@ -4032,7 +4725,8 @@ export class Fvm3DNavierStokesSolver {
       meshAccepted: meshValid,
       conservationPassed: finalRawConservationPassed && continuityPassed,
       poissonConverged: lastPoissonResult.converged,
-      poissonFailureReason: lastPoissonResult.failureReason
+      poissonFailureReason: lastPoissonResult.failureReason,
+      extraReasons: strictSteadyConvergence && !strictAllChecksPassed ? [steadyConvergenceStatus, ...steadyFailureReasons] : undefined
     });
     const terminalState: CanonicalTerminalState = terminalStateContract.terminalState;
 
@@ -4149,6 +4843,7 @@ export class Fvm3DNavierStokesSolver {
       rawPositivityAudit,
       pressureInterpolationAudit: lastPressureInterpolationAudit,
       momentumReconstructionDiagnostics: lastMomentumReconstructionDiag,
+      pseudoTransientAudit: lastPseudoTransientAudit,
       continuity: {
         l1: finalL1,
         l2: finalL2,
@@ -4224,7 +4919,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "SST_K_UNRELAXED_DISCRETE_PDE_RESIDUAL_NORMALIZED",
           normalization: "DIVIDED_BY_UNRELAXED_RHS_NORM",
           units: "DIMENSIONLESS",
-          threshold: activeTurbTol,
+          threshold: effectiveAuditTurbTol,
           source: "SST_K_UNRELAXED_DISCRETE_OPERATOR"
         },
         omegaPdeResidualDetails: {
@@ -4232,7 +4927,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "SST_OMEGA_UNRELAXED_DISCRETE_PDE_RESIDUAL_NORMALIZED",
           normalization: "DIVIDED_BY_UNRELAXED_RHS_NORM",
           units: "DIMENSIONLESS",
-          threshold: activeTurbTol,
+          threshold: effectiveAuditTurbTol,
           source: "SST_OMEGA_UNRELAXED_DISCRETE_OPERATOR"
         },
         omegaBcResidualDetails: {
@@ -4248,7 +4943,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_TURBULENT_KINETIC_ENERGY_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_K",
           units: "DIMENSIONLESS",
-          threshold: activeTurbTol,
+          threshold: effectiveAuditTurbTol,
           source: "SST_K_FIELD_OUTER_DELTA"
         },
         omegaFieldUpdateDetails: {
@@ -4256,7 +4951,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_SPECIFIC_DISSIPATION_RATE_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_OMEGA",
           units: "DIMENSIONLESS",
-          threshold: activeTurbTol,
+          threshold: effectiveAuditTurbTol,
           source: "SST_OMEGA_FIELD_OUTER_DELTA"
         },
         nutFieldUpdateDetails: {
@@ -4264,7 +4959,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_TURBULENT_VISCOSITY_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_NUT",
           units: "DIMENSIONLESS",
-          threshold: activeTurbTol,
+          threshold: effectiveAuditTurbTol,
           source: "SST_NUT_FIELD_OUTER_DELTA"
         },
         kDetails: {
@@ -4272,7 +4967,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_TURBULENT_KINETIC_ENERGY_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_K",
           units: "DIMENSIONLESS",
-          threshold: activeTurbTol,
+          threshold: effectiveAuditTurbTol,
           source: "SST_K_FIELD_OUTER_DELTA"
         },
         omegaDetails: {
@@ -4280,7 +4975,7 @@ export class Fvm3DNavierStokesSolver {
           metricDefinition: "MAX_CELL_SPECIFIC_DISSIPATION_RATE_UPDATE_NORMALIZED",
           normalization: "DIVIDED_BY_FIELD_MEAN_OMEGA",
           units: "DIMENSIONLESS",
-          threshold: activeTurbTol,
+          threshold: effectiveAuditTurbTol,
           source: "SST_OMEGA_FIELD_OUTER_DELTA"
         }
       },
@@ -4296,7 +4991,10 @@ export class Fvm3DNavierStokesSolver {
       },
       forceStability: lastForceStability,
       outletScaleFactor,
-      wallTreatmentEvidence
+      wallTreatmentEvidence,
+      steadyConvergenceStatus,
+      steadyConvergenceAudit,
+      wallFaceCompatibilityLedger
     };
 
     // Complete deterministic mesh & full-field solution hashing (all cells 0..numCells-1)
@@ -4416,7 +5114,7 @@ export class Fvm3DNavierStokesSolver {
       terminalStateContract,
       physicalQualification: 'NOT_PROVEN' as const,
       productionCapable: false as const,
-      forceStabilityPassed: lastForceStability?.passed ?? false,
+      forceStabilityPassed: forceStabilityPassedFinal,
       iterations: finalIter,
       finalContinuityResidual,
       finalMomentumResidual
@@ -4474,6 +5172,7 @@ export class Fvm3DNavierStokesSolver {
       useTurbulenceModel?: boolean;
       centralDifferenceBlendingFactor?: number;
       momentumTvdLimiter?: TvdLimiterType;
+      consistentMomentumWallGradients?: boolean;
     }
   ) {
     const rho = fluid.densityKgM3;
@@ -4534,9 +5233,19 @@ export class Fvm3DNavierStokesSolver {
     const isMomTvd = upwindScheme === 'BOUNDED_SECOND_ORDER_TVD';
     const isMomLinearUpwind = upwindScheme === 'LINEAR_UPWIND';
     const needMomGrads = isMomTvd || isMomLinearUpwind || hasNonOrthogonalFaces;
-    const gradUMom = needMomGrads ? computeWeightedScalarGradients(mesh, u, { wallTreatmentMode: wallMode }) : null;
-    const gradVMom = needMomGrads ? computeWeightedScalarGradients(mesh, v, { wallTreatmentMode: wallMode }) : null;
-    const gradWMom = needMomGrads ? computeWeightedScalarGradients(mesh, w, { wallTreatmentMode: wallMode }) : null;
+    const momWallBoundaryValues =
+      needMomGrads && options?.consistentMomentumWallGradients === true
+        ? buildMomentumWallGradientBoundaryValues(mesh, u, v, w, rho, mu, wallMode)
+        : undefined;
+    const gradUMom = needMomGrads
+      ? computeWeightedScalarGradients(mesh, u, { wallTreatmentMode: wallMode, boundaryValues: momWallBoundaryValues?.wallU })
+      : null;
+    const gradVMom = needMomGrads
+      ? computeWeightedScalarGradients(mesh, v, { wallTreatmentMode: wallMode, boundaryValues: momWallBoundaryValues?.wallV })
+      : null;
+    const gradWMom = needMomGrads
+      ? computeWeightedScalarGradients(mesh, w, { wallTreatmentMode: wallMode, boundaryValues: momWallBoundaryValues?.wallW })
+      : null;
     const limUMom = isMomLinearUpwind && gradUMom ? computeCellSlopeLimiters(mesh, u, gradUMom, 'BARTH_JESPERSEN', { scaleRef: u_inf }) : null;
     const limVMom = isMomLinearUpwind && gradVMom ? computeCellSlopeLimiters(mesh, v, gradVMom, 'BARTH_JESPERSEN', { scaleRef: u_inf }) : null;
     const limWMom = isMomLinearUpwind && gradWMom ? computeCellSlopeLimiters(mesh, w, gradWMom, 'BARTH_JESPERSEN', { scaleRef: u_inf }) : null;

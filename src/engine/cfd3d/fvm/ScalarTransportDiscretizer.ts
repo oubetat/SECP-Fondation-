@@ -88,7 +88,7 @@ export interface ScalarTransportConfig {
   boundaryValues?: Record<number, number>; // Optional prescribed Dirichlet phi_bc keyed by faceId
   boundaryConditionTypes?: Record<number, 'DIRICHLET' | 'NEUMANN_ZERO'>; // Optional per-face BC override keyed by faceId
   cellValueOverrides?: Record<number, number>; // Optional algebraic cell-center Dirichlet constraint (e.g. equilibrium log-law omega_P)
-  wallTreatmentMode?: 'LAMINAR' | 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE';
+  wallTreatmentMode?: 'LAMINAR' | 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS';
   includeBoundaryConvection?: boolean; // Include exact upwind convective flux across boundary faces
   convectionScheme?: ScalarConvectionScheme; // Defaults explicitly to FIRST_ORDER_UPWIND
   tvdLimiter?: TvdLimiterType; // Used when convectionScheme === BOUNDED_SECOND_ORDER_TVD (default VAN_LEER)
@@ -147,7 +147,7 @@ export function computeWeightedScalarGradients(
     laminarViscosity?: readonly number[];
     boundaryValues?: Record<number, number>;
     boundaryConditionTypes?: Record<number, 'DIRICHLET' | 'NEUMANN_ZERO'>;
-    wallTreatmentMode?: 'LAMINAR' | 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE';
+    wallTreatmentMode?: 'LAMINAR' | 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS';
     internalGeom?: Map<number, InternalFaceDiffusionGeometry>;
   }
 ): Vector3D[] {
@@ -171,7 +171,7 @@ export function computeWeightedScalarGradients(
       isWallFace &&
       bcTypeOverride === undefined &&
       !hasPrescribedVal &&
-      options?.wallTreatmentMode === 'LOG_LAW_WALL_FUNCTIONS';
+      (options?.wallTreatmentMode === 'LOG_LAW_WALL_FUNCTIONS' || options?.wallTreatmentMode === 'AUTOMATIC_ALL_YPLUS');
     const isNeumannZero = bcTypeOverride === 'NEUMANN_ZERO' || isLogLawWall;
 
     if (hasPrescribedVal) {
@@ -399,7 +399,8 @@ export class ScalarTransportDiscretizer {
       config.wallTreatmentMode !== undefined &&
       config.wallTreatmentMode !== 'LAMINAR' &&
       config.wallTreatmentMode !== 'LOG_LAW_WALL_FUNCTIONS' &&
-      config.wallTreatmentMode !== 'WALL_RESOLVED_LOW_RE'
+      config.wallTreatmentMode !== 'WALL_RESOLVED_LOW_RE' &&
+      config.wallTreatmentMode !== 'AUTOMATIC_ALL_YPLUS'
     ) {
       throw new Error(`[SCALAR_TRANSPORT_INVALID_WALL_MODE] Unsupported wallTreatmentMode "${String(config.wallTreatmentMode)}".`);
     }
@@ -580,7 +581,7 @@ export class ScalarTransportDiscretizer {
         }
 
         const isWallFace = !face.boundaryType || face.boundaryType === 'WALL' || face.boundaryType === 'WALL_NO_SLIP' || face.boundaryType === 'WALL_MOVING';
-        const isLogLawWall = isWallFace && bcTypeOverride === undefined && !hasPrescribedVal && config.wallTreatmentMode === 'LOG_LAW_WALL_FUNCTIONS';
+        const isLogLawWall = isWallFace && bcTypeOverride === undefined && !hasPrescribedVal && (config.wallTreatmentMode === 'LOG_LAW_WALL_FUNCTIONS' || config.wallTreatmentMode === 'AUTOMATIC_ALL_YPLUS');
         const isNeumannZero = bcTypeOverride === 'NEUMANN_ZERO' || isLogLawWall;
 
         // Boundary convective flux (first-order upwind: exact for Dirichlet inflow and zero-gradient outflow)
@@ -812,7 +813,18 @@ export class ScalarTransportDiscretizer {
       for (let i = 0; i < numCells; i++) {
         const apBase = matrix.get(i, i);
         const relaxTerm = relaxFactor * apBase * phi[i];
-        cellBudget[i] = Math.max(b[i] + relaxTerm, 0.0);
+        const rawRhs = b[i] + relaxTerm;
+        if (rawRhs >= 0.0) {
+          cellBudget[i] = rawRhs;
+        } else {
+          let neighborInflow = 0.0;
+          for (const [col, val] of matrix.rowAccess(i).entries()) {
+            if (col !== i && val < 0.0) {
+              neighborInflow += (-val) * Math.max(phi[col], 0.0);
+            }
+          }
+          cellBudget[i] = Math.max(rawRhs + neighborInflow, 0.0);
+        }
       }
 
       // Tier-B: Non-orthogonal cross-diffusion deferred flux (apply positive side first; Patankar-split negative excess)
@@ -871,10 +883,30 @@ export class ScalarTransportDiscretizer {
           }
         }
         const tvdTheta = new Array<number>(numCells).fill(1.0);
-        for (let i = 0; i < numCells; i++) {
-          if (tvdOutflow[i] > cellBudget[i] && tvdOutflow[i] > 0) {
-            tvdTheta[i] = Math.max(0.0, Math.min(1.0, cellBudget[i] / tvdOutflow[i]));
+        // Antitone/monotone-downward fixed-point sweeps include positive incoming TVD fluxes from
+        // neighbor cells, guaranteeing cellBudget[i] + inflow_i(theta) - theta[i]*outflow[i] >= 0
+        // without over-clipping smooth regions where convective TVD inflow balances TVD outflow.
+        for (let pass = 0; pass < 8; pass++) {
+          const tvdInflow = new Array<number>(numCells).fill(0.0);
+          for (const tf of bufferedTvdFluxes) {
+            if (tf.deltaF >= 0) {
+              tvdInflow[tf.downwindId] += tf.deltaF * tvdTheta[tf.upwindId];
+            } else {
+              tvdInflow[tf.upwindId] += (-tf.deltaF) * tvdTheta[tf.downwindId];
+            }
           }
+          let maxDeltaTheta = 0.0;
+          for (let i = 0; i < numCells; i++) {
+            const nextTheta =
+              tvdOutflow[i] > cellBudget[i] + tvdInflow[i] && tvdOutflow[i] > 0
+                ? Math.max(0.0, Math.min(1.0, (cellBudget[i] + tvdInflow[i]) / tvdOutflow[i]))
+                : 1.0;
+            const capped = Math.min(tvdTheta[i], nextTheta);
+            const diff = Math.abs(tvdTheta[i] - capped);
+            if (diff > maxDeltaTheta) maxDeltaTheta = diff;
+            tvdTheta[i] = capped;
+          }
+          if (maxDeltaTheta <= 1e-13) break;
         }
         for (const tf of bufferedTvdFluxes) {
           const theta = tf.deltaF >= 0 ? tvdTheta[tf.upwindId] : tvdTheta[tf.downwindId];

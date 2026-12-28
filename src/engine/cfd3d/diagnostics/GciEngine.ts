@@ -68,14 +68,23 @@ export interface StrictGciContractData {
   requireWallTreatmentCompatible?: boolean;
   /** Require self-similar radial firstLayerHeight scaling h1_medium > h1_fine when firstLayerHeight is supplied. */
   requireSelfSimilarWallSpacing?: boolean;
+  /** Optional physical case evidence bundle; physicalCaseStatus defaults strictly to UNPROVEN unless all real physical checks are supplied and true. */
+  physicalEvidence?: {
+    steadyRansConverged: boolean;
+    wallTreatmentCompatible: boolean;
+    experimentalReferenceMatched: boolean;
+  };
 }
 
 export interface StrictGciReport {
   computed: boolean;         // GCI arithmetic was successfully executed
   numericallyValid: boolean; // Inputs are finite, independent, unique, converged, and mathematically admissible
   meshConverged: boolean;    // Solutions demonstrate acceptable monotonic grid convergence
-  validated: boolean;       // Complete contract passed (computed && numericallyValid && meshConverged)
-  valid: boolean;           // Backward compatibility alias (= validated)
+  validated: boolean;        // Complete numerical GCI contract passed (computed && numericallyValid && meshConverged)
+  valid: boolean;            // Backward compatibility alias (= validated)
+  contractValidationStatus: 'GCI_CONTRACT_PASS' | 'GCI_CONTRACT_FAIL';
+  physicalCaseStatus: 'GCI_PHYSICAL_CASE_VALIDATED' | 'UNPROVEN';
+  physicalQualificationNote: string;
   observable: 'CL' | 'CD' | 'Cm';
   prerequisitesPassed: boolean;
   prerequisiteFailureReasons: string[];
@@ -191,6 +200,9 @@ export class GciEngine {
       meshConverged: false,
       validated: false,
       valid: false,
+      contractValidationStatus: 'GCI_CONTRACT_FAIL',
+      physicalCaseStatus: 'UNPROVEN',
+      physicalQualificationNote: 'GCI contract prerequisites failed; physical qualification remains UNPROVEN.',
       observable,
       prerequisitesPassed: false,
       prerequisiteFailureReasons: prerequisiteFailureReasons.length > 0 ? prerequisiteFailureReasons : [rejectionReason],
@@ -338,6 +350,21 @@ export class GciEngine {
     }
 
     const validated = computed && numericallyValid && meshConverged;
+    const phys = data.physicalEvidence;
+    const physicalValidated = Boolean(
+      validated &&
+      phys &&
+      phys.steadyRansConverged === true &&
+      phys.wallTreatmentCompatible === true &&
+      phys.experimentalReferenceMatched === true
+    );
+    const physicalCaseStatus: 'GCI_PHYSICAL_CASE_VALIDATED' | 'UNPROVEN' =
+      physicalValidated ? 'GCI_PHYSICAL_CASE_VALIDATED' : 'UNPROVEN';
+    const physicalQualificationNote = physicalValidated
+      ? 'Physical GCI case validated against converged steady RANS, compatible wall y+, and experimental reference.'
+      : validated
+        ? 'GCI_CONTRACT_PASS only: ASME V&V 20 three-grid arithmetic/contract checks passed, but physical case qualification remains UNPROVEN (requires converged physical steady/URANS runs, compatible wall y+, and matched experimental reference).'
+        : 'GCI_CONTRACT_FAIL: Grid convergence contract unmet; physical qualification remains UNPROVEN.';
 
     return {
       computed,
@@ -345,6 +372,9 @@ export class GciEngine {
       meshConverged,
       validated,
       valid: validated, // Strict fail-closed alias
+      contractValidationStatus: validated ? 'GCI_CONTRACT_PASS' : 'GCI_CONTRACT_FAIL',
+      physicalCaseStatus,
+      physicalQualificationNote,
       observable,
       prerequisitesPassed: true,
       prerequisiteFailureReasons: [],

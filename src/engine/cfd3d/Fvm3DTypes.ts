@@ -132,13 +132,60 @@ export interface SolverConfig3D {
   useTurbulenceModel: boolean;
   turbulenceScheme: 'LAMINAR' | 'K_EPSILON' | 'SST_K_OMEGA';
   upwindScheme: 'FIRST_ORDER_UPWIND' | 'CENTRAL_DIFFERENCE' | 'BOUNDED_SECOND_ORDER_TVD' | 'LINEAR_UPWIND';
-  wallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE';
+  wallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS';
   poissonMaxIterations?: number;
   poissonTol?: number;
   useMajumdarRhieChow?: boolean;
   strictPositivityFailClosed?: boolean;
   centralDifferenceBlendingFactor?: number; // Opt-in beta in (0, 1] for CENTRAL_DIFFERENCE (default 0.5)
   momentumTvdLimiter?: 'VAN_LEER' | 'MINMOD' | 'SUPERBEE'; // Opt-in Sweby limiter for momentum TVD (default VAN_LEER)
+  /**
+   * Opt-in implicit pseudo-transient stabilization (Backward Euler term rho*V_c/dt_c * (u - u^n))
+   * for steady SIMPLE. Disabled by default so default steady SIMPLE is strictly unchanged.
+   */
+  pseudoTransient?: PseudoTransientConfig3D;
+  /**
+   * Opt-in M024 fail-closed steady convergence contract: enforces tight turbulence/nut outer
+   * tolerance, Cm force window stability, non-growing residual trend, zero nut/velocity
+   * clipping, and wall-treatment compatibility before reporting CONVERGED.
+   */
+  strictSteadyConvergence?: boolean;
+  /**
+   * Opt-in M024 SST near-wall TKE production consistency: blends equilibrium wall-function
+   * generation Pk_wall = (tau_w * u_tau) / (kappa * dWall) into wall-adjacent cells.
+   */
+  sstWallProductionConsistency?: boolean;
+  /**
+   * Opt-in M024 consistent wall-face velocity BCs for momentum Gauss-Green gradients
+   * (fixes silent NEUMANN_ZERO wall gradient defect in LINEAR_UPWIND / TVD / cross-diffusion).
+   */
+  consistentMomentumWallGradients?: boolean;
+  /**
+   * Optional explicit outer turbulence residual/update tolerance for strictSteadyConvergence mode.
+   */
+  turbulenceOuterTol?: number;
+}
+
+export interface PseudoTransientConfig3D {
+  enabled: boolean;
+  /** 'LOCAL_CFL' sets dt_c from exact cell advective Courant number; 'UNIFORM' uses pseudoTimeStepS */
+  mode: 'LOCAL_CFL' | 'UNIFORM';
+  /** Positive pseudo-time Courant number (> 0) for LOCAL_CFL mode */
+  cfl?: number;
+  /** Positive uniform pseudo-time step in seconds (> 0) for UNIFORM mode */
+  pseudoTimeStepS?: number;
+  /** Lower bound on local velocity scale as fraction of U_ref in (0, 1] (default 0.05) */
+  minVelocityFraction?: number;
+}
+
+export interface PseudoTransientAudit3D {
+  enabled: boolean;
+  mode: 'LOCAL_CFL' | 'UNIFORM';
+  cfl: number | null;
+  pseudoTimeStepMinS: number;
+  pseudoTimeStepMeanS: number;
+  pseudoTimeStepMaxS: number;
+  maxDiagRatio: number;
 }
 
 export type LinearSolverAxisStatus = 'CONVERGED' | 'NOT_CONVERGED' | 'INVALID_SYSTEM' | 'BREAKDOWN' | 'DIVERGED';
@@ -157,6 +204,90 @@ export type CanonicalTerminalState =
   | 'MAX_ITERATIONS_REACHED'
   | 'CONVERGED_UNQUALIFIED'
   | 'CONVERGED';
+
+export type SteadyConvergenceStatus3D =
+  | 'CONVERGED'
+  | 'MAX_ITERATIONS_REACHED'
+  | 'NUMERICAL_DIVERGENCE'
+  | 'TURBULENCE_INSTABILITY'
+  | 'WALL_TREATMENT_INCOMPATIBLE'
+  | 'MESH_QUALITY_OR_ACCEPTANCE_INVALID'
+  | 'RESIDUALS_NOT_CONVERGED'
+  | 'FORCES_NOT_STABLE'
+  | 'STEADY_CONVERGENCE_NOT_ESTABLISHED';
+
+export interface SteadyConvergenceAudit3D {
+  status: SteadyConvergenceStatus3D;
+  strictModeEnabled: boolean;
+  converged: boolean;
+  turbOuterTol: number;
+  checks: {
+    continuityPassed: boolean;
+    momentumPassed: boolean;
+    velocityPassed: boolean;
+    pressurePassed: boolean;
+    poissonConverged: boolean;
+    forceStabilityPassed: boolean;
+    cmStabilityPassed: boolean;
+    turbulenceResidualsPassed: boolean;
+    nutFieldUpdatePassed: boolean;
+    wallTreatmentCompatible: boolean;
+    residualTrendNotGrowing: boolean;
+    zeroNutClipping: boolean;
+    zeroVelocityOrPressureClipping: boolean;
+  };
+  metrics: {
+    nutFieldUpdate: number;
+    cmRelativeWindowChange: number;
+    nutClippedCellsCount: number;
+    incompatibleWallFaces: number;
+    residualTrend: ResidualTrendStatus;
+    kResidual: number;
+    omegaResidual: number;
+    kPdeResidual: number;
+    omegaPdeResidual: number;
+    omegaBcResidual: number;
+    nutMaxOverMu: number;
+  };
+  failureReasons: string[];
+}
+
+export interface WallFaceCompatibilityLedgerEntry3D {
+  faceId: number;
+  ownerCellId: number;
+  centroid: Vector3D;
+  area: number;
+  dWall: number;
+  uTanMag: number;
+  uTau: number;
+  yPlus: number;
+  tauWallPa: number;
+  regime: 'VISCOUS_SUBLAYER' | 'TRANSITIONAL_BUFFER' | 'LOG_LAW_LAYER' | 'EXCESSIVE_YPLUS';
+  compatible: boolean;
+}
+
+export interface WallFaceCompatibilityLedger3D {
+  wallTreatment: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS' | 'LAMINAR';
+  totalWallFaces: number;
+  compatibleWallFaces: number;
+  incompatibleWallFaces: number;
+  incompatibleFraction: number;
+  compatible: boolean;
+  yPlusStats: {
+    min: number;
+    mean: number;
+    p95: number;
+    max: number;
+  };
+  regimeCounts: {
+    viscousSublayer: number;
+    transitionalBuffer: number;
+    logLawLayer: number;
+    excessiveYPlus: number;
+  };
+  worstFaces: WallFaceCompatibilityLedgerEntry3D[];
+  incompatibleFaceIds: number[];
+}
 
 export interface RawTurbulencePositivityAudit {
   rawKMin: number;
@@ -270,6 +401,10 @@ export interface CfdIterationLog3D {
   tvdPositivityLimitedFaces?: number;
   maxTransientPatankarImbalance?: number;
   rhsBlowupDetected?: boolean;
+  pseudoTimeStepMinS?: number;
+  pseudoTimeStepMeanS?: number;
+  pseudoTimeStepMaxS?: number;
+  pseudoTransientMaxDiagRatio?: number;
 }
 
 export interface MomentEvidence3D {
@@ -310,12 +445,14 @@ export interface ForcesEvidence3D {
   matrixConsistentViscous?: VectorComponents3D & {
     source:
       | 'UNIFIED_LOG_LAW_WALL_FUNCTION'
+      | 'UNIFIED_AUTOMATIC_ALL_YPLUS_BLENDED'
       | 'UNIFIED_MOLECULAR_SUBLAYER_LOW_RE'
       | 'UNIFIED_LAMINAR_NO_SLIP'
       | 'EFFECTIVE_VISCOSITY_FVM_GRADIENT';
   };
   wallShearSource?:
     | 'UNIFIED_LOG_LAW_WALL_FUNCTION'
+    | 'UNIFIED_AUTOMATIC_ALL_YPLUS_BLENDED'
     | 'UNIFIED_MOLECULAR_SUBLAYER_LOW_RE'
     | 'UNIFIED_LAMINAR_NO_SLIP';
   total: VectorComponents3D;
@@ -390,13 +527,14 @@ export interface MetricProvenanceDetails {
 }
 
 export interface WallTreatmentEvidence3D {
-  wallTreatment: "LOG_LAW_WALL_FUNCTIONS" | "WALL_RESOLVED_LOW_RE";
-  effectiveWallMode?: "LAMINAR" | "LOG_LAW_WALL_FUNCTIONS" | "WALL_RESOLVED_LOW_RE";
+  wallTreatment: "LOG_LAW_WALL_FUNCTIONS" | "WALL_RESOLVED_LOW_RE" | "AUTOMATIC_ALL_YPLUS";
+  effectiveWallMode?: "LAMINAR" | "LOG_LAW_WALL_FUNCTIONS" | "WALL_RESOLVED_LOW_RE" | "AUTOMATIC_ALL_YPLUS";
   wallShearSource?:
     | "UNIFIED_LOG_LAW_WALL_FUNCTION"
+    | "UNIFIED_AUTOMATIC_ALL_YPLUS_BLENDED"
     | "UNIFIED_MOLECULAR_SUBLAYER_LOW_RE"
     | "UNIFIED_LAMINAR_NO_SLIP";
-  requiredYPlusRegime: "LOG_LAW_RANGE_30_TO_300" | "VISCOUS_SUB_LAYER_LESS_THAN_1";
+  requiredYPlusRegime: "LOG_LAW_RANGE_30_TO_300" | "VISCOUS_SUB_LAYER_LESS_THAN_1" | "ALL_YPLUS_BLENDED_0_TO_300";
   yPlusBounds?: {
     min: number;
     max: number;
@@ -497,6 +635,10 @@ export interface ConvergenceAudit3D {
   rawPositivityAudit?: RawTurbulencePositivityAudit;
   pressureInterpolationAudit?: PressureInterpolationConsistencyAudit3D;
   momentumReconstructionDiagnostics?: MomentumReconstructionDiagnostics3D;
+  pseudoTransientAudit?: PseudoTransientAudit3D;
+  steadyConvergenceStatus?: SteadyConvergenceStatus3D;
+  steadyConvergenceAudit?: SteadyConvergenceAudit3D;
+  wallFaceCompatibilityLedger?: WallFaceCompatibilityLedger3D;
 }
 
 export interface AerodynamicMonitors3D {
@@ -594,11 +736,28 @@ export interface MomentumReconstructionDiagnostics3D {
   totalInternalFaces: number;
   smoothFaces: number;
   extremaLimitedFaces: number;
+  /**
+   * Internal faces where limiting modified the second-order reconstruction while retaining
+   * a strictly positive upwind-to-downwind blending weight (alphaAvg > 1e-12), including
+   * partial slope/TVD limiting (0 < psi < 1) and downwind face-pair clamps (alpha = 1).
+   */
+  partiallyLimitedFaces?: number;
+  /**
+   * Internal non-flat faces that genuinely collapsed to pure First-Order Upwind
+   * (effective blending weight alphaAvg <= 1e-12).
+   */
+  fouFallbackFaces?: number;
   flatOrZeroFluxFaces: number;
   extremaOvershootFaces: number;
   alphaMin: number;
   alphaMean: number;
   alphaMax: number;
+  /**
+   * Formal telemetry definition (frozen post-Mission 021):
+   *   fouFallbackFraction = fouFallbackFaces / totalInternalFaces
+   * Strictly measures genuine alpha = 0 FOU fallbacks, excluding partial limiting and
+   * downwind face-pair clamping (tracked separately in partiallyLimitedFaces).
+   */
   fouFallbackFraction: number;
   netDeferredFluxImbalance: number;
 }

@@ -934,7 +934,7 @@ export class AirfoilMeshGenerator {
   public static validateWallTreatmentMeshContract(
     report: OGridReport,
     wallTreatmentEvidence: WallTreatmentEvidence3D | undefined,
-    requestedMode: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'LAMINAR'
+    requestedMode: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS' | 'LAMINAR'
   ): { compatible: boolean; rejectionReason?: string } {
     const reasons: string[] = [];
     if (!report.accepted) {

@@ -1,0 +1,202 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M022",
+  "missionTitle": "Narrowly Scoped CFD Qualification Closure: Blended Wall Treatment, Cp Provenance, AoA=10 Strategy & Suite Separation",
+  "baselineMission": "SECP-PHASE4-CFD-NACA0012-M021",
+  "overallQualificationStatus": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "defaultWallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+    "optInBlendedWallTreatment": "AUTOMATIC_ALL_YPLUS",
+    "gciContractValidation": "GCI_CONTRACT_PASS",
+    "gciPhysicalCaseValidation": "UNPROVEN",
+    "authoritativeReferenceDataStatus": {
+      "ladson1988_TM4074_SurfaceCpTapTableStatus": "INPUT_MISSING",
+      "ladson1988_TM4074_Note": "NASA TM-4074 (M=0.15, tripped) provides integrated forces/moments (CL, CD, CM), not surface Cp(x/c) tap tables.",
+      "ladson1987_TM100526_CpDataset": "EMBEDDED_VERBATIM_NASA_TMR (23 upper + 23 lower taps, Re=6e6, M=0.3, free transition, AR=1.333, sha256=547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8)",
+      "gregoryOreilly1970_RM3726_MetadataStatus": "INPUT_MISSING",
+      "gregoryOreilly1970_RM3726_CpDataset": "EMBEDDED_VERBATIM_NASA_TMR (25 upper AoA=0 / 24 upper AoA=10, Re=2.88e6, upper-only photocopy digitization, sha256=38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c)"
+    }
+  },
+  "closures": {
+    "formalFouFallbackFractionDefinition": {
+      "status": "FORMALIZED_IN_TYPES",
+      "sourceFile": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "formula": "fouFallbackFraction = fouFallbackFaces / totalInternalFaces",
+      "definition": "Strictly counts non-flat internal faces where effective upwind-to-downwind blending weight alphaAvg <= 1e-12 (genuine FOU fallback), excluding partial slope/TVD limiters and downwind face-pair clamps tracked in partiallyLimitedFaces."
+    },
+    "blendedWallTreatment_AUTOMATIC_ALL_YPLUS": {
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "formulation": {
+        "name": "Menter (2003) / Ansys CFX style smooth 4th-order automatic all-y+ blended wall law",
+        "frictionVelocity": "u_tau = (u_tau_vis^4 + u_tau_log^4)^(1/4) with sublayer damping factor y+^2/(y+^2+25) suppressing unphysical log branch for y+ < 5",
+        "shearParity": "tauWallPa = rho * u_tau^2; muWallPaS = max(mu, tauWallPa * dWall / uTanMag)",
+        "gradientVelocityBlending": "uGradMag = wLog * max(0, uTanMag - duLogRaw), wLog = y+^4 / (y+^4 + 11.225^4) (recovers exact no-slip u_bc as y+->0 and exact log-law slope offset as y+>>11.225)",
+        "turbulenceWallBc": "NEUMANN_ZERO on k/omega wall faces with Menter continuous cell-center omega_P = max(omega_vis, omega_log)",
+        "compatibilityBounds": "0 <= y+ <= 300 across all wall faces (fails closed on y+ > 300 or non-finite values)",
+        "unitSweepDefectFoundAndFixed": "M22-01 caught an initial gradient-blending bug returning u_cell instead of u_bc as y+->0; patched to uGradMag = wLog * max(0, uTanMag - duLogRaw) and re-verified."
+      },
+      "unitSweep_dWall1e4": [
+        { "uTan": 0.001, "yPlus": 0.083, "tauAuto": 0.000179, "tauVis": 0.000179, "tauLog": 0.000179 },
+        { "uTan": 0.005, "yPlus": 0.185, "tauAuto": 0.000894, "tauVis": 0.000895, "tauLog": 0.000895 },
+        { "uTan": 0.02, "yPlus": 0.37, "tauAuto": 0.003578, "tauVis": 0.003578, "tauLog": 0.003578 },
+        { "uTan": 0.1, "yPlus": 0.827, "tauAuto": 0.01789, "tauVis": 0.01789, "tauLog": 0.01789 },
+        { "uTan": 0.5, "yPlus": 1.85, "tauAuto": 0.08945, "tauVis": 0.08945, "tauLog": 0.08945 },
+        { "uTan": 1.5, "yPlus": 3.205, "tauAuto": 0.26835, "tauVis": 0.26835, "tauLog": 0.26835 },
+        { "uTan": 5, "yPlus": 5.857, "tauAuto": 0.896157, "tauVis": 0.8945, "tauLog": 0.8945 },
+        { "uTan": 15, "yPlus": 10.74, "tauAuto": 3.013515, "tauVis": 2.6835, "tauLog": 2.6835 },
+        { "uTan": 35, "yPlus": 19.784, "tauAuto": 10.22606, "tauVis": 6.2615, "tauLog": 9.265044 },
+        { "uTan": 80, "yPlus": 38.668, "tauAuto": 39.065551, "tauVis": 14.312, "tauLog": 37.622556 },
+        { "uTan": 160, "yPlus": 69.492, "tauAuto": 126.168082, "tauVis": 28.624, "tauLog": 124.174298 },
+        { "uTan": 320, "yPlus": 126.574, "tauAuto": 418.57578, "tauVis": 57.248, "tauLog": 415.945701 }
+      ],
+      "naca0012_40x36_aoa0_re6e6_tightLocalized": {
+        "iterations": 104,
+        "terminationReason": "CONVERGED",
+        "cd": 0.010692011370744249,
+        "cl": 0.000061014311829812245,
+        "meshAccepted": true,
+        "maxNonOrthogonalityDeg": 46.77174346344352,
+        "automaticAllYPlus": {
+          "yPlusMin": 0.24004202703647448,
+          "yPlusMean": 110.42651617828392,
+          "yPlusMax": 170.92609192293847,
+          "yPlusP95": 157.47806116215344,
+          "incompatibleWallFaces": 0,
+          "compatible": true,
+          "meshContractCompatible": true
+        },
+        "strictLogLawSameField": {
+          "incompatibleWallFaces": 3,
+          "compatible": false,
+          "meshContractCompatible": false
+        },
+        "momentumReconstruction": {
+          "extremaOvershootFaces": 0,
+          "fouFallbackFaces": 13,
+          "partiallyLimitedFaces": 644,
+          "totalInternalFaces": 2911,
+          "fouFallbackFraction": 0.004465819306080384
+        }
+      }
+    },
+    "aoa10StrategyClosure": {
+      "status": "DECIDED_AND_VERIFIED_AS_STEADY_ONLY_NONCONVERGENT",
+      "solverTransientCapabilityAudit": "No time-stepping / URANS transient term exists in Fvm3DNavierStokesSolver.ts (steady-state SIMPLE/SIMPLEC RANS only).",
+      "honestBoundary": "Steady higher-order RANS (WARM_TVD / LUW) at AoA=10° Re=6e6 does NOT reach a steady fixed point even under AUTOMATIC_ALL_YPLUS. Unsteady vortex shedding is NOT claimed without an implicit URANS solver and dt sensitivity study.",
+      "measured36x32_h1_0002_automaticAllYPlus": {
+        "meshAccepted": true,
+        "maxNonOrthogonalityDeg": 40.37386970736287,
+        "fou": {
+          "iterations": 217,
+          "terminationReason": "CONVERGED",
+          "cl": 1.0197470826102184,
+          "cd": 0.11782241904709732,
+          "yPlusMin": 14.56254815587376,
+          "yPlusMean": 200.52915398275988,
+          "yPlusMax": 450.3667276480994,
+          "yPlusP95": 442.9365491629089,
+          "incompatibleWallFaces": 7,
+          "compatible": false,
+          "reason": "Coarse h1=0.002 suction-shoulder faces exceed y+=300 (fail-closed preserved)."
+        },
+        "warmTvd45Iter": {
+          "iterations": 45,
+          "terminationReason": "MAX_ITERATIONS_REACHED",
+          "cl": 1.0750307123296114,
+          "cd": 0.07374714585003074,
+          "kResidual": 1.7399588439700702,
+          "forceStabilityPassed": false,
+          "yPlusMin": 5.659264084995032,
+          "yPlusMean": 196.18632968188862,
+          "yPlusMax": 531.0300990091101,
+          "yPlusP95": 514.2382610568284,
+          "incompatibleWallFaces": 8,
+          "compatible": false
+        }
+      }
+    }
+  },
+  "testExecutionSeparation": {
+    "repositoryTotalTestFiles": 781,
+    "phase4CfdTestFiles": 34,
+    "targetedCfdSuitesExecutedInM022": [
+      {
+        "file": "src/engine/validation/__tests__/Phase4Mission022QualificationClosure.test.ts",
+        "passed": 4,
+        "total": 4,
+        "note": "M22-02 (73.3s) and M22-03 (161.5s) passed against final patched UnifiedWallShear.ts; M22-01 & M22-04 passed (16ms) after extending uTan sweep range to hit y+ in [50, 250]."
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts",
+        "status": "PASSED"
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4SstBoundedSecondOrder001.test.ts",
+        "status": "PASSED"
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4Sst3DMomentumRemediation001.test.ts",
+        "passed": 6,
+        "total": 6
+      },
+      {
+        "file": "src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts",
+        "passed": 6,
+        "total": 6
+      }
+    ],
+    "targetedCfdBatchSummary": {
+      "filesPassed": 4,
+      "filesTotal": 4,
+      "testsPassed": 24,
+      "testsTotal": 24,
+      "durationSec": 125.03
+    },
+    "broaderNonCfdRepositoryBatch": {
+      "scope": [
+        "src/verification/p6",
+        "src/verification/patch336",
+        "src/server/__tests__",
+        "src/engine/validation/__tests__/HardAcceptanceGate052.test.ts",
+        "src/engine/validation/__tests__/VerdictReplay.test.ts",
+        "src/engine/validation/__tests__/FinalClosureAdversarial.test.ts"
+      ],
+      "filesPassed": 32,
+      "filesFailed": 1,
+      "filesTotal": 33,
+      "testsPassed": 196,
+      "testsFailed": 1,
+      "testsTotal": 197,
+      "durationSec": 32.51,
+      "failures": [
+        {
+          "file": "src/verification/p6/P6-001-EvidenceAuthority.test.ts",
+          "test": "P6-001-G — Immutable Evidence Ledger: Registration, Custody Tracking, and Chain Verification",
+          "line": 493,
+          "error": "Pre-existing assertion drift (outside CFD scope, untouched): expected /^EVID-[0-9A-F]{8}$/ but received full SHA-256 ID EVID-391a5653c9fc3538044f6802334aad22e775f686d6c6a783e8186e4bb45e922a."
+        }
+      ],
+      "fullRepoCoverageNote": "781 total test files exist in the repository; executing all 781 files inside a single container exec stream exceeds the 360s command deadline. Full-repo execution is explicitly NOT claimed."
+    }
+  },
+  "buildAndLintVerification": {
+    "compileApplet": "PASSED",
+    "lintTscNoEmit": "PASSED"
+  },
+  "sha256Checksums": {
+    "src/engine/cfd3d/Fvm3DTypes.ts": "29933174eac247930c0d2b3edf1a9b1143a825f10d8a8d6276e92624a72f2adf",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "0f1e2f6ec22130483202b9e1d9e26b1c8f300c62548953f7170b74b691c9b90a",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "f313b68e4a7af74b0f3dda80f6e892c74eb6250f251d2d8d3f176f1a821f0b30",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "4ce5e57ecca9ed2dd361eb92f9cd442093e6ab469854f81dcd81209e00ebcbf9",
+    "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementTypes.ts": "a8fbe6d3699864697022e81fa8644bfea4914a72c0b11a7903c4489487d54465",
+    "src/engine/cfd3d/conservation/enforcement/ConservationEnforcementEngine.ts": "e5a74bc75522dcd7e673c568b750273d75a262913ec84eed79260a4c2c2f27d4",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "f7241c8a4375715b46f21432f6e0199bb4004b06353df3ac2018963d3bb11e21",
+    "src/engine/cfd3d/diagnostics/GciEngine.ts": "d913166c25a13780c1ab33c58d114740f4d1a55aa7ba426c01f81d7fdccb0c3f",
+    "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e",
+    "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+    "src/engine/validation/__tests__/Phase4Mission022QualificationClosure.test.ts": "577280d2b44b607ad4cb8c84f3678274aad51b7c39bece5523eb11b1f54a1fd6"
+  }
+}

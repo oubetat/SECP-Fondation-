@@ -503,6 +503,7 @@ export class SstKomegaModel implements TurbulenceModel {
     convectionOptions?: {
       convectionScheme?: ScalarConvectionScheme;
       tvdLimiter?: TvdLimiterType;
+      wallProductionConsistency?: boolean;
     }
   ): LinearSystem[] {
     return this.assembleTransportEquationsDetailed(
@@ -524,6 +525,7 @@ export class SstKomegaModel implements TurbulenceModel {
     convectionOptions?: {
       convectionScheme?: ScalarConvectionScheme;
       tvdLimiter?: TvdLimiterType;
+      wallProductionConsistency?: boolean;
     }
   ): SstTransportAssemblyDetailed {
     if (!state || state.validity === false) {
@@ -576,6 +578,7 @@ export class SstKomegaModel implements TurbulenceModel {
     }
     const scalarScheme: ScalarConvectionScheme = convectionOptions?.convectionScheme ?? 'FIRST_ORDER_UPWIND';
     const scalarLimiter: TvdLimiterType = convectionOptions?.tvdLimiter ?? 'VAN_LEER';
+    const enableWallProductionConsistency = convectionOptions?.wallProductionConsistency === true;
 
     // k-equation with blended diffusion sigmaK and Patankar implicit negative destruction:
     // S_k = P_k + (-betaStar * rho * omega) * k
@@ -637,6 +640,7 @@ export class SstKomegaModel implements TurbulenceModel {
     const kBoundaryValues: Record<number, number> = {};
     const omegaBoundaryValues: Record<number, number> = {};
     const omegaCellAccum = new Map<number, { weightedSum: number; areaSum: number }>();
+    const pkWallAccum = new Map<number, { weightedSum: number; areaSum: number }>();
     const inletKVar = meanFlow.turbulenceVariables?.inletK;
     const inletOmegaVar = meanFlow.turbulenceVariables?.inletOmega;
     if (inletKVar !== undefined) {
@@ -679,7 +683,7 @@ export class SstKomegaModel implements TurbulenceModel {
           omegaBoundaryValues[f.faceId] = hasInletOmega ? Math.max(inletOmegaVar![0], 1e-4) : Math.max(omega[owner] ?? 1.0, 1.0);
           hasTypedBoundary = true;
         } else if (
-          effectiveWallMode === 'LOG_LAW_WALL_FUNCTIONS' &&
+          (effectiveWallMode === 'LOG_LAW_WALL_FUNCTIONS' || effectiveWallMode === 'AUTOMATIC_ALL_YPLUS') &&
           isWallBoundaryType(f.boundaryType as import('../../Fvm3DTypes').BoundaryType3D)
         ) {
           // Under equilibrium / Menter automatic near-wall treatment, wall faces carry NEUMANN_ZERO
@@ -700,7 +704,7 @@ export class SstKomegaModel implements TurbulenceModel {
               u[owner].z,
               material.density,
               material.viscosity,
-              'LOG_LAW_WALL_FUNCTIONS'
+              effectiveWallMode
             );
             if (ws.dWall > 0) {
               const kOwner = Math.max(k[owner], 0.0);
@@ -715,6 +719,28 @@ export class SstKomegaModel implements TurbulenceModel {
                 prev.areaSum += wArea;
               } else {
                 omegaCellAccum.set(owner, { weightedSum: omegaP * wArea, areaSum: wArea });
+              }
+              if (enableWallProductionConsistency && ws.tauWallPa > 0 && ws.uTau > 0) {
+                const yp4 = Math.pow(ws.yPlus, 4.0);
+                const wLog =
+                  effectiveWallMode === 'AUTOMATIC_ALL_YPLUS'
+                    ? yp4 / (yp4 + Math.pow(11.225, 4.0))
+                    : ws.yPlus > 11.225
+                      ? 1.0
+                      : 0.0;
+                const pkWallRaw = (ws.tauWallPa * ws.uTau) / (KAPPA * ws.dWall);
+                const pkCap = 10.0 * this.constants.betaStar * material.density * Math.max(kOwner, 1e-10) * omegaP;
+                const pkWallBounded = Math.min(pkWallRaw, pkCap);
+                const pkTarget = wLog * pkWallBounded + (1.0 - wLog) * (state.production[owner] ?? 0.0);
+                if (Number.isFinite(pkTarget) && pkTarget >= 0) {
+                  const prevPk = pkWallAccum.get(owner);
+                  if (prevPk) {
+                    prevPk.weightedSum += pkTarget * wArea;
+                    prevPk.areaSum += wArea;
+                  } else {
+                    pkWallAccum.set(owner, { weightedSum: pkTarget * wArea, areaSum: wArea });
+                  }
+                }
               }
             }
           }
@@ -737,6 +763,15 @@ export class SstKomegaModel implements TurbulenceModel {
         omegaCellOverrides[cellIdx] = acc.weightedSum / acc.areaSum;
       }
       omegaConfig.cellValueOverrides = omegaCellOverrides;
+    }
+    if (enableWallProductionConsistency && pkWallAccum.size > 0 && Array.isArray(kConfig.source)) {
+      const updatedSource = [...kConfig.source];
+      for (const [cellIdx, acc] of pkWallAccum.entries()) {
+        if (cellIdx >= 0 && cellIdx < updatedSource.length && acc.areaSum > 0) {
+          updatedSource[cellIdx] = acc.weightedSum / acc.areaSum;
+        }
+      }
+      kConfig.source = updatedSource;
     }
 
     const kAssembly = ScalarTransportDiscretizer.assembleWithDiagnostics(fvmMesh, kConfig, k);

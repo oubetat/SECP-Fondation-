@@ -91,9 +91,10 @@ export interface MomentumConservationMetrics {
   my: DirectionalMomentumMetrics;
   mz: DirectionalMomentumMetrics;
   totalMomentumResidual: number;
-  wallTreatmentMode?: 'LAMINAR' | 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE';
+  wallTreatmentMode?: 'LAMINAR' | 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS';
   wallShearSource?:
     | 'UNIFIED_LOG_LAW_WALL_FUNCTION'
+    | 'UNIFIED_AUTOMATIC_ALL_YPLUS_BLENDED'
     | 'UNIFIED_MOLECULAR_SUBLAYER_LOW_RE'
     | 'UNIFIED_LAMINAR_NO_SLIP';
   wallTreatmentEvidence?: WallTreatmentEvidence3D;

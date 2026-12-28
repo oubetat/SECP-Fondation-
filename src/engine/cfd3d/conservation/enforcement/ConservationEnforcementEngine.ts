@@ -270,8 +270,8 @@ export class ConservationEnforcementEngine {
           }
 
           if (turbulence?.k && turbulence.k[owner] !== undefined) {
-            if (resolvedWallMode === 'LOG_LAW_WALL_FUNCTIONS') {
-              // DEF-SST-02 parity: equilibrium log-law wall function enforces NEUMANN_ZERO (dk/dn = 0) on walls.
+            if (resolvedWallMode === 'LOG_LAW_WALL_FUNCTIONS' || resolvedWallMode === 'AUTOMATIC_ALL_YPLUS') {
+              // DEF-SST-02 parity: equilibrium/automatic wall treatment enforces NEUMANN_ZERO (dk/dn = 0) on walls.
               tkeWallDiffusiveFluxW += 0.0;
             } else if (resolvedWallMode === 'WALL_RESOLVED_LOW_RE') {
               // Low-Re viscous sublayer enforces Dirichlet k_wall = 0 with molecular mu (nu_t|_wall = 0).

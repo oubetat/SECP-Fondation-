@@ -328,8 +328,13 @@ describe('SECP-PHASE4-CFD Mission 013 Independent Verification', () => {
 
     expect(cpCd).toBeLessThan(cpFou - 0.2);
     expect(cpSou).toBeLessThan(cpFou - 0.15);
-    expect(sSou.convergenceAudit!.momentumReconstructionDiagnostics!.fouFallbackFraction).toBe(0);
-    expect(sSou.convergenceAudit!.momentumReconstructionDiagnostics!.netDeferredFluxImbalance).toBe(0);
+    // Post-Mission 020/021: bounded LINEAR_UPWIND enforces zero overshoots via Barth-Jespersen + face-pair clamping.
+    // Historical Mission 013 baseline had fouFallbackFraction === 0 only because LINEAR_UPWIND was unbounded;
+    // true zero-order FOU fallback on sign-reversing stagnation faces is now cleanly separated (< 5%) from partial limiting.
+    const souDiag = sSou.convergenceAudit!.momentumReconstructionDiagnostics!;
+    expect(souDiag.extremaOvershootFaces).toBe(0);
+    expect(souDiag.fouFallbackFraction).toBeLessThan(0.05);
+    expect(souDiag.netDeferredFluxImbalance).toBe(0);
     expect(sFou.physicalQualification).toBe('NOT_PROVEN');
     expect(sCd.physicalQualification).toBe('NOT_PROVEN');
     expect(sSou.physicalQualification).toBe('NOT_PROVEN');

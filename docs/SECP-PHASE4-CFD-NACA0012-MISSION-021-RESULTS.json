@@ -1,0 +1,311 @@
+{
+  "missionId": "SECP-PHASE4-CFD-NACA0012-M021",
+  "missionTitle": "Architectural Review Closure, Regression Reconciliation & Physical Boundary Proof",
+  "baselineMission": "SECP-PHASE4-CFD-NACA0012-M020",
+  "overallQualificationStatus": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "gciContractValidation": "GCI_CONTRACT_PASS",
+    "gciPhysicalCaseValidation": "UNPROVEN",
+    "authoritativeReferenceDataStatus": {
+      "ladson1988SurfaceCpTapTableStatus": "INPUT_MISSING",
+      "gregoryOreilly1970SurfaceCpTapTableStatus": "INPUT_MISSING",
+      "digitizedReferenceDataset": "NasaTmrCpReferenceData.ts (Ladson TM-100526 Re=6e6 M=0.3; Gregory & O'Reilly R&M 3726 Re=2.88e6)"
+    }
+  },
+  "remediationClosures": {
+    "skewedVsAlignedLinearUpwind": {
+      "status": "PROVEN_AND_TESTED",
+      "unitTest": "Phase4Mission021ClosureVerification.test.ts :: M21-01",
+      "collinearAlignedCase": {
+        "phi0": 1.6,
+        "phi1": 2.0,
+        "exactFacePhi": 1.7,
+        "alphaAvg": 0.25,
+        "isExtremaLimited": false,
+        "isOvershoot": false,
+        "isFouFallback": false,
+        "du": -0.1,
+        "conclusion": "Exact linear reconstruction on collinear stretched grids (zero limiting)."
+      },
+      "laterallySkewedCase": {
+        "phi0": 1.6,
+        "phi1": 2.0,
+        "exactLinearFieldAtFaceCentroid": 2.45,
+        "clampedAlphaAvg": 1.0,
+        "isExtremaLimited": true,
+        "isOvershoot": false,
+        "isFouFallback": false,
+        "clampedDu": -0.4,
+        "conclusion": "Strict face-pair monotonicity [phi_U, phi_D] clamps skewed face values to the downwind bound alpha=1.0 rather than unbonded 2.45 extrapolation."
+      }
+    },
+    "fouFallbackFractionSemantics": {
+      "status": "FIXED_AND_VERIFIED",
+      "sourceFiles": [
+        "src/engine/cfd3d/Fvm3DTypes.ts",
+        "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts"
+      ],
+      "defect": "Previously extremaLimitedFaces (including partial 0<psi<1 limiters and alpha=1 downwind clamps) was divided by totalInternalFaces as fouFallbackFraction (inflating M13-T06 to 0.3626 and M20 AoA=0/AoA=10 LUW to 0.2595).",
+      "fix": "Separated isFouFallback (alphaAvg <= 1e-12) from partiallyLimitedFaces (isExtremaLimited && !isFouFallback).",
+      "measuredAfterFix": {
+        "m13T06_24x16_aoa0_luw": {
+          "extremaOvershootFaces": 0,
+          "fouFallbackFraction": 0.0258,
+          "note": "< 0.05 threshold cleanly met while preserving TVD boundedness fraction > 0.2"
+        },
+        "m20_36x32_aoa0_luw": {
+          "totalInternalFaces": 2331,
+          "smoothFaces": 1848,
+          "extremaLimitedFaces": 483,
+          "partiallyLimitedFaces": 462,
+          "fouFallbackFaces": 21,
+          "fouFallbackFraction": 0.009009009009009009,
+          "extremaOvershootFaces": 0
+        },
+        "m20_36x32_aoa10_luw_60iter": {
+          "totalInternalFaces": 2331,
+          "smoothFaces": 1726,
+          "extremaLimitedFaces": 605,
+          "partiallyLimitedFaces": 583,
+          "fouFallbackFaces": 22,
+          "fouFallbackFraction": 0.009438009438009438,
+          "extremaOvershootFaces": 0
+        }
+      }
+    },
+    "bso3PeakOrderRegression": {
+      "status": "FIXED_AND_VERIFIED",
+      "sourceFile": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "defect": "Tier-A positivity-preserving TVD budget clipped negative source cells to cellBudget = Math.max(b[i] + relaxTerm, 0) = 0, dropping BSO-3 phiPeak manufactured solution (where srcPeak < 0 on downstream half) to 1st-order (order=0.9515).",
+      "fix": "Included M-matrix neighbor inflow sum(-a_ij * max(phi[j], 0)) when b[i] + relaxTerm < 0 plus 8 monotone-downward fixed-point sweeps propagating positive TVD neighbor inflows tvdInflow[i].",
+      "verification": {
+        "Phase4SstBoundedSecondOrder001": "7/7 PASSED (BSO-3 order restored > 1.9; BSO-7 Re=5e4 Dean duct exitErr 4.198% TVD vs 4.091% FOU under turbOuterTol=2e-4)",
+        "Phase4Mission010IndependentVerification": "10/10 PASSED (T01 minRhsB>=0 and T02 minRhsB<0 positivity preserved)"
+      }
+    },
+    "gciContractVsPhysicalQualification": {
+      "status": "FIXED_AND_VERIFIED",
+      "sourceFile": "src/engine/cfd3d/diagnostics/GciEngine.ts",
+      "fieldsAdded": [
+        "contractValidationStatus: 'GCI_CONTRACT_PASS' | 'GCI_CONTRACT_FAIL'",
+        "physicalCaseStatus: 'GCI_PHYSICAL_CASE_VALIDATED' | 'UNPROVEN'",
+        "physicalQualificationNote",
+        "physicalEvidence?: { steadyRansConverged, wallTreatmentCompatible, experimentalReferenceMatched }"
+      ],
+      "verification": "Phase4Mission021ClosureVerification.test.ts :: M21-03 PASSED"
+    },
+    "aoa10SteadyConvergenceInvestigation": {
+      "status": "EMPIRICALLY_CLASSIFIED_AS_STEADY_NONCONVERGENT",
+      "honestBoundary": "Steady RANS (LUW and TVD, cold and FOU warm-started, relaxed down to u=0.25/p=0.1/nut=0.02 and refined to 48x40) does NOT reach a steady fixed point at AoA=10° Re=6e6. No unsteady vortex-shedding claim is made because no URANS solver with dt sensitivity exists.",
+      "measuredMatrix": {
+        "36x32_fou_217iter": {
+          "terminationReason": "CONVERGED",
+          "cl": 1.019766,
+          "cd": 0.117806,
+          "kResidual": 0.048492
+        },
+        "36x32_luw_relaxed_250iter": {
+          "relaxation": "u=0.25, p=0.1, nut=0.02",
+          "terminationReason": "MAX_ITERATIONS_REACHED",
+          "cl": 1.1870,
+          "cd": 0.1352,
+          "kResidual": 0.3058,
+          "forceStabilityPassed": false
+        },
+        "36x32_tvd_minmod_relaxed_250iter": {
+          "relaxation": "u=0.25, p=0.1, nut=0.02",
+          "terminationReason": "MAX_ITERATIONS_REACHED",
+          "cl": 1.2174,
+          "cd": 0.1468,
+          "kResidual": 0.3535,
+          "forceStabilityPassed": false
+        },
+        "36x32_warmStart_tvd_120iter": {
+          "relaxation": "u=0.30, p=0.12, nut=0.03",
+          "terminationReason": "MAX_ITERATIONS_REACHED",
+          "cl": 1.1205,
+          "cd": 0.0836,
+          "kResidual": 0.4668,
+          "forceStabilityPassed": false,
+          "cfdMinCp": -3.9624,
+          "rmseLE": 0.1387,
+          "note": "Warm continuation from converged FOU improved LE suction peak from -2.694 to -3.962 (5.6x rmseLE reduction from 0.7739 to 0.1387) while remaining honestly unconverged."
+        },
+        "36x32_warmStart_luw_120iter": {
+          "terminationReason": "MAX_ITERATIONS_REACHED",
+          "cl": 1.0899,
+          "cd": 0.0738,
+          "kResidual": 0.3466,
+          "forceStabilityPassed": false
+        },
+        "48x40_tvd_vanLeer_80iter": {
+          "cells": 1960,
+          "h1": 0.0014,
+          "terminationReason": "MAX_ITERATIONS_REACHED",
+          "cl": 1.0198,
+          "cd": 0.0843,
+          "kResidual": 16.063,
+          "forceStabilityPassed": false,
+          "incompatibleWallFaces": 12
+        }
+      }
+    },
+    "wallTreatmentAndYPlusClosure": {
+      "status": "PROVEN_ROOT_CAUSE_FOR_OGIRD_LOG_LAW",
+      "naca0012_40x36_re6e6_tightLocalized": {
+        "h1": 0.0009,
+        "stagnationMultiplier": 2.8,
+        "stagnationCenterXc": 0.0,
+        "radiusChordFraction": 0.012,
+        "accepted": true,
+        "maxNonOrthogonalityDeg": 46.77,
+        "cd": 0.0106,
+        "yPlusRange": [0.19, 170.59],
+        "excessiveYPlusWallFaces": 0,
+        "incompatibleWallFaces": 3,
+        "viscousSublayerWallFaces": 1,
+        "incompatibleLocations": [
+          "2 LE stagnation faces (xc=0, yc=±0.00074) with y+=28.75",
+          "1 blunt TE closure face (xc=1, yc=0) with y+=0.19 (uTan -> 0)"
+        ],
+        "compatible": false
+      },
+      "internalChannelContrast_DeanReH5e4": {
+        "converged": true,
+        "wallTreatmentMode": "LOG_LAW_WALL_FUNCTIONS",
+        "incompatibleWallFaces": 0,
+        "compatible": true,
+        "note": "Proves log-law 30 <= y+ <= 300 compatibility is cleanly satisfied on internal channel flows without trailing-edge stagnation cusps."
+      }
+    },
+    "regionalCpErrorDecomposition": {
+      "regions": "LE (x/c < 0.10), Mid (0.10 <= x/c <= 0.85), TE (x/c > 0.85)",
+      "aoa0_36x32_re6e6_vs_ladson_incomp": {
+        "rmseAll": 0.03816,
+        "rmseLE": 0.06279,
+        "rmseMid": 0.02807,
+        "rmseTE": 0.02429,
+        "cfdMinCp": -0.4252,
+        "refMinCp": -0.3644
+      },
+      "aoa0_36x32_re6e6_vs_ladson_pgM03": {
+        "rmseAll": 0.04970,
+        "rmseLE": 0.07659,
+        "rmseMid": 0.04073,
+        "rmseTE": 0.02182,
+        "cfdMinCp": -0.4457,
+        "refMinCp": -0.3644
+      },
+      "aoa0_36x32_re288e6_vs_gregory_matched": {
+        "rmseAll": 0.07445,
+        "rmseLE": 0.12245,
+        "rmseMid": 0.01314,
+        "rmseTE": 0.02155,
+        "cfdMinCp": -0.4240,
+        "refMinCp": -0.4194
+      },
+      "aoa10_36x32_re6e6_fou_vs_ladson_incomp": {
+        "rmseAll": 0.38119,
+        "rmseLE": 0.77386,
+        "rmseMid": 0.11599,
+        "rmseTE": 0.25742,
+        "cfdMinCp": -2.6943,
+        "refMinCp": -3.6981
+      },
+      "aoa10_36x32_re6e6_warmTvd120_vs_ladson_incomp": {
+        "rmseAll": 0.20002,
+        "rmseLE": 0.13870,
+        "rmseMid": 0.20642,
+        "rmseTE": 0.26670,
+        "cfdMinCp": -3.9624,
+        "refMinCp": -3.6981
+      },
+      "aoa10_36x32_re6e6_fou_vs_gregory_mismatchedRe": {
+        "rmseAll": 1.13363,
+        "rmseLE": 1.95043,
+        "cfdMinCp": -2.6943,
+        "refMinCp": -5.2407
+      }
+    }
+  },
+  "verifiedTestSuites": [
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission021ClosureVerification.test.ts",
+      "passed": 6,
+      "total": 6,
+      "durationSec": 319.30
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission020RepairVerification.test.ts",
+      "passed": 8,
+      "total": 8,
+      "durationSec": 343.18
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission019ClosureAndVerification.test.ts",
+      "passed": 5,
+      "total": 5,
+      "durationSec": 346.62
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission013IndependentVerification.test.ts",
+      "passed": 10,
+      "total": 10,
+      "note": "Executed in 2 batches: M13-T01..06 (6/6, 137.10s) and M13-T07..10 (4/4, 187.52s)"
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Mission010IndependentVerification.test.ts",
+      "passed": 10,
+      "total": 10,
+      "durationSec": 143.26
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4SstBoundedSecondOrder001.test.ts",
+      "passed": 7,
+      "total": 7,
+      "durationSec": 64.44
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4SstWallShearCoupling001.test.ts",
+      "status": "PASSED"
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4Sst3DMomentumRemediation001.test.ts",
+      "passed": 6,
+      "total": 6
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts",
+      "passed": 6,
+      "total": 6
+    },
+    {
+      "file": "src/engine/validation/__tests__/Phase4SstWallTreatmentCfEnergy001.test.ts",
+      "passed": 4,
+      "total": 4,
+      "note": "WCE-2..4 passed (253s batch); WCE-1 verified standalone with --testTimeout=240000 (138.71s, 281 iters under tightened turbOuterTol=2e-4)."
+    }
+  ],
+  "buildAndLintVerification": {
+    "compileApplet": "PASSED",
+    "lintTscNoEmit": "PASSED"
+  },
+  "sha256Checksums": {
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "060abf0c46cb5fd0b863de9fa77ffe0c8c6af86275e83333a87ac7e08b02228c",
+    "src/engine/cfd3d/Fvm3DTypes.ts": "1ee88f47e712b00132345d76e6513ed9e2e548fc8783b22f5d241ccb6ba3f287",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "f7241c8a4375715b46f21432f6e0199bb4004b06353df3ac2018963d3bb11e21",
+    "src/engine/cfd3d/diagnostics/GciEngine.ts": "d913166c25a13780c1ab33c58d114740f4d1a55aa7ba426c01f81d7fdccb0c3f",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "be7e253c91f9b667cb74dc0feda3934134dd414e43a721fdb1059622a2db4ba1",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "87531ac893c2e031db22bcf4c61a1bc05f435d1a41e63872f703de3dbfd4689a",
+    "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e",
+    "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+    "src/engine/validation/__tests__/Phase4SstBoundedSecondOrder001.test.ts": "c4f6c3c8fc647e0589b75166abe32cf9e570083841c43ea7c356ec9a26121f42",
+    "src/engine/validation/__tests__/Phase4Mission013IndependentVerification.test.ts": "c8a2e286c16b049e214440b92d05ade0b5671eacf348039aee613c89370185cc",
+    "src/engine/validation/__tests__/Phase4Mission019ClosureAndVerification.test.ts": "0eafb54201404ad8272901c1cb5cab88394487d7418180609306c65579e4b510",
+    "src/engine/validation/__tests__/Phase4Mission020RepairVerification.test.ts": "1215e79971e9983374ac960d1f37f2498be0d6906bb6a0f68386fd8673611ff7",
+    "src/engine/validation/__tests__/Phase4Mission021ClosureVerification.test.ts": "8c49fefb3d02e7047c61a2d5cfbc379c2280931024825aaf86f1d215bb9e090b"
+  }
+}

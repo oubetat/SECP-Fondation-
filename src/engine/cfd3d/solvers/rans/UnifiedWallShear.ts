@@ -18,13 +18,16 @@ import {
   FvmFace3D,
   FvmMesh3D,
   Vector3D,
+  WallFaceCompatibilityLedger3D,
+  WallFaceCompatibilityLedgerEntry3D,
   WallTreatmentEvidence3D
 } from '../../Fvm3DTypes';
 
 export type WallTreatmentMode =
   | 'LAMINAR'
   | 'LOG_LAW_WALL_FUNCTIONS'
-  | 'WALL_RESOLVED_LOW_RE';
+  | 'WALL_RESOLVED_LOW_RE'
+  | 'AUTOMATIC_ALL_YPLUS';
 
 export type WallYPlusRegime =
   | 'VISCOUS_SUBLAYER'
@@ -34,6 +37,7 @@ export type WallYPlusRegime =
 
 export type WallShearSourceId =
   | 'UNIFIED_LOG_LAW_WALL_FUNCTION'
+  | 'UNIFIED_AUTOMATIC_ALL_YPLUS_BLENDED'
   | 'UNIFIED_MOLECULAR_SUBLAYER_LOW_RE'
   | 'UNIFIED_LAMINAR_NO_SLIP';
 
@@ -130,13 +134,14 @@ const Y_PLUS_SUBLAYER_LOG_SWITCH = 11.225;
 const VALID_WALL_MODES: ReadonlySet<string> = new Set<WallTreatmentMode>([
   'LAMINAR',
   'LOG_LAW_WALL_FUNCTIONS',
-  'WALL_RESOLVED_LOW_RE'
+  'WALL_RESOLVED_LOW_RE',
+  'AUTOMATIC_ALL_YPLUS'
 ]);
 
 export function assertValidWallTreatmentMode(mode: string): WallTreatmentMode {
   if (typeof mode !== 'string' || !VALID_WALL_MODES.has(mode)) {
     throw new Error(
-      `[INVALID_WALL_TREATMENT_MODE] Unsupported wall treatment mode "${String(mode)}". Expected LAMINAR, LOG_LAW_WALL_FUNCTIONS, or WALL_RESOLVED_LOW_RE.`
+      `[INVALID_WALL_TREATMENT_MODE] Unsupported wall treatment mode "${String(mode)}". Expected LAMINAR, LOG_LAW_WALL_FUNCTIONS, WALL_RESOLVED_LOW_RE, or AUTOMATIC_ALL_YPLUS.`
     );
   }
   return mode as WallTreatmentMode;
@@ -153,7 +158,7 @@ export function isWallBoundaryType(boundaryType?: BoundaryType3D): boolean {
 export function resolveEffectiveWallTreatmentMode(
   turbulenceScheme: 'LAMINAR' | 'K_EPSILON' | 'SST_K_OMEGA',
   useTurbulenceModel: boolean,
-  requestedWallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE'
+  requestedWallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS'
 ): WallTreatmentMode {
   if (requestedWallTreatment !== undefined) {
     assertValidWallTreatmentMode(requestedWallTreatment);
@@ -167,6 +172,7 @@ export function resolveEffectiveWallTreatmentMode(
 export function getWallShearSourceId(mode: WallTreatmentMode): WallShearSourceId {
   if (mode === 'LAMINAR') return 'UNIFIED_LAMINAR_NO_SLIP';
   if (mode === 'WALL_RESOLVED_LOW_RE') return 'UNIFIED_MOLECULAR_SUBLAYER_LOW_RE';
+  if (mode === 'AUTOMATIC_ALL_YPLUS') return 'UNIFIED_AUTOMATIC_ALL_YPLUS_BLENDED';
   return 'UNIFIED_LOG_LAW_WALL_FUNCTION';
 }
 
@@ -181,6 +187,7 @@ export function isYPlusCompatibleWithMode(mode: WallTreatmentMode, yPlus: number
   if (!Number.isFinite(yPlus) || yPlus < 0) return false;
   if (mode === 'LAMINAR') return true;
   if (mode === 'WALL_RESOLVED_LOW_RE') return yPlus <= 5.0;
+  if (mode === 'AUTOMATIC_ALL_YPLUS') return yPlus <= 300.0;
   return yPlus >= 30.0 && yPlus <= 300.0;
 }
 
@@ -307,6 +314,42 @@ export function evaluateUnifiedWallFace(
       uTau = Math.sqrt(Math.max(tauWallPa / safeRho, 0.0));
       yPlus = nu > 0 ? (uTau * dWall) / nu : 0.0;
       muWallPaS = safeMu;
+    } else if (validatedMode === 'AUTOMATIC_ALL_YPLUS') {
+      // Menter (2003) / Ansys CFX style smooth C^inf automatic all-y+ blended wall law:
+      //   u_tau_vis = sqrt(nu * u_tan / d_w)
+      //   u_tau_log = kappa * u_tan / ln(E * y+_log)   (only active where log > 1)
+      //   u_tau     = (u_tau_vis^4 + u_tau_log^4)^(1/4)
+      // Smoothly recovers viscous sublayer as y+ -> 0 (TE/stagnation) and equilibrium
+      // log-law as y+ -> 30..300 without a hard switch at y+ = 11.225.
+      const uTauVis = Math.sqrt(Math.max((nu * uTanMag) / dWall, 0.0));
+      const ypVis = nu > 0 ? (uTauVis * dWall) / nu : 0.0;
+      let uTauLog = 0.0;
+      if (nu > 0 && ypVis > 1.0) {
+        let candidate = Math.max(uTanMag * 0.05, uTauVis);
+        for (let it = 0; it < 12; it++) {
+          const ypIter = (candidate * dWall) / nu;
+          if (ypIter > 1.0) {
+            const logArg = Math.log(Math.max(E_WALL * ypIter, 1.0 + 1e-6));
+            candidate = (uTanMag * KAPPA) / Math.max(logArg, 0.5);
+          } else {
+            candidate = 0.0;
+            break;
+          }
+        }
+        const ypLogFinal = (candidate * dWall) / nu;
+        // Smooth damping suppresses the unphysical log branch inside the deep sublayer (y+ < 5)
+        if (ypLogFinal > 1.0) {
+          const blendSuppress = ypLogFinal * ypLogFinal / (ypLogFinal * ypLogFinal + 25.0);
+          uTauLog = candidate * blendSuppress;
+        }
+      }
+      uTau = Math.pow(
+        Math.pow(uTauVis, 4.0) + Math.pow(uTauLog, 4.0),
+        0.25
+      );
+      yPlus = nu > 0 ? (uTau * dWall) / nu : 0.0;
+      tauWallPa = safeRho * uTau * uTau;
+      muWallPaS = Math.max(safeMu, (tauWallPa * dWall) / uTanMag);
     } else {
       // Continuous equilibrium log-law wall function with exact linear sublayer branch for y+ <= 11.225
       const uTauLam = Math.sqrt(Math.max((nu * uTanMag) / dWall, 0.0));
@@ -400,11 +443,11 @@ export function getWallFaceVelocityForGradient(
   const uWall = face.u_bc ?? 0.0;
   const vWall = face.v_bc ?? 0.0;
   const wWall = face.w_bc ?? 0.0;
-  if (mode !== 'LOG_LAW_WALL_FUNCTIONS') {
+  if (mode !== 'LOG_LAW_WALL_FUNCTIONS' && mode !== 'AUTOMATIC_ALL_YPLUS') {
     return { x: uWall, y: vWall, z: wWall };
   }
   const ws = evaluateUnifiedWallFace(face, cellCentroid, uCell, vCell, wCell, rho, mu, mode);
-  if (ws.yPlus <= Y_PLUS_SUBLAYER_LOG_SWITCH || ws.uTanMag <= 1e-12) {
+  if (ws.uTanMag <= 1e-12 || (mode === 'LOG_LAW_WALL_FUNCTIONS' && ws.yPlus <= Y_PLUS_SUBLAYER_LOG_SWITCH)) {
     return { x: uWall, y: vWall, z: wWall };
   }
   const du = uCell - uWall;
@@ -418,11 +461,18 @@ export function getWallFaceVelocityForGradient(
   // exact continuous log-law u(y) = u1 + (u_tau/kappa)*ln(y/d_w) gives u_12 = u1 + (u_tau/(2*kappa))*ln(3).
   // Setting duLog = (2 - 0.5*ln(3)) * (u_tau/kappa) makes the Gauss-Green cell-center gradient
   // (u_12 - u_wall_grad) / (2*d_w) === u_tau / (kappa * d_w) identically (0% gradient bias).
-  const duLog = Math.min((2.0 - 0.5 * Math.log(3.0)) * (ws.uTau / KAPPA), ws.uTanMag);
+  const duLogRaw = Math.min((2.0 - 0.5 * Math.log(3.0)) * (ws.uTau / KAPPA), ws.uTanMag);
+  const wLog =
+    mode === 'AUTOMATIC_ALL_YPLUS'
+      ? Math.pow(ws.yPlus, 4.0) / (Math.pow(ws.yPlus, 4.0) + Math.pow(Y_PLUS_SUBLAYER_LOG_SWITCH, 4.0))
+      : 1.0;
+  // Blend extrapolated wall-face tangential speed between exact no-slip (wLog=0 as y+->0)
+  // and equilibrium log-law slope offset (wLog=1 as y+>>11.225).
+  const uGradMag = wLog * Math.max(0.0, ws.uTanMag - duLogRaw);
   return {
-    x: uWall + (ws.uTanMag - duLog) * tx,
-    y: vWall + (ws.uTanMag - duLog) * ty,
-    z: wWall + (ws.uTanMag - duLog) * tz
+    x: uWall + uGradMag * tx,
+    y: vWall + uGradMag * ty,
+    z: wWall + uGradMag * tz
   };
 }
 
@@ -518,7 +568,11 @@ export function evaluateMeshWallShearAndAudit(
   let compatible = false;
   let explanation = '';
   const reportedMode: WallTreatmentEvidence3D['wallTreatment'] =
-    mode === 'WALL_RESOLVED_LOW_RE' ? 'WALL_RESOLVED_LOW_RE' : 'LOG_LAW_WALL_FUNCTIONS';
+    mode === 'WALL_RESOLVED_LOW_RE'
+      ? 'WALL_RESOLVED_LOW_RE'
+      : mode === 'AUTOMATIC_ALL_YPLUS'
+        ? 'AUTOMATIC_ALL_YPLUS'
+        : 'LOG_LAW_WALL_FUNCTIONS';
 
   if (mode === 'LAMINAR') {
     compatible = wallFaceCount > 0;
@@ -530,6 +584,11 @@ export function evaluateMeshWallShearAndAudit(
     explanation = compatible
       ? `Wall-resolved Low-Re treatment (nut|_wall = 0, molecular mu shear) satisfied: max y+ = ${yPlusMax.toFixed(2)} <= 5.0 across all ${wallFaceCount} wall faces.`
       : `INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): WALL_RESOLVED_LOW_RE requires viscous sublayer resolution y+ <= 5.0 (ideal y+ <= 1), but measured y+ ranges [${yPlusMin.toFixed(2)}, ${yPlusMax.toFixed(2)}] (mean ${yPlusMean.toFixed(2)}, ${incompatibleWallFaces}/${wallFaceCount} incompatible faces).`;
+  } else if (mode === 'AUTOMATIC_ALL_YPLUS') {
+    compatible = wallFaceCount > 0 && yPlusMax <= 300.0 && incompatibleWallFaces === 0;
+    explanation = compatible
+      ? `Automatic all-y+ blended wall treatment (Menter 4th-order u_tau blend across sublayer/buffer/log-law) satisfied: measured y+ in [${yPlusMin.toFixed(2)}, ${yPlusMax.toFixed(2)}] (mean ${yPlusMean.toFixed(2)}) lies inside [0, 300] across all ${wallFaceCount} wall faces (${viscousSublayer} sublayer, ${transitionalBuffer} buffer, ${logLawLayer} log-law).`
+      : `INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): AUTOMATIC_ALL_YPLUS requires y+ <= 300.0 on all wall faces, but ${excessiveYPlus}/${wallFaceCount} faces exceeded 300 (y+ in [${yPlusMin.toFixed(2)}, ${yPlusMax.toFixed(2)}]).`;
   } else {
     compatible =
       wallFaceCount > 0 &&
@@ -552,7 +611,9 @@ export function evaluateMeshWallShearAndAudit(
   const requiredYPlusRegime: WallTreatmentEvidence3D['requiredYPlusRegime'] =
     mode === 'WALL_RESOLVED_LOW_RE'
       ? 'VISCOUS_SUB_LAYER_LESS_THAN_1'
-      : 'LOG_LAW_RANGE_30_TO_300';
+      : mode === 'AUTOMATIC_ALL_YPLUS'
+        ? 'ALL_YPLUS_BLENDED_0_TO_300'
+        : 'LOG_LAW_RANGE_30_TO_300';
 
   const wallTreatmentEvidence: WallTreatmentEvidence3D = {
     wallTreatment: reportedMode,
@@ -562,9 +623,11 @@ export function evaluateMeshWallShearAndAudit(
     yPlusBounds:
       mode === 'WALL_RESOLVED_LOW_RE'
         ? { min: 0.0, max: 5.0 }
-        : mode === 'LOG_LAW_WALL_FUNCTIONS'
-          ? { min: 30.0, max: 300.0 }
-          : { min: 0.0, max: Infinity },
+        : mode === 'AUTOMATIC_ALL_YPLUS'
+          ? { min: 0.0, max: 300.0 }
+          : mode === 'LOG_LAW_WALL_FUNCTIONS'
+            ? { min: 30.0, max: 300.0 }
+            : { min: 0.0, max: Infinity },
     measuredYPlus: {
       min: yPlusMin,
       mean: yPlusMean,
@@ -608,6 +671,74 @@ export function evaluateMeshWallShearAndAudit(
     wallTreatmentEvidence,
     faces
   };
+}
+
+/**
+ * Builds a complete, fail-closed per-face wall compatibility ledger from a solved wall audit,
+ * exposing incompatible face IDs, regime counts, and worst y+ offenders sorted descending.
+ */
+export function buildWallFaceCompatibilityLedger(
+  mesh: FvmMesh3D,
+  audit: UnifiedMeshWallAudit,
+  topWorstCount: number = 12
+): WallFaceCompatibilityLedger3D {
+  const sortedByYPlusDesc = [...audit.faces].sort((a, b) => b.yPlus - a.yPlus);
+  const incompatibleFaceIds = audit.faces.filter(f => !f.compatible).map(f => f.faceId);
+  const worstFaces: WallFaceCompatibilityLedgerEntry3D[] = sortedByYPlusDesc
+    .slice(0, Math.max(1, topWorstCount))
+    .map(f => {
+      const faceCentroid = mesh.faces[f.faceId]?.centroid ?? { x: 0, y: 0, z: 0 };
+      return {
+        faceId: f.faceId,
+        ownerCellId: f.ownerCellId,
+        centroid: { x: faceCentroid.x, y: faceCentroid.y, z: faceCentroid.z },
+        area: f.area,
+        dWall: f.dWall,
+        uTanMag: f.uTanMag,
+        uTau: f.uTau,
+        yPlus: f.yPlus,
+        tauWallPa: f.tauWallPa,
+        regime: f.regime,
+        compatible: f.compatible
+      };
+    });
+
+  return {
+    wallTreatment: audit.mode,
+    totalWallFaces: audit.wallFaceCount,
+    compatibleWallFaces: audit.compatibleWallFaces,
+    incompatibleWallFaces: audit.incompatibleWallFaces,
+    incompatibleFraction: audit.wallFaceCount > 0 ? audit.incompatibleWallFaces / audit.wallFaceCount : 0.0,
+    compatible: audit.wallTreatmentEvidence.compatible,
+    yPlusStats: {
+      min: audit.yPlus.min,
+      mean: audit.yPlus.mean,
+      p95: audit.yPlus.p95,
+      max: audit.yPlus.max
+    },
+    regimeCounts: {
+      viscousSublayer: audit.regimeCounts.viscousSublayer,
+      transitionalBuffer: audit.regimeCounts.transitionalBuffer,
+      logLawLayer: audit.regimeCounts.logLawLayer,
+      excessiveYPlus: audit.regimeCounts.excessiveYPlus
+    },
+    worstFaces,
+    incompatibleFaceIds
+  };
+}
+
+export function evaluateWallFaceCompatibilityLedger(
+  mesh: FvmMesh3D,
+  u: readonly number[],
+  v: readonly number[],
+  w: readonly number[],
+  rho: number,
+  mu: number,
+  mode: WallTreatmentMode,
+  topWorstCount: number = 12
+): WallFaceCompatibilityLedger3D {
+  const audit = evaluateMeshWallShearAndAudit(mesh, u, v, w, rho, mu, mode);
+  return buildWallFaceCompatibilityLedger(mesh, audit, topWorstCount);
 }
 
 /**

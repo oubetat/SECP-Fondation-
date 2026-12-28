@@ -332,31 +332,31 @@ describe('SECP-PHASE4-CFD Mission 019 — Numerical Closure Audit & Evidence Rev
     const g8 = runDuct(8, 4, 150, 1e-4);
     const g16 = runDuct(16, 8, 250, 1e-4);
 
-    // Reproduce WSC-2 failure mechanism: g8 stops at minIterations=30 with kResidual << 1e-3,
-    // while g16 stops immediately when kResidual crosses fixed turbOuterTol=1e-3
+    // Post-Mission 020 regression guard (historical pre-patch M19 baseline: g16 stopped early at iter=54,
+    // kResidual=9.51e-4 > 5e-4 under fixed turbOuterTol=1e-3; tightened gate enforces kResidual <= 2e-4):
     expect(g8.sol.totalIterations).toBe(30);
     expect(g8.sol.convergenceAudit!.turbulence.kResidual).toBeLessThan(1e-4);
-    expect(g16.sol.convergenceAudit!.turbulence.kResidual).toBeGreaterThan(5e-4);
+    expect(g16.sol.convergenceAudit!.turbulence.kResidual).toBeLessThanOrEqual(2e-4);
     expect(g16.hist.energy.tkeEquationRelativeError!).toBeLessThan(0.001);
     expect(g8.hist.energy.tkeEquationRelativeError!).toBeLessThan(1e-5);
-    expect(g16.hist.energy.tkeEquationRelativeError!).toBeGreaterThan(g8.hist.energy.tkeEquationRelativeError!);
 
-    // Tightening momentumTol reduces g16 TKE equation residual by > 20x
+    // Tightening momentumTol reduces g16 TKE equation residual further to < 1e-5
     const g16Tight = runDuct(16, 8, 400, 1e-8);
     expect(g16Tight.hist.energy.tkeEquationRelativeError!).toBeLessThan(1e-5);
   });
 
-  it('M19-02 (Blocker A): isolates LUW BARTH_JESPERSEN cross-stream overshoots vs TVD, Re=500 laminar steady control & Re=6e6 non-convergence', () => {
+  it('M19-02 (Blocker A): verifies post-Mission 020 LUW overshoot elimination alongside TVD boundedness, Re=500 laminar steady control & Re=6e6 non-convergence', () => {
     const luwDiag = aoa10_36x32_luw.sol.convergenceAudit?.momentumReconstructionDiagnostics;
     const tvdDiag = aoa10_36x32_tvd.sol.convergenceAudit?.momentumReconstructionDiagnostics;
 
-    // Proven defect in LUW path: cross-stream BARTH_JESPERSEN produces > 100 overshoot faces & extreme deferred weights
+    // Post-Mission 020 regression guard (historical pre-patch M19 baseline had 378 overshoot faces,
+    // alphaMin=-38.94, alphaMax=+125.63; face-pair monotonic bounding eliminates all overshoots):
     expect(luwDiag?.scheme).toBe('LINEAR_UPWIND');
-    expect(luwDiag?.extremaOvershootFaces ?? 0).toBeGreaterThan(100);
-    expect(luwDiag?.alphaMin ?? 0).toBeLessThan(-5.0);
-    expect(luwDiag?.alphaMax ?? 0).toBeGreaterThan(5.0);
+    expect(luwDiag?.extremaOvershootFaces).toBe(0);
+    expect(luwDiag?.alphaMin ?? -1).toBeGreaterThanOrEqual(0);
+    expect(luwDiag?.alphaMax ?? 2).toBeLessThanOrEqual(1);
 
-    // Bounded TVD eliminates overshoot faces completely, proving overshoots are not the sole unsteady driver
+    // Bounded TVD retains zero overshoot faces across the same Re=6e6 flow
     expect(tvdDiag?.scheme).toBe('BOUNDED_SECOND_ORDER_TVD');
     expect(tvdDiag?.extremaOvershootFaces).toBe(0);
     expect(tvdDiag?.alphaMin ?? -1).toBeGreaterThanOrEqual(0);

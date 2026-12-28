@@ -1,0 +1,1252 @@
+{
+  "missionId": "SECP-PHASE4-CFD-MISSION-024",
+  "title": "Strict Production Closure & Root-Cause Remediation — NACA0012 / SST_K_OMEGA / AoA=10° / Re=6,000,000",
+  "verdict": "PRODUCTION_CLOSURE_FAIL",
+  "mode": "FAIL_CLOSED_NO_FALSE_PASS",
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "defaultWallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+    "defaultSolver": "steady SIMPLE (pseudoTransient disabled by default)",
+    "optInRemediationFlagsDefaultFalse": [
+      "strictSteadyConvergence",
+      "sstWallProductionConsistency",
+      "consistentMomentumWallGradients"
+    ]
+  },
+  "referenceDataProvenance": {
+    "ladson1988TM4074": {
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.15,
+      "aoa0CdBand": [
+        0.0078,
+        0.0083
+      ],
+      "aoa10ClBand": [
+        1.06,
+        1.09
+      ],
+      "aoa10CdBand": [
+        0.0117,
+        0.0121
+      ],
+      "aoa10ReferenceCd": 0.0119,
+      "surfaceCpTapTableStatus": "INPUT_MISSING",
+      "pointwisePolarFileStatus": "INPUT_MISSING"
+    },
+    "auxiliaryCpDatasetsWithCaveats": {
+      "NASA_TMR_LADSON_TM100526_RE6M_AOA10": "M=0.3, AR=1.333, free transition (compressibility & 3D aspect-ratio caveats)",
+      "NASA_TMR_GREGORY_RM3726_AOA10": "Re=2.88e6 mismatch, photocopy digitization, upper-surface only"
+    }
+  },
+  "implementedRemediations": [
+    {
+      "id": "R1",
+      "file": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "summary": "Added opt-in M024 SolverConfig3D flags (strictSteadyConvergence, sstWallProductionConsistency, consistentMomentumWallGradients, turbulenceOuterTol), 8-state SteadyConvergenceStatus3D, SteadyConvergenceAudit3D, and WallFaceCompatibilityLedger3D types."
+    },
+    {
+      "id": "R2",
+      "file": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "summary": "Exported buildWallFaceCompatibilityLedger and evaluateWallFaceCompatibilityLedger to report per-face y+, regime counts, incompatibleFaceIds, and worstFaces sorted descending by y+."
+    },
+    {
+      "id": "R3",
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "summary": "Added opt-in wallProductionConsistency blending log-layer Pk_wall = (tau_w * u_tau)/(kappa * dWall) weighted by wLog (automatic all-y+ y+^4/(y+^4+11.225^4) or log-law step at 11.225), capped by 10*betaStar*rho*k*omegaP."
+    },
+    {
+      "id": "R4",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "summary": "Added CFD_INVALID_TURBULENCE_TOL fail-closed validation on (0, 0.1], buildMomentumWallGradientBoundaryValues across momentum gradient and budget sites (opt-in), strict outer-loop convergence gate (Cm stability, nutFieldUpdate, zero nut/velocity/pressure clipping, non-growing residual trend, live wall compatibility), and 8-state steadyConvergenceStatus classification."
+    }
+  ],
+  "testVerification": {
+    "Phase4Mission024ProductionClosure": {
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission024ProductionClosure.test.ts",
+      "passed": 7,
+      "failed": 0,
+      "durationS": 124.3
+    },
+    "Phase4Mission023PseudoTransientClosure": {
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission023PseudoTransientClosure.test.ts",
+      "passed": 3,
+      "failed": 0,
+      "durationS": 232.22,
+      "exactBaselineLockConfirmed": {
+        "totalIterations": 104,
+        "cd": 0.010692011370744249,
+        "continuityL1": 1.1738e-14,
+        "momentumLinf": 6.4807e-7
+      }
+    }
+  },
+  "experiments": {
+    "baseline_36x32_h0002_aoa10": {
+      "fouSummary": {
+        "iters": 195,
+        "term": "CONVERGED",
+        "terminalState": "CONVERGED",
+        "cl": 0.20189645640312268,
+        "cd": 0.023141002747504583,
+        "cm": 0.011116824502080114,
+        "contL1": 5.994759193121176e-14,
+        "momLinf": 0.00001148175543438851,
+        "kRes": 0.047809550887651465,
+        "omRes": 0.011714286353381316,
+        "kPde": 0.00003570995538770824,
+        "omPde": 3.4938299832931354e-7,
+        "nutUpdate": 0.15971929485839864,
+        "nutMaxMu": 1356.2513950377,
+        "clipped": 0,
+        "forceStability": true,
+        "wte": {
+          "wallTreatment": "AUTOMATIC_ALL_YPLUS",
+          "effectiveWallMode": "AUTOMATIC_ALL_YPLUS",
+          "wallShearSource": "UNIFIED_AUTOMATIC_ALL_YPLUS_BLENDED",
+          "requiredYPlusRegime": "ALL_YPLUS_BLENDED_0_TO_300",
+          "yPlusBounds": {
+            "min": 0,
+            "max": 300
+          },
+          "measuredYPlus": {
+            "min": 35.80916667239731,
+            "mean": 214.91489902274148,
+            "max": 447.3271689923284,
+            "p95": 447.2007693311192
+          },
+          "wallRegime": "LOG_LAW_LAYER",
+          "transitionalWallFaces": 0,
+          "viscousSublayerWallFaces": 0,
+          "excessiveYPlusWallFaces": 9,
+          "incompatibleWallFaces": 9,
+          "compatible": false,
+          "explanation": "INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): AUTOMATIC_ALL_YPLUS requires y+ <= 300.0 on all wall faces, but 9/37 faces exceeded 300 (y+ in [35.81, 447.33])."
+        }
+      },
+      "luwSummary": {
+        "iters": 150,
+        "term": "MAX_ITERATIONS_REACHED",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "cl": 0.23600020655546633,
+        "cd": 0.026712382149691894,
+        "cm": 0.022170775674263773,
+        "nutUpdate": 0.19085315005098075,
+        "nutMaxMu": 7158.6730897282605,
+        "clipped": 0,
+        "wte": {
+          "wallTreatment": "AUTOMATIC_ALL_YPLUS",
+          "effectiveWallMode": "AUTOMATIC_ALL_YPLUS",
+          "wallShearSource": "UNIFIED_AUTOMATIC_ALL_YPLUS_BLENDED",
+          "requiredYPlusRegime": "ALL_YPLUS_BLENDED_0_TO_300",
+          "yPlusBounds": {
+            "min": 0,
+            "max": 300
+          },
+          "measuredYPlus": {
+            "min": 5.841710826322094,
+            "mean": 217.36881254699026,
+            "max": 508.5805695898553,
+            "p95": 500.79327840645533
+          },
+          "wallRegime": "LOG_LAW_LAYER",
+          "transitionalWallFaces": 1,
+          "viscousSublayerWallFaces": 0,
+          "excessiveYPlusWallFaces": 8,
+          "incompatibleWallFaces": 8,
+          "compatible": false,
+          "explanation": "INCOMPATIBLE_WALL_TREATMENT (FAIL-CLOSED): AUTOMATIC_ALL_YPLUS requires y+ <= 300.0 on all wall faces, but 8/37 faces exceeded 300 (y+ in [5.84, 508.58])."
+        }
+      }
+    },
+    "aoa0_40x36_strict_comparison": {
+      "remediated": {
+        "mode": "rem",
+        "elapsedS": 167.991,
+        "cells": 1476,
+        "iterations": 215,
+        "converged": true,
+        "terminationReason": "CONVERGED",
+        "numericalStatus": "STABLE",
+        "terminalState": "CONVERGED",
+        "steadyStatus": "CONVERGED",
+        "cl": -3.016301776605748e-7,
+        "cd": 0.0108637367948622,
+        "cm": -6.285139716188937e-8,
+        "cdP": 0.004262188462654587,
+        "cdV": 0.0066015483322076135,
+        "contL1": 4.022774244936774e-17,
+        "momLinf": 1.3428070410779759e-9,
+        "momL1": 3.2461681846521696e-11,
+        "velUpdate": 3.6468307918383215e-7,
+        "kRes": 0.000021781679569198766,
+        "omRes": 0.000010358196284309596,
+        "kPde": 1.104520120419541e-8,
+        "omPde": 3.3194513826100407e-10,
+        "nutUpdate": 0.00019049101013614875,
+        "nutMaxOverMu": 277.0486334039761,
+        "nutClippedCells": 0,
+        "velClippedTotal": 0,
+        "residualTrend": "DECREASING",
+        "forceStableClCd": true,
+        "cmRelWindow": 0.00016174935712661356,
+        "yPlus": {
+          "min": 0.013286206951547773,
+          "mean": 111.69210894945569,
+          "p95": 157.21027297393272,
+          "max": 171.17458544107689
+        },
+        "incompatibleWallFaces": 0,
+        "failureReasons": [],
+        "solutionStateHash": "13e6a301098196b60e3a4384d7de57bebed2e144379472f2848280e0657556d3",
+        "forceStateHash": "b81440ce5fe6b9ea75db5057a21d3892e4bf31625e0a78ab4aeebe43f49136f9",
+        "cpVsLadsonTM100526_M03": {
+          "pointCount": 23,
+          "rmseCp": 0.039363717357057036,
+          "maxAbsDeltaCp": 0.11056759991518778,
+          "prandtlGlauertM03RmseCp": 0.047675379027500846,
+          "cfdMinCp": -0.4277338871552425,
+          "expMinCp": -0.3644,
+          "cfdMinCpXc": 0.07894185763020137,
+          "expMinCpXc": 0.1012,
+          "cfdTrailingEdgeCp": -0.21809993300082853,
+          "expTrailingEdgeCp": 0.0973
+        },
+        "cpVsGregoryRM3726_Re2p88M": {
+          "pointCount": 25,
+          "rmseCp": 0.10414760709437984,
+          "maxAbsDeltaCp": 0.39195393300082854,
+          "prandtlGlauertM03RmseCp": 0.10319475807126512,
+          "cfdMinCp": -0.4277338871552425,
+          "expMinCp": -0.41941,
+          "cfdMinCpXc": 0.07894185763020137,
+          "expMinCpXc": 0.0976194,
+          "cfdTrailingEdgeCp": -0.21809993300082853,
+          "expTrailingEdgeCp": 0.173854
+        }
+      },
+      "base": {
+        "mode": "base",
+        "elapsedS": 148.837,
+        "cells": 1476,
+        "iterations": 220,
+        "converged": false,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "numericalStatus": "SENSITIVE",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "steadyStatus": "MAX_ITERATIONS_REACHED",
+        "cl": -1.5776131550857334e-7,
+        "cd": 0.010697846536350773,
+        "cm": 4.76877051399152e-9,
+        "cdP": 0.00426362171542044,
+        "cdV": 0.006434224820930334,
+        "contL1": 5.31486215283997e-17,
+        "momLinf": 3.294412983550204e-9,
+        "momL1": 1.142969126191875e-10,
+        "velUpdate": 0.000002650928557528022,
+        "kRes": 0.0012132594027626491,
+        "omRes": 0.00020075129820788584,
+        "kPde": 1.6483578227430583e-7,
+        "omPde": 2.948541889900599e-9,
+        "nutUpdate": 0.00011793007204881313,
+        "nutMaxOverMu": 272.092363808713,
+        "nutClippedCells": 0,
+        "velClippedTotal": 0,
+        "residualTrend": "DECREASING",
+        "forceStableClCd": true,
+        "cmRelWindow": 0.00004657544113107134,
+        "yPlus": {
+          "min": 0.04596958561882838,
+          "mean": 110.41543781807685,
+          "p95": 157.48328791440306,
+          "max": 170.96547872299345
+        },
+        "incompatibleWallFaces": 0,
+        "failureReasons": [
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=1.213e-3,omRes=2.008e-4,kPde=1.648e-7,omPde=2.949e-9,tol=2.000e-4"
+        ],
+        "solutionStateHash": "a6d6920869130ff9fad77ee2d984bf4a1dd0b65043e7ef9a5193c7ac1a7c0e87",
+        "forceStateHash": "689e8c7d35ea0d873c6afccbd56ded5dbe0a3646e164e5d2b931091466e75c72",
+        "cpVsLadsonTM100526_M03": {
+          "pointCount": 23,
+          "rmseCp": 0.03952416643050425,
+          "maxAbsDeltaCp": 0.11141213300563657,
+          "prandtlGlauertM03RmseCp": 0.04787621451786265,
+          "cfdMinCp": -0.43395503267329444,
+          "expMinCp": -0.3644,
+          "cfdMinCpXc": 0.07894185763020137,
+          "expMinCpXc": 0.1012,
+          "cfdTrailingEdgeCp": -0.21825583155009853,
+          "expTrailingEdgeCp": 0.0973
+        },
+        "cpVsGregoryRM3726_Re2p88M": {
+          "pointCount": 25,
+          "rmseCp": 0.10447421627408031,
+          "maxAbsDeltaCp": 0.39210983155009854,
+          "prandtlGlauertM03RmseCp": 0.10357257262259859,
+          "cfdMinCp": -0.43395503267329444,
+          "expMinCp": -0.41941,
+          "cfdMinCpXc": 0.07894185763020137,
+          "expMinCpXc": 0.0976194,
+          "cfdTrailingEdgeCp": -0.21825583155009853,
+          "expTrailingEdgeCp": 0.173854
+        }
+      }
+    },
+    "aoa10_36x32_h0002_strict_remediated": {
+      "fou_strict_tol15e2": {
+        "name": "aoa10_36x32_fou_strict",
+        "elapsedS": 131.219,
+        "cells": 1184,
+        "iterations": 240,
+        "converged": false,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "numericalStatus": "SENSITIVE",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "steadyStatus": "WALL_TREATMENT_INCOMPATIBLE",
+        "cl": 0.9639529456560819,
+        "cd": 0.15924683977398355,
+        "cm": 0.05833550153086344,
+        "cdP": 0.15576981667790518,
+        "cdV": 0.0034770230960783468,
+        "contL1": 1.9168096549400215e-14,
+        "momLinf": 0.000003404357764850912,
+        "momL1": 2.49901804156782e-7,
+        "velUpdate": 0.0011550571711144014,
+        "kRes": 0.05720640144560432,
+        "omRes": 0.04139986572492361,
+        "kPde": 0.00011880240311170009,
+        "omPde": 5.367478612903133e-7,
+        "nutUpdate": 0.05264816616089533,
+        "nutMaxOverMu": 2232.6150418032134,
+        "nutClippedCells": 0,
+        "velClippedTotal": 0,
+        "residualTrend": "GROWING",
+        "forceStableClCd": false,
+        "cmRelWindow": 0.025014226878989822,
+        "yPlus": {
+          "min": 10.760386586373016,
+          "mean": 162.32418714206864,
+          "p95": 348.58942127486483,
+          "max": 371.7227713347237
+        },
+        "incompatibleWallFaces": 3,
+        "totalWallFaces": 37,
+        "worstWallFaces": [
+          {
+            "faceId": 19,
+            "x": 0.01887490655047089,
+            "y": 0.021703219294164834,
+            "yPlus": 371.7227713347237,
+            "uTanMag": 1.2610755252827313,
+            "dWall": 0.0009820201777066824,
+            "regime": "EXCESSIVE_YPLUS",
+            "compatible": false
+          },
+          {
+            "faceId": 18,
+            "x": 0.003798061746947995,
+            "y": 0.007469779508886762,
+            "yPlus": 348.58942127486483,
+            "uTanMag": 1.2261915920796052,
+            "dWall": 0.0009396188495397508,
+            "regime": "EXCESSIVE_YPLUS",
+            "compatible": false
+          },
+          {
+            "faceId": 20,
+            "x": 0.048570493857413216,
+            "y": 0.03430603641285442,
+            "yPlus": 312.5634944784169,
+            "uTanMag": 1.0219781713846396,
+            "dWall": 0.0009971740939421982,
+            "regime": "EXCESSIVE_YPLUS",
+            "compatible": false
+          },
+          {
+            "faceId": 17,
+            "x": 0.003798061746947995,
+            "y": -0.007469779508886762,
+            "yPlus": 255.87230565822904,
+            "uTanMag": 0.8654472298257029,
+            "dWall": 0.0009396188495397488,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          },
+          {
+            "faceId": 0,
+            "x": 0.9962019382530521,
+            "y": -0.00179041274138083,
+            "yPlus": 251.12678228831444,
+            "uTanMag": 0.8764199252017554,
+            "dWall": 0.0009084357379236805,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          },
+          {
+            "faceId": 12,
+            "x": 0.2143030975783651,
+            "y": -0.05768763414939387,
+            "yPlus": 244.98885447943536,
+            "uTanMag": 0.7742821917514332,
+            "dWall": 0.000999909247773556,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          }
+        ],
+        "failureReasons": [
+          "WALL_TREATMENT_INCOMPATIBLE:3/37_FACES",
+          "CM_WINDOW_NOT_STABLE:cmRel=2.501e-2",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=5.721e-2,omRes=4.140e-2,kPde=1.188e-4,omPde=5.367e-7,tol=1.000e-2",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=5.265e-2>=1.000e-2",
+          "OUTER_RESIDUAL_TREND_GROWING"
+        ],
+        "solutionStateHash": "ca9121d6c9690aabd4f3bfcb6441021ebc9d672f248f970e154a3edd5b8e4bbf",
+        "forceStateHash": "d25b23913b5f4b65817bda242bc394c46caef190fd568b5f9a03e523744fdf5a"
+      },
+      "luw_pt1_strict": {
+        "name": "aoa10_36x32_luw_pt1_strict",
+        "elapsedS": 63.786,
+        "cells": 1184,
+        "iterations": 120,
+        "converged": false,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "numericalStatus": "SENSITIVE",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "steadyStatus": "WALL_TREATMENT_INCOMPATIBLE",
+        "cl": 1.042733531391416,
+        "cd": 0.0940707607086307,
+        "cm": 0.02547830464585027,
+        "cdP": 0.09094371172326583,
+        "cdV": 0.0031270489853647914,
+        "contL1": 7.32461868380748e-13,
+        "momLinf": 0.0003799686714178242,
+        "momL1": 0.00002172320809260444,
+        "velUpdate": 0.04426142798040444,
+        "kRes": 1.8648322159513477,
+        "omRes": 0.4735422630844052,
+        "kPde": 0.004665712916350886,
+        "omPde": 0.00002523985933570051,
+        "nutUpdate": 0.6276172858887304,
+        "nutMaxOverMu": 1109.9731831670294,
+        "nutClippedCells": 0,
+        "velClippedTotal": 0,
+        "residualTrend": "DECREASING",
+        "forceStableClCd": false,
+        "cmRelWindow": 0.1737586202033237,
+        "yPlus": {
+          "min": 15.489817758456631,
+          "mean": 169.32248172642826,
+          "p95": 373.9994416981971,
+          "max": 420.6174572651447
+        },
+        "incompatibleWallFaces": 2,
+        "totalWallFaces": 37,
+        "worstWallFaces": [
+          {
+            "faceId": 18,
+            "x": 0.003798061746947995,
+            "y": 0.007469779508886762,
+            "yPlus": 420.6174572651447,
+            "uTanMag": 1.5139916164525669,
+            "dWall": 0.0009396188495397508,
+            "regime": "EXCESSIVE_YPLUS",
+            "compatible": false
+          },
+          {
+            "faceId": 19,
+            "x": 0.01887490655047089,
+            "y": 0.021703219294164834,
+            "yPlus": 373.9994416981971,
+            "uTanMag": 1.2697518225517361,
+            "dWall": 0.0009820201777066824,
+            "regime": "EXCESSIVE_YPLUS",
+            "compatible": false
+          },
+          {
+            "faceId": 0,
+            "x": 0.9962019382530521,
+            "y": -0.00179041274138083,
+            "yPlus": 271.43552100512846,
+            "uTanMag": 0.9568673881081206,
+            "dWall": 0.0009084357379236805,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          },
+          {
+            "faceId": 17,
+            "x": 0.003798061746947995,
+            "y": -0.007469779508886762,
+            "yPlus": 269.11040162465014,
+            "uTanMag": 0.9161731218514568,
+            "dWall": 0.0009396188495397488,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          },
+          {
+            "faceId": 2,
+            "x": 0.9514295061425868,
+            "y": -0.00784991478243817,
+            "yPlus": 251.11093255209408,
+            "uTanMag": 0.7960898451797046,
+            "dWall": 0.0010000308421167102,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          },
+          {
+            "faceId": 4,
+            "x": 0.8522080132013794,
+            "y": -0.020200735661733915,
+            "yPlus": 250.2981960732583,
+            "uTanMag": 0.793180645917879,
+            "dWall": 0.0010000284773816958,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          }
+        ],
+        "failureReasons": [
+          "WALL_TREATMENT_INCOMPATIBLE:2/37_FACES",
+          "MOMENTUM_RESIDUAL_EXCEEDS_TOL:3.800e-4>=1.000e-4",
+          "VELOCITY_UPDATE_EXCEEDS_TOL:4.426e-2>=1.000e-4",
+          "PRESSURE_CORRECTION_NOT_CONVERGED",
+          "CL_CD_WINDOW_NOT_STABLE",
+          "CM_WINDOW_NOT_STABLE:cmRel=1.738e-1",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=1.865e+0,omRes=4.735e-1,kPde=4.666e-3,omPde=2.524e-5,tol=2.000e-4",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=6.276e-1>=2.000e-4"
+        ],
+        "solutionStateHash": "feaf74b2fa738c07f048fa9b3648375b8c250db7e8bd511695a31a7740008981",
+        "forceStateHash": "2b52e2c7fc7fb546dd62f1f728e5b5ec66ee25bbdc029231b900a2819be2af67"
+      },
+      "tvd_pt1_strict": {
+        "name": "aoa10_36x32_tvd_pt1_strict",
+        "elapsedS": 63.554,
+        "cells": 1184,
+        "iterations": 120,
+        "converged": false,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "numericalStatus": "SENSITIVE",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "steadyStatus": "WALL_TREATMENT_INCOMPATIBLE",
+        "cl": 1.0508356840553428,
+        "cd": 0.1182253951392464,
+        "cm": 0.03483171177511921,
+        "cdP": 0.11492735034317018,
+        "cdV": 0.0032980447960761984,
+        "contL1": 6.837439595107542e-13,
+        "momLinf": 0.00030310310943842543,
+        "momL1": 0.0000196745264883089,
+        "velUpdate": 0.03404206482998101,
+        "kRes": 1.9028226815580787,
+        "omRes": 0.3818964252820219,
+        "kPde": 0.004626899396695069,
+        "omPde": 0.000023471364751224358,
+        "nutUpdate": 0.7682193526781476,
+        "nutMaxOverMu": 1204.3963728231586,
+        "nutClippedCells": 0,
+        "velClippedTotal": 0,
+        "residualTrend": "DECREASING",
+        "forceStableClCd": false,
+        "cmRelWindow": 0.08381716260701406,
+        "yPlus": {
+          "min": 1.6167942388514465,
+          "mean": 169.21591354161112,
+          "p95": 402.7101310655422,
+          "max": 406.4397401140929
+        },
+        "incompatibleWallFaces": 2,
+        "totalWallFaces": 37,
+        "worstWallFaces": [
+          {
+            "faceId": 18,
+            "x": 0.003798061746947995,
+            "y": 0.007469779508886762,
+            "yPlus": 406.4397401140929,
+            "uTanMag": 1.4568904337099724,
+            "dWall": 0.0009396188495397508,
+            "regime": "EXCESSIVE_YPLUS",
+            "compatible": false
+          },
+          {
+            "faceId": 19,
+            "x": 0.01887490655047089,
+            "y": 0.021703219294164834,
+            "yPlus": 402.7101310655422,
+            "uTanMag": 1.3796463903594474,
+            "dWall": 0.0009820201777066824,
+            "regime": "EXCESSIVE_YPLUS",
+            "compatible": false
+          },
+          {
+            "faceId": 0,
+            "x": 0.9962019382530521,
+            "y": -0.00179041274138083,
+            "yPlus": 278.7208026091939,
+            "uTanMag": 0.985893464135102,
+            "dWall": 0.0009084357379236805,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          },
+          {
+            "faceId": 17,
+            "x": 0.003798061746947995,
+            "y": -0.007469779508886762,
+            "yPlus": 272.2800607943458,
+            "uTanMag": 0.9283607367438533,
+            "dWall": 0.0009396188495397488,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          },
+          {
+            "faceId": 4,
+            "x": 0.8522080132013794,
+            "y": -0.020200735661733915,
+            "yPlus": 254.15991155763572,
+            "uTanMag": 0.8070220832760572,
+            "dWall": 0.0010000284773816958,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          },
+          {
+            "faceId": 2,
+            "x": 0.9514295061425868,
+            "y": -0.00784991478243817,
+            "yPlus": 251.41398033485808,
+            "uTanMag": 0.7971755795044525,
+            "dWall": 0.0010000308421167102,
+            "regime": "LOG_LAW_LAYER",
+            "compatible": true
+          }
+        ],
+        "failureReasons": [
+          "WALL_TREATMENT_INCOMPATIBLE:2/37_FACES",
+          "MOMENTUM_RESIDUAL_EXCEEDS_TOL:3.031e-4>=1.000e-4",
+          "VELOCITY_UPDATE_EXCEEDS_TOL:3.404e-2>=1.000e-4",
+          "PRESSURE_CORRECTION_NOT_CONVERGED",
+          "CL_CD_WINDOW_NOT_STABLE",
+          "CM_WINDOW_NOT_STABLE:cmRel=8.382e-2",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=1.903e+0,omRes=3.819e-1,kPde=4.627e-3,omPde=2.347e-5,tol=2.000e-4",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=7.682e-1>=2.000e-4"
+        ],
+        "solutionStateHash": "46576c3f14ef45a06bee88dd5cf93b81721f1c93445e53a12ee96aba8d784955",
+        "forceStateHash": "bdab6c09b183565d5d671049d1767a6065236abdbed9a1e2d3acb6e057c04ebd"
+      }
+    },
+    "aoa10_40x34_h0008_compatible_strict_remediated": {
+      "FIRST_ORDER_UPWIND": {
+        "elapsedS": 101.547,
+        "cells": 1394,
+        "iterations": 150,
+        "converged": false,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "numericalStatus": "SENSITIVE",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "steadyStatus": "TURBULENCE_INSTABILITY",
+        "cl": 1.0225449508399271,
+        "cd": 0.11114988985168482,
+        "cm": 0.058715675059157146,
+        "cdP": 0.10674378672986408,
+        "cdV": 0.004406103121820699,
+        "contL1": 1.1111679041027803e-13,
+        "momLinf": 0.00008015105463803152,
+        "momL1": 0.000004429589130629408,
+        "velUpdate": 0.0056412707077738685,
+        "kRes": 0.34051899287193016,
+        "omRes": 0.08614512245102951,
+        "nutUpdate": 0.469563057069784,
+        "nutMaxOverMu": 318.49324281575974,
+        "nutClippedCells": 0,
+        "residualTrend": "DECREASING",
+        "forceStableClCd": false,
+        "cmRelWindow": 0.009086087361158207,
+        "yPlus": {
+          "min": 7.828761984104031,
+          "mean": 99.51189708738222,
+          "p95": 194.0883575716828,
+          "max": 202.65355643367317
+        },
+        "incompatibleWallFaces": 0,
+        "cpVsLadsonTM100526_M03": {
+          "pointCount": 23,
+          "rmseCp": 0.29518390537237527,
+          "maxAbsDeltaCp": 0.8488387700559628,
+          "prandtlGlauertM03RmseCp": 0.2547781146100167,
+          "cfdMinCp": -2.8496870342711946,
+          "expMinCp": -3.6981,
+          "cfdMinCpXc": 0.014730258479956624,
+          "expMinCpXc": 0.0135,
+          "cfdTrailingEdgeCp": -0.7851754714907399,
+          "expTrailingEdgeCp": 0.087
+        },
+        "failureReasons": [
+          "VELOCITY_UPDATE_EXCEEDS_TOL:5.641e-3>=1.000e-4",
+          "CL_CD_WINDOW_NOT_STABLE",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=3.405e-1,omRes=8.615e-2,kPde=2.953e-4,omPde=1.856e-6,tol=2.000e-4",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=4.696e-1>=2.000e-4"
+        ],
+        "solutionStateHash": "50c19b4790db4c48d6a0b0f6c6208f0cf90bd790ac9550e14fa79160de1900d2",
+        "forceStateHash": "47a3f6a2edfa66663807dd234e2ac39f80d5c8a1f1da2f6de4e351b8bbadbc47"
+      },
+      "LINEAR_UPWIND": {
+        "elapsedS": 106.706,
+        "cells": 1394,
+        "iterations": 150,
+        "converged": false,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "numericalStatus": "SENSITIVE",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "steadyStatus": "TURBULENCE_INSTABILITY",
+        "cl": 1.055003354116206,
+        "cd": 0.06134061079589817,
+        "cm": 0.05666224391290794,
+        "cdP": 0.05727598569446138,
+        "cdV": 0.004064625101436782,
+        "contL1": 4.0935450057613644e-13,
+        "momLinf": 0.00016302191585592645,
+        "momL1": 0.000010042486021979964,
+        "velUpdate": 0.021359602720076008,
+        "kRes": 0.8656387397677687,
+        "omRes": 0.3104941836668498,
+        "nutUpdate": 1.0316822921097628,
+        "nutMaxOverMu": 1173.9663731812104,
+        "nutClippedCells": 0,
+        "residualTrend": "DECREASING",
+        "forceStableClCd": false,
+        "cmRelWindow": 0.2309012895062236,
+        "yPlus": {
+          "min": 8.508760238528202,
+          "mean": 103.38789792880732,
+          "p95": 249.88625102227857,
+          "max": 257.88587879788224
+        },
+        "incompatibleWallFaces": 0,
+        "cpVsLadsonTM100526_M03": {
+          "pointCount": 23,
+          "rmseCp": 0.21621862055360203,
+          "maxAbsDeltaCp": 0.7899357367529123,
+          "prandtlGlauertM03RmseCp": 0.24561210929267657,
+          "cfdMinCp": -4.5987304034886884,
+          "expMinCp": -3.6981,
+          "cfdMinCpXc": 0.0025956255673130198,
+          "expMinCpXc": 0.0135,
+          "cfdTrailingEdgeCp": -0.9542574085321299,
+          "expTrailingEdgeCp": 0.087
+        },
+        "failureReasons": [
+          "MOMENTUM_RESIDUAL_EXCEEDS_TOL:1.630e-4>=1.000e-4",
+          "VELOCITY_UPDATE_EXCEEDS_TOL:2.136e-2>=1.000e-4",
+          "PRESSURE_CORRECTION_NOT_CONVERGED",
+          "CL_CD_WINDOW_NOT_STABLE",
+          "CM_WINDOW_NOT_STABLE:cmRel=2.309e-1",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=8.656e-1,omRes=3.105e-1,kPde=3.133e-3,omPde=6.343e-6,tol=2.000e-4",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=1.032e+0>=2.000e-4"
+        ],
+        "solutionStateHash": "c92003421f08ed5cec87dfab0bf112fcfee61e1d2a538fbcda4a3be60cdc59dc",
+        "forceStateHash": "b5ef0d1403377565e418906549b03db0f6bc5173013793090ecc297d3790341d"
+      },
+      "BOUNDED_SECOND_ORDER_TVD": {
+        "elapsedS": 108.446,
+        "cells": 1394,
+        "iterations": 150,
+        "converged": false,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "numericalStatus": "SENSITIVE",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "steadyStatus": "TURBULENCE_INSTABILITY",
+        "cl": 1.089434907954888,
+        "cd": 0.07093597848630141,
+        "cm": 0.06902754714104704,
+        "cdP": 0.06683027411906374,
+        "cdV": 0.004105704367237673,
+        "contL1": 2.9827440135475954e-13,
+        "momLinf": 0.00015201296147629458,
+        "momL1": 0.000009372069416295099,
+        "velUpdate": 0.024066548380345713,
+        "kRes": 1.1071940423560347,
+        "omRes": 0.22020860381404794,
+        "nutUpdate": 1.495794589382437,
+        "nutMaxOverMu": 1098.2261251777168,
+        "nutClippedCells": 0,
+        "residualTrend": "DECREASING",
+        "forceStableClCd": false,
+        "cmRelWindow": 0.2635714727167366,
+        "yPlus": {
+          "min": 4.105535773914112,
+          "mean": 104.08981664289595,
+          "p95": 245.05274652349178,
+          "max": 256.90807248071235
+        },
+        "incompatibleWallFaces": 0,
+        "cpVsLadsonTM100526_M03": {
+          "pointCount": 23,
+          "rmseCp": 0.2325676469464094,
+          "maxAbsDeltaCp": 0.8147692264622304,
+          "prandtlGlauertM03RmseCp": 0.2620653870032837,
+          "cfdMinCp": -4.480677891830785,
+          "expMinCp": -3.6981,
+          "cfdMinCpXc": 0.006775004570572923,
+          "expMinCpXc": 0.0135,
+          "cfdTrailingEdgeCp": -0.983536810010856,
+          "expTrailingEdgeCp": 0.087
+        },
+        "failureReasons": [
+          "MOMENTUM_RESIDUAL_EXCEEDS_TOL:1.520e-4>=1.000e-4",
+          "VELOCITY_UPDATE_EXCEEDS_TOL:2.407e-2>=1.000e-4",
+          "PRESSURE_CORRECTION_NOT_CONVERGED",
+          "CL_CD_WINDOW_NOT_STABLE",
+          "CM_WINDOW_NOT_STABLE:cmRel=2.636e-1",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=1.107e+0,omRes=2.202e-1,kPde=4.830e-3,omPde=7.956e-6,tol=2.000e-4",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=1.496e+0>=2.000e-4"
+        ],
+        "solutionStateHash": "97a7702f615c8641827767f7b3e0240bb47190b9a29ce199643311a4708d1507",
+        "forceStateHash": "d9458fbf21cb58bbdb606702a4875a8471a04c8fbf3b465e765a50dc7a3a0ea2"
+      }
+    },
+    "aoa10_52x40_h0007_compatible_strict_ablation": {
+      "base_LINEAR_UPWIND_180": {
+        "tag": "base_LINEAR_UPWIND_180",
+        "elapsedS": 211.692,
+        "cells": 2120,
+        "iterations": 180,
+        "converged": false,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "numericalStatus": "SENSITIVE",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "steadyStatus": "TURBULENCE_INSTABILITY",
+        "cl": 1.0492377624094713,
+        "cd": 0.05977410680485053,
+        "cm": 0.054058702500762494,
+        "cdP": 0.05597750256803582,
+        "cdV": 0.003796604236814666,
+        "contL1": 3.8248406074497565e-13,
+        "momLinf": 0.0001903165273208169,
+        "momL1": 0.000007560392689424252,
+        "velUpdate": 0.01971182968523406,
+        "kRes": 2.2252644453151937,
+        "omRes": 0.2855906729064649,
+        "kPde": 0.0028555591596758248,
+        "omPde": 0.000006597756319280667,
+        "nutUpdate": 1.2151574725666372,
+        "nutMaxOverMu": 1072.1827663649171,
+        "maxNutCellCoord": {
+          "x": 0.9765050400059548,
+          "y": 0.060894838539719234,
+          "z": 0.1
+        },
+        "nutClippedCells": 0,
+        "velClippedTotal": 0,
+        "residualTrend": "DECREASING",
+        "forceStableClCd": false,
+        "cmRelWindow": 0.21099608387288546,
+        "yPlus": {
+          "min": 8.043863527014457,
+          "mean": 90.50514238076822,
+          "p95": 226.45728293095343,
+          "max": 232.75047251616104
+        },
+        "incompatibleWallFaces": 0,
+        "minUpperCp": -4.664074566739187,
+        "minUpperXc": 0.002376224863596898,
+        "reversedUpperCount": 6,
+        "reversedRangeXc": [
+          0.044019234951925085,
+          1
+        ],
+        "minUpperUTan": -0.2566586674731111,
+        "cpVsLadsonTM100526_M03": {
+          "pointCount": 23,
+          "rmseCp": 0.24002580853963532,
+          "maxAbsDeltaCp": 0.9158403465381428,
+          "prandtlGlauertM03RmseCp": 0.26139198808123415,
+          "cfdMinCp": -4.664074566739187,
+          "expMinCp": -3.6981,
+          "cfdMinCpXc": 0.002376224863596898,
+          "expMinCpXc": 0.0135,
+          "cfdTrailingEdgeCp": -0.9777301616029545,
+          "expTrailingEdgeCp": 0.087
+        },
+        "cpVsGregoryRM3726_Re2p88M": {
+          "pointCount": 24,
+          "rmseCp": 0.48438408441899966,
+          "maxAbsDeltaCp": 1.1359855771110636,
+          "prandtlGlauertM03RmseCp": 0.40334281507219666,
+          "cfdMinCp": -4.664074566739187,
+          "expMinCp": -5.24068,
+          "cfdMinCpXc": 0.002376224863596898,
+          "expMinCpXc": 0.00873362,
+          "cfdTrailingEdgeCp": -0.9777301616029545,
+          "expTrailingEdgeCp": 0.124088
+        },
+        "failureReasons": [
+          "MOMENTUM_RESIDUAL_EXCEEDS_TOL:1.903e-4>=1.000e-4",
+          "VELOCITY_UPDATE_EXCEEDS_TOL:1.971e-2>=1.000e-4",
+          "PRESSURE_CORRECTION_NOT_CONVERGED",
+          "CL_CD_WINDOW_NOT_STABLE",
+          "CM_WINDOW_NOT_STABLE:cmRel=2.110e-1",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=2.225e+0,omRes=2.856e-1,kPde=2.856e-3,omPde=6.598e-6,tol=2.000e-4",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=1.215e+0>=2.000e-4"
+        ],
+        "solutionStateHash": "15bd51b1e49bd2c34b94241518c64e955f7b79f4d10ef5678a915756bd313283",
+        "forceStateHash": "d239a280063fc075ce79b6a87a53ab189f7f19695b982ecf0222a8433bebee91"
+      },
+      "rem_LINEAR_UPWIND_180": {
+        "tag": "rem_LINEAR_UPWIND_180",
+        "elapsedS": 212.553,
+        "cells": 2120,
+        "iterations": 180,
+        "converged": false,
+        "terminationReason": "MAX_ITERATIONS_REACHED",
+        "numericalStatus": "SENSITIVE",
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "steadyStatus": "TURBULENCE_INSTABILITY",
+        "cl": 1.0478616561793417,
+        "cd": 0.05866312615802034,
+        "cm": 0.0538790735188062,
+        "cdP": 0.054623779266986694,
+        "cdV": 0.004039346891033639,
+        "contL1": 3.978779252845886e-13,
+        "momLinf": 0.00019038480725666845,
+        "momL1": 0.000007552566836153849,
+        "velUpdate": 0.01878042483690574,
+        "kRes": 0.8861279760548159,
+        "omRes": 0.30679505878170216,
+        "kPde": 0.0025660142893829583,
+        "omPde": 0.000004965681637526415,
+        "nutUpdate": 1.107284979828943,
+        "nutMaxOverMu": 1128.4503042994972,
+        "maxNutCellCoord": {
+          "x": 0.9765050400059548,
+          "y": 0.060894838539719234,
+          "z": 0.1
+        },
+        "nutClippedCells": 0,
+        "velClippedTotal": 0,
+        "residualTrend": "DECREASING",
+        "forceStableClCd": false,
+        "cmRelWindow": 0.2081665229193035,
+        "yPlus": {
+          "min": 3.770598469572831,
+          "mean": 91.67876071000846,
+          "p95": 226.91527772254668,
+          "max": 231.71470038218553
+        },
+        "incompatibleWallFaces": 0,
+        "minUpperCp": -4.73523171065358,
+        "minUpperXc": 0.002376224863596898,
+        "reversedUpperCount": 4,
+        "reversedRangeXc": [
+          0.09241852170136786,
+          1
+        ],
+        "minUpperUTan": -0.0804423246540415,
+        "cpVsLadsonTM100526_M03": {
+          "pointCount": 23,
+          "rmseCp": 0.24630582307999765,
+          "maxAbsDeltaCp": 0.9489722104203597,
+          "prandtlGlauertM03RmseCp": 0.2684470112337769,
+          "cfdMinCp": -4.73523171065358,
+          "expMinCp": -3.6981,
+          "cfdMinCpXc": 0.002376224863596898,
+          "expMinCpXc": 0.0135,
+          "cfdTrailingEdgeCp": -0.9795068102431197,
+          "expTrailingEdgeCp": 0.087
+        },
+        "cpVsGregoryRM3726_Re2p88M": {
+          "pointCount": 24,
+          "rmseCp": 0.4620162540885682,
+          "maxAbsDeltaCp": 1.1035948102431197,
+          "prandtlGlauertM03RmseCp": 0.3831418601789565,
+          "cfdMinCp": -4.73523171065358,
+          "expMinCp": -5.24068,
+          "cfdMinCpXc": 0.002376224863596898,
+          "expMinCpXc": 0.00873362,
+          "cfdTrailingEdgeCp": -0.9795068102431197,
+          "expTrailingEdgeCp": 0.124088
+        },
+        "failureReasons": [
+          "MOMENTUM_RESIDUAL_EXCEEDS_TOL:1.904e-4>=1.000e-4",
+          "VELOCITY_UPDATE_EXCEEDS_TOL:1.878e-2>=1.000e-4",
+          "PRESSURE_CORRECTION_NOT_CONVERGED",
+          "CL_CD_WINDOW_NOT_STABLE",
+          "CM_WINDOW_NOT_STABLE:cmRel=2.082e-1",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=8.861e-1,omRes=3.068e-1,kPde=2.566e-3,omPde=4.966e-6,tol=2.000e-4",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=1.107e+0>=2.000e-4"
+        ],
+        "solutionStateHash": "fdad6392d1399727a2269d971a5015f4fba7eb391daab96ff614e3c6ac9a50e5",
+        "forceStateHash": "34fb4378810c2c418283c888be36c0094179f2ac64c52735e7e705ffa9157216"
+      }
+    },
+    "aoa10_72x44_h0007_compatible_strict_remediated": {
+      "tag": "m72_rem_LINEAR_UPWIND_warm110_plus120",
+      "elapsedS": 237.116,
+      "cells": 3212,
+      "warmStartBaseIter": 110,
+      "additionalIterations": 120,
+      "totalEffectiveIterations": 230,
+      "converged": false,
+      "terminationReason": "MAX_ITERATIONS_REACHED",
+      "numericalStatus": "INVALID",
+      "terminalState": "MAX_ITERATIONS_REACHED",
+      "steadyStatus": "NUMERICAL_DIVERGENCE",
+      "cl": 1.05431957946614,
+      "cd": 0.06711571669823753,
+      "cm": 0.060706554053037785,
+      "cdP": 0.0635491473628265,
+      "cdV": 0.0035665693354110252,
+      "contL1": 2.0093482005766502e-13,
+      "momLinf": 0.00012549032463756316,
+      "momL1": 0.0000051894367353400174,
+      "velUpdate": 0.019419054327233193,
+      "kRes": 1.3216391739321454,
+      "omRes": 0.2812621158641488,
+      "kPde": 0.0037047120086316212,
+      "omPde": 0.000005284871406243511,
+      "nutUpdate": 0.9509934602566653,
+      "nutMaxOverMu": 1825.5794257303535,
+      "maxNutCellCoord": {
+        "x": 0.9925768809430132,
+        "y": 0.061655563015255,
+        "z": 0.1
+      },
+      "nutClippedCells": 0,
+      "velClippedTotal": 0,
+      "residualTrend": "DECREASING",
+      "forceStableClCd": false,
+      "cmRelWindow": 0.22362322218614117,
+      "yPlus": {
+        "min": 4.966343088826541,
+        "mean": 91.6269214775021,
+        "p95": 232.0254648148564,
+        "max": 237.5002988672071
+      },
+      "incompatibleWallFaces": 0,
+      "totalWallFaces": 73,
+      "minUpperCp": -4.711606798217565,
+      "minUpperXc": 0.0027128198105659525,
+      "reversedUpperCount": 10,
+      "reversedRangeXc": [
+        0.048376923464317545,
+        1
+      ],
+      "minUpperUTan": -0.28838364207716566,
+      "trajectorySample": [
+        {
+          "iterFromWarmStart": 20,
+          "totalIterApprox": 130,
+          "cl": 0.9705011816616274,
+          "cd": 0.13320969698531943,
+          "momLinf": 0.0006167559813099653,
+          "kRes": 0.47984243961479,
+          "omRes": 0.6783706703017766,
+          "nutMaxOverMu": 311.92156176532995
+        },
+        {
+          "iterFromWarmStart": 40,
+          "totalIterApprox": 150,
+          "cl": 1.0508673370004442,
+          "cd": 0.10870938200380695,
+          "momLinf": 0.0004842518211798154,
+          "kRes": 0.6601236703458905,
+          "omRes": 0.4894234575356512,
+          "nutMaxOverMu": 323.3591199100428
+        },
+        {
+          "iterFromWarmStart": 60,
+          "totalIterApprox": 170,
+          "cl": 1.057751508475354,
+          "cd": 0.07667898478262924,
+          "momLinf": 0.00030991125273218615,
+          "kRes": 0.6632666366602284,
+          "omRes": 0.3816858045396595,
+          "nutMaxOverMu": 332.6807714440523
+        },
+        {
+          "iterFromWarmStart": 80,
+          "totalIterApprox": 190,
+          "cl": 1.0472538761864565,
+          "cd": 0.05740409262353892,
+          "momLinf": 0.0002688516988161205,
+          "kRes": 0.8994812589132476,
+          "omRes": 0.2829099838147235,
+          "nutMaxOverMu": 307.6812235744584
+        },
+        {
+          "iterFromWarmStart": 100,
+          "totalIterApprox": 210,
+          "cl": 1.0458567541014878,
+          "cd": 0.05544724469629677,
+          "momLinf": 0.00023448872978499403,
+          "kRes": 1.368426424149923,
+          "omRes": 0.8454312470721888,
+          "nutMaxOverMu": 652.8111118596046
+        },
+        {
+          "iterFromWarmStart": 120,
+          "totalIterApprox": 230,
+          "cl": 1.05431957946614,
+          "cd": 0.06711571669823753,
+          "momLinf": 0.00012549032463756316,
+          "kRes": 1.3216391739321454,
+          "omRes": 0.2812621158641488,
+          "nutMaxOverMu": 1825.5794257303535
+        }
+      ],
+      "cpVsLadsonTM100526_M03": {
+        "pointCount": 23,
+        "rmseCp": 0.2884438361917354,
+        "maxAbsDeltaCp": 0.959374026473029,
+        "prandtlGlauertM03RmseCp": 0.29351874184060783,
+        "cfdMinCp": -4.711606798217565,
+        "expMinCp": -3.6981,
+        "cfdMinCpXc": 0.0027128198105659525,
+        "expMinCpXc": 0.0135,
+        "cfdTrailingEdgeCp": -1.0308506362194858,
+        "expTrailingEdgeCp": 0.087
+      },
+      "cpVsGregoryRM3726_Re2p88M": {
+        "pointCount": 24,
+        "rmseCp": 0.5477348509577896,
+        "maxAbsDeltaCp": 1.2298255281472779,
+        "prandtlGlauertM03RmseCp": 0.46728717730760366,
+        "cfdMinCp": -4.711606798217565,
+        "expMinCp": -5.24068,
+        "cfdMinCpXc": 0.0027128198105659525,
+        "expMinCpXc": 0.00873362,
+        "cfdTrailingEdgeCp": -1.0308506362194858,
+        "expTrailingEdgeCp": 0.124088
+      },
+      "failureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "MOMENTUM_RESIDUAL_EXCEEDS_TOL:1.255e-4>=1.000e-4",
+        "VELOCITY_UPDATE_EXCEEDS_TOL:1.942e-2>=1.000e-4",
+        "PRESSURE_CORRECTION_NOT_CONVERGED",
+        "CL_CD_WINDOW_NOT_STABLE",
+        "CM_WINDOW_NOT_STABLE:cmRel=2.236e-1",
+        "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=1.322e+0,omRes=2.813e-1,kPde=3.705e-3,omPde=5.285e-6,tol=2.000e-4",
+        "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=9.510e-1>=2.000e-4"
+      ],
+      "solutionStateHash": "47efe5effca30813d35a796b7d7dcc4f859c028c9c11d917f8ae8b4ee29e8fee",
+      "forceStateHash": "9fc0431b1d82d69a9560536bff979fc8b2565f0c4b806073ee71c520d5c41652"
+    }
+  },
+  "remainingBlockers": [
+    {
+      "id": "B1",
+      "severity": "CRITICAL",
+      "title": "Unresolved AoA=10° aft boundary-layer separation and excessive pressure drag",
+      "evidence": "Even on y+ <= 300 compatible meshes (40x34, 52x40, 72x44), steady SIMPLE + SST yields CD = 0.05866–0.11115 (cdP = 0.05462–0.10674) vs Ladson TM-4074 reference CD = 0.0119 (4.9x–9.3x high), trailing-edge Cp = -0.785 to -1.031 vs +0.087, and 4–10 reversed upper-surface wall faces."
+    },
+    {
+      "id": "B2",
+      "severity": "CRITICAL",
+      "title": "Non-converged oscillating SST turbulence coupling at AoA=10°",
+      "evidence": "Strict outer-loop checks fail closed on all AoA=10° cases: kRes = 0.341–1.903, omRes = 0.086–0.474, nutUpdate = 0.470–1.496 (tol=2e-4), and cmRelWindow = 0.009–0.264. On 72x44 (230 effective iters), nutMax/mu spiked from 307.68 (iter 190) to 1825.58 (iter 230) in the separated wake at (x=0.9926, y=0.0617)."
+    },
+    {
+      "id": "B3",
+      "severity": "HIGH",
+      "title": "Legacy 36x32 h1=0.002 mesh violates AUTOMATIC_ALL_YPLUS upper bound at LE",
+      "evidence": "Strict solver rejects 36x32 AoA=10° as WALL_TREATMENT_INCOMPATIBLE (2–3/37 faces with y+ in [312.56, 420.62] > 300)."
+    },
+    {
+      "id": "B4",
+      "severity": "HIGH",
+      "title": "Authoritative NASA TM-4074 M=0.15 surface Cp(x/c) tap table and pointwise polar remain INPUT_MISSING",
+      "evidence": "Only summary bands exist in AuthoritativeReferenceData.ts; auxiliary Cp datasets (TM-100526 M=0.3 AR=1.333, RM-3726 Re=2.88e6) carry explicit compressibility/Re/digitization caveats."
+    },
+    {
+      "id": "B5",
+      "severity": "MEDIUM",
+      "title": "72x44 mesh acceptance flag triggers NUMERICAL_DIVERGENCE classification under strict mode",
+      "evidence": "m72Final carries MESH_QUALITY_OR_ACCEPTANCE_INVALID alongside turbulence/momentum non-convergence (steadyStatus = NUMERICAL_DIVERGENCE)."
+    }
+  ],
+  "sha256Manifest": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": {
+      "sha256": "eb678bec5a4de7329e2e3e6ae7d4c0d8a11fa2fed62ad2169e2f3a7c2e790811",
+      "baselineSha256": "30e4a173531a4ec9723d1cf96cf39ab89d6688b3a37999f6d5acc6a53adbb976",
+      "status": "MODIFIED"
+    },
+    "src/engine/cfd3d/Fvm3DTypes.ts": {
+      "sha256": "d420948e0e9b3989f1c5ccdbc850861e6b72bd8850a150b23ad5bf6699e22211",
+      "baselineSha256": "a3eeb8dfc89fe076314c2196cbe01b61230379dd0e444550748ee5a13fff43d2",
+      "status": "MODIFIED"
+    },
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": {
+      "sha256": "3b83a7922400ec014e55b88830b1a68fe04817bdcf601c5aeca1ab34ea0d9bea",
+      "baselineSha256": "f313b68e4a7af74b0f3dda80f6e892c74eb6250f251d2d8d3f176f1a821f0b30",
+      "status": "MODIFIED"
+    },
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": {
+      "sha256": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+      "baselineSha256": "0f1e2f6ec22130483202b9e1d9e26b1c8f300c62548953f7170b74b691c9b90a",
+      "status": "MODIFIED"
+    },
+    "src/engine/validation/__tests__/Phase4Mission024ProductionClosure.test.ts": {
+      "sha256": "451473f8ee5690a2f202c36d237c7351bb50b602593333780bd2dc25e37d2176",
+      "baselineSha256": null,
+      "status": "CREATED"
+    },
+    "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts": {
+      "sha256": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+      "baselineSha256": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+      "status": "UNCHANGED"
+    },
+    "src/engine/cfd3d/solvers/rans/SstWallDistance.ts": {
+      "sha256": "71ffa2c9e0d6cb4f1da840f37a289792613debb3dfddb6c7bf36db4839d64127",
+      "baselineSha256": "71ffa2c9e0d6cb4f1da840f37a289792613debb3dfddb6c7bf36db4839d64127",
+      "status": "UNCHANGED"
+    },
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": {
+      "sha256": "4ce5e57ecca9ed2dd361eb92f9cd442093e6ab469854f81dcd81209e00ebcbf9",
+      "baselineSha256": "4ce5e57ecca9ed2dd361eb92f9cd442093e6ab469854f81dcd81209e00ebcbf9",
+      "status": "UNCHANGED"
+    },
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": {
+      "sha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32",
+      "baselineSha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32",
+      "status": "UNCHANGED"
+    },
+    "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts": {
+      "sha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e",
+      "baselineSha256": null,
+      "status": "UNCHANGED_NOT_IN_BASELINE_MANIFEST"
+    },
+    "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts": {
+      "sha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+      "baselineSha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+      "status": "UNCHANGED"
+    },
+    "src/engine/validation/__tests__/Phase4Mission022QualificationClosure.test.ts": {
+      "sha256": "577280d2b44b607ad4cb8c84f3678274aad51b7c39bece5523eb11b1f54a1fd6",
+      "baselineSha256": null,
+      "status": "UNCHANGED_NOT_IN_BASELINE_MANIFEST"
+    },
+    "src/engine/validation/__tests__/Phase4Mission023PseudoTransientClosure.test.ts": {
+      "sha256": "1300aaf0ef3fb8d12935ae75712525c797951071472cf11fae9905cadb087700",
+      "baselineSha256": null,
+      "status": "UNCHANGED_NOT_IN_BASELINE_MANIFEST"
+    },
+    "docs/SECP-PHASE4-CFD-NACA0012-MISSION-022-RESULTS.json": {
+      "sha256": "14144e31f1262b1defdd199c9d0e4f1bbc854d796a321443975c29d6cc3d7a51",
+      "baselineSha256": "14144e31f1262b1defdd199c9d0e4f1bbc854d796a321443975c29d6cc3d7a51",
+      "status": "UNCHANGED"
+    },
+    "docs/SECP-PHASE4-CFD-NACA0012-MISSION-022-REPORT.md": {
+      "sha256": "9b938704a9e6963c28a22e5e9226a716a04b0f6875aa48278cf1c393c7111754",
+      "baselineSha256": "9b938704a9e6963c28a22e5e9226a716a04b0f6875aa48278cf1c393c7111754",
+      "status": "UNCHANGED"
+    },
+    "docs/SECP-PHASE4-CFD-NACA0012-MISSION-023-RESULTS.json": {
+      "sha256": "41a286fd45072a6bc52a370d29e9956faa1a6a32989f0105907911cc60fec7d5",
+      "baselineSha256": "41a286fd45072a6bc52a370d29e9956faa1a6a32989f0105907911cc60fec7d5",
+      "status": "UNCHANGED"
+    },
+    "docs/SECP-PHASE4-CFD-NACA0012-MISSION-023-REPORT.md": {
+      "sha256": "9c0dd161ecf7dd9c6ed1c9c802be1afd8e85343524f7556479619cb647f5f3f2",
+      "baselineSha256": "9c0dd161ecf7dd9c6ed1c9c802be1afd8e85343524f7556479619cb647f5f3f2",
+      "status": "UNCHANGED"
+    }
+  }
+}

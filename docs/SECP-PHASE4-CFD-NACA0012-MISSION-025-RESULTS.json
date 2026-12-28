@@ -1,0 +1,196 @@
+{
+  "missionId": "M025",
+  "missionTitle": "Mesh Acceptance Fail-Closed & Numerical Failure Root-Cause Isolation",
+  "target": "NACA 0012 — SST k-omega — Re = 6e6 — Primary case: AoA = 10 deg, m72 mesh",
+  "verdict": "M025_PATCH_VERIFIED",
+  "qualificationStatus": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "defaultWallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+    "defaultSolverMode": "STEADY_SIMPLE"
+  },
+  "m72OgridRootCause": {
+    "mesh": "72x44, 3212 cells, 12921 faces, h1=0.0007, R=15, growth=1.20, leCluster=2.0, AoA=10 deg",
+    "ogridReportAccepted": true,
+    "rejectionReasons": [],
+    "warnings": [],
+    "maxNonOrthogonalityDeg": 49.12790753865266,
+    "nonOrthogonalityLimitDeg": 70,
+    "maxSkewness": 0.37864514685174394,
+    "skewnessLimit": 4,
+    "growthRateEffective": 1.2097109583765597,
+    "growthRateLimit": 1.3,
+    "maxCellClosureError": 9.500872968693299e-17,
+    "closureErrorLimit": 1e-9,
+    "wallDistance": {
+      "target": 0.00035,
+      "min": 0.0002776245329292326,
+      "mean": 0.00034841477022639234,
+      "max": 0.0003537247349118813
+    },
+    "minVolume": 3.1213054650871625e-8,
+    "invertedCells": 0,
+    "nonFiniteMetrics": 0,
+    "legacyDegeneracyTrigger": {
+      "source": "Fvm3DMeshGenerator.ts:85-95 heuristic maxAspectRatio > 500",
+      "cellsAbove500": 14,
+      "totalCells": 3212,
+      "maxAspectRatio": 897.0087366940203,
+      "maxAspectRatioCellIds": [35, 36],
+      "maxAspectRatioCellSkewness": 0.01333,
+      "maxAspectRatioCellNonOrthDeg": 0.552,
+      "hasDegenerateCells": true,
+      "meshQualityStatus": "DEGENERATE",
+      "meshQualityPassed": false
+    }
+  },
+  "confirmedDefectsFixed": [
+    {
+      "id": "D1-PRE-ITERATION-OGRID-GATE",
+      "description": "Pre-M025 solver only checked mesh.ogridReport.accepted post-loop, allowing rejected meshes to execute full iteration loops.",
+      "fix": "Added pre-iteration fail-closed gate immediately after cell-volume validation in Fvm3DNavierStokesSolver.ts returning totalIterations=0, iterationHistory=[], numericalStatus='INVALID', terminalState='INVALID_NUMERICAL_STATE', steadyConvergenceStatus='MESH_QUALITY_OR_ACCEPTANCE_INVALID', preserved rejectionReasons, and populated monitors.reference from inflow boundary conditions."
+    },
+    {
+      "id": "D2-CLASSIFIER-PRECEDENCE",
+      "description": "Pre-M025 classifier mapped !meshValid to NUMERICAL_DIVERGENCE instead of an explicit mesh acceptance/quality status.",
+      "fix": "Added 'MESH_QUALITY_OR_ACCEPTANCE_INVALID' to SteadyConvergenceStatus3D in Fvm3DTypes.ts and evaluated !meshValid before NUMERICAL_DIVERGENCE with explicit sub-reasons (OGRID_REPORT_REJECTED, MESH_NON_POSITIVE_VOLUMES, MESH_ZERO_FACE_AREAS, MESH_OPEN_TOPOLOGY, MESH_INCONSISTENT_NEIGHBORS, LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=...,maxSkewness=...)."
+    },
+    {
+      "id": "D3-WARM-START-COMPATIBILITY",
+      "description": "Pre-M025 initialFields warm-start copied arrays without checking meshHash, length === numCells, or mean-flow finiteness.",
+      "fix": "Added optional InitialFlowFields3D.meshHash and pre-initialization checks throwing [CFD_WARM_START_MESH_MISMATCH] on hash mismatch and [CFD_WARM_START_INCOMPATIBLE] on array length mismatch or non-finite u/v/w/p. Turbulence fields (k, omega, nut, eps) remain fail-closed via the solver's existing positivity/finiteness guard returning FAILED/INVALID to preserve Patch006 P4 contract."
+    }
+  ],
+  "historicalWarmStartProvenance": {
+    "artifact": "/tmp/m72_110.json",
+    "status": "NOT_RETROACTIVELY_VERIFIABLE",
+    "note": "Temporary M024 scripts and checkpoints were removed at M024 closure; byte-level warm-start provenance between m72 iter 1-110 and 111-230 cannot be retroactively verified."
+  },
+  "mathAudit003AssertionAudit": {
+    "file": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+    "modified": false,
+    "baselineAttribution": "UNVERIFIED (workspace is not a git repository)",
+    "preExistingBaselineResult": "8/10 PASS, 2/10 FAIL (recorded pre-M025)",
+    "failures": [
+      {
+        "case": "BFS (line 482)",
+        "assertion": "expect(rLog.xrU).toBeCloseTo(1.5897, 2)",
+        "currentValue": 2.7100895374132508,
+        "finding": "Pins a stale historical solver snapshot (1.5897), not experimental Driver & Seegmiller (1985) Xr/H = 6.26."
+      },
+      {
+        "case": "NACA0012 (line 619)",
+        "assertion": "expect(last.omegaResidual).toBeGreaterThan(0.05)",
+        "currentValue": 0.03613144277748532,
+        "finding": "Pins an older failure mode where outer omega residual remained > 0.05 (kResidual remains 0.05098 > 0.05 and sol.converged === false)."
+      }
+    ]
+  },
+  "coldStartDeterminism": {
+    "sameRevisionProof": {
+      "test": "M25-06 (40x36 accepted O-grid, AoA=0 deg, Re=6e6, 15 iterations, LINEAR_UPWIND, SST_K_OMEGA, AUTOMATIC_ALL_YPLUS)",
+      "ogridAccepted": true,
+      "run1": {
+        "iters": 15,
+        "cd": 0.008722042944788748,
+        "cl": -0.00004761203492437711,
+        "solutionStateHash": "302153532d41276a69dd517e19b34f2b4bfd2be25f5d1f71b8f393acd72067d8",
+        "forceStateHash": "ff87de0cadd3e8b106ca7a782b7ad6b3f67aae216c7deecc083869d7428dd8f0"
+      },
+      "run2": {
+        "iters": 15,
+        "cd": 0.008722042944788748,
+        "cl": -0.00004761203492437711,
+        "solutionStateHash": "302153532d41276a69dd517e19b34f2b4bfd2be25f5d1f71b8f393acd72067d8",
+        "forceStateHash": "ff87de0cadd3e8b106ca7a782b7ad6b3f67aae216c7deecc083869d7428dd8f0"
+      },
+      "bitIdentical": true
+    },
+    "m024CrossRollbackVariance": {
+      "classification": "CROSS-REVISION VARIANCE",
+      "m024PreM025Cd": 0.010863718209490844,
+      "earlierCachedCd": 0.0108637367948622,
+      "deltaCd": -1.8585e-8,
+      "relativePpm": 1.71
+    }
+  },
+  "testVerification": {
+    "Phase4Mission025MeshAcceptanceFailClosed": {
+      "passed": 7,
+      "failed": 0,
+      "total": 7,
+      "durationSec": 33.13,
+      "exitCode": 0
+    },
+    "Phase4CfdWallTreatmentAndRelaxationPatch006": {
+      "passed": 9,
+      "failed": 0,
+      "total": 9,
+      "durationSec": 16.14,
+      "exitCode": 0,
+      "note": "P4 and P5b passed after aligning early-return monitors.reference and preserving P4 return contract for non-finite/negative turbulence warm-start fields. Note that P5b grids (24x16, 16x11, 11x10) all have ogridReport.accepted=false and now legitimately stop at 0 iterations."
+    },
+    "Phase4Mission024ProductionClosure": {
+      "passed": 5,
+      "failed": 2,
+      "total": 7,
+      "durationSec": 136.64,
+      "exitCode": 1,
+      "unmodified": true,
+      "expectedLegacyRejectionFindings": [
+        {
+          "test": "M24-01",
+          "mesh": "16x8 h1=0.01 g=1.3 AoA=0 deg (136 cells, strict: false)",
+          "ogridAccepted": false,
+          "rejectionReasons": ["effective growth rate 2.382 > 1.3 (numNormalLayers >= 21 gives ~1.3)"],
+          "failure": "totalWallFaces === 0 (empty ledger because M025 gate rejected before iteration 1)"
+        },
+        {
+          "test": "M24-04",
+          "mesh": "24x10 (250 cells, strict: false)",
+          "ogridAccepted": false,
+          "rejectionReasons": ["effective growth rate 2.159 > 1.3 (numNormalLayers >= 28 gives ~1.25)"],
+          "failure": "diff === 0 (zero field because M025 gate rejected before iteration 1)"
+        }
+      ],
+      "passingTests": ["M24-02", "M24-03", "M24-05", "M24-06", "M24-07"]
+    }
+  },
+  "preExistingRejectedOgridAudit": [
+    { "case": "M24-01 (16x8 h1=0.01 g=1.3 AoA=0)", "cells": 136, "accepted": false, "rejectionReasons": ["effective growth rate 2.382 > 1.3 (numNormalLayers >= 21 gives ~1.3)"] },
+    { "case": "M24-04 (24x10 h1=0.005 g=1.25 AoA=0)", "cells": 250, "accepted": false, "rejectionReasons": ["effective growth rate 2.159 > 1.3 (numNormalLayers >= 28 gives ~1.25)"] },
+    { "case": "P5b Fine (24x16 h1=1e-3 g=1.15 AoA=10)", "cells": 400, "accepted": false, "rejectionReasons": ["effective growth rate 1.739 > 1.3 (numNormalLayers >= 52 gives ~1.15)"] },
+    { "case": "P5b Medium (16x11 h1=1e-3 g=1.15 AoA=10)", "cells": 187, "accepted": false, "rejectionReasons": ["max non-orthogonality 75.3 deg > 70", "effective growth rate 2.365 > 1.3 (numNormalLayers >= 52 gives ~1.15)"] },
+    { "case": "P5b Coarse (11x10 h1=1e-3 g=1.15 AoA=10)", "cells": 170, "accepted": false, "rejectionReasons": ["max non-orthogonality 75.3 deg > 70", "effective growth rate 2.623 > 1.3 (numNormalLayers >= 52 gives ~1.15)"] }
+  ],
+  "diffHunks": {
+    "Fvm3DTypes.ts": ["@@ -211,6 +211,7 @@ (added 'MESH_QUALITY_OR_ACCEPTANCE_INVALID')"],
+    "Fvm3DNavierStokesSolver.ts": [
+      "@@ -88,6 +88,7 @@ (optional InitialFlowFields3D.meshHash)",
+      "@@ -1435,6 +1436,234 @@ (pre-iteration ogridReport.accepted === false fail-closed gate with full typed monitors.reference & convergenceAudit)",
+      "@@ -1582,6 +1811,49 @@ (warm-start meshHash, length, and mean-flow finiteness validation)",
+      "@@ -4274,7 +4546,21 @@ (explicit !meshValid sub-reasons including LEGACY_HAS_DEGENERATE_CELLS)",
+      "@@ -4306,6 +4592,9 @@ (classify !meshValid as MESH_QUALITY_OR_ACCEPTANCE_INVALID)",
+      "@@ -4313,7 +4602,6 @@ (remove !meshValid from NUMERICAL_DIVERGENCE)"
+    ]
+  },
+  "sha256Manifest": {
+    "modified": {
+      "src/engine/cfd3d/Fvm3DTypes.ts": "d9bb05e0fbf474ab079bdede9fd230a8f19976bdad25e2ef0e35bd444ea6a2af",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "ff56b736f8f42c8be1724235e97e22949fba991336d33dd68a2b903c73be9454"
+    },
+    "preM025Backup": {
+      "Fvm3DTypes.ts": "d420948e0e9b3989f1c5ccdbc850861e6b72bd8850a150b23ad5bf6699e22211",
+      "Fvm3DNavierStokesSolver.ts": "eb678bec5a4de7329e2e3e6ae7d4c0d8a11fa2fed62ad2169e2f3a7c2e790811"
+    },
+    "added": {
+      "src/engine/validation/__tests__/Phase4Mission025MeshAcceptanceFailClosed.test.ts": "b5762528daf8b194f41623e9b784373b36a9ec77a0cd8824a9b1153fb4ce0bf5"
+    },
+    "unchanged": {
+      "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "3b83a7922400ec014e55b88830b1a68fe04817bdcf601c5aeca1ab34ea0d9bea",
+      "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1"
+    }
+  }
+}
