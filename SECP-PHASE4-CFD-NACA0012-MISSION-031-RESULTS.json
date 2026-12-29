@@ -1,0 +1,202 @@
+{
+  "missionId": "CFD-CLOSURE-REMEDIATION-002",
+  "missionName": "M031 — GCI Qualified Caller Migration & Regression Closure",
+  "parentMission": "M030 — CFD-CLOSURE-REMEDIATION-001",
+  "finalVerdict": "GCI_CALLER_MIGRATION_PARTIALLY_VERIFIED",
+  "m032Initiated": false,
+  "auditLanguage": [
+    "TAMPER-EVIDENT AND FAIL-CLOSED",
+    "NO COSMETIC CLOSURE",
+    "PRODUCTION QUALIFICATION NOT GRANTED"
+  ],
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "workspaceBaseline": {
+    "workspaceRoot": "/app/applet",
+    "gitDirPresent": false,
+    "gitBaselineStatus": "INPUT_MISSING",
+    "baselineMethod": "LIVE_SHA256_VERIFICATION_AGAINST_M030",
+    "diagnosticsGciEngineSha256": "5fb915159fbb519474d7e40fcfb24a763fa8802c66024855d5a475fc33dd34af"
+  },
+  "callerInventory": [
+    {
+      "path": "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts",
+      "callSite": "run() line 391 / 405",
+      "previousApi": "evaluateStrictContract() (no formalOrder, missing geometry/BC/scheme/wall/force/h1 metadata)",
+      "currentApi": "evaluateQualifiedContract() + synchronized evaluateStrictContract() with explicit formalOrder=1.0",
+      "classification": "UNPROVEN",
+      "reason": "firstCellHeight is held constant across Fine/Medium/Coarse unless caller overrides, so evaluateQualifiedContract fails closed with NON_SELF_SIMILAR_FIRST_LAYER_HEIGHT (GCI_INVALID). formalOrder=1.0 matches FIRST_ORDER_UPWIND.",
+      "migrationAction": "MIGRATED_FAIL_CLOSED_WITH_EXPLICIT_METADATA",
+      "verificationTest": "Phase4Mission031CallerMigration.test.ts#M31-05; Phase4CfdNaca0012RootCauseAndBfs001.test.ts#NACA-P0-3; Phase4CfdNumericalIntegrityRemediation001.test.ts#DEF-EUC-04"
+    },
+    {
+      "path": "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts",
+      "callSite": "runMeshRefinementStudy() line 311",
+      "previousApi": "evaluateScalarContract('Xr/H', ...) (no formalOrder)",
+      "currentApi": "evaluateScalarContract('Xr/H', ..., 1.0) + explicit DIAGNOSTIC_ONLY_NOT_QUALIFIED / isQualifiedGciEvidence=false",
+      "classification": "DIAGNOSTIC_ONLY",
+      "reason": "Observable 'Xr/H' is outside evaluateQualifiedContract ('CL' | 'CD' | 'Cm'). formalOrder=1.0 matches FIRST_ORDER_UPWIND.",
+      "migrationAction": "HARDENED_WITH_EXPLICIT_FORMAL_ORDER_AND_UNQUALIFIED_FLAG",
+      "verificationTest": "Phase4Mission031CallerMigration.test.ts#M31-04,M31-05"
+    },
+    {
+      "path": "src/engine/cfd3d/benchmarks/LidDrivenCavityBenchmark.ts",
+      "callSite": "runMeshRefinementStudy() line 264",
+      "previousApi": "evaluateScalarContract('minU_centerline', ...) (no formalOrder)",
+      "currentApi": "evaluateScalarContract('minU_centerline', ..., 1.0) + explicit DIAGNOSTIC_ONLY_NOT_QUALIFIED / isQualifiedGciEvidence=false",
+      "classification": "DIAGNOSTIC_ONLY",
+      "reason": "Observable 'minU_centerline' is outside evaluateQualifiedContract ('CL' | 'CD' | 'Cm'). formalOrder=1.0 matches FIRST_ORDER_UPWIND.",
+      "migrationAction": "HARDENED_WITH_EXPLICIT_FORMAL_ORDER_AND_UNQUALIFIED_FLAG",
+      "verificationTest": "Phase4Mission031CallerMigration.test.ts#M31-04,M31-05; Phase4CfdNumericalIntegrityRemediation001.test.ts#DEF-EUC-04"
+    },
+    {
+      "path": "src/components/InteractiveEngineeringWorkbench.tsx",
+      "callSite": "cfdFsiResult useMemo line 383",
+      "previousApi": "evaluateScalarContract('totalPressureDropPa', ...) + hardcoded 'OSCILLATORY_CONVERGENCE'",
+      "currentApi": "evaluateScalarContract('totalPressureDropPa', ...) (formalOrder omitted) + live classification + DIAGNOSTIC_ONLY_NOT_QUALIFIED / isQualifiedGciEvidence=false",
+      "classification": "DIAGNOSTIC_ONLY",
+      "reason": "Hardcoded illustrative oscillatory vector (0.0522, 0.0790, 0.0710) with no solver run, no mesh metadata, and no justified formalOrder.",
+      "migrationAction": "HARDENED_LIVE_CLASSIFICATION_NO_FABRICATED_ORDER",
+      "verificationTest": "Phase4Mission031CallerMigration.test.ts#M31-01,M31-05"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/mesh/HardAcceptanceGate069.ts",
+      "callSite": "evaluate() lines 234-235",
+      "previousApi": "solvers/mesh/GciEngine.calculate() (synthetic hardcoded constants)",
+      "currentApi": "solvers/mesh/GciEngine.calculate() (now marked legacyConstantR=true, isQualifiedGciEvidence=false)",
+      "classification": "DIAGNOSTIC_ONLY",
+      "reason": "Legacy PATCH-069 synthetic constant-r audit gate; does not feed ProductionQualificationGate.",
+      "migrationAction": "SAFEGUARDED_VIA_SECONDARY_ENGINE_UNQUALIFIED_FLAGS",
+      "verificationTest": "Phase4Mission031CallerMigration.test.ts#M31-03; HardAcceptanceGate069.test.ts"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/mesh/index.ts",
+      "callSite": "line 8 barrel export",
+      "previousApi": "export * from './GciEngine'",
+      "currentApi": "export * from './GciEngine' (inherits legacy deprecation metadata)",
+      "classification": "DIAGNOSTIC_ONLY",
+      "reason": "Re-export only.",
+      "migrationAction": "NO_EDIT_REQUIRED",
+      "verificationTest": "MeshFramework.test.ts; MeshAdversarial.test.ts"
+    },
+    {
+      "path": "qualification-003/** (6 standalone historical scripts)",
+      "callSite": "run_cfd_upgrade_004_acceptance.ts:153; run_engine_qualification_002_closure.ts:150; run_engine_qualification_002_final.ts:142; run_engine_qualification_003.ts:712; run_multidomain_qualification_002.ts:354; run_engine_qualification_004.ts:17 (unused import)",
+      "previousApi": "evaluateScalarContract() (no formalOrder)",
+      "currentApi": "UNMODIFIED (historical archived scripts)",
+      "classification": "UNPROVEN",
+      "reason": "Historical standalone scripts outside active runtime; note run_cfd_upgrade_004_acceptance.ts:156 passes r21=12/8, r32=16/12 (inverted order vs run_multidomain_qualification_002.ts:357).",
+      "migrationAction": "DEFERRED_HISTORICAL_ARCHIVE",
+      "verificationTest": "NOT_RUN"
+    }
+  ],
+  "assertionRemediation": {
+    "M28-05:804": {
+      "file": "src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts",
+      "originalAssertion": "expect(report.asymptoticRange).toBeLessThan(0.9);",
+      "originalBasis": "Deprecated constant-r formula omitting q(p) yielded p=5.308072, GCI_21=3.196771%, AR=0.880078 (< 0.9).",
+      "independentVariableR": {
+        "r21": 1.2085961306598951,
+        "r32": 1.2210278829367867,
+        "observedOrderP": 4.878126923799493,
+        "qTerm": -0.08145707930311916,
+        "phiExtrapolated": 0.010099020024508866,
+        "gci21Percent": 3.6465715701629735,
+        "gci32Percent": 8.79876219904523,
+        "asymptoticRange": 0.9575439219514008,
+        "f1OverF2Identity": 0.9575439219514008
+      },
+      "remediatedAssertions": [
+        "observedOrder toBeCloseTo(4.878126923799494, 6)",
+        "asymptoticRange toBeCloseTo(0.9575439219514008, 6)",
+        "asymptoticRange toBeCloseTo(f1/f2, 6)",
+        "legacyConstantRComparison.asymptoticRange toBeCloseTo(0.8800783202117722, 6) < 0.9",
+        "classification === 'GCI_INPUT_MISSING' (formalOrder omitted for mixed scheme)",
+        "contractValidationStatus === 'GCI_CONTRACT_FAIL', validated === false, physicalCaseStatus === 'UNPROVEN'"
+      ],
+      "inputVectorModified": false,
+      "toleranceRelaxed": false,
+      "verifiedExitCode": 0
+    },
+    "M29-03:396": {
+      "file": "src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts",
+      "originalAssertion": "expect(gci.contractValidationStatus).toBe('GCI_CONTRACT_PASS'); and expect(gci.extrapolatedObservable).toBeCloseTo(0.010008, 5);",
+      "originalBasis": "Legacy evaluateStrictContract lacked explicit formalOrder bounds (emitting PASS despite p>4.0 > formal 2.0) and used constant-r phiExt=0.01000837.",
+      "independentVariableR": {
+        "r21": 1.288352739875626,
+        "r32": 1.294595371020737,
+        "constantRObservedOrderP": 4.28176923857175,
+        "constantRPhiExtrapolated": 0.01000837493123979,
+        "constantRAsymptoticRange": 0.9274927517970554,
+        "observedOrderP": 4.16058099939173,
+        "qTerm": -0.030704792360179357,
+        "phiExtrapolated": 0.009997071871907027,
+        "gci21Percent": 3.019578414370889,
+        "gci32Percent": 8.290327190948549,
+        "asymptoticRange": 0.9567902069195806,
+        "f1OverF2Identity": 0.9567902069195783,
+        "biasOverLadson000805": 1.2418722822244754
+      },
+      "remediatedAssertions": [
+        "formalOrder: 2.0 supplied explicitly (LINEAR_UPWIND momentum; SST remains FIRST_ORDER_UPWIND)",
+        "classification === 'GCI_NON_ASYMPTOTIC'",
+        "contractValidationStatus === 'GCI_CONTRACT_FAIL', validated === false, isQualifiedGciEvidence === false, physicalCaseStatus === 'UNPROVEN'",
+        "observedOrder toBeCloseTo(4.16058099939173, 6)",
+        "extrapolatedObservable toBeCloseTo(0.009997071871907027, 6)",
+        "asymptoticRange toBeCloseTo(0.9567902069195806, 6)",
+        "legacyConstantRComparison.phiExtrapolated toBeCloseTo(0.01000837493123979, 6)"
+      ],
+      "inputVectorModified": false,
+      "toleranceRelaxed": false,
+      "verifiedExitCode": 0
+    }
+  },
+  "testExecutionLog": [
+    { "order": 1, "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission030GciContract.test.ts", "exitCode": 0, "passed": 7, "failed": 0, "skipped": 0, "duration": "412ms" },
+    { "order": 2, "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission031CallerMigration.test.ts", "exitCode": 0, "passed": 6, "failed": 0, "skipped": 0, "duration": "773ms" },
+    { "order": 3, "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts -t \"M28-05\"", "exitCode": 0, "passed": 1, "failed": 0, "skipped": 5, "duration": "1.50s" },
+    { "order": 4, "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts -t \"M29-03\"", "exitCode": 0, "passed": 1, "failed": 0, "skipped": 6, "duration": "1.24s", "note": "Initial post-edit run exited 1 revealing constant-r phiExt 0.010008 vs variable-r 0.00999707; fixed after independent tsx verification and re-run passed." },
+    { "order": 5, "command": "npx vitest run src/engine/cfd3d/solvers/mesh/__tests__/MeshFramework.test.ts", "exitCode": 0, "passed": 3, "failed": 0, "skipped": 0, "duration": "593ms" },
+    { "order": 6, "command": "npx vitest run src/engine/cfd3d/solvers/mesh/__tests__/MeshAdversarial.test.ts", "exitCode": 0, "passed": 5, "failed": 0, "skipped": 0, "duration": "358ms" },
+    { "order": 7, "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts -t \"M27-04\"", "exitCode": 0, "passed": 1, "failed": 0, "skipped": 7, "duration": "807ms" },
+    { "order": 8, "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts -t \"M27-05\"", "exitCode": 0, "passed": 1, "failed": 0, "skipped": 7, "duration": "623ms" },
+    { "order": 9, "command": "npx vitest run src/engine/cfd3d/solvers/mesh/__tests__/HardAcceptanceGate069.test.ts", "exitCode": 0, "passed": 10, "failed": 0, "skipped": 0, "duration": "844ms" },
+    { "order": 10, "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts -t \"M29-04|M29-05|M29-06\"", "exitCode": 0, "passed": 3, "failed": 0, "skipped": 4, "duration": "760ms" },
+    { "order": 11, "command": "npx vitest run tests/verification/Naca0012AdversarialVV.test.ts", "exitCode": 1, "passed": 13, "failed": 2, "skipped": 0, "duration": "510ms", "note": "Both rejections work (validated=false, meshConverged=false); legacy substring checks at lines 62 and 107 expect old phrasing." },
+    { "order": 12, "command": "npx vitest run src/engine/forensic/__tests__/ForensicTruthHardeningProofSuite.test.ts", "exitCode": 0, "passed": 14, "failed": 0, "skipped": 0, "duration": "2.82s" },
+    { "order": 13, "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts -t \"NACA-P0-3\"", "exitCode": 0, "passed": 1, "failed": 0, "skipped": 5, "duration": "955ms" },
+    { "order": 14, "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts -t \"DEF-EUC-04\"", "exitCode": 0, "passed": 1, "failed": 0, "skipped": 5, "duration": "902ms" },
+    { "order": 15, "command": "timeout 120 npx tsc --noEmit", "exitCode": 0, "duration": "~71s" },
+    { "order": 16, "command": "compile_applet (Vite build)", "exitCode": 0, "duration": "~6s" }
+  ],
+  "testsNotRun": [
+    "Phase4Mission020RepairVerification.test.ts (heavy beforeAll; M20-C01/C02 omit formalOrder)",
+    "Phase4Mission021ClosureVerification.test.ts (heavy beforeAll; M21-03 omits formalOrder)",
+    "Phase4Mission024–026 suites",
+    "Phase4Mission027NumericalClosure.test.ts (M27-01..03d)",
+    "Phase4Mission028TargetedRemediation.test.ts (M28-01..04, M28-06)",
+    "Phase4Mission029BenchmarkClosure.test.ts (M29-01a, M29-01b, M29-02)",
+    "Phase4CfdSstKomegaMathAudit003.test.ts (unchanged legacy BFS & 36x24 O-grid failures)",
+    "Live Naca0012SstBenchmark.run() multi-grid execution",
+    "Patch006 & full SST suites",
+    "qualification-003/** standalone scripts"
+  ],
+  "eslintStatus": {
+    "configured": false,
+    "packageLintScript": "timeout 120 tsc --noEmit",
+    "note": "ESLint is NOT installed or configured; do not claim ESLint passed."
+  },
+  "remainingBlockers": [
+    "Naca0012SstBenchmark holds firstCellHeight constant across Fine/Medium/Coarse unless caller scales h1, so evaluateQualifiedContract honestly fails closed with NON_SELF_SIMILAR_FIRST_LAYER_HEIGHT (UNPROVEN).",
+    "Naca0012AdversarialVV.test.ts lines 62 and 107 assert superseded rejection-message strings.",
+    "Phase4Mission020 (M20-C01/C02) and Phase4Mission021 (M21-03) omit formalOrder and were NOT_RUN due to heavy beforeAll loops.",
+    "qualification-003/** historical scripts remain unmigrated (run_cfd_upgrade_004_acceptance.ts:156 passes inverted r21/r32).",
+    "MathAudit003 unchanged legacy failures and heavy solver suites remain NOT_RUN.",
+    "ASME V&V 20-2009 full compliance is NOT claimed (missing experimental uncertainty u_D, iterative error isolation, and matched-condition physical validation)."
+  ],
+  "recommendedSingleNextAction": "In a separately authorized mission, update Naca0012AdversarialVV.test.ts:62,107 legacy message assertions and migrate M20-C01/M21-03 to explicit formalOrder, then run a dedicated self-similar radial-spacing NACA0012 GCI study if geometric self-similarity is approved."
+}

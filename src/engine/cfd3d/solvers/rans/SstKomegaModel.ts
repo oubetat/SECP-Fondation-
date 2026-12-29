@@ -504,6 +504,7 @@ export class SstKomegaModel implements TurbulenceModel {
       convectionScheme?: ScalarConvectionScheme;
       tvdLimiter?: TvdLimiterType;
       wallProductionConsistency?: boolean;
+      farfieldVelocity?: { x: number; y: number; z: number };
     }
   ): LinearSystem[] {
     return this.assembleTransportEquationsDetailed(
@@ -526,6 +527,7 @@ export class SstKomegaModel implements TurbulenceModel {
       convectionScheme?: ScalarConvectionScheme;
       tvdLimiter?: TvdLimiterType;
       wallProductionConsistency?: boolean;
+      farfieldVelocity?: { x: number; y: number; z: number };
     }
   ): SstTransportAssemblyDetailed {
     if (!state || state.validity === false) {
@@ -669,14 +671,34 @@ export class SstKomegaModel implements TurbulenceModel {
         area?: number;
         centroid?: { x: number; y: number; z: number };
         normal?: { x: number; y: number; z: number };
+        u_bc?: number;
+        v_bc?: number;
+        w_bc?: number;
       };
       if (f && f.neighborCellId === -1 && typeof f.faceId === 'number' && typeof f.boundaryType === 'string') {
         const owner = f.ownerCellId ?? 0;
-        if (f.boundaryType === 'SYMMETRY' || f.boundaryType === 'WALL_SLIP' || f.boundaryType === 'OUTLET' || f.boundaryType === 'PRESSURE_OUTLET') {
+        const isFarfieldType = f.boundaryType === 'FARFIELD' || f.boundaryType === 'PRESSURE_FARFIELD';
+        const isFarfieldOutflow = (() => {
+          if (!isFarfieldType) return false;
+          const ux = f.u_bc ?? convectionOptions?.farfieldVelocity?.x ?? u[owner]?.x ?? 0.0;
+          const uy = f.v_bc ?? convectionOptions?.farfieldVelocity?.y ?? u[owner]?.y ?? 0.0;
+          const uz = f.w_bc ?? convectionOptions?.farfieldVelocity?.z ?? u[owner]?.z ?? 0.0;
+          const nx = f.normal?.x ?? 0.0;
+          const ny = f.normal?.y ?? 0.0;
+          const nz = f.normal?.z ?? 0.0;
+          return (ux * nx + uy * ny + uz * nz) > 1e-9;
+        })();
+        if (
+          f.boundaryType === 'SYMMETRY' ||
+          f.boundaryType === 'WALL_SLIP' ||
+          f.boundaryType === 'OUTLET' ||
+          f.boundaryType === 'PRESSURE_OUTLET' ||
+          isFarfieldOutflow
+        ) {
           kBoundaryConditionTypes[f.faceId] = 'NEUMANN_ZERO';
           omegaBoundaryConditionTypes[f.faceId] = 'NEUMANN_ZERO';
           hasTypedBoundary = true;
-        } else if (f.boundaryType === 'INLET' || f.boundaryType === 'PRESSURE_INLET' || f.boundaryType === 'FARFIELD' || f.boundaryType === 'PRESSURE_FARFIELD') {
+        } else if (f.boundaryType === 'INLET' || f.boundaryType === 'PRESSURE_INLET' || isFarfieldType) {
           kBoundaryConditionTypes[f.faceId] = 'DIRICHLET';
           omegaBoundaryConditionTypes[f.faceId] = 'DIRICHLET';
           kBoundaryValues[f.faceId] = hasInletK ? Math.max(inletKVar![0], 1e-10) : Math.max(k[owner] ?? 1e-4, 1e-10);

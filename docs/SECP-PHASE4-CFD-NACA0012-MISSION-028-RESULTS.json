@@ -1,0 +1,256 @@
+{
+  "missionId": "M028",
+  "missionTitle": "SST Farfield Boundary Audit, Discretization Consistency & Drag Root-Cause Investigation",
+  "baseline": "M027 (NUMERICAL_CLOSURE_PARTIAL)",
+  "target": "NACA 0012 — SST k-omega — Re = 6e6",
+  "finalVerdict": "M028_REMEDIATION_VERIFIED",
+  "verdictScope": "TARGETED_NUMERICAL_REMEDIATION_AND_ROOT_CAUSE_ONLY_NOT_PHYSICAL_OR_PRODUCTION_CLOSURE",
+  "qualificationStatus": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultUpwindScheme": "FIRST_ORDER_UPWIND",
+    "defaultWallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+    "defaultSolverMode": "STEADY_SIMPLE",
+    "gciValidity": "INVALID"
+  },
+  "workstreams": {
+    "M028-01_FarfieldSstBoundaryAudit": {
+      "status": "DEFECT_CONFIRMED_AND_PATCHED_VERIFIED",
+      "rootCauseConfirmed": [
+        "SstKomegaModel.ts previously forced DIRICHLET (inletK/inletOmega) on ALL FARFIELD and PRESSURE_FARFIELD faces, while Fvm3DNavierStokesSolver.ts:164-177 treated outflow farfield faces as NEUMANN_ZERO.",
+        "ScalarTransportDiscretizer.ts:592 previously used face.u_bc instead of owner cell velocity config.u[owner] on NEUMANN_ZERO outflow faces carrying nominal freestream u_bc metadata."
+      ],
+      "patchesApplied": [
+        "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts (lines 507, 530, 680-706): Added optional farfieldVelocity to convectionOptions and routed FARFIELD/PRESSURE_FARFIELD outflow faces ((u_bc|farfieldVelocity|u[owner])·n > 1e-9) to NEUMANN_ZERO without Dirichlet k/omega values.",
+        "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts (lines 2333-2339): Passed farfieldVelocity (bcSpec?.inletVelocityMS ?? {x: referenceVelocityMS, y: 0, z: 0}) to sstModel.assembleTransportEquationsDetailed.",
+        "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts (lines 586-602): Used interior cell velocity config.u[owner] for boundary convective flux on non-wall NEUMANN_ZERO outflow/farfield-outflow faces (OUTLET, PRESSURE_OUTLET, FARFIELD, PRESSURE_FARFIELD)."
+      ],
+      "verificationEvidence": {
+        "m27OgridBaselineUnaffected": true,
+        "g1InOutHashPreserved": "5b28245a2ac8a6be9c7f9bc570f8e6106552177c3af521f1ed9920d48ce916b3",
+        "g1FarfieldVsInOutDiff": {
+          "iterations": 117,
+          "cd": 0.01212460183562272,
+          "maxAbsDiff_u": 0,
+          "maxAbsDiff_v": 0,
+          "maxAbsDiff_w": 0,
+          "maxAbsDiff_p": 0,
+          "maxAbsDiff_k": 0,
+          "maxAbsDiff_omega": 0,
+          "maxAbsDiff_nut": 0,
+          "forceStateHashIdentical": true
+        },
+        "blockLinearSystemParityPlusAndMinusX": {
+          "maxRhsDiff": 0,
+          "maxDiagDiff": 0,
+          "outflowGradientSignPreserved": true
+        },
+        "adversarialBoundaryCasesM28_01c": {
+          "zeroFlowAndTangential_uDotN_eq_0_finiteAndDirichlet": true,
+          "explicitFaceNormalFlip_switchesNeumannDirichlet": true,
+          "pressureFarfieldParity": true,
+          "mixedInletOutletWallNoSlip_bitwiseUnaffected": true
+        }
+      }
+    },
+    "M028-02_DiscretizationConsistency": {
+      "status": "VERIFIED_INTENTIONAL_STABILIZATION_RETAINED",
+      "tvdPromoted": false,
+      "g1AoA0Experiments": {
+        "alphaNut": 0.2,
+        "tol": 0.0002,
+        "baseline_MomLUW_SstFOU": {
+          "status": "CONVERGED",
+          "iterations": 117,
+          "cd": 0.012125,
+          "cdPressure": 0.005648,
+          "cdViscous": 0.006477,
+          "kRes": 6.28e-5,
+          "omRes": 2.18e-5,
+          "nutMaxOverMu": 281.21
+        },
+        "isolated_MomLUW_SstTVD_VanLeer": {
+          "status": "TURBULENCE_INSTABILITY",
+          "iterations": 250,
+          "cd": 0.012102,
+          "cdDeltaPercentVsBaseline": -0.19,
+          "kRes": 3.241e-3,
+          "omRes": 2.968e-3,
+          "nutUpdate": 1.680e-2,
+          "nutMaxOverMu": 326.59,
+          "tvdLimitedFacesLast": 224
+        },
+        "coupled_MomTVD_SstTVD_VanLeer": {
+          "status": "TURBULENCE_INSTABILITY",
+          "iterations": 250,
+          "cd": 0.014507,
+          "cdDeltaPercentVsBaseline": 19.65,
+          "cdPressure": 0.008203,
+          "cdViscous": 0.006304,
+          "kRes": 3.133e-3,
+          "omRes": 4.161e-3,
+          "nutMaxOverMu": 330.97
+        }
+      },
+      "rootExplanation": "ScalarTransportDiscretizer supports only FIRST_ORDER_UPWIND and BOUNDED_SECOND_ORDER_TVD (no LINEAR_UPWIND due to M-matrix positivity constraints). Fvm3DNavierStokesSolver.ts:2329 intentionally retains FIRST_ORDER_UPWIND for k/omega under LINEAR_UPWIND momentum because non-linear TVD limiter switching stalls steady convergence while shifting G1 Cd by only -0.19%."
+    },
+    "M028-03_AoA0DragRootCauseDecomposition": {
+      "status": "ROOT_CAUSE_DECOMPOSED_AND_VERIFIED",
+      "ladsonReferenceCd": 0.00805,
+      "ladsonBand": [0.0078, 0.0083],
+      "surfaceCpTapTableStatus": "INPUT_MISSING",
+      "referenceDynamicPressureTimesAreaN": 0.1225,
+      "gridsAlphaNut005": [
+        {
+          "label": "G1_32x30",
+          "cells": 990,
+          "iterations": 197,
+          "cd": 0.012125,
+          "cdPressure": 0.005648,
+          "cdViscous": 0.006477,
+          "cdPressureTE": 0.000499,
+          "teCp": -0.1979,
+          "cdPressureBodyNoTE": 0.005149,
+          "rawForcesN": {
+            "fxPressureN": 0.0006918510503608582,
+            "fxPressureTeN": 0.0000611275,
+            "fxPressureBodyNoTeN": 0.0006307525,
+            "fxViscousN": 0.0007934119115507158
+          },
+          "cfWetted": 0.003173,
+          "schlichtingCf": 0.003264,
+          "upperReversedFaces": 0,
+          "lowerReversedFaces": 0,
+          "wallAreaM2": 0.408269,
+          "wallClosureNorm": 2.5e-18
+        },
+        {
+          "label": "G2_40x36",
+          "cells": 1476,
+          "iterations": 215,
+          "cd": 0.010864,
+          "cdPressure": 0.004262,
+          "cdViscous": 0.006602,
+          "cdPressureTE": 0.000550,
+          "teCp": -0.2181,
+          "cdPressureBodyNoTE": 0.003713,
+          "rawForcesN": {
+            "fxPressureN": 0.0005221187506093786,
+            "fxPressureTeN": 0.000067375,
+            "fxPressureBodyNoTeN": 0.0004548425,
+            "fxViscousN": 0.0008086867300532501
+          },
+          "cfWetted": 0.003234,
+          "upperReversedFaces": 0,
+          "lowerReversedFaces": 0,
+          "wallAreaM2": 0.408301
+        },
+        {
+          "label": "G3_48x44",
+          "cells": 2156,
+          "iterations": 232,
+          "cd": 0.010402,
+          "cdPressure": 0.003724,
+          "cdViscous": 0.006678,
+          "cdPressureTE": 0.000623,
+          "teCp": -0.2472,
+          "cdPressureBodyNoTE": 0.003102,
+          "rawForcesN": {
+            "fxPressureN": 0.00045619,
+            "fxPressureTeN": 0.0000763175,
+            "fxPressureBodyNoTeN": 0.000379995,
+            "fxViscousN": 0.000818055
+          },
+          "cfWetted": 0.003271,
+          "schlichtingCf": 0.003264,
+          "cfDeltaPercentVsSchlichting": 0.21,
+          "upperReversedFaces": 0,
+          "lowerReversedFaces": 0,
+          "wallAreaM2": 0.408318,
+          "wallClosureNorm": 2.3e-18
+        }
+      ],
+      "m96FeasibilityBenchmark": {
+        "grid": "96x56 (5432 cells, 21825 faces)",
+        "ogridAccepted": true,
+        "growthRateEffective": 1.1615,
+        "maxNonOrthogonalityDeg": 52.79,
+        "measured3IterSeconds": 13.28,
+        "projected250IterSeconds": 1107,
+        "fullSolveExecuted": false,
+        "reason": "Exceeds tool execution timeout (>360s)."
+      },
+      "conclusion": "Viscous skin-friction drag is within +0.21% of Schlichting flat-plate theory on G3 with zero spurious TE separation and machine-zero wall area closure. Excess drag (+0.00235 vs Ladson on G3) is 100% pressure drag: 26.5% from finite blunt TE base (trailingEdgeGapFraction=0.0025) and 73.5% from coarse O-grid body pressure integration & cell-center wall pressure evaluation (CD_p_body_noTE decreases monotonically 0.005149 -> 0.003713 -> 0.003102). Note: Root-cause attribution does NOT constitute experimental physical validation."
+    },
+    "M028-04_AlphaNutProvenance": {
+      "status": "VERIFIED",
+      "sources": {
+        "Fvm3DTypes_ts_line131_jsdoc": "1.0 (stale documentation comment only)",
+        "Fvm3DNavierStokesSolver_ts_line2649_runtimeFallback": 0.3,
+        "M018_to_M027_naca0012Studies": 0.05,
+        "M27_01_fastG1Determinism": 0.2,
+        "Mission023_historicalSlowDrift": 0.03
+      },
+      "g1ConvergedCdDiff_005_vs_020": 6.2e-9
+    },
+    "M028-05_GciAndMeshFamilyValidity": {
+      "status": "VERIFIED_GCI_INVALID_DOCUMENTED",
+      "m027EstimateClassified": "INVALID_AS_ASYMPTOTIC_PROOF",
+      "gciEngineContractStatus": "GCI_CONTRACT_FAIL",
+      "physicalCaseStatus": "UNPROVEN",
+      "observedViolations": [
+        "Anisotropic refinement ratios across N_s (32->40->48) and N_n (30->36->44).",
+        "First-layer height ratios (1.3333, 1.2857) mismatch area refinement ratios (r32=1.2210, r21=1.2086).",
+        "Non-constant effective radial growth rate (1.2951 -> 1.2438 -> 1.1964).",
+        "Fixed dimensional trailingEdgeGapFraction=0.0025, farFieldRadius=10.0, and localizedWallSpacing.",
+        "Wall-face regime shift across grids and asymptoticRange=0.8801 (constant-r) / 0.9575 (variable-r) with apparent p=4.8781 > 2."
+      ]
+    }
+  },
+  "verificationRuns": {
+    "src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts": { "passed": 6, "failed": 0, "total": 6, "durationSec": 116.42, "exitCode": 0 },
+    "src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts": { "passed": 8, "failed": 0, "total": 8, "durationSec": 218.08, "exitCode": 0 },
+    "src/engine/validation/__tests__/Phase4Mission026ProductionClosure.test.ts": { "passed": 6, "failed": 0, "total": 6, "exitCode": 0 },
+    "src/engine/validation/__tests__/Phase4Mission025MeshAcceptanceFailClosed.test.ts": { "passed": 7, "failed": 0, "total": 7, "exitCode": 0 },
+    "src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts": { "passed": 9, "failed": 0, "total": 9, "exitCode": 0 },
+    "src/engine/validation/__tests__/Phase4SstBoundedSecondOrder001.test.ts": { "passed": 9, "failed": 0, "total": 9, "exitCode": 0 },
+    "src/engine/validation/__tests__/Phase4SstEndToEndMms001.test.ts": { "passed": 7, "failed": 0, "total": 7, "exitCode": 0 },
+    "src/engine/validation/__tests__/Phase4SstWallBcRemediation001.test.ts": { "passed": 6, "failed": 0, "total": 6, "exitCode": 0 },
+    "src/engine/cfd3d/__tests__/SECP082AdversarialEngine.test.ts": { "passed": 5, "failed": 0, "total": 5, "exitCode": 0 },
+    "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts": { "passed": 8, "failed": 2, "total": 10, "exitCode": 1, "note": "Preserves exact 2 legacy M025/M027 baseline failures (BFS 1.5897 vs 2.7101, 36x24 unaccepted O-grid)." }
+  },
+  "buildAndLintStatus": {
+    "tscNoEmit": "PASS (exitCode=0)",
+    "compileApplet": "PASS",
+    "lintAppletScript": "timeout 120 tsc --noEmit",
+    "eslintStatus": "LINT_NOT_CONFIGURED"
+  },
+  "sha256Manifest": {
+    "modifiedInM028": {
+      "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": {
+        "before": "3b83a7922400ec014e55b88830b1a68fe04817bdcf601c5aeca1ab34ea0d9bea",
+        "after": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b"
+      },
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": {
+        "before": "831f1260cb0b985f56a55ca8dda2d5bd91d19fa26181beb2f0cbe19cfd1db283",
+        "after": "f135fa0c6697af3340a993feab054c6539aec0f9aa4361b0231766e4958ac2e8"
+      },
+      "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": {
+        "before": "4ce5e57ecca9ed2dd361eb92f9cd442093e6ab469854f81dcd81209e00ebcbf9",
+        "after": "3e6efa0bc4ec797d255b02dfd69f138aea110682045a03fcbca7d7addd636db9"
+      }
+    },
+    "unchangedCoreFiles": {
+      "src/engine/cfd3d/Fvm3DTypes.ts": "d9bb05e0fbf474ab079bdede9fd230a8f19976bdad25e2ef0e35bd444ea6a2af",
+      "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32",
+      "src/engine/cfd3d/diagnostics/GciEngine.ts": "d913166c25a13780c1ab33c58d114740f4d1a55aa7ba426c01f81d7fdccb0c3f",
+      "src/engine/cfd3d/mesh/UnifiedMeshAcceptanceContract.ts": "6ca9f650242bbbd87f057bb8fefca2622a545ef64dfdaf2b15519468b0ff2e91",
+      "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+      "src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts": "129e8e3183297bbcc908670752abae2ec993310b4881c007e10953dc64458fdf"
+    },
+    "addedInM028": {
+      "src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts": "0a55fb0e4c1869476f9b659e9c3af882a0240783b5d8bb57d6594f7b249f3b72"
+    }
+  }
+}

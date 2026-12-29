@@ -259,6 +259,8 @@ export class LidDrivenCavityBenchmark {
     }
     const r21 = gridSizes[2] / gridSizes[1];
     const r32 = gridSizes[1] / gridSizes[0];
+    // Explicit formalOrder = 1.0 matches configured convection scheme FIRST_ORDER_UPWIND.
+    // Scalar observable 'minU_centerline' is outside evaluateQualifiedContract ('CL' | 'CD' | 'Cm'): DIAGNOSTIC_ONLY.
     const gciMinU = GciEngine.evaluateScalarContract(
       'minU_centerline',
       levels[2].minU,
@@ -268,11 +270,14 @@ export class LidDrivenCavityBenchmark {
       r32,
       levels[2].converged,
       levels[1].converged,
-      levels[0].converged
+      levels[0].converged,
+      1.0
     );
     return {
       reference: GHIA_1982_CAVITY_RE100.citation,
       levels,
+      gciQualificationStatus: 'DIAGNOSTIC_ONLY_NOT_QUALIFIED' as const,
+      isQualifiedGciEvidence: false as const,
       gciMinU
     };
   }

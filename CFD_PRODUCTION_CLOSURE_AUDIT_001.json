@@ -1,0 +1,425 @@
+{
+  "mission_id": "CFD-PRODUCTION-CLOSURE-AUDIT-001",
+  "title": "Independent Production Qualification Readiness, M029 Forensic Audit & Closure Assessment",
+  "mission_type": "READ_ONLY_INDEPENDENT_AUDIT",
+  "priority": "CRITICAL",
+  "audited_at": "2026-12-29T05:31:30-08:00",
+  "baseline_snapshot_ref": "M029_STATE_SNAPSHOT.md",
+  "baseline_mission_verdict": "M029_REMEDIATION_PARTIAL",
+  "final_verdict": "PRODUCTION_CLOSURE_BLOCKED",
+  "m030_generated_or_initiated": false,
+  "read_only_compliance": {
+    "solver_sources_modified": false,
+    "tests_modified": false,
+    "assertions_or_tolerances_modified": false,
+    "gates_modified": false,
+    "m029_artifacts_modified": false,
+    "synthetic_or_fabricated_data_introduced": false
+  },
+  "frozen_invariants": {
+    "productionCapable": false,
+    "productionCapable_source_lines": [
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1050",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1594",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1657",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:5118",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:5152"
+    ],
+    "physicalQualification": "NOT_PROVEN",
+    "physicalQualification_source_lines": [
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1047",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1593",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1656",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:5117",
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:5151"
+    ],
+    "thermalQualification": "UNPROVEN",
+    "thermalQualification_source_lines": [
+      "src/engine/cfd3d/qualification/ProductionQualificationGate.ts:71",
+      "src/engine/cfd3d/qualification/ProductionQualificationGate.ts:142",
+      "src/engine/cfd3d/qualification/ProductionQualificationGate.ts:195"
+    ],
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "defaultConvectionScheme_source_lines": [
+      "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts:581"
+    ]
+  },
+  "domain_verdicts": {
+    "step_0_state_snapshot": "SNAPSHOT_COMPLETE_NO_GIT_REPO",
+    "step_1_m029_patch_audit": "PATCH_PARTIALLY_VERIFIED",
+    "step_2_m029_numerical_evidence": "PARTIAL_PRE_ROLLBACK_HEAVY_TESTS_UNREVERIFIED",
+    "step_3_narrow_scope_defensibility": "NARROW_SCOPE_DEFINABLE_BUT_UNQUALIFIED",
+    "step_5_gci_verdict": "GCI_INVALID",
+    "step_6_validation_verdict": "VALIDATION_INVALID",
+    "step_6_tm4074_raw_data_status": "INPUT_MISSING",
+    "step_7_physical_qualification": "NOT_PROVEN",
+    "step_7_thermal_qualification": "UNPROVEN",
+    "step_12_final_verdict": "PRODUCTION_CLOSURE_BLOCKED"
+  },
+  "m029_patch_audit": {
+    "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+    "line": 4605,
+    "pre_m029_m028_sha256": "f135fa0c6697af3340a993feab054c6539aec0f9aa4361b0231766e4958ac2e8",
+    "live_sha256": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a",
+    "git_diff_available": false,
+    "git_status": "INPUT_MISSING",
+    "exact_change": {
+      "before": "!nutFieldUpdatePassed ||",
+      "after": "(!nutFieldUpdatePassed && (residualTrend !== 'DECREASING' || lastNutFieldUpdate > 0.05)) ||"
+    },
+    "false_positive_convergence_risk": "NONE_CONFIRMED",
+    "strictAllChecksPassed_guard_line": 4532,
+    "strictAllChecksPassed_still_requires_nutFieldUpdatePassed": true,
+    "independent_findings": [
+      "Change is strictly confined to post-loop steadyConvergenceStatus labeling (lines 4583-4616); iteration equations, tolerances, and strictAllChecksPassed (line 4532) are untouched.",
+      "residualTrend (lines 4511-4519) is a 2-point ratio on outerResidualHistory[len-20] vs outerResidualHistory[len-1] (momentum/velocity history), not nutFieldUpdate monotonicity. If velocity residuals decrease >10% over the final 20 iterations while nutFieldUpdate stalls in (2e-4, 0.05], classification shifts from TURBULENCE_INSTABILITY to MAX_ITERATIONS_REACHED (still strictly converged=false).",
+      "M29-01a (189.95s), M29-01b (198.74s), and M29-02 (184.66s) were executed pre-rollback during M029 and were NOT re-run after the sandbox rollback recovery or during this read-only audit."
+    ],
+    "verdict": "PATCH_PARTIALLY_VERIFIED"
+  },
+  "narrow_qualification_scope": {
+    "proposed_scope": "2D-extruded steady incompressible RANS (Menter 2003 SST k-omega, wall functions) external aerodynamics on NACA0012 at Re=6e6, AoA=0 deg (and optionally AoA=10 deg only once LUW/fine-grid convergence and drag bias are closed), isothermal (thermal excluded).",
+    "is_defensible_in_principle": true,
+    "is_currently_qualified": false,
+    "gate_compatibility_note": "ProductionQualificationGate.ts:78-87,139 requires thermalQualification=PASS to set productionCapable=true; an isothermal narrow-scope qualification requires an explicit scoped gate contract rather than weakening or faking thermalQualification."
+  },
+  "solver_implementation_verification": [
+    {
+      "item": "Fail-closed steady convergence gating (strictAllChecksPassed)",
+      "status": "VERIFIED",
+      "source_ref": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:4522-4540",
+      "notes": "Requires continuity, momentum, velocity, pressure, Poisson, mesh validity, force/Cm stability, strict turbulence residuals, nutFieldUpdatePassed, wall compatibility, non-growing trend, zero clipping, and finiteness."
+    },
+    {
+      "item": "M029 convergence status classifier nutFieldUpdatePassed guard",
+      "status": "PARTIALLY_VERIFIED",
+      "source_ref": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:4511-4519,4601-4616",
+      "notes": "Fail-closed preserved; residualTrend couples nutFieldUpdate classification to outer momentum history rather than nut-specific monotonicity; heavy tests M29-01a/M29-01b not re-run post-rollback."
+    },
+    {
+      "item": "SST scalar convection scheme routing consistency",
+      "status": "PARTIALLY_VERIFIED",
+      "source_ref": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:2329-2340; src/engine/cfd3d/solvers/rans/SstKomegaModel.ts:581",
+      "notes": "Default scalarScheme is FIRST_ORDER_UPWIND; under LINEAR_UPWIND momentum, SST k/omega deliberately stays on FIRST_ORDER_UPWIND unless BOUNDED_SECOND_ORDER_TVD is selected."
+    },
+    {
+      "item": "NACA0012 trailing-edge gap control",
+      "status": "FAIL",
+      "source_ref": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts:265,306-310",
+      "notes": "Polynomial coefficient -0.1015*x^4 inherently leaves existingGap=0.00252*c; extraGap=Math.max(0.0, requestedGap-existingGap) makes trailingEdgeGapFraction < 0.00252 a silent no-op."
+    },
+    {
+      "item": "9-stage fail-closed ProductionQualificationGate",
+      "status": "VERIFIED",
+      "source_ref": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts:1-202",
+      "notes": "Fail-closed on stage missing, revision mismatch (marks INVALID), or non-PASS; defaults thermalQualification to UNPROVEN and blocks productionCapable unless all 8 evaluated stages PASS."
+    },
+    {
+      "item": "GciEngine ASME V&V 20 variable-r and asymptotic validity enforcement",
+      "status": "FAIL",
+      "source_ref": "src/engine/cfd3d/diagnostics/GciEngine.ts:128-178",
+      "notes": "Uses constant-r formula (Math.log(r21)) instead of ASME V&V 20 variable-r fixed-point iteration; does not reject super-convergent/non-asymptotic p>2.5 or r<1.30."
+    },
+    {
+      "item": "Hard-locked safety invariants (productionCapable, physicalQualification, thermalQualification)",
+      "status": "VERIFIED",
+      "source_ref": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:1047-1050,1593-1594,1656-1657,5117-5118,5151-5152",
+      "notes": "Verified live via grep; thermalQualification defaults to UNPROVEN in ProductionQualificationGate.ts."
+    },
+    {
+      "item": "Version control & reproducible revision identity (.git)",
+      "status": "INPUT_MISSING",
+      "source_ref": "/app/applet/.git",
+      "notes": "No .git directory exists; git status and git diff are unavailable. Audit relies on SHA-256 digests."
+    },
+    {
+      "item": "Static code linting (ESLint)",
+      "status": "INPUT_MISSING",
+      "source_ref": "package.json:11",
+      "notes": "package.json defines \"lint\": \"timeout 120 tsc --noEmit\" (TypeScript check only); ESLint is not installed or configured. Contradicts M029 JSON line 344 note claiming \"Script not found 'lint'\"."
+    }
+  ],
+  "numerical_verification_and_gci_audit": {
+    "gci_verdict": "GCI_INVALID",
+    "m027_non_self_similar_family": {
+      "r32": 1.221,
+      "r21": 1.2086,
+      "external_asme_variable_r": {
+        "observed_order_p": 4.8781,
+        "extrapolated_cd": 0.010099,
+        "gci_21_percent": 3.6466,
+        "gci_32_percent": 8.7988,
+        "asymptotic_range": 0.9575
+      },
+      "gci_engine_constant_r": {
+        "observed_order_p": 5.3081,
+        "extrapolated_cd": 0.010136,
+        "gci_fine_percent": 3.1968,
+        "asymptotic_range": 0.8801,
+        "contract_status": "GCI_CONTRACT_FAIL"
+      },
+      "root_cause_of_discrepancy": "GciEngine.ts:144 uses constant-r formula (r = r21) instead of variable-r fixed-point iteration; both p values far exceed formal order 2.0."
+    },
+    "m029_self_similar_family": {
+      "levels": ["32x31 (1023 cells)", "42x40 (1720 cells)", "54x52 (2860 cells)"],
+      "cd_values": [0.012076196059863785, 0.010707201501908953, 0.010244545540541087],
+      "y_plus_max_shift": [180.941897149141, 157.0797200359187, 126.49448531596053],
+      "r21": 1.288352739875626,
+      "r32": 1.2945953710207372,
+      "observed_order_p": 4.28176923857175,
+      "extrapolated_cd": 0.01000837493123979,
+      "gci_fine_percent": 2.8816628366613464,
+      "asymptotic_range": 0.9274927517970545,
+      "gci_engine_contract_status": "GCI_CONTRACT_PASS",
+      "why_invalid_for_qualification": [
+        "observed_order p=4.2818 exceeds formal 2nd-order spatial accuracy (p_formal=2.0), indicating super-convergent/non-asymptotic regime.",
+        "Refinement ratios r21=1.2884 and r32=1.2946 are below ASME V&V 20 suggested floor 1.30.",
+        "First-cell y+ max shifted from 180.94 to 126.49 under fixed blunt trailing-edge gap (0.00252*c), confounding wall-function error with spatial error.",
+        "Extrapolated Cd=0.010008 remains +24.3% above Ladson 0.00805.",
+        "M29-03 verified geometry/GCI contract math post-rollback, NOT a fresh post-rollback re-solve of the 3 levels inside M29-03 itself."
+      ]
+    }
+  },
+  "experimental_validation_audit": {
+    "verdict": "VALIDATION_INVALID",
+    "aoa_0_deg": {
+      "reference_label": "LADSON_1988_NACA0012 (NASA TM-4074, M=0.15, tripped)",
+      "reference_cd": 0.00805,
+      "m027_g3_cd": 0.0104025,
+      "m027_g3_error_pct": 29.22,
+      "m029_54x52_cd": 0.010244545540541087,
+      "m029_54x52_error_pct": 27.26,
+      "m029_extrapolated_cd": 0.01000837493123979,
+      "m029_extrapolated_error_pct": 24.33,
+      "drivers_identified": "Blunt open TE base (0.00252*c gap) + coarse body pressure discretization; R=10 -> R=20 changes Cd by <0.5% (pre-rollback M29-02 record)."
+    },
+    "aoa_10_deg": {
+      "reference_cl": 1.075,
+      "reference_cd": 0.0119,
+      "m029_40x34_fou_claimed_iter_273": {
+        "evidence_provenance": "PRE_ROLLBACK_M029_RECORD_NOT_RERUN_POST_ROLLBACK",
+        "cl": 1.0283739865613446,
+        "cd": 0.10772970914231429,
+        "cd_ratio_vs_ladson": 9.0529,
+        "cd_error_pct": 805.29
+      },
+      "m029_40x34_luw": "LIMIT_CYCLE_OSCILLATION_TURBULENCE_INSTABILITY (M24-06 pre-rollback record)",
+      "m029_m72_72x44_fou": "UNPROVEN (exceeds 360s single-call runner budget)"
+    },
+    "cp_provenance": {
+      "LADSON_1988_TM4074_raw_cp_and_polars": "INPUT_MISSING",
+      "GREGORY_OREILLY_1970_metadata": "INPUT_MISSING",
+      "available_nasa_tmr_datasets": [
+        {
+          "dataset": "CP_Ladson.dat (NASA TM-100526)",
+          "sha256": "547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8",
+          "caveat": "M=0.3, AR=1.333, free transition (not incompressible tripped TM-4074)"
+        },
+        {
+          "dataset": "CP_Gregory_expdata.dat (R&M 3726)",
+          "sha256": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c",
+          "caveat": "Re=2.88e6 (vs solver Re=6e6), photocopy digitized, upper surface only"
+        }
+      ]
+    }
+  },
+  "regression_and_legacy_failure_classification": [
+    {
+      "suite": "Phase4Mission029BenchmarkClosure (M29-03..06)",
+      "result": "PASS (4 passed, 3 skipped, 1.27s, exit 0) — LIVE AUDIT RUN",
+      "classification": "VERIFIED_SUBSET"
+    },
+    {
+      "suite": "Phase4Mission029BenchmarkClosure (M29-01a, M29-01b, M29-02)",
+      "result": "PRE_ROLLBACK_PASS_ONLY (not re-run post-rollback or during audit)",
+      "classification": "NARROW_SCOPE_BLOCKER"
+    },
+    {
+      "suite": "Phase4CfdSstKomegaMathAudit003",
+      "result": "FAIL (8 passed, 2 failed, 13.20s, exit 1) — LIVE AUDIT RUN",
+      "failures": [
+        "line 482:22 — BFS reattachment length expected 2.7100895374132508 to be close to 1.5897 (pre-Patch006 historical snapshot)",
+        "line 612:20 — NACA0012 36x24 O-grid sstDiagnosticCapture[100] undefined because M025 fail-closed gate rejects mesh (growthRateEffective > 1.3)"
+      ],
+      "classification": "OPEN_UNRELATED_DEFECT"
+    },
+    {
+      "suite": "Phase4Mission024ProductionClosure",
+      "result": "PRE_ROLLBACK_PARTIAL_FAIL (5 passed, 2 failed, exit 1; M24-06 PASSED, M24-01/M24-04 legacy failures)",
+      "classification": "GENERAL_CFD_BLOCKER"
+    },
+    {
+      "suite": "Phase4Mission028TargetedRemediation / M027 subset / M026 / M025 / Patch006 / SST suites",
+      "result": "PRE_ROLLBACK_PASS_RECORDED_NOT_RERUN_POST_ROLLBACK",
+      "classification": "UNCLASSIFIED"
+    }
+  ],
+  "operational_readiness_anomalies": [
+    "No .git repository: revision linkage, git diff, and immutable commit provenance are absent.",
+    "package.json:11 defines \"lint\": \"timeout 120 tsc --noEmit\"; ESLint is not installed/configured, and M029 JSON line 344 inaccurately reported \"Script not found 'lint'\".",
+    "docs/SECP-PHASE4-CFD-NACA0012-MISSION-027-RESULTS.json:293 records SstKomegaModel.ts SHA-256 as 3b83a7922400ec014e55b88830b1a68fe04817bdcf601c5aeca1ab34ea0d9bea, sharing an identical 40-char suffix with ScalarTransportDiscretizer.ts (3e6efa0bc4ec797d255b88830b1a68fe04817bdcf601c5aeca1ab34ea0d9bea) — manual manifest copy/paste typo; live SstKomegaModel.ts matches M028 (8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b).",
+    "M029 sandbox RPC::DEADLINE_EXCEEDED rollback (899.55s) left heavy test suites (M29-01a/01b/02, M28, M24-06, M25, M26, Patch006, SST) without post-rollback live execution records."
+  ],
+  "qualification_evidence_matrix": [
+    { "layer": "1. Build / TypeCheck / Lint", "status": "PARTIAL", "evidence": "tsc --noEmit and compile_applet passed post-rollback in M029; ESLint not configured (package.json:11 runs tsc --noEmit)." },
+    { "layer": "2. Source & Gate Implementation", "status": "PARTIAL", "evidence": "strictAllChecksPassed & ProductionQualificationGate fail-closed verified; GciEngine variable-r/p bounds FAIL; AirfoilMeshGenerator open-TE gap no-op FAIL; SST scalar scheme mixed under LUW." },
+    { "layer": "3. Deterministic Regression Suite", "status": "PARTIAL", "evidence": "Live M29-03..06 PASS; live MathAudit003 8/10 FAIL (exit 1); heavy suites and M29-01a/01b/02 pre-rollback only." },
+    { "layer": "4. Numerical Convergence", "status": "PARTIAL", "evidence": "AoA=0 deg converged on 3 grids in M027/M029 records; AoA=10 deg 40x34 FOU claimed iter-273 pre-rollback only; LUW oscillates; m72 exceeds 360s runner budget." },
+    { "layer": "5. Grid Convergence (GCI / ASME V&V 20)", "status": "GCI_INVALID", "evidence": "M027 GciEngine AR=0.8801 FAIL (p=5.31); M029 p=4.2818 > 2.0, r<1.30, y+ shifted 180.9->126.5, blunt TE fixed." },
+    { "layer": "6. Experimental Validation", "status": "VALIDATION_INVALID", "evidence": "AoA=0 deg Cd +27.3%..+29.2% (extrapolated +24.3%); AoA=10 deg FOU Cd 9.05x (+805.3%); TM-4074 raw Cp/polars INPUT_MISSING." },
+    { "layer": "7. Physical & Thermal Qualification", "status": "NOT_PROVEN", "evidence": "physicalQualification=NOT_PROVEN; thermalQualification=UNPROVEN; 3D/compressibility/transition/thermal physics unvalidated." },
+    { "layer": "8. Operational Readiness & Provenance", "status": "PARTIAL_BLOCKED", "evidence": "No .git repository, M029 rollback gaps, M027 JSON hash typo, no ESLint, no immutable CI artifact store." }
+  ],
+  "definitive_blocker_register": [
+    {
+      "blocker_id": "BLK-001",
+      "description": "GCI invalidity: GciEngine uses constant-r formula (line 144) and fails to enforce asymptotic order bounds (p<=2.5) or r>=1.30; M029 p=4.2818 and M027 p=4.8781/5.3081 are super-convergent/non-asymptotic with shifting y+.",
+      "severity": "CRITICAL",
+      "domain": "NUMERICAL_VERIFICATION",
+      "available_evidence": "GciEngine.ts:128-178; M027 JSON; M029 JSON M029_03",
+      "missing_evidence": "ASME V&V 20 variable-r implementation, constant-y+ self-similar 3-grid study with r>=1.30 and p in [0.5, 2.5].",
+      "exact_acceptance_condition": "GciEngine implements variable-r fixed-point order, enforces r>=1.30 & asymptotic p checks, and a fresh constant-y+ 3-grid study yields valid asymptotic order and AR in [0.9, 1.1].",
+      "narrow_scope_blocker": true,
+      "general_cfd_blocker": true,
+      "concrete_closure_action": "Implement ASME V&V 20 variable-r solver + strict rejection guards in GciEngine.ts; run 3-level constant-y+ NACA0012 family.",
+      "independent_verification": "Independent unit test against published ASME V&V 20 Table 1 reference + independent re-run of 3-grid Cd/Cl outputs.",
+      "external_dependency": "Sufficient compute budget for fine grid (r>=1.30).",
+      "status": "OPEN"
+    },
+    {
+      "blocker_id": "BLK-002",
+      "description": "AoA=0 deg drag over-prediction: G3 Cd=0.0104025 (+29.2%), M029 54x52 Cd=0.0102445 (+27.3%), extrapolated Cd=0.010008 (+24.3%) vs Ladson 0.00805.",
+      "severity": "CRITICAL",
+      "domain": "EXPERIMENTAL_VALIDATION",
+      "available_evidence": "M027 report; M029 JSON M029_02/M029_03",
+      "missing_evidence": "Closed/sharp TE mesh study and higher-order/wall-resolved validation closing drag error to acceptable tolerance.",
+      "exact_acceptance_condition": "AoA=0 deg Cd agrees with authentic incompressible tripped NACA0012 reference within pre-agreed engineering tolerance (e.g. <=5% or documented RANS uncertainty band) with zero empirical calibration.",
+      "narrow_scope_blocker": true,
+      "general_cfd_blocker": true,
+      "concrete_closure_action": "Fix TE gap control defect (BLK-004), evaluate consistent 2nd-order/TVD SST scheme and finer boundary-layer resolution.",
+      "independent_verification": "Reproducible cold-start solve compared against TM-4074 / NASA TMR official reference curves.",
+      "external_dependency": "Authentic TM-4074 polar dataset (BLK-005).",
+      "status": "OPEN"
+    },
+    {
+      "blocker_id": "BLK-003",
+      "description": "AoA=10 deg accuracy and convergence failure: 40x34 FOU Cd=0.10773 (9.05x Ladson 0.0119, +805.3%) and pre-rollback only; 40x34 LUW exhibits turbulence limit-cycle oscillation; m72 exceeds 360s runner budget.",
+      "severity": "CRITICAL",
+      "domain": "NUMERICAL_CONVERGENCE",
+      "available_evidence": "M029 JSON M029_01",
+      "missing_evidence": "Post-rollback rerun of M29-01a/M29-01b; converged LUW/TVD and fine-grid (m72+) AoA=10 deg solutions matching lift/drag physics.",
+      "exact_acceptance_condition": "AoA=10 deg achieves strict steady convergence on LUW/TVD across refined mesh levels with physically credible Cl/Cd vs Ladson/TMR, OR AoA=10 deg is formally excluded from narrow scope.",
+      "narrow_scope_blocker": true,
+      "general_cfd_blocker": true,
+      "concrete_closure_action": "Diagnose LUW limit-cycle instability and increase/optimize solver performance for m72+; re-verify post-rollback.",
+      "independent_verification": "Standalone execution logs + cold-start bitwise determinism hashes.",
+      "external_dependency": "Compute runtime budget >520s or solver performance speedup.",
+      "status": "OPEN"
+    },
+    {
+      "blocker_id": "BLK-004",
+      "description": "NACA0012 trailing-edge gap control silent no-op: polynomial -0.1015*x^4 produces existingGap=0.00252*c; Math.max(0, requestedGap-existingGap) ignores requests <0.00252*c.",
+      "severity": "MAJOR",
+      "domain": "SOLVER_IMPLEMENTATION",
+      "available_evidence": "AirfoilMeshGenerator.ts:265,306-310",
+      "missing_evidence": "True sharp/closed TE option (-0.1036*x^4 or explicit scaling) and TE-gap sensitivity study.",
+      "exact_acceptance_condition": "Mesh generator explicitly honors requested trailingEdgeGapFraction including 0 (sharp/closed) or rejects unachievable gap requests fail-closed.",
+      "narrow_scope_blocker": true,
+      "general_cfd_blocker": true,
+      "concrete_closure_action": "Support explicit closed-TE polynomial/tapering flag in AirfoilMeshGenerator.ts with unit tests verifying actual TE area matches request.",
+      "independent_verification": "Unit test asserting computed trailing-edge patch area == requestedGap * chord * span.",
+      "external_dependency": "None",
+      "status": "OPEN"
+    },
+    {
+      "blocker_id": "BLK-005",
+      "description": "Missing primary experimental benchmark data: LADSON_1988_NACA0012 (TM-4074, M=0.15, tripped) raw Cp taps & pointwise polars, and GREGORY_OREILLY_1970 metadata are INPUT_MISSING.",
+      "severity": "CRITICAL",
+      "domain": "EXPERIMENTAL_VALIDATION",
+      "available_evidence": "NASA TMR TM-100526 (M=0.3 free-transition) and Gregory R&M 3726 (Re=2.88e6 photocopy upper-only) in NasaTmrCpReferenceData.ts",
+      "missing_evidence": "Authentic digitized TM-4074 tripped M=0.15 polar and surface Cp tap tables with source checksums.",
+      "exact_acceptance_condition": "Matched-condition authentic experimental dataset archived with provenance metadata and SHA-256 checksum, or benchmark contract explicitly updated and independently approved for TMR TM-100526 compressible/transition conditions.",
+      "narrow_scope_blocker": true,
+      "general_cfd_blocker": false,
+      "concrete_closure_action": "Acquire and verify official NASA TM-4074 / TMR tabulated data or formally align test conditions.",
+      "independent_verification": "Source citation check + hash match against archived raw download.",
+      "external_dependency": "NASA TM-4074 / TMR external primary data.",
+      "status": "OPEN"
+    },
+    {
+      "blocker_id": "BLK-006",
+      "description": "Incomplete post-rollback verification matrix: M29-01a, M29-01b, M29-02, M28, M24-06, M25, M26, Patch006, and SST suites lack post-rollback execution logs after M029 899.55s RPC::DEADLINE_EXCEEDED rollback.",
+      "severity": "CRITICAL",
+      "domain": "OPERATIONAL_READINESS",
+      "available_evidence": "Live audit verified M29-03..06 (4/4 pass) and MathAudit003 (8/10 fail); M029 JSON recorded pre-rollback results.",
+      "missing_evidence": "Current-revision isolated test execution logs + exit codes + duration for each suite on current SHA-256 tree.",
+      "exact_acceptance_condition": "All required regression and M029 suites re-executed cleanly in bounded single-suite runs against the exact audited SHA-256 tree with persisted stdout/exit-code logs.",
+      "narrow_scope_blocker": true,
+      "general_cfd_blocker": true,
+      "concrete_closure_action": "Run each suite individually (<200s per invocation) and record hashes and exit codes in an immutable manifest.",
+      "independent_verification": "SHA-256 verification before and after test execution confirming zero drift.",
+      "external_dependency": "None",
+      "status": "OPEN"
+    },
+    {
+      "blocker_id": "BLK-007",
+      "description": "Missing version control (.git), missing ESLint configuration (package.json:11 only runs tsc --noEmit), M029 JSON lint reporting discrepancy, and M027 JSON line 293 SstKomegaModel.ts hash typo.",
+      "severity": "MAJOR",
+      "domain": "OPERATIONAL_READINESS",
+      "available_evidence": "NO_GIT_DIR; package.json:11; M027 JSON:293; M029 JSON:344",
+      "missing_evidence": "Git commit/tag provenance, working static linter (ESLint), automated manifest hash generation.",
+      "exact_acceptance_condition": "Repository initialized under VCS with immutable commit SHAs, real ESLint configured (or docs accurately stating tsc-only), and manifests generated programmatically (no manual hash edits).",
+      "narrow_scope_blocker": false,
+      "general_cfd_blocker": true,
+      "concrete_closure_action": "Enable VCS tracking, automate sha256sum manifest emission in CI/scripts, reconcile M029 lint note.",
+      "independent_verification": "Scripted hash verification against git HEAD commit tree.",
+      "external_dependency": "Environment/platform VCS availability.",
+      "status": "OPEN"
+    },
+    {
+      "blocker_id": "BLK-008",
+      "description": "M029 patch residualTrend coupling nuance: Fvm3DNavierStokesSolver.ts:4605 uses outer momentum residualTrend (2-point history ratio, lines 4511-4519) instead of nutFieldUpdate monotonicity to distinguish TURBULENCE_INSTABILITY vs MAX_ITERATIONS_REACHED.",
+      "severity": "MINOR",
+      "domain": "SOLVER_IMPLEMENTATION",
+      "available_evidence": "Fvm3DNavierStokesSolver.ts:4511-4519,4605",
+      "missing_evidence": "Dedicated nutFieldUpdate trend check + targeted unit test covering stalled nut update during decreasing velocity residual.",
+      "exact_acceptance_condition": "Classifier inspects nutFieldUpdate trend directly (or documents momentum-coupled behavior explicitly) with unit test coverage.",
+      "narrow_scope_blocker": false,
+      "general_cfd_blocker": false,
+      "concrete_closure_action": "Add dedicated nutFieldUpdateTrend check or explicit diagnostic sub-reason.",
+      "independent_verification": "Unit test asserting exact status on synthetic stalled-nut/decreasing-velocity history.",
+      "external_dependency": "None",
+      "status": "OPEN"
+    },
+    {
+      "blocker_id": "BLK-009",
+      "description": "Legacy test suite failures remain open: MathAudit003 8/10 (exit 1: BFS 2.7101 vs stale 1.5897; rejected 36x24 O-grid missing sstDiagnosticCapture[100]) and Phase4Mission024ProductionClosure 5/7 (exit 1: M24-01/M24-04 legacy failures).",
+      "severity": "MAJOR",
+      "domain": "REGRESSION",
+      "available_evidence": "Live MathAudit003 output (exit 1, 13.20s); M029 JSON M24 record",
+      "missing_evidence": "Formal disposition separating historical snapshot assertions from active regressions (without weakening real physics assertions).",
+      "exact_acceptance_condition": "Active suites pass cleanly or legacy historical snapshot tests are explicitly archived/versioned with documented engineering sign-off (never silently skipped or weakened).",
+      "narrow_scope_blocker": false,
+      "general_cfd_blocker": true,
+      "concrete_closure_action": "Audit and formally archive stale pre-Patch006/pre-M025 historical tests with traceability to replacement M27/M28 tests.",
+      "independent_verification": "Independent audit verifying no active physical/numerical assertion was weakened.",
+      "external_dependency": "Engineering authority sign-off.",
+      "status": "OPEN"
+    },
+    {
+      "blocker_id": "BLK-010",
+      "description": "Physical and thermal qualification unproven; ProductionQualificationGate.ts:78-87,139 bundles thermalQualification into productionCapable=allPass with no separate isothermal narrow-scope gate contract.",
+      "severity": "CRITICAL",
+      "domain": "PHYSICAL_QUALIFICATION",
+      "available_evidence": "ProductionQualificationGate.ts:1-202; Fvm3DNavierStokesSolver.ts:1047-1050,5117-5118,5151-5152",
+      "missing_evidence": "Multi-case physical validation envelope and explicit isothermal narrow-scope qualification contract approved by independent authority.",
+      "exact_acceptance_condition": "Separate isothermal narrow-scope gate contract approved without altering thermalQualification=UNPROVEN, OR full thermal/physical qualification completed.",
+      "narrow_scope_blocker": true,
+      "general_cfd_blocker": true,
+      "concrete_closure_action": "Define explicit scoped qualification envelope artifact while keeping global productionCapable=false and thermalQualification=UNPROVEN.",
+      "independent_verification": "Independent sign-off checking scope limits are strictly enforced fail-closed.",
+      "external_dependency": "Independent qualification approval authority.",
+      "status": "OPEN"
+    }
+  ]
+}

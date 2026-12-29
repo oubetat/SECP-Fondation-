@@ -379,6 +379,7 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
     const r21 = 1.3333;
     const R_mono = (dpMed - dpFine) / (dpCoarse - dpMed); // -0.2985
 
+    // DIAGNOSTIC_ONLY illustrative vector: formalOrder is intentionally omitted (no solver provenance).
     const gciReport = GciEngine.evaluateScalarContract(
       'totalPressureDropPa',
       dpFine, dpMed, dpCoarse,
@@ -395,7 +396,9 @@ export const InteractiveEngineeringWorkbench: React.FC = () => {
       dpFine,
       R_mono,
       meshConverged: gciReport.meshConverged,
-      classification: 'OSCILLATORY_CONVERGENCE',
+      isQualifiedGciEvidence: gciReport.isQualifiedGciEvidence,
+      qualificationStatus: 'DIAGNOSTIC_ONLY_NOT_QUALIFIED' as const,
+      classification: gciReport.classification,
       fsiStatus: '1WAY_PARTITIONED_VERIFIED',
       fsiMeshRecomputationStatus: 'QUARANTINED'
     };

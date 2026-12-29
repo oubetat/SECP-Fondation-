@@ -1,0 +1,318 @@
+{
+  "manifest_id": "CFD-PRODUCTION-CLOSURE-AUDIT-001-EVIDENCE-MANIFEST",
+  "mission_id": "CFD-PRODUCTION-CLOSURE-AUDIT-001",
+  "generated_at": "2026-12-29T05:32:30-08:00",
+  "final_verdict": "PRODUCTION_CLOSURE_BLOCKED",
+  "frozen_invariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "evidence_items": [
+    {
+      "evidence_id": "EV-SRC-001",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "sha256": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Modified in M029 (line 4605) from M028 hash f135fa0c6697af3340a993feab054c6539aec0f9aa4361b0231766e4958ac2e8",
+      "supports": ["BLK-008", "Step 1 PATCH_PARTIALLY_VERIFIED", "Frozen invariants lines 1047-1050,1593-1594,1656-1657,5117-5118,5151-5152"]
+    },
+    {
+      "evidence_id": "EV-SRC-002",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "sha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Matches M028 report; note M027 JSON line 293 recorded typo 3b83a7922400ec014e55b88830b1a68fe04817bdcf601c5aeca1ab34ea0d9bea",
+      "supports": ["BLK-007", "Default scalarScheme FIRST_ORDER_UPWIND at line 581"]
+    },
+    {
+      "evidence_id": "EV-SRC-003",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "sha256": "3e6efa0bc4ec797d255b88830b1a68fe04817bdcf601c5aeca1ab34ea0d9bea",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Matches M028 report",
+      "supports": ["BLK-007 suffix collision comparison"]
+    },
+    {
+      "evidence_id": "EV-SRC-004",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/geometry/AirfoilGeometryEngine.ts",
+      "sha256": "12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Baseline recorded in M029_STATE_SNAPSHOT.md",
+      "supports": ["BLK-004"]
+    },
+    {
+      "evidence_id": "EV-SRC-005",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "sha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Baseline recorded in M029_STATE_SNAPSHOT.md",
+      "supports": ["BLK-004 open TE gap no-op at lines 265,306-310"]
+    },
+    {
+      "evidence_id": "EV-SRC-006",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/mesh/UnifiedMeshAcceptanceContract.ts",
+      "sha256": "6ca9f650242bbbd87f057bb8fefca2622a545ef64dfdaf2b15519468b0ff2e91",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["Mesh acceptance contract"]
+    },
+    {
+      "evidence_id": "EV-SRC-007",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/diagnostics/GciEngine.ts",
+      "sha256": "d913166c25a13780c1ab33c58d114740f4d1a55aa7ba426c01f81d7fdccb0c3f",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["BLK-001", "Step 5 GCI_INVALID (line 144 constant-r formula)"]
+    },
+    {
+      "evidence_id": "EV-SRC-008",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "sha256": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["Wall shear contract"]
+    },
+    {
+      "evidence_id": "EV-SRC-009",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+      "sha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["BLK-010", "Fail-closed 9-stage gate, thermalQualification default UNPROVEN"]
+    },
+    {
+      "evidence_id": "EV-SRC-010",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "sha256": "d9bb05e0fbf474ab079bdede9fd230a8f19976bdad25e2ef0e35bd444ea6a2af",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["Type contracts"]
+    },
+    {
+      "evidence_id": "EV-SRC-011",
+      "category": "SOURCE_FILE",
+      "path": "src/engine/cfd3d/Fvm3DMeshGenerator.ts",
+      "sha256": "7cdbfb47620c82f78328c698edf7b36a6f86e4e306c91c72ec92a21285c8b347",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["Mesh generator baseline"]
+    },
+    {
+      "evidence_id": "EV-REF-001",
+      "category": "REFERENCE_DATA_SOURCE",
+      "path": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts",
+      "sha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Baseline recorded in M029_STATE_SNAPSHOT.md",
+      "supports": ["BLK-005", "NASA TMR TM-100526 & Gregory R&M 3726 provenance caveats"]
+    },
+    {
+      "evidence_id": "EV-REF-002",
+      "category": "REFERENCE_DATA_SOURCE",
+      "path": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+      "sha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Baseline recorded in M029_STATE_SNAPSHOT.md",
+      "supports": ["BLK-005", "TM-4074 INPUT_MISSING"]
+    },
+    {
+      "evidence_id": "EV-TEST-001",
+      "category": "TEST_SUITE",
+      "path": "src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts",
+      "sha256": "228c1faea1ded4f7992623e1e276de8b469e65c161f708554d992ad8bdc6fe3b",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Created during M029; untouched in audit",
+      "supports": ["EV-CMD-002", "BLK-006"]
+    },
+    {
+      "evidence_id": "EV-TEST-002",
+      "category": "TEST_SUITE",
+      "path": "src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts",
+      "sha256": "0a55fb0e4c1869476f9b659e9c3af882a0240783b5d8bb57d6594f7b249f3b72",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Matches M028 report",
+      "supports": ["BLK-006"]
+    },
+    {
+      "evidence_id": "EV-TEST-003",
+      "category": "TEST_SUITE",
+      "path": "src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts",
+      "sha256": "129e8e3183297bbcc908670752abae2ec993310b4881c007e10953dc64458fdf",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["BLK-006"]
+    },
+    {
+      "evidence_id": "EV-TEST-004",
+      "category": "TEST_SUITE",
+      "path": "src/engine/validation/__tests__/Phase4Mission026ProductionClosure.test.ts",
+      "sha256": "e7cecab8e7c1c4a06d2305d694550f035037c7d11bf66e375c09196f8502646d",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["BLK-006"]
+    },
+    {
+      "evidence_id": "EV-TEST-005",
+      "category": "TEST_SUITE",
+      "path": "src/engine/validation/__tests__/Phase4Mission025MeshAcceptanceFailClosed.test.ts",
+      "sha256": "b5762528daf8b194f41623e9b784373b36a9ec77a0cd8824a9b1153fb4ce0bf5",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "baseline_comparison": "Baseline recorded in audit",
+      "supports": ["BLK-006"]
+    },
+    {
+      "evidence_id": "EV-TEST-006",
+      "category": "TEST_SUITE",
+      "path": "src/engine/validation/__tests__/Phase4Mission024ProductionClosure.test.ts",
+      "sha256": "451473f8ee5690a2f202c36d237c7351bb50b602593333780bd2dc25e37d2176",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["BLK-006", "BLK-009"]
+    },
+    {
+      "evidence_id": "EV-TEST-007",
+      "category": "TEST_SUITE",
+      "path": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+      "sha256": "fb0f91a96139316ce796f4ce7916f4d66519a2067171c13914098b0f9da86c3b",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "baseline_comparison": "Matches M027 JSON",
+      "supports": ["EV-CMD-003", "BLK-009"]
+    },
+    {
+      "evidence_id": "EV-DOC-001",
+      "category": "HISTORICAL_MISSION_ARTIFACT",
+      "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-027-REPORT.md",
+      "sha256": "f3ab227cd744312457543fec2763afd851589c52568ede6fdfe9af60ac494c61",
+      "provenance": "LIVE_DISK_STEP0_SNAPSHOT",
+      "supports": ["M027 baseline comparison"]
+    },
+    {
+      "evidence_id": "EV-DOC-002",
+      "category": "HISTORICAL_MISSION_ARTIFACT",
+      "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-027-RESULTS.json",
+      "sha256": "5f0471a57ab22db969ea67d87872ca589ffb80e7e445c76b69290e12d7960fc9",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "supports": ["BLK-001", "BLK-007 line 293 SstKomegaModel.ts hash typo"]
+    },
+    {
+      "evidence_id": "EV-DOC-003",
+      "category": "HISTORICAL_MISSION_ARTIFACT",
+      "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-028-REPORT.md",
+      "sha256": "11cbdcb52a8bd444e771e683b9c4611f5349c6a3fbed16df07ee5a530413d8e2",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "supports": ["M028 baseline SHA-256 verification"]
+    },
+    {
+      "evidence_id": "EV-DOC-004",
+      "category": "HISTORICAL_MISSION_ARTIFACT",
+      "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-029-REPORT.md",
+      "sha256": "aaf0615c4b65e066ac0286fbf17514190a3775d3e80ff7207fb53d160a6f75bf",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "supports": ["M029 claimed results & rollback disclosure"]
+    },
+    {
+      "evidence_id": "EV-DOC-005",
+      "category": "HISTORICAL_MISSION_ARTIFACT",
+      "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-029-RESULTS.json",
+      "sha256": "0d95cae9f44134b36c19f609c686ad1a5782f1671ce6a6f37e89a6a4bfafc39a",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "supports": ["M029 numerical records", "BLK-007 line 344 lint note discrepancy"]
+    },
+    {
+      "evidence_id": "EV-DOC-006",
+      "category": "AUDIT_SNAPSHOT",
+      "path": "M029_STATE_SNAPSHOT.md",
+      "sha256": "57c18065831e0c490c4538754258f967dcd094607ff1c72fd2cdc8a914671c56",
+      "provenance": "LIVE_DISK_AUDIT_RUN",
+      "supports": ["Step 0 freeze & preservation"]
+    }
+  ],
+  "live_commands_executed_in_audit": [
+    {
+      "command_id": "EV-CMD-001",
+      "command": "grep -nE \"productionCapable|physicalQualification|thermalQualification\" src/engine/cfd3d/Fvm3DNavierStokesSolver.ts && echo \"---SST---\" && grep -n \"FIRST_ORDER_UPWIND\" src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "exit_code": 0,
+      "summary": "Confirmed productionCapable: false and physicalQualification: 'NOT_PROVEN' at lines 1047/1050, 1593/1594, 1656/1657, 5117/5118, 5151/5152; confirmed SstKomegaModel.ts:581 defaults to FIRST_ORDER_UPWIND."
+    },
+    {
+      "command_id": "EV-CMD-002",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts -t \"M29-03|M29-04|M29-05|M29-06\"",
+      "exit_code": 0,
+      "duration_sec": 1.27,
+      "summary": "1 passed (4 passed | 3 skipped of 7): M29-03, M29-04, M29-05, M29-06 passed live on disk."
+    },
+    {
+      "command_id": "EV-CMD-003",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+      "exit_code": 1,
+      "duration_sec": 13.20,
+      "summary": "1 failed (8 passed | 2 failed of 10): line 482:22 BFS expected 2.7100895374132508 to be close to 1.5897; line 612:20 sstDiagnosticCapture[100] undefined on rejected 36x24 O-grid."
+    },
+    {
+      "command_id": "EV-CMD-004",
+      "command": "grep -rn \"thermalQualification\" src/engine/cfd3d/ src/engine/benchmark/ && grep -nE \"it\\(\" src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts && sed -n '280,315p' docs/SECP-PHASE4-CFD-NACA0012-MISSION-027-RESULTS.json",
+      "exit_code": 0,
+      "summary": "Confirmed thermalQualification locked to UNPROVEN in ProductionQualificationGate.ts, exact M29 test names/timeouts, and M027 JSON line 293 SstKomegaModel.ts hash copy/paste typo."
+    },
+    {
+      "command_id": "EV-CMD-005",
+      "command": "sha256sum [10 files] && nl -ba src/engine/cfd3d/Fvm3DNavierStokesSolver.ts | sed -n '4505,4620p'",
+      "exit_code": 0,
+      "summary": "Captured live SHA-256 digests and verbatim lines 4505-4620 confirming residualTrend (4511-4519), strictAllChecksPassed (4522-4540), and line 4605 patch."
+    }
+  ],
+  "historical_pre_rollback_records_not_rerun_in_audit": [
+    "M29-01a (189.95s, pre-rollback M029 pass — AoA=10 deg 40x34 FOU iter-250 MAX_ITERATIONS_REACHED)",
+    "M29-01b (198.74s, pre-rollback M029 pass — AoA=10 deg 40x34 FOU iter-273 CONVERGED, Cl=1.02837, Cd=0.10773)",
+    "M29-02 (184.66s, pre-rollback M029 pass — AoA=0 deg G1 drag root-cause decomposition, R=10 vs R=20, FOU CdP inflation)",
+    "Phase4Mission028TargetedRemediation (117.07s, pre-rollback M029 record: 6/6 pass)",
+    "Phase4Mission027NumericalClosure subset (37.48s, pre-rollback M029 record: 4/4 pass)",
+    "Phase4Mission026ProductionClosure (30.55s, pre-rollback M029 record: 6/6 pass)",
+    "Phase4Mission025MeshAcceptanceFailClosed (31.71s, pre-rollback M029 record: 7/7 pass)",
+    "Phase4Mission024ProductionClosure (136.94s, pre-rollback M029 record: 5 passed, 2 failed, exit 1)",
+    "Phase4CfdWallTreatmentAndRelaxationPatch006 (18.80s, pre-rollback M029 record: 9/9 pass)",
+    "Phase4SstBoundedSecondOrder001 (36.75s, pre-rollback M029 record: 7/7 pass)",
+    "Phase4SstEndToEndMms001 (1.50s, pre-rollback M029 record: 9/9 pass)",
+    "Phase4SstWallBcRemediation001 (18.39s, pre-rollback M029 record: 6/6 pass)",
+    "SECP082AdversarialEngine (1.88s, pre-rollback M029 record: 5/5 pass)"
+  ],
+  "input_missing_declarations": [
+    {
+      "item": "Git repository (.git, git status, git diff, immutable commit SHAs)",
+      "status": "INPUT_MISSING",
+      "impact": "No commit-level diff provenance; relies on SHA-256 checksums."
+    },
+    {
+      "item": "LADSON_1988_NACA0012 (NASA TM-4074, M=0.15, tripped) raw surface Cp tap tables and pointwise polar files",
+      "status": "INPUT_MISSING",
+      "impact": "Prevents matched-condition experimental validation for incompressible tripped NACA0012."
+    },
+    {
+      "item": "GREGORY_OREILLY_1970_NACA0012 complete metadata/provenance",
+      "status": "INPUT_MISSING",
+      "impact": "Incomplete reference dataset provenance."
+    },
+    {
+      "item": "ESLint static linter dependency and configuration",
+      "status": "INPUT_MISSING",
+      "impact": "package.json:11 runs timeout 120 tsc --noEmit only (TypeScript check, no ESLint)."
+    },
+    {
+      "item": "NACA0012 AoA=10 deg m72 (72x44) full converged solve (~520s+ needed vs 360s runner budget)",
+      "status": "INPUT_MISSING",
+      "impact": "Fine-grid AoA=10 deg convergence remains UNPROVEN."
+    }
+  ]
+}

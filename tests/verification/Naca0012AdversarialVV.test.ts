@@ -59,7 +59,12 @@ describe('NACA0012 CFD V&V Adversarial Protection Suite', () => {
     expect(report.numericallyValid).toBe(true);
     expect(report.meshConverged).toBe(false);
     expect(report.validated).toBe(false);
-    expect(report.rejectionReason).toContain('Non-monotonic mesh convergence');
+    expect(report.classification).toBe('GCI_OSCILLATORY');
+    expect(report.contractValidationStatus).toBe('GCI_CONTRACT_FAIL');
+    expect(report.isQualifiedGciEvidence).toBe(false);
+    expect(report.monotonicityRatio).not.toBeNull();
+    expect(report.monotonicityRatio as number).toBeLessThan(0);
+    expect(report.rejectionReason).toContain('OSCILLATORY_CONVERGENCE');
   });
 
   // 2. Unconverged force history
@@ -104,7 +109,12 @@ describe('NACA0012 CFD V&V Adversarial Protection Suite', () => {
 
     expect(report.meshConverged).toBe(false);
     expect(report.validated).toBe(false);
-    expect(report.rejectionReason).toContain('failed solver convergence');
+    expect(report.classification).toBe('GCI_INVALID');
+    expect(report.contractValidationStatus).toBe('GCI_CONTRACT_FAIL');
+    expect(report.isQualifiedGciEvidence).toBe(false);
+    expect(report.prerequisitesPassed).toBe(false);
+    expect(report.prerequisiteFailureReasons).toContain('GRID_FINE_NOT_CONVERGED');
+    expect(report.rejectionReason).toContain('GRID_FINE_NOT_CONVERGED');
   });
 
   // 3. Invalid refinement ratios (r < 1.1)

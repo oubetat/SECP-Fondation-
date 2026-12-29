@@ -306,6 +306,8 @@ export class BackwardFacingStepBenchmark {
 
     const r21 = Math.sqrt(results[2].cells / results[1].cells);
     const r32 = Math.sqrt(results[1].cells / results[0].cells);
+    // Explicit formalOrder = 1.0 matches configured convection scheme FIRST_ORDER_UPWIND.
+    // Scalar observable 'Xr/H' is outside evaluateQualifiedContract ('CL' | 'CD' | 'Cm'): DIAGNOSTIC_ONLY.
     const gci = GciEngine.evaluateScalarContract(
       'Xr/H',
       results[2].xrOverH,
@@ -315,12 +317,15 @@ export class BackwardFacingStepBenchmark {
       r32,
       results[2].converged && results[2].xrOverH > 0,
       results[1].converged && results[1].xrOverH > 0,
-      results[0].converged && results[0].xrOverH > 0
+      results[0].converged && results[0].xrOverH > 0,
+      1.0
     );
 
     return {
       reference: DRIVER_SEEGMILLER_1985_BFS,
       levels: results,
+      gciQualificationStatus: 'DIAGNOSTIC_ONLY_NOT_QUALIFIED' as const,
+      isQualifiedGciEvidence: false as const,
       gci
     };
   }

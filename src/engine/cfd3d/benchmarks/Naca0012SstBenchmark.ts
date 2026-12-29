@@ -7,7 +7,7 @@
 import { HashUtility } from '../HashUtility';
 import { AirfoilMeshGenerator } from '../mesh/AirfoilMeshGenerator';
 import { Fvm3DNavierStokesSolver } from '../Fvm3DNavierStokesSolver';
-import { GciEngine, GridSolutionEvidence, StrictGciReport } from '../diagnostics/GciEngine';
+import { GciEngine, GridSolutionEvidence, QualifiedGciReport, StrictGciReport } from '../diagnostics/GciEngine';
 import { DomainBindingTestUtility } from '../../crossdomain/DomainBindingTestUtility';
 import { LADSON_1988_NACA0012 } from '../../benchmark/cfd/AuthoritativeReferenceData';
 import {
@@ -307,10 +307,19 @@ export class Naca0012SstBenchmark {
     const wallCoords = fvmMesh.faces
       .filter(f => f.boundaryType === 'WALL')
       .map(f => [Number(f.centroid.x.toFixed(6)), Number(f.centroid.y.toFixed(6))]);
+    const canonicalGeometryId = `NACA0012_CHORD_${chord}_SPAN_${spanM}_FF_10`;
+    const boundaryConditionSignature = `AOA=${options.aoa}|RE=${options.re}|UINF=${Uinf}|FF=10.0|WALL=NO_SLIP`;
     const evidence: GridSolutionEvidence = {
       meshHash,
       solutionStateHash: solution.solutionStateHash || '',
       geometryHash: HashUtility.sha256(JSON.stringify({ airfoil: 'NACA0012', wallCoords })),
+      canonicalGeometryId,
+      boundaryConditionSignature,
+      convectionScheme: config.upwindScheme,
+      turbulenceScheme: config.turbulenceScheme,
+      wallTreatmentCompatible: solution.turbulence?.wallTreatmentEvidence?.compatible,
+      forceStabilityPassed: solution.convergenceAudit?.forceStabilityPassed,
+      firstLayerHeight: firstCellHeight,
       CL: solution.monitors.liftCoefficientCl,
       CD: solution.monitors.dragCoefficientCd,
       Cm: solution.monitors.pitchingMomentCm,
@@ -376,15 +385,35 @@ export class Naca0012SstBenchmark {
     const coarseNy = Math.max(Math.round(options.ny / 2.25), 10);
     const coarseResult = this.solveGridLevel('Coarse', coarseNx, coarseNy, options);
 
-    // 4. Calculate ASME V&V 20 Multi-Grid Strict GCI
+    // 4. Calculate Variable-r Qualified & Strict GCI Contracts
+    // Explicit formalOrder = 1.0 matches configured convection scheme FIRST_ORDER_UPWIND (no hidden default).
+    // Note: firstCellHeight is held constant across levels here unless callers supply scaled h1, so
+    // evaluateQualifiedContract honestly fails closed with NON_SELF_SIMILAR_FIRST_LAYER_HEIGHT (UNPROVEN).
     const r21 = mediumResult.evidence.characteristicLength / fineResult.evidence.characteristicLength;
     const r32 = coarseResult.evidence.characteristicLength / mediumResult.evidence.characteristicLength;
+    const declaredFormalOrder = 1.0;
 
-    const strictGci = GciEngine.evaluateStrictContract({
+    const qualifiedGci: QualifiedGciReport = GciEngine.evaluateQualifiedContract({
       coarse: coarseResult.evidence,
       medium: mediumResult.evidence,
       fine: fineResult.evidence,
-      refinementRatios: { r21, r32 }
+      refinementRatios: { r21, r32 },
+      observable: 'CL',
+      formalOrder: declaredFormalOrder,
+      provenance: {
+        sourceRevision: 'M031',
+        datasetId: 'SECP-CFD-BENCHMARK-NACA0012-001',
+        inputOrigin: 'LIVE_SOLVER_EXECUTION'
+      }
+    });
+
+    const strictGci: StrictGciReport = GciEngine.evaluateStrictContract({
+      coarse: coarseResult.evidence,
+      medium: mediumResult.evidence,
+      fine: fineResult.evidence,
+      refinementRatios: { r21, r32 },
+      observable: 'CL',
+      formalOrder: declaredFormalOrder
     });
 
     const fineSol = fineResult.solution;
@@ -430,6 +459,7 @@ export class Naca0012SstBenchmark {
         iterations: fineSol.totalIterations,
         status: fineSol.converged ? 'CONVERGED' : 'NOT_CONVERGED',
         gci: strictGci,
+        qualifiedGci,
         multiGridComparison: {
           fine: {
             grid: `${options.nx}x${options.ny}`,
@@ -521,6 +551,7 @@ export class Naca0012SstBenchmark {
       },
       verdict:
         fineSol.converged &&
+        qualifiedGci.isQualifiedGciEvidence &&
         strictGci.validated &&
         outletScalingInvariant &&
         Math.abs(fineMonitors.liftCoefficientCl - LADSON_1988_NACA0012.referenceCl) / LADSON_1988_NACA0012.referenceCl <= 0.15 &&

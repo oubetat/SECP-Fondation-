@@ -1,0 +1,80 @@
+{
+  "manifestId": "M030-EVIDENCE-MANIFEST",
+  "missionId": "CFD-CLOSURE-REMEDIATION-001",
+  "generatedAt": "2026-12-29T06:00:30-08:00",
+  "finalVerdict": "GCI_CONTRACT_PARTIALLY_VERIFIED",
+  "gitBaseline": "INPUT_MISSING",
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "modifiedFilesInApprovedScope": [
+    {
+      "path": "src/engine/cfd3d/diagnostics/GciEngine.ts",
+      "baselineSha256": "d913166c25a13780c1ab33c58d114740f4d1a55aa7ba426c01f81d7fdccb0c3f",
+      "postPatchSha256": "5fb915159fbb519474d7e40fcfb24a763fa8802c66024855d5a475fc33dd34af",
+      "provenance": "LIVE_PATCH_M030"
+    }
+  ],
+  "createdFilesInApprovedScope": [
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission030GciContract.test.ts",
+      "sha256": "d97e3d00a384fe31be40124d98b12756d03e652c857c154458b1f05bae8b378c",
+      "provenance": "LIVE_CREATED_M030"
+    },
+    {
+      "path": "M030_STATE_SNAPSHOT.md",
+      "sha256": "a103ed9a6dad3fc295f9cc1458040581e23ed1e22b2c5e36dbcf5f3652666209",
+      "provenance": "LIVE_CREATED_M030"
+    }
+  ],
+  "unmodifiedOutOfScopeFilesVerified": [
+    { "path": "src/engine/cfd3d/solvers/mesh/GciEngine.ts", "baselineSha256": "5d655bf6604c9eb85eecae58eb8b0c67d728fa4309b3ba349a81e9c3ca7e2f22", "postPatchSha256": "5d655bf6604c9eb85eecae58eb8b0c67d728fa4309b3ba349a81e9c3ca7e2f22", "unchanged": true },
+    { "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "baselineSha256": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a", "postPatchSha256": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a", "unchanged": true },
+    { "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts", "baselineSha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b", "postPatchSha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b", "unchanged": true },
+    { "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts", "baselineSha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32", "postPatchSha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32", "unchanged": true },
+    { "path": "src/engine/cfd3d/geometry/AirfoilGeometryEngine.ts", "baselineSha256": "12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5", "postPatchSha256": "12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5", "unchanged": true },
+    { "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts", "baselineSha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402", "postPatchSha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402", "unchanged": true },
+    { "path": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts", "baselineSha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021", "postPatchSha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021", "unchanged": true },
+    { "path": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts", "baselineSha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e", "postPatchSha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e", "unchanged": true },
+    { "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-027-REPORT.md", "baselineSha256": "f3ab227cd744312457543fec2763afd851589c52568ede6fdfe9af60ac494c61", "postPatchSha256": "f3ab227cd744312457543fec2763afd851589c52568ede6fdfe9af60ac494c61", "unchanged": true },
+    { "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-027-RESULTS.json", "baselineSha256": "5f0471a57ab22db969ea67d87872ca589ffb80e7e445c76b69290e12d7960fc9", "postPatchSha256": "5f0471a57ab22db969ea67d87872ca589ffb80e7e445c76b69290e12d7960fc9", "unchanged": true },
+    { "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-028-REPORT.md", "baselineSha256": "11cbdcb52a8bd444e771e683b9c4611f5349c6a3fbed16df07ee5a530413d8e2", "postPatchSha256": "11cbdcb52a8bd444e771e683b9c4611f5349c6a3fbed16df07ee5a530413d8e2", "unchanged": true },
+    { "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-029-REPORT.md", "baselineSha256": "aaf0615c4b65e066ac0286fbf17514190a3775d3e80ff7207fb53d160a6f75bf", "postPatchSha256": "aaf0615c4b65e066ac0286fbf17514190a3775d3e80ff7207fb53d160a6f75bf", "unchanged": true },
+    { "path": "docs/SECP-PHASE4-CFD-NACA0012-MISSION-029-RESULTS.json", "baselineSha256": "0d95cae9f44134b36c19f609c686ad1a5782f1671ce6a6f37e89a6a4bfafc39a", "postPatchSha256": "0d95cae9f44134b36c19f609c686ad1a5782f1671ce6a6f37e89a6a4bfafc39a", "unchanged": true },
+    { "path": "src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts", "baselineSha256": "129e8e3183297bbcc908670752abae2ec993310b4881c007e10953dc64458fdf", "postPatchSha256": "129e8e3183297bbcc908670752abae2ec993310b4881c007e10953dc64458fdf", "unchanged": true },
+    { "path": "src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts", "baselineSha256": "0a55fb0e4c1869476f9b659e9c3af882a0240783b5d8bb57d6594f7b249f3b72", "postPatchSha256": "0a55fb0e4c1869476f9b659e9c3af882a0240783b5d8bb57d6594f7b249f3b72", "unchanged": true },
+    { "path": "src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts", "baselineSha256": "228c1faea1ded4f7992623e1e276de8b469e65c161f708554d992ad8bdc6fe3b", "postPatchSha256": "228c1faea1ded4f7992623e1e276de8b469e65c161f708554d992ad8bdc6fe3b", "unchanged": true }
+  ],
+  "commandsExecuted": [
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission030GciContract.test.ts", "exitCode": 0, "classification": "LIVE_PASS", "counts": "7 passed, 0 failed" },
+    { "command": "npx vitest run src/engine/cfd3d/solvers/mesh/__tests__/MeshFramework.test.ts src/engine/cfd3d/solvers/mesh/__tests__/MeshAdversarial.test.ts", "exitCode": 0, "classification": "LIVE_PASS", "counts": "8 passed, 0 failed" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts -t \"M29-03|M29-04|M29-05|M29-06\"", "exitCode": 1, "classification": "LIVE_EXPECTED_CONTRACT_MISMATCH", "counts": "3 passed, 1 failed, 3 skipped" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts -t \"M28-06|G1/G2/G3|GCI\"", "exitCode": 1, "classification": "LIVE_EXPECTED_CONTRACT_MISMATCH", "counts": "0 passed, 1 failed, 5 skipped" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts -t \"M27-04\"", "exitCode": 0, "classification": "LIVE_PASS", "counts": "1 passed, 0 failed, 7 skipped" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts -t \"M27-05\"", "exitCode": 0, "classification": "LIVE_PASS", "counts": "1 passed, 0 failed, 7 skipped" },
+    { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts", "exitCode": 1, "classification": "LIVE_LEGACY_FAILURE_UNCHANGED", "counts": "8 passed, 2 failed" },
+    { "command": "timeout 120 npx tsc --noEmit", "exitCode": 0, "classification": "LIVE_PASS", "counts": "0 TypeScript errors" },
+    { "command": "compile_applet", "exitCode": 0, "classification": "LIVE_PASS", "counts": "Build succeeded" },
+    { "command": "lint_applet", "exitCode": 1, "classification": "LINT_NOT_CONFIGURED", "counts": "ESLint absent; package.json:11 runs tsc --noEmit" }
+  ],
+  "inputProvenance": {
+    "m027Inputs": "HISTORICAL_SOURCE_TEST_AND_JSON (Phase4Mission028TargetedRemediation.test.ts:754-790 & M027 JSON:242-264)",
+    "m029Inputs": "HISTORICAL_SOURCE_JSON (docs/SECP-PHASE4-CFD-NACA0012-MISSION-029-RESULTS.json:190-244)",
+    "analyticalTestVectors": "CLOSED_FORM_EXTERNAL_CALCULATION (zero self-referential generation)"
+  },
+  "historicalNotRerun": [
+    "M20-C01/C02",
+    "M21-03",
+    "M24",
+    "M25",
+    "M26",
+    "M27-01..03d",
+    "M28-01..04",
+    "M29-01a/01b/02",
+    "Patch006",
+    "SST suites"
+  ]
+}

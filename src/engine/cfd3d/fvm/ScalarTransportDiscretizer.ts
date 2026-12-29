@@ -583,16 +583,25 @@ export class ScalarTransportDiscretizer {
         const isWallFace = !face.boundaryType || face.boundaryType === 'WALL' || face.boundaryType === 'WALL_NO_SLIP' || face.boundaryType === 'WALL_MOVING';
         const isLogLawWall = isWallFace && bcTypeOverride === undefined && !hasPrescribedVal && (config.wallTreatmentMode === 'LOG_LAW_WALL_FUNCTIONS' || config.wallTreatmentMode === 'AUTOMATIC_ALL_YPLUS');
         const isNeumannZero = bcTypeOverride === 'NEUMANN_ZERO' || isLogLawWall;
+        const useOwnerVelocityOutflow =
+          !isWallFace &&
+          isNeumannZero &&
+          (face.boundaryType === 'OUTLET' ||
+            face.boundaryType === 'PRESSURE_OUTLET' ||
+            face.boundaryType === 'FARFIELD' ||
+            face.boundaryType === 'PRESSURE_FARFIELD');
 
         // Boundary convective flux (first-order upwind: exact for Dirichlet inflow and zero-gradient outflow)
         if (config.includeBoundaryConvection || hasPrescribedVal || isNeumannZero) {
           const u_bc = isWallFace
             ? { x: face.u_bc ?? 0.0, y: face.v_bc ?? 0.0, z: face.w_bc ?? 0.0 }
-            : {
-                x: face.u_bc ?? config.u[owner].x,
-                y: face.v_bc ?? config.u[owner].y,
-                z: face.w_bc ?? config.u[owner].z
-              };
+            : useOwnerVelocityOutflow
+              ? { x: config.u[owner].x, y: config.u[owner].y, z: config.u[owner].z }
+              : {
+                  x: face.u_bc ?? config.u[owner].x,
+                  y: face.v_bc ?? config.u[owner].y,
+                  z: face.w_bc ?? config.u[owner].z
+                };
           const flux = config.rho[owner] * (u_bc.x * face.normal.x + u_bc.y * face.normal.y + u_bc.z * face.normal.z) * face.area;
           if (flux >= 0) {
             // Outflow: upwind uses owner cell value

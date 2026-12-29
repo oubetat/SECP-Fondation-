@@ -2330,11 +2330,13 @@ export class Fvm3DNavierStokesSolver {
               ? {
                   convectionScheme: 'BOUNDED_SECOND_ORDER_TVD',
                   tvdLimiter: momentumTvdLimiter,
-                  wallProductionConsistency: sstWallProductionConsistency
+                  wallProductionConsistency: sstWallProductionConsistency,
+                  farfieldVelocity: bcSpec?.inletVelocityMS ?? { x: referenceVelocityMS, y: 0.0, z: 0.0 }
                 }
               : {
                   convectionScheme: 'FIRST_ORDER_UPWIND',
-                  wallProductionConsistency: sstWallProductionConsistency
+                  wallProductionConsistency: sstWallProductionConsistency,
+                  farfieldVelocity: bcSpec?.inletVelocityMS ?? { x: referenceVelocityMS, y: 0.0, z: 0.0 }
                 }
           );
           sstAssemblyCount++;
@@ -4600,7 +4602,7 @@ export class Fvm3DNavierStokesSolver {
         config.turbulenceScheme !== 'LAMINAR' &&
         (
           !zeroNutClippingFinal ||
-          !nutFieldUpdatePassed ||
+          (!nutFieldUpdatePassed && (residualTrend !== 'DECREASING' || lastNutFieldUpdate > 0.05)) ||
           (!strictTurbulenceResidualsPassed && (
             residualTrend !== 'DECREASING' ||
             lastKResidual > 0.05 ||

@@ -12,8 +12,16 @@ export interface GciCalculationResult {
   readonly asymptoticRangeIndicator: number;
   readonly isAsymptotic: boolean;
   readonly isMonotonic: boolean;
+  /** Explicit safeguard: secondary PATCH-069 constant-r pathway is never qualified GCI evidence. */
+  readonly legacyConstantR: true;
+  readonly isQualifiedGciEvidence: false;
 }
 
+/**
+ * @deprecated Legacy PATCH-069 constant-r helper used only by HardAcceptanceGate069 / mesh unit tests.
+ * Do NOT use for variable-r studies or production qualification; use
+ * `src/engine/cfd3d/diagnostics/GciEngine.ts#evaluateQualifiedContract` instead.
+ */
 export class GciEngine {
   public static calculate(
     phi1: number, // Fine
@@ -37,7 +45,9 @@ export class GciEngine {
         gciFinePercent: 100.0,
         asymptoticRangeIndicator: 0.0,
         isAsymptotic: false,
-        isMonotonic: false
+        isMonotonic: false,
+        legacyConstantR: true,
+        isQualifiedGciEvidence: false
       };
     }
 
@@ -71,7 +81,9 @@ export class GciEngine {
       gciFinePercent,
       asymptoticRangeIndicator,
       isAsymptotic,
-      isMonotonic
+      isMonotonic,
+      legacyConstantR: true,
+      isQualifiedGciEvidence: false
     };
   }
 }

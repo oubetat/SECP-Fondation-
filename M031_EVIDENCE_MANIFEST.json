@@ -1,0 +1,117 @@
+{
+  "manifestId": "M031_EVIDENCE_MANIFEST",
+  "missionId": "CFD-CLOSURE-REMEDIATION-002",
+  "parentMission": "M030 — CFD-CLOSURE-REMEDIATION-001",
+  "generatedAt": "2026-12-29T06:16:00-08:00",
+  "finalVerdict": "GCI_CALLER_MIGRATION_PARTIALLY_VERIFIED",
+  "m032Initiated": false,
+  "gitBaseline": "INPUT_MISSING",
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "modifiedFilesInApprovedScope": [
+    {
+      "path": "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts",
+      "exists": true,
+      "bytes": 24300,
+      "baselineSha256": "fe3ea878bf315fdd455feb13a7e49c7649642aae5c54f317631b3ed3b2de3fb3",
+      "postPatchSha256": "f76d99307cc52b33e064b50ff15ac94535259d4bcf8f9f1a156c0a005c7cd329",
+      "purpose": "Migrate NACA0012 benchmark caller to evaluateQualifiedContract() with explicit formalOrder=1.0 and complete live metadata",
+      "verificationStatus": "VERIFIED_STATIC_AND_TSC"
+    },
+    {
+      "path": "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts",
+      "exists": true,
+      "bytes": 12274,
+      "baselineSha256": "5e0843b44a08243632defdc66de8ff690186fd801400e4bb516acc740038035b",
+      "postPatchSha256": "c386e54884ed66aeb1b7ae857545b6b75fa24a1364c868663d88c517c987fb18",
+      "purpose": "Explicit formalOrder=1.0 (FIRST_ORDER_UPWIND) + DIAGNOSTIC_ONLY_NOT_QUALIFIED flag",
+      "verificationStatus": "VERIFIED_STATIC_AND_TSC"
+    },
+    {
+      "path": "src/engine/cfd3d/benchmarks/LidDrivenCavityBenchmark.ts",
+      "exists": true,
+      "bytes": 10462,
+      "baselineSha256": "2bc1d82616b916534c9472773e72c34caca2ea843862e5bbdd8c702d6b945745",
+      "postPatchSha256": "348e2898aa5a973b4f219223579d26c9f8d483f3cf3fb162a604d7194da04545",
+      "purpose": "Explicit formalOrder=1.0 (FIRST_ORDER_UPWIND) + DIAGNOSTIC_ONLY_NOT_QUALIFIED flag",
+      "verificationStatus": "VERIFIED_STATIC_AND_TSC"
+    },
+    {
+      "path": "src/components/InteractiveEngineeringWorkbench.tsx",
+      "exists": true,
+      "bytes": 69098,
+      "baselineSha256": "9c9dbbe8a525a58a0571d747a350e1073499828bc452f15ac782d1dc9661d435",
+      "postPatchSha256": "d0ad0257d1dcc345f4d89bf724633c554ef8ee1cd160b4f2cd5f235a3e10d268",
+      "purpose": "Live GciEngine classification + explicit DIAGNOSTIC_ONLY_NOT_QUALIFIED without fabricated formalOrder",
+      "verificationStatus": "VERIFIED_STATIC_BUILD_AND_TSC"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/mesh/GciEngine.ts",
+      "exists": true,
+      "bytes": 3251,
+      "baselineSha256": "5d655bf6604c9eb85eecae58eb8b0c67d728fa4309b3ba349a81e9c3ca7e2f22",
+      "postPatchSha256": "e7f0264e943578942ffaaf2f194e71101a2aae439f8b6471ae5eaa87b7d7ca5e",
+      "purpose": "Non-formula @deprecated JSDoc + legacyConstantR=true and isQualifiedGciEvidence=false flags",
+      "verificationStatus": "VERIFIED_TESTS_AND_TSC"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts",
+      "exists": true,
+      "bytes": 33766,
+      "baselineSha256": "0a55fb0e4c1869476f9b659e9c3af882a0240783b5d8bb57d6594f7b249f3b72",
+      "postPatchSha256": "ffd6e5be124e007b82a649ebff5a8ae1bd1d954ff65b911ccd40fdbb6a77a697",
+      "purpose": "Remediate superseded M28-05:804 assertion from constant-r AR<0.9 to exact variable-r AR=0.957544",
+      "verificationStatus": "VERIFIED_VITEST_PASS"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts",
+      "exists": true,
+      "bytes": 20711,
+      "baselineSha256": "228c1faea1ded4f7992623e1e276de8b469e65c161f708554d992ad8bdc6fe3b",
+      "postPatchSha256": "124ddd9cb2a4835fe235fe78ee2681178ccb2d1d2660cc94518767207d3751b4",
+      "purpose": "Remediate superseded M29-03:396 & phiExt 0.010008 assertions with explicit formalOrder=2.0 and exact variable-r phiExt=0.00999707",
+      "verificationStatus": "VERIFIED_VITEST_PASS"
+    }
+  ],
+  "createdFilesInApprovedScope": [
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission031CallerMigration.test.ts",
+      "exists": true,
+      "bytes": 14740,
+      "sha256": "3af8f200a5c7e37cf3d612fea86c2e30f77f617905fcc4b59eb9bdb16ada1ff7",
+      "purpose": "Independent analytical GCI verifier, qualified contract checks, legacy safety, caller source contracts",
+      "verificationStatus": "VERIFIED_VITEST_6_OF_6_PASS"
+    },
+    {
+      "path": "M031_STATE_SNAPSHOT.md",
+      "exists": true,
+      "bytes": 7232,
+      "sha256": "15790d09e2e7deb62239fc916180c619a7a7502d0d9f432c3c419ab76923d04e",
+      "purpose": "Pre-patch baseline hashes and 24-file caller inventory snapshot",
+      "verificationStatus": "VERIFIED_ON_DISK"
+    }
+  ],
+  "unmodifiedOutOfScopeFilesVerified": [
+    { "path": "src/engine/cfd3d/diagnostics/GciEngine.ts", "exists": true, "bytes": 55516, "baselineSha256": "5fb915159fbb519474d7e40fcfb24a763fa8802c66024855d5a475fc33dd34af", "postPatchSha256": "5fb915159fbb519474d7e40fcfb24a763fa8802c66024855d5a475fc33dd34af", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/cfd3d/solvers/mesh/HardAcceptanceGate069.ts", "exists": true, "bytes": 12347, "baselineSha256": "b45efe7f0a97c7d40783dcd60bebd2751180608ec2c5cf5058b7f688bec79000", "postPatchSha256": "b45efe7f0a97c7d40783dcd60bebd2751180608ec2c5cf5058b7f688bec79000", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts", "exists": true, "bytes": 232690, "baselineSha256": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a", "postPatchSha256": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts", "exists": true, "bytes": 36131, "baselineSha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b", "postPatchSha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts", "exists": true, "bytes": 43245, "baselineSha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32", "postPatchSha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/cfd3d/geometry/AirfoilGeometryEngine.ts", "exists": true, "bytes": 3386, "baselineSha256": "12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5", "postPatchSha256": "12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts", "exists": true, "bytes": 6395, "baselineSha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402", "postPatchSha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts", "exists": true, "bytes": 12525, "baselineSha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021", "postPatchSha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts", "exists": true, "bytes": 9765, "baselineSha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e", "postPatchSha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts", "exists": true, "bytes": 24814, "baselineSha256": "129e8e3183297bbcc908670752abae2ec993310b4881c007e10953dc64458fdf", "postPatchSha256": "129e8e3183297bbcc908670752abae2ec993310b4881c007e10953dc64458fdf", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/validation/__tests__/Phase4Mission030GciContract.test.ts", "exists": true, "bytes": 17549, "baselineSha256": "d97e3d00a384fe31be40124d98b12756d03e652c857c154458b1f05bae8b378c", "postPatchSha256": "d97e3d00a384fe31be40124d98b12756d03e652c857c154458b1f05bae8b378c", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts", "exists": true, "bytes": 26796, "baselineSha256": "fb0f91a96139316ce796f4ce7916f4d66519a2067171c13914098b0f9da86c3b", "postPatchSha256": "fb0f91a96139316ce796f4ce7916f4d66519a2067171c13914098b0f9da86c3b", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "M030_STATE_SNAPSHOT.md", "exists": true, "bytes": 5156, "baselineSha256": "a103ed9a6dad3fc295f9cc1458040581e23ed1e22b2c5e36dbcf5f3652666209", "postPatchSha256": "a103ed9a6dad3fc295f9cc1458040581e23ed1e22b2c5e36dbcf5f3652666209", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "SECP-PHASE4-CFD-NACA0012-MISSION-030-REPORT.md", "exists": true, "bytes": 10494, "baselineSha256": "88f02a28835f33a5d0697efae634b6b0e8f867aa014ebaa72465f552f6656074", "postPatchSha256": "88f02a28835f33a5d0697efae634b6b0e8f867aa014ebaa72465f552f6656074", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "SECP-PHASE4-CFD-NACA0012-MISSION-030-RESULTS.json", "exists": true, "bytes": 12918, "baselineSha256": "16619850ae347b7a7c77e31e111a7aff822539e483fb1d025374d4ab0977cf96", "postPatchSha256": "16619850ae347b7a7c77e31e111a7aff822539e483fb1d025374d4ab0977cf96", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "M030_EVIDENCE_MANIFEST.json", "exists": true, "bytes": 8039, "baselineSha256": "a998858f62bfd5f0c34d9a35f8d7ee8f61ecb1c37e0c8fc93b0d43e48f256b2d", "postPatchSha256": "a998858f62bfd5f0c34d9a35f8d7ee8f61ecb1c37e0c8fc93b0d43e48f256b2d", "verificationStatus": "BIT_IDENTICAL" },
+    { "path": "M030_READBACK.md", "exists": true, "bytes": 9185, "baselineSha256": "f111e8b281d00febab8bc5b29107ced64c236d867491a560fafd3ed91f260a2e", "postPatchSha256": "f111e8b281d00febab8bc5b29107ced64c236d867491a560fafd3ed91f260a2e", "verificationStatus": "BIT_IDENTICAL" }
+  ]
+}

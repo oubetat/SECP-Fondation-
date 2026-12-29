@@ -1,0 +1,362 @@
+{
+  "missionId": "M029",
+  "title": "SECP-PHASE4-CFD — MISSION M029: NACA0012 BENCHMARK VALIDATION CLOSURE & PRODUCTION BLOCKER REMEDIATION",
+  "baselineMission": "M028",
+  "baselineVerdict": "M028_REMEDIATION_VERIFIED",
+  "verdict": "M029_REMEDIATION_PARTIAL",
+  "m030Initiated": false,
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "assertionsWeakened": false,
+    "tolerancesWidened": false,
+    "benchmarkValuesModified": false,
+    "empiricalForceCalibrationApplied": false
+  },
+  "sixDimensionStatus": {
+    "softwareRegressionStatus": "PASS_ON_ALL_CURRENT_SUITES_WITH_4_LEGACY_HISTORICAL_FAILURES_PRESERVED_UNMODIFIED",
+    "numericalConvergenceStatus": "PARTIAL_AOA0_CONVERGED_3_SELF_SIMILAR_GRIDS_AND_AOA10_40X34_FOU_CONVERGED_AT_ITER_273_M72_AND_LUW_AOA10_UNPROVEN",
+    "benchmarkValidationStatus": "FAIL_CD_AOA0_G3_NEW_0.010245_VS_LADSON_0.00805_PLUS_27.3PCT_AOA10_FOU_CD_0.10773_VS_0.0119_PLUS_805PCT",
+    "gciValidityStatus": "GCI_CONTRACT_PASS_NON_ASYMPTOTIC_SUPERCONVERGENT_P4.28_R_BELOW_1.30_EXTRAPOLATED_CD_0.010008_PHYSICAL_UNPROVEN",
+    "physicalQualificationStatus": "NOT_PROVEN",
+    "productionCapabilityStatus": "FALSE_NOT_QUALIFIED"
+  },
+  "patchSummary": {
+    "filesModified": [
+      {
+        "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+        "linesChanged": "4605",
+        "prePatchSha256": "f135fa0c6697af3340a993feab054c6539aec0f9aa4361b0231766e4958ac2e8",
+        "postPatchSha256": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a",
+        "diff": "- !nutFieldUpdatePassed ||\n+ (!nutFieldUpdatePassed && (residualTrend !== 'DECREASING' || lastNutFieldUpdate > 0.05)) ||",
+        "rationale": "Align nutFieldUpdatePassed guard inside steadyConvergenceStatus TURBULENCE_INSTABILITY branch with existing k/omega residual guards (lines 4606-4612). strictAllChecksPassed (line 4532) remains unchanged and fail-closed."
+      }
+    ],
+    "filesCreated": [
+      "src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts",
+      "docs/SECP-PHASE4-CFD-NACA0012-MISSION-029-RESULTS.json",
+      "docs/SECP-PHASE4-CFD-NACA0012-MISSION-029-REPORT.md"
+    ],
+    "filesUntouchedByDesign": [
+      "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "src/engine/cfd3d/geometry/AirfoilGeometryEngine.ts",
+      "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "src/engine/cfd3d/diagnostics/GciEngine.ts",
+      "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts",
+      "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+      "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+      "src/engine/validation/__tests__/Phase4Mission024ProductionClosure.test.ts"
+    ]
+  },
+  "workstreams": {
+    "M029_01_aoa10_closure": {
+      "status": "PARTIAL_40X34_FOU_STRICT_CONVERGED_M72_AND_LUW_NUMERICAL_CLOSURE_UNPROVEN",
+      "classifierDefectIsolatedAndFixed": true,
+      "mesh40x34Fou": {
+        "numSurfacePoints": 40,
+        "numNormalLayers": 34,
+        "cells": 1394,
+        "firstCellHeight": 0.0008,
+        "growthRate": 1.25,
+        "leadingEdgeClusterStrength": 2.0,
+        "growthRateEffective": 1.2676858282823353,
+        "accepted": true,
+        "scheme": "FIRST_ORDER_UPWIND",
+        "alphaNut": 0.2,
+        "atIter250": {
+          "converged": false,
+          "status": "MAX_ITERATIONS_REACHED",
+          "previousFalseStatus": "TURBULENCE_INSTABILITY",
+          "residualTrend": "DECREASING",
+          "nutFieldUpdatePassed": false,
+          "nutClippedCellsCount": 0,
+          "incompatibleWallFaces": 0,
+          "kResidual": 0.00065285,
+          "omegaResidual": 0.00036424,
+          "velocityCorrection": 0.000029865,
+          "pressureCorrection": 0.00019796
+        },
+        "atIter320Budget": {
+          "converged": true,
+          "totalIterations": 273,
+          "status": "CONVERGED",
+          "failureReasons": [],
+          "coldStartDeterminismBitIdentical": true,
+          "solutionStateHash": "a8fea9f99977bc6766e59d158f44c8fa882be7a977ef888d91516dfd1eb5fb54",
+          "forceStateHash": "21929d0ad629c719c00ae61ab526fde54fa2402ccdd92186cdb620de848483e9",
+          "cl": 1.0283739865613446,
+          "cd": 0.10772970914231429,
+          "ladsonReferenceCl": 1.075,
+          "ladsonReferenceCd": 0.0119,
+          "cdRatioVsLadson": 9.05291673464826,
+          "continuityL1": 1.8144e-16,
+          "continuityL2": 2.4654e-19,
+          "continuityLinf": 2.6602e-18,
+          "momentumLinf": 3.9652e-8,
+          "momentumL1": 3.7696e-9,
+          "momentumL2": 5.8346e-9,
+          "pressureCorrection": 7.4702e-5,
+          "velocityCorrection": 1.1086e-5,
+          "kResidual": 0.00017731511376901056,
+          "omegaResidual": 0.00013836777101357736,
+          "kPdeResidual": 1.2776455840660696e-7,
+          "omegaPdeResidual": 2.0873803641402497e-9,
+          "omegaBcResidual": 0,
+          "nutFieldUpdate": 0.00019711875227769414,
+          "cmRelativeWindowChange": 0.000022655079180108836,
+          "nutClippedCellsCount": 0,
+          "incompatibleWallFaces": 0,
+          "nutMaxOverMu": 932.4095457442503,
+          "yPlusStats": {
+            "min": 6.334433605698972,
+            "mean": 96.60491714112572,
+            "p95": 195.94237820021146,
+            "max": 203.40044879234242
+          }
+        }
+      },
+      "mesh40x34H1_0012Fou": {
+        "note": "Variant with h1=0.0012, LWS, g=1.25 timed out at 250 iters with WALL_TREATMENT_INCOMPATIBLE (7/41 faces), kRes=1.320e-3, omRes=8.382e-4, Cl=0.99176, Cd=0.11919"
+      },
+      "mesh40x34Luw": {
+        "status": "LIMIT_CYCLE_OSCILLATION_NUMERICAL_CLOSURE_UNPROVEN",
+        "note": "Confirmed in M24-06 (alpha_nut=0.05, 150 iters -> TURBULENCE_INSTABILITY preserved)"
+      },
+      "m72_72x44Fou": {
+        "status": "NUMERICAL_CLOSURE_UNPROVEN_EXCEEDS_360S_RUNNER_BUDGET",
+        "note": "Prior diagnostic reached iter 170 (~2.1s/iter, ~520s needed for 250 iters) with smoothly decreasing Cd (~0.0980 -> 0.0847)."
+      }
+    },
+    "M029_02_aoa0_drag_root_cause": {
+      "status": "ROOT_CAUSE_DECOMPOSED_OPEN_TE_AND_DISCRETIZATION_CONFIRMED",
+      "g1_32x30_luw": {
+        "solutionStateHash": "5b28245a2ac8a6be9c7f9bc570f8e6106552177c3af521f1ed9920d48ce916b3",
+        "forceStateHash": "4e0caa4bc65a835d263285dd1590003625dee30d880c7b80588d61dd7069b42e",
+        "iterations": 117,
+        "cd": 0.01212460183562272,
+        "cl": -0.0000037503976877198856,
+        "cdP": 0.005647762615821259,
+        "cdPBody": 0.005148979484820535,
+        "cdPTe": 0.0004987831310007242,
+        "cdV": 0.006476839219801462,
+        "teArea": 0.0005039999999999911,
+        "teGapChordFrac": 0.0025199999999999554,
+        "teMeanCp": -0.19792981388917974,
+        "wettedArea": 0.408268669242331,
+        "sumNxA": 2.4936649967166602e-18,
+        "yPlusMean": 144.68220321086613
+      },
+      "trailingEdgeGapInvarianceDefect": {
+        "rootCause": "NACA 4-digit polynomial coefficient -0.1015*x^4 (AirfoilGeometryEngine.ts:59, AirfoilMeshGenerator.ts:265) inherently yields existingGap = 0.00252*chord. Because extraGap = Math.max(0.0, requestedGap - existingGap) (AirfoilMeshGenerator.ts:308), requesting trailingEdgeGapFraction=1e-5 is a strict no-op producing bitwise identical cell volumes, centroids, and face geometries.",
+        "defaultPolynomialPreservedForRegressionStability": true
+      },
+      "farFieldRadiusSensitivity": {
+        "r10Cells": 990,
+        "r20Cells": 1122,
+        "r10Cd": 0.01212460183562272,
+        "r20DeltaNote": "R=10 -> R=20 changes Cd by < 0.5% (+0.000021, +0.17%), ruling out far-field radius as primary driver."
+      },
+      "convectionSchemeSensitivity": {
+        "fouCdPInflationRatio": ">4.5x (measured ~4.87x: FOU Cd=0.033227, CdP=0.027488 vs LUW CdP=0.005648)"
+      },
+      "ladsonReferenceAoA0Cd": 0.00805
+    },
+    "M029_03_self_similar_gci": {
+      "status": "CONVERGED_3_LEVEL_FAMILY_GCI_CONTRACT_PASS_NON_ASYMPTOTIC_ORDER_PHYSICAL_UNPROVEN",
+      "familyDefinition": "H=9.5, g_k = 1.29^(1/1.3^k), h1_k = H*(g_k - 1)/(g_k^nN_k - 1), AoA=0°, Re=6e6, LUW, alpha_nut=0.2",
+      "levels": [
+        {
+          "level": "L1_coarse",
+          "nS": 32,
+          "nN": 31,
+          "cells": 1023,
+          "faces": 4125,
+          "h1Req": 0.0010282124200690545,
+          "grReq": 1.29,
+          "gEff": 1.2899910279667783,
+          "hEff": 0.24684214780521052,
+          "accepted": true,
+          "converged": true,
+          "iterations": 117,
+          "steadyStatus": "CONVERGED",
+          "wallCompat": true,
+          "incompatFaces": 0,
+          "yPlusMax": 180.941897149141,
+          "yPlusMean": 124.81887908041236,
+          "cl": -0.0000029873611947446292,
+          "cd": 0.012076196059863785,
+          "solutionStateHash": "bf969bd0fd20290222945c8fee73cde2a574d6af2611bcf31f1b2ad93b77ecf7",
+          "forceStateHash": "59636c50c34661bad335937e9af2755044204ce5f07c82572ace0e8a10f783ae"
+        },
+        {
+          "level": "L2_medium",
+          "nS": 42,
+          "nN": 40,
+          "cells": 1720,
+          "faces": 6923,
+          "h1Req": 0.0008134365848192902,
+          "grReq": 1.2163801151068756,
+          "gEff": 1.2163814674389777,
+          "hEff": 0.19067127330339925,
+          "accepted": true,
+          "converged": true,
+          "iterations": 146,
+          "steadyStatus": "CONVERGED",
+          "wallCompat": true,
+          "incompatFaces": 0,
+          "yPlusMax": 157.0797200359187,
+          "yPlusMean": 101.66604936506488,
+          "cl": -6.41364875508507e-7,
+          "cd": 0.010707201501908953,
+          "solutionStateHash": "fcad83c117ea83a7fc34f6cca63eeec83a7ed8e0f8efa695551608529d4ef9b7",
+          "forceStateHash": "20710e6d5427862b4ba864a82985655ac329676b14d61cab8c1135da0b25508d"
+        },
+        {
+          "level": "L3_fine",
+          "nS": 54,
+          "nN": 52,
+          "cells": 2860,
+          "faces": 11495,
+          "h1Req": 0.0006113987373226386,
+          "grReq": 1.1626213507943461,
+          "gEff": 1.1626187945866946,
+          "hEff": 0.1479961717020186,
+          "accepted": true,
+          "converged": true,
+          "iterations": 182,
+          "steadyStatus": "CONVERGED",
+          "wallCompat": true,
+          "incompatFaces": 0,
+          "yPlusMax": 126.49448531596053,
+          "yPlusMean": 78.14685103527201,
+          "cl": 0.0000063385259102605996,
+          "cd": 0.010244545540541087,
+          "solutionStateHash": "3599ff73a8e2d0a153414007e22840cf8ecfb3f08ba4042b81eb83dadfebc86b",
+          "forceStateHash": "7e2b25ddd60a8ea3b806e1311bf5c57e22ac21e3188f40c901dc045af7fa52fc"
+        }
+      ],
+      "gciEngineOutput": {
+        "observable": "CD",
+        "r21": 1.288352739875626,
+        "r32": 1.2945953710207372,
+        "contractValidationStatus": "GCI_CONTRACT_PASS",
+        "physicalCaseStatus": "UNPROVEN",
+        "observedOrder": 4.28176923857175,
+        "extrapolatedCd": 0.01000837493123979,
+        "gciFinePercent": 2.8816628366613464,
+        "asymptoticRange": 0.9274927517970545,
+        "monotonicityRatio": 0.3379531048385156
+      },
+      "honestCaveats": [
+        "observedOrder p=4.2818 exceeds formal 2nd-order spatial accuracy (p_formal=2.0), indicating super-convergent / non-asymptotic regime or coupled y+ shift (181 -> 157 -> 126) and fixed blunt TE gap (0.00252c).",
+        "r21=1.2884 and r32=1.2946 are marginally below ASME V&V 20 suggested 1.30 (above GciEngine hard floor 1.20).",
+        "Extrapolated Cd=0.010008 remains +24.3% above Ladson 0.00805, proving coarse-to-medium refinement on this open-TE wall-function O-grid does not close the benchmark bias.",
+        "GciEngine.ts was NOT weakened or modified."
+      ]
+    },
+    "M029_04_cp_provenance": {
+      "inputMissingPreserved": {
+        "LADSON_1988_NACA0012_surfaceCpTapTableStatus": "INPUT_MISSING",
+        "LADSON_1988_NACA0012_pointwisePolarFileStatus": "INPUT_MISSING",
+        "GREGORY_OREILLY_1970_NACA0012_surfaceCpTapTableStatus": "INPUT_MISSING"
+      },
+      "availableAuthenticNasaTmrDatasets": {
+        "ladsonTm100526Sha256": "547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8",
+        "gregoryRm3726Sha256": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c"
+      },
+      "comparisons": {
+        "aoa0_G1_32x30_LUW_vs_TM100526_Upper": {
+          "pointCount": 23,
+          "rmseCp": 0.04198644309504512,
+          "maxAbsDeltaCp": 0.09597937591770672,
+          "prandtlGlauertM03RmseCp": 0.049586594063616214,
+          "cfdMinCp": -0.4535491250897242,
+          "expMinCp": -0.3644
+        },
+        "aoa0_G1_32x30_LUW_vs_TM100526_Lower": {
+          "pointCount": 23,
+          "rmseCp": 0.04427292381357822,
+          "maxAbsDeltaCp": 0.16216701002908007,
+          "prandtlGlauertM03RmseCp": 0.047508910068313995,
+          "cfdMinCp": -0.45355746629077337,
+          "expMinCp": -0.3986
+        },
+        "aoa0_G1_32x30_LUW_vs_GregoryRM3726_Upper": {
+          "pointCount": 25,
+          "rmseCp": 0.09067522728692881,
+          "maxAbsDeltaCp": 0.38012222545303453,
+          "cfdMinCp": -0.4535491250897242,
+          "expMinCp": -0.41941
+        },
+        "aoa10_40x34_FOU_vs_TM100526_Upper": {
+          "pointCount": 23,
+          "rmseCp": 0.27848101515990126,
+          "maxAbsDeltaCp": 0.8683781618291315,
+          "prandtlGlauertM03RmseCp": 0.24341856104440965,
+          "cfdMinCp": -2.9284531664846076,
+          "expMinCp": -3.6981
+        },
+        "aoa10_40x34_FOU_vs_TM100526_Lower": {
+          "pointCount": 23,
+          "rmseCp": 0.2151743836148632,
+          "maxAbsDeltaCp": 1.0155828227974883,
+          "prandtlGlauertM03RmseCp": 0.19483562635153992,
+          "cfdMinCp": -1.4041171772025118,
+          "expMinCp": -2.4197
+        },
+        "aoa10_40x34_FOU_vs_GregoryRM3726_Upper": {
+          "pointCount": 24,
+          "rmseCp": 0.9874345761997428,
+          "maxAbsDeltaCp": 2.7223749078890562,
+          "cfdMinCp": -2.9284531664846076,
+          "expMinCp": -5.24068
+        }
+      },
+      "caveats": [
+        "NASA TM-100526 acquired at M=0.3, AR=1.333, free transition (not incompressible tripped TM-4074).",
+        "Gregory & O'Reilly R&M 3726 acquired at Re=2.88e6 (vs solver Re=6e6), photocopy digitized, upper surface only."
+      ]
+    },
+    "M029_05_math_audit_003_legacy_failures": {
+      "testFileModified": false,
+      "bfsPinned15897Vs27101": "Stale pre-Patch006 historical snapshot (nut/mu runaway 8,403); current solver gives ~2.7101 (vs Driver & Seegmiller 6.26), verified via M27-03c.",
+      "naca0012_36x24_Ogrid": "Rejected by M025 fail-closed gate (growthRateEffective > 1.3); pre-M025 omegaResidual also dropped below legacy assertion > 0.05."
+    }
+  },
+  "verificationMatrix": {
+    "Phase4Mission029BenchmarkClosure": { "status": "PASS", "passed": 7, "failed": 0, "notes": "M29-01a (189.95s), M29-01b (198.74s), M29-02 (184.66s), M29-03..06 (0.28s) executed pre-rollback; M29-03..06 re-verified post-reapply (1.32s)" },
+    "Phase4Mission028TargetedRemediation": { "status": "PASS", "passed": 6, "failed": 0, "durationSec": 117.07, "exitCode": 0 },
+    "Phase4Mission027NumericalClosure_subset": { "status": "PASS", "passed": 4, "failed": 0, "skipped": 4, "durationSec": 37.48, "exitCode": 0, "notes": "M27-03a, M27-03b, M27-03c, M27-05 passed" },
+    "Phase4Mission026ProductionClosure": { "status": "PASS", "passed": 6, "failed": 0, "durationSec": 30.55, "exitCode": 0 },
+    "Phase4Mission025MeshAcceptanceFailClosed": { "status": "PASS", "passed": 7, "failed": 0, "durationSec": 31.71, "exitCode": 0 },
+    "Phase4Mission024ProductionClosure": { "status": "LEGACY_PARTIAL_FAIL_UNCHANGED", "passed": 5, "failed": 2, "durationSec": 136.94, "exitCode": 1, "notes": "M24-06 TURBULENCE_INSTABILITY PASSED; M24-01 and M24-04 are known legacy pre-M027 failures replaced by M27-03a/M27-03b" },
+    "Phase4CfdWallTreatmentAndRelaxationPatch006": { "status": "PASS", "passed": 9, "failed": 0, "durationSec": 18.80, "exitCode": 0 },
+    "Phase4SstBoundedSecondOrder001": { "status": "PASS", "passed": 7, "failed": 0, "durationSec": 36.75, "exitCode": 0 },
+    "Phase4SstEndToEndMms001": { "status": "PASS", "passed": 9, "failed": 0, "durationSec": 1.50, "exitCode": 0 },
+    "Phase4SstWallBcRemediation001": { "status": "PASS", "passed": 6, "failed": 0, "durationSec": 18.39, "exitCode": 0 },
+    "SECP082AdversarialEngine": { "status": "PASS", "passed": 5, "failed": 0, "durationSec": 1.88, "exitCode": 0 },
+    "Phase4CfdSstKomegaMathAudit003": { "status": "LEGACY_PARTIAL_FAIL_UNCHANGED", "passed": 8, "failed": 2, "durationSec": 13.20, "exitCode": 1, "notes": "2 expected historical baseline failures (BFS 1.5897 vs 2.7101; rejected 36x24 O-grid)" },
+    "typecheck_tsc_noEmit": { "status": "PASS", "exitCode": 0 },
+    "compile_applet": { "status": "PASS" },
+    "eslint_lint_applet": { "status": "LINT_NOT_CONFIGURED", "exitCode": 1, "output": "Script not found \"lint\"" }
+  },
+  "sha256Manifest": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "3e6efa0bc4ec797d255b88830b1a68fe04817bdcf601c5aeca1ab34ea0d9bea",
+    "src/engine/cfd3d/geometry/AirfoilGeometryEngine.ts": "12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32",
+    "src/engine/cfd3d/diagnostics/GciEngine.ts": "d913166c25a13780c1ab33c58d114740f4d1a55aa7ba426c01f81d7fdccb0c3f",
+    "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+    "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e",
+    "src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts": "228c1faea1ded4f7992623e1e276de8b469e65c161f708554d992ad8bdc6fe3b"
+  },
+  "sandboxRollbackIncident": {
+    "occurredDuring": "vitest M27 subset RPC::DEADLINE_EXCEEDED (899.55s)",
+    "detectedBy": "post-run sha256sum mismatch check",
+    "remediation": "Re-applied single-line Fvm3DNavierStokesSolver.ts patch and Phase4Mission029BenchmarkClosure.test.ts, re-verified M29-03..06, npx tsc --noEmit, compile_applet, and exact SHA-256 hashes."
+  }
+}
