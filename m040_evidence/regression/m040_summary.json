@@ -1,0 +1,12 @@
+{
+  "id": "m040",
+  "file": "src/engine/validation/__tests__/Phase4Mission040NumericalRemediation.test.ts",
+  "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission040NumericalRemediation.test.ts",
+  "exitCode": 0,
+  "durationMs": 1866,
+  "numTotalTests": 6,
+  "numPassedTests": 6,
+  "numFailedTests": 0,
+  "failedTests": [],
+  "notes": "ALL_PASSED"
+}

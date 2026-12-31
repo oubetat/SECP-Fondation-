@@ -1,0 +1,53 @@
+{
+  "mission": "M040",
+  "missionTitle": "NUMERICAL DISSIPATION REMEDIATION & ITERATIVE CLOSURE",
+  "deliverable": "M040_FINAL_VERDICT.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+  "runId": "M040-SYNTH-2026-12-31T12-44-19-657Z",
+  "timestampIso": "2026-12-31T12:44:19.657Z",
+  "inputHashes": {
+    "M040_M039_EVIDENCE_READBACK.json": "0b872883d7e45b6af5f954d9179588a3cde06c8c62b3c98dcecf5f5b4b30c9df",
+    "M040_ITERATIVE_CONVERGENCE_REPORT.json": "1e5bdef8fce313f1e42f894e0c3d86074911313dcc82b2ee2facbdeb40143917",
+    "M040_DISCRETIZATION_CAUSAL_MATRIX.json": "f3a853bb7e4fe7024f2e8dc4484b613e2b1cbd0afe38d13081fad96563b98710",
+    "M040_PATCH_DIFF_AND_HASH_MANIFEST.json": "00c4ab3c83d97b5e2d1b30aeacaaaa9026d53ef4ed0919f621661a391719bcf8",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json": "92bbabcad972f105ab1c701bd63ff2ea51a5a1e569b7e131ac441145bfd67f1f",
+    "M040_PHYSICAL_DISCREPANCY_REASSESSMENT.json": "136b97a592a97340e50e1d73fd02ed74cf44dad33a17c7c8ea0696cc68514167",
+    "M040_REGRESSION_REPORT.json": "9c40857bbc870f22041b76383fcc3fae733621f9913e593bc6fa3a8e6139d203",
+    "M040_GOVERNANCE_INVARIANT_AUDIT.json": "463ee300e7dbd4e6cff3a4a75119ab0319092e6aebd7b0cc6128f426f7a24e12"
+  },
+  "evidenceReferences": [
+    "M040_M039_EVIDENCE_READBACK.json",
+    "M040_ITERATIVE_CONVERGENCE_REPORT.json",
+    "M040_DISCRETIZATION_CAUSAL_MATRIX.json",
+    "M040_PATCH_DIFF_AND_HASH_MANIFEST.json",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+    "M040_PHYSICAL_DISCREPANCY_REASSESSMENT.json",
+    "M040_REGRESSION_REPORT.json",
+    "M040_GOVERNANCE_INVARIANT_AUDIT.json"
+  ],
+  "status": "NUMERICAL_REMEDIATION_VERIFIED_PHYSICAL_DISCREPANCY_REMAINS",
+  "verdict": "NUMERICAL_REMEDIATION_VERIFIED_PHYSICAL_DISCREPANCY_REMAINS",
+  "iterativeConvergenceToken": "ITERATIVE_CONVERGENCE_PARTIAL",
+  "predecessorVerdict": "PHYSICAL_MODEL_DISCREPANCY_CONFIRMED",
+  "productionPatchesApplied": 2,
+  "productionCapable": false,
+  "physicalQualification": "NOT_PROVEN",
+  "thermalQualification": "UNPROVEN",
+  "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+  "frozenInvariantsAllPreserved": true,
+  "keyFindings": [
+    "Iterative convergence closure proved AoA=0 (classic it=425, sharp TE it=229), AoA=4.06 (sharp TE it=511), and AoA=10.12 (classic it=945) satisfy all PDE, turbulence, and terminal-window force stability criteria (d50CD=1.3e-5 to 5.9e-5), removing 53.85 drag counts at AoA=10.12 vs it=320 (12.67 counts vs M039 it=600). Strict solver flag remains MAX_ITERATIONS_REACHED due to thin BL cell aspect-ratio gate (3999.99).",
+    "Three surgical, backwards-compatible source patches were applied and verified: (1) geometric distance-weighted CENTRAL_DIFFERENCE eliminating stretching bias on O-grids (exact skew-symmetry, +4.80 counts at beta=0.5), (2) TVD isFouFallback telemetry fix (CD bit-identical 0.012859, fouFallbackFaces 1128->158), and (3) opt-in momentumSlopeLimiter and sstConvectionScheme bindings without changing frozen defaults.",
+    "Controlled isolation quantified Defect D1 (consistentMomentumWallGradients) at < 0.03 drag counts across 0-10.12 deg, VENKATAKRISHNAN at +6.63 counts vs BARTH_JESPERSEN, and SST TVD vs SST FOU at -1.39 counts at AoA=0.",
+    "Standalone raw-field independent verification passed on 16/16 cases with 100% SHA-256 hash match, max relative surface closure 1.50e-17, and pressure-drag parity 5.90e-17.",
+    "Significant physical drag discrepancy persists vs Ladson NASA TM-4074 after numerical remediation: AoA=0 sharp TE +18.3% (+14.8 counts), AoA=4.06 sharp TE ~+37.8% (~+32.5 counts), and converged AoA=10.12 +163.9% (+193.4 counts, dominated by 229.9 counts of non-base pressure drag).",
+    "Regression suite executed 13/13 suites (79/86 pass): 0 numerical regressions introduced, 6 pre-existing legacy baseline failures preserved unmodified, and 1 expected M39-05 hash-supersession check due to authorized M040 source patches."
+  ],
+  "limitations": [
+    "Physical validation against Ladson NASA TM-4074 remains NOT_PROVEN.",
+    "Formal GUM expanded uncertainty is UNCERTAINTY_INPUT_MISSING; Cf and AoA=4 deg Cp remain REFERENCE_DATA_UNAVAILABLE; solver is incompressible (M=0) vs Ladson M=0.15.",
+    "FARFIELD_CAUSALITY_UNPROVEN and TURBULENCE_CAUSALITY_UNPROVEN remain open for subsequent physical-model investigation (e.g., farfield vortex BC on fully converged lifting runs and turbulence/pressure-coupling review)."
+  ]
+}

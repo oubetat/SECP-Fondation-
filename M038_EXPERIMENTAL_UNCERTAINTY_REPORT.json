@@ -1,0 +1,34 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M038",
+  "timestampIso": "2026-12-31T10:08:07.928Z",
+  "formalGUMExpandedUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+  "publishedRepeatabilityBoundsTm4074": {
+    "source": "NASA TM-4074 (Ladson 1988) within 0.01 deg",
+    "cdRepeatConsistency": 0.0002,
+    "cnRepeatConsistency": 0.004,
+    "cmRepeatConsistency": 0.0002
+  },
+  "provisionalEmpiricalBands": {
+    "disclaimer": "PROVISIONAL_EMPIRICAL_REPEATABILITY_AND_GRIT_BAND_ONLY — combines NASA TM-4074 repeat precision with 80/120/180 grit half-spread via RSS; NOT a formal GUM Type-A + Type-B expanded uncertainty budget.",
+    "alpha0": {
+      "cdGritSpread": 0.00007999999999999848,
+      "uExpProvisionalCdAbs": 0.00020396078054371123,
+      "uExpProvisionalClAbs": 0.004037635446644484
+    },
+    "alpha4p06": {
+      "cdGritSpread": 0.0006499999999999995,
+      "uExpProvisionalCdAbs": 0.0003816084380618435,
+      "uExpProvisionalClAbs": 0.005692319386682373
+    },
+    "alpha10p12": {
+      "cdGritSpread": 0.0003599999999999992,
+      "uExpProvisionalCdAbs": 0.00026907248094147396,
+      "uExpProvisionalClAbs": 0.006481512169239516
+    }
+  },
+  "datasetCaveats": {
+    "tm100526Cp": "M=0.30 compressibility, free transition at Re=6M, AR=1.333 3D sidewall caveat, formal Cp tap uncertainty not published.",
+    "gregoryRm3726Cp": "Mismatched Re=2.88M, digitized from photocopy, upper surface only -> auxiliary/invalid for Re=6M validation.",
+    "skinFrictionCf": "REFERENCE_DATA_UNAVAILABLE per NASA TMR naca0012_val.html."
+  }
+}

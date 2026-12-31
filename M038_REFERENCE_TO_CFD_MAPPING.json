@@ -1,0 +1,131 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M038",
+  "timestampIso": "2026-12-31T09:06:25.862Z",
+  "summaryCounts": {
+    "MATCHED": 4,
+    "CORRECTABLE": 6,
+    "UNRESOLVED": 5,
+    "INVALID_COMPARISON": 2
+  },
+  "parameters": [
+    {
+      "parameter": "Reynolds Number (Re_c)",
+      "experimentalPrimary": "Re = 6.0e6 (Ladson TM-4074 & Ladson TM-100526); Gregory R&M 3726 is Re = 2.88e6",
+      "cfdConfiguration": "rho = 1.225 kg/m^3, mu = 2.0416667e-7 Pa*s, c = 1.0 m, U_inf = 1.0 m/s -> Re = 6.000000e6",
+      "classification": "MATCHED",
+      "auxiliaryMismatchedDataset": "Gregory R&M 3726 (Re = 2.88e6) -> INVALID_COMPARISON for direct Re=6e6 validation"
+    },
+    {
+      "parameter": "Chord Length & Reference Planform Area",
+      "experimentalPrimary": "Non-dimensionalized by chord c and planform S = c * b",
+      "cfdConfiguration": "chord = 1.0 m, span = 0.2 m, referenceAreaM2 = chord * span = 0.2 m^2",
+      "classification": "MATCHED",
+      "notes": "Zero discrepancy confirmed via IndependentForceAudit planform normalization."
+    },
+    {
+      "parameter": "Spanwise Boundary Condition (2D Section Representation)",
+      "experimentalPrimary": "Nominal 2D airfoil tunnel tests (TM-4074 with tunnel wall boundary-layer suction/sidewalls; TM-100526 AR=1.333 sidewall caveat)",
+      "cfdConfiguration": "Single spanwise layer (numSpanwiseLayers = 1) with SYMMETRY boundary conditions on front/back z-planes",
+      "classification": "MATCHED",
+      "notes": "CFD is strictly 2D; TM-100526 low AR=1.333 3D sidewall interference remains an unmodeled experimental caveat."
+    },
+    {
+      "parameter": "Airfoil Thickness Profile & Trailing-Edge Geometry",
+      "experimentalPrimary": "NASA TMR / Ladson NACA 0012 analytical coordinates (sharp closed TE y(1)=0 via revised TMR coefficients OR nominal 0.00252c open TE in Abbott & Doenhoff classic formula)",
+      "cfdConfiguration": "Default AirfoilMeshGenerator geometryVariant = CLASSIC_OPEN_TE (TE gap 0.00252c = 2.52 mm); optional NASA_TMR_REVISED_SHARP_TE (clamped >= 1e-5c if gap<1e-5, which diverges in O-grid SIMPLE solver)",
+      "classification": "UNRESOLVED",
+      "notes": "In M037 at fine h1=1e-5..5e-6, the 0.00252c blunt TE accounted for 88.3%..97.6% of pressure drag cdP at AoA=0 (cdTeBase = 0.00264..0.00280), whereas sharp TE teGap=1e-5 diverges numerically."
+    },
+    {
+      "parameter": "Mach Number & Compressibility (Cp, CL, CD)",
+      "experimentalPrimary": "Ladson TM-4074: M = 0.15; Ladson TM-100526 Cp: M = 0.30",
+      "cfdConfiguration": "Incompressible constant-density Navier-Stokes solver (M = 0)",
+      "classification": "CORRECTABLE",
+      "notes": "At M=0.15 (beta = 0.98869), Prandtl-Glauert compressibility shift is ~1.14% on CL/Cp; at M=0.30 (beta = 0.95394), ~4.8% shift in Cp peak must be accounted via Prandtl-Glauert / Karman-Tsien correction."
+    },
+    {
+      "parameter": "Angle of Attack (alpha)",
+      "experimentalPrimary": "TM-4074 exact measured points: ~0 deg (-0.05,-0.03,-0.01,+0.01,+0.04), ~4 deg (4.04,4.06,4.11), ~10 deg (10.10,10.12,10.18). TM-100526 Cp: 0.0169 deg, 10.0254 deg (NO 4 deg).",
+      "cfdConfiguration": "Prior M036/M037 runs used nominal integers 0.0, 4.0, 10.0 deg",
+      "classification": "CORRECTABLE",
+      "notes": "Exact experimental angles (e.g., 4.06 deg, 10.12 deg for TM-4074; 0.0169 deg, 10.0254 deg for TM-100526) remove the ~0.07..0.12 deg alpha-offset (~0.008..0.013 CL bias). In M038 we simulate exact alphas as well as nominal 0/4/10."
+    },
+    {
+      "parameter": "Boundary-Layer Transition vs Fully Turbulent Assumption",
+      "experimentalPrimary": "TM-4074 tripped at x/c ~ 0.05 using 80, 120, 180 grit; TM-100526 free transition at Re=6M",
+      "cfdConfiguration": "Fully turbulent SST k-omega from leading-edge stagnation point (no transition model, no grit roughness drag)",
+      "classification": "UNRESOLVED",
+      "notes": "Fully turbulent SST omits the ~5% laminar nose region (which in TM-4074 is tripped + adds grit parasite drag) and omits free-transition laminar bubble/length present in TM-100526."
+    },
+    {
+      "parameter": "Freestream Turbulence Intensity (Tu) & Eddy Viscosity Ratio (mu_t / mu)",
+      "experimentalPrimary": "NASA TMR SST external-aero baseline recommends Tu = 0.052%, mu_t/mu = 0.009 (low-turbulence wind tunnel)",
+      "cfdConfiguration": "Solver default if unspecified: Tu = 5.0%, mu_t/mu = 10.0 (internal pipe flow defaults); TMR values require explicit bcSpec",
+      "classification": "CORRECTABLE",
+      "notes": "M038 quantifies sensitivity of CL/CD/Cp/Cf between solver default (5%, 10) and NASA TMR (0.052%, 0.009)."
+    },
+    {
+      "parameter": "Convection Discretization Scheme",
+      "experimentalPrimary": "Physical continuous Navier-Stokes",
+      "cfdConfiguration": "Frozen solver default: FIRST_ORDER_UPWIND (strongly diffusive on coarse grids); optional LINEAR_UPWIND / BOUNDED_SECOND_ORDER_TVD (note: scalar k/omega falls back to FOU under LINEAR_UPWIND)",
+      "classification": "CORRECTABLE",
+      "notes": "Default FIRST_ORDER_UPWIND stays frozen in SolverConfig3D; M038 explicitly evaluates LINEAR_UPWIND vs FOU."
+    },
+    {
+      "parameter": "Mesh Resolution (Streamwise nx & Wall-Normal ny, h1)",
+      "experimentalPrimary": "Continuous physical domain; TMR SST benchmark uses 897x257 C-grid",
+      "cfdConfiguration": "M037 baseline used nx = 40 (only 20 upper + 20 lower faces!), ny = 39..72, O-grid topology",
+      "classification": "CORRECTABLE",
+      "notes": "Coarse nx=40 causes severe chordwise under-resolution of LE suction peak & pressure recovery at AoA=4,10 deg; M038 tests nx refinement."
+    },
+    {
+      "parameter": "Farfield Domain Radius (R / c)",
+      "experimentalPrimary": "Wind tunnel test section walls / TMR farfield study recommends 500c (with point-vortex farfield BC) and notes 30c caveat for lifting cases",
+      "cfdConfiguration": "O-grid farfield radius 10c..50c without point-vortex circulation correction",
+      "classification": "CORRECTABLE",
+      "notes": "Quantified via R=10c, 30c, 50c sensitivity sweep (finite-domain circulation blockage shifts CL/CD at lifting AoA)."
+    },
+    {
+      "parameter": "Turbulence Model Closure Constants & Model Structural Form",
+      "experimentalPrimary": "Physical turbulence",
+      "cfdConfiguration": "Menter SST k-omega (sigmaK1=0.85, sigmaK2=1, beta1=0.075, beta2=0.0828, betaStar=0.09, a1=0.31)",
+      "classification": "MATCHED",
+      "notes": "Standard SST constants matched to Menter (1994/2003); Boussinesq linear eddy-viscosity structural form error remains an intrinsic RANS model limitation."
+    },
+    {
+      "parameter": "Near-Wall Turbulence Treatment (AUTOMATIC_ALL_YPLUS vs WALL_RESOLVED_LOW_RE)",
+      "experimentalPrimary": "Physical no-slip viscous sublayer",
+      "cfdConfiguration": "AUTOMATIC_ALL_YPLUS (Menter blend, kWall=NEUMANN_ZERO, omega_P pinned) vs WALL_RESOLVED_LOW_RE (kWall=0, omegaWall=60*nu/(beta1*max(d,1e-5)^2) clamped at 1e-5 and 1e8)",
+      "classification": "UNRESOLVED",
+      "notes": "Diagnosed root cause of M037 cdV=0.00936 spike at h1=5e-6: 1e-5m dWall clamp & face-Dirichlet vs cell-pinning drops first-cell omega by 5.6x (3.8e5 vs 2.13e6)."
+    },
+    {
+      "parameter": "Convergence Tolerance & Steady Audit Criteria",
+      "experimentalPrimary": "Time-averaged steady experimental measurements",
+      "cfdConfiguration": "M037 runs used loose momentumTol=0.01, maxIterations=200 (h1<=2e-4 returned CONVERGED_UNQUALIFIED)",
+      "classification": "CORRECTABLE",
+      "notes": "M038 enforces iterative uncertainty quantification (tight vs baseline tolerances) and audits all 13 strictSteadyConvergence subchecks."
+    },
+    {
+      "parameter": "O-Grid Mesh Acceptance Limits (Frozen Canonical)",
+      "experimentalPrimary": "N/A (discretization constraint)",
+      "cfdConfiguration": "maxNonOrthogonalityDeg=70, maxSkewness=4, maxEffectiveGrowthRate=1.3, maxCellClosureError=1e-9",
+      "classification": "UNRESOLVED",
+      "notes": "Enforces O-grid geometric quality; limits remain strictly frozen."
+    },
+    {
+      "parameter": "Experimental Surface Skin Friction Cf(x/c)",
+      "experimentalPrimary": "REFERENCE_DATA_UNAVAILABLE per NASA TMR naca0012_val.html",
+      "cfdConfiguration": "CFD computes local Cf(x/c) directly via UnifiedWallShear / IndependentForceAudit",
+      "classification": "INVALID_COMPARISON",
+      "notes": "Direct experimental Cf validation is impossible due to missing reference data; flat-plate correlation is auxiliary sanity only."
+    },
+    {
+      "parameter": "Experimental Cp(x/c) at AoA = 4 deg (Re = 6M)",
+      "experimentalPrimary": "REFERENCE_DATA_UNAVAILABLE in CP_Ladson.dat & CP_Gregory_expdata.dat",
+      "cfdConfiguration": "CFD computes Cp(x/c) at AoA = 4 deg",
+      "classification": "INVALID_COMPARISON",
+      "notes": "Fail-closed: AoA=4 deg Cp comparison against experiment is unavailable."
+    }
+  ]
+}

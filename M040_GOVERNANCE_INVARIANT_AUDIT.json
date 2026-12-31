@@ -1,0 +1,41 @@
+{
+  "mission": "M040",
+  "missionTitle": "NUMERICAL DISSIPATION REMEDIATION & ITERATIVE CLOSURE",
+  "deliverable": "M040_GOVERNANCE_INVARIANT_AUDIT.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+  "runId": "M040-SYNTH-2026-12-31T12-44-19-657Z",
+  "timestampIso": "2026-12-31T12:44:19.657Z",
+  "inputHashes": {
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6"
+  },
+  "evidenceReferences": [
+    "M040_PATCH_DIFF_AND_HASH_MANIFEST.json",
+    "M040_REGRESSION_REPORT.json"
+  ],
+  "status": "ALL_FROZEN_INVARIANTS_PRESERVED",
+  "allPreserved": true,
+  "details": {
+    "OGRID_DEFAULT_LIMITS": {
+      "maxNonOrthogonalityDeg": true,
+      "maxSkewness": true,
+      "maxEffectiveGrowthRate": true,
+      "maxCellClosureError": true,
+      "allMatch": true
+    },
+    "productionCapableFalseControlledByAllPass": true,
+    "physicalQualificationNotProvenPresent": true,
+    "thermalQualificationUnprovenPresent": true,
+    "defaultConvectionSchemeFirstOrderUpwind": true
+  },
+  "productionCapable": false,
+  "physicalQualification": "NOT_PROVEN",
+  "thermalQualification": "UNPROVEN",
+  "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+  "limitations": [
+    "Physical qualification and thermal qualification remain strictly NOT_PROVEN and UNPROVEN respectively."
+  ]
+}

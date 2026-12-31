@@ -1,0 +1,82 @@
+{
+  "missionId": "M035",
+  "generatedAtUtc": "2026-12-30T15:08:26.794Z",
+  "entryCount": 15,
+  "entries": [
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "bytes": 237215,
+      "sha256": "6d718ceae54b84d97cce399792031bf52794a3a06d73ab2ebce1e5c54676e042"
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "bytes": 26848,
+      "sha256": "93cc596b6768556126fd95941191d3ce0d00818c5ad9b6cf62acb5a65992d042"
+    },
+    {
+      "path": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "bytes": 44150,
+      "sha256": "7caa0f5152f00c262c5bb691fe2a6c7dabd97b8909c2fa4fb62d1911ffb8a9f6"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission035Remediation.test.ts",
+      "bytes": 10832,
+      "sha256": "bcefec4e1ed47539da3a44563ad520e14f4bad3a9dba4d55c8c5a1c901dafeef"
+    },
+    {
+      "path": "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts",
+      "bytes": 27802,
+      "sha256": "24e7d99440480931931cec728521633044ba5d0bf60d8d737b6524e0a5d06c97"
+    },
+    {
+      "path": "src/engine/cfd3d/diagnostics/GciEngine.ts",
+      "bytes": 55516,
+      "sha256": "5fb915159fbb519474d7e40fcfb24a763fa8802c66024855d5a475fc33dd34af"
+    },
+    {
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "bytes": 43245,
+      "sha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "bytes": 36131,
+      "sha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "bytes": 34277,
+      "sha256": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1"
+    },
+    {
+      "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+      "bytes": 6395,
+      "sha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402"
+    },
+    {
+      "path": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+      "bytes": 9765,
+      "sha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e"
+    },
+    {
+      "path": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts",
+      "bytes": 12525,
+      "sha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021"
+    },
+    {
+      "path": "M035_STATE_SNAPSHOT.md",
+      "bytes": 3433,
+      "sha256": "6bbb81ba2aae14965c202749ab2c3d61ca736a5f98c447149f66d65692cc5af0"
+    },
+    {
+      "path": "SECP-PHASE4-CFD-M035-REPORT.md",
+      "bytes": 10578,
+      "sha256": "bcd77ec0e5d60b0a8eef15ddfd8d36931f6dbf356a942fd9f657df197c0f8998"
+    },
+    {
+      "path": "SECP-PHASE4-CFD-M035-RESULTS.json",
+      "bytes": 9838,
+      "sha256": "91fc2ad9e054055e011ae70e21e5a20bc58b64abe7523b4e47ae068369c0a8b0"
+    }
+  ]
+}

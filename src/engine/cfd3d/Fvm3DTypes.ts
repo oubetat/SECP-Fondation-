@@ -139,6 +139,8 @@ export interface SolverConfig3D {
   strictPositivityFailClosed?: boolean;
   centralDifferenceBlendingFactor?: number; // Opt-in beta in (0, 1] for CENTRAL_DIFFERENCE (default 0.5)
   momentumTvdLimiter?: 'VAN_LEER' | 'MINMOD' | 'SUPERBEE'; // Opt-in Sweby limiter for momentum TVD (default VAN_LEER)
+  momentumSlopeLimiter?: 'BARTH_JESPERSEN' | 'VENKATAKRISHNAN'; // Opt-in slope limiter for LINEAR_UPWIND (default BARTH_JESPERSEN)
+  sstConvectionScheme?: 'FIRST_ORDER_UPWIND' | 'BOUNDED_SECOND_ORDER_TVD'; // Opt-in SST k/omega convection scheme override (preserves legacy behavior when omitted)
   /**
    * Opt-in implicit pseudo-transient stabilization (Backward Euler term rho*V_c/dt_c * (u - u^n))
    * for steady SIMPLE. Disabled by default so default steady SIMPLE is strictly unchanged.
@@ -164,6 +166,14 @@ export interface SolverConfig3D {
    * Optional explicit outer turbulence residual/update tolerance for strictSteadyConvergence mode.
    */
   turbulenceOuterTol?: number;
+  /**
+   * Optional explicit opt-in pressure bounds [minPa, maxPa] for SIMPLE pressure updates.
+   * When omitted (default), pressure updates are unclamped and limiters.pressureClamped remains 0.
+   */
+  pressureLimits?: {
+    minPa: number;
+    maxPa: number;
+  };
 }
 
 export interface PseudoTransientConfig3D {

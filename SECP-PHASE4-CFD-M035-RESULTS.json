@@ -1,0 +1,254 @@
+{
+  "missionId": "M035",
+  "title": "Solver Defect Remediation, Outer-Loop Acceleration & Physical Reference Validation",
+  "predecessorMission": {
+    "id": "M034",
+    "status": "DIAGNOSTICALLY_INCOMPLETE — HOLD_FOR_EVIDENCE",
+    "modifiedByM035": false
+  },
+  "statuses": {
+    "missionRemediationVerdict": "REMEDIATION_VERIFIED",
+    "performanceStatus": "PERFORMANCE_VERIFIED",
+    "physicalValidationStatus": "PHYSICAL_VALIDATION_NOT_PASSED"
+  },
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "gciThresholdsWeakened": false,
+    "observedOrderPClamped": false,
+    "naca0012ExceptionsAdded": false
+  },
+  "environmentDisclosures": {
+    "gitPresent": false,
+    "containerRecycleOccurred": true,
+    "containerRecycleReason": "DEADLINE_EXCEEDED during earlier concurrent M20-C01 + compile_applet + lint_applet run; all 4 M035 files re-applied and re-verified serially",
+    "postRecycleLintApplet": "PASS ($ timeout 120 tsc --noEmit)"
+  },
+  "files": {
+    "modified": [
+      {
+        "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+        "preBytes": 232690,
+        "preSha256": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a",
+        "postBytes": 237215,
+        "postSha256": "6d718ceae54b84d97cce399792031bf52794a3a06d73ab2ebce1e5c54676e042"
+      },
+      {
+        "path": "src/engine/cfd3d/Fvm3DTypes.ts",
+        "preBytes": 26582,
+        "preSha256": "d9bb05e0fbf474ab079bdede9fd230a8f19976bdad25e2ef0e35bd444ea6a2af",
+        "postBytes": 26848,
+        "postSha256": "93cc596b6768556126fd95941191d3ce0d00818c5ad9b6cf62acb5a65992d042"
+      },
+      {
+        "path": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+        "preBytes": 42934,
+        "preSha256": "3e6efa0bc4ec797d255b02dfd69f138aea110682045a03fcbca7d7addd636db9",
+        "postBytes": 44150,
+        "postSha256": "7caa0f5152f00c262c5bb691fe2a6c7dabd97b8909c2fa4fb62d1911ffb8a9f6"
+      }
+    ],
+    "added": [
+      {
+        "path": "src/engine/validation/__tests__/Phase4Mission035Remediation.test.ts",
+        "bytes": 10832,
+        "sha256": "bcefec4e1ed47539da3a44563ad520e14f4bad3a9dba4d55c8c5a1c901dafeef"
+      }
+    ],
+    "protectedUnmodified": [
+      { "path": "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts", "sha256": "24e7d99440480931931cec728521633044ba5d0bf60d8d737b6524e0a5d06c97" },
+      { "path": "src/engine/cfd3d/diagnostics/GciEngine.ts", "sha256": "5fb915159fbb519474d7e40fcfb24a763fa8802c66024855d5a475fc33dd34af" },
+      { "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts", "sha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32" },
+      { "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts", "sha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b" },
+      { "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts", "sha256": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1" },
+      { "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts", "sha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402" },
+      { "path": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts", "sha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e" },
+      { "path": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts", "sha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021" }
+    ]
+  },
+  "trackA": {
+    "solveOverload1BcSpecBound": true,
+    "zeroMomentumTolBeforePatch": 0.0001,
+    "zeroMomentumTolAfterPatch": 0,
+    "pressureLimitsGate": "opt-in fail-closed; default unclamped reports pressureClamped=0",
+    "sstEpsBeforePatchFrozenValue": 0.7593750000000004,
+    "sstEpsBeforePatchMaxRelErr": 12157.873392375792,
+    "sstEpsAfterPatchMaxRelErr": 0,
+    "spreadMinMaxCallsRemaining": 0
+  },
+  "trackB": {
+    "provenanceNote": "Full 3-run baseline-vs-patched benchmarks executed before container recycle on identical logic; post-recycle live sanity check executed on current container bytes.",
+    "preRecycleBenchmarks": [
+      {
+        "mesh": "30x30",
+        "cells": 930,
+        "iters": 50,
+        "baselineRunsMs": [17223.08, 16876.15, 16402.29],
+        "baselineMedianMs": 16876.15,
+        "baselineStdMs": 336.42,
+        "postRunsMs": [9621.84, 8895.61, 8797.51],
+        "postMedianMs": 8895.61,
+        "postStdMs": 367.66,
+        "speedup": 1.897,
+        "maxFlowForceResidualDelta": 0
+      },
+      {
+        "mesh": "40x39",
+        "cells": 1599,
+        "iters": 50,
+        "baselineRunsMs": [31687.04, 32227.61, 32839.19],
+        "baselineMedianMs": 32227.61,
+        "baselineStdMs": 470.66,
+        "postRunsMs": [16790.16, 16891.24, 16250.4],
+        "postMedianMs": 16790.16,
+        "postStdMs": 281.31,
+        "speedup": 1.919,
+        "maxFlowForceResidualDelta": 0
+      },
+      {
+        "mesh": "52x51",
+        "cells": 2703,
+        "iters": 30,
+        "baselineRunsMs": [40600.17, 38484.59, 38591.21],
+        "baselineMedianMs": 38591.21,
+        "baselineStdMs": 973.14,
+        "postRunsMs": [19611.85, 18220.97, 18881.13],
+        "postMedianMs": 18881.13,
+        "postStdMs": 568.07,
+        "speedup": 2.044,
+        "maxFlowForceResidualDelta": 0
+      },
+      {
+        "mesh": "68x66",
+        "cells": 4554,
+        "iters": 15,
+        "baselineRunsMs": [39676.59, 38393.02, 37355.94],
+        "baselineMedianMs": 38393.02,
+        "baselineStdMs": 949.18,
+        "postRunsMs": [19490.73, 15876.72, 15972.14],
+        "postMedianMs": 15972.14,
+        "postStdMs": 1681.62,
+        "speedup": 2.404,
+        "maxFlowForceResidualDelta": 0
+      }
+    ],
+    "postRecycleSanityCheck": {
+      "r30": {
+        "cells": 930,
+        "iters": 50,
+        "ms": 9491.52,
+        "epsMin": 1.1615027055512941e-7,
+        "epsMax": 0.6453905601176364,
+        "maxEpsRelErr": 0,
+        "pressureClamped": 0,
+        "hash": "93768af6b8195d2b689aaa17c1345ed9e5f463531bf9d0cd0b4a3458417d902f",
+        "coldRepeatHashMatch": true
+      },
+      "r40": {
+        "cells": 1599,
+        "iters": 50,
+        "ms": 17000.5,
+        "epsMin": 6.327963399626945e-8,
+        "epsMax": 0.9420052170946531,
+        "maxEpsRelErr": 0,
+        "pressureClamped": 0,
+        "hash": "c148c62a0c748fd16430336a87bdd9b038ffa86e7f9ea5f92478543228e9ab46"
+      }
+    },
+    "warmStartVsColdStartPreRecycle": {
+      "mesh": "30x30",
+      "dCL": 0.002655,
+      "dCD": 0.000592,
+      "dCdP": 0.000606,
+      "dCdV": 0.0000138,
+      "dCdP_teBase": 0.000471
+    }
+  },
+  "trackC": {
+    "ladsonSurfaceCpStatus": "INPUT_MISSING",
+    "gregorySurfaceCpStatus": "INPUT_MISSING",
+    "cases": [
+      {
+        "aoaDeg": 0,
+        "mesh": "30x30",
+        "converged": true,
+        "iters": 92,
+        "cl": -1.41e-5,
+        "cd": 0.010052,
+        "cdP": 0.00345,
+        "cdV": 0.006602,
+        "cdP_teBase": -0.001658,
+        "cdDeltaVsLadsonMidPct": 24.87,
+        "cdWithinBand": false
+      },
+      {
+        "aoaDeg": 0,
+        "mesh": "40x39",
+        "converged": true,
+        "iters": 116,
+        "cl": -4.49e-6,
+        "cd": 0.009432,
+        "cdP": 0.002742,
+        "cdV": 0.00669,
+        "cdP_teBase": -0.001319,
+        "cdDeltaVsLadsonMidPct": 17.16,
+        "cdWithinBand": false,
+        "yPlusRange": [0.038, 153.19],
+        "yPlusMean": 101.42,
+        "tm100526UpperRmseCp": 0.0403,
+        "tm100526UpperRmseCpPG": 0.0492,
+        "tm100526UpperMaxAbsDeltaCp": 0.1046,
+        "tm100526UpperCfdTE": -0.232,
+        "tm100526UpperExpTE": 0.097,
+        "tm100526LowerRmseCp": 0.0199,
+        "tm100526LowerRmseCpPG": 0.0289,
+        "tm100526LowerMaxAbsDeltaCp": 0.0579,
+        "tm100526LowerCfdTE": 0.173,
+        "tm100526LowerExpTE": 0.101,
+        "gregoryRm3726UpperRmseCp": 0.1007,
+        "gregoryRm3726UpperMaxAbsDeltaCp": 0.4061,
+        "gregoryConditionStatus": "REFERENCE_CONDITION_MISMATCH"
+      },
+      {
+        "aoaDeg": 4,
+        "mesh": "40x39",
+        "converged": true,
+        "iters": 139,
+        "cl": 0.46226,
+        "cd": 0.012402,
+        "cdP": 0.006014,
+        "cdV": 0.006388,
+        "cdP_teBase": -0.000951,
+        "referenceStatus": "INPUT_MISSING"
+      },
+      {
+        "aoaDeg": 10,
+        "mesh": "40x39",
+        "converged": false,
+        "iters": 160,
+        "cl": 1.00139,
+        "cd": 0.058635,
+        "cdP": 0.055155,
+        "clDeltaVsLadsonPct": -6.85,
+        "cdDeltaVsLadsonPct": 392.7,
+        "tm100526UpperRmseCp": 0.2406,
+        "tm100526UpperCfdTE": -0.846,
+        "tm100526UpperExpTE": 0.087,
+        "gregoryRm3726UpperRmseCp": 0.4612
+      }
+    ]
+  },
+  "regressionMatrix": [
+    { "suite": "npx tsc --noEmit", "exitCode": 0, "status": "PASS" },
+    { "suite": "compile_applet", "exitCode": 0, "status": "PASS" },
+    { "suite": "lint_applet", "exitCode": 0, "status": "PASS" },
+    { "suite": "Phase4Mission035Remediation.test.ts", "exitCode": 0, "passed": 6, "failed": 0, "durationSec": 19.65 },
+    { "suite": "Phase4Mission033TrueClosure.test.ts", "exitCode": 0, "passed": 4, "failed": 0, "durationSec": 71.2 },
+    { "suite": "Phase4Mission034DragGciClosure.test.ts", "exitCode": 1, "passed": 3, "failed": 1, "durationSec": 180.35, "note": "M34-04 expected historical M033 byte count mismatch (237215 vs 232690)" },
+    { "suite": "Naca0012AdversarialVV + M030 + M031 + M032 + 5 mesh tests", "exitCode": 0, "files": 6, "passed": 35, "failed": 0, "durationSec": 3.29 },
+    { "suite": "Phase4Mission020RepairVerification.test.ts -t M20-C01", "exitCode": 124, "status": "TIMEOUT_90S" },
+    { "suite": "Phase4Mission021ClosureVerification.test.ts -t M21-03", "exitCode": 1, "status": "FAIL_LEGACY_FIXTURE_OMITS_FORMAL_ORDER" }
+  ]
+}

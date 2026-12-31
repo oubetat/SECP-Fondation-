@@ -1,0 +1,95 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M037",
+  "timestampIso": "2026-12-31T08:35:50.247Z",
+  "verdict": "ENGINEERING_REMEDIATION_VERIFIED_PHYSICAL_VALIDATION_UNRESOLVED",
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "gitStatus": "VERIFIED_NO_GIT",
+  "entryCount": 16,
+  "entries": [
+    {
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "bytes": 45597,
+      "sha256": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6"
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "bytes": 237841,
+      "sha256": "0519767870ddcdd31ce35c3e76c4b3f552d880476aa43f52d65c9dab3e65a6c4"
+    },
+    {
+      "path": "src/engine/cfd3d/geometry/AirfoilGeometryEngine.ts",
+      "bytes": 3386,
+      "sha256": "12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "bytes": 34277,
+      "sha256": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1"
+    },
+    {
+      "path": "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts",
+      "bytes": 18565,
+      "sha256": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission037NearWallAndTrailingEdge.test.ts",
+      "bytes": 20073,
+      "sha256": "f1ab104f91ac1e76804585aef189dd717f4a17953390dc3eecfaedf38f2df93f"
+    },
+    {
+      "path": "M037_STATE_SNAPSHOT.md",
+      "bytes": 2691,
+      "sha256": "8fd0e7d8fda481406a32b6cf91f067f7f0b15a6be3c7a791fd6b704ad3e5da2d"
+    },
+    {
+      "path": "SECP-PHASE4-CFD-M037-REPORT.md",
+      "bytes": 14603,
+      "sha256": "07f15b6a5190b3af47947c94189b3ddc45900306ed2c5db48f285e0083283544"
+    },
+    {
+      "path": "SECP-PHASE4-CFD-M037-RESULTS.json",
+      "bytes": 139553,
+      "sha256": "91a42f369813872e60756a09100e26dd318ff821c022766d8cf90b43079116d9"
+    },
+    {
+      "path": "M037_MESH_QUALITY_RESULTS.json",
+      "bytes": 24051,
+      "sha256": "ae6f32b99e3ce27f5b31c6121aef6ee14b586600e58a6e769652647ee1a8c2a1"
+    },
+    {
+      "path": "M037_NEAR_WALL_RESOLUTION_RESULTS.json",
+      "bytes": 17377,
+      "sha256": "7f4691c05330ec3e8c4c0947bc5d5c8669faa52b994969d932a3a8fb1140d9b5"
+    },
+    {
+      "path": "M037_FORCE_INTEGRATION_AUDIT.json",
+      "bytes": 57579,
+      "sha256": "fdca7bf154b5d0ec1c2ffa4ca8aa828715bc4872814ddcd863b68429c6c24340"
+    },
+    {
+      "path": "M037_TRAILING_EDGE_DIAGNOSTICS.json",
+      "bytes": 9464,
+      "sha256": "bd030fc04a58abff1a51d92fd73c46bbc57d4459e7e745252e53ed4df5f5e933"
+    },
+    {
+      "path": "M037_FARFIELD_SENSITIVITY_RESULTS.json",
+      "bytes": 2361,
+      "sha256": "9d03dd18132d95a7f64174f1d364eeddbbf92ec67006e8da22be5f451f8f612c"
+    },
+    {
+      "path": "M037_REFERENCE_DATA_MANIFEST.json",
+      "bytes": 9789,
+      "sha256": "6aed9802525551440d71c1883ff825397cd08303974a141609ffbc0d90c48eba"
+    },
+    {
+      "path": "M037_READBACK.md",
+      "bytes": 934,
+      "sha256": "8f706fe1fa2e7f6b5ed64544c3b6ee23db51dbe61148792cb5ce732a18f23638"
+    }
+  ]
+}

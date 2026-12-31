@@ -1,0 +1,2126 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M038",
+  "timestampIso": "2026-12-31T10:08:07.928Z",
+  "alpha4CpStatus": "REFERENCE_DATA_UNAVAILABLE",
+  "alpha4ExplicitNote": "Neither NASA TM-100526 (CP_Ladson.dat at Re=6M: only alpha=0.0169 and 10.0254) nor ARC R&M 3726 (CP_Gregory_expdata.dat: only alpha=0 and 10) provides Cp(x/c) at AoA=4 deg. Marked strictly REFERENCE_DATA_UNAVAILABLE.",
+  "cfdAlpha4LocalCpSummary": {
+    "caseId": "polar_aoa4p06_nx60",
+    "aoaDeg": 4.06,
+    "experimentalReferenceStatus": "REFERENCE_DATA_UNAVAILABLE",
+    "upperMinCp": -1.4689887735191014,
+    "teCp": 0.2775660561650531
+  },
+  "comparisons": [
+    {
+      "caseId": "nx_aoa0_nx40_h5e-5",
+      "aoaDeg": 0,
+      "nx": 40,
+      "h1": 0.00005,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA0",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 0.0169,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.039389816369217,
+            "maxAbsDeltaCp": 0.09495599411385597,
+            "prandtlGlauertM03RmseCp": 0.048345674515265315,
+            "cfdMinCp": -0.41923972872373644,
+            "expMinCp": -0.3644,
+            "cfdMinCpXc": 0.11999438563456946,
+            "expMinCpXc": 0.1012,
+            "cfdTrailingEdgeCp": 0.34831806396568604,
+            "expTrailingEdgeCp": 0.0973,
+            "karmanTsienM03RmseCp": 0.052137446949740554,
+            "karmanTsienM03MaxAbsDeltaCp": 0.1170845299698115
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.018858927331899512,
+            "maxAbsDeltaCp": 0.04760742658641005,
+            "prandtlGlauertM03RmseCp": 0.027848991464613015,
+            "cfdMinCp": -0.4192815842025441,
+            "expMinCp": -0.3986,
+            "cfdMinCpXc": 0.11999438563456946,
+            "expMinCpXc": 0.1504,
+            "cfdTrailingEdgeCp": 0.34834688171344536,
+            "expTrailingEdgeCp": 0.1008,
+            "karmanTsienM03RmseCp": 0.030064375344862945,
+            "karmanTsienM03MaxAbsDeltaCp": 0.05467245953715494
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA0",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 25,
+            "rmseCp": 0.0664745323957253,
+            "maxAbsDeltaCp": 0.23550281772181805,
+            "prandtlGlauertM03RmseCp": 0.06639370972579423,
+            "cfdMinCp": -0.41923972872373644,
+            "expMinCp": -0.41941,
+            "cfdMinCpXc": 0.11999438563456946,
+            "expMinCpXc": 0.0976194,
+            "cfdTrailingEdgeCp": 0.34831806396568604,
+            "expTrailingEdgeCp": 0.173854,
+            "karmanTsienM03RmseCp": 0.06910611471105184,
+            "karmanTsienM03MaxAbsDeltaCp": 0.25106114358438847
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "nx_aoa0_nx60_h5e-5",
+      "aoaDeg": 0,
+      "nx": 60,
+      "h1": 0.00005,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA0",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 0.0169,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.03407565910814253,
+            "maxAbsDeltaCp": 0.07531074152112333,
+            "prandtlGlauertM03RmseCp": 0.04321221172924005,
+            "cfdMinCp": -0.41230822167823006,
+            "expMinCp": -0.3644,
+            "cfdMinCpXc": 0.1115183640784753,
+            "expMinCpXc": 0.1012,
+            "cfdTrailingEdgeCp": 0.3312965832279597,
+            "expTrailingEdgeCp": 0.0973,
+            "karmanTsienM03RmseCp": 0.04658183308893838,
+            "karmanTsienM03MaxAbsDeltaCp": 0.0961162362080431
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.009588274226986625,
+            "maxAbsDeltaCp": 0.015890362893749677,
+            "prandtlGlauertM03RmseCp": 0.02087414459834498,
+            "cfdMinCp": -0.41240939430241513,
+            "expMinCp": -0.3986,
+            "cfdMinCpXc": 0.1115183640784753,
+            "expMinCpXc": 0.1504,
+            "cfdTrailingEdgeCp": 0.33129883769846136,
+            "expTrailingEdgeCp": 0.1008,
+            "karmanTsienM03RmseCp": 0.02251781615036922,
+            "karmanTsienM03MaxAbsDeltaCp": 0.03859047773239399
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA0",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 25,
+            "rmseCp": 0.06462496273833598,
+            "maxAbsDeltaCp": 0.1978738604132286,
+            "prandtlGlauertM03RmseCp": 0.06217881676812159,
+            "cfdMinCp": -0.41230822167823006,
+            "expMinCp": -0.41941,
+            "cfdMinCpXc": 0.1115183640784753,
+            "expMinCpXc": 0.0976194,
+            "cfdTrailingEdgeCp": 0.3312965832279597,
+            "expTrailingEdgeCp": 0.173854,
+            "karmanTsienM03RmseCp": 0.06505171369456708,
+            "karmanTsienM03MaxAbsDeltaCp": 0.21234819467074065
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "nx_aoa0_nx80_h5e-5",
+      "aoaDeg": 0,
+      "nx": 80,
+      "h1": 0.00005,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA0",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 0.0169,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.03348067094361353,
+            "maxAbsDeltaCp": 0.07250055810886519,
+            "prandtlGlauertM03RmseCp": 0.042501188305335134,
+            "cfdMinCp": -0.40930599978963944,
+            "expMinCp": -0.3644,
+            "cfdMinCpXc": 0.1075370464018139,
+            "expMinCpXc": 0.1012,
+            "cfdTrailingEdgeCp": 0.30451382461189447,
+            "expTrailingEdgeCp": 0.0973,
+            "karmanTsienM03RmseCp": 0.04580980968781128,
+            "karmanTsienM03MaxAbsDeltaCp": 0.0931184367634364
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.009404777985935614,
+            "maxAbsDeltaCp": 0.018672959914236203,
+            "prandtlGlauertM03RmseCp": 0.020334364652203073,
+            "cfdMinCp": -0.40945572470800046,
+            "expMinCp": -0.3986,
+            "cfdMinCpXc": 0.1075370464018139,
+            "expMinCpXc": 0.1504,
+            "cfdTrailingEdgeCp": 0.3042708396754037,
+            "expTrailingEdgeCp": 0.1008,
+            "karmanTsienM03RmseCp": 0.02190541474668833,
+            "karmanTsienM03MaxAbsDeltaCp": 0.03627340236143878
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA0",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 25,
+            "rmseCp": 0.06376180202110232,
+            "maxAbsDeltaCp": 0.2055872424686379,
+            "prandtlGlauertM03RmseCp": 0.059970982569455995,
+            "cfdMinCp": -0.40930599978963944,
+            "expMinCp": -0.41941,
+            "cfdMinCpXc": 0.1075370464018139,
+            "expMinCpXc": 0.0976194,
+            "cfdTrailingEdgeCp": 0.30451382461189447,
+            "expTrailingEdgeCp": 0.173854,
+            "karmanTsienM03RmseCp": 0.06299325805033122,
+            "karmanTsienM03MaxAbsDeltaCp": 0.19277356813118077
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "polar_aoa0p0169_nx60",
+      "aoaDeg": 0.0169,
+      "nx": 60,
+      "h1": 0.00005,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA0",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 0.0169,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.035767713549720186,
+            "maxAbsDeltaCp": 0.07844739368931708,
+            "prandtlGlauertM03RmseCp": 0.044822574035598334,
+            "cfdMinCp": -0.41440039208357365,
+            "expMinCp": -0.3644,
+            "cfdMinCpXc": 0.1115183640784753,
+            "expMinCpXc": 0.1012,
+            "cfdTrailingEdgeCp": 0.3310527132063819,
+            "expTrailingEdgeCp": 0.0973,
+            "karmanTsienM03RmseCp": 0.048313523504406826,
+            "karmanTsienM03MaxAbsDeltaCp": 0.09946278508077983
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.008789103643059555,
+            "maxAbsDeltaCp": 0.0157862498002391,
+            "prandtlGlauertM03RmseCp": 0.019832515788324092,
+            "cfdMinCp": -0.4103301963383364,
+            "expMinCp": -0.3986,
+            "cfdMinCpXc": 0.1115183640784753,
+            "expMinCpXc": 0.1504,
+            "cfdTrailingEdgeCp": 0.3313964956479038,
+            "expTrailingEdgeCp": 0.1008,
+            "karmanTsienM03RmseCp": 0.021296727111989565,
+            "karmanTsienM03MaxAbsDeltaCp": 0.03598813870035694
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA0",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 25,
+            "rmseCp": 0.06453620526037372,
+            "maxAbsDeltaCp": 0.19320435398793687,
+            "prandtlGlauertM03RmseCp": 0.06213034777304799,
+            "cfdMinCp": -0.41440039208357365,
+            "expMinCp": -0.41941,
+            "cfdMinCpXc": 0.1115183640784753,
+            "expMinCpXc": 0.0976194,
+            "cfdTrailingEdgeCp": 0.3310527132063819,
+            "expTrailingEdgeCp": 0.173854,
+            "karmanTsienM03RmseCp": 0.06509590618270332,
+            "karmanTsienM03MaxAbsDeltaCp": 0.207539309259925
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "te_aoa0_sharp_g5e-4_nx60",
+      "aoaDeg": 0,
+      "nx": 60,
+      "h1": 0.00005,
+      "geometryVariant": "NASA_TMR_REVISED_SHARP_TE",
+      "teGap": 0.0005,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA0",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 0.0169,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.03392878284990108,
+            "maxAbsDeltaCp": 0.07622930667329508,
+            "prandtlGlauertM03RmseCp": 0.04300214799755986,
+            "cfdMinCp": -0.41240822051893966,
+            "expMinCp": -0.3644,
+            "cfdMinCpXc": 0.1115183640784753,
+            "expMinCpXc": 0.1012,
+            "cfdTrailingEdgeCp": 0.2877335613835439,
+            "expTrailingEdgeCp": 0.0973,
+            "karmanTsienM03RmseCp": 0.046352032319464206,
+            "karmanTsienM03MaxAbsDeltaCp": 0.0970962164359847
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.008520206616720672,
+            "maxAbsDeltaCp": 0.015860008907661982,
+            "prandtlGlauertM03RmseCp": 0.020197709947568178,
+            "cfdMinCp": -0.41248635755225693,
+            "expMinCp": -0.3986,
+            "cfdMinCpXc": 0.1115183640784753,
+            "expMinCpXc": 0.1504,
+            "cfdTrailingEdgeCp": 0.2878510069055763,
+            "expTrailingEdgeCp": 0.1008,
+            "karmanTsienM03RmseCp": 0.02179206876671345,
+            "karmanTsienM03MaxAbsDeltaCp": 0.039081204952777504
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA0",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 25,
+            "rmseCp": 0.06093647301328676,
+            "maxAbsDeltaCp": 0.19478333393175332,
+            "prandtlGlauertM03RmseCp": 0.05794167667471268,
+            "cfdMinCp": -0.41240822051893966,
+            "expMinCp": -0.41941,
+            "cfdMinCpXc": 0.1115183640784753,
+            "expMinCpXc": 0.0976194,
+            "cfdTrailingEdgeCp": 0.2877335613835439,
+            "expTrailingEdgeCp": 0.173854,
+            "karmanTsienM03RmseCp": 0.06076254734878045,
+            "karmanTsienM03MaxAbsDeltaCp": 0.209165540059323
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "te_aoa0_sharp_g2p5e-4_nx60",
+      "aoaDeg": 0,
+      "nx": 60,
+      "h1": 0.00005,
+      "geometryVariant": "NASA_TMR_REVISED_SHARP_TE",
+      "teGap": 0.00025,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA0",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 0.0169,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.033989836711018455,
+            "maxAbsDeltaCp": 0.07652015600329598,
+            "prandtlGlauertM03RmseCp": 0.04306084401109054,
+            "cfdMinCp": -0.41258179900123537,
+            "expMinCp": -0.3644,
+            "cfdMinCpXc": 0.11151836407847532,
+            "expMinCpXc": 0.1012,
+            "cfdTrailingEdgeCp": 0.2732270423852358,
+            "expTrailingEdgeCp": 0.0973,
+            "karmanTsienM03RmseCp": 0.046416015494914545,
+            "karmanTsienM03MaxAbsDeltaCp": 0.09740652103208225
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.008474620215571799,
+            "maxAbsDeltaCp": 0.016083741663438733,
+            "prandtlGlauertM03RmseCp": 0.020200668622091505,
+            "cfdMinCp": -0.41264898389145344,
+            "expMinCp": -0.3986,
+            "cfdMinCpXc": 0.11151836407847532,
+            "expMinCpXc": 0.1504,
+            "cfdTrailingEdgeCp": 0.27337024907401675,
+            "expTrailingEdgeCp": 0.1008,
+            "karmanTsienM03RmseCp": 0.021800946551479444,
+            "karmanTsienM03MaxAbsDeltaCp": 0.0393203074131705
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA0",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 25,
+            "rmseCp": 0.059917958211764565,
+            "maxAbsDeltaCp": 0.1945293774688722,
+            "prandtlGlauertM03RmseCp": 0.0567933562817862,
+            "cfdMinCp": -0.41258179900123537,
+            "expMinCp": -0.41941,
+            "cfdMinCpXc": 0.11151836407847532,
+            "expMinCpXc": 0.0976194,
+            "cfdTrailingEdgeCp": 0.2732270423852358,
+            "expTrailingEdgeCp": 0.173854,
+            "karmanTsienM03RmseCp": 0.059600552995577,
+            "karmanTsienM03MaxAbsDeltaCp": 0.2089039922617558
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "nw_h5e-6_lowRe_post",
+      "aoaDeg": 0,
+      "nx": 40,
+      "h1": 0.000005,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA0",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 0.0169,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.04036450450788407,
+            "maxAbsDeltaCp": 0.0973833579023799,
+            "prandtlGlauertM03RmseCp": 0.049459061492491574,
+            "cfdMinCp": -0.4223012017846495,
+            "expMinCp": -0.3644,
+            "cfdMinCpXc": 0.11999438563456946,
+            "expMinCpXc": 0.1012,
+            "cfdTrailingEdgeCp": 0.42624068625575046,
+            "expTrailingEdgeCp": 0.0973,
+            "karmanTsienM03RmseCp": 0.053400339879224316,
+            "karmanTsienM03MaxAbsDeltaCp": 0.11967676201544547
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.01927102219149318,
+            "maxAbsDeltaCp": 0.04651401244564252,
+            "prandtlGlauertM03RmseCp": 0.028725947500889734,
+            "cfdMinCp": -0.42236038136314796,
+            "expMinCp": -0.3986,
+            "cfdMinCpXc": 0.11999438563456946,
+            "expMinCpXc": 0.1504,
+            "cfdTrailingEdgeCp": 0.42578612301084895,
+            "expTrailingEdgeCp": 0.1008,
+            "karmanTsienM03RmseCp": 0.03115925096275162,
+            "karmanTsienM03MaxAbsDeltaCp": 0.058051806743210144
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA0",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 25,
+            "rmseCp": 0.07543271422268401,
+            "maxAbsDeltaCp": 0.25238668625575045,
+            "prandtlGlauertM03RmseCp": 0.0757616534132238,
+            "cfdMinCp": -0.4223012017846495,
+            "expMinCp": -0.41941,
+            "cfdMinCpXc": 0.11999438563456946,
+            "expMinCpXc": 0.0976194,
+            "cfdTrailingEdgeCp": 0.42624068625575046,
+            "expTrailingEdgeCp": 0.173854,
+            "karmanTsienM03RmseCp": 0.07878347488651101,
+            "karmanTsienM03MaxAbsDeltaCp": 0.26841647231685667
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "polar_aoa10p12_nx40",
+      "aoaDeg": 10.12,
+      "nx": 40,
+      "h1": 0.00005,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA10",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 10.0254,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.38532997918055445,
+            "maxAbsDeltaCp": 1.376027176879537,
+            "prandtlGlauertM03RmseCp": 0.44248232058785886,
+            "cfdMinCp": -5.268537244529256,
+            "expMinCp": -3.6981,
+            "cfdMinCpXc": 0.006011725060377088,
+            "expMinCpXc": 0.0135,
+            "cfdTrailingEdgeCp": 0.021514309981486745,
+            "expTrailingEdgeCp": 0.087,
+            "karmanTsienM03RmseCp": 0.6312903521061566,
+            "karmanTsienM03MaxAbsDeltaCp": 1.9607159471100126
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.21265703809814213,
+            "maxAbsDeltaCp": 0.9600414801167507,
+            "prandtlGlauertM03RmseCp": 0.23683610552150006,
+            "cfdMinCp": -3.379741480116751,
+            "expMinCp": -2.4197,
+            "cfdMinCpXc": 0.00003448218596485697,
+            "expMinCpXc": 0,
+            "cfdTrailingEdgeCp": 0.4076706050375485,
+            "expTrailingEdgeCp": 0.1172,
+            "karmanTsienM03RmseCp": 0.31009248155780733,
+            "karmanTsienM03MaxAbsDeltaCp": 1.4380014038617954
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA10",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 24,
+            "rmseCp": 0.0818901931053617,
+            "maxAbsDeltaCp": 0.22174265792003833,
+            "prandtlGlauertM03RmseCp": 0.11632018194060681,
+            "cfdMinCp": -5.268537244529256,
+            "expMinCp": -5.24068,
+            "cfdMinCpXc": 0.006011725060377088,
+            "expMinCpXc": 0.00873362,
+            "cfdTrailingEdgeCp": 0.021514309981486745,
+            "expTrailingEdgeCp": 0.124088,
+            "karmanTsienM03RmseCp": 0.3797342864409793,
+            "karmanTsienM03MaxAbsDeltaCp": 0.9989394189207985
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "polar_aoa10p12_nx60",
+      "aoaDeg": 10.12,
+      "nx": 60,
+      "h1": 0.00005,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA10",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 10.0254,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.28127016026496376,
+            "maxAbsDeltaCp": 1.0650275907804074,
+            "prandtlGlauertM03RmseCp": 0.33526485967417635,
+            "cfdMinCp": -5.153818816652465,
+            "expMinCp": -3.6981,
+            "cfdMinCpXc": 0.0033951723583001132,
+            "expMinCpXc": 0.0135,
+            "cfdTrailingEdgeCp": -0.0027818909108741786,
+            "expTrailingEdgeCp": 0.087,
+            "karmanTsienM03RmseCp": 0.4932985821124397,
+            "karmanTsienM03MaxAbsDeltaCp": 1.568842153201603
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.18173160635906346,
+            "maxAbsDeltaCp": 0.8401045894221268,
+            "prandtlGlauertM03RmseCp": 0.20654126152515934,
+            "cfdMinCp": -3.259804589422127,
+            "expMinCp": -2.4197,
+            "cfdMinCpXc": 0.000008342245215536837,
+            "expMinCpXc": 0,
+            "cfdTrailingEdgeCp": 0.3561232116933085,
+            "expTrailingEdgeCp": 0.1172,
+            "karmanTsienM03RmseCp": 0.2746995143607309,
+            "karmanTsienM03MaxAbsDeltaCp": 1.2894089901827632
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA10",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 24,
+            "rmseCp": 0.17582845021847657,
+            "maxAbsDeltaCp": 0.5007729511139525,
+            "prandtlGlauertM03RmseCp": 0.10200967403273332,
+            "cfdMinCp": -5.153818816652465,
+            "expMinCp": -5.24068,
+            "cfdMinCpXc": 0.0033951723583001132,
+            "expMinCpXc": 0.00873362,
+            "cfdTrailingEdgeCp": -0.0027818909108741786,
+            "expTrailingEdgeCp": 0.124088,
+            "karmanTsienM03RmseCp": 0.2401108457481236,
+            "karmanTsienM03MaxAbsDeltaCp": 0.8820340713894428
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "polar_aoa10p0254_nx60",
+      "aoaDeg": 10.0254,
+      "nx": 60,
+      "h1": 0.00005,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA10",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 10.0254,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.26650123016061794,
+            "maxAbsDeltaCp": 1.0097897855005415,
+            "prandtlGlauertM03RmseCp": 0.3205004207124712,
+            "cfdMinCp": -5.100152297421769,
+            "expMinCp": -3.6981,
+            "cfdMinCpXc": 0.0033951723583001132,
+            "expMinCpXc": 0.0135,
+            "cfdTrailingEdgeCp": 0.0053006400033811475,
+            "expTrailingEdgeCp": 0.087,
+            "karmanTsienM03RmseCp": 0.4749706527653147,
+            "karmanTsienM03MaxAbsDeltaCp": 1.4999109417920762
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.17007191874506639,
+            "maxAbsDeltaCp": 0.7859063178896974,
+            "prandtlGlauertM03RmseCp": 0.1949215477293356,
+            "cfdMinCp": -3.2056063178896976,
+            "expMinCp": -2.4197,
+            "cfdMinCpXc": 0.000008342245215536837,
+            "expMinCpXc": 0,
+            "cfdTrailingEdgeCp": 0.35771554672873895,
+            "expTrailingEdgeCp": 0.1172,
+            "karmanTsienM03RmseCp": 0.26046383761920905,
+            "karmanTsienM03MaxAbsDeltaCp": 1.222567546789104
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA10",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 24,
+            "rmseCp": 0.19050925489370335,
+            "maxAbsDeltaCp": 0.5422487492450214,
+            "prandtlGlauertM03RmseCp": 0.10778345773293105,
+            "cfdMinCp": -5.100152297421769,
+            "expMinCp": -5.24068,
+            "cfdMinCpXc": 0.0033951723583001132,
+            "expMinCpXc": 0.00873362,
+            "cfdTrailingEdgeCp": 0.0053006400033811475,
+            "expTrailingEdgeCp": 0.124088,
+            "karmanTsienM03RmseCp": 0.21513647614541917,
+            "karmanTsienM03MaxAbsDeltaCp": 0.8055251512285615
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "ff_aoa10p12_R10c",
+      "aoaDeg": 10.12,
+      "nx": 40,
+      "h1": 0.0002,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA10",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 10.0254,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.36801056902198037,
+            "maxAbsDeltaCp": 1.2932669408680444,
+            "prandtlGlauertM03RmseCp": 0.4241495893558804,
+            "cfdMinCp": -5.191123095829198,
+            "expMinCp": -3.6981,
+            "cfdMinCpXc": 0.006011725060377088,
+            "expMinCpXc": 0.0135,
+            "cfdTrailingEdgeCp": -0.098415159602341,
+            "expTrailingEdgeCp": 0.087,
+            "karmanTsienM03RmseCp": 0.6083530966583363,
+            "karmanTsienM03MaxAbsDeltaCp": 1.8558030413162228
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.19168732241455536,
+            "maxAbsDeltaCp": 0.8638304348825323,
+            "prandtlGlauertM03RmseCp": 0.2158771803544329,
+            "cfdMinCp": -3.2835304348825325,
+            "expMinCp": -2.4197,
+            "cfdMinCpXc": 0.00003448218596485697,
+            "expMinCpXc": 0,
+            "cfdTrailingEdgeCp": 0.28874604563616435,
+            "expTrailingEdgeCp": 0.1172,
+            "karmanTsienM03RmseCp": 0.28440561261591746,
+            "karmanTsienM03MaxAbsDeltaCp": 1.3187292994762774
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA10",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 24,
+            "rmseCp": 0.11094402745378736,
+            "maxAbsDeltaCp": 0.2776451896187835,
+            "prandtlGlauertM03RmseCp": 0.10994777109685196,
+            "cfdMinCp": -5.191123095829198,
+            "expMinCp": -5.24068,
+            "cfdMinCpXc": 0.006011725060377088,
+            "expMinCpXc": 0.00873362,
+            "cfdTrailingEdgeCp": -0.098415159602341,
+            "expTrailingEdgeCp": 0.124088,
+            "karmanTsienM03RmseCp": 0.3451615903057341,
+            "karmanTsienM03MaxAbsDeltaCp": 0.82839395392174
+          },
+          "lower": null
+        }
+      }
+    },
+    {
+      "caseId": "ff_aoa10p12_R50c",
+      "aoaDeg": 10.12,
+      "nx": 40,
+      "h1": 0.0002,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "teGap": 0.0025199999999999554,
+      "primaryReference": {
+        "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA10",
+        "reynoldsNumber": 6000000,
+        "machNumber": 0.3,
+        "alphaExpDeg": 10.0254,
+        "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+        "metrics": {
+          "upper": {
+            "pointCount": 23,
+            "rmseCp": 0.31969329837827914,
+            "maxAbsDeltaCp": 1.0923622591602054,
+            "prandtlGlauertM03RmseCp": 0.3674182456809695,
+            "cfdMinCp": -4.969987901828957,
+            "expMinCp": -3.6981,
+            "cfdMinCpXc": 0.006011725060377088,
+            "expMinCpXc": 0.0135,
+            "cfdTrailingEdgeCp": -0.26790553064651074,
+            "expTrailingEdgeCp": 0.087,
+            "karmanTsienM03RmseCp": 0.5263512102495692,
+            "karmanTsienM03MaxAbsDeltaCp": 1.6030273631486147
+          },
+          "lower": {
+            "pointCount": 23,
+            "rmseCp": 0.15121401815561133,
+            "maxAbsDeltaCp": 0.6734173132099115,
+            "prandtlGlauertM03RmseCp": 0.17514225058344995,
+            "cfdMinCp": -3.0931173132099117,
+            "expMinCp": -2.4197,
+            "cfdMinCpXc": 0.00003448218596485697,
+            "expMinCpXc": 0,
+            "cfdTrailingEdgeCp": 0.23552225626837126,
+            "expTrailingEdgeCp": 0.1172,
+            "karmanTsienM03RmseCp": 0.23451169119264265,
+            "karmanTsienM03MaxAbsDeltaCp": 1.0844408605282312
+          }
+        }
+      },
+      "mismatchedAuxiliaryReference": {
+        "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA10",
+        "reynoldsNumber": 2880000,
+        "status": "INVALID_COMPARISON_MISMATCHED_RE_AUXILIARY_ONLY",
+        "metrics": {
+          "upper": {
+            "pointCount": 24,
+            "rmseCp": 0.22779268038552028,
+            "maxAbsDeltaCp": 0.4863568153281044,
+            "prandtlGlauertM03RmseCp": 0.1666352643380722,
+            "cfdMinCp": -4.969987901828957,
+            "expMinCp": -5.24068,
+            "cfdMinCpXc": 0.006011725060377088,
+            "expMinCpXc": 0.00873362,
+            "cfdTrailingEdgeCp": -0.26790553064651074,
+            "expTrailingEdgeCp": 0.124088,
+            "karmanTsienM03RmseCp": 0.2610735072783378,
+            "karmanTsienM03MaxAbsDeltaCp": 0.5222712222283885
+          },
+          "lower": null
+        }
+      }
+    }
+  ],
+  "sampledCpCurves": {
+    "polar_aoa0p0169_nx60": {
+      "aoaDeg": 0.0169,
+      "upper": [
+        {
+          "xc": 0.000008342245215536837,
+          "cpZeroGrad": 1.0096234492489127,
+          "cpLinearExtrap": 1.0096393577200016,
+          "cpPgM030": 1.0583729526465164,
+          "cpKtM030": 1.0331892219047107
+        },
+        {
+          "xc": 0.0001027185621954585,
+          "cpZeroGrad": 0.9970941435946271,
+          "cpLinearExtrap": 0.9971074803708507,
+          "cpPgM030": 1.0452386715144746,
+          "cpKtM030": 1.0206688612703012
+        },
+        {
+          "xc": 0.00048440522863565927,
+          "cpZeroGrad": 0.9307276811294954,
+          "cpLinearExtrap": 0.9306353275258097,
+          "cpPgM030": 0.9756677152454027,
+          "cpKtM030": 0.9542262354575253
+        },
+        {
+          "xc": 0.0014570823041235303,
+          "cpZeroGrad": 0.7750236702712777,
+          "cpLinearExtrap": 0.77453883829916,
+          "cpPgM030": 0.8124455616459482,
+          "cpKtM030": 0.7975231493147278
+        },
+        {
+          "xc": 0.0033951723583001132,
+          "cpZeroGrad": 0.5264204757409714,
+          "cpLinearExtrap": 0.5255427736862468,
+          "cpPgM030": 0.5518386024591987,
+          "cpKtM030": 0.5449132652459663
+        },
+        {
+          "xc": 0.006728967634746009,
+          "cpZeroGrad": 0.24239099102748413,
+          "cpLinearExtrap": 0.24202750842309922,
+          "cpPgM030": 0.25409480045211014,
+          "cpKtM030": 0.25261651269108515
+        },
+        {
+          "xc": 0.011933285451257408,
+          "cpZeroGrad": 0.009016596783355424,
+          "cpLinearExtrap": 0.008512089550587389,
+          "cpPgM030": 0.009451961686827114,
+          "cpKtM030": 0.009449904608423283
+        },
+        {
+          "xc": 0.019516379178202287,
+          "cpZeroGrad": -0.16935882684719578,
+          "cpLinearExtrap": -0.16955460372221326,
+          "cpPgM030": -0.17753629014892824,
+          "cpKtM030": -0.17826516858597274
+        },
+        {
+          "xc": 0.030007700897270142,
+          "cpZeroGrad": -0.2812129755305597,
+          "cpLinearExtrap": -0.281393585117635,
+          "cpPgM030": -0.29479129813813754,
+          "cpKtM030": -0.296806364422191
+        },
+        {
+          "xc": 0.04394369364005188,
+          "cpZeroGrad": -0.34854019827772825,
+          "cpLinearExtrap": -0.3486167644376849,
+          "cpPgM030": -0.3653694048425934,
+          "cpKtM030": -0.3684699331515683
+        },
+        {
+          "xc": 0.061851085165375914,
+          "cpZeroGrad": -0.3871859755933655,
+          "cpLinearExtrap": -0.387231471489735,
+          "cpPgM030": -0.40588118720590777,
+          "cpKtM030": -0.40971100416735573
+        },
+        {
+          "xc": 0.08422736944259104,
+          "cpZeroGrad": -0.4071798150067945,
+          "cpLinearExtrap": -0.4072089603839446,
+          "cpPgM030": -0.42684042589085847,
+          "cpKtM030": -0.43107805483928563
+        },
+        {
+          "xc": 0.1115183640784753,
+          "cpZeroGrad": -0.41440039208357365,
+          "cpLinearExtrap": -0.4144196824446979,
+          "cpPgM030": -0.43440964735282794,
+          "cpKtM030": -0.43879967470444137
+        },
+        {
+          "xc": 0.1440929494739343,
+          "cpZeroGrad": -0.4100063214591563,
+          "cpLinearExtrap": -0.410019381798124,
+          "cpPgM030": -0.429803409745766,
+          "cpKtM030": -0.43410037143504077
+        },
+        {
+          "xc": 0.18221534059898162,
+          "cpZeroGrad": -0.3967343051199582,
+          "cpLinearExtrap": -0.3967434049394099,
+          "cpPgM030": -0.4158905562646591,
+          "cpKtM030": -0.4199125312180693
+        },
+        {
+          "xc": 0.2260155187747768,
+          "cpZeroGrad": -0.3769915699081467,
+          "cpLinearExtrap": -0.3769980487272266,
+          "cpPgM030": -0.3951945463067012,
+          "cpKtM030": -0.3988244422615278
+        },
+        {
+          "xc": 0.27545875658448893,
+          "cpZeroGrad": -0.3514552867921458,
+          "cpLinearExtrap": -0.35145997083130487,
+          "cpPgM030": -0.36842524792995957,
+          "cpKtM030": -0.3715780807247407
+        },
+        {
+          "xc": 0.3303154963090159,
+          "cpZeroGrad": -0.3208641848618877,
+          "cpLinearExtrap": -0.32086755376199527,
+          "cpPgM030": -0.3363570596378554,
+          "cpKtM030": -0.33898296999047944
+        },
+        {
+          "xc": 0.39013317776529066,
+          "cpZeroGrad": -0.28639548206374715,
+          "cpLinearExtrap": -0.28639787974003494,
+          "cpPgM030": -0.30022404115309026,
+          "cpKtM030": -0.3023143269197728
+        },
+        {
+          "xc": 0.4542119359105378,
+          "cpZeroGrad": -0.24968410820141707,
+          "cpLinearExtrap": -0.24968527696737514,
+          "cpPgM030": -0.26174006459798027,
+          "cpKtM030": -0.2633273964025048
+        },
+        {
+          "xc": 0.5215863769296321,
+          "cpZeroGrad": -0.21123069106996017,
+          "cpLinearExtrap": -0.21123183351807956,
+          "cpPgM030": -0.22142993049893117,
+          "cpKtM030": -0.222564926988354
+        },
+        {
+          "xc": 0.5910158629806153,
+          "cpZeroGrad": -0.17193012385851167,
+          "cpLinearExtrap": -0.17193103849953872,
+          "cpPgM030": -0.1802317418165991,
+          "cpKtM030": -0.18098296754333193
+        },
+        {
+          "xc": 0.6609858547858215,
+          "cpZeroGrad": -0.13301627140932445,
+          "cpLinearExtrap": -0.1330168301686527,
+          "cpPgM030": -0.13943894035568205,
+          "cpKtM030": -0.13988816805213772
+        },
+        {
+          "xc": 0.7297228390186374,
+          "cpZeroGrad": -0.09404732892681086,
+          "cpLinearExtrap": -0.09404802406835266,
+          "cpPgM030": -0.09858838884817447,
+          "cpKtM030": -0.09881274614880256
+        },
+        {
+          "xc": 0.7952251642284568,
+          "cpZeroGrad": -0.05388154373146254,
+          "cpLinearExtrap": -0.05388220034115397,
+          "cpPgM030": -0.05648320527286111,
+          "cpKtM030": -0.05655677606746121
+        },
+        {
+          "xc": 0.8553116874506862,
+          "cpZeroGrad": -0.01103549494505188,
+          "cpLinearExtrap": -0.011036114866921815,
+          "cpPgM030": -0.011568342016619266,
+          "cpKtM030": -0.01157142491655959
+        },
+        {
+          "xc": 0.9076894626470148,
+          "cpZeroGrad": 0.03328320784463663,
+          "cpLinearExtrap": 0.03328269350068479,
+          "cpPgM030": 0.034890282100996574,
+          "cpKtM030": 0.034862268973503766
+        },
+        {
+          "xc": 0.9500407619795911,
+          "cpZeroGrad": 0.08696608712749077,
+          "cpLinearExtrap": 0.08696509374599753,
+          "cpPgM030": 0.09116523044478578,
+          "cpKtM030": 0.09097422354336666
+        },
+        {
+          "xc": 0.9801285086422529,
+          "cpZeroGrad": 0.10119004884261722,
+          "cpLinearExtrap": 0.10119400418071649,
+          "cpPgM030": 0.10607599382886593,
+          "cpKtM030": 0.10581748462463633
+        },
+        {
+          "xc": 0.9959177349467639,
+          "cpZeroGrad": 0.3310527132063819,
+          "cpLinearExtrap": 0.3326756001686412,
+          "cpPgM030": 0.3470375394099001,
+          "cpKtM030": 0.34428586455527804
+        }
+      ],
+      "lower": [
+        {
+          "xc": 0.000008342245215536837,
+          "cpZeroGrad": 1.0099283743253098,
+          "cpLinearExtrap": 1.0099444422743478,
+          "cpPgM030": 1.0586926009804398,
+          "cpKtM030": 1.0334938371204294
+        },
+        {
+          "xc": 0.0001027185621954585,
+          "cpZeroGrad": 0.9985174798355245,
+          "cpLinearExtrap": 0.9985326484527328,
+          "cpPgM030": 1.0467307333133642,
+          "cpKtM030": 1.0220915537344843
+        },
+        {
+          "xc": 0.00048440522863565927,
+          "cpZeroGrad": 0.9344068914310651,
+          "cpLinearExtrap": 0.9343213322934243,
+          "cpPgM030": 0.9795245756156493,
+          "cpKtM030": 0.9579151196926831
+        },
+        {
+          "xc": 0.0014570823041235303,
+          "cpZeroGrad": 0.7814310161875867,
+          "cpLinearExtrap": 0.7809657043900063,
+          "cpPgM030": 0.819162285213647,
+          "cpKtM030": 0.8039944203292008
+        },
+        {
+          "xc": 0.0033951723583001132,
+          "cpZeroGrad": 0.5350202408934358,
+          "cpLinearExtrap": 0.5341514291420921,
+          "cpPgM030": 0.5608536058678968,
+          "cpKtM030": 0.5537016178771123
+        },
+        {
+          "xc": 0.006728967634746009,
+          "cpZeroGrad": 0.25189593473244754,
+          "cpLinearExtrap": 0.2515333975907793,
+          "cpPgM030": 0.26405868881191874,
+          "cpKtM030": 0.262462555055812
+        },
+        {
+          "xc": 0.011933285451257408,
+          "cpZeroGrad": 0.018724977229897414,
+          "cpLinearExtrap": 0.018230888837548788,
+          "cpPgM030": 0.01962910969806465,
+          "cpKtM030": 0.019620240050033412
+        },
+        {
+          "xc": 0.019516379178202287,
+          "cpZeroGrad": -0.1608965130484885,
+          "cpLinearExtrap": -0.1610955677193324,
+          "cpPgM030": -0.16866537491016076,
+          "cpKtM030": -0.16932309879241506
+        },
+        {
+          "xc": 0.030007700897270142,
+          "cpZeroGrad": -0.2737271958823367,
+          "cpLinearExtrap": -0.2739038430307699,
+          "cpPgM030": -0.28694406884186385,
+          "cpKtM030": -0.28885293511556837
+        },
+        {
+          "xc": 0.04394369364005188,
+          "cpZeroGrad": -0.34203241750445895,
+          "cpLinearExtrap": -0.34210920551865787,
+          "cpPgM030": -0.35854739693726473,
+          "cpKtM030": -0.3615327499017211
+        },
+        {
+          "xc": 0.061851085165375914,
+          "cpZeroGrad": -0.3815710183383015,
+          "cpLinearExtrap": -0.3816163606495791,
+          "cpPgM030": -0.39999511265658244,
+          "cpKtM030": -0.40371414641214326
+        },
+        {
+          "xc": 0.08422736944259104,
+          "cpZeroGrad": -0.4024449968373228,
+          "cpLinearExtrap": -0.40247408821509134,
+          "cpPgM030": -0.4218769877991659,
+          "cpKtM030": -0.42601615887358113
+        },
+        {
+          "xc": 0.1115183640784753,
+          "cpZeroGrad": -0.4103301963383364,
+          "cpLinearExtrap": -0.4103494454080926,
+          "cpPgM030": -0.4301429228706056,
+          "cpKtM030": -0.434446709797638
+        },
+        {
+          "xc": 0.1440929494739343,
+          "cpZeroGrad": -0.4064929524720918,
+          "cpLinearExtrap": -0.40650598861789783,
+          "cpPgM030": -0.4261203983108172,
+          "cpKtM030": -0.4303436718666173
+        },
+        {
+          "xc": 0.18221534059898162,
+          "cpZeroGrad": -0.39371975302856094,
+          "cpLinearExtrap": -0.39372883849762064,
+          "cpPgM030": -0.412730447017739,
+          "cpKtM030": -0.41669124186123624
+        },
+        {
+          "xc": 0.2260155187747768,
+          "cpZeroGrad": -0.37439183062355186,
+          "cpLinearExtrap": -0.3743983005782479,
+          "cpPgM030": -0.39246927903523016,
+          "cpKtM030": -0.39604905723556505
+        },
+        {
+          "xc": 0.27545875658448893,
+          "cpZeroGrad": -0.3492296059992552,
+          "cpLinearExtrap": -0.34923428542108503,
+          "cpPgM030": -0.3660921005033891,
+          "cpKtM030": -0.3692049587977017
+        },
+        {
+          "xc": 0.3303154963090159,
+          "cpZeroGrad": -0.31895802306684523,
+          "cpLinearExtrap": -0.31896139017770964,
+          "cpPgM030": -0.3343588591317737,
+          "cpKtM030": -0.33695354226473173
+        },
+        {
+          "xc": 0.39013317776529066,
+          "cpZeroGrad": -0.2847565437796719,
+          "cpLinearExtrap": -0.28475894589848283,
+          "cpPgM030": -0.29850596700157117,
+          "cpKtM030": -0.30057231498533077
+        },
+        {
+          "xc": 0.4542119359105378,
+          "cpZeroGrad": -0.2482966018947526,
+          "cpLinearExtrap": -0.24829777163560773,
+          "cpPgM030": -0.2602855627758479,
+          "cpKtM030": -0.2618552489438968
+        },
+        {
+          "xc": 0.5215863769296321,
+          "cpZeroGrad": -0.21007522940188242,
+          "cpLinearExtrap": -0.2100763680661733,
+          "cpPgM030": -0.22021867755287183,
+          "cpKtM030": -0.22134125934680132
+        },
+        {
+          "xc": 0.5910158629806153,
+          "cpZeroGrad": -0.17096668323938682,
+          "cpLinearExtrap": -0.17096760779390252,
+          "cpPgM030": -0.17922178162448854,
+          "cpKtM030": -0.1799645943405466
+        },
+        {
+          "xc": 0.6609858547858215,
+          "cpZeroGrad": -0.13222126427797876,
+          "cpLinearExtrap": -0.13222182188600748,
+          "cpPgM030": -0.13860554643480658,
+          "cpKtM030": -0.13904941177405983
+        },
+        {
+          "xc": 0.7297228390186374,
+          "cpZeroGrad": -0.09340158698158844,
+          "cpLinearExtrap": -0.09340228212204976,
+          "cpPgM030": -0.09791146735856249,
+          "cpKtM030": -0.09813275084224345
+        },
+        {
+          "xc": 0.7952251642284568,
+          "cpZeroGrad": -0.05337019786489118,
+          "cpLinearExtrap": -0.053370856015591175,
+          "cpPgM030": -0.055947169154613924,
+          "cpKtM030": -0.056019349281998254
+        },
+        {
+          "xc": 0.8553116874506862,
+          "cpZeroGrad": -0.010636095132564173,
+          "cpLinearExtrap": -0.010636717869111254,
+          "cpPgM030": -0.011149657249398825,
+          "cpKtM030": -0.01115252100554665
+        },
+        {
+          "xc": 0.9076894626470148,
+          "cpZeroGrad": 0.03357669644469368,
+          "cpLinearExtrap": 0.03357618084433622,
+          "cpPgM030": 0.03519794175018713,
+          "cpKtM030": 0.035169432611428054
+        },
+        {
+          "xc": 0.9500407619795911,
+          "cpZeroGrad": 0.08721858848448308,
+          "cpLinearExtrap": 0.0872175922207023,
+          "cpPgM030": 0.09142992378857252,
+          "cpKtM030": 0.09123780728912033
+        },
+        {
+          "xc": 0.980128508642253,
+          "cpZeroGrad": 0.10138853329130762,
+          "cpLinearExtrap": 0.10139249145477379,
+          "cpPgM030": 0.10628406206675318,
+          "cpKtM030": 0.10602453897602294
+        },
+        {
+          "xc": 0.9959177349467639,
+          "cpZeroGrad": 0.3313964956479038,
+          "cpLinearExtrap": 0.33302014231141186,
+          "cpPgM030": 0.34739792133047875,
+          "cpKtM030": 0.34464055124649257
+        }
+      ],
+      "teBase": [
+        {
+          "xc": 1,
+          "yc": 0,
+          "cpZeroGrad": -0.5256499873024336,
+          "cpLinearExtrap": -0.5388585634686589
+        }
+      ]
+    },
+    "te_aoa0_sharp_g2p5e-4_nx60": {
+      "aoaDeg": 0,
+      "upper": [
+        {
+          "xc": 0.000008342245215536837,
+          "cpZeroGrad": 1.0097432913650088,
+          "cpLinearExtrap": 1.009759614071876,
+          "cpPgM030": 1.0584985813196206,
+          "cpKtM030": 1.0333089427611148
+        },
+        {
+          "xc": 0.0001027185621954585,
+          "cpZeroGrad": 0.9976776666674417,
+          "cpLinearExtrap": 0.9976920585964129,
+          "cpPgM030": 1.0458503699035835,
+          "cpKtM030": 1.021252131962432
+        },
+        {
+          "xc": 0.00048440522863565927,
+          "cpZeroGrad": 0.9319212282643007,
+          "cpLinearExtrap": 0.9318304764484563,
+          "cpPgM030": 0.976918892608732,
+          "cpKtM030": 0.9554229910789699
+        },
+        {
+          "xc": 0.0014570823041235306,
+          "cpZeroGrad": 0.7765068498502044,
+          "cpLinearExtrap": 0.7760213951596736,
+          "cpPgM030": 0.8140003563086726,
+          "cpKtM030": 0.7990213011510915
+        },
+        {
+          "xc": 0.0033951723583001137,
+          "cpZeroGrad": 0.5277884001151737,
+          "cpLinearExtrap": 0.5269045948624552,
+          "cpPgM030": 0.5532725768384573,
+          "cpKtM030": 0.5463114283455042
+        },
+        {
+          "xc": 0.006728967634746008,
+          "cpZeroGrad": 0.24368259007571394,
+          "cpLinearExtrap": 0.24332321775555463,
+          "cpPgM030": 0.2554487641494939,
+          "cpKtM030": 0.2539547263907078
+        },
+        {
+          "xc": 0.011933285451257407,
+          "cpZeroGrad": 0.010338249344897892,
+          "cpLinearExtrap": 0.00982953022470594,
+          "cpPgM030": 0.010837430026506766,
+          "cpKtM030": 0.010834725783605913
+        },
+        {
+          "xc": 0.019516379178202287,
+          "cpZeroGrad": -0.1675700246515323,
+          "cpLinearExtrap": -0.16776291260754272,
+          "cpPgM030": -0.17566111593131936,
+          "cpKtM030": -0.17637464761797803
+        },
+        {
+          "xc": 0.030007700897270145,
+          "cpZeroGrad": -0.27928860136318234,
+          "cpLinearExtrap": -0.2794703385178189,
+          "cpPgM030": -0.29277400587829655,
+          "cpKtM030": -0.2947614948752327
+        },
+        {
+          "xc": 0.04394369364005188,
+          "cpZeroGrad": -0.3465998467526811,
+          "cpLinearExtrap": -0.3466758399521187,
+          "cpPgM030": -0.3633353637609762,
+          "cpKtM030": -0.3664013215351831
+        },
+        {
+          "xc": 0.06185108516537591,
+          "cpZeroGrad": -0.38527670203666076,
+          "cpLinearExtrap": -0.38532210941272105,
+          "cpPgM030": -0.4038797246872601,
+          "cpKtM030": -0.40767168750559746
+        },
+        {
+          "xc": 0.08422736944259106,
+          "cpZeroGrad": -0.4053196201603458,
+          "cpLinearExtrap": -0.40534867349903553,
+          "cpPgM030": -0.424890411839978,
+          "cpKtM030": -0.42908921970539315
+        },
+        {
+          "xc": 0.11151836407847532,
+          "cpZeroGrad": -0.41258179900123537,
+          "cpLinearExtrap": -0.41260102865164605,
+          "cpPgM030": -0.4325032438004453,
+          "cpKtM030": -0.4368546315139374
+        },
+        {
+          "xc": 0.14409294947393436,
+          "cpZeroGrad": -0.4081824043301637,
+          "cpLinearExtrap": -0.4081954238838125,
+          "cpPgM030": -0.42789142507600564,
+          "cpKtM030": -0.4321500522485473
+        },
+        {
+          "xc": 0.18221534059898162,
+          "cpZeroGrad": -0.39486418134766715,
+          "cpLinearExtrap": -0.3948732516779063,
+          "cpPgM030": -0.4139301338713732,
+          "cpKtM030": -0.41791409905717897
+        },
+        {
+          "xc": 0.22601551877477682,
+          "cpZeroGrad": -0.37505548984982856,
+          "cpLinearExtrap": -0.37506194573086643,
+          "cpPgM030": -0.39316498293888663,
+          "cpKtM030": -0.3967575217378584
+        },
+        {
+          "xc": 0.2754587565844889,
+          "cpZeroGrad": -0.3494170130148213,
+          "cpLinearExtrap": -0.34942167622806763,
+          "cpPgM030": -0.36628855643610236,
+          "cpKtM030": -0.3694047707509791
+        },
+        {
+          "xc": 0.33031549630901597,
+          "cpZeroGrad": -0.3187140206846129,
+          "cpLinearExtrap": -0.31871737053157007,
+          "cpPgM030": -0.33410307513435555,
+          "cpKtM030": -0.336693774549068
+        },
+        {
+          "xc": 0.3901331777652907,
+          "cpZeroGrad": -0.2841433393931698,
+          "cpLinearExtrap": -0.28414571363943947,
+          "cpPgM030": -0.29786315414138964,
+          "cpKtM030": -0.2999205815504147
+        },
+        {
+          "xc": 0.454211935910538,
+          "cpZeroGrad": -0.2473277025862241,
+          "cpLinearExtrap": -0.2473288546676402,
+          "cpPgM030": -0.2592698803224071,
+          "cpKtM030": -0.2608273033298141
+        },
+        {
+          "xc": 0.5215863769296321,
+          "cpZeroGrad": -0.20878352911201148,
+          "cpLinearExtrap": -0.20878466734140436,
+          "cpPgM030": -0.21886460772541083,
+          "cpKtM030": -0.21997339225550278
+        },
+        {
+          "xc": 0.5910158629806153,
+          "cpZeroGrad": -0.16941005221175992,
+          "cpLinearExtrap": -0.16941095664489716,
+          "cpPgM030": -0.1775899889218564,
+          "cpKtM030": -0.17831930925379852
+        },
+        {
+          "xc": 0.6609858547858214,
+          "cpZeroGrad": -0.1303837797941538,
+          "cpLinearExtrap": -0.13038434665432708,
+          "cpPgM030": -0.13667933931270107,
+          "cpKtM030": -0.13711093433658086
+        },
+        {
+          "xc": 0.7297228390186374,
+          "cpZeroGrad": -0.09120086058092537,
+          "cpLinearExtrap": -0.09120155423588351,
+          "cpPgM030": -0.09560447924297379,
+          "cpKtM030": -0.09581544658732602
+        },
+        {
+          "xc": 0.7952251642284568,
+          "cpZeroGrad": -0.0505483261026997,
+          "cpLinearExtrap": -0.0505489922148045,
+          "cpPgM030": -0.05298904377513484,
+          "cpKtM030": -0.05305378843464587
+        },
+        {
+          "xc": 0.8553116874506862,
+          "cpZeroGrad": -0.007092826043963459,
+          "cpLinearExtrap": -0.007093440916233832,
+          "cpPgM030": -0.007435301991393204,
+          "cpKtM030": -0.007436575415498732
+        },
+        {
+          "xc": 0.9076894626470147,
+          "cpZeroGrad": 0.03901524672046115,
+          "cpLinearExtrap": 0.03901471484684742,
+          "cpPgM030": 0.04089909153802398,
+          "cpKtM030": 0.0408606040194617
+        },
+        {
+          "xc": 0.950040761979591,
+          "cpZeroGrad": 0.09463289291991489,
+          "cpLinearExtrap": 0.09463198409070894,
+          "cpPgM030": 0.09920222670307575,
+          "cpKtM030": 0.09897609928597931
+        },
+        {
+          "xc": 0.980128508642253,
+          "cpZeroGrad": 0.12358107211004009,
+          "cpLinearExtrap": 0.12358251777383228,
+          "cpPgM030": 0.129548163998793,
+          "cpKtM030": 0.12916280084815815
+        },
+        {
+          "xc": 0.995917734946764,
+          "cpZeroGrad": 0.2732270423852358,
+          "cpLinearExtrap": 0.27438584438079944,
+          "cpPgM030": 0.28641976551481957,
+          "cpKtM030": 0.2845428182052728
+        }
+      ],
+      "lower": [
+        {
+          "xc": 0.000008342245215536837,
+          "cpZeroGrad": 1.0097388797193343,
+          "cpLinearExtrap": 1.009755200848121,
+          "cpPgM030": 1.058493956658355,
+          "cpKtM030": 1.0333045355912596
+        },
+        {
+          "xc": 0.0001027185621954585,
+          "cpZeroGrad": 0.9976559945428858,
+          "cpLinearExtrap": 0.9976703585605228,
+          "cpPgM030": 1.045827651344032,
+          "cpKtM030": 1.0212304694982601
+        },
+        {
+          "xc": 0.00048440522863565927,
+          "cpZeroGrad": 0.931862802738971,
+          "cpLinearExtrap": 0.9317719375576191,
+          "cpPgM030": 0.9768576460164514,
+          "cpKtM030": 0.9553644100645823
+        },
+        {
+          "xc": 0.0014570823041235306,
+          "cpZeroGrad": 0.7764034129336704,
+          "cpLinearExtrap": 0.7759176146364118,
+          "cpPgM030": 0.8138919249575128,
+          "cpKtM030": 0.7989168234858629
+        },
+        {
+          "xc": 0.0033951723583001137,
+          "cpZeroGrad": 0.5276490301706362,
+          "cpLinearExtrap": 0.526765051675843,
+          "cpPgM030": 0.553126477438904,
+          "cpKtM030": 0.5461689817231958
+        },
+        {
+          "xc": 0.006728967634746008,
+          "cpZeroGrad": 0.2435291747239031,
+          "cpLinearExtrap": 0.24316979306865544,
+          "cpPgM030": 0.2552879411624703,
+          "cpKtM030": 0.25379577852110824
+        },
+        {
+          "xc": 0.011933285451257407,
+          "cpZeroGrad": 0.01018165088605288,
+          "cpLinearExtrap": 0.009672740419512762,
+          "cpPgM030": 0.01067327023664552,
+          "cpKtM030": 0.01067064728830038
+        },
+        {
+          "xc": 0.019516379178202287,
+          "cpZeroGrad": -0.16770543692394366,
+          "cpLinearExtrap": -0.16789828149357858,
+          "cpPgM030": -0.17580306656319425,
+          "cpKtM030": -0.17651775426257954
+        },
+        {
+          "xc": 0.030007700897270145,
+          "cpZeroGrad": -0.2794069608250403,
+          "cpLinearExtrap": -0.27958876584479836,
+          "cpPgM030": -0.2928980803074448,
+          "cpKtM030": -0.2948872599362643
+        },
+        {
+          "xc": 0.04394369364005188,
+          "cpZeroGrad": -0.3467025633260507,
+          "cpLinearExtrap": -0.34677855762658927,
+          "cpPgM030": -0.3634430399873196,
+          "cpKtM030": -0.3665108229259669
+        },
+        {
+          "xc": 0.06185108516537591,
+          "cpZeroGrad": -0.38536534939223904,
+          "cpLinearExtrap": -0.3854107620048156,
+          "cpPgM030": -0.4039726523659283,
+          "cpKtM030": -0.4077663685469453
+        },
+        {
+          "xc": 0.08422736944259106,
+          "cpZeroGrad": -0.40539640843125774,
+          "cpLinearExtrap": -0.40542546408208435,
+          "cpPgM030": -0.4249709078200131,
+          "cpKtM030": -0.4291713146380399
+        },
+        {
+          "xc": 0.11151836407847532,
+          "cpZeroGrad": -0.41264898389145344,
+          "cpLinearExtrap": -0.41266821487580707,
+          "cpPgM030": -0.4325736727021178,
+          "cpKtM030": -0.436926484823743
+        },
+        {
+          "xc": 0.14409294947393436,
+          "cpZeroGrad": -0.40824264377553837,
+          "cpLinearExtrap": -0.40825566374950617,
+          "cpPgM030": -0.4279545731731645,
+          "cpKtM030": -0.4322144636694066
+        },
+        {
+          "xc": 0.18221534059898162,
+          "cpZeroGrad": -0.39492020638873515,
+          "cpLinearExtrap": -0.39492927663060595,
+          "cpPgM030": -0.4139888640724015,
+          "cpKtM030": -0.4179739653049438
+        },
+        {
+          "xc": 0.22601551877477682,
+          "cpZeroGrad": -0.37510867922846924,
+          "cpLinearExtrap": -0.37511513538303265,
+          "cpPgM030": -0.3932207405579903,
+          "cpKtM030": -0.39681430305466897
+        },
+        {
+          "xc": 0.27545875658448893,
+          "cpZeroGrad": -0.3494659059411643,
+          "cpLinearExtrap": -0.34947056980797947,
+          "cpPgM030": -0.36633981014941064,
+          "cpKtM030": -0.3694569003219649
+        },
+        {
+          "xc": 0.3303154963090159,
+          "cpZeroGrad": -0.3187555958610316,
+          "cpLinearExtrap": -0.31875894671267613,
+          "cpPgM030": -0.33414665776137925,
+          "cpKtM030": -0.33673803573749794
+        },
+        {
+          "xc": 0.3901331777652907,
+          "cpZeroGrad": -0.2841736138765262,
+          "cpLinearExtrap": -0.28417599253030984,
+          "cpPgM030": -0.2978948904232317,
+          "cpKtM030": -0.2999527577935478
+        },
+        {
+          "xc": 0.454211935910538,
+          "cpZeroGrad": -0.24735878821238189,
+          "cpLinearExtrap": -0.2473599411920816,
+          "cpPgM030": -0.25930246691294834,
+          "cpKtM030": -0.2608602826135861
+        },
+        {
+          "xc": 0.5215863769296321,
+          "cpZeroGrad": -0.20882149524831584,
+          "cpLinearExtrap": -0.20882263087208927,
+          "cpPgM030": -0.2189044070504076,
+          "cpKtM030": -0.22001359589172628
+        },
+        {
+          "xc": 0.5910158629806153,
+          "cpZeroGrad": -0.16944562259361395,
+          "cpLinearExtrap": -0.16944653435657875,
+          "cpPgM030": -0.1776272768137904,
+          "cpKtM030": -0.1783569040722405
+        },
+        {
+          "xc": 0.6609858547858214,
+          "cpZeroGrad": -0.13041607306741274,
+          "cpLinearExtrap": -0.13041663921385507,
+          "cpPgM030": -0.13671319186138653,
+          "cpKtM030": -0.13714500104317076
+        },
+        {
+          "xc": 0.7297228390186374,
+          "cpZeroGrad": -0.09122940995319086,
+          "cpLinearExtrap": -0.09123010371553922,
+          "cpPgM030": -0.09563440711701762,
+          "cpKtM030": -0.09584550670962835
+        },
+        {
+          "xc": 0.7952251642284568,
+          "cpZeroGrad": -0.05057352083853515,
+          "cpLinearExtrap": -0.05057418769684022,
+          "cpPgM030": -0.05301545503467635,
+          "cpKtM030": -0.05308026429093247
+        },
+        {
+          "xc": 0.8553116874506862,
+          "cpZeroGrad": -0.007109490999459279,
+          "cpLinearExtrap": -0.007110106936163215,
+          "cpPgM030": -0.007452771611544118,
+          "cpKtM030": -0.0074540510271436725
+        },
+        {
+          "xc": 0.9076894626470147,
+          "cpZeroGrad": 0.03900346016487528,
+          "cpLinearExtrap": 0.03900292755629814,
+          "cpPgM030": 0.040886735870526124,
+          "cpKtM030": 0.04084827159177282
+        },
+        {
+          "xc": 0.950040761979591,
+          "cpZeroGrad": 0.0946440347462032,
+          "cpLinearExtrap": 0.094643124314616,
+          "cpPgM030": 0.09921390651062718,
+          "cpKtM030": 0.098987725903811
+        },
+        {
+          "xc": 0.9801285086422531,
+          "cpZeroGrad": 0.12360538502226971,
+          "cpLinearExtrap": 0.12360683033490161,
+          "cpPgM030": 0.12957365085601985,
+          "cpKtM030": 0.12918813628605888
+        },
+        {
+          "xc": 0.995917734946764,
+          "cpZeroGrad": 0.27337024907401675,
+          "cpLinearExtrap": 0.2745294319852464,
+          "cpPgM030": 0.28656988691518576,
+          "cpKtM030": 0.28469097801198257
+        }
+      ],
+      "teBase": [
+        {
+          "xc": 1,
+          "yc": 0,
+          "cpZeroGrad": -0.2448963630095124,
+          "cpLinearExtrap": -0.28463874503434106
+        }
+      ]
+    },
+    "polar_aoa10p0254_nx60": {
+      "aoaDeg": 10.0254,
+      "upper": [
+        {
+          "xc": 0.000008342245215536837,
+          "cpZeroGrad": -3.4294897855005417,
+          "cpLinearExtrap": -3.439680144463323,
+          "cpPgM030": -3.595082139832922,
+          "cpKtM030": -3.9196109417920764
+        },
+        {
+          "xc": 0.0001027185621954585,
+          "cpZeroGrad": -3.7872066520613736,
+          "cpLinearExtrap": -3.7974687828198546,
+          "cpPgM030": -3.97007130688832,
+          "cpKtM030": -4.369593401431782
+        },
+        {
+          "xc": 0.00048440522863565927,
+          "cpZeroGrad": -4.309066970979807,
+          "cpLinearExtrap": -4.3194633295493405,
+          "cpPgM030": -4.5171295660973785,
+          "cpKtM030": -5.041615353069492
+        },
+        {
+          "xc": 0.0014570823041235303,
+          "cpZeroGrad": -4.807892919323718,
+          "cpLinearExtrap": -4.816642238222357,
+          "cpPgM030": -5.040041243909731,
+          "cpKtM030": -5.7018824757789455
+        },
+        {
+          "xc": 0.0033951723583001132,
+          "cpZeroGrad": -5.100152297421769,
+          "cpLinearExtrap": -5.106294709682671,
+          "cpPgM030": -5.346412318359695,
+          "cpKtM030": -6.097155088200745
+        },
+        {
+          "xc": 0.006728967634746009,
+          "cpZeroGrad": -4.896735766914079,
+          "cpLinearExtrap": -4.899695188845976,
+          "cpPgM030": -5.133173853889903,
+          "cpKtM030": -5.821370733832052
+        },
+        {
+          "xc": 0.011933285451257408,
+          "cpZeroGrad": -4.381913474316371,
+          "cpLinearExtrap": -4.384459310091719,
+          "cpPgM030": -4.593493450953311,
+          "cpKtM030": -5.136929122852706
+        },
+        {
+          "xc": 0.019516379178202287,
+          "cpZeroGrad": -3.7325375491765973,
+          "cpLinearExtrap": -3.733046370477044,
+          "cpPgM030": -3.9127625152970182,
+          "cpKtM030": -4.300270574605476
+        },
+        {
+          "xc": 0.030007700897270142,
+          "cpZeroGrad": -3.159079971069606,
+          "cpLinearExtrap": -3.1593059550079152,
+          "cpPgM030": -3.3116156316641843,
+          "cpKtM030": -3.585038759373268
+        },
+        {
+          "xc": 0.04394369364005188,
+          "cpZeroGrad": -2.685901397499725,
+          "cpLinearExtrap": -2.6860183412773213,
+          "cpPgM030": -2.8155897079291714,
+          "cpKtM030": -3.010824049948236
+        },
+        {
+          "xc": 0.061851085165375914,
+          "cpZeroGrad": -2.3013150931289728,
+          "cpLinearExtrap": -2.301378952820607,
+          "cpPgM030": -2.412433716646391,
+          "cpKtM030": -2.554351741387544
+        },
+        {
+          "xc": 0.08422736944259104,
+          "cpZeroGrad": -1.9810123792079455,
+          "cpLinearExtrap": -1.9810478614684974,
+          "cpPgM030": -2.0766652384821,
+          "cpKtM030": -2.1809734098065494
+        },
+        {
+          "xc": 0.1115183640784753,
+          "cpZeroGrad": -1.7112541644925392,
+          "cpLinearExtrap": -1.7112748103505813,
+          "cpPgM030": -1.793881792414764,
+          "cpKtM030": -1.871187692634593
+        },
+        {
+          "xc": 0.1440929494739343,
+          "cpZeroGrad": -1.48065954538876,
+          "cpLinearExtrap": -1.4806715858117103,
+          "cpPgM030": -1.5521529497786062,
+          "cpKtM030": -1.6096942093034692
+        },
+        {
+          "xc": 0.18221534059898162,
+          "cpZeroGrad": -1.2801672068162648,
+          "cpLinearExtrap": -1.280174815835681,
+          "cpPgM030": -1.3419798713741424,
+          "cpKtM030": -1.384778289316416
+        },
+        {
+          "xc": 0.2260155187747768,
+          "cpZeroGrad": -1.1049108492573463,
+          "cpLinearExtrap": -1.1049135172054265,
+          "cpPgM030": -1.1582612892060133,
+          "cpKtM030": -1.1900049325523903
+        },
+        {
+          "xc": 0.27545875658448893,
+          "cpZeroGrad": -0.9544837154712918,
+          "cpLinearExtrap": -0.9544852910532635,
+          "cpPgM030": -1.000570805826553,
+          "cpKtM030": -1.0241713444725409
+        },
+        {
+          "xc": 0.3303154963090159,
+          "cpZeroGrad": -0.8257950053503579,
+          "cpLinearExtrap": -0.8257959827692852,
+          "cpPgM030": -0.8656683823494755,
+          "cpKtM030": -0.8832780211149511
+        },
+        {
+          "xc": 0.39013317776529066,
+          "cpZeroGrad": -0.7112100408560282,
+          "cpLinearExtrap": -0.7112105536738185,
+          "cpPgM030": -0.7455507015537504,
+          "cpKtM030": -0.7585756968635144
+        },
+        {
+          "xc": 0.4542119359105378,
+          "cpZeroGrad": -0.6060682911896329,
+          "cpLinearExtrap": -0.6060685676899634,
+          "cpPgM030": -0.6353321996720563,
+          "cpKtM030": -0.6447663920163101
+        },
+        {
+          "xc": 0.5215863769296321,
+          "cpZeroGrad": -0.5096457741381359,
+          "cpLinearExtrap": -0.5096459201076174,
+          "cpPgM030": -0.5342539371284115,
+          "cpKtM030": -0.5409093296013063
+        },
+        {
+          "xc": 0.5910158629806153,
+          "cpZeroGrad": -0.42268470046733897,
+          "cpLinearExtrap": -0.42268479369822104,
+          "cpPgM030": -0.44309396221425734,
+          "cpKtM030": -0.44766218961528587
+        },
+        {
+          "xc": 0.6609858547858215,
+          "cpZeroGrad": -0.34553553803708,
+          "cpLinearExtrap": -0.34553561631121793,
+          "cpPgM030": -0.36221966507282055,
+          "cpKtM030": -0.3652667434476263
+        },
+        {
+          "xc": 0.7297228390186374,
+          "cpZeroGrad": -0.27796470097864234,
+          "cpLinearExtrap": -0.2779647596453056,
+          "cpPgM030": -0.29138618117985293,
+          "cpKtM030": -0.2933548090607221
+        },
+        {
+          "xc": 0.7952251642284568,
+          "cpZeroGrad": -0.22026054398860373,
+          "cpLinearExtrap": -0.22026059683291924,
+          "cpPgM030": -0.23089578839137437,
+          "cpKtM030": -0.23213016893129473
+        },
+        {
+          "xc": 0.8553116874506862,
+          "cpZeroGrad": -0.17368228585455664,
+          "cpLinearExtrap": -0.17368232842470127,
+          "cpPgM030": -0.18206850666853344,
+          "cpKtM030": -0.18283515465829447
+        },
+        {
+          "xc": 0.9076894626470148,
+          "cpZeroGrad": -0.13452629413325937,
+          "cpLinearExtrap": -0.13452632244568916,
+          "cpPgM030": -0.14102187428028856,
+          "cpKtM030": -0.14148137608913805
+        },
+        {
+          "xc": 0.9500407619795911,
+          "cpZeroGrad": -0.11065373575386686,
+          "cpLinearExtrap": -0.1106538316803487,
+          "cpPgM030": -0.11599663331741261,
+          "cpKtM030": -0.11630734242564685
+        },
+        {
+          "xc": 0.9801285086422529,
+          "cpZeroGrad": -0.09392952161453946,
+          "cpLinearExtrap": -0.09392427466249266,
+          "cpPgM030": -0.09846489322906539,
+          "cpKtM030": -0.0986886881665581
+        },
+        {
+          "xc": 0.9959177349467639,
+          "cpZeroGrad": 0.0053006400033811475,
+          "cpLinearExtrap": 0.0069325044375202855,
+          "cpPgM030": 0.005556580540466075,
+          "cpKtM030": 0.005555869554347218
+        }
+      ],
+      "lower": [
+        {
+          "xc": 0.000008342245215536837,
+          "cpZeroGrad": -3.2056063178896976,
+          "cpLinearExtrap": -3.2158327344730138,
+          "cpPgM030": -3.3603884955437513,
+          "cpKtM030": -3.642267546789104
+        },
+        {
+          "xc": 0.0001027185621954585,
+          "cpZeroGrad": -2.796689942305316,
+          "cpLinearExtrap": -2.8053225463871234,
+          "cpPgM030": -2.9317276595313593,
+          "cpKtM030": -3.144007454317724
+        },
+        {
+          "xc": 0.00048440522863565927,
+          "cpZeroGrad": -2.0413332321098947,
+          "cpLinearExtrap": -2.048367263437846,
+          "cpPgM030": -2.139898673917347,
+          "cpKtM030": -2.2508254777397925
+        },
+        {
+          "xc": 0.0014570823041235303,
+          "cpZeroGrad": -1.037686326523439,
+          "cpLinearExtrap": -1.040996798531313,
+          "cpPgM030": -1.0877908413681905,
+          "cpKtM030": -1.1157427150836055
+        },
+        {
+          "xc": 0.0033951723583001132,
+          "cpZeroGrad": -0.10561529770824202,
+          "cpLinearExtrap": -0.10729246010648216,
+          "cpPgM030": -0.11071491511342127,
+          "cpKtM030": -0.11099793862329245
+        },
+        {
+          "xc": 0.006728967634746009,
+          "cpZeroGrad": 0.5432307664721221,
+          "cpLinearExtrap": 0.5425611086363837,
+          "cpPgM030": 0.569460575333551,
+          "cpKtM030": 0.5620888339941461
+        },
+        {
+          "xc": 0.011933285451257408,
+          "cpZeroGrad": 0.8960080662951295,
+          "cpLinearExtrap": 0.8959361255398921,
+          "cpPgM030": 0.9392716694777116,
+          "cpKtM030": 0.9193837427678979
+        },
+        {
+          "xc": 0.019516379178202287,
+          "cpZeroGrad": 1.0123049570784353,
+          "cpLinearExtrap": 1.0123208548216687,
+          "cpPgM030": 1.061183936643756,
+          "cpKtM030": 1.0358678547904192
+        },
+        {
+          "xc": 0.030007700897270142,
+          "cpZeroGrad": 0.988933203927869,
+          "cpLinearExtrap": 0.9889301190599757,
+          "cpPgM030": 1.0366836822084096,
+          "cpKtM030": 1.0125097693337075
+        },
+        {
+          "xc": 0.04394369364005188,
+          "cpZeroGrad": 0.8930353290256179,
+          "cpLinearExtrap": 0.8930264909140849,
+          "cpPgM030": 0.9361553940745244,
+          "cpKtM030": 0.9163978271165532
+        },
+        {
+          "xc": 0.061851085165375914,
+          "cpZeroGrad": 0.7728784677299771,
+          "cpLinearExtrap": 0.772869678292315,
+          "cpPgM030": 0.8101967783502055,
+          "cpKtM030": 0.7953561052553975
+        },
+        {
+          "xc": 0.08422736944259104,
+          "cpZeroGrad": 0.6550846828492146,
+          "cpLinearExtrap": 0.6550772975302832,
+          "cpPgM030": 0.6867153397996185,
+          "cpKtM030": 0.676023801324615
+        },
+        {
+          "xc": 0.1115183640784753,
+          "cpZeroGrad": 0.5457805664048134,
+          "cpLinearExtrap": 0.5457742294918525,
+          "cpPgM030": 0.5721334919396659,
+          "cpKtM030": 0.5646928377875263
+        },
+        {
+          "xc": 0.1440929494739343,
+          "cpZeroGrad": 0.44947861116122645,
+          "cpLinearExtrap": 0.44947348523562175,
+          "cpPgM030": 0.4711816125111409,
+          "cpKtM030": 0.4661234733257333
+        },
+        {
+          "xc": 0.18221534059898162,
+          "cpZeroGrad": 0.3671876266961299,
+          "cpLinearExtrap": 0.3671833260991691,
+          "cpPgM030": 0.38491722129746125,
+          "cpKtM030": 0.38153499093966975
+        },
+        {
+          "xc": 0.2260155187747768,
+          "cpZeroGrad": 0.29880254798073363,
+          "cpLinearExtrap": 0.29879908159696594,
+          "cpPgM030": 0.3132301802220765,
+          "cpKtM030": 0.310986778783969
+        },
+        {
+          "xc": 0.27545875658448893,
+          "cpZeroGrad": 0.2433732497069799,
+          "cpLinearExtrap": 0.24337055869743388,
+          "cpPgM030": 0.25512448733156406,
+          "cpKtM030": 0.2536342292825503
+        },
+        {
+          "xc": 0.3303154963090159,
+          "cpZeroGrad": 0.19989544478173346,
+          "cpLinearExtrap": 0.19989338572169543,
+          "cpPgM030": 0.2095473636944747,
+          "cpKtM030": 0.20854095350785293
+        },
+        {
+          "xc": 0.39013317776529066,
+          "cpZeroGrad": 0.16677398658947462,
+          "cpLinearExtrap": 0.1667724084051317,
+          "cpPgM030": 0.1748266413014108,
+          "cpKtM030": 0.17412555481667927
+        },
+        {
+          "xc": 0.4542119359105378,
+          "cpZeroGrad": 0.14236291327018036,
+          "cpLinearExtrap": 0.1423616921094246,
+          "cpPgM030": 0.14923688329268764,
+          "cpKtM030": 0.1487257152386245
+        },
+        {
+          "xc": 0.5215863769296321,
+          "cpZeroGrad": 0.12484212189191438,
+          "cpLinearExtrap": 0.12484126547349425,
+          "cpPgM030": 0.1308701033634833,
+          "cpKtM030": 0.130476847354323
+        },
+        {
+          "xc": 0.5910158629806153,
+          "cpZeroGrad": 0.11267638149089446,
+          "cpLinearExtrap": 0.11267578455293346,
+          "cpPgM030": 0.11811694217359887,
+          "cpKtM030": 0.11779650266312433
+        },
+        {
+          "xc": 0.6609858547858215,
+          "cpZeroGrad": 0.10463860913677936,
+          "cpLinearExtrap": 0.10463802280759699,
+          "cpPgM030": 0.10969106729375738,
+          "cpKtM030": 0.10941466079604141
+        },
+        {
+          "xc": 0.7297228390186374,
+          "cpZeroGrad": 0.10043403264090128,
+          "cpLinearExtrap": 0.10043343037492596,
+          "cpPgM030": 0.10528347350829101,
+          "cpKtM030": 0.1050288080113792
+        },
+        {
+          "xc": 0.7952251642284568,
+          "cpZeroGrad": 0.09972360903063508,
+          "cpLinearExtrap": 0.09972306855005732,
+          "cpPgM030": 0.10453874720999971,
+          "cpKtM030": 0.10428766744542305
+        },
+        {
+          "xc": 0.8553116874506862,
+          "cpZeroGrad": 0.10278027053771621,
+          "cpLinearExtrap": 0.10277936272977914,
+          "cpPgM030": 0.10774299911886442,
+          "cpKtM030": 0.10747631123807563
+        },
+        {
+          "xc": 0.9076894626470148,
+          "cpZeroGrad": 0.10814224238443465,
+          "cpLinearExtrap": 0.10814203934866412,
+          "cpPgM030": 0.11336387290070919,
+          "cpKtM030": 0.11306867148797109
+        },
+        {
+          "xc": 0.9500407619795911,
+          "cpZeroGrad": 0.12287671247550482,
+          "cpLinearExtrap": 0.1228747218843522,
+          "cpPgM030": 0.12880979447431065,
+          "cpKtM030": 0.12842880515830424
+        },
+        {
+          "xc": 0.980128508642253,
+          "cpZeroGrad": 0.09026505714677364,
+          "cpLinearExtrap": 0.09027171539163689,
+          "cpPgM030": 0.09462349069280024,
+          "cpKtM030": 0.09441773398323405
+        },
+        {
+          "xc": 0.9959177349467639,
+          "cpZeroGrad": 0.35771554672873895,
+          "cpLinearExtrap": 0.36004738150733057,
+          "cpPgM030": 0.37498778349542783,
+          "cpKtM030": 0.3717770726835197
+        }
+      ],
+      "teBase": [
+        {
+          "xc": 1,
+          "yc": 0,
+          "cpZeroGrad": -0.8763551790892848,
+          "cpLinearExtrap": -0.8931528663805788
+        }
+      ]
+    }
+  }
+}

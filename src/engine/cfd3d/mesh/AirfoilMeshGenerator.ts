@@ -103,6 +103,14 @@ export interface OGridConfig {
     /** Optional custom deterministic per-vertex multiplier >= 0.25 and <= 10. */
     stationMultiplierFn?: (xOverChord: number, yOverChord: number, isUpper: boolean) => number;
   };
+  /** Optional airfoil surface equation variant. Default 'CLASSIC_OPEN_TE'.
+   *  'NASA_TMR_REVISED_SHARP_TE' is strictly restricted to NACA 0012 and uses the closed-TE NASA TMR formula
+   *  (requires an explicit trailingEdgeGapFraction > 0 for O-grid finite base or clamps to MIN_TE_GAP_FRACTION). */
+  geometryVariant?: 'CLASSIC_OPEN_TE' | 'NASA_TMR_REVISED_SHARP_TE';
+  /** Apply exact parallel-offset vertex miter scaling along angle bisectors (with exponential outer decay)
+   *  so corner cells maintain equal normal wall offset h_left = h_right = dj and avoid O(ds/h1) skewness singularity.
+   *  Default true. Set false strictly for pre-M037 baseline reproduction. */
+  cornerMiterOffset?: boolean;
   /** Throw when the mesh violates a hard limit. Default false for legacy resilience, true if strict specified. */
   strict?: boolean;
   limits?: OGridQualityLimits;
@@ -177,11 +185,14 @@ export interface OGridReport {
     wallNonOrthogonalityWorst: { x: number; y: number; deg: number };
     negativeOrthogonalityFaces: number;
     maxAspectRatio: number;
+    maxAspectRatio2D: number;
     maxCellClosureError: number;
     /** Cells per max-face non-orthogonality bin (upper edge in deg). */
     nonOrthogonalityHistogram: { upToDeg: number; cells: number }[];
     worst: { byNonOrthogonality: OGridWorstCell[]; bySkewness: OGridWorstCell[] };
   };
+  cornerMiterOffsetApplied: boolean;
+  geometryVariant: 'CLASSIC_OPEN_TE' | 'NASA_TMR_REVISED_SHARP_TE';
   definitions: typeof OGRID_QUALITY_DEFINITIONS;
   /** Output of Fvm3DMeshGenerator.auditMeshQuality, kept so both reports can be compared. */
   legacyAudit: unknown;
@@ -215,6 +226,8 @@ export class AirfoilMeshGenerator {
     const blendExp = config.orthogonalBlendExponent ?? 3.0;
     const lam = config.farFieldUniformBlend ?? 0.6;
     const leCluster = config.leadingEdgeClusterStrength ?? 0.0;
+    const geometryVariant = config.geometryVariant ?? 'CLASSIC_OPEN_TE';
+    const cornerMiterOffset = config.cornerMiterOffset ?? true;
     const strict = config.strict ?? false;
     const limits: Required<OGridQualityLimits> = { ...OGRID_DEFAULT_LIMITS, ...(config.limits ?? {}) };
     const warnings: string[] = [];
@@ -223,6 +236,8 @@ export class AirfoilMeshGenerator {
     const posFinite = (v: unknown): boolean => typeof v === 'number' && isFinite(v) && v > 0;
     const fail = (m: string): never => { throw new Error(`MESH_CONFIG_INVALID: ${m}`); };
     if (typeof airfoilDesignation !== 'string' || !/^\d{4}$/.test(airfoilDesignation)) fail('airfoilDesignation must be a 4-digit NACA string.');
+    if (geometryVariant !== 'CLASSIC_OPEN_TE' && geometryVariant !== 'NASA_TMR_REVISED_SHARP_TE') fail('geometryVariant must be CLASSIC_OPEN_TE or NASA_TMR_REVISED_SHARP_TE.');
+    if (geometryVariant === 'NASA_TMR_REVISED_SHARP_TE' && airfoilDesignation !== '0012') fail('NASA_TMR_REVISED_SHARP_TE is only valid for NACA 0012.');
     if (![chord, span, farFieldRadius, firstCellHeight, speed].every(posFinite)) fail('chord, span, farFieldRadius, firstCellHeight and freestream speed must be positive and finite.');
     if (typeof growthRate !== 'number' || !isFinite(growthRate) || growthRate < 1.0) fail('growthRate must be a finite number >= 1.');
     if (typeof aoaDeg !== 'number' || !isFinite(aoaDeg)) fail('angleOfAttackDeg must be finite.');
@@ -248,25 +263,29 @@ export class AirfoilMeshGenerator {
     }
     // Normalise ordering: index 0 = leading edge, last = trailing edge
     const rawPts = geo.points[0].x <= geo.points[geo.points.length - 1].x ? geo.points : [...geo.points].reverse();
-    // Optional curvature-aware LE clustering (strictly preserves analytical NACA 4-digit surface)
+    // Optional curvature-aware LE clustering or NASA TMR revised sharp-TE NACA 0012 equation
     let pts = rawPts;
-    if (leCluster > 0) {
+    if (leCluster > 0 || geometryVariant === 'NASA_TMR_REVISED_SHARP_TE') {
       const mC = parseInt(airfoilDesignation[0], 10) / 100.0;
       const pC = parseInt(airfoilDesignation[1], 10) / 10.0;
       const tC = parseInt(airfoilDesignation.substring(2), 10) / 100.0;
       const clustered = [];
       for (let i = 0; i <= numPointsHalf; i++) {
         const u = i / numPointsHalf;
-        const uWarp = Math.pow(u, 1.0 + 0.5 * leCluster);
+        const uWarp = leCluster > 0 ? Math.pow(u, 1.0 + 0.5 * leCluster) : u;
         const theta = uWarp * Math.PI;
         const x = 0.5 * chord * (1.0 - Math.cos(theta));
         const xc = x / chord;
-        const yt = 5.0 * tC * chord * (
-          0.2969 * Math.sqrt(xc) - 0.1260 * xc - 0.3516 * xc * xc + 0.2843 * xc * xc * xc - 0.1015 * Math.pow(xc, 4)
-        );
+        const yt = geometryVariant === 'NASA_TMR_REVISED_SHARP_TE'
+          ? 0.594689181 * chord * (
+              0.298222773 * Math.sqrt(xc) - 0.127125232 * xc - 0.357907906 * xc * xc + 0.291984971 * xc * xc * xc - 0.105174606 * Math.pow(xc, 4)
+            )
+          : 5.0 * tC * chord * (
+              0.2969 * Math.sqrt(xc) - 0.1260 * xc - 0.3516 * xc * xc + 0.2843 * xc * xc * xc - 0.1015 * Math.pow(xc, 4)
+            );
         let yc = 0.0;
         let dyc_dx = 0.0;
-        if (pC > 0) {
+        if (pC > 0 && geometryVariant !== 'NASA_TMR_REVISED_SHARP_TE') {
           if (xc <= pC) {
             yc = (mC / (pC * pC)) * (2.0 * pC * xc - xc * xc) * chord;
             dyc_dx = (2.0 * mC / (pC * pC)) * (pC - xc);
@@ -345,6 +364,7 @@ export class AirfoilMeshGenerator {
     }
     const vnx = new Float64Array(nI);
     const vny = new Float64Array(nI);
+    const vMiter = new Float64Array(nI);
     for (let i = 0; i < nI; i++) {
       const im = (i - 1 + nI) % nI;
       let nx = enx[im] + enx[i];
@@ -354,8 +374,11 @@ export class AirfoilMeshGenerator {
         // Fallback for near-cusp
         nx = enx[i];
         ny = eny[i];
+        vMiter[i] = 1.0;
       } else {
         nx /= l; ny /= l;
+        const cosHalf = nx * enx[i] + ny * eny[i];
+        vMiter[i] = cornerMiterOffset ? 1.0 / Math.max(cosHalf, 0.5) : 1.0;
       }
       vnx[i] = nx; vny[i] = ny;
     }
@@ -477,8 +500,12 @@ export class AirfoilMeshGenerator {
       for (let i = 0; i < nI; i++) {
         const dj = stationDists[i][j];
         const sj = dj / H;
-        const ox = lx[i] + dj * vnx[i];
-        const oy = ly[i] + dj * vny[i];
+        const miterFactor = cornerMiterOffset
+          ? 1.0 + (vMiter[i] - 1.0) * Math.exp(-dj / (0.15 * chordActual))
+          : 1.0;
+        const djEff = dj * miterFactor;
+        const ox = lx[i] + djEff * vnx[i];
+        const oy = ly[i] + djEff * vny[i];
         const rx = lx[i] + sj * (fx[i] - lx[i]);
         const ry = ly[i] + sj * (fy[i] - ly[i]);
         const x = (1.0 - beta) * ox + beta * rx;
@@ -499,6 +526,7 @@ export class AirfoilMeshGenerator {
     let invertedCells = 0;
     let minVolume = Infinity;
     let maxAspect = 0.0;
+    let maxAspect2D = 0.0;
 
     for (let k = 0; k < nK; k++) {
       for (let j = 0; j < nJ; j++) {
@@ -523,6 +551,8 @@ export class AirfoilMeshGenerator {
           const dr = 0.5 * (Math.hypot(x3 - x0, y3 - y0) + Math.hypot(x2 - x1, y2 - y1));
           const aspect = Math.max(ds, dr, dz) / Math.max(Math.min(ds, dr, dz), 1e-12);
           if (aspect > maxAspect) maxAspect = aspect;
+          const aspect2D = Math.max(ds, dr) / Math.max(Math.min(ds, dr), 1e-12);
+          if (aspect2D > maxAspect2D) maxAspect2D = aspect2D;
 
           cells.push({
             cellId: getCellId(i, j, k),
@@ -882,10 +912,13 @@ export class AirfoilMeshGenerator {
         wallNonOrthogonalityWorst: wallWorst,
         negativeOrthogonalityFaces: negOrthFaces,
         maxAspectRatio: maxAspect,
+        maxAspectRatio2D: maxAspect2D,
         maxCellClosureError: maxClosure,
         nonOrthogonalityHistogram: histogram,
         worst: { byNonOrthogonality: topK(c => c.nonOrthogonalityDeg), bySkewness: topK(c => c.skewness) }
       },
+      cornerMiterOffsetApplied: cornerMiterOffset,
+      geometryVariant,
       definitions: OGRID_QUALITY_DEFINITIONS,
       legacyAudit
     };

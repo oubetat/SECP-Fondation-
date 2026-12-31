@@ -1,0 +1,5306 @@
+{
+  "mission": "M040",
+  "missionTitle": "NUMERICAL DISSIPATION REMEDIATION & ITERATIVE CLOSURE",
+  "deliverable": "M040_ITERATIVE_CONVERGENCE_REPORT.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+  "runId": "M040-SYNTH-2026-12-31T12-44-19-657Z",
+  "timestampIso": "2026-12-31T12:44:19.657Z",
+  "inputHashes": {
+    "M040_M039_EVIDENCE_READBACK.json": "0b872883d7e45b6af5f954d9179588a3cde06c8c62b3c98dcecf5f5b4b30c9df",
+    "m040_evidence/cases/b_aoa0_nx40_lud_it500.json": "7807b0be77fcc328bc9a81f6f66e658dfee242137e3a60b07eeda6268bb8ef5c",
+    "m040_evidence/cases/b_aoa0_nx60_sharp_lud_it500.json": "f74399fcf8967b325a6c9fe137fce55154140f7b9fa7e34b9e38eaacb01dc7b2",
+    "m040_evidence/cases/b_aoa10_nx40_lud_it1000.json": "d1c7391143013f3aa7c8c960785711064be12c7ade682300ff4caff544c63cb0",
+    "m040_evidence/cases/c_aoa0_cd_0p5_consWallGrad.json": "8431d70065e7ca3e8ea167f542e6983e5965936ab2f14023bf50c5eaca353f46",
+    "m040_evidence/cases/c_aoa0_lud_consWallGrad.json": "d622ed3eb2e092878c16daf7c1e7db859c3dc01b7f8714d076a418e1dd59c185",
+    "m040_evidence/cases/c_aoa0_lud_cons_sstWallProd.json": "b5456eca6a616372ae562d2ac808f04217adef908241246c8d0762f438a54fe6",
+    "m040_evidence/cases/c_aoa0_tvd_superbee_consWallGrad.json": "10b1dfae85a58284096bde14a6f44a6b86768d523355ea9a28e2ad36684d6dc1",
+    "m040_evidence/cases/c_aoa0_tvd_vl_consWallGrad.json": "c0bad3f39e4420e68add7d8085f50fa71aae64f45e90858804abb8d42ca7db43",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json": "8d11aca639636352b2e0df9e598c75cce78442b264151d7f1e3cb957cb287346",
+    "m040_evidence/cases/d_aoa0_cd_0p5_weighted.json": "b2cc8de135bc87ebe105addf7bcca6c7abbe0821c3feda81645202256816f721",
+    "m040_evidence/cases/d_aoa0_lud_sstTvd.json": "4c386f627537c191ae01ebb608572570ea5559e695cccc80410eba9c55f86fee",
+    "m040_evidence/cases/d_aoa0_lud_venk.json": "2d07d261516d8a7419fe3a8f3ed577d0869b49f8cda30facdff0714f648fe8f0",
+    "m040_evidence/cases/d_aoa0_tvd_vl_postpatch.json": "ccc2f0251889d1aea1aac72533987d9fdc104ef4664f76c510b92ea9af2ae4cd",
+    "m040_evidence/cases/d_aoa10_lud_sstTvd.json": "7ba7957520084430005242006bc9381a3157d3d8b1a95f2b017d2ce0a7647f00",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json": "c6026f7b55c1b9315da552215f581f381a2fabbdf1fa8b2cb3338c04fdc942a4",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json": "1933db7e50647ce968e2be2999bb85e2e75d55e92ccf6a6385e975c39892b1dd"
+  },
+  "evidenceReferences": [
+    "m040_evidence/cases/b_aoa0_nx40_lud_it500.json",
+    "m040_evidence/cases/b_aoa0_nx60_sharp_lud_it500.json",
+    "m040_evidence/cases/b_aoa10_nx40_lud_it1000.json",
+    "m040_evidence/cases/c_aoa0_cd_0p5_consWallGrad.json",
+    "m040_evidence/cases/c_aoa0_lud_consWallGrad.json",
+    "m040_evidence/cases/c_aoa0_lud_cons_sstWallProd.json",
+    "m040_evidence/cases/c_aoa0_tvd_superbee_consWallGrad.json",
+    "m040_evidence/cases/c_aoa0_tvd_vl_consWallGrad.json",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+    "m040_evidence/cases/d_aoa0_cd_0p5_weighted.json",
+    "m040_evidence/cases/d_aoa0_lud_sstTvd.json",
+    "m040_evidence/cases/d_aoa0_lud_venk.json",
+    "m040_evidence/cases/d_aoa0_tvd_vl_postpatch.json",
+    "m040_evidence/cases/d_aoa10_lud_sstTvd.json",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json"
+  ],
+  "status": "ITERATIVE_CONVERGENCE_PARTIAL",
+  "verdictToken": "ITERATIVE_CONVERGENCE_PARTIAL",
+  "predeclaredStoppingCriteria": {
+    "momentumLinfTol": 0.0005,
+    "continuityL1Tol": 0.00001,
+    "turbulenceOuterTol": 0.005,
+    "terminal50CdSpanMax": 0.0001,
+    "terminal50ClSpanMax": 0.005
+  },
+  "primaryLudPdeForceConvergence": {
+    "aoa0_classic_nx40_consWallGrad": {
+      "convergedIter": 425,
+      "cd": 0.011259680676912166,
+      "d50CdSpan": 0.0000027466936038961914,
+      "allSteadyChecksExceptMeshGatePassed": true
+    },
+    "aoa0_sharp_nx60_consWallGrad": {
+      "convergedIter": 229,
+      "cd": 0.009558497401559445,
+      "d50CdSpan": 0.000012976905987232765,
+      "allSteadyChecksExceptMeshGatePassed": true
+    },
+    "aoa4p06_sharp_nx60_consWallGrad": {
+      "convergedIter": 511,
+      "cd": 0.011853195547597914,
+      "cl": 0.46212241278376665,
+      "d50CdSpan": 0.000006170469188944427,
+      "allSteadyChecksExceptMeshGatePassed": true
+    },
+    "aoa10p12_classic_nx40_consWallGrad": {
+      "convergedIter": 945,
+      "cd": 0.031144353018896863,
+      "cl": 1.1435316052317932,
+      "d50CdSpan": 0.000058682441811595126,
+      "allSteadyChecksExceptMeshGatePassed": true
+    }
+  },
+  "aoa10IterativeTrajectory": {
+    "caseId": "b_aoa10_nx40_lud_it1000",
+    "checkpoints": [
+      {
+        "iter": 100,
+        "cd": 0.02219910914816379,
+        "cl": 0.8666121946907461,
+        "contL1": 1.0406022863289547e-12,
+        "momLinf": 0.00026690611974915316,
+        "kRes": 0.5014360721674572,
+        "omRes": 0.9597005610664844
+      },
+      {
+        "iter": 200,
+        "cd": 0.042301051416654495,
+        "cl": 1.0888709463771744,
+        "contL1": 2.755687932682966e-14,
+        "momLinf": 0.000009167470134883334,
+        "kRes": 0.05221717394228167,
+        "omRes": 0.032822110884791464
+      },
+      {
+        "iter": 320,
+        "cd": 0.036530769471952655,
+        "cl": 1.1156502571799807,
+        "contL1": 7.620795866496207e-15,
+        "momLinf": 0.000002505704287520823,
+        "kRes": 0.05111769984471893,
+        "omRes": 0.019297780917833164
+      },
+      {
+        "iter": 450,
+        "cd": 0.0340543899098314,
+        "cl": 1.1257726467131726,
+        "contL1": 5.547234773911063e-15,
+        "momLinf": 0.0000016787165587156988,
+        "kRes": 0.0204348904337415,
+        "omRes": 0.007020890679645806
+      },
+      {
+        "iter": 600,
+        "cd": 0.032413496391045515,
+        "cl": 1.1334288786788127,
+        "contL1": 3.628921932853392e-15,
+        "momLinf": 0.00000105156322174411,
+        "kRes": 0.013598503025880417,
+        "omRes": 0.0048396829827612635
+      },
+      {
+        "iter": 750,
+        "cd": 0.03152891340935569,
+        "cl": 1.138131996030455,
+        "contL1": 2.9440663537434175e-15,
+        "momLinf": 6.205002850554387e-7,
+        "kRes": 0.00795126036792827,
+        "omRes": 0.0031952325183252288
+      },
+      {
+        "iter": 900,
+        "cd": 0.031199510600128058,
+        "cl": 1.1424934792166983,
+        "contL1": 1.5521791245925984e-15,
+        "momLinf": 2.6393355710129815e-7,
+        "kRes": 0.004241186023978435,
+        "omRes": 0.0032394789947024017
+      },
+      {
+        "iter": 945,
+        "cd": 0.03114586396832559,
+        "cl": 1.1434510817713135,
+        "contL1": 1.0836650161717008e-15,
+        "momLinf": 1.8583162343755538e-7,
+        "kRes": 0.0031790938516842605,
+        "omRes": 0.002890784641683799
+      }
+    ],
+    "dragDropIt320ToIt945Counts": 53.84905503627066,
+    "dragDropIt600ToIt945Counts": 12.676324227199261
+  },
+  "cases": [
+    {
+      "id": "b_aoa0_nx40_lud_it500",
+      "phase": "B_ITERATIVE",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": false,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 460,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 1.2963564431562832e-16,
+        "momentumLinf": 9.743276523858313e-9,
+        "momentumL1": 4.190105487069441e-10,
+        "kResidual": 0.0048829255883565716,
+        "omegaResidual": 0.0013152641775044294,
+        "velocityCorrection": 0.00003043156312551415,
+        "pressureCorrection": 0.000017397070673703082
+      },
+      "cl": -0.00004312874844346337,
+      "cd": 0.01126186309919803,
+      "cdPressure": 0.0032262866530797544,
+      "cdTeBasePressure": 0.0018823065966049263,
+      "cdViscous": 0.008035576446118275,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 441,
+          "endIter": 460,
+          "cd": {
+            "count": 20,
+            "first": 0.011261340932062075,
+            "last": 0.01126186309919803,
+            "mean": 0.011261611516254847,
+            "min": 0.011261340932062075,
+            "max": 0.01126186309919803,
+            "span": 5.221671359554453e-7,
+            "deltaEndStart": 5.221671359554453e-7
+          },
+          "cl": {
+            "count": 20,
+            "first": -0.0000431020179885517,
+            "last": -0.00004312874844340321,
+            "mean": -0.00004312318303944969,
+            "min": -0.000043131014112185,
+            "max": -0.0000431020179885517,
+            "span": 2.8996123633299932e-8,
+            "deltaEndStart": -2.6730454851515268e-8
+          },
+          "cm": {
+            "count": 20,
+            "first": -0.000010050171777800177,
+            "last": -0.000010115756978069517,
+            "mean": -0.000010085886034458938,
+            "min": -0.000010115756978069517,
+            "max": -0.000010050171777800177,
+            "span": 6.55852002693399e-8,
+            "deltaEndStart": -6.55852002693399e-8
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 1.220580554653603e-8,
+            "last": 9.743276523858313e-9,
+            "mean": 1.094186727055568e-8,
+            "min": 9.743276523858313e-9,
+            "max": 1.220580554653603e-8,
+            "span": 2.4625290226777164e-9,
+            "deltaEndStart": -2.4625290226777164e-9
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 1.5469675224154195e-16,
+            "last": 1.2963564431562832e-16,
+            "mean": 1.4603784179092503e-16,
+            "min": 1.2963564431562832e-16,
+            "max": 1.5681310856533068e-16,
+            "span": 2.7177464249702356e-17,
+            "deltaEndStart": -2.5061107925913625e-17
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.008010819890697294,
+            "last": 0.0048829255883565716,
+            "mean": 0.0063365366849364325,
+            "min": 0.0048829255883565716,
+            "max": 0.008010819890697294,
+            "span": 0.0031278943023407228,
+            "deltaEndStart": -0.0031278943023407228
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.0021678139057693235,
+            "last": 0.0013152641775044294,
+            "mean": 0.0017109735364027705,
+            "min": 0.0013152641775044294,
+            "max": 0.0021678139057693235,
+            "span": 0.0008525497282648941,
+            "deltaEndStart": -0.0008525497282648941
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.0046279491030992706,
+            "last": 0.003142879968987241,
+            "mean": 0.003858367523584176,
+            "min": 0.003142879968987241,
+            "max": 0.0046279491030992706,
+            "span": 0.0014850691341120295,
+            "deltaEndStart": -0.0014850691341120295
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 411,
+          "endIter": 460,
+          "cd": {
+            "count": 50,
+            "first": 0.011260206190540254,
+            "last": 0.01126186309919803,
+            "mean": 0.011261120016525412,
+            "min": 0.011260206190540254,
+            "max": 0.01126186309919803,
+            "span": 0.000001656908657776679,
+            "deltaEndStart": 0.000001656908657776679
+          },
+          "cl": {
+            "count": 50,
+            "first": -0.00004279925754771422,
+            "last": -0.00004312874844340321,
+            "mean": -0.00004303584449976008,
+            "min": -0.000043131014112185,
+            "max": -0.00004279925754771422,
+            "span": 3.317565644707745e-7,
+            "deltaEndStart": -3.294908956889898e-7
+          },
+          "cm": {
+            "count": 50,
+            "first": -0.000009853122758630987,
+            "last": -0.000010115756978069517,
+            "mean": -0.000010010058080624788,
+            "min": -0.000010115756978069517,
+            "max": -0.000009853122758630987,
+            "span": 2.626342194385297e-7,
+            "deltaEndStart": -2.626342194385297e-7
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 1.6932712671245537e-8,
+            "last": 9.743276523858313e-9,
+            "mean": 1.3114419434481618e-8,
+            "min": 9.743276523858313e-9,
+            "max": 1.6932712671245537e-8,
+            "span": 7.189436147387224e-9,
+            "deltaEndStart": -7.189436147387224e-9
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 3.323363044352257e-16,
+            "last": 1.2963564431562832e-16,
+            "mean": 2.0290577803015175e-16,
+            "min": 1.2963564431562832e-16,
+            "max": 3.323363044352257e-16,
+            "span": 2.0270066011959738e-16,
+            "deltaEndStart": -2.0270066011959738e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.016431512909019775,
+            "last": 0.0048829255883565716,
+            "mean": 0.009709383511497045,
+            "min": 0.0048829255883565716,
+            "max": 0.016431512909019775,
+            "span": 0.011548587320663203,
+            "deltaEndStart": -0.011548587320663203
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.004479879789350605,
+            "last": 0.0013152641775044294,
+            "mean": 0.0026348891986465468,
+            "min": 0.0013152641775044294,
+            "max": 0.004479879789350605,
+            "span": 0.0031646156118461752,
+            "deltaEndStart": -0.0031646156118461752
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.006720674425614629,
+            "last": 0.003142879968987241,
+            "mean": 0.005113543391755363,
+            "min": 0.003142879968987241,
+            "max": 0.006808330057823228,
+            "span": 0.0036654500888359865,
+            "deltaEndStart": -0.003577794456627388
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 361,
+          "endIter": 460,
+          "cd": {
+            "count": 100,
+            "first": 0.011257002728478915,
+            "last": 0.01126186309919803,
+            "mean": 0.011259919617846132,
+            "min": 0.011257002728478915,
+            "max": 0.01126186309919803,
+            "span": 0.000004860370719115756,
+            "deltaEndStart": 0.000004860370719115756
+          },
+          "cl": {
+            "count": 100,
+            "first": -0.00004109228420568166,
+            "last": -0.00004312874844340321,
+            "mean": -0.000042561014193045205,
+            "min": -0.000043131014112185,
+            "max": -0.00004109228420568166,
+            "span": 0.000002038729906503338,
+            "deltaEndStart": -0.000002036464237721553
+          },
+          "cm": {
+            "count": 100,
+            "first": -0.000009119890922281736,
+            "last": -0.000010115756978069517,
+            "mean": -0.00000977085045313769,
+            "min": -0.000010115756978069517,
+            "max": -0.000009119890922281736,
+            "span": 9.958660557877807e-7,
+            "deltaEndStart": -9.958660557877807e-7
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 2.6932874011992296e-8,
+            "last": 9.743276523858313e-9,
+            "mean": 1.7432497742217937e-8,
+            "min": 9.743276523858313e-9,
+            "max": 2.6932874011992296e-8,
+            "span": 1.718959748813398e-8,
+            "deltaEndStart": -1.718959748813398e-8
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 8.044743616395091e-16,
+            "last": 1.2963564431562832e-16,
+            "mean": 3.965635262741949e-16,
+            "min": 1.2963564431562832e-16,
+            "max": 8.044743616395091e-16,
+            "span": 6.748387173238808e-16,
+            "deltaEndStart": -6.748387173238808e-16
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.036970285137922394,
+            "last": 0.0048829255883565716,
+            "mean": 0.018659034822036798,
+            "min": 0.0048829255883565716,
+            "max": 0.036970285137922394,
+            "span": 0.03208735954956582,
+            "deltaEndStart": -0.03208735954956582
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.01376883107714934,
+            "last": 0.0013152641775044294,
+            "mean": 0.005891753686439128,
+            "min": 0.0013152641775044294,
+            "max": 0.01376883107714934,
+            "span": 0.01245356689964491,
+            "deltaEndStart": -0.01245356689964491
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.04989922311771294,
+            "last": 0.003142879968987241,
+            "mean": 0.024767823457792354,
+            "min": 0.003142879968987241,
+            "max": 0.08091197055091787,
+            "span": 0.07776909058193063,
+            "deltaEndStart": -0.046756343148725704
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "b_aoa0_nx60_sharp_lud_it500",
+      "phase": "B_ITERATIVE",
+      "aoaDeg": 0,
+      "nx": 60,
+      "ny": 55,
+      "geometryVariant": "NASA_TMR_REVISED_SHARP_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": false,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 228,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=4000.01,maxSkewness=0.4281",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 6.645702839332466e-16,
+        "momentumLinf": 1.867145019923272e-7,
+        "momentumL1": 5.277562562443799e-9,
+        "kResidual": 0.00481377317815954,
+        "omegaResidual": 0.0035466234919960438,
+        "velocityCorrection": 0.00015558814766594164,
+        "pressureCorrection": 0.0002102306973344555
+      },
+      "cl": -0.00003801954810408059,
+      "cd": 0.009557478575358914,
+      "cdPressure": 0.0017966426379018889,
+      "cdTeBasePressure": 0.00006122409075237002,
+      "cdViscous": 0.007760835937457025,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 209,
+          "endIter": 228,
+          "cd": {
+            "count": 20,
+            "first": 0.009560678061367461,
+            "last": 0.00955747857535891,
+            "mean": 0.009558890699344406,
+            "min": 0.00955747857535891,
+            "max": 0.009560678061367461,
+            "span": 0.0000031994860085517163,
+            "deltaEndStart": -0.0000031994860085517163
+          },
+          "cl": {
+            "count": 20,
+            "first": -0.00005095555179524534,
+            "last": -0.00003801954810411556,
+            "mean": -0.000044285095864668106,
+            "min": -0.00005095555179524534,
+            "max": -0.00003801954810411556,
+            "span": 0.000012936003691129785,
+            "deltaEndStart": 0.000012936003691129785
+          },
+          "cm": {
+            "count": 20,
+            "first": -0.000003018840250262593,
+            "last": -0.0000017527568099622657,
+            "mean": -0.0000023620841270820033,
+            "min": -0.000003018840250262593,
+            "max": -0.0000017527568099622657,
+            "span": 0.000001266083440300327,
+            "deltaEndStart": 0.000001266083440300327
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 2.540290896002923e-7,
+            "last": 1.867145019923272e-7,
+            "mean": 2.177597340209423e-7,
+            "min": 1.867145019923272e-7,
+            "max": 2.540290896002923e-7,
+            "span": 6.731458760796507e-8,
+            "deltaEndStart": -6.731458760796507e-8
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 8.228192097588489e-16,
+            "last": 6.645702839332466e-16,
+            "mean": 7.453097237268714e-16,
+            "min": 6.345787230836342e-16,
+            "max": 8.304757677667861e-16,
+            "span": 1.9589704468315188e-16,
+            "deltaEndStart": -1.5824892582560235e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.011351466292685583,
+            "last": 0.00481377317815954,
+            "mean": 0.008135924673520869,
+            "min": 0.00481377317815954,
+            "max": 0.011351466292685583,
+            "span": 0.006537693114526043,
+            "deltaEndStart": -0.006537693114526043
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.004636921159454164,
+            "last": 0.0035466234919960438,
+            "mean": 0.004055243188784653,
+            "min": 0.0035466234919960438,
+            "max": 0.004636921159454164,
+            "span": 0.00109029766745812,
+            "deltaEndStart": -0.00109029766745812
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.0030631926486988765,
+            "last": 0.0019242191623166868,
+            "mean": 0.0024443067392368937,
+            "min": 0.0019242191623166868,
+            "max": 0.0030631926486988765,
+            "span": 0.0011389734863821897,
+            "deltaEndStart": -0.0011389734863821897
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 179,
+          "endIter": 228,
+          "cd": {
+            "count": 50,
+            "first": 0.009571638323533997,
+            "last": 0.00955747857535891,
+            "mean": 0.009562930066118313,
+            "min": 0.00955747857535891,
+            "max": 0.009571638323533997,
+            "span": 0.000014159748175087555,
+            "deltaEndStart": -0.000014159748175087555
+          },
+          "cl": {
+            "count": 50,
+            "first": -0.00007630231773820913,
+            "last": -0.00003801954810411556,
+            "mean": -0.00005592725418411081,
+            "min": -0.00007630231773820913,
+            "max": -0.00003801954810411556,
+            "span": 0.000038282769634093574,
+            "deltaEndStart": 0.000038282769634093574
+          },
+          "cm": {
+            "count": 50,
+            "first": -0.000006159462873958049,
+            "last": -0.0000017527568099622657,
+            "mean": -0.00000364258709092465,
+            "min": -0.000006159462873958049,
+            "max": -0.0000017527568099622657,
+            "span": 0.000004406706063995783,
+            "deltaEndStart": 0.000004406706063995783
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 4.925754296834049e-7,
+            "last": 1.867145019923272e-7,
+            "mean": 3.013721456331056e-7,
+            "min": 1.867145019923272e-7,
+            "max": 4.925754296834049e-7,
+            "span": 3.058609276910777e-7,
+            "deltaEndStart": -3.058609276910777e-7
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 1.204526267777902e-15,
+            "last": 6.645702839332466e-16,
+            "mean": 8.80328420986771e-16,
+            "min": 6.345787230836342e-16,
+            "max": 1.204526267777902e-15,
+            "span": 5.699475446942679e-16,
+            "deltaEndStart": -5.399559838446555e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.014665154009456368,
+            "last": 0.00481377317815954,
+            "mean": 0.011872734157579879,
+            "min": 0.00481377317815954,
+            "max": 0.01547795026153192,
+            "span": 0.010664177083372379,
+            "deltaEndStart": -0.009851380831296826
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.00751807124109565,
+            "last": 0.0035466234919960438,
+            "mean": 0.005209715211392032,
+            "min": 0.0035466234919960438,
+            "max": 0.00751807124109565,
+            "span": 0.0039714477490996065,
+            "deltaEndStart": -0.0039714477490996065
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.006844044546287288,
+            "last": 0.0019242191623166868,
+            "mean": 0.0038151402812717696,
+            "min": 0.0019242191623166868,
+            "max": 0.006844044546287288,
+            "span": 0.004919825383970601,
+            "deltaEndStart": -0.004919825383970601
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 129,
+          "endIter": 228,
+          "cd": {
+            "count": 100,
+            "first": 0.009607900123436654,
+            "last": 0.00955747857535891,
+            "mean": 0.009576290793698018,
+            "min": 0.00955747857535891,
+            "max": 0.009607900123436654,
+            "span": 0.00005042154807774479,
+            "deltaEndStart": -0.00005042154807774479
+          },
+          "cl": {
+            "count": 100,
+            "first": -0.0000897025300972613,
+            "last": -0.00003801954810411556,
+            "mean": -0.00007375600046434882,
+            "min": -0.0000982675549653827,
+            "max": -0.00003801954810411556,
+            "span": 0.000060248006861267146,
+            "deltaEndStart": 0.00005168298199314574
+          },
+          "cm": {
+            "count": 100,
+            "first": -0.000013100014511509126,
+            "last": -0.0000017527568099622657,
+            "mean": -0.000006874917824205396,
+            "min": -0.00001312357655070289,
+            "max": -0.0000017527568099622657,
+            "span": 0.000011370819740740624,
+            "deltaEndStart": 0.000011347257701546861
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 0.0000018046786484396335,
+            "last": 1.867145019923272e-7,
+            "mean": 6.657834746746881e-7,
+            "min": 1.867145019923272e-7,
+            "max": 0.0000018046786484396335,
+            "span": 0.0000016179641464473062,
+            "deltaEndStart": -0.0000016179641464473062
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 4.291569053616091e-15,
+            "last": 6.645702839332466e-16,
+            "mean": 1.9689002206026594e-15,
+            "min": 6.345787230836342e-16,
+            "max": 7.0244384033692775e-15,
+            "span": 6.3898596802856435e-15,
+            "deltaEndStart": -3.626998769682844e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.05833761829183152,
+            "last": 0.00481377317815954,
+            "mean": 0.01641068993713315,
+            "min": 0.00481377317815954,
+            "max": 0.05833761829183152,
+            "span": 0.053523845113671975,
+            "deltaEndStart": -0.053523845113671975
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.014879892806199791,
+            "last": 0.0035466234919960438,
+            "mean": 0.008272990904667729,
+            "min": 0.0035466234919960438,
+            "max": 0.014879892806199791,
+            "span": 0.011333269314203748,
+            "deltaEndStart": -0.011333269314203748
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.04246316219534423,
+            "last": 0.0019242191623166868,
+            "mean": 0.011713172279580302,
+            "min": 0.0019242191623166868,
+            "max": 0.04246316219534423,
+            "span": 0.04053894303302755,
+            "deltaEndStart": -0.04053894303302755
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "b_aoa10_nx40_lud_it1000",
+      "phase": "B_ITERATIVE",
+      "aoaDeg": 10.12,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": false,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 945,
+      "maxIterations": 1000,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 1.0836650161717008e-15,
+        "momentumLinf": 1.8583162343755538e-7,
+        "momentumL1": 1.3219844940045015e-8,
+        "kResidual": 0.0031790938516842605,
+        "omegaResidual": 0.002890784641683799,
+        "velocityCorrection": 0.00020129580863034976,
+        "pressureCorrection": 0.0003286618524162314
+      },
+      "cl": 1.1434510817713137,
+      "cd": 0.03114586396832559,
+      "cdPressure": 0.024915211654337945,
+      "cdTeBasePressure": 0.0019356595895528334,
+      "cdViscous": 0.006230652313987654,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 926,
+          "endIter": 945,
+          "cd": {
+            "count": 20,
+            "first": 0.03116738308778383,
+            "last": 0.03114586396832559,
+            "mean": 0.031156474490538422,
+            "min": 0.03114586396832559,
+            "max": 0.03116738308778383,
+            "span": 0.000021519119458239533,
+            "deltaEndStart": -0.000021519119458239533
+          },
+          "cl": {
+            "count": 20,
+            "first": 1.14307917503848,
+            "last": 1.1434510817713135,
+            "mean": 1.1432688742081007,
+            "min": 1.14307917503848,
+            "max": 1.1434510817713135,
+            "span": 0.0003719067328333825,
+            "deltaEndStart": 0.0003719067328333825
+          },
+          "cm": {
+            "count": 20,
+            "first": 0.019978606427149437,
+            "last": 0.019990821262489838,
+            "mean": 0.01998481765911922,
+            "min": 0.019978606427149437,
+            "max": 0.019990821262489838,
+            "span": 0.000012214835340400992,
+            "deltaEndStart": 0.000012214835340400992
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 2.1637750476658915e-7,
+            "last": 1.8583162343755538e-7,
+            "mean": 2.007151005723767e-7,
+            "min": 1.8583162343755538e-7,
+            "max": 2.1637750476658915e-7,
+            "span": 3.0545881329033766e-8,
+            "deltaEndStart": -3.0545881329033766e-8
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 1.2583131332815385e-15,
+            "last": 1.0836650161717008e-15,
+            "mean": 1.1649169338072663e-15,
+            "min": 1.0836650161717008e-15,
+            "max": 1.2583131332815385e-15,
+            "span": 1.746481171098376e-16,
+            "deltaEndStart": -1.746481171098376e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.0035277097633025396,
+            "last": 0.0031790938516842605,
+            "mean": 0.003353209278650549,
+            "min": 0.0031790938516842605,
+            "max": 0.0035277097633025396,
+            "span": 0.00034861591161827916,
+            "deltaEndStart": -0.00034861591161827916
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.003081751122176313,
+            "last": 0.002890784641683799,
+            "mean": 0.0029849928887677496,
+            "min": 0.002890784641683799,
+            "max": 0.003081751122176313,
+            "span": 0.00019096648049251415,
+            "deltaEndStart": -0.00019096648049251415
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.0015315119038903809,
+            "last": 0.0013441125994548332,
+            "mean": 0.0014371974972878967,
+            "min": 0.0013441125994548332,
+            "max": 0.0015315119038903809,
+            "span": 0.00018739930443554772,
+            "deltaEndStart": -0.00018739930443554772
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 896,
+          "endIter": 945,
+          "cd": {
+            "count": 50,
+            "first": 0.03120484137813044,
+            "last": 0.03114586396832559,
+            "mean": 0.031174401511478413,
+            "min": 0.03114586396832559,
+            "max": 0.03120484137813044,
+            "span": 0.0000589774098048515,
+            "deltaEndStart": -0.0000589774098048515
+          },
+          "cl": {
+            "count": 50,
+            "first": 1.1423960498864039,
+            "last": 1.1434510817713135,
+            "mean": 1.142948980893922,
+            "min": 1.1423960498864039,
+            "max": 1.1434510817713135,
+            "span": 0.0010550318849096296,
+            "deltaEndStart": 0.0010550318849096296
+          },
+          "cm": {
+            "count": 50,
+            "first": 0.019957397934895208,
+            "last": 0.019990821262489838,
+            "mean": 0.019974571662978308,
+            "min": 0.019957397934895208,
+            "max": 0.019990821262489838,
+            "span": 0.00003342332759462968,
+            "deltaEndStart": 0.00003342332759462968
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 2.714935995446063e-7,
+            "last": 1.8583162343755538e-7,
+            "mean": 2.269367670503399e-7,
+            "min": 1.8583162343755538e-7,
+            "max": 2.714935995446063e-7,
+            "span": 8.566197610705089e-8,
+            "deltaEndStart": -8.566197610705089e-8
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 1.6130617423842638e-15,
+            "last": 1.0836650161717008e-15,
+            "mean": 1.3210075513905937e-15,
+            "min": 1.0836650161717008e-15,
+            "max": 1.6130617423842638e-15,
+            "span": 5.293967262125629e-16,
+            "deltaEndStart": -5.293967262125629e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.004360539129738991,
+            "last": 0.0031790938516842605,
+            "mean": 0.0036747782133110694,
+            "min": 0.0031790938516842605,
+            "max": 0.004360539129738991,
+            "span": 0.0011814452780547309,
+            "deltaEndStart": -0.0011814452780547309
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.0032712282261849017,
+            "last": 0.002890784641683799,
+            "mean": 0.003117490997729182,
+            "min": 0.002890784641683799,
+            "max": 0.0032712282261849017,
+            "span": 0.00038044358450110274,
+            "deltaEndStart": -0.00038044358450110274
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.0018327296735300442,
+            "last": 0.0013441125994548332,
+            "mean": 0.001588509658409053,
+            "min": 0.0013441125994548332,
+            "max": 0.0018327296735300442,
+            "span": 0.000488617074075211,
+            "deltaEndStart": -0.000488617074075211
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 846,
+          "endIter": 945,
+          "cd": {
+            "count": 100,
+            "first": 0.031287004106345696,
+            "last": 0.03114586396832559,
+            "mean": 0.031209339156673517,
+            "min": 0.03114586396832559,
+            "max": 0.031287004106345696,
+            "span": 0.00014114013802010716,
+            "deltaEndStart": -0.00014114013802010716
+          },
+          "cl": {
+            "count": 100,
+            "first": 1.141047733416513,
+            "last": 1.1434510817713135,
+            "mean": 1.1423388132921177,
+            "min": 1.141047733416513,
+            "max": 1.1434510817713135,
+            "span": 0.002403348354800494,
+            "deltaEndStart": 0.002403348354800494
+          },
+          "cm": {
+            "count": 100,
+            "first": 0.019942133566989814,
+            "last": 0.019990821262489838,
+            "mean": 0.01996047222954525,
+            "min": 0.0199416523494004,
+            "max": 0.019990821262489838,
+            "span": 0.000049168913089436134,
+            "deltaEndStart": 0.000048687695500024275
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 3.7362437122653923e-7,
+            "last": 1.8583162343755538e-7,
+            "mean": 2.7377941911023654e-7,
+            "min": 1.8583162343755538e-7,
+            "max": 3.7362437122653923e-7,
+            "span": 1.8779274778898385e-7,
+            "deltaEndStart": -1.8779274778898385e-7
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 2.139130685993715e-15,
+            "last": 1.0836650161717008e-15,
+            "mean": 1.602906938941711e-15,
+            "min": 1.0836650161717008e-15,
+            "max": 2.139130685993715e-15,
+            "span": 1.0554656698220142e-15,
+            "deltaEndStart": -1.0554656698220142e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.005361044120314886,
+            "last": 0.0031790938516842605,
+            "mean": 0.004305848436577275,
+            "min": 0.0031790938516842605,
+            "max": 0.005361044120314886,
+            "span": 0.0021819502686306258,
+            "deltaEndStart": -0.0021819502686306258
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.0033650873550652247,
+            "last": 0.002890784641683799,
+            "mean": 0.003226646514225182,
+            "min": 0.002890784641683799,
+            "max": 0.0033919871373315267,
+            "span": 0.0005012024956477278,
+            "deltaEndStart": -0.0004743027133814258
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.002286107011508755,
+            "last": 0.0013441125994548332,
+            "mean": 0.001829800012154873,
+            "min": 0.0013441125994548332,
+            "max": 0.002286107011508755,
+            "span": 0.000941994412053922,
+            "deltaEndStart": -0.000941994412053922
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "c_aoa0_cd_0p5_consWallGrad",
+      "phase": "C_DISCRETIZATION",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "CENTRAL_DIFFERENCE",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 211,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 3.345770265767862e-16,
+        "momentumLinf": 1.2985557581622532e-7,
+        "momentumL1": 4.851244694335587e-9,
+        "kResidual": 0.0049267560716710285,
+        "omegaResidual": 0.004655110586452912,
+        "velocityCorrection": 0.0001760080921835974,
+        "pressureCorrection": 0.0003393325366915594
+      },
+      "cl": -0.00003147576671269974,
+      "cd": 0.020050277419847155,
+      "cdPressure": 0.01235428794584638,
+      "cdTeBasePressure": 0.0014647774882808376,
+      "cdViscous": 0.0076959894740007756,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 192,
+          "endIter": 211,
+          "cd": {
+            "count": 20,
+            "first": 0.020061389921973757,
+            "last": 0.020050277419847155,
+            "mean": 0.020055353190491832,
+            "min": 0.020050277419847155,
+            "max": 0.020061389921973757,
+            "span": 0.000011112502126601337,
+            "deltaEndStart": -0.000011112502126601337
+          },
+          "cl": {
+            "count": 20,
+            "first": -0.000047085982661753374,
+            "last": -0.00003147576671268825,
+            "mean": -0.000038822455892590614,
+            "min": -0.000047085982661753374,
+            "max": -0.00003147576671268825,
+            "span": 0.000015610215949065123,
+            "deltaEndStart": 0.000015610215949065123
+          },
+          "cm": {
+            "count": 20,
+            "first": -0.0000041084127607843805,
+            "last": -0.0000021863321341037506,
+            "mean": -0.000003059683218720864,
+            "min": -0.0000041084127607843805,
+            "max": -0.0000021863321341037506,
+            "span": 0.00000192208062668063,
+            "deltaEndStart": 0.00000192208062668063
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 2.491601636754684e-7,
+            "last": 1.2985557581622532e-7,
+            "mean": 1.817818870923323e-7,
+            "min": 1.2985557581622532e-7,
+            "max": 2.491601636754684e-7,
+            "span": 1.1930458785924307e-7,
+            "deltaEndStart": -1.1930458785924307e-7
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 8.114504667378583e-16,
+            "last": 3.345770265767862e-16,
+            "mean": 6.59477769529008e-16,
+            "min": 3.345770265767862e-16,
+            "max": 8.114504667378583e-16,
+            "span": 4.768734401610722e-16,
+            "deltaEndStart": -4.768734401610722e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.007803626573269436,
+            "last": 0.0049267560716710285,
+            "mean": 0.006240636165428431,
+            "min": 0.0049267560716710285,
+            "max": 0.007803626573269436,
+            "span": 0.002876870501598408,
+            "deltaEndStart": -0.002876870501598408
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.007359625522850608,
+            "last": 0.004655110586452912,
+            "mean": 0.005892293892251865,
+            "min": 0.004655110586452912,
+            "max": 0.007359625522850608,
+            "span": 0.0027045149363976962,
+            "deltaEndStart": -0.0027045149363976962
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.0012312635934547099,
+            "last": 0.0008025123039887257,
+            "mean": 0.0009854730789723661,
+            "min": 0.0008025123039887257,
+            "max": 0.0012312635934547099,
+            "span": 0.00042875128946598417,
+            "deltaEndStart": -0.00042875128946598417
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 162,
+          "endIter": 211,
+          "cd": {
+            "count": 50,
+            "first": 0.020098596492658126,
+            "last": 0.020050277419847155,
+            "mean": 0.020068853914604504,
+            "min": 0.020050277419847155,
+            "max": 0.020098596492658126,
+            "span": 0.00004831907281097059,
+            "deltaEndStart": -0.00004831907281097059
+          },
+          "cl": {
+            "count": 50,
+            "first": -0.00008310878400752289,
+            "last": -0.00003147576671268825,
+            "mean": -0.00005434349437858769,
+            "min": -0.00008310878400752289,
+            "max": -0.00003147576671268825,
+            "span": 0.00005163301729483464,
+            "deltaEndStart": 0.00005163301729483464
+          },
+          "cm": {
+            "count": 50,
+            "first": -0.000010063605971116115,
+            "last": -0.0000021863321341037506,
+            "mean": -0.000005322809823042167,
+            "min": -0.000010063605971116115,
+            "max": -0.0000021863321341037506,
+            "span": 0.000007877273837012364,
+            "deltaEndStart": 0.000007877273837012364
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 7.652871095191978e-7,
+            "last": 1.2985557581622532e-7,
+            "mean": 3.548233210958336e-7,
+            "min": 1.2985557581622532e-7,
+            "max": 7.652871095191978e-7,
+            "span": 6.354315337029725e-7,
+            "deltaEndStart": -6.354315337029725e-7
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 2.146296001808187e-15,
+            "last": 3.345770265767862e-16,
+            "mean": 1.077965508101863e-15,
+            "min": 3.345770265767862e-16,
+            "max": 2.146296001808187e-15,
+            "span": 1.8117189752314005e-15,
+            "deltaEndStart": -1.8117189752314005e-15
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.016189027109614857,
+            "last": 0.0049267560716710285,
+            "mean": 0.009519016191799247,
+            "min": 0.0049267560716710285,
+            "max": 0.016189027109614857,
+            "span": 0.01126227103794383,
+            "deltaEndStart": -0.01126227103794383
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.015087462920090638,
+            "last": 0.004655110586452912,
+            "mean": 0.00894052441323698,
+            "min": 0.004655110586452912,
+            "max": 0.015087462920090638,
+            "span": 0.010432352333637727,
+            "deltaEndStart": -0.010432352333637727
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.04243272135696871,
+            "last": 0.0008025123039887257,
+            "mean": 0.003997819169908888,
+            "min": 0.0008025123039887257,
+            "max": 0.04243272135696871,
+            "span": 0.04163020905297998,
+            "deltaEndStart": -0.04163020905297998
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 112,
+          "endIter": 211,
+          "cd": {
+            "count": 100,
+            "first": 0.020219033382868085,
+            "last": 0.020050277419847155,
+            "mean": 0.020116113204768745,
+            "min": 0.020050277419847155,
+            "max": 0.020219033382868085,
+            "span": 0.00016875596302092996,
+            "deltaEndStart": -0.00016875596302092996
+          },
+          "cl": {
+            "count": 100,
+            "first": -0.00011593085276665826,
+            "last": -0.00003147576671268825,
+            "mean": -0.00008235336210339263,
+            "min": -0.00012259264316613353,
+            "max": -0.00003147576671268825,
+            "span": 0.00009111687645344527,
+            "deltaEndStart": 0.00008445508605397001
+          },
+          "cm": {
+            "count": 100,
+            "first": -0.00002493420147277549,
+            "last": -0.0000021863321341037506,
+            "mean": -0.000011774530488719153,
+            "min": -0.00002493420147277549,
+            "max": -0.0000021863321341037506,
+            "span": 0.00002274786933867174,
+            "deltaEndStart": 0.00002274786933867174
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 0.0000031403482856643893,
+            "last": 1.2985557581622532e-7,
+            "mean": 0.0000010920196517153758,
+            "min": 1.2985557581622532e-7,
+            "max": 0.0000031403482856643893,
+            "span": 0.000003010492709848164,
+            "deltaEndStart": -0.000003010492709848164
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 5.049638019705039e-15,
+            "last": 3.345770265767862e-16,
+            "mean": 2.2046615925212625e-15,
+            "min": 3.345770265767862e-16,
+            "max": 5.049638019705039e-15,
+            "span": 4.715060993128253e-15,
+            "deltaEndStart": -4.715060993128253e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.17600877546696364,
+            "last": 0.0049267560716710285,
+            "mean": 0.13247628642551093,
+            "min": 0.0049267560716710285,
+            "max": 0.5719741325483473,
+            "span": 0.5670473764766762,
+            "deltaEndStart": -0.1710820193952926
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.0331059447690842,
+            "last": 0.004655110586452912,
+            "mean": 0.06892063633581777,
+            "min": 0.004655110586452912,
+            "max": 0.7608790543769505,
+            "span": 0.7562239437904975,
+            "deltaEndStart": -0.028450834182631286
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.1654275052809363,
+            "last": 0.0008025123039887257,
+            "mean": 0.08697132496195428,
+            "min": 0.0008025123039887257,
+            "max": 0.2653593137307075,
+            "span": 0.2645568014267188,
+            "deltaEndStart": -0.16462499297694758
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "c_aoa0_lud_consWallGrad",
+      "phase": "C_DISCRETIZATION",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 425,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 1.0313774858971782e-16,
+        "momentumLinf": 1.4369157315341866e-8,
+        "momentumL1": 6.373625654593431e-10,
+        "kResidual": 0.004976194058995395,
+        "omegaResidual": 0.0013215718619284378,
+        "velocityCorrection": 0.000030510311444895946,
+        "pressureCorrection": 0.00002235905531002772
+      },
+      "cl": -0.000005365503350468357,
+      "cd": 0.011259680676912166,
+      "cdPressure": 0.003229422843420476,
+      "cdTeBasePressure": 0.0018832070127932996,
+      "cdViscous": 0.00803025783349169,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 406,
+          "endIter": 425,
+          "cd": {
+            "count": 20,
+            "first": 0.011258839145695788,
+            "last": 0.011259680676912166,
+            "mean": 0.011259278805342795,
+            "min": 0.011258839145695788,
+            "max": 0.011259680676912166,
+            "span": 8.415312163778665e-7,
+            "deltaEndStart": 8.415312163778665e-7
+          },
+          "cl": {
+            "count": 20,
+            "first": -0.00000506019356460733,
+            "last": -0.0000053655033505028955,
+            "mean": -0.000005229730264406714,
+            "min": -0.0000053655033505028955,
+            "max": -0.00000506019356460733,
+            "span": 3.053097858955659e-7,
+            "deltaEndStart": -3.053097858955659e-7
+          },
+          "cm": {
+            "count": 20,
+            "first": -7.293601556700414e-7,
+            "last": -8.912727765070026e-7,
+            "mean": -8.160162245566908e-7,
+            "min": -8.912727765070026e-7,
+            "max": -7.293601556700414e-7,
+            "span": 1.6191262083696112e-7,
+            "deltaEndStart": -1.6191262083696112e-7
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 1.7654750328887817e-8,
+            "last": 1.4369157315341866e-8,
+            "mean": 1.5982231876216582e-8,
+            "min": 1.4369157315341866e-8,
+            "max": 1.7654750328887817e-8,
+            "span": 3.285593013545951e-9,
+            "deltaEndStart": -3.285593013545951e-9
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 2.142486979191094e-16,
+            "last": 1.0313774858971782e-16,
+            "mean": 1.2353534180774328e-16,
+            "min": 1.0258368915658615e-16,
+            "max": 2.142486979191094e-16,
+            "span": 1.1166500876252323e-16,
+            "deltaEndStart": -1.1111094932939158e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.008206463814912645,
+            "last": 0.004976194058995395,
+            "mean": 0.006475899460218405,
+            "min": 0.004976194058995395,
+            "max": 0.008206463814912645,
+            "span": 0.00323026975591725,
+            "deltaEndStart": -0.00323026975591725
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.0021900453222628595,
+            "last": 0.0013215718619284378,
+            "mean": 0.0017242993312395235,
+            "min": 0.0013215718619284378,
+            "max": 0.0021900453222628595,
+            "span": 0.0008684734603344217,
+            "deltaEndStart": -0.0008684734603344217
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.004968406595139473,
+            "last": 0.0033882773132762065,
+            "mean": 0.004150717135690451,
+            "min": 0.0033882773132762065,
+            "max": 0.004968406595139473,
+            "span": 0.0015801292818632667,
+            "deltaEndStart": -0.0015801292818632667
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 376,
+          "endIter": 425,
+          "cd": {
+            "count": 50,
+            "first": 0.01125693398330827,
+            "last": 0.011259680676912166,
+            "mean": 0.011258464344259709,
+            "min": 0.01125693398330827,
+            "max": 0.011259680676912166,
+            "span": 0.0000027466936038961914,
+            "deltaEndStart": 0.0000027466936038961914
+          },
+          "cl": {
+            "count": 50,
+            "first": -0.00000407255195564653,
+            "last": -0.0000053655033505028955,
+            "mean": -0.000004856341163526778,
+            "min": -0.0000053655033505028955,
+            "max": -0.00000407255195564653,
+            "span": 0.0000012929513948563654,
+            "deltaEndStart": -0.0000012929513948563654
+          },
+          "cm": {
+            "count": 50,
+            "first": -2.988301689104147e-7,
+            "last": -8.912727765070026e-7,
+            "mean": -6.428112962844819e-7,
+            "min": -8.912727765070026e-7,
+            "max": -2.988301689104147e-7,
+            "span": 5.924426075965879e-7,
+            "deltaEndStart": -5.924426075965879e-7
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 2.343913125869484e-8,
+            "last": 1.4369157315341866e-8,
+            "mean": 1.8752350355582162e-8,
+            "min": 1.4369157315341866e-8,
+            "max": 2.343913125869484e-8,
+            "span": 9.069973943352975e-9,
+            "deltaEndStart": -9.069973943352975e-9
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 4.3649345925267507e-16,
+            "last": 1.0313774858971782e-16,
+            "mean": 1.9658838960881056e-16,
+            "min": 1.0258368915658615e-16,
+            "max": 4.3649345925267507e-16,
+            "span": 3.339097700960889e-16,
+            "deltaEndStart": -3.3335571066295727e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.01706026397059763,
+            "last": 0.004976194058995395,
+            "mean": 0.009987421734430586,
+            "min": 0.004976194058995395,
+            "max": 0.01706026397059763,
+            "span": 0.012084069911602234,
+            "deltaEndStart": -0.012084069911602234
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.0045687969776108785,
+            "last": 0.0013215718619284378,
+            "mean": 0.002670710080783634,
+            "min": 0.0013215718619284378,
+            "max": 0.0045687969776108785,
+            "span": 0.0032472251156824405,
+            "deltaEndStart": -0.0032472251156824405
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.007583775636707409,
+            "last": 0.0033882773132762065,
+            "mean": 0.005516932086479873,
+            "min": 0.0033882773132762065,
+            "max": 0.007583775636707409,
+            "span": 0.004195498323431203,
+            "deltaEndStart": -0.004195498323431203
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 326,
+          "endIter": 425,
+          "cd": {
+            "count": 100,
+            "first": 0.011251776786189209,
+            "last": 0.011259680676912166,
+            "mean": 0.011256497800406304,
+            "min": 0.011251776786189209,
+            "max": 0.011259680676912166,
+            "span": 0.000007903890722957274,
+            "deltaEndStart": 0.000007903890722957274
+          },
+          "cl": {
+            "count": 100,
+            "first": -9.570360057120997e-7,
+            "last": -0.0000053655033505028955,
+            "mean": -0.0000037256601767378925,
+            "min": -0.0000053655033505028955,
+            "max": -9.570360057120997e-7,
+            "span": 0.000004408467344790795,
+            "deltaEndStart": -0.000004408467344790795
+          },
+          "cm": {
+            "count": 100,
+            "first": 0.000001157276796869552,
+            "last": -8.912727765070026e-7,
+            "mean": -1.4767148657082642e-7,
+            "min": -8.912727765070026e-7,
+            "max": 0.000001157276796869552,
+            "span": 0.0000020485495733765545,
+            "deltaEndStart": -0.0000020485495733765545
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 3.5525080089134496e-8,
+            "last": 1.4369157315341866e-8,
+            "mean": 2.412796180715761e-8,
+            "min": 1.4369157315341866e-8,
+            "max": 3.5525080089134496e-8,
+            "span": 2.115592277379263e-8,
+            "deltaEndStart": -2.115592277379263e-8
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 8.740021318093718e-16,
+            "last": 1.0313774858971782e-16,
+            "mean": 4.588466104023282e-16,
+            "min": 1.0258368915658615e-16,
+            "max": 9.00069580683304e-16,
+            "span": 7.974858915267178e-16,
+            "deltaEndStart": -7.70864383219654e-16
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.042762164027045635,
+            "last": 0.004976194058995395,
+            "mean": 0.020263666400415502,
+            "min": 0.004976194058995395,
+            "max": 0.042762164027045635,
+            "span": 0.03778596996805024,
+            "deltaEndStart": -0.03778596996805024
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.013911425158772332,
+            "last": 0.0013215718619284378,
+            "mean": 0.006145264791558189,
+            "min": 0.0013215718619284378,
+            "max": 0.013926137155097744,
+            "span": 0.012604565293169306,
+            "deltaEndStart": -0.012589853296843895
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.048421082000241665,
+            "last": 0.0033882773132762065,
+            "mean": 0.027101788427532757,
+            "min": 0.0033882773132762065,
+            "max": 0.08629244312646403,
+            "span": 0.08290416581318782,
+            "deltaEndStart": -0.04503280468696546
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "c_aoa0_lud_cons_sstWallProd",
+      "phase": "C_DISCRETIZATION",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 281,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 1.6596988491325063e-16,
+        "momentumLinf": 6.366379549223007e-8,
+        "momentumL1": 4.221788279174393e-9,
+        "kResidual": 0.004925045922936143,
+        "omegaResidual": 0.0008761449494547319,
+        "velocityCorrection": 0.000051755635757576766,
+        "pressureCorrection": 0.00005628238750179248
+      },
+      "cl": 0.00006082735349751255,
+      "cd": 0.011242116660587095,
+      "cdPressure": 0.0032485037608554826,
+      "cdTeBasePressure": 0.0018805748295175353,
+      "cdViscous": 0.007993612899731613,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 262,
+          "endIter": 281,
+          "cd": {
+            "count": 20,
+            "first": 0.011237708408191754,
+            "last": 0.011242116660587097,
+            "mean": 0.01123994927991376,
+            "min": 0.011237708408191754,
+            "max": 0.011242116660587097,
+            "span": 0.000004408252395343357,
+            "deltaEndStart": 0.000004408252395343357
+          },
+          "cl": {
+            "count": 20,
+            "first": 0.00006803501655867829,
+            "last": 0.00006082735349752581,
+            "mean": 0.00006446263217384563,
+            "min": 0.00006082735349752581,
+            "max": 0.00006803501655867829,
+            "span": 0.00000720766306115248,
+            "deltaEndStart": -0.00000720766306115248
+          },
+          "cm": {
+            "count": 20,
+            "first": 0.000014046351664312024,
+            "last": 0.000012703531559447794,
+            "mean": 0.00001337198503546805,
+            "min": 0.000012703531559447794,
+            "max": 0.000014046351664312024,
+            "span": 0.0000013428201048642304,
+            "deltaEndStart": -0.0000013428201048642304
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 6.537133127913308e-8,
+            "last": 6.366379549223007e-8,
+            "mean": 6.472163913503315e-8,
+            "min": 6.366379549223007e-8,
+            "max": 6.537133127913308e-8,
+            "span": 1.7075357869030165e-9,
+            "deltaEndStart": -1.7075357869030165e-9
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 3.577816477260393e-16,
+            "last": 1.6596988491325063e-16,
+            "mean": 3.129338475332636e-16,
+            "min": 1.6596988491325063e-16,
+            "max": 3.6257931298582974e-16,
+            "span": 1.9660942807257912e-16,
+            "deltaEndStart": -1.9181176281278866e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.006540036998885137,
+            "last": 0.004925045922936143,
+            "mean": 0.005713962808109459,
+            "min": 0.004925045922936143,
+            "max": 0.006540036998885137,
+            "span": 0.0016149910759489941,
+            "deltaEndStart": -0.0016149910759489941
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.0013401366940595197,
+            "last": 0.0008761449494547319,
+            "mean": 0.0010946930876772063,
+            "min": 0.0008761449494547319,
+            "max": 0.0013401366940595197,
+            "span": 0.00046399174460478785,
+            "deltaEndStart": -0.00046399174460478785
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.001815563070385762,
+            "last": 0.0014071357565762757,
+            "mean": 0.0015966603129810495,
+            "min": 0.0014071357565762757,
+            "max": 0.001815563070385762,
+            "span": 0.00040842731380948626,
+            "deltaEndStart": -0.00040842731380948626
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 232,
+          "endIter": 281,
+          "cd": {
+            "count": 50,
+            "first": 0.01123004561393377,
+            "last": 0.011242116660587097,
+            "mean": 0.01123625238468144,
+            "min": 0.01123004561393377,
+            "max": 0.011242116660587097,
+            "span": 0.000012071046653327686,
+            "deltaEndStart": 0.000012071046653327686
+          },
+          "cl": {
+            "count": 50,
+            "first": 0.00007593909044481274,
+            "last": 0.00006082735349752581,
+            "mean": 0.00006944366335345163,
+            "min": 0.00006082735349752581,
+            "max": 0.00007593909044481274,
+            "span": 0.000015111736947286925,
+            "deltaEndStart": -0.000015111736947286925
+          },
+          "cm": {
+            "count": 50,
+            "first": 0.000015968184222171714,
+            "last": 0.000012703531559447794,
+            "mean": 0.000014405537033588127,
+            "min": 0.000012703531559447794,
+            "max": 0.000015968184222171714,
+            "span": 0.000003264652662723921,
+            "deltaEndStart": -0.000003264652662723921
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 6.378411051359792e-8,
+            "last": 6.366379549223007e-8,
+            "mean": 6.464070708189531e-8,
+            "min": 6.273886666182802e-8,
+            "max": 6.542332480909298e-8,
+            "span": 2.684458147264956e-9,
+            "deltaEndStart": -1.2031502136785688e-10
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 4.2816101157115622e-16,
+            "last": 1.6596988491325063e-16,
+            "mean": 3.496671735849592e-16,
+            "min": 1.6596988491325063e-16,
+            "max": 4.856127711537434e-16,
+            "span": 3.1964288624049277e-16,
+            "deltaEndStart": -2.621911266579056e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.009393542573829792,
+            "last": 0.004925045922936143,
+            "mean": 0.007086837201590284,
+            "min": 0.004925045922936143,
+            "max": 0.009393542573829792,
+            "span": 0.0044684966508936495,
+            "deltaEndStart": -0.0044684966508936495
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.002475531443820744,
+            "last": 0.0008761449494547319,
+            "mean": 0.0015664994533027248,
+            "min": 0.0008761449494547319,
+            "max": 0.002475531443820744,
+            "span": 0.001599386494366012,
+            "deltaEndStart": -0.001599386494366012
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.002761956072487017,
+            "last": 0.0014071357565762757,
+            "mean": 0.0020007956327176618,
+            "min": 0.0014071357565762757,
+            "max": 0.002761956072487017,
+            "span": 0.0013548203159107414,
+            "deltaEndStart": -0.0013548203159107414
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 182,
+          "endIter": 281,
+          "cd": {
+            "count": 100,
+            "first": 0.011222586334048894,
+            "last": 0.011242116660587097,
+            "mean": 0.011230567717873195,
+            "min": 0.011222316586867434,
+            "max": 0.011242116660587097,
+            "span": 0.000019800073719662692,
+            "deltaEndStart": 0.00001953032653820297
+          },
+          "cl": {
+            "count": 100,
+            "first": 0.00004631560346676728,
+            "last": 0.00006082735349752581,
+            "mean": 0.00006866347894611096,
+            "min": 0.00004631560346676728,
+            "max": 0.00007622843928375155,
+            "span": 0.00002991283581698427,
+            "deltaEndStart": 0.000014511750030758533
+          },
+          "cm": {
+            "count": 100,
+            "first": 0.000012656010779056832,
+            "last": 0.000012703531559447794,
+            "mean": 0.000015000633634127789,
+            "min": 0.000012656010779056832,
+            "max": 0.000016426849091129155,
+            "span": 0.0000037708383120723235,
+            "deltaEndStart": 4.7520780390961995e-8
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 1.533244654530109e-7,
+            "last": 6.366379549223007e-8,
+            "mean": 7.79051762573736e-8,
+            "min": 6.273886666182802e-8,
+            "max": 1.533244654530109e-7,
+            "span": 9.058559879118288e-8,
+            "deltaEndStart": -8.966066996078083e-8
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 1.56264402697902e-15,
+            "last": 1.6596988491325063e-16,
+            "mean": 5.809012145952588e-16,
+            "min": 1.6596988491325063e-16,
+            "max": 2.1511857698270116e-15,
+            "span": 1.985215884913761e-15,
+            "deltaEndStart": -1.3966741420657695e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.01320889475667451,
+            "last": 0.004925045922936143,
+            "mean": 0.009314672057493357,
+            "min": 0.004925045922936143,
+            "max": 0.01320889475667451,
+            "span": 0.008283848833738366,
+            "deltaEndStart": -0.008283848833738366
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.005604403546701466,
+            "last": 0.0008761449494547319,
+            "mean": 0.0027591796203890366,
+            "min": 0.0008761449494547319,
+            "max": 0.005604403546701466,
+            "span": 0.004728258597246735,
+            "deltaEndStart": -0.004728258597246735
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.0059790632591347126,
+            "last": 0.0014071357565762757,
+            "mean": 0.003122339291126955,
+            "min": 0.0014071357565762757,
+            "max": 0.0059790632591347126,
+            "span": 0.004571927502558437,
+            "deltaEndStart": -0.004571927502558437
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "c_aoa0_tvd_superbee_consWallGrad",
+      "phase": "C_DISCRETIZATION",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "BOUNDED_SECOND_ORDER_TVD",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 500,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": false,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": false,
+        "nutFieldUpdatePassed": false,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32",
+        "VELOCITY_UPDATE_EXCEEDS_TOL:7.711e-2>=5.000e-4",
+        "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=3.055e-1,omRes=6.596e-1,kPde=5.428e-3,omPde=7.357e-7,tol=5.000e-3",
+        "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=1.231e+0>=5.000e-3"
+      ],
+      "finalResiduals": {
+        "continuityL1": 1.0114882941866423e-12,
+        "momentumLinf": 0.000016884208676536906,
+        "momentumL1": 1.8347908987125754e-7,
+        "kResidual": 0.30550993349353894,
+        "omegaResidual": 0.6596497412931681,
+        "velocityCorrection": 0.07711248572351802,
+        "pressureCorrection": 0.020825899168629813
+      },
+      "cl": -0.000005285759111357713,
+      "cd": 0.009404055181346908,
+      "cdPressure": 0.0013414267807228095,
+      "cdTeBasePressure": 0.0016666406255268446,
+      "cdViscous": 0.008062628400624099,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 481,
+          "endIter": 500,
+          "cd": {
+            "count": 20,
+            "first": 0.009368839117136872,
+            "last": 0.009404055181346908,
+            "mean": 0.009419779131693425,
+            "min": 0.009368839117136872,
+            "max": 0.0094689456935418,
+            "span": 0.00010010657640492811,
+            "deltaEndStart": 0.000035216064210035966
+          },
+          "cl": {
+            "count": 20,
+            "first": -0.0000011943515119830011,
+            "last": -0.000005285759111351507,
+            "mean": 0.0000016295496136524075,
+            "min": -0.00001180204479339806,
+            "max": 0.0000215824903866167,
+            "span": 0.00003338453518001476,
+            "deltaEndStart": -0.0000040914075993685055
+          },
+          "cm": {
+            "count": 20,
+            "first": 0.000003021460651236812,
+            "last": 0.0000011053433961580147,
+            "mean": -3.1104719315477744e-7,
+            "min": -0.000004373261114241686,
+            "max": 0.000003021460651236812,
+            "span": 0.000007394721765478498,
+            "deltaEndStart": -0.0000019161172550787975
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 0.00001739339668957107,
+            "last": 0.000016884208676536906,
+            "mean": 0.000015117556397678837,
+            "min": 0.000010819171077849931,
+            "max": 0.000020201813463001164,
+            "span": 0.000009382642385151233,
+            "deltaEndStart": -5.091880130341657e-7
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 9.922586418310735e-13,
+            "last": 1.0114882941866423e-12,
+            "mean": 9.487424142730702e-13,
+            "min": 8.229466730821376e-13,
+            "max": 1.2127530456709612e-12,
+            "span": 3.898063725888236e-13,
+            "deltaEndStart": 1.9229652355568763e-14
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.3887689012545601,
+            "last": 0.30550993349353894,
+            "mean": 0.2905899412500921,
+            "min": 0.17102446650499037,
+            "max": 0.39649219830145155,
+            "span": 0.22546773179646118,
+            "deltaEndStart": -0.08325896776102115
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.7437610269556051,
+            "last": 0.6596497412931681,
+            "mean": 0.6854952289059906,
+            "min": 0.5780536286916786,
+            "max": 0.7690106443890394,
+            "span": 0.1909570156973608,
+            "deltaEndStart": -0.08411128566243697
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.456146469130949,
+            "last": 0.32315264149491696,
+            "mean": 1.2089858364297574,
+            "min": 0.28938100496456975,
+            "max": 7.69816135128521,
+            "span": 7.40878034632064,
+            "deltaEndStart": -0.132993827636032
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 451,
+          "endIter": 500,
+          "cd": {
+            "count": 50,
+            "first": 0.009396099286190686,
+            "last": 0.009404055181346908,
+            "mean": 0.009414335501253437,
+            "min": 0.009368839117136872,
+            "max": 0.0094689456935418,
+            "span": 0.00010010657640492811,
+            "deltaEndStart": 0.000007955895156222179
+          },
+          "cl": {
+            "count": 50,
+            "first": -3.9737616192139527e-7,
+            "last": -0.000005285759111351507,
+            "mean": -1.9710267923171133e-7,
+            "min": -0.000012294285770464763,
+            "max": 0.0000215824903866167,
+            "span": 0.00003387677615708146,
+            "deltaEndStart": -0.000004888382949430111
+          },
+          "cm": {
+            "count": 50,
+            "first": 0.0000019930179614534943,
+            "last": 0.0000011053433961580147,
+            "mean": -2.1212874635927682e-7,
+            "min": -0.000004373261114241686,
+            "max": 0.000003389802072708527,
+            "span": 0.000007763063186950213,
+            "deltaEndStart": -8.876745652954796e-7
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 0.00001187810418622189,
+            "last": 0.000016884208676536906,
+            "mean": 0.000014718849389861115,
+            "min": 0.00000931142487904911,
+            "max": 0.000020201813463001164,
+            "span": 0.000010890388583952055,
+            "deltaEndStart": 0.000005006104490315015
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 9.48649106676653e-13,
+            "last": 1.0114882941866423e-12,
+            "mean": 9.399238912751583e-13,
+            "min": 5.983585421986768e-13,
+            "max": 1.2127530456709612e-12,
+            "span": 6.143945034722843e-13,
+            "deltaEndStart": 6.283918750998927e-14
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.361960653588193,
+            "last": 0.30550993349353894,
+            "mean": 0.28278864728038666,
+            "min": 0.17102446650499037,
+            "max": 0.39649219830145155,
+            "span": 0.22546773179646118,
+            "deltaEndStart": -0.05645072009465407
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.736911359169818,
+            "last": 0.6596497412931681,
+            "mean": 0.6967371250731935,
+            "min": 0.5780536286916786,
+            "max": 0.7690106443890394,
+            "span": 0.1909570156973608,
+            "deltaEndStart": -0.07726161787664987
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.9813355725847615,
+            "last": 0.32315264149491696,
+            "mean": 1.0449750735470382,
+            "min": 0.2856418958143035,
+            "max": 7.69816135128521,
+            "span": 7.412519455470906,
+            "deltaEndStart": -0.6581829310898445
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 401,
+          "endIter": 500,
+          "cd": {
+            "count": 100,
+            "first": 0.009373365725556918,
+            "last": 0.009404055181346908,
+            "mean": 0.009408081895023533,
+            "min": 0.009352305767990048,
+            "max": 0.0094689456935418,
+            "span": 0.00011663992555175154,
+            "deltaEndStart": 0.000030689455789989495
+          },
+          "cl": {
+            "count": 100,
+            "first": 0.000013373357223981502,
+            "last": -0.000005285759111351507,
+            "mean": 0.000002983983088441118,
+            "min": -0.000012294285770464763,
+            "max": 0.0000215824903866167,
+            "span": 0.00003387677615708146,
+            "deltaEndStart": -0.000018659116335333008
+          },
+          "cm": {
+            "count": 100,
+            "first": 0.000004016228998206134,
+            "last": 0.0000011053433961580147,
+            "mean": 9.547989765426676e-7,
+            "min": -0.000004373261114241686,
+            "max": 0.000006324865172761489,
+            "span": 0.000010698126287003175,
+            "deltaEndStart": -0.0000029108856020481195
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 0.000013389065817437492,
+            "last": 0.000016884208676536906,
+            "mean": 0.000014637859843440776,
+            "min": 0.00000913757730411281,
+            "max": 0.000020201813463001164,
+            "span": 0.000011064236158888355,
+            "deltaEndStart": 0.000003495142859099414
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 8.523922857638441e-13,
+            "last": 1.0114882941866423e-12,
+            "mean": 9.092906654186587e-13,
+            "min": 5.520397333946057e-13,
+            "max": 1.2236448984031394e-12,
+            "span": 6.716051650085337e-13,
+            "deltaEndStart": 1.590960084227982e-13
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.2174104542166727,
+            "last": 0.30550993349353894,
+            "mean": 0.2850270998090137,
+            "min": 0.17102446650499037,
+            "max": 0.40933456389097267,
+            "span": 0.2383100973859823,
+            "deltaEndStart": 0.08809947927686623
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.7425885521349883,
+            "last": 0.6596497412931681,
+            "mean": 0.6869580186550182,
+            "min": 0.4835613767788175,
+            "max": 0.7745817099452358,
+            "span": 0.2910203331664183,
+            "deltaEndStart": -0.0829388108418202
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.6522786895567106,
+            "last": 0.32315264149491696,
+            "mean": 0.8964334791182174,
+            "min": 0.27867267946113494,
+            "max": 7.69816135128521,
+            "span": 7.419488671824075,
+            "deltaEndStart": -0.3291260480617937
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": false,
+        "cdStabOk": false,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "c_aoa0_tvd_vl_consWallGrad",
+      "phase": "C_DISCRETIZATION",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "BOUNDED_SECOND_ORDER_TVD",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 500,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": false,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": false,
+        "nutFieldUpdatePassed": false,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": false,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32",
+        "VELOCITY_UPDATE_EXCEEDS_TOL:2.122e-2>=5.000e-4",
+        "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=1.131e-1,omRes=3.397e-1,kPde=1.545e-3,omPde=2.975e-7,tol=5.000e-3",
+        "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=5.752e-1>=5.000e-3",
+        "OUTER_RESIDUAL_TREND_GROWING"
+      ],
+      "finalResiduals": {
+        "continuityL1": 2.5118291665295837e-13,
+        "momentumLinf": 0.000008620630771539723,
+        "momentumL1": 5.188093037299506e-8,
+        "kResidual": 0.11312782513367783,
+        "omegaResidual": 0.33971542719174685,
+        "velocityCorrection": 0.021221982872697182,
+        "pressureCorrection": 0.0055656011505984095
+      },
+      "cl": 0.000004162071438186194,
+      "cd": 0.012859249440091827,
+      "cdPressure": 0.004830898759935325,
+      "cdTeBasePressure": 0.0017693267903790765,
+      "cdViscous": 0.0080283506801565,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 481,
+          "endIter": 500,
+          "cd": {
+            "count": 20,
+            "first": 0.012860031524057383,
+            "last": 0.01285924944009183,
+            "mean": 0.012859728458521336,
+            "min": 0.012855817803744972,
+            "max": 0.012863331700401394,
+            "span": 0.000007513896656421645,
+            "deltaEndStart": -7.820839655527795e-7
+          },
+          "cl": {
+            "count": 20,
+            "first": 0.0000016638418570472415,
+            "last": 0.000004162071438158712,
+            "mean": 0.000002804988020585922,
+            "min": 0.0000011835087349220463,
+            "max": 0.000004162071438158712,
+            "span": 0.0000029785627032366657,
+            "deltaEndStart": 0.000002498229581111471
+          },
+          "cm": {
+            "count": 20,
+            "first": 5.769171355592977e-7,
+            "last": 7.69917779555357e-7,
+            "mean": 7.471112225313515e-7,
+            "min": 3.9423120686329e-7,
+            "max": 9.112074448869264e-7,
+            "span": 5.169762380236363e-7,
+            "deltaEndStart": 1.9300064399605929e-7
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 0.000006569817140233158,
+            "last": 0.000008620630771539723,
+            "mean": 0.000007591370760358084,
+            "min": 0.000005329945825156149,
+            "max": 0.000011105088770055476,
+            "span": 0.000005775142944899327,
+            "deltaEndStart": 0.0000020508136313065657
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 3.189256302990981e-13,
+            "last": 2.5118291665295837e-13,
+            "mean": 2.9950648114914096e-13,
+            "min": 2.110757682216925e-13,
+            "max": 3.6814734954929394e-13,
+            "span": 1.5707158132760143e-13,
+            "deltaEndStart": -6.774271364613974e-14
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.08049293034228558,
+            "last": 0.11312782513367783,
+            "mean": 0.0861816479321943,
+            "min": 0.06678056157943732,
+            "max": 0.11615430707481099,
+            "span": 0.04937374549537367,
+            "deltaEndStart": 0.032634894791392255
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.17351861154671858,
+            "last": 0.33971542719174685,
+            "mean": 0.25105968400413203,
+            "min": 0.16001610104020536,
+            "max": 0.3518367581107635,
+            "span": 0.19182065707055812,
+            "deltaEndStart": 0.16619681564502828
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.15671101447765343,
+            "last": 0.30588636113526074,
+            "mean": 0.2226391575490993,
+            "min": 0.1472858780142393,
+            "max": 0.30588636113526074,
+            "span": 0.15860048312102143,
+            "deltaEndStart": 0.14917534665760732
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 451,
+          "endIter": 500,
+          "cd": {
+            "count": 50,
+            "first": 0.012851263754708245,
+            "last": 0.01285924944009183,
+            "mean": 0.012857902087409875,
+            "min": 0.012851263754708245,
+            "max": 0.012863331700401394,
+            "span": 0.000012067945693148077,
+            "deltaEndStart": 0.00000798568538358524
+          },
+          "cl": {
+            "count": 50,
+            "first": 0.000002957439425912433,
+            "last": 0.000004162071438158712,
+            "mean": 0.0000029598471906123547,
+            "min": 0.0000011835087349220463,
+            "max": 0.000004162071438158712,
+            "span": 0.0000029785627032366657,
+            "deltaEndStart": 0.0000012046320122462794
+          },
+          "cm": {
+            "count": 50,
+            "first": 0.00000111814649132983,
+            "last": 7.69917779555357e-7,
+            "mean": 8.338698337093361e-7,
+            "min": 3.9423120686329e-7,
+            "max": 0.00000111814649132983,
+            "span": 7.239152844665402e-7,
+            "deltaEndStart": -3.482287117744731e-7
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 0.00000932749137007431,
+            "last": 0.000008620630771539723,
+            "mean": 0.000008049086333882736,
+            "min": 0.00000516766361863587,
+            "max": 0.000011333419276999882,
+            "span": 0.000006165755658364012,
+            "deltaEndStart": -7.068605985345858e-7
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 3.003482997856003e-13,
+            "last": 2.5118291665295837e-13,
+            "mean": 2.9740625384317725e-13,
+            "min": 1.8397207701779675e-13,
+            "max": 4.123377694066131e-13,
+            "span": 2.2836569238881635e-13,
+            "deltaEndStart": -4.916538313264191e-14
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.08602726321276809,
+            "last": 0.11312782513367783,
+            "mean": 0.08457931810303368,
+            "min": 0.06430236804467558,
+            "max": 0.11615430707481099,
+            "span": 0.05185193903013541,
+            "deltaEndStart": 0.027100561920909746
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.2397550366397588,
+            "last": 0.33971542719174685,
+            "mean": 0.2492047330777341,
+            "min": 0.16001610104020536,
+            "max": 0.3518367581107635,
+            "span": 0.19182065707055812,
+            "deltaEndStart": 0.09996039055198805
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.2744232413269406,
+            "last": 0.30588636113526074,
+            "mean": 0.20847097176958784,
+            "min": 0.13065684145997178,
+            "max": 0.30736701030207897,
+            "span": 0.1767101688421072,
+            "deltaEndStart": 0.03146311980832012
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 401,
+          "endIter": 500,
+          "cd": {
+            "count": 100,
+            "first": 0.012861080486484173,
+            "last": 0.01285924944009183,
+            "mean": 0.012858065684835917,
+            "min": 0.012851263754708245,
+            "max": 0.01286584240194047,
+            "span": 0.000014578647232223879,
+            "deltaEndStart": -0.000001831046392342106
+          },
+          "cl": {
+            "count": 100,
+            "first": 0.0000018102827909057451,
+            "last": 0.000004162071438158712,
+            "mean": 0.0000026765625251491547,
+            "min": 6.854911240651954e-7,
+            "max": 0.0000043120974439134165,
+            "span": 0.000003626606319848221,
+            "deltaEndStart": 0.0000023517886472529673
+          },
+          "cm": {
+            "count": 100,
+            "first": 8.966687867512763e-7,
+            "last": 7.69917779555357e-7,
+            "mean": 9.121825073375842e-7,
+            "min": 3.9423120686329e-7,
+            "max": 0.0000013705187999310497,
+            "span": 9.762875930677597e-7,
+            "deltaEndStart": -1.267510071959193e-7
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 0.000008579755132456286,
+            "last": 0.000008620630771539723,
+            "mean": 0.000008078087817742796,
+            "min": 0.000005107243331557337,
+            "max": 0.000011333419276999882,
+            "span": 0.000006226175945442544,
+            "deltaEndStart": 4.0875639083437975e-8
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 2.590519938297724e-13,
+            "last": 2.5118291665295837e-13,
+            "mean": 2.9228398550294793e-13,
+            "min": 1.8306741492903694e-13,
+            "max": 4.123377694066131e-13,
+            "span": 2.2927035447757616e-13,
+            "deltaEndStart": -7.86907717681405e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.06945894787426544,
+            "last": 0.11312782513367783,
+            "mean": 0.08651293912932885,
+            "min": 0.06430236804467558,
+            "max": 0.11628693497384744,
+            "span": 0.05198456692917186,
+            "deltaEndStart": 0.04366887725941239
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.2384262213769768,
+            "last": 0.33971542719174685,
+            "mean": 0.2585897546955561,
+            "min": 0.15839327064605627,
+            "max": 0.36022519658294994,
+            "span": 0.20183192593689367,
+            "deltaEndStart": 0.10128920581477005
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.14216756976654782,
+            "last": 0.30588636113526074,
+            "mean": 0.2154592391547536,
+            "min": 0.1289055418742195,
+            "max": 0.3197028296373802,
+            "span": 0.19079728776316074,
+            "deltaEndStart": 0.16371879136871292
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": false,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "c_aoa10_lud_consWallGrad",
+      "phase": "C_DISCRETIZATION",
+      "aoaDeg": 10.12,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 945,
+      "maxIterations": 1000,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 1.0848124661740091e-15,
+        "momentumLinf": 1.860381095364366e-7,
+        "momentumL1": 1.3267991550671646e-8,
+        "kResidual": 0.003172541502519179,
+        "omegaResidual": 0.0029297548798139232,
+        "velocityCorrection": 0.00020178393199534272,
+        "pressureCorrection": 0.0003297606818059056
+      },
+      "cl": 1.1435316052317932,
+      "cd": 0.031144353018896863,
+      "cdPressure": 0.02492272304440582,
+      "cdTeBasePressure": 0.001936688808009341,
+      "cdViscous": 0.006221629974491035,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 926,
+          "endIter": 945,
+          "cd": {
+            "count": 20,
+            "first": 0.031165725621025146,
+            "last": 0.03114435301889678,
+            "mean": 0.03115489531795787,
+            "min": 0.03114435301889678,
+            "max": 0.031165725621025146,
+            "span": 0.00002137260212836667,
+            "deltaEndStart": -0.00002137260212836667
+          },
+          "cl": {
+            "count": 20,
+            "first": 1.1431577524430625,
+            "last": 1.143531605231793,
+            "mean": 1.1433483821342112,
+            "min": 1.1431577524430625,
+            "max": 1.143531605231793,
+            "span": 0.00037385278873047767,
+            "deltaEndStart": 0.00037385278873047767
+          },
+          "cm": {
+            "count": 20,
+            "first": 0.019997233335906618,
+            "last": 0.020009922573909968,
+            "mean": 0.020003664169326564,
+            "min": 0.019997233335906618,
+            "max": 0.020009922573909968,
+            "span": 0.000012689238003349423,
+            "deltaEndStart": 0.000012689238003349423
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 2.1675344288279028e-7,
+            "last": 1.860381095364366e-7,
+            "mean": 2.010241353947153e-7,
+            "min": 1.860381095364366e-7,
+            "max": 2.1675344288279028e-7,
+            "span": 3.071533334635369e-8,
+            "deltaEndStart": -3.071533334635369e-8
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 1.2568916580368081e-15,
+            "last": 1.0848124661740091e-15,
+            "mean": 1.165586088098762e-15,
+            "min": 1.0848124661740091e-15,
+            "max": 1.2568916580368081e-15,
+            "span": 1.7207919186279896e-16,
+            "deltaEndStart": -1.7207919186279896e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.0035191425314277246,
+            "last": 0.003172541502519179,
+            "mean": 0.0033459512454907204,
+            "min": 0.003172541502519179,
+            "max": 0.0035191425314277246,
+            "span": 0.00034660102890854546,
+            "deltaEndStart": -0.00034660102890854546
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.003139591849359317,
+            "last": 0.0029297548798139232,
+            "mean": 0.0030374794001385517,
+            "min": 0.0029297548798139232,
+            "max": 0.003139591849359317,
+            "span": 0.00020983696954539376,
+            "deltaEndStart": -0.00020983696954539376
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.0015313525709822608,
+            "last": 0.0013442886394546148,
+            "mean": 0.0014371443796103813,
+            "min": 0.0013442886394546148,
+            "max": 0.0015313525709822608,
+            "span": 0.00018706393152764593,
+            "deltaEndStart": -0.00018706393152764593
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 896,
+          "endIter": 945,
+          "cd": {
+            "count": 50,
+            "first": 0.031203035460708375,
+            "last": 0.03114435301889678,
+            "mean": 0.031172679520197647,
+            "min": 0.03114435301889678,
+            "max": 0.031203035460708375,
+            "span": 0.000058682441811595126,
+            "deltaEndStart": -0.000058682441811595126
+          },
+          "cl": {
+            "count": 50,
+            "first": 1.1424721398640116,
+            "last": 1.143531605231793,
+            "mean": 1.1430270089824892,
+            "min": 1.1424721398640116,
+            "max": 1.143531605231793,
+            "span": 0.0010594653677813426,
+            "deltaEndStart": 0.0010594653677813426
+          },
+          "cm": {
+            "count": 50,
+            "first": 0.019975254684543052,
+            "last": 0.020009922573909968,
+            "mean": 0.019992992563991497,
+            "min": 0.019975254684543052,
+            "max": 0.020009922573909968,
+            "span": 0.00003466788936691556,
+            "deltaEndStart": 0.00003466788936691556
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 2.7071379480060386e-7,
+            "last": 1.860381095364366e-7,
+            "mean": 2.269755044327806e-7,
+            "min": 1.860381095364366e-7,
+            "max": 2.7071379480060386e-7,
+            "span": 8.467568526416727e-8,
+            "deltaEndStart": -8.467568526416727e-8
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 1.6116029591874307e-15,
+            "last": 1.0848124661740091e-15,
+            "mean": 1.3245516442853298e-15,
+            "min": 1.0848124661740091e-15,
+            "max": 1.6116029591874307e-15,
+            "span": 5.267904930134216e-16,
+            "deltaEndStart": -5.267904930134216e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.004346506311684531,
+            "last": 0.003172541502519179,
+            "mean": 0.003672227110326492,
+            "min": 0.003172541502519179,
+            "max": 0.004346506311684531,
+            "span": 0.0011739648091653515,
+            "deltaEndStart": -0.0011739648091653515
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.00333329710092718,
+            "last": 0.0029297548798139232,
+            "mean": 0.0031696717854664187,
+            "min": 0.0029297548798139232,
+            "max": 0.00333329710092718,
+            "span": 0.00040354222111325683,
+            "deltaEndStart": -0.00040354222111325683
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.0018294190494229697,
+            "last": 0.0013442886394546148,
+            "mean": 0.0015876613489597296,
+            "min": 0.0013442886394546148,
+            "max": 0.0018294190494229697,
+            "span": 0.0004851304099683549,
+            "deltaEndStart": -0.0004851304099683549
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 846,
+          "endIter": 945,
+          "cd": {
+            "count": 100,
+            "first": 0.03128350067054592,
+            "last": 0.03114435301889678,
+            "mean": 0.031207391882303752,
+            "min": 0.03114435301889678,
+            "max": 0.03128350067054592,
+            "span": 0.00013914765164914356,
+            "deltaEndStart": -0.00013914765164914356
+          },
+          "cl": {
+            "count": 100,
+            "first": 1.1411199947297994,
+            "last": 1.143531605231793,
+            "mean": 1.1424152071089373,
+            "min": 1.1411199947297994,
+            "max": 1.143531605231793,
+            "span": 0.0024116105019935663,
+            "deltaEndStart": 0.0024116105019935663
+          },
+          "cm": {
+            "count": 100,
+            "first": 0.019957596963074926,
+            "last": 0.020009922573909968,
+            "mean": 0.0199783571312193,
+            "min": 0.019957596963074926,
+            "max": 0.020009922573909968,
+            "span": 0.00005232561083504117,
+            "deltaEndStart": 0.00005232561083504117
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 3.7474097106839294e-7,
+            "last": 1.860381095364366e-7,
+            "mean": 2.7385326283411634e-7,
+            "min": 1.860381095364366e-7,
+            "max": 3.7474097106839294e-7,
+            "span": 1.8870286153195635e-7,
+            "deltaEndStart": -1.8870286153195635e-7
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 2.18384177362242e-15,
+            "last": 1.0848124661740091e-15,
+            "mean": 1.6067361736849285e-15,
+            "min": 1.0848124661740091e-15,
+            "max": 2.18384177362242e-15,
+            "span": 1.099029307448411e-15,
+            "deltaEndStart": -1.099029307448411e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.005354947184264599,
+            "last": 0.003172541502519179,
+            "mean": 0.004285683910174345,
+            "min": 0.003172541502519179,
+            "max": 0.005354947184264599,
+            "span": 0.0021824056817454198,
+            "deltaEndStart": -0.0021824056817454198
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.0034309289864332,
+            "last": 0.0029297548798139232,
+            "mean": 0.003281613784955817,
+            "min": 0.0029297548798139232,
+            "max": 0.003458208040109509,
+            "span": 0.0005284531602955857,
+            "deltaEndStart": -0.0005011741066192768
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.0022793712707683054,
+            "last": 0.0013442886394546148,
+            "mean": 0.001825863027155798,
+            "min": 0.0013442886394546148,
+            "max": 0.0022793712707683054,
+            "span": 0.0009350826313136906,
+            "deltaEndStart": -0.0009350826313136906
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "d_aoa0_cd_0p5_weighted",
+      "phase": "D_PATCH_VERIFY",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "CENTRAL_DIFFERENCE",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 213,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 3.6598752614195313e-16,
+        "momentumLinf": 1.6030922855995867e-7,
+        "momentumL1": 5.299997159858754e-9,
+        "kResidual": 0.004920976201401487,
+        "omegaResidual": 0.004766189163953493,
+        "velocityCorrection": 0.00017259185254273995,
+        "pressureCorrection": 0.0002610788396683342
+      },
+      "cl": -0.000035925064360286895,
+      "cd": 0.02053039072843349,
+      "cdPressure": 0.012984980992254647,
+      "cdTeBasePressure": 0.0012929623888379884,
+      "cdViscous": 0.007545409736178846,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 194,
+          "endIter": 213,
+          "cd": {
+            "count": 20,
+            "first": 0.02054043902296715,
+            "last": 0.020530390728433493,
+            "mean": 0.020534999997383764,
+            "min": 0.020530390728433493,
+            "max": 0.02054043902296715,
+            "span": 0.000010048294533656493,
+            "deltaEndStart": -0.000010048294533656493
+          },
+          "cl": {
+            "count": 20,
+            "first": -0.000050240867622372066,
+            "last": -0.00003592506436028338,
+            "mean": -0.00004277768083557272,
+            "min": -0.000050240867622372066,
+            "max": -0.00003592506436028338,
+            "span": 0.000014315803262088688,
+            "deltaEndStart": 0.000014315803262088688
+          },
+          "cm": {
+            "count": 20,
+            "first": -0.000005588102417584284,
+            "last": -0.0000036259708621800183,
+            "mean": -0.000004555040984679044,
+            "min": -0.000005588102417584284,
+            "max": -0.0000036259708621800183,
+            "span": 0.0000019621315554042656,
+            "deltaEndStart": 0.0000019621315554042656
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 2.7024706146408767e-7,
+            "last": 1.6030922855995867e-7,
+            "mean": 2.087544640760851e-7,
+            "min": 1.6030922855995867e-7,
+            "max": 2.7024706146408767e-7,
+            "span": 1.0993783290412899e-7,
+            "deltaEndStart": -1.0993783290412899e-7
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 5.466479232440794e-16,
+            "last": 3.6598752614195313e-16,
+            "mean": 4.524053515029753e-16,
+            "min": 3.6598752614195313e-16,
+            "max": 5.466479232440794e-16,
+            "span": 1.806603971021263e-16,
+            "deltaEndStart": -1.806603971021263e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.007665821588180653,
+            "last": 0.004920976201401487,
+            "mean": 0.006191171866863075,
+            "min": 0.004920976201401487,
+            "max": 0.007665821588180653,
+            "span": 0.002744845386779166,
+            "deltaEndStart": -0.002744845386779166
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.007399160855008231,
+            "last": 0.004766189163953493,
+            "mean": 0.005987089619084615,
+            "min": 0.004766189163953493,
+            "max": 0.007399160855008231,
+            "span": 0.002632971691054738,
+            "deltaEndStart": -0.002632971691054738
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.0010520871963330834,
+            "last": 0.0007081251006892668,
+            "mean": 0.0008670657731902339,
+            "min": 0.0007081251006892668,
+            "max": 0.0010520871963330834,
+            "span": 0.0003439620956438166,
+            "deltaEndStart": -0.0003439620956438166
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 164,
+          "endIter": 213,
+          "cd": {
+            "count": 50,
+            "first": 0.020573432418417064,
+            "last": 0.020530390728433493,
+            "mean": 0.020547003686104747,
+            "min": 0.020530390728433493,
+            "max": 0.020573432418417064,
+            "span": 0.000043041689983570885,
+            "deltaEndStart": -0.000043041689983570885
+          },
+          "cl": {
+            "count": 50,
+            "first": -0.00008030287451264157,
+            "last": -0.00003592506436028338,
+            "mean": -0.00005616305331522054,
+            "min": -0.00008030287451264157,
+            "max": -0.00003592506436028338,
+            "span": 0.000044377810152358196,
+            "deltaEndStart": 0.000044377810152358196
+          },
+          "cm": {
+            "count": 50,
+            "first": -0.000010194916309401756,
+            "last": -0.0000036259708621800183,
+            "mean": -0.000006498627894344318,
+            "min": -0.000010194916309401756,
+            "max": -0.0000036259708621800183,
+            "span": 0.000006568945447221737,
+            "deltaEndStart": 0.000006568945447221737
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 7.306636124824104e-7,
+            "last": 1.6030922855995867e-7,
+            "mean": 3.638912925960132e-7,
+            "min": 1.6030922855995867e-7,
+            "max": 7.306636124824104e-7,
+            "span": 5.703543839224518e-7,
+            "deltaEndStart": -5.703543839224518e-7
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 1.3753888346734846e-15,
+            "last": 3.6598752614195313e-16,
+            "mean": 7.284436216904536e-16,
+            "min": 3.6598752614195313e-16,
+            "max": 1.3753888346734846e-15,
+            "span": 1.0094013085315314e-15,
+            "deltaEndStart": -1.0094013085315314e-15
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.016156093596988743,
+            "last": 0.004920976201401487,
+            "mean": 0.009182083664713786,
+            "min": 0.004920976201401487,
+            "max": 0.016156093596988743,
+            "span": 0.011235117395587257,
+            "deltaEndStart": -0.011235117395587257
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.020466039853695172,
+            "last": 0.004766189163953493,
+            "mean": 0.00906102586798061,
+            "min": 0.004766189163953493,
+            "max": 0.020466039853695172,
+            "span": 0.01569985068974168,
+            "deltaEndStart": -0.01569985068974168
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.1209634514545809,
+            "last": 0.0007081251006892668,
+            "mean": 0.010989755459443598,
+            "min": 0.0007081251006892668,
+            "max": 0.1209634514545809,
+            "span": 0.12025532635389163,
+            "deltaEndStart": -0.12025532635389163
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 114,
+          "endIter": 213,
+          "cd": {
+            "count": 100,
+            "first": 0.02067677120568176,
+            "last": 0.020530390728433493,
+            "mean": 0.02058812517605074,
+            "min": 0.020530390728433493,
+            "max": 0.02067677120568176,
+            "span": 0.00014638047724826672,
+            "deltaEndStart": -0.00014638047724826672
+          },
+          "cl": {
+            "count": 100,
+            "first": -0.00011461257065174627,
+            "last": -0.00003592506436028338,
+            "mean": -0.00008024626031329932,
+            "min": -0.00011660135642331465,
+            "max": -0.00003592506436028338,
+            "span": 0.00008067629206303127,
+            "deltaEndStart": 0.00007868750629146288
+          },
+          "cm": {
+            "count": 100,
+            "first": -0.000021483673471440007,
+            "last": -0.0000036259708621800183,
+            "mean": -0.00001123691909415076,
+            "min": -0.000021483673471440007,
+            "max": -0.0000036259708621800183,
+            "span": 0.00001785770260925999,
+            "deltaEndStart": 0.00001785770260925999
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 0.0000030399310310175305,
+            "last": 1.6030922855995867e-7,
+            "mean": 0.000001050150858017344,
+            "min": 1.6030922855995867e-7,
+            "max": 0.0000030399310310175305,
+            "span": 0.000002879621802457572,
+            "deltaEndStart": -0.000002879621802457572
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 5.629007236572262e-15,
+            "last": 3.6598752614195313e-16,
+            "mean": 1.9796590952588265e-15,
+            "min": 3.6598752614195313e-16,
+            "max": 5.629007236572262e-15,
+            "span": 5.263019710430309e-15,
+            "deltaEndStart": -5.263019710430309e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.153552163929737,
+            "last": 0.004920976201401487,
+            "mean": 0.12548262431231527,
+            "min": 0.004920976201401487,
+            "max": 0.46880057538184844,
+            "span": 0.46387959918044697,
+            "deltaEndStart": -0.1486311877283355
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.033704980114138854,
+            "last": 0.004766189163953493,
+            "mean": 0.06468839777479266,
+            "min": 0.004766189163953493,
+            "max": 0.6544622553388096,
+            "span": 0.6496960661748562,
+            "deltaEndStart": -0.02893879095018536
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.1222567035018144,
+            "last": 0.0007081251006892668,
+            "mean": 0.08882799578323185,
+            "min": 0.0007081251006892668,
+            "max": 0.2611544290429583,
+            "span": 0.26044630394226903,
+            "deltaEndStart": -0.12154857840112514
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "d_aoa0_lud_sstTvd",
+      "phase": "D_PATCH_VERIFY",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": "BOUNDED_SECOND_ORDER_TVD",
+      "momentumSlopeLimiter": null,
+      "totalIterations": 500,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": false,
+        "nutFieldUpdatePassed": false,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": false,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32",
+        "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=6.874e-2,omRes=7.842e-3,kPde=8.675e-4,omPde=4.706e-8,tol=5.000e-3",
+        "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=3.843e-1>=5.000e-3",
+        "OUTER_RESIDUAL_TREND_GROWING"
+      ],
+      "finalResiduals": {
+        "continuityL1": 1.8546097993910357e-15,
+        "momentumLinf": 1.6162946994352835e-8,
+        "momentumL1": 3.2962907921320427e-10,
+        "kResidual": 0.06873917690052027,
+        "omegaResidual": 0.007842258161713217,
+        "velocityCorrection": 0.00006210055195055555,
+        "pressureCorrection": 0.00020782365600709746
+      },
+      "cl": -4.924766742363234e-7,
+      "cd": 0.011120834815560386,
+      "cdPressure": 0.003239058690123274,
+      "cdTeBasePressure": 0.0019327698516750183,
+      "cdViscous": 0.007881776125437114,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 481,
+          "endIter": 500,
+          "cd": {
+            "count": 20,
+            "first": 0.011120657212806096,
+            "last": 0.01112083481556039,
+            "mean": 0.011120739197479806,
+            "min": 0.011120554628332648,
+            "max": 0.011120925083625121,
+            "span": 3.7045529247339837e-7,
+            "deltaEndStart": 1.7760275429316852e-7
+          },
+          "cl": {
+            "count": 20,
+            "first": -6.685286173933859e-7,
+            "last": -4.924766742602442e-7,
+            "mean": -5.756581300059487e-7,
+            "min": -6.685286173933859e-7,
+            "max": -4.924766742602442e-7,
+            "span": 1.7605194313314167e-7,
+            "deltaEndStart": 1.7605194313314167e-7
+          },
+          "cm": {
+            "count": 20,
+            "first": 1.3550385121446018e-7,
+            "last": 1.0662501987450034e-7,
+            "mean": 1.2147810815425343e-7,
+            "min": 1.0662501987450034e-7,
+            "max": 1.3550385121446018e-7,
+            "span": 2.8878831339959836e-8,
+            "deltaEndStart": -2.8878831339959836e-8
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 1.3091573259561673e-8,
+            "last": 1.6162946994352835e-8,
+            "mean": 1.3419843250745059e-8,
+            "min": 9.208795908515225e-9,
+            "max": 1.7150270864408585e-8,
+            "span": 7.94147495589336e-9,
+            "deltaEndStart": 3.071373734791162e-9
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 2.0784982667445766e-15,
+            "last": 1.8546097993910357e-15,
+            "mean": 1.599679732772935e-15,
+            "min": 1.2474615362142e-15,
+            "max": 2.1723907086496978e-15,
+            "span": 9.249291724354978e-16,
+            "deltaEndStart": -2.2388846735354093e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.06652066381012321,
+            "last": 0.06873917690052027,
+            "mean": 0.0821792498333671,
+            "min": 0.06652066381012321,
+            "max": 0.10684121292450091,
+            "span": 0.0403205491143777,
+            "deltaEndStart": 0.0022185130903970562
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.014787002172625768,
+            "last": 0.007842258161713217,
+            "mean": 0.01041359853916049,
+            "min": 0.00775866761147045,
+            "max": 0.014811930684181655,
+            "span": 0.007053263072711205,
+            "deltaEndStart": -0.006944744010912551
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.06762718337462081,
+            "last": 0.04996077996380347,
+            "mean": 0.042121029730371407,
+            "min": 0.0306138539365226,
+            "max": 0.06762718337462081,
+            "span": 0.037013329438098215,
+            "deltaEndStart": -0.017666403410817343
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 451,
+          "endIter": 500,
+          "cd": {
+            "count": 50,
+            "first": 0.011119997929833127,
+            "last": 0.01112083481556039,
+            "mean": 0.011120481346007582,
+            "min": 0.011119997929833127,
+            "max": 0.011120925083625121,
+            "span": 9.271537919942896e-7,
+            "deltaEndStart": 8.368857272629537e-7
+          },
+          "cl": {
+            "count": 50,
+            "first": -0.000001096538678412636,
+            "last": -4.924766742602442e-7,
+            "mean": -7.53933184292961e-7,
+            "min": -0.000001096538678412636,
+            "max": -4.924766742602442e-7,
+            "span": 6.040620041523918e-7,
+            "deltaEndStart": 6.040620041523918e-7
+          },
+          "cm": {
+            "count": 50,
+            "first": 1.8917447078593057e-7,
+            "last": 1.0662501987450034e-7,
+            "mean": 1.4590464076208086e-7,
+            "min": 1.0662501987450034e-7,
+            "max": 1.8917447078593057e-7,
+            "span": 8.254945091143023e-8,
+            "deltaEndStart": -8.254945091143023e-8
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 1.5010133985072983e-8,
+            "last": 1.6162946994352835e-8,
+            "mean": 1.3484969502177955e-8,
+            "min": 9.208795908515225e-9,
+            "max": 1.7707526154994565e-8,
+            "span": 8.49873024647934e-9,
+            "deltaEndStart": 1.1528130092798518e-9
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 1.6152296451165129e-15,
+            "last": 1.8546097993910357e-15,
+            "mean": 1.5632817904603766e-15,
+            "min": 1.1026956104958665e-15,
+            "max": 2.370696297732349e-15,
+            "span": 1.2680006872364826e-15,
+            "deltaEndStart": 2.393801542745228e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.09283899566309234,
+            "last": 0.06873917690052027,
+            "mean": 0.08301480177031743,
+            "min": 0.06408281144768099,
+            "max": 0.11077575943099596,
+            "span": 0.04669294798331497,
+            "deltaEndStart": -0.02409981876257207
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.008010603826866811,
+            "last": 0.007842258161713217,
+            "mean": 0.010221480661723,
+            "min": 0.007611675367577044,
+            "max": 0.01512540512407975,
+            "span": 0.007513729756502705,
+            "deltaEndStart": -0.00016834566515359396
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.0579779738872658,
+            "last": 0.04996077996380347,
+            "mean": 0.0451613393173567,
+            "min": 0.03031156390024657,
+            "max": 0.06762718337462081,
+            "span": 0.03731561947437424,
+            "deltaEndStart": -0.008017193923462326
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 401,
+          "endIter": 500,
+          "cd": {
+            "count": 100,
+            "first": 0.011119162711488675,
+            "last": 0.01112083481556039,
+            "mean": 0.011120021684817023,
+            "min": 0.011119086498571355,
+            "max": 0.011120925083625121,
+            "span": 0.000001838585053766384,
+            "deltaEndStart": 0.0000016721040717142255
+          },
+          "cl": {
+            "count": 100,
+            "first": -0.0000022816410656871835,
+            "last": -4.924766742602442e-7,
+            "mean": -0.0000012117934215964445,
+            "min": -0.0000022816410656871835,
+            "max": -4.924766742602442e-7,
+            "span": 0.0000017891643914269392,
+            "deltaEndStart": 0.0000017891643914269392
+          },
+          "cm": {
+            "count": 100,
+            "first": 3.2012582567244484e-7,
+            "last": 1.0662501987450034e-7,
+            "mean": 1.9131980832534423e-7,
+            "min": 1.0662501987450034e-7,
+            "max": 3.2012582567244484e-7,
+            "span": 2.1350080579794448e-7,
+            "deltaEndStart": -2.1350080579794448e-7
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 1.388947892444794e-8,
+            "last": 1.6162946994352835e-8,
+            "mean": 1.3786838412957603e-8,
+            "min": 9.208795908515225e-9,
+            "max": 1.909879892768438e-8,
+            "span": 9.890003019169155e-9,
+            "deltaEndStart": 2.273468069904895e-9
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 1.675772204095216e-15,
+            "last": 1.8546097993910357e-15,
+            "mean": 1.5360130140894667e-15,
+            "min": 9.864943369164644e-16,
+            "max": 2.370696297732349e-15,
+            "span": 1.3842019608158846e-15,
+            "deltaEndStart": 1.7883759529581969e-16
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.06710227468008517,
+            "last": 0.06873917690052027,
+            "mean": 0.08194651107362444,
+            "min": 0.06408281144768099,
+            "max": 0.11077575943099596,
+            "span": 0.04669294798331497,
+            "deltaEndStart": 0.0016369022204350964
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.022299996763081947,
+            "last": 0.007842258161713217,
+            "mean": 0.011514738713352264,
+            "min": 0.00720834771741985,
+            "max": 0.030112923599579337,
+            "span": 0.022904575882159488,
+            "deltaEndStart": -0.01445773860136873
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.07766415367543002,
+            "last": 0.04996077996380347,
+            "mean": 0.06095143818993034,
+            "min": 0.03031156390024657,
+            "max": 0.18437787619441248,
+            "span": 0.1540663122941659,
+            "deltaEndStart": -0.027703373711626546
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": false,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "d_aoa0_lud_venk",
+      "phase": "D_PATCH_VERIFY",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": "VENKATAKRISHNAN",
+      "totalIterations": 298,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 1.5868970134054578e-16,
+        "momentumLinf": 3.7768180500958945e-8,
+        "momentumL1": 2.3774641635209854e-9,
+        "kResidual": 0.004966748744763717,
+        "omegaResidual": 0.0012062713602174553,
+        "velocityCorrection": 0.0000400275731757881,
+        "pressureCorrection": 0.000036996899474126776
+      },
+      "cl": -5.845798816295911e-7,
+      "cd": 0.011922762139988207,
+      "cdPressure": 0.003955271424041038,
+      "cdTeBasePressure": 0.0019086372231660092,
+      "cdViscous": 0.007967490715947169,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 279,
+          "endIter": 298,
+          "cd": {
+            "count": 20,
+            "first": 0.011920460916043006,
+            "last": 0.011922762139988203,
+            "mean": 0.011921636339422604,
+            "min": 0.011920460916043006,
+            "max": 0.011922762139988203,
+            "span": 0.000002301223945197148,
+            "deltaEndStart": 0.000002301223945197148
+          },
+          "cl": {
+            "count": 20,
+            "first": -0.0000010738236823441397,
+            "last": -5.845798816322462e-7,
+            "mean": -7.036846921214387e-7,
+            "min": -0.0000010738236823441397,
+            "max": -5.615018466900828e-7,
+            "span": 5.123218356540569e-7,
+            "deltaEndStart": 4.892438007118935e-7
+          },
+          "cm": {
+            "count": 20,
+            "first": 0.0000027918301091979177,
+            "last": 0.000002097217338423163,
+            "mean": 0.0000024656581237552275,
+            "min": 0.000002097217338423163,
+            "max": 0.0000027918301091979177,
+            "span": 6.946127707747548e-7,
+            "deltaEndStart": -6.946127707747548e-7
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 3.957851971786503e-8,
+            "last": 3.7768180500958945e-8,
+            "mean": 3.8587832090871244e-8,
+            "min": 3.7768180500958945e-8,
+            "max": 3.957851971786503e-8,
+            "span": 1.810339216906086e-9,
+            "deltaEndStart": -1.810339216906086e-9
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 5.060839104294984e-16,
+            "last": 1.5868970134054578e-16,
+            "mean": 3.8004111156204976e-16,
+            "min": 1.5868970134054578e-16,
+            "max": 5.656963546178177e-16,
+            "span": 4.070066532772719e-16,
+            "deltaEndStart": -3.473942090889526e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.08287747563967125,
+            "last": 0.004966748744763717,
+            "mean": 0.03806803420407645,
+            "min": 0.004966748744763717,
+            "max": 0.08287747563967125,
+            "span": 0.07791072689490754,
+            "deltaEndStart": -0.07791072689490754
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.01637553248447075,
+            "last": 0.0012062713602174553,
+            "mean": 0.022823696902394455,
+            "min": 0.0012062713602174553,
+            "max": 0.09567560194565364,
+            "span": 0.09446933058543618,
+            "deltaEndStart": -0.015169261124253295
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.01618208635076227,
+            "last": 0.0013626460911300442,
+            "mean": 0.009470463610782121,
+            "min": 0.0013626460911300442,
+            "max": 0.01618208635076227,
+            "span": 0.014819440259632227,
+            "deltaEndStart": -0.014819440259632227
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 249,
+          "endIter": 298,
+          "cd": {
+            "count": 50,
+            "first": 0.011916734534480382,
+            "last": 0.011922762139988203,
+            "mean": 0.011919761753327951,
+            "min": 0.011916734534480382,
+            "max": 0.011922762139988203,
+            "span": 0.000006027605507821429,
+            "deltaEndStart": 0.000006027605507821429
+          },
+          "cl": {
+            "count": 50,
+            "first": -0.000005459998028362846,
+            "last": -5.845798816322462e-7,
+            "mean": -0.0000020356032887314236,
+            "min": -0.000005459998028362846,
+            "max": -5.615018466900828e-7,
+            "span": 0.000004898496181672764,
+            "deltaEndStart": 0.0000048754181467306
+          },
+          "cm": {
+            "count": 50,
+            "first": 0.0000035381719152051367,
+            "last": 0.000002097217338423163,
+            "mean": 0.000002902571061475696,
+            "min": 0.000002097217338423163,
+            "max": 0.0000035381719152051367,
+            "span": 0.0000014409545767819739,
+            "deltaEndStart": -0.0000014409545767819739
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 4.0402142332002676e-8,
+            "last": 3.7768180500958945e-8,
+            "mean": 3.9645591006933635e-8,
+            "min": 3.7768180500958945e-8,
+            "max": 4.06114704407914e-8,
+            "span": 2.843289939832458e-9,
+            "deltaEndStart": -2.633961831043731e-9
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 1.0294405794376429e-15,
+            "last": 1.5868970134054578e-16,
+            "mean": 5.408878891252113e-16,
+            "min": 1.5868970134054578e-16,
+            "max": 1.0294405794376429e-15,
+            "span": 8.707508780970971e-16,
+            "deltaEndStart": -8.707508780970971e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.1371122836231618,
+            "last": 0.004966748744763717,
+            "mean": 0.08350926072432435,
+            "min": 0.004966748744763717,
+            "max": 0.1371122836231618,
+            "span": 0.13214553487839809,
+            "deltaEndStart": -0.13214553487839809
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.031514493330738004,
+            "last": 0.0012062713602174553,
+            "mean": 0.02369886351979605,
+            "min": 0.0012062713602174553,
+            "max": 0.09567560194565364,
+            "span": 0.09446933058543618,
+            "deltaEndStart": -0.03030822197052055
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.13015569095882365,
+            "last": 0.0013626460911300442,
+            "mean": 0.05074883134008032,
+            "min": 0.0013626460911300442,
+            "max": 0.1409561669810969,
+            "span": 0.13959352088996685,
+            "deltaEndStart": -0.1287930448676936
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 199,
+          "endIter": 298,
+          "cd": {
+            "count": 100,
+            "first": 0.011913791263658243,
+            "last": 0.011922762139988203,
+            "mean": 0.011917119785921802,
+            "min": 0.011913433721024535,
+            "max": 0.011922762139988203,
+            "span": 0.000009328418963668733,
+            "deltaEndStart": 0.000008970876329960492
+          },
+          "cl": {
+            "count": 100,
+            "first": -0.000033314878945199934,
+            "last": -5.845798816322462e-7,
+            "mean": -0.000009295318473216059,
+            "min": -0.000033314878945199934,
+            "max": -5.615018466900828e-7,
+            "span": 0.00003275337709850985,
+            "deltaEndStart": 0.000032730299063567686
+          },
+          "cm": {
+            "count": 100,
+            "first": 0.0000032148233962507424,
+            "last": 0.000002097217338423163,
+            "mean": 0.0000032926691917612484,
+            "min": 0.000002097217338423163,
+            "max": 0.000003837647335205707,
+            "span": 0.000001740429996782544,
+            "deltaEndStart": -0.0000011176060578275795
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 6.765286533167565e-8,
+            "last": 3.7768180500958945e-8,
+            "mean": 4.567817123138656e-8,
+            "min": 3.7768180500958945e-8,
+            "max": 6.765286533167565e-8,
+            "span": 2.98846848307167e-8,
+            "deltaEndStart": -2.98846848307167e-8
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 1.232596811654983e-15,
+            "last": 1.5868970134054578e-16,
+            "mean": 9.594668391888739e-16,
+            "min": 1.5868970134054578e-16,
+            "max": 2.0743091397740913e-15,
+            "span": 1.9156194384335453e-15,
+            "deltaEndStart": -1.0739071103144373e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.04554080296733566,
+            "last": 0.004966748744763717,
+            "mean": 0.09367350771348097,
+            "min": 0.004966748744763717,
+            "max": 0.1387938818283607,
+            "span": 0.13382713308359698,
+            "deltaEndStart": -0.040574054222571945
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.008189455500783855,
+            "last": 0.0012062713602174553,
+            "mean": 0.02300577892865598,
+            "min": 0.0012062713602174553,
+            "max": 0.09567560194565364,
+            "span": 0.09446933058543618,
+            "deltaEndStart": -0.0069831841405664005
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.1621108942043113,
+            "last": 0.0013626460911300442,
+            "mean": 0.06088671026899697,
+            "min": 0.0013626460911300442,
+            "max": 0.1621108942043113,
+            "span": 0.16074824811318125,
+            "deltaEndStart": -0.16074824811318125
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "d_aoa0_tvd_vl_postpatch",
+      "phase": "D_PATCH_VERIFY",
+      "aoaDeg": 0,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "BOUNDED_SECOND_ORDER_TVD",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 500,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": false,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": false,
+        "nutFieldUpdatePassed": false,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": false,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32",
+        "VELOCITY_UPDATE_EXCEEDS_TOL:2.122e-2>=5.000e-4",
+        "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=1.131e-1,omRes=3.397e-1,kPde=1.545e-3,omPde=2.975e-7,tol=5.000e-3",
+        "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=5.752e-1>=5.000e-3",
+        "OUTER_RESIDUAL_TREND_GROWING"
+      ],
+      "finalResiduals": {
+        "continuityL1": 2.5118291665295837e-13,
+        "momentumLinf": 0.000008620630771539723,
+        "momentumL1": 5.188093037299506e-8,
+        "kResidual": 0.11312782513367783,
+        "omegaResidual": 0.33971542719174685,
+        "velocityCorrection": 0.021221982872697182,
+        "pressureCorrection": 0.0055656011505984095
+      },
+      "cl": 0.000004162071438186194,
+      "cd": 0.012859249440091827,
+      "cdPressure": 0.004830898759935325,
+      "cdTeBasePressure": 0.0017693267903790765,
+      "cdViscous": 0.0080283506801565,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 481,
+          "endIter": 500,
+          "cd": {
+            "count": 20,
+            "first": 0.012860031524057383,
+            "last": 0.01285924944009183,
+            "mean": 0.012859728458521336,
+            "min": 0.012855817803744972,
+            "max": 0.012863331700401394,
+            "span": 0.000007513896656421645,
+            "deltaEndStart": -7.820839655527795e-7
+          },
+          "cl": {
+            "count": 20,
+            "first": 0.0000016638418570472415,
+            "last": 0.000004162071438158712,
+            "mean": 0.000002804988020585922,
+            "min": 0.0000011835087349220463,
+            "max": 0.000004162071438158712,
+            "span": 0.0000029785627032366657,
+            "deltaEndStart": 0.000002498229581111471
+          },
+          "cm": {
+            "count": 20,
+            "first": 5.769171355592977e-7,
+            "last": 7.69917779555357e-7,
+            "mean": 7.471112225313515e-7,
+            "min": 3.9423120686329e-7,
+            "max": 9.112074448869264e-7,
+            "span": 5.169762380236363e-7,
+            "deltaEndStart": 1.9300064399605929e-7
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 0.000006569817140233158,
+            "last": 0.000008620630771539723,
+            "mean": 0.000007591370760358084,
+            "min": 0.000005329945825156149,
+            "max": 0.000011105088770055476,
+            "span": 0.000005775142944899327,
+            "deltaEndStart": 0.0000020508136313065657
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 3.189256302990981e-13,
+            "last": 2.5118291665295837e-13,
+            "mean": 2.9950648114914096e-13,
+            "min": 2.110757682216925e-13,
+            "max": 3.6814734954929394e-13,
+            "span": 1.5707158132760143e-13,
+            "deltaEndStart": -6.774271364613974e-14
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.08049293034228558,
+            "last": 0.11312782513367783,
+            "mean": 0.0861816479321943,
+            "min": 0.06678056157943732,
+            "max": 0.11615430707481099,
+            "span": 0.04937374549537367,
+            "deltaEndStart": 0.032634894791392255
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.17351861154671858,
+            "last": 0.33971542719174685,
+            "mean": 0.25105968400413203,
+            "min": 0.16001610104020536,
+            "max": 0.3518367581107635,
+            "span": 0.19182065707055812,
+            "deltaEndStart": 0.16619681564502828
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.15671101447765343,
+            "last": 0.30588636113526074,
+            "mean": 0.2226391575490993,
+            "min": 0.1472858780142393,
+            "max": 0.30588636113526074,
+            "span": 0.15860048312102143,
+            "deltaEndStart": 0.14917534665760732
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 451,
+          "endIter": 500,
+          "cd": {
+            "count": 50,
+            "first": 0.012851263754708245,
+            "last": 0.01285924944009183,
+            "mean": 0.012857902087409875,
+            "min": 0.012851263754708245,
+            "max": 0.012863331700401394,
+            "span": 0.000012067945693148077,
+            "deltaEndStart": 0.00000798568538358524
+          },
+          "cl": {
+            "count": 50,
+            "first": 0.000002957439425912433,
+            "last": 0.000004162071438158712,
+            "mean": 0.0000029598471906123547,
+            "min": 0.0000011835087349220463,
+            "max": 0.000004162071438158712,
+            "span": 0.0000029785627032366657,
+            "deltaEndStart": 0.0000012046320122462794
+          },
+          "cm": {
+            "count": 50,
+            "first": 0.00000111814649132983,
+            "last": 7.69917779555357e-7,
+            "mean": 8.338698337093361e-7,
+            "min": 3.9423120686329e-7,
+            "max": 0.00000111814649132983,
+            "span": 7.239152844665402e-7,
+            "deltaEndStart": -3.482287117744731e-7
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 0.00000932749137007431,
+            "last": 0.000008620630771539723,
+            "mean": 0.000008049086333882736,
+            "min": 0.00000516766361863587,
+            "max": 0.000011333419276999882,
+            "span": 0.000006165755658364012,
+            "deltaEndStart": -7.068605985345858e-7
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 3.003482997856003e-13,
+            "last": 2.5118291665295837e-13,
+            "mean": 2.9740625384317725e-13,
+            "min": 1.8397207701779675e-13,
+            "max": 4.123377694066131e-13,
+            "span": 2.2836569238881635e-13,
+            "deltaEndStart": -4.916538313264191e-14
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.08602726321276809,
+            "last": 0.11312782513367783,
+            "mean": 0.08457931810303368,
+            "min": 0.06430236804467558,
+            "max": 0.11615430707481099,
+            "span": 0.05185193903013541,
+            "deltaEndStart": 0.027100561920909746
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.2397550366397588,
+            "last": 0.33971542719174685,
+            "mean": 0.2492047330777341,
+            "min": 0.16001610104020536,
+            "max": 0.3518367581107635,
+            "span": 0.19182065707055812,
+            "deltaEndStart": 0.09996039055198805
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.2744232413269406,
+            "last": 0.30588636113526074,
+            "mean": 0.20847097176958784,
+            "min": 0.13065684145997178,
+            "max": 0.30736701030207897,
+            "span": 0.1767101688421072,
+            "deltaEndStart": 0.03146311980832012
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 401,
+          "endIter": 500,
+          "cd": {
+            "count": 100,
+            "first": 0.012861080486484173,
+            "last": 0.01285924944009183,
+            "mean": 0.012858065684835917,
+            "min": 0.012851263754708245,
+            "max": 0.01286584240194047,
+            "span": 0.000014578647232223879,
+            "deltaEndStart": -0.000001831046392342106
+          },
+          "cl": {
+            "count": 100,
+            "first": 0.0000018102827909057451,
+            "last": 0.000004162071438158712,
+            "mean": 0.0000026765625251491547,
+            "min": 6.854911240651954e-7,
+            "max": 0.0000043120974439134165,
+            "span": 0.000003626606319848221,
+            "deltaEndStart": 0.0000023517886472529673
+          },
+          "cm": {
+            "count": 100,
+            "first": 8.966687867512763e-7,
+            "last": 7.69917779555357e-7,
+            "mean": 9.121825073375842e-7,
+            "min": 3.9423120686329e-7,
+            "max": 0.0000013705187999310497,
+            "span": 9.762875930677597e-7,
+            "deltaEndStart": -1.267510071959193e-7
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 0.000008579755132456286,
+            "last": 0.000008620630771539723,
+            "mean": 0.000008078087817742796,
+            "min": 0.000005107243331557337,
+            "max": 0.000011333419276999882,
+            "span": 0.000006226175945442544,
+            "deltaEndStart": 4.0875639083437975e-8
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 2.590519938297724e-13,
+            "last": 2.5118291665295837e-13,
+            "mean": 2.9228398550294793e-13,
+            "min": 1.8306741492903694e-13,
+            "max": 4.123377694066131e-13,
+            "span": 2.2927035447757616e-13,
+            "deltaEndStart": -7.86907717681405e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.06945894787426544,
+            "last": 0.11312782513367783,
+            "mean": 0.08651293912932885,
+            "min": 0.06430236804467558,
+            "max": 0.11628693497384744,
+            "span": 0.05198456692917186,
+            "deltaEndStart": 0.04366887725941239
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.2384262213769768,
+            "last": 0.33971542719174685,
+            "mean": 0.2585897546955561,
+            "min": 0.15839327064605627,
+            "max": 0.36022519658294994,
+            "span": 0.20183192593689367,
+            "deltaEndStart": 0.10128920581477005
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.14216756976654782,
+            "last": 0.30588636113526074,
+            "mean": 0.2154592391547536,
+            "min": 0.1289055418742195,
+            "max": 0.3197028296373802,
+            "span": 0.19079728776316074,
+            "deltaEndStart": 0.16371879136871292
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": false,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "d_aoa10_lud_sstTvd",
+      "phase": "D_PATCH_VERIFY",
+      "aoaDeg": 10.12,
+      "nx": 40,
+      "ny": 55,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": "BOUNDED_SECOND_ORDER_TVD",
+      "momentumSlopeLimiter": null,
+      "totalIterations": 650,
+      "maxIterations": 650,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": false,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": false,
+        "nutFieldUpdatePassed": false,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32",
+        "VELOCITY_UPDATE_EXCEEDS_TOL:5.800e-4>=5.000e-4",
+        "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=1.777e-1,omRes=1.783e-2,kPde=2.758e-3,omPde=8.029e-8,tol=5.000e-3",
+        "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=1.123e-1>=5.000e-3"
+      ],
+      "finalResiduals": {
+        "continuityL1": 3.1735508122827054e-15,
+        "momentumLinf": 8.962179999171365e-7,
+        "momentumL1": 5.0322159640290555e-8,
+        "kResidual": 0.17770755847617056,
+        "omegaResidual": 0.017834706804921944,
+        "velocityCorrection": 0.0005800221269514199,
+        "pressureCorrection": 0.0008009706942889548
+      },
+      "cl": 1.1332667922850848,
+      "cd": 0.03226684785494895,
+      "cdPressure": 0.02634446195025721,
+      "cdTeBasePressure": 0.0020714306880540503,
+      "cdViscous": 0.0059223859046917396,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 631,
+          "endIter": 650,
+          "cd": {
+            "count": 20,
+            "first": 0.03240811157001709,
+            "last": 0.032266847854948925,
+            "mean": 0.032336206435125796,
+            "min": 0.032266847854948925,
+            "max": 0.03240811157001709,
+            "span": 0.00014126371506816698,
+            "deltaEndStart": -0.00014126371506816698
+          },
+          "cl": {
+            "count": 20,
+            "first": 1.1326016671251558,
+            "last": 1.133266792285085,
+            "mean": 1.1329373818581172,
+            "min": 1.1326016671251558,
+            "max": 1.133266792285085,
+            "span": 0.0006651251599292252,
+            "deltaEndStart": 0.0006651251599292252
+          },
+          "cm": {
+            "count": 20,
+            "first": 0.0212938820361022,
+            "last": 0.02108835933368299,
+            "mean": 0.021189318360274816,
+            "min": 0.02108835933368299,
+            "max": 0.0212938820361022,
+            "span": 0.00020552270241921272,
+            "deltaEndStart": -0.00020552270241921272
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 9.383969288653818e-7,
+            "last": 8.962179999171365e-7,
+            "mean": 9.164524687096788e-7,
+            "min": 8.962179999171365e-7,
+            "max": 9.383969288653818e-7,
+            "span": 4.217892894824523e-8,
+            "deltaEndStart": -4.217892894824523e-8
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 3.8577348600495014e-15,
+            "last": 3.1735508122827054e-15,
+            "mean": 5.8207984859007085e-15,
+            "min": 3.1735508122827054e-15,
+            "max": 6.492422221099402e-15,
+            "span": 3.3188714088166964e-15,
+            "deltaEndStart": -6.84184047766796e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.07520378783911362,
+            "last": 0.17770755847617056,
+            "mean": 0.09009757082153992,
+            "min": 0.04087991399528345,
+            "max": 0.17770755847617056,
+            "span": 0.1368276444808871,
+            "deltaEndStart": 0.10250377063705694
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.018977328405552794,
+            "last": 0.017834706804921944,
+            "mean": 0.015315841166911506,
+            "min": 0.012909296002991358,
+            "max": 0.020180680952624482,
+            "span": 0.007271384949633124,
+            "deltaEndStart": -0.0011426216006308505
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.054009524229754,
+            "last": 0.08140588674604883,
+            "mean": 0.07219508292800647,
+            "min": 0.042994126937107705,
+            "max": 0.0985071131555047,
+            "span": 0.055512986218396995,
+            "deltaEndStart": 0.027396362516294834
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 601,
+          "endIter": 650,
+          "cd": {
+            "count": 50,
+            "first": 0.032645535014814105,
+            "last": 0.032266847854948925,
+            "mean": 0.03245244337384656,
+            "min": 0.032266847854948925,
+            "max": 0.032645535014814105,
+            "span": 0.0003786871598651792,
+            "deltaEndStart": -0.0003786871598651792
+          },
+          "cl": {
+            "count": 50,
+            "first": 1.131429070194674,
+            "last": 1.133266792285085,
+            "mean": 1.1323789637919446,
+            "min": 1.131429070194674,
+            "max": 1.133266792285085,
+            "span": 0.001837722090410887,
+            "deltaEndStart": 0.001837722090410887
+          },
+          "cm": {
+            "count": 50,
+            "first": 0.021636600158856233,
+            "last": 0.02108835933368299,
+            "mean": 0.021357411040321357,
+            "min": 0.02108835933368299,
+            "max": 0.021636600158856233,
+            "span": 0.0005482408251732442,
+            "deltaEndStart": -0.0005482408251732442
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 0.0000010252943673907187,
+            "last": 8.962179999171365e-7,
+            "mean": 9.527339810690933e-7,
+            "min": 8.962179999171365e-7,
+            "max": 0.0000010252943673907187,
+            "span": 1.2907636747358215e-7,
+            "deltaEndStart": -1.2907636747358215e-7
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 3.930501067699155e-15,
+            "last": 3.1735508122827054e-15,
+            "mean": 4.80932498858215e-15,
+            "min": 3.1735508122827054e-15,
+            "max": 6.6340364748365084e-15,
+            "span": 3.460485662553803e-15,
+            "deltaEndStart": -7.569502554164493e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.11895189748125073,
+            "last": 0.17770755847617056,
+            "mean": 0.09761284491272842,
+            "min": 0.038142292005345316,
+            "max": 0.18593772207220546,
+            "span": 0.14779543006686013,
+            "deltaEndStart": 0.05875566099491983
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.01554178928689002,
+            "last": 0.017834706804921944,
+            "mean": 0.014877081475272978,
+            "min": 0.011105118414923891,
+            "max": 0.020180680952624482,
+            "span": 0.009075562537700591,
+            "deltaEndStart": 0.002292917518031923
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.08783020395919391,
+            "last": 0.08140588674604883,
+            "mean": 0.07495640075235983,
+            "min": 0.04223634969020504,
+            "max": 0.09973665810992936,
+            "span": 0.057500308419724325,
+            "deltaEndStart": -0.006424317213145084
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 551,
+          "endIter": 650,
+          "cd": {
+            "count": 100,
+            "first": 0.03309020257220401,
+            "last": 0.032266847854948925,
+            "mean": 0.03265388283114269,
+            "min": 0.032266847854948925,
+            "max": 0.03309020257220401,
+            "span": 0.000823354717255087,
+            "deltaEndStart": -0.000823354717255087
+          },
+          "cl": {
+            "count": 100,
+            "first": 1.129292861560761,
+            "last": 1.133266792285085,
+            "mean": 1.1313499106660543,
+            "min": 1.129292861560761,
+            "max": 1.133266792285085,
+            "span": 0.00397393072432406,
+            "deltaEndStart": 0.00397393072432406
+          },
+          "cm": {
+            "count": 100,
+            "first": 0.022270860787097918,
+            "last": 0.02108835933368299,
+            "mean": 0.021644258413803453,
+            "min": 0.02108835933368299,
+            "max": 0.022270860787097918,
+            "span": 0.0011825014534149296,
+            "deltaEndStart": -0.0011825014534149296
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 0.0000012076066225165152,
+            "last": 8.962179999171365e-7,
+            "mean": 0.000001034903243792749,
+            "min": 8.962179999171365e-7,
+            "max": 0.0000012076066225165152,
+            "span": 3.1138862259937863e-7,
+            "deltaEndStart": -3.1138862259937863e-7
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 7.182980370124682e-15,
+            "last": 3.1735508122827054e-15,
+            "mean": 5.058546887996278e-15,
+            "min": 3.1735508122827054e-15,
+            "max": 7.545626441756639e-15,
+            "span": 4.372075629473934e-15,
+            "deltaEndStart": -4.0094295578419766e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.060054341789023816,
+            "last": 0.17770755847617056,
+            "mean": 0.10500247914800617,
+            "min": 0.03651575537062443,
+            "max": 0.21183956130178,
+            "span": 0.17532380593115557,
+            "deltaEndStart": 0.11765321668714675
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.01506906078701536,
+            "last": 0.017834706804921944,
+            "mean": 0.014848892688418413,
+            "min": 0.011105118414923891,
+            "max": 0.020180680952624482,
+            "span": 0.009075562537700591,
+            "deltaEndStart": 0.0027656460179065843
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.07275980911302357,
+            "last": 0.08140588674604883,
+            "mean": 0.0762986902174298,
+            "min": 0.042038795648271995,
+            "max": 0.10020728209774826,
+            "span": 0.05816848644947627,
+            "deltaEndStart": 0.00864607763302526
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": false,
+        "cdStabOk": false,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "e_aoa0_sharp_nx60_consWallGrad",
+      "phase": "E_SHARP_TE",
+      "aoaDeg": 0,
+      "nx": 60,
+      "ny": 55,
+      "geometryVariant": "NASA_TMR_REVISED_SHARP_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 229,
+      "maxIterations": 500,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=4000.01,maxSkewness=0.4281",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 6.623156283817835e-16,
+        "momentumLinf": 1.840991023830496e-7,
+        "momentumL1": 5.196021649807277e-9,
+        "kResidual": 0.004202437140114515,
+        "omegaResidual": 0.00348596927711766,
+        "velocityCorrection": 0.00015374832408688503,
+        "pressureCorrection": 0.00020592084117317387
+      },
+      "cl": -0.0000371036416533087,
+      "cd": 0.009558497401559445,
+      "cdPressure": 0.0017981276415319225,
+      "cdTeBasePressure": 0.000060895477125952346,
+      "cdViscous": 0.007760369760027522,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 210,
+          "endIter": 229,
+          "cd": {
+            "count": 20,
+            "first": 0.009561419731172088,
+            "last": 0.009558497401559445,
+            "mean": 0.009559788565179715,
+            "min": 0.009558497401559445,
+            "max": 0.009561419731172088,
+            "span": 0.0000029223296126434234,
+            "deltaEndStart": -0.0000029223296126434234
+          },
+          "cl": {
+            "count": 20,
+            "first": -0.00004987614141149446,
+            "last": -0.00003710364165327067,
+            "mean": -0.000043280034692595184,
+            "min": -0.00004987614141149446,
+            "max": -0.00003710364165327067,
+            "span": 0.00001277249975822379,
+            "deltaEndStart": 0.00001277249975822379
+          },
+          "cm": {
+            "count": 20,
+            "first": -0.0000028805461855289877,
+            "last": -0.0000016355551228042947,
+            "mean": -0.0000022294562617588196,
+            "min": -0.0000028805461855289877,
+            "max": -0.0000016355551228042947,
+            "span": 0.000001244991062724693,
+            "deltaEndStart": 0.000001244991062724693
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 2.495724460014302e-7,
+            "last": 1.840991023830496e-7,
+            "mean": 2.143394666426055e-7,
+            "min": 1.840991023830496e-7,
+            "max": 2.495724460014302e-7,
+            "span": 6.547334361838063e-8,
+            "deltaEndStart": -6.547334361838063e-8
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 8.119042018820799e-16,
+            "last": 6.623156283817835e-16,
+            "mean": 7.378548997396625e-16,
+            "min": 6.514305650643688e-16,
+            "max": 8.119042018820799e-16,
+            "span": 1.604736368177111e-16,
+            "deltaEndStart": -1.4958857350029643e-16
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.010163949306379053,
+            "last": 0.004202437140114515,
+            "mean": 0.007254215123892691,
+            "min": 0.004202437140114515,
+            "max": 0.010163949306379053,
+            "span": 0.005961512166264537,
+            "deltaEndStart": -0.005961512166264537
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.004517452051546759,
+            "last": 0.00348596927711766,
+            "mean": 0.003966361546273462,
+            "min": 0.00348596927711766,
+            "max": 0.004517452051546759,
+            "span": 0.0010314827744290988,
+            "deltaEndStart": -0.0010314827744290988
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.002908058025748154,
+            "last": 0.0018452804294852177,
+            "mean": 0.0023315213395035893,
+            "min": 0.0018452804294852177,
+            "max": 0.002908058025748154,
+            "span": 0.0010627775962629362,
+            "deltaEndStart": -0.0010627775962629362
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 180,
+          "endIter": 229,
+          "cd": {
+            "count": 50,
+            "first": 0.009571474307546677,
+            "last": 0.009558497401559445,
+            "mean": 0.00956347812224385,
+            "min": 0.009558497401559445,
+            "max": 0.009571474307546677,
+            "span": 0.000012976905987232765,
+            "deltaEndStart": -0.000012976905987232765
+          },
+          "cl": {
+            "count": 50,
+            "first": -0.0000749315616217097,
+            "last": -0.00003710364165327067,
+            "mean": -0.00005478400179933321,
+            "min": -0.0000749315616217097,
+            "max": -0.00003710364165327067,
+            "span": 0.00003782791996843903,
+            "deltaEndStart": 0.00003782791996843903
+          },
+          "cm": {
+            "count": 50,
+            "first": -0.000005925549014651882,
+            "last": -0.0000016355551228042947,
+            "mean": -0.0000034824419339466905,
+            "min": -0.000005925549014651882,
+            "max": -0.0000016355551228042947,
+            "span": 0.000004289993891847587,
+            "deltaEndStart": 0.000004289993891847587
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 4.811991613592327e-7,
+            "last": 1.840991023830496e-7,
+            "mean": 2.952285857294528e-7,
+            "min": 1.840991023830496e-7,
+            "max": 4.811991613592327e-7,
+            "span": 2.971000589761831e-7,
+            "deltaEndStart": -2.971000589761831e-7
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 1.17865986037345e-15,
+            "last": 6.623156283817835e-16,
+            "mean": 8.696305437200387e-16,
+            "min": 6.514305650643688e-16,
+            "max": 1.17865986037345e-15,
+            "span": 5.272292953090812e-16,
+            "deltaEndStart": -5.163442319916666e-16
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.012338320743999327,
+            "last": 0.004202437140114515,
+            "mean": 0.010452150293419084,
+            "min": 0.004202437140114515,
+            "max": 0.01347196842670022,
+            "span": 0.009269531286585704,
+            "deltaEndStart": -0.008135883603884812
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.007249342437406877,
+            "last": 0.00348596927711766,
+            "mean": 0.005058705177902298,
+            "min": 0.00348596927711766,
+            "max": 0.007249342437406877,
+            "span": 0.0037633731602892168,
+            "deltaEndStart": -0.0037633731602892168
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.0063771881108020045,
+            "last": 0.0018452804294852177,
+            "mean": 0.0035979300434167126,
+            "min": 0.0018452804294852177,
+            "max": 0.0063771881108020045,
+            "span": 0.004531907681316787,
+            "deltaEndStart": -0.004531907681316787
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 130,
+          "endIter": 229,
+          "cd": {
+            "count": 100,
+            "first": 0.009606151831284243,
+            "last": 0.009558497401559445,
+            "mean": 0.009575940061720072,
+            "min": 0.009558497401559445,
+            "max": 0.009606151831284243,
+            "span": 0.00004765442972479855,
+            "deltaEndStart": -0.00004765442972479855
+          },
+          "cl": {
+            "count": 100,
+            "first": -0.00009017788530089172,
+            "last": -0.00003710364165327067,
+            "mean": -0.00007273735307364335,
+            "min": -0.00009755541899431168,
+            "max": -0.00003710364165327067,
+            "span": 0.00006045177734104101,
+            "deltaEndStart": 0.00005307424364762105
+          },
+          "cm": {
+            "count": 100,
+            "first": -0.000012987876256014615,
+            "last": -0.0000016355551228042947,
+            "mean": -0.0000066654329310881286,
+            "min": -0.000012987876256014615,
+            "max": -0.0000016355551228042947,
+            "span": 0.000011352321133210321,
+            "deltaEndStart": 0.000011352321133210321
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 0.0000017591832804487298,
+            "last": 1.840991023830496e-7,
+            "mean": 6.493206653698639e-7,
+            "min": 1.840991023830496e-7,
+            "max": 0.0000017591832804487298,
+            "span": 0.0000015750841780656802,
+            "deltaEndStart": -0.0000015750841780656802
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 6.898947198525965e-15,
+            "last": 6.623156283817835e-16,
+            "mean": 1.9033596704684385e-15,
+            "min": 6.514305650643688e-16,
+            "max": 6.898947198525965e-15,
+            "span": 6.247516633461596e-15,
+            "deltaEndStart": -6.236631570144181e-15
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.05948251020779931,
+            "last": 0.004202437140114515,
+            "mean": 0.015870668288590253,
+            "min": 0.004202437140114515,
+            "max": 0.05948251020779931,
+            "span": 0.055280073067684794,
+            "deltaEndStart": -0.055280073067684794
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.014545141610552616,
+            "last": 0.00348596927711766,
+            "mean": 0.008014396887623077,
+            "min": 0.00348596927711766,
+            "max": 0.014545141610552616,
+            "span": 0.011059172333434956,
+            "deltaEndStart": -0.011059172333434956
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.03924267817937406,
+            "last": 0.0018452804294852177,
+            "mean": 0.010513202187497975,
+            "min": 0.0018452804294852177,
+            "max": 0.03924267817937406,
+            "span": 0.037397397749888844,
+            "deltaEndStart": -0.037397397749888844
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    },
+    {
+      "id": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "phase": "E_SHARP_TE",
+      "aoaDeg": 4.06,
+      "nx": 60,
+      "ny": 55,
+      "geometryVariant": "NASA_TMR_REVISED_SHARP_TE",
+      "upwindScheme": "LINEAR_UPWIND",
+      "consistentMomentumWallGradients": true,
+      "sstConvectionScheme": null,
+      "momentumSlopeLimiter": null,
+      "totalIterations": 511,
+      "maxIterations": 600,
+      "solverTerminalState": "MAX_ITERATIONS_REACHED",
+      "solverConvergedFlag": false,
+      "steadyAuditStatus": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "steadyAuditChecks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "steadyAuditFailureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=4000.01,maxSkewness=0.4281",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ],
+      "finalResiduals": {
+        "continuityL1": 3.5153329577768444e-16,
+        "momentumLinf": 5.039493815783919e-8,
+        "momentumL1": 3.0725711002132838e-9,
+        "kResidual": 0.004844815043205809,
+        "omegaResidual": 0.001173262436681578,
+        "velocityCorrection": 0.00006419765855233935,
+        "pressureCorrection": 0.00008205971627658749
+      },
+      "cl": 0.46212241278376665,
+      "cd": 0.011853195547597914,
+      "cdPressure": 0.004264709179822867,
+      "cdTeBasePressure": 0.00006288345348510591,
+      "cdViscous": 0.007588486367775047,
+      "terminalWindows": {
+        "w20": {
+          "requestedWindow": 20,
+          "actualWindow": 20,
+          "startIter": 492,
+          "endIter": 511,
+          "cd": {
+            "count": 20,
+            "first": 0.011855152483817957,
+            "last": 0.0118531955475979,
+            "mean": 0.011854149509492278,
+            "min": 0.0118531955475979,
+            "max": 0.011855152483817957,
+            "span": 0.000001956936220057215,
+            "deltaEndStart": -0.000001956936220057215
+          },
+          "cl": {
+            "count": 20,
+            "first": 0.4620220326962624,
+            "last": 0.46212241278376665,
+            "mean": 0.4620733339532954,
+            "min": 0.4620220326962624,
+            "max": 0.46212241278376665,
+            "span": 0.0001003800875042371,
+            "deltaEndStart": 0.0001003800875042371
+          },
+          "cm": {
+            "count": 20,
+            "first": 0.006171575746071206,
+            "last": 0.00617749844775803,
+            "mean": 0.006174533230008794,
+            "min": 0.006171575746071206,
+            "max": 0.00617749844775803,
+            "span": 0.000005922701686824315,
+            "deltaEndStart": 0.000005922701686824315
+          },
+          "momentumLinf": {
+            "count": 20,
+            "first": 5.817811768098759e-8,
+            "last": 5.039493815783919e-8,
+            "mean": 5.446174611670491e-8,
+            "min": 5.039493815783919e-8,
+            "max": 5.817811768098759e-8,
+            "span": 7.783179523148398e-9,
+            "deltaEndStart": -7.783179523148398e-9
+          },
+          "continuityResidual": {
+            "count": 20,
+            "first": 4.242510232993615e-16,
+            "last": 3.5153329577768444e-16,
+            "mean": 3.8714897900301e-16,
+            "min": 3.5153329577768444e-16,
+            "max": 4.242510232993615e-16,
+            "span": 7.271772752167705e-17,
+            "deltaEndStart": -7.271772752167705e-17
+          },
+          "kResidual": {
+            "count": 20,
+            "first": 0.008647763460915817,
+            "last": 0.004844815043205809,
+            "mean": 0.006600422833391388,
+            "min": 0.004844815043205809,
+            "max": 0.008647763460915817,
+            "span": 0.0038029484177100076,
+            "deltaEndStart": -0.0038029484177100076
+          },
+          "omegaResidual": {
+            "count": 20,
+            "first": 0.001323235194281781,
+            "last": 0.001173262436681578,
+            "mean": 0.001248582603711078,
+            "min": 0.001173262436681578,
+            "max": 0.001323235194281781,
+            "span": 0.000149972757600203,
+            "deltaEndStart": -0.000149972757600203
+          },
+          "maxRelDeltaNut": {
+            "count": 20,
+            "first": 0.0010639141903386578,
+            "last": 0.0006061422804192635,
+            "mean": 0.0008101249576845038,
+            "min": 0.0006061422804192635,
+            "max": 0.0010639141903386578,
+            "span": 0.0004577719099193943,
+            "deltaEndStart": -0.0004577719099193943
+          }
+        },
+        "w50": {
+          "requestedWindow": 50,
+          "actualWindow": 50,
+          "startIter": 462,
+          "endIter": 511,
+          "cd": {
+            "count": 50,
+            "first": 0.011859366016786844,
+            "last": 0.0118531955475979,
+            "mean": 0.011855989921599091,
+            "min": 0.0118531955475979,
+            "max": 0.011859366016786844,
+            "span": 0.000006170469188944427,
+            "deltaEndStart": -0.000006170469188944427
+          },
+          "cl": {
+            "count": 50,
+            "first": 0.4618386979285679,
+            "last": 0.46212241278376665,
+            "mean": 0.4619871890324798,
+            "min": 0.4618386979285679,
+            "max": 0.46212241278376665,
+            "span": 0.0002837148551987356,
+            "deltaEndStart": 0.0002837148551987356
+          },
+          "cm": {
+            "count": 50,
+            "first": 0.006166881144418558,
+            "last": 0.00617749844775803,
+            "mean": 0.006170839439433123,
+            "min": 0.00616684872227692,
+            "max": 0.00617749844775803,
+            "span": 0.000010649725481110678,
+            "deltaEndStart": 0.000010617303339472556
+          },
+          "momentumLinf": {
+            "count": 50,
+            "first": 7.316880237211517e-8,
+            "last": 5.039493815783919e-8,
+            "mean": 6.079256713754616e-8,
+            "min": 5.039493815783919e-8,
+            "max": 7.316880237211517e-8,
+            "span": 2.2773864214275982e-8,
+            "deltaEndStart": -2.2773864214275982e-8
+          },
+          "continuityResidual": {
+            "count": 50,
+            "first": 3.2538645442518437e-16,
+            "last": 3.5153329577768444e-16,
+            "mean": 3.651274028168252e-16,
+            "min": 2.763269394306375e-16,
+            "max": 4.631518856621557e-16,
+            "span": 1.8682494623151826e-16,
+            "deltaEndStart": 2.6146841352500067e-17
+          },
+          "kResidual": {
+            "count": 50,
+            "first": 0.01917104295617896,
+            "last": 0.004844815043205809,
+            "mean": 0.010777774061359989,
+            "min": 0.004844815043205809,
+            "max": 0.01917104295617896,
+            "span": 0.014326227912973152,
+            "deltaEndStart": -0.014326227912973152
+          },
+          "omegaResidual": {
+            "count": 50,
+            "first": 0.0013264442037130139,
+            "last": 0.001173262436681578,
+            "mean": 0.0013462791538118711,
+            "min": 0.001173262436681578,
+            "max": 0.001476343835338934,
+            "span": 0.000303081398657356,
+            "deltaEndStart": -0.00015318176703143583
+          },
+          "maxRelDeltaNut": {
+            "count": 50,
+            "first": 0.002444640130426347,
+            "last": 0.0006061422804192635,
+            "mean": 0.0013425551782450882,
+            "min": 0.0006061422804192635,
+            "max": 0.002444640130426347,
+            "span": 0.0018384978500070835,
+            "deltaEndStart": -0.0018384978500070835
+          }
+        },
+        "w100": {
+          "requestedWindow": 100,
+          "actualWindow": 100,
+          "startIter": 412,
+          "endIter": 511,
+          "cd": {
+            "count": 100,
+            "first": 0.011860270633381374,
+            "last": 0.0118531955475979,
+            "mean": 0.0118582680197526,
+            "min": 0.0118531955475979,
+            "max": 0.011860913930800375,
+            "span": 0.000007718383202475268,
+            "deltaEndStart": -0.000007075085783474558
+          },
+          "cl": {
+            "count": 100,
+            "first": 0.46142261251573563,
+            "last": 0.46212241278376665,
+            "mean": 0.4618110610100819,
+            "min": 0.46142261251573563,
+            "max": 0.46212241278376665,
+            "span": 0.0006998002680310145,
+            "deltaEndStart": 0.0006998002680310145
+          },
+          "cm": {
+            "count": 100,
+            "first": 0.006149513438864845,
+            "last": 0.00617749844775803,
+            "mean": 0.006164788566061049,
+            "min": 0.006149513438864845,
+            "max": 0.00617749844775803,
+            "span": 0.000027985008893185136,
+            "deltaEndStart": 0.000027985008893185136
+          },
+          "momentumLinf": {
+            "count": 100,
+            "first": 1.0885302469021247e-7,
+            "last": 5.039493815783919e-8,
+            "mean": 7.533243810676409e-8,
+            "min": 5.039493815783919e-8,
+            "max": 1.0885302469021247e-7,
+            "span": 5.845808653237328e-8,
+            "deltaEndStart": -5.845808653237328e-8
+          },
+          "continuityResidual": {
+            "count": 100,
+            "first": 7.45392936053962e-16,
+            "last": 3.5153329577768444e-16,
+            "mean": 5.143303426698019e-16,
+            "min": 2.763269394306375e-16,
+            "max": 7.45392936053962e-16,
+            "span": 4.690659966233246e-16,
+            "deltaEndStart": -3.9385964027627755e-16
+          },
+          "kResidual": {
+            "count": 100,
+            "first": 0.039117874956003315,
+            "last": 0.004844815043205809,
+            "mean": 0.021674225361346066,
+            "min": 0.004844815043205809,
+            "max": 0.0415631091454794,
+            "span": 0.03671829410227359,
+            "deltaEndStart": -0.034273059912797506
+          },
+          "omegaResidual": {
+            "count": 100,
+            "first": 0.0019602251799735746,
+            "last": 0.001173262436681578,
+            "mean": 0.0014175967488158064,
+            "min": 0.0011724515640598129,
+            "max": 0.0019602251799735746,
+            "span": 0.0007877736159137617,
+            "deltaEndStart": -0.0007869627432919965
+          },
+          "maxRelDeltaNut": {
+            "count": 100,
+            "first": 0.006171200744712739,
+            "last": 0.0006061422804192635,
+            "mean": 0.0029805294013200583,
+            "min": 0.0006061422804192635,
+            "max": 0.006171200744712739,
+            "span": 0.0055650584642934755,
+            "deltaEndStart": -0.0055650584642934755
+          }
+        }
+      },
+      "iterativeStatus": "ITERATIVE_CONVERGENCE_PARTIAL",
+      "checks": {
+        "momOk": true,
+        "contOk": true,
+        "turbOk": true,
+        "cdStabOk": true,
+        "clStabOk": true,
+        "solverConverged": false
+      }
+    }
+  ],
+  "limitations": [
+    "Why status is ITERATIVE_CONVERGENCE_PARTIAL instead of ITERATIVE_CONVERGENCE_VERIFIED: although all four primary LINEAR_UPWIND cases satisfied every PDE, turbulence, and terminal-window force stability criterion, Fvm3DNavierStokesSolver still reports terminalState=MAX_ITERATIONS_REACHED due to LEGACY_HAS_DEGENERATE_CELLS (maxAspectRatio=3999.99 on thin h1=5e-5 boundary-layer cells), and TVD / SST-TVD runs remained unconverged in k/omega at 500-650 iterations.",
+    "Sharp-TE AoA=10.12 nx=60 at 800-1000 iterations exceeds single-command wall-clock budget (360s) and was not executed."
+  ]
+}

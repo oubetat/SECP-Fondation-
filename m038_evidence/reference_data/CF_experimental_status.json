@@ -1,0 +1,9 @@
+{
+  "recordId": "M038_REF_CF_STATUS",
+  "observable": "Surface skin-friction distribution Cf(x/c)",
+  "status": "REFERENCE_DATA_UNAVAILABLE",
+  "sourceUrl": "https://tmbwg.github.io/turbmodels/naca0012_val.html",
+  "upstreamPageSha256": "1aefab52ef9b079ecc9f0dbf3426cec68f32458216ea7fb25d14d2d3701ff400",
+  "verbatimNoteFromTmr": "There are no known surface skin friction data available for this case for validation.",
+  "auxiliarySanityCorrelationNote": "Empirical turbulent flat-plate skin-friction correlation (Prandtl/Schlichting Cf(x) = 0.058 * Re_x^(-0.2), C_f,mean = 0.074 * Re^(-0.2) - 1740/Re or Schlichting 0.455/(log10(Re))^2.58) may be shown strictly as an auxiliary physical sanity indicator and NEVER as NACA0012 experimental validation ground truth."
+}

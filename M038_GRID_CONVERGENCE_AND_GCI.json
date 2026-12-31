@@ -1,0 +1,268 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M038",
+  "timestampIso": "2026-12-31T10:08:07.928Z",
+  "strictNoClampingPolicy": "Observed order p is NEVER clamped; oscillatory sequences are explicitly reported GCI_INVALID.",
+  "studies": [
+    {
+      "studyId": "SELF_SIMILAR_OGRID_AOA0_CD",
+      "observable": "CD",
+      "note": "Oscillatory because y+Mean traverses buffer layer 24.27 -> 17.31 -> 12.72 across AUTOMATIC_ALL_YPLUS blending.",
+      "grids": [
+        {
+          "id": "gci_aoa0_G3_coarse",
+          "numCells": 1254,
+          "value": 0.010467077278133011
+        },
+        {
+          "id": "gci_aoa0_G2_medium",
+          "numCells": 2538,
+          "value": 0.010189236478515435
+        },
+        {
+          "id": "gci_aoa0_G1_fine",
+          "numCells": 4940,
+          "value": 0.01070123509650331
+        }
+      ],
+      "f3": 0.010467077278133011,
+      "f2": 0.010189236478515435,
+      "f1": 0.01070123509650331,
+      "r32": 1.4226466339102188,
+      "r21": 1.39513959860868,
+      "eps32": 0.0002778407996175767,
+      "eps21": -0.0005119986179878758,
+      "convergenceType": "OSCILLATORY_CONVERGENCE",
+      "observedOrderP": null,
+      "phiExt21": null,
+      "approxRelErr21Pct": 4.784481542277062,
+      "gciFinePct": null,
+      "gciFineAbs": null,
+      "empiricalGridSpreadHalfBand": 0.0002559993089939379,
+      "gciStatus": "GCI_INVALID"
+    },
+    {
+      "studyId": "SELF_SIMILAR_OGRID_AOA0_CDP",
+      "observable": "CDp",
+      "note": "Oscillatory across buffer-layer y+ regime.",
+      "grids": [
+        {
+          "id": "gci_aoa0_G3_coarse",
+          "numCells": 1254,
+          "value": 0.0031435822867173883
+        },
+        {
+          "id": "gci_aoa0_G2_medium",
+          "numCells": 2538,
+          "value": 0.0028974669505693867
+        },
+        {
+          "id": "gci_aoa0_G1_fine",
+          "numCells": 4940,
+          "value": 0.0033055953183495474
+        }
+      ],
+      "f3": 0.0031435822867173883,
+      "f2": 0.0028974669505693867,
+      "f1": 0.0033055953183495474,
+      "r32": 1.4226466339102188,
+      "r21": 1.39513959860868,
+      "eps32": 0.00024611533614800167,
+      "eps21": -0.0004081283677801607,
+      "convergenceType": "OSCILLATORY_CONVERGENCE",
+      "observedOrderP": null,
+      "phiExt21": null,
+      "approxRelErr21Pct": 12.346592019737471,
+      "gciFinePct": null,
+      "gciFineAbs": null,
+      "empiricalGridSpreadHalfBand": 0.00020406418389008036,
+      "gciStatus": "GCI_INVALID"
+    },
+    {
+      "studyId": "SELF_SIMILAR_OGRID_AOA0_CDV",
+      "observable": "CDv",
+      "note": "Oscillatory across buffer-layer y+ regime.",
+      "grids": [
+        {
+          "id": "gci_aoa0_G3_coarse",
+          "numCells": 1254,
+          "value": 0.007323494991415622
+        },
+        {
+          "id": "gci_aoa0_G2_medium",
+          "numCells": 2538,
+          "value": 0.007291769527946049
+        },
+        {
+          "id": "gci_aoa0_G1_fine",
+          "numCells": 4940,
+          "value": 0.007395639778153764
+        }
+      ],
+      "f3": 0.007323494991415622,
+      "f2": 0.007291769527946049,
+      "f1": 0.007395639778153764,
+      "r32": 1.4226466339102188,
+      "r21": 1.39513959860868,
+      "eps32": 0.00003172546346957329,
+      "eps21": -0.00010387025020771549,
+      "convergenceType": "OSCILLATORY_CONVERGENCE",
+      "observedOrderP": null,
+      "phiExt21": null,
+      "approxRelErr21Pct": 1.4044795761218847,
+      "gciFinePct": null,
+      "gciFineAbs": null,
+      "empiricalGridSpreadHalfBand": 0.000051935125103857744,
+      "gciStatus": "GCI_INVALID"
+    },
+    {
+      "studyId": "STREAMWISE_NX_H5E5_AOA0_CD",
+      "observable": "CD",
+      "note": "Fixed wall-normal h1=5e-5 (y+Mean~6.6), uniform streamwise refinement nx=40->60->80.",
+      "grids": [
+        {
+          "id": "nx_aoa0_nx40_h5e-5",
+          "numCells": 2255,
+          "value": 0.011243698670640736
+        },
+        {
+          "id": "nx_aoa0_nx60_h5e-5",
+          "numCells": 3355,
+          "value": 0.011052685166753715
+        },
+        {
+          "id": "nx_aoa0_nx80_h5e-5",
+          "numCells": 4455,
+          "value": 0.010959195201487087
+        }
+      ],
+      "f3": 0.011243698670640736,
+      "f2": 0.011052685166753715,
+      "f1": 0.010959195201487087,
+      "r32": 1.2197560731756085,
+      "r21": 1.1523319193960637,
+      "eps32": 0.00019101350388702094,
+      "eps21": 0.00009348996526662746,
+      "convergenceType": "MONOTONIC_CONVERGING",
+      "observedOrderP": 2.193637217538574,
+      "phiExt21": 0.010702939702852412,
+      "approxRelErr21Pct": 0.8530732736099228,
+      "gciFinePct": 2.922836644518174,
+      "gciFineAbs": 0.0003203193732933419,
+      "gciStatus": "GCI_VALID"
+    },
+    {
+      "studyId": "STREAMWISE_NX_H5E5_AOA0_CDV",
+      "observable": "CDv",
+      "note": "Fixed wall-normal h1=5e-5, streamwise refinement nx=40->60->80.",
+      "grids": [
+        {
+          "id": "nx_aoa0_nx40_h5e-5",
+          "numCells": 2255,
+          "value": 0.007998816582233588
+        },
+        {
+          "id": "nx_aoa0_nx60_h5e-5",
+          "numCells": 3355,
+          "value": 0.007799525270408913
+        },
+        {
+          "id": "nx_aoa0_nx80_h5e-5",
+          "numCells": 4455,
+          "value": 0.00770959081544722
+        }
+      ],
+      "f3": 0.007998816582233588,
+      "f2": 0.007799525270408913,
+      "f1": 0.00770959081544722,
+      "r32": 1.2197560731756085,
+      "r21": 1.1523319193960637,
+      "eps32": 0.00019929131182467533,
+      "eps21": 0.00008993445496169317,
+      "convergenceType": "MONOTONIC_CONVERGING",
+      "observedOrderP": 2.659985488023253,
+      "phiExt21": 0.00751328202621088,
+      "approxRelErr21Pct": 1.166526954731465,
+      "gciFinePct": 3.1828665414221655,
+      "gciFineAbs": 0.00024538598654542585,
+      "gciStatus": "GCI_NON_ASYMPTOTIC"
+    },
+    {
+      "studyId": "STREAMWISE_NX_H5E5_AOA0_TE_BASE",
+      "observable": "CD_TE_base",
+      "note": "Blunt-TE pressure drag drops monotonically with streamwise/TE shoulder refinement (nx=40->60->80).",
+      "grids": [
+        {
+          "id": "nx_aoa0_nx40_h5e-5",
+          "numCells": 2255,
+          "value": 0.0018803766733858042
+        },
+        {
+          "id": "nx_aoa0_nx60_h5e-5",
+          "numCells": 3355,
+          "value": 0.0013251380958042636
+        },
+        {
+          "id": "nx_aoa0_nx80_h5e-5",
+          "numCells": 4455,
+          "value": 0.001035539265165012
+        }
+      ],
+      "f3": 0.0018803766733858042,
+      "f2": 0.0013251380958042636,
+      "f1": 0.001035539265165012,
+      "r32": 1.2197560731756085,
+      "r21": 1.1523319193960637,
+      "eps32": 0.0005552385775815405,
+      "eps21": 0.0002895988306392517,
+      "convergenceType": "MONOTONIC_CONVERGING",
+      "observedOrderP": 1.8270242824920078,
+      "phiExt21": 0.00005616528855037925,
+      "approxRelErr21Pct": 27.965992249758337,
+      "gciFinePct": 118.22028501963308,
+      "gciFineAbs": 0.0012242174707682912,
+      "gciStatus": "GCI_VALID"
+    }
+  ],
+  "liftingTwoGridSensitivities": {
+    "aoa4p06_nx40_vs_nx60": {
+      "cl40": 0.47130464396816923,
+      "cl60": 0.4598622428690796,
+      "deltaCl": -0.011442401099089616,
+      "cd40": 0.014054207751271143,
+      "cd60": 0.013398897622863946,
+      "deltaCd": -0.0006553101284071973
+    },
+    "aoa10p12_nx40_vs_nx60": {
+      "cl40": 1.1156502571799807,
+      "cl60": 1.0630128153629574,
+      "deltaCl": -0.052637441817023234,
+      "cd40": 0.036530769471952655,
+      "cd60": 0.036720328965612746,
+      "deltaCd": 0.00018955949366009084
+    }
+  },
+  "farfieldExtentSweepAoa10p12": {
+    "R10c": {
+      "numCells": 1886,
+      "cl": 1.0958981862082406,
+      "cd": 0.03690343211209506,
+      "cdP": 0.03179416325562484,
+      "cdV": 0.005109268856470181
+    },
+    "R30c": {
+      "numCells": 2132,
+      "cl": 1.0857669708052056,
+      "cd": 0.04227524778898222,
+      "cdP": 0.03763121397498692,
+      "cdV": 0.0046440338139953075
+    },
+    "R50c": {
+      "numCells": 2255,
+      "cl": 1.0638581529645925,
+      "cd": 0.04818570266405632,
+      "cdP": 0.043721511073262644,
+      "cdV": 0.004464191590793661
+    },
+    "interpretation": "Increasing R at fixed nx=40 monotonically degrades CD (0.03690 -> 0.04228 -> 0.04819) and CL (1.0959 -> 1.0639) because outer O-grid cells stretch radially without point-vortex circulation BC or wake alignment."
+  }
+}

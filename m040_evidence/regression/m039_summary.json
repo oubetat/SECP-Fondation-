@@ -1,0 +1,20 @@
+{
+  "id": "m039",
+  "file": "src/engine/validation/__tests__/Phase4Mission039CausalDragRemediation.test.ts",
+  "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission039CausalDragRemediation.test.ts",
+  "exitCode": 1,
+  "durationMs": 1774,
+  "numTotalTests": 6,
+  "numPassedTests": 5,
+  "numFailedTests": 1,
+  "failedTests": [
+    {
+      "name": "Phase 4 Mission M039 — Causal Drag Discrepancy Remediation & Fail-Closed Evidence Contract M39-05: Zero production source drift and all frozen governance invariants preserved",
+      "title": "M39-05: Zero production source drift and all frozen governance invariants preserved",
+      "failureMessages": [
+        "AssertionError: expected 'cced3b72e10351f8c4e4ba5bdae20ec08822f…' to be '6093b9b997bcbd9df87fb02b549f08abc6d20…' // Object.is equality\n    at /app/applet/src/engine/validation/__tests__/Phase4Mission039CausalDragRemediation.test.ts:91:34\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:2"
+      ]
+    }
+  ],
+  "notes": "EXPECTED_M040_AUTHORIZED_SOURCE_PATCH_SUPERSESSION"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "m033",
+  "file": "src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts",
+  "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts",
+  "exitCode": 1,
+  "durationMs": 54813,
+  "numTotalTests": 4,
+  "numPassedTests": 3,
+  "numFailedTests": 1,
+  "failedTests": [
+    {
+      "name": "Phase 4 Mission M033 — NACA0012 GCI True Closure & Wall-Treatment Repair M33-02: Repaired self-similar family Fam30_40_52 achieves exact g^nJ invariance, r >= 1.30, gEff <= 1.30, and maxNO spread <= 5 deg",
+      "title": "M33-02: Repaired self-similar family Fam30_40_52 achieves exact g^nJ invariance, r >= 1.30, gEff <= 1.30, and maxNO spread <= 5 deg",
+      "failureMessages": [
+        "AssertionError: expected 9.622072238550757 to be less than or equal to 5\n    at /app/applet/src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts:237:25\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZi"
+      ]
+    }
+  ],
+  "notes": "DOCUMENTED_PREEXISTING_M037_BASELINE_DELTA"
+}

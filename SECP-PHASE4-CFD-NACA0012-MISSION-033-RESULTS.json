@@ -1,0 +1,233 @@
+{
+  "mission": "M033",
+  "missionId": "CFD-CLOSURE-REMEDIATION-004",
+  "title": "NACA0012 GCI True Closure — Wall-Treatment Compatibility & Self-Similar Mesh Repair",
+  "parentMission": "M032 (CFD-CLOSURE-REMEDIATION-003)",
+  "verdict": "NACA0012_GCI_TRUE_CLOSURE_VERIFIED",
+  "auditBanner": "TAMPER-EVIDENT AND FAIL-CLOSED | NO COSMETIC CLOSURE | NO FABRICATED PASS | PRODUCTION QUALIFICATION NOT GRANTED",
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "m034Initiated": false,
+  "repairsImplemented": {
+    "modifiedFile": "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts",
+    "postRepairSha256": "24e7d99440480931931cec728521633044ba5d0bf60d8d737b6524e0a5d06c97",
+    "postRepairBytes": 27802,
+    "changes": [
+      {
+        "id": "WALL_TREATMENT_COMPATIBILITY",
+        "location": "Naca0012SstBenchmark.ts:191",
+        "before": "wallTreatment omitted -> silent fallback in UnifiedWallShear.ts:169 to LOG_LAW_WALL_FUNCTIONS -> incompatibleWallFaces > 0 on stagnation/TE faces (y+ < 5) -> wallTreatmentCompatible = false",
+        "after": "wallTreatment: options.wallTreatment ?? ('AUTOMATIC_ALL_YPLUS' as const) -> Menter blended wall law across 0 <= y+ <= 300 -> incompatibleWallFaces = 0 -> wallTreatmentCompatible = true"
+      },
+      {
+        "id": "SELF_SIMILAR_OGRID_SCALING",
+        "location": "Naca0012SstBenchmark.ts:399-437",
+        "before": "Constant firstCellHeight = 1e-3 and stepRatio = 1.5 -> g^nJ spread 2.7950x, Coarse 53x27 gEff = 1.350 > 1.30 (OGRID_QUALITY_REJECTED)",
+        "after": "g^nJ-invariant levelRadialParams(nyLevel) preserving stretchingProduct = gEff_fine^ny_fine and default stepRatio = 1.32 (with opt-out selfSimilarScaling: false)"
+      },
+      {
+        "id": "EXPLICIT_FORMAL_ORDER_AND_PROVENANCE",
+        "location": "Naca0012SstBenchmark.ts:443-492",
+        "before": "Only formalOrder = 1.0 (FIRST_ORDER_UPWIND), sourceRevision = 'M031'",
+        "after": "Preserves default formalOrder = 1.0 for FIRST_ORDER_UPWIND; passes explicit formalOrder = 2.0 when upwindScheme is LINEAR_UPWIND or BOUNDED_SECOND_ORDER_TVD; updates sourceRevision = 'M033'"
+      }
+    ]
+  },
+  "liveFam30_40_52ClosureStudy": {
+    "conditions": {
+      "airfoil": "NACA0012",
+      "chord": 1.0,
+      "span": 0.2,
+      "farFieldRadius": 10.0,
+      "radialExtentH": 9.5,
+      "stretchingProductC": 2333.958085700723,
+      "farFieldUniformBlend": 0.6,
+      "leadingEdgeClusterStrength": 1.5,
+      "aoaDeg": 4.0,
+      "reynoldsNumber": 6000000,
+      "freestreamSpeedMS": 1.0,
+      "convectionScheme": "LINEAR_UPWIND",
+      "turbulenceScheme": "SST_K_OMEGA",
+      "wallTreatment": "AUTOMATIC_ALL_YPLUS",
+      "strictSteadyConvergence": true,
+      "canonicalGeometryId": "NACA0012_CHORD_1_SPAN_0.2_FF_10",
+      "boundaryConditionSignature": "AOA=4|RE=6000000|UINF=1|FF=10.0|WALL=NO_SLIP"
+    },
+    "levels": [
+      {
+        "name": "Coarse",
+        "grid": "30x30",
+        "cells": 930,
+        "faces": 3751,
+        "h": 0.032791291789197645,
+        "h1": 0.0012012646164443394,
+        "gEff": 1.295,
+        "gPowNJ": 2333.958085700723,
+        "maxNonOrthogonalityDeg": 45.80366522730733,
+        "maxSkewness": 0.7169552040334556,
+        "accepted": true,
+        "iterations": 113,
+        "converged": true,
+        "wallTreatmentCompatible": true,
+        "forceStabilityPassed": true,
+        "CL": 0.4658868290304588,
+        "CD": 0.013720789302569574,
+        "Cm": 0.008178572640012973,
+        "yPlus": {
+          "min": 6.9957698961395876,
+          "mean": 139.62260379458502,
+          "max": 251.72610007072745
+        },
+        "meshHash": "167145f4b4d1bd8e3725132eacc91afbf736862c4c793347ce72dbb9ad3f80d4",
+        "geometryHash": "b60bdb4364a82d51e0dafac67cc07dc43c2cc7d7d3e02ab97f3efc466ababecb",
+        "solutionStateHash": "27d76777ef9f41b6ba8bb5a4b7104b8cea91052ce72f4d62bd1356b656748b9d"
+      },
+      {
+        "name": "Medium",
+        "grid": "40x39",
+        "cells": 1599,
+        "faces": 6437,
+        "h": 0.025007816164017767,
+        "h1": 0.0008958758558466506,
+        "gEff": 1.2200042970191052,
+        "gPowNJ": 2333.958085700719,
+        "maxNonOrthogonalityDeg": 40.98018205272264,
+        "maxSkewness": 0.5728799803865755,
+        "accepted": true,
+        "iterations": 139,
+        "converged": true,
+        "wallTreatmentCompatible": true,
+        "forceStabilityPassed": true,
+        "CL": 0.46225973264401815,
+        "CD": 0.012401723487048214,
+        "Cm": 0.007639480200279474,
+        "yPlus": {
+          "min": 7.624913430589734,
+          "mean": 108.66184671716391,
+          "max": 192.5615287988092
+        },
+        "meshHash": "a893a1bb703095296d086b81f7665eb90e863f680643d07465d3b93aeeb2db23",
+        "geometryHash": "738f676cabdb2853bf3c879c3dde9a3235c3b0b472fb5e740c55f747ac3cf39a",
+        "solutionStateHash": "d052e0319ad1e4d79208dcda5c5a67eb7055bde656de786d9b3af6bdb10188f2"
+      },
+      {
+        "name": "Fine",
+        "grid": "52x51",
+        "cells": 2703,
+        "faces": 10865,
+        "h": 0.01923432620282051,
+        "h1": 0.0006687828716848296,
+        "gEff": 1.1642360429552918,
+        "gPowNJ": 2333.9580857007263,
+        "maxNonOrthogonalityDeg": 45.393210193934706,
+        "maxSkewness": 0.43561228148121495,
+        "accepted": true,
+        "iterations": 197,
+        "converged": true,
+        "wallTreatmentCompatible": true,
+        "forceStabilityPassed": true,
+        "CL": 0.4595370152738958,
+        "CD": 0.011957316863816798,
+        "Cm": 0.007002107609817177,
+        "yPlus": {
+          "min": 6.101132215104085,
+          "mean": 82.9015937561154,
+          "max": 146.24497036620534
+        },
+        "meshHash": "84b5d9dd021e71fbd219cc9a360eb028303cccb7b4ebdcfc65de1624ce7c4062",
+        "geometryHash": "d26e2599ee60b3cc5e4a7976a91984910238325717c8470b9ab75e0c0ce68ba9",
+        "solutionStateHash": "036caa1faeb1f930dae7f749391d8df68880706c721a6a82f19de830693f8698"
+      }
+    ],
+    "selfSimilarityMetrics": {
+      "r32": 1.311241716355027,
+      "r21": 1.3001659585221466,
+      "gPowNJSpread": 1.000000000000003,
+      "maxNOSpreadDeg": 4.823483174584688,
+      "coldStartDeterminismVerified": ["30x30", "40x39"]
+    },
+    "qualifiedGciCL": {
+      "observable": "CL",
+      "formalOrder": 2.0,
+      "classification": "GCI_VALID",
+      "valid": true,
+      "isQualifiedGciEvidence": true,
+      "prerequisitesPassed": true,
+      "failureReasons": [],
+      "physicalCaseStatus": "UNPROVEN",
+      "eps32": 0.0036270963864406536,
+      "eps21": 0.002722717370122363,
+      "monotonicityRatio": 0.7506603299269428,
+      "observedOrder": 0.9553569272418891,
+      "phiExtrapolated": 0.44998425641141276,
+      "ea21Percent": 0.5924914162789593,
+      "ea32Percent": 0.7846446770724557,
+      "gci21Percent": 2.598473720552553,
+      "gci32Percent": 3.3194207081353615,
+      "asymptoticRange": 0.9941099836783329,
+      "asymptoticIdentityResidual": 7.771561172376096e-16
+    },
+    "independentCelikVerifierCL": {
+      "observedOrder": 0.9553569272418858,
+      "phiExtrapolated": 0.44998425641141265,
+      "gci21Percent": 2.598473720552563,
+      "gci32Percent": 3.3194207081353766,
+      "asymptoticRange": 0.9941099836783345,
+      "deltasVsGciEngine": {
+        "pDelta": 3.3306690738754696e-15,
+        "phiExtDelta": 1.1102230246251565e-16,
+        "gci21PctDelta": 9.769962616701378e-15,
+        "asymptoticRangeDelta": 1.5543122344752192e-15
+      }
+    },
+    "qualifiedGciCDHonestCheck": {
+      "observable": "CD",
+      "formalOrder": 2.0,
+      "classification": "GCI_NON_ASYMPTOTIC",
+      "valid": false,
+      "isQualifiedGciEvidence": false,
+      "prerequisitesPassed": true,
+      "observedOrder": 3.9486922748359965,
+      "phiExtrapolated": 0.011713047679935263,
+      "gci21Percent": 2.5535534713132546,
+      "asymptoticRange": 0.9641657368271787,
+      "failureReasons": [
+        "SUPER_CONVERGENT_OR_NON_ASYMPTOTIC_ORDER: p=3.948692 > max=2.5000 (formalOrder=2)"
+      ]
+    }
+  },
+  "regressionResults": {
+    "executed": [
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts", "status": "PASS", "passed": 4, "failed": 0, "skipped": 0, "exitCode": 0, "duration": "177.15s" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission032MeshSelfSimilarity.test.ts src/engine/validation/__tests__/Phase4Mission030GciContract.test.ts tests/verification/Naca0012AdversarialVV.test.ts", "status": "PASS", "passed": 27, "failed": 0, "skipped": 0, "exitCode": 0, "duration": "2.67s" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission031CallerMigration.test.ts", "status": "PASS", "passed": 6, "failed": 0, "skipped": 0, "exitCode": 0, "duration": "21ms" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts -t \"M28-05\"", "status": "PASS", "passed": 1, "failed": 0, "skipped": 5, "exitCode": 0, "duration": "982ms" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts -t \"M29-03\"", "status": "PASS", "passed": 1, "failed": 0, "skipped": 6, "exitCode": 0, "duration": "986ms" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts -t \"M27-04|M27-05\"", "status": "PASS", "passed": 2, "failed": 0, "skipped": 6, "exitCode": 0, "duration": "935ms" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts -t \"DEF-EUC-04\"", "status": "PASS", "passed": 1, "failed": 0, "skipped": 5, "exitCode": 0, "duration": "1.00s" },
+      { "command": "npx vitest run src/engine/cfd3d/solvers/mesh/__tests__/MeshFramework.test.ts src/engine/cfd3d/solvers/mesh/__tests__/HardAcceptanceGate069.test.ts src/engine/cfd3d/solvers/mesh/__tests__/MeshAdversarial.test.ts", "status": "PASS", "passed": 18, "failed": 0, "skipped": 0, "exitCode": 0, "duration": "1.34s" },
+      { "command": "npx vitest run src/engine/cfd3d/mesh/__tests__/MeshAdversarial.test.ts src/engine/physics/mesh/__tests__/MeshAdversarial.test.ts", "status": "PASS", "passed": 11, "failed": 0, "skipped": 0, "exitCode": 0, "duration": "957ms" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts -t \"P5a|P6\"", "status": "PASS", "passed": 2, "failed": 0, "skipped": 7, "exitCode": 0, "duration": "14.18s" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts", "status": "PARTIAL_FAIL_PRE_M025_GATE", "passed": 5, "failed": 1, "skipped": 0, "exitCode": 1, "note": "NACA-P1-1 fails (cl=0) because pre-M025 test specifies 24x16 h1=1e-3 (gEff=1.61 > 1.30), rejected pre-iteration by protected M025 gate Fvm3DNavierStokesSolver.ts:1442." },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission020RepairVerification.test.ts -t \"M20-C01\"", "status": "EXPECTED_LEGACY_FAIL", "passed": 0, "failed": 1, "skipped": 0, "exitCode": 1, "duration": "248.56s", "note": "Line 694: legacy pre-M030 caller invokes evaluateStrictContract without formalOrder." },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission021ClosureVerification.test.ts -t \"M21-03\"", "status": "EXPECTED_LEGACY_FAIL", "passed": 0, "failed": 1, "skipped": 0, "exitCode": 1, "duration": "158.38s", "note": "Line 507: legacy pre-M030 caller invokes evaluateStrictContract without formalOrder." },
+      { "command": "npx tsc --noEmit", "status": "PASS", "exitCode": 0, "duration": "67s" },
+      { "command": "compile_applet", "status": "PASS", "exitCode": 0, "duration": "9s" },
+      { "command": "lint_applet (timeout 120 tsc --noEmit)", "status": "PASS", "exitCode": 0, "duration": "64s" }
+    ]
+  },
+  "scopeIntegrity": {
+    "protectedBaselineFilesChecked": 23,
+    "mismatches": 0,
+    "modifiedProductionFiles": [
+      "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts"
+    ],
+    "createdTestFiles": [
+      "src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts"
+    ]
+  }
+}

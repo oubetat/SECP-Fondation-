@@ -1,0 +1,90 @@
+{
+  "mission": "M039",
+  "missionTitle": "CAUSAL DRAG DISCREPANCY REMEDIATION & EVIDENCE-BASED CLOSURE",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "runId": "M039-SYNTH-2026-12-31T11-29-49-199Z",
+  "timestampIso": "2026-12-31T11:29:49.199Z",
+  "inputHashes": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+    "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+    "src/engine/benchmark/cfd/NasaTmrLadsonForceReferenceData.ts": "d95bb9114ca86ffdea08527363fbc93a1d17ef4388021a9456af10aa31bfd51d",
+    "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+    "M039_BASELINE_REPRODUCTION.json": "c53009e7152ce805059497bb7ccbf5cf0859ccf4c05e6c02868f6e2d1a1cc922",
+    "M039_FORCE_REFERENCE_AUDIT.json": "680094c160a99bba44dd74c9e4e7610cae27a61c14b35299dffbd9d5314f8ab4",
+    "M039_CAUSAL_ISOLATION_MATRIX.json": "c8a63a356e09da7bd210a9c410f092fa5cdecc4b234e93595b96f81b13f2a382",
+    "M039_EXPERIMENTAL_DATA_PROVENANCE.json": "19b63d729f615d7cb36ed22d3aba28bb821ab0587ffcb67369c8e3cceac38285",
+    "M039_UNCERTAINTY_BUDGET.json": "53fbc23696c86c73a3f7a9edd480ee1c6847c4a4e78c3ae2826ee05e563314dc",
+    "M039_PATCH_DIFF_AND_HASH_MANIFEST.json": "2c1cf7920568a37e2e62d8ce1ccf45e32de503dd27ef7b4e3b77ef4fc1c3f5a5",
+    "M039_INDEPENDENT_VERIFICATION_REPORT.json": "443e4ed296a2cb448cd2062851309e423c062c0c280fe8c4d3c756473562ce15"
+  },
+  "evidenceReferences": [
+    "M039_BASELINE_REPRODUCTION.json",
+    "M039_FORCE_REFERENCE_AUDIT.json",
+    "M039_CAUSAL_ISOLATION_MATRIX.json",
+    "M039_EXPERIMENTAL_DATA_PROVENANCE.json",
+    "M039_UNCERTAINTY_BUDGET.json",
+    "M039_PATCH_DIFF_AND_HASH_MANIFEST.json",
+    "M039_INDEPENDENT_VERIFICATION_REPORT.json",
+    "M039_REGRESSION_REPORT.json"
+  ],
+  "status": "PHYSICAL_MODEL_DISCREPANCY_CONFIRMED",
+  "verdict": "PHYSICAL_MODEL_DISCREPANCY_CONFIRMED",
+  "causalTokens": {
+    "C1_TRAILING_EDGE": "TE_CAUSALITY_CONFIRMED",
+    "C2_FARFIELD": "FARFIELD_CAUSALITY_UNPROVEN",
+    "C3_TURBULENCE": "TURBULENCE_CAUSALITY_UNPROVEN",
+    "C4_DISCRETIZATION": "DISCRETIZATION_CAUSALITY_CONFIRMED"
+  },
+  "frozenInvariants": {
+    "allPreserved": true,
+    "details": {
+      "OGRID_DEFAULT_LIMITS": {
+        "maxNonOrthogonalityDeg": 70,
+        "maxSkewness": 4,
+        "maxEffectiveGrowthRate": 1.3,
+        "maxCellClosureError": 1e-9,
+        "allMatch": true
+      },
+      "productionCapableFalsePresent": true,
+      "physicalQualificationNotProvenPresent": true,
+      "thermalQualificationUnprovenPresent": true,
+      "defaultConvectionSchemeFirstOrderUpwind": true
+    }
+  },
+  "productionPatchesApplied": 0,
+  "productionCapable": false,
+  "physicalQualification": "NOT_PROVEN",
+  "thermalQualification": "UNPROVEN",
+  "regressionSummary": {
+    "suitesExecuted": 12,
+    "suitesExpected": 12,
+    "suitesExitedZero": 9,
+    "totalTests": 80,
+    "totalPassed": 74,
+    "totalFailed": 6,
+    "m038BaselineFailed": 6,
+    "m039IntroducedFailures": 0,
+    "preexistingLegacyBaselineFailures": 6
+  },
+  "keyConclusions": [
+    "M038 baseline reproduced bit-for-bit across all 5 representative cases (63/63 M038 manifest hashes verified, 0 mismatches).",
+    "Phase B force integration, normal orientation, closure (~3.5e-18), sign, and reference normalization passed with no defects; zero-gradient vs linear wall pressure extrapolation changes CD by at most 1.40e-4 (1.40 drag counts at AoA=10.12 deg, 0.06 counts at AoA=0 deg).",
+    "C4 (Discretization, Limiter Dissipation & Iterative Non-Convergence) is CONFIRMED as the primary dominant cause: FOU vs LUD spans 194 drag counts at AoA=0 deg and 738 drag counts at AoA=10.12 deg; extending LUD at AoA=10.12 deg from it=320 to it=600 dropped CD by 41.18 counts while still unconverged; SST silently falls back to FOU under LINEAR_UPWIND; LAMINAR (nut=0) still exhibits 15.45 counts of non-base pressure drag.",
+    "C1 (Trailing-Edge Geometry) is CONFIRMED as a partial secondary contributor: sharp TE (2.5e-4c) removes 12.64 to 20.76 drag counts of base drag across AoA=0, 4.06, and 10.12 deg, leaving +18.3% to +198.5% drag excess vs Ladson TM-4074.",
+    "C2 (Farfield Extent/Circulation BC) is UNPROVEN: point-vortex BC lowers CD by 29.15 counts at R=10c but raises CD by 4.59 counts at R=30c at fixed it=300, confirming slow iterative relaxation confounds domain-size drift.",
+    "C3 (Turbulence Model) is UNPROVEN as primary drag cause: SST matches Menter 2003, wall modes agree within 1.9 counts at AoA=0 deg, and LAMINAR still shows large spurious pressure drag; separate legacy K_EPSILON clipping defect (nutMax/mu=33917.1) is recorded out-of-scope.",
+    "No speculative production code patches were applied; all frozen governance invariants remain intact and fail-closed."
+  ],
+  "limitations": [
+    "Physical validation against Ladson NASA TM-4074 remains NOT_PROVEN.",
+    "Formal GUM expanded uncertainty is UNCERTAINTY_INPUT_MISSING; Cf and AoA=4 deg Cp remain REFERENCE_DATA_UNAVAILABLE.",
+    "Workspace lacks .git metadata; canonical state is tracked via SHA-256 manifests."
+  ]
+}

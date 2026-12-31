@@ -1,0 +1,496 @@
+{
+  "mission": "M039",
+  "phase": "PHASE_A_BASELINE_REPRODUCTION",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "runId": "M039-AB-2026-12-31T10-49-40-812Z",
+  "timestampIso": "2026-12-31T10:49:40.813Z",
+  "gitAvailable": false,
+  "inputHashes": {
+    "M038_EVIDENCE_MANIFEST_SHA256": "ef7fd3297e277aa4f4631681742a09cf978599549debfe830e461eaf93e4004f",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+    "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+    "src/engine/benchmark/cfd/NasaTmrLadsonForceReferenceData.ts": "d95bb9114ca86ffdea08527363fbc93a1d17ef4388021a9456af10aa31bfd51d",
+    "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021"
+  },
+  "evidenceReferences": [
+    "M038_EVIDENCE_MANIFEST.json",
+    "m038_evidence/cases/nx_aoa0_nx60_h5e-5.json",
+    "m038_evidence/cases/te_aoa0_sharp_g2p5e-4_nx60.json",
+    "m038_evidence/cases/polar_aoa4p06_nx60.json",
+    "m038_evidence/cases/polar_aoa10p12_nx60.json",
+    "m038_evidence/cases/nw_h5e-6_lowRe_post.json",
+    "m039_evidence/phase_ab/nx_aoa0_nx60_h5e-5.json",
+    "m039_evidence/phase_ab/te_aoa0_sharp_g2p5e-4_nx60.json",
+    "m039_evidence/phase_ab/polar_aoa4p06_nx60.json",
+    "m039_evidence/phase_ab/polar_aoa10p12_nx60.json",
+    "m039_evidence/phase_ab/nw_h5e-6_lowRe_post.json"
+  ],
+  "status": "BASELINE_REPRODUCED",
+  "m038ManifestVerification": {
+    "total": 63,
+    "ok": 63,
+    "badCount": 0,
+    "bad": []
+  },
+  "frozenInvariants": {
+    "allPreserved": true,
+    "details": {
+      "OGRID_DEFAULT_LIMITS": {
+        "maxNonOrthogonalityDeg": 70,
+        "maxSkewness": 4,
+        "maxEffectiveGrowthRate": 1.3,
+        "maxCellClosureError": 1e-9
+      },
+      "limitsOk": true,
+      "productionCapableFalsePresent": true,
+      "physicalQualificationNotProvenPresent": true,
+      "thermalQualificationUnprovenPresent": true,
+      "defaultConvectionSchemeFirstOrderUpwind": true
+    }
+  },
+  "reproductionTolerance": 1e-12,
+  "casesTested": 5,
+  "casesReproduced": 5,
+  "cases": [
+    {
+      "id": "nx_aoa0_nx60_h5e-5",
+      "status": "REPRODUCED",
+      "elapsedMs": 283223,
+      "m038Ref": {
+        "cl": -0.00006266935997141762,
+        "cd": 0.011052685166753715,
+        "cdPressure": 0.003253159896344803,
+        "cdViscous": 0.007799525270408913,
+        "cdTeBasePressure": 0.0013251380958042636,
+        "cdNonBasePressure": 0.0019280218005405393,
+        "totalIterations": 227,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 43.96310954363165,
+        "maxSkew": 0.4309409433122011
+      },
+      "m039Live": {
+        "cl": -0.00006266935997141762,
+        "cd": 0.011052685166753715,
+        "cdPressure": 0.003253159896344803,
+        "cdViscous": 0.007799525270408913,
+        "cdTeBasePressure": 0.0013251380958042636,
+        "cdNonBasePressure": 0.0019280218005405393,
+        "totalIterations": 227,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 43.96310954363165,
+        "maxSkew": 0.4309409433122011,
+        "yPlusMean": 6.592996162491627,
+        "yPlusMax": 9.284976923002068,
+        "nutMaxOverMu": null
+      },
+      "absDiffs": {
+        "dCl": 0,
+        "dCd": 0,
+        "dCdP": 0,
+        "dCdV": 0,
+        "dTeBase": 0,
+        "dNonBase": 0,
+        "dNO": 0,
+        "dSkew": 0,
+        "iterMatch": true,
+        "stateMatch": true
+      },
+      "momentumConvection": null,
+      "steadyConvergenceAudit": {
+        "status": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "strictModeEnabled": true,
+        "converged": false,
+        "turbOuterTol": 0.005,
+        "checks": {
+          "continuityPassed": true,
+          "momentumPassed": true,
+          "velocityPassed": true,
+          "pressurePassed": true,
+          "poissonConverged": true,
+          "forceStabilityPassed": true,
+          "cmStabilityPassed": true,
+          "turbulenceResidualsPassed": true,
+          "nutFieldUpdatePassed": true,
+          "wallTreatmentCompatible": true,
+          "residualTrendNotGrowing": true,
+          "zeroNutClipping": true,
+          "zeroVelocityOrPressureClipping": true
+        },
+        "metrics": {
+          "nutFieldUpdate": 0.004505740141791979,
+          "cmRelativeWindowChange": 0.0026446530005698353,
+          "nutClippedCellsCount": 0,
+          "incompatibleWallFaces": 0,
+          "residualTrend": "DECREASING",
+          "kResidual": 0.004891486196130708,
+          "omegaResidual": 0.003917858865466265,
+          "kPdeResidual": 0.0003032505255892087,
+          "omegaPdeResidual": 1.0000742494080023e-8,
+          "omegaBcResidual": 0,
+          "nutMaxOverMu": 358.84584747206725
+        },
+        "failureReasons": [
+          "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+          "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=4000.01,maxSkewness=0.4309",
+          "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+        ]
+      }
+    },
+    {
+      "id": "te_aoa0_sharp_g2p5e-4_nx60",
+      "status": "REPRODUCED",
+      "elapsedMs": 282927,
+      "m038Ref": {
+        "cl": -0.00003801954810408059,
+        "cd": 0.009557478575358914,
+        "cdPressure": 0.0017966426379018889,
+        "cdViscous": 0.007760835937457025,
+        "cdTeBasePressure": 0.00006122409075237002,
+        "cdNonBasePressure": 0.001735418547149519,
+        "totalIterations": 228,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 43.96557824572268,
+        "maxSkew": 0.42809780411857573
+      },
+      "m039Live": {
+        "cl": -0.00003801954810408059,
+        "cd": 0.009557478575358914,
+        "cdPressure": 0.0017966426379018889,
+        "cdViscous": 0.007760835937457025,
+        "cdTeBasePressure": 0.00006122409075237002,
+        "cdNonBasePressure": 0.001735418547149519,
+        "totalIterations": 228,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 43.96557824572268,
+        "maxSkew": 0.42809780411857573,
+        "yPlusMean": 6.563982187703683,
+        "yPlusMax": 9.303442639936899,
+        "nutMaxOverMu": null
+      },
+      "absDiffs": {
+        "dCl": 0,
+        "dCd": 0,
+        "dCdP": 0,
+        "dCdV": 0,
+        "dTeBase": 0,
+        "dNonBase": 0,
+        "dNO": 0,
+        "dSkew": 0,
+        "iterMatch": true,
+        "stateMatch": true
+      },
+      "momentumConvection": null,
+      "steadyConvergenceAudit": {
+        "status": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "strictModeEnabled": true,
+        "converged": false,
+        "turbOuterTol": 0.005,
+        "checks": {
+          "continuityPassed": true,
+          "momentumPassed": true,
+          "velocityPassed": true,
+          "pressurePassed": true,
+          "poissonConverged": true,
+          "forceStabilityPassed": true,
+          "cmStabilityPassed": true,
+          "turbulenceResidualsPassed": true,
+          "nutFieldUpdatePassed": true,
+          "wallTreatmentCompatible": true,
+          "residualTrendNotGrowing": true,
+          "zeroNutClipping": true,
+          "zeroVelocityOrPressureClipping": true
+        },
+        "metrics": {
+          "nutFieldUpdate": 0.004993483654046646,
+          "cmRelativeWindowChange": 0.0012660834403003271,
+          "nutClippedCellsCount": 0,
+          "incompatibleWallFaces": 0,
+          "residualTrend": "DECREASING",
+          "kResidual": 0.00481377317815954,
+          "omegaResidual": 0.0035466234919960438,
+          "kPdeResidual": 0.0003041865964641323,
+          "omegaPdeResidual": 9.763162141975455e-9,
+          "omegaBcResidual": 0,
+          "nutMaxOverMu": 348.1022067983411
+        },
+        "failureReasons": [
+          "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+          "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=4000.01,maxSkewness=0.4281",
+          "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+        ]
+      }
+    },
+    {
+      "id": "polar_aoa4p06_nx60",
+      "status": "REPRODUCED",
+      "elapsedMs": 216689,
+      "m038Ref": {
+        "cl": 0.4598622428690796,
+        "cd": 0.013398897622863946,
+        "cdPressure": 0.005864760269100969,
+        "cdViscous": 0.007534137353762974,
+        "cdTeBasePressure": 0.0013469043735006886,
+        "cdNonBasePressure": 0.004517855895600281,
+        "totalIterations": 280,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 43.96310954363165,
+        "maxSkew": 0.4309409433122011
+      },
+      "m039Live": {
+        "cl": 0.4598622428690796,
+        "cd": 0.013398897622863946,
+        "cdPressure": 0.005864760269100969,
+        "cdViscous": 0.007534137353762974,
+        "cdTeBasePressure": 0.0013469043735006886,
+        "cdNonBasePressure": 0.004517855895600281,
+        "totalIterations": 280,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 43.96310954363165,
+        "maxSkew": 0.4309409433122011,
+        "yPlusMean": 7.177363654413926,
+        "yPlusMax": 12.527748458282565,
+        "nutMaxOverMu": null
+      },
+      "absDiffs": {
+        "dCl": 0,
+        "dCd": 0,
+        "dCdP": 0,
+        "dCdV": 0,
+        "dTeBase": 0,
+        "dNonBase": 0,
+        "dNO": 0,
+        "dSkew": 0,
+        "iterMatch": true,
+        "stateMatch": true
+      },
+      "momentumConvection": null,
+      "steadyConvergenceAudit": {
+        "status": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "strictModeEnabled": true,
+        "converged": false,
+        "turbOuterTol": 0.005,
+        "checks": {
+          "continuityPassed": true,
+          "momentumPassed": true,
+          "velocityPassed": true,
+          "pressurePassed": true,
+          "poissonConverged": true,
+          "forceStabilityPassed": true,
+          "cmStabilityPassed": true,
+          "turbulenceResidualsPassed": false,
+          "nutFieldUpdatePassed": false,
+          "wallTreatmentCompatible": true,
+          "residualTrendNotGrowing": true,
+          "zeroNutClipping": true,
+          "zeroVelocityOrPressureClipping": true
+        },
+        "metrics": {
+          "nutFieldUpdate": 0.019702400032790054,
+          "cmRelativeWindowChange": 0.009562506600219503,
+          "nutClippedCellsCount": 0,
+          "incompatibleWallFaces": 0,
+          "residualTrend": "OSCILLATING",
+          "kResidual": 0.04171182191568399,
+          "omegaResidual": 0.009165089551682574,
+          "kPdeResidual": 0.0008338773894854425,
+          "omegaPdeResidual": 2.8788608653852004e-8,
+          "omegaBcResidual": 0,
+          "nutMaxOverMu": 520.4903380853439
+        },
+        "failureReasons": [
+          "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+          "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=4000.01,maxSkewness=0.4309",
+          "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=4.171e-2,omRes=9.165e-3,kPde=8.339e-4,omPde=2.879e-8,tol=5.000e-3",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=1.970e-2>=5.000e-3"
+        ]
+      }
+    },
+    {
+      "id": "polar_aoa10p12_nx60",
+      "status": "REPRODUCED",
+      "elapsedMs": 162971,
+      "m038Ref": {
+        "cl": 1.0630128153629574,
+        "cd": 0.036720328965612746,
+        "cdPressure": 0.03143431221701017,
+        "cdViscous": 0.0052860167486025594,
+        "cdTeBasePressure": 0.002222323789165415,
+        "cdNonBasePressure": 0.029211988427844757,
+        "totalIterations": 300,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 43.96310954363165,
+        "maxSkew": 0.4309409433122011
+      },
+      "m039Live": {
+        "cl": 1.0630128153629574,
+        "cd": 0.036720328965612746,
+        "cdPressure": 0.03143431221701017,
+        "cdViscous": 0.0052860167486025594,
+        "cdTeBasePressure": 0.002222323789165415,
+        "cdNonBasePressure": 0.029211988427844757,
+        "totalIterations": 300,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 43.96310954363165,
+        "maxSkew": 0.4309409433122011,
+        "yPlusMean": 7.6661487131307,
+        "yPlusMax": 18.39403713731753,
+        "nutMaxOverMu": null
+      },
+      "absDiffs": {
+        "dCl": 0,
+        "dCd": 0,
+        "dCdP": 0,
+        "dCdV": 0,
+        "dTeBase": 0,
+        "dNonBase": 0,
+        "dNO": 0,
+        "dSkew": 0,
+        "iterMatch": true,
+        "stateMatch": true
+      },
+      "momentumConvection": null,
+      "steadyConvergenceAudit": {
+        "status": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "strictModeEnabled": true,
+        "converged": false,
+        "turbOuterTol": 0.005,
+        "checks": {
+          "continuityPassed": true,
+          "momentumPassed": true,
+          "velocityPassed": false,
+          "pressurePassed": true,
+          "poissonConverged": true,
+          "forceStabilityPassed": false,
+          "cmStabilityPassed": false,
+          "turbulenceResidualsPassed": false,
+          "nutFieldUpdatePassed": false,
+          "wallTreatmentCompatible": true,
+          "residualTrendNotGrowing": true,
+          "zeroNutClipping": true,
+          "zeroVelocityOrPressureClipping": true
+        },
+        "metrics": {
+          "nutFieldUpdate": 0.09210716345290133,
+          "cmRelativeWindowChange": 0.02026118767260121,
+          "nutClippedCellsCount": 0,
+          "incompatibleWallFaces": 0,
+          "residualTrend": "DECREASING",
+          "kResidual": 0.048856086683178056,
+          "omegaResidual": 0.04666530185598088,
+          "kPdeResidual": 0.009979236730532517,
+          "omegaPdeResidual": 1.477619091930397e-7,
+          "omegaBcResidual": 0,
+          "nutMaxOverMu": 2975.8538575836433
+        },
+        "failureReasons": [
+          "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+          "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=4000.01,maxSkewness=0.4309",
+          "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32",
+          "VELOCITY_UPDATE_EXCEEDS_TOL:2.627e-3>=1.000e-3",
+          "CL_CD_WINDOW_NOT_STABLE",
+          "CM_WINDOW_NOT_STABLE:cmRel=2.026e-2",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=4.886e-2,omRes=4.667e-2,kPde=9.979e-3,omPde=1.478e-7,tol=5.000e-3",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=9.211e-2>=5.000e-3"
+        ]
+      }
+    },
+    {
+      "id": "nw_h5e-6_lowRe_post",
+      "status": "REPRODUCED",
+      "elapsedMs": 114536,
+      "m038Ref": {
+        "cl": -0.00006263800770164952,
+        "cd": 0.010690522708935857,
+        "cdPressure": 0.003168678192608613,
+        "cdViscous": 0.007521844516327245,
+        "cdTeBasePressure": 0.0025615892496119144,
+        "cdNonBasePressure": 0.0006070889429966985,
+        "totalIterations": 250,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 35.80529986799992,
+        "maxSkew": 0.42643587176661124
+      },
+      "m039Live": {
+        "cl": -0.00006263800770164952,
+        "cd": 0.010690522708935857,
+        "cdPressure": 0.003168678192608613,
+        "cdViscous": 0.007521844516327245,
+        "cdTeBasePressure": 0.0025615892496119144,
+        "cdNonBasePressure": 0.0006070889429966985,
+        "totalIterations": 250,
+        "terminalState": "MAX_ITERATIONS_REACHED",
+        "maxNO": 35.80529986799992,
+        "maxSkew": 0.42643587176661124,
+        "yPlusMean": 0.6409025532705971,
+        "yPlusMax": 0.9245705431023485,
+        "nutMaxOverMu": null
+      },
+      "absDiffs": {
+        "dCl": 0,
+        "dCd": 0,
+        "dCdP": 0,
+        "dCdV": 0,
+        "dTeBase": 0,
+        "dNonBase": 0,
+        "dNO": 0,
+        "dSkew": 0,
+        "iterMatch": true,
+        "stateMatch": true
+      },
+      "momentumConvection": null,
+      "steadyConvergenceAudit": {
+        "status": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "strictModeEnabled": true,
+        "converged": false,
+        "turbOuterTol": 0.005,
+        "checks": {
+          "continuityPassed": true,
+          "momentumPassed": true,
+          "velocityPassed": false,
+          "pressurePassed": true,
+          "poissonConverged": true,
+          "forceStabilityPassed": true,
+          "cmStabilityPassed": true,
+          "turbulenceResidualsPassed": false,
+          "nutFieldUpdatePassed": false,
+          "wallTreatmentCompatible": true,
+          "residualTrendNotGrowing": true,
+          "zeroNutClipping": true,
+          "zeroVelocityOrPressureClipping": true
+        },
+        "metrics": {
+          "nutFieldUpdate": 0.024365025415295984,
+          "cmRelativeWindowChange": 0.0006160936641774668,
+          "nutClippedCellsCount": 0,
+          "incompatibleWallFaces": 0,
+          "residualTrend": "OSCILLATING",
+          "kResidual": 0.007722548873559592,
+          "omegaResidual": 0.0003825599340240295,
+          "kPdeResidual": 0.007008331543390598,
+          "omegaPdeResidual": 6.720522079408545e-7,
+          "omegaBcResidual": 0,
+          "nutMaxOverMu": 214.575475806755
+        },
+        "failureReasons": [
+          "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+          "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=39999.77,maxSkewness=0.4264",
+          "DISTORTED_HIGH_ASPECT_RATIO_CELLS:72",
+          "VELOCITY_UPDATE_EXCEEDS_TOL:5.124e-4>=5.000e-4",
+          "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=7.723e-3,omRes=3.826e-4,kPde=7.008e-3,omPde=6.721e-7,tol=5.000e-3",
+          "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=2.437e-2>=5.000e-3"
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "Workspace contains no .git directory; canonical revision is tracked via deterministic SHA-256 hash of key source files.",
+    "Representative 5-case subset of M038 (covering AoA=0 classic TE, AoA=0 sharp TE, AoA=4.06, AoA=10.12, and low-Re h1=5e-6) was re-executed live without code edits."
+  ]
+}

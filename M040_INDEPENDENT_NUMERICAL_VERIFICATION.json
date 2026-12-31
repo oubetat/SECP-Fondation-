@@ -1,0 +1,976 @@
+{
+  "mission": "M040",
+  "deliverable": "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+  "runId": "M040-INDEP-2026-12-31T12-37-52-277Z",
+  "timestampIso": "2026-12-31T12:37:52.278Z",
+  "inputHashes": {
+    "m040_evidence/raw/b_aoa0_nx40_lud_it500.json": "b134fc4809f61cfda00e5b38f673aedf09b85f18c0476b9cf0d8e8c6bacd8798",
+    "m040_evidence/raw/b_aoa0_nx60_sharp_lud_it500.json": "e7543b75c2d3ea5f6cb711a26ff5780d7e4bbb06691ee25c7bc3dc5bf6477f4e",
+    "m040_evidence/raw/b_aoa10_nx40_lud_it1000.json": "d7bddc86a3da5993777d4b49b8f7c9045ebdec7cf4a33b5d166b83a5370b9c36",
+    "m040_evidence/raw/c_aoa0_cd_0p5_consWallGrad.json": "373ffbfa0b58e60b1ea319a932c4795803bce05b869c8990f31adfecd4d78ed1",
+    "m040_evidence/raw/c_aoa0_lud_consWallGrad.json": "b37444ee8447e70ded7773f4d619e7571fc6ba569957fd74eec497d802e1527d",
+    "m040_evidence/raw/c_aoa0_lud_cons_sstWallProd.json": "2ff00a20d9c0c0e081727e1ead11db7aa428388286767add7f8e16227e6fb159",
+    "m040_evidence/raw/c_aoa0_tvd_superbee_consWallGrad.json": "e2fdefae16c5d46e4eb685155d862419923cc457d926086643190fe98c1c478b",
+    "m040_evidence/raw/c_aoa0_tvd_vl_consWallGrad.json": "550bd7221597c57b27bac054031d1b9cf57a64213b2fc7a5029d2cabb313cd7a",
+    "m040_evidence/raw/c_aoa10_lud_consWallGrad.json": "426729d103022a3f3dd365037325896cd14d1146e69abeb69699c77506ef0ebc",
+    "m040_evidence/raw/d_aoa0_cd_0p5_weighted.json": "53b5cd6718ab05c9bf1b737f96a807ecfd027673fe615a954fd5649f2db20546",
+    "m040_evidence/raw/d_aoa0_lud_sstTvd.json": "71b8f8fe28a91231bd2e311a4b4c30244bcf034fc3de4eec94fdfa9a8c15bbbf",
+    "m040_evidence/raw/d_aoa0_lud_venk.json": "59cd1375e99e95eef5b0bec7abdffa5ef7f09d5c82994625f5330f91e945d7ed",
+    "m040_evidence/raw/d_aoa0_tvd_vl_postpatch.json": "48998d8a0a5185c300cc0acb5c80c7e0582b6061f19e0bcd4e77754134f1326a",
+    "m040_evidence/raw/d_aoa10_lud_sstTvd.json": "e9b7935b70ae1611417743e9c691e14e287b6701664d336558ccf5c5196e6c69",
+    "m040_evidence/raw/e_aoa0_sharp_nx60_consWallGrad.json": "051e3ebf011f01797d7c80d138c03d6c2e5b9c0ee9af8251566eea1ffcb1b5ce",
+    "m040_evidence/raw/e_aoa4p06_sharp_nx60_consWallGrad.json": "ac96fe80a929d6cdf818f94bed706ff43dbe40afdc5e656f2e87b8cbf6100cd0"
+  },
+  "evidenceReferences": [
+    "m040_evidence/cases/b_aoa0_nx40_lud_it500.json",
+    "m040_evidence/cases/b_aoa0_nx60_sharp_lud_it500.json",
+    "m040_evidence/cases/b_aoa10_nx40_lud_it1000.json",
+    "m040_evidence/cases/c_aoa0_cd_0p5_consWallGrad.json",
+    "m040_evidence/cases/c_aoa0_lud_consWallGrad.json",
+    "m040_evidence/cases/c_aoa0_lud_cons_sstWallProd.json",
+    "m040_evidence/cases/c_aoa0_tvd_superbee_consWallGrad.json",
+    "m040_evidence/cases/c_aoa0_tvd_vl_consWallGrad.json",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+    "m040_evidence/cases/d_aoa0_cd_0p5_weighted.json",
+    "m040_evidence/cases/d_aoa0_lud_sstTvd.json",
+    "m040_evidence/cases/d_aoa0_lud_venk.json",
+    "m040_evidence/cases/d_aoa0_tvd_vl_postpatch.json",
+    "m040_evidence/cases/d_aoa10_lud_sstTvd.json",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json"
+  ],
+  "status": "INDEPENDENT_NUMERICAL_VERIFICATION_PASSED",
+  "summary": {
+    "casesVerified": 16,
+    "allRawHashesVerified": true,
+    "allFieldsFinite": true,
+    "allSurfaceClosuresPassed": true,
+    "allPressureDragExactParity": true,
+    "maxRelativeSurfaceClosure": 1.4955357143595686e-17,
+    "maxAbsCdPressureDiffVsAudit": 5.898059818321144e-17,
+    "maxAbsCdViscousDiffVsAudit": 0.0009903307208236761,
+    "maxAbsCdTotalDiffVsAudit": 0.0009903307208236744,
+    "maxAbsClDiffVsAudit": 0.00006152993573826926
+  },
+  "cases": [
+    {
+      "id": "b_aoa0_nx40_lud_it500",
+      "rawFieldSha256": "b134fc4809f61cfda00e5b38f673aedf09b85f18c0476b9cf0d8e8c6bacd8798",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.45750507556370545,
+        0.6186212485330607
+      ],
+      "maxSpeedMS": 1.2068001484280837,
+      "independentReconstructed": {
+        "clTotal": -0.00004313178393088583,
+        "cdTotal": 0.012227464284169395,
+        "cdPressure": 0.003226286653079755,
+        "cdTeBasePressure": 0.0018823065966049263,
+        "cdNonBasePressure": 0.0013439800564748285,
+        "cdViscous": 0.00900117763108964,
+        "cmQuarterChord": 0.000010114313165315173
+      },
+      "solverAuditRef": {
+        "clTotal": -0.00004312874844346337,
+        "cdTotal": 0.01126186309919803,
+        "cdPressure": 0.0032262866530797544,
+        "cdTeBasePressure": 0.0018823065966049263,
+        "cdViscous": 0.008035576446118275,
+        "cmQuarterChord": -0.000010117244151590667
+      },
+      "solverMonitorsRef": {
+        "cl": -0.00004312874844340321,
+        "cd": 0.01126186309919803,
+        "cm": -0.000010115756978069517,
+        "cdPressure": 0.003226286653079755,
+        "cdViscous": 0.008035576446118275
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0009656011849713646,
+        "cdPressure": 4.336808689942018e-19,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009656011849713646,
+        "clTotal": -3.0354874224554525e-9,
+        "cmQuarterChord": 0.000020231557316905838
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009656011849713646,
+        "cdPressure": 0,
+        "cdViscous": 0.0009656011849713646,
+        "clTotal": -3.0354874826151205e-9,
+        "cmQuarterChord": 0.00002023007014338469
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "b_aoa0_nx60_sharp_lud_it500",
+      "rawFieldSha256": "e7543b75c2d3ea5f6cb711a26ff5780d7e4bbb06691ee25c7bc3dc5bf6477f4e",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 61,
+      "wallAreaTotal": 0.4078436171757569,
+      "surfaceClosureNorm": 5.6581476264227214e-18,
+      "surfaceClosureRelative": 1.387332641271762e-17,
+      "pressureRangePa": [
+        -0.25274750263351525,
+        0.618467765961068
+      ],
+      "maxSpeedMS": 1.198182965849881,
+      "independentReconstructed": {
+        "clTotal": -0.00003800721752274866,
+        "cdTotal": 0.010467849240827803,
+        "cdPressure": 0.001796642637901884,
+        "cdTeBasePressure": 0.00006122409075237002,
+        "cdNonBasePressure": 0.0017354185471495141,
+        "cdViscous": 0.00867120660292592,
+        "cmQuarterChord": 0.0000017315392347507281
+      },
+      "solverAuditRef": {
+        "clTotal": -0.00003801954810408059,
+        "cdTotal": 0.009557478575358914,
+        "cdPressure": 0.0017966426379018889,
+        "cdTeBasePressure": 0.00006122409075237002,
+        "cdViscous": 0.007760835937457025,
+        "cmQuarterChord": -0.0000017530739783511848
+      },
+      "solverMonitorsRef": {
+        "cl": -0.00003801954810411556,
+        "cd": 0.00955747857535891,
+        "cm": -0.0000017527568099622657,
+        "cdPressure": 0.001796642637901884,
+        "cdViscous": 0.007760835937457026
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.000910370665468889,
+        "cdPressure": -4.7704895589362195e-18,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.000910370665468895,
+        "clTotal": 1.2330581331934155e-8,
+        "cmQuarterChord": 0.000003484613213101913
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009103706654688942,
+        "cdPressure": 0,
+        "cdViscous": 0.0009103706654688942,
+        "clTotal": 1.2330581366899675e-8,
+        "cmQuarterChord": 0.0000034842960447129937
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "b_aoa10_nx40_lud_it1000",
+      "rawFieldSha256": "d7bddc86a3da5993777d4b49b8f7c9045ebdec7cf4a33b5d166b83a5370b9c36",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -3.3442573233511053,
+        0.6273926459457252
+      ],
+      "maxSpeedMS": 2.412270872570636,
+      "independentReconstructed": {
+        "clTotal": 1.1435097449713558,
+        "cdTotal": 0.03175394153308379,
+        "cdPressure": 0.024915211654337917,
+        "cdTeBasePressure": 0.0019356595895528334,
+        "cdNonBasePressure": 0.022979552064785084,
+        "cdViscous": 0.006838729878745878,
+        "cmQuarterChord": -0.01999406500899187
+      },
+      "solverAuditRef": {
+        "clTotal": 1.1434510817713137,
+        "cdTotal": 0.03114586396832559,
+        "cdPressure": 0.024915211654337945,
+        "cdTeBasePressure": 0.0019356595895528334,
+        "cdViscous": 0.006230652313987654,
+        "cmQuarterChord": 0.020029825228983576
+      },
+      "solverMonitorsRef": {
+        "cl": 1.1434510817713135,
+        "cd": 0.03114586396832559,
+        "cm": 0.019990821262489838,
+        "cdPressure": 0.024915211654337917,
+        "cdViscous": 0.006230652313987654
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.000608077564758204,
+        "cdPressure": -2.7755575615628914e-17,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.000608077564758224,
+        "clTotal": 0.00005866320004210834,
+        "cmQuarterChord": -0.04002389023797545
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.000608077564758204,
+        "cdPressure": 0,
+        "cdViscous": 0.000608077564758224,
+        "clTotal": 0.00005866320004233039,
+        "cmQuarterChord": -0.03998488627148171
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "c_aoa0_cd_0p5_consWallGrad",
+      "rawFieldSha256": "373ffbfa0b58e60b1ea319a932c4795803bce05b869c8990f31adfecd4d78ed1",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.3560223061793766,
+        0.6346450539233529
+      ],
+      "maxSpeedMS": 1.1798816801512835,
+      "independentReconstructed": {
+        "clTotal": -0.0000314715010009311,
+        "cdTotal": 0.020955494837360027,
+        "cdPressure": 0.012354287945846379,
+        "cdTeBasePressure": 0.0014647774882808376,
+        "cdNonBasePressure": 0.01088951045756554,
+        "cdViscous": 0.008601206891513646,
+        "cmQuarterChord": 0.0000021760511459234276
+      },
+      "solverAuditRef": {
+        "clTotal": -0.00003147576671269974,
+        "cdTotal": 0.020050277419847155,
+        "cdPressure": 0.01235428794584638,
+        "cdTeBasePressure": 0.0014647774882808376,
+        "cdViscous": 0.0076959894740007756,
+        "cmQuarterChord": -0.0000021874174873457407
+      },
+      "solverMonitorsRef": {
+        "cl": -0.00003147576671268825,
+        "cd": 0.020050277419847155,
+        "cm": -0.0000021863321341037506,
+        "cdPressure": 0.012354287945846379,
+        "cdViscous": 0.007695989474000776
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0009052174175128713,
+        "cdPressure": -1.734723475976807e-18,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009052174175128705,
+        "clTotal": 4.265711768636584e-9,
+        "cmQuarterChord": 0.000004363468633269168
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009052174175128713,
+        "cdPressure": 0,
+        "cdViscous": 0.0009052174175128696,
+        "clTotal": 4.2657117571508175e-9,
+        "cmQuarterChord": 0.000004362383280027178
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "c_aoa0_lud_consWallGrad",
+      "rawFieldSha256": "b37444ee8447e70ded7773f4d619e7571fc6ba569957fd74eec497d802e1527d",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.45772392672060175,
+        0.6186182869705367
+      ],
+      "maxSpeedMS": 1.2067677932076797,
+      "independentReconstructed": {
+        "clTotal": -0.000005364882172847014,
+        "cdTotal": 0.012224296168918646,
+        "cdPressure": 0.0032294228434204732,
+        "cdTeBasePressure": 0.0018832070127932996,
+        "cdNonBasePressure": 0.0013462158306271736,
+        "cdViscous": 0.008994873325498172,
+        "cmQuarterChord": 8.90318375470283e-7
+      },
+      "solverAuditRef": {
+        "clTotal": -0.000005365503350468357,
+        "cdTotal": 0.011259680676912166,
+        "cdPressure": 0.003229422843420476,
+        "cdTeBasePressure": 0.0018832070127932996,
+        "cdViscous": 0.00803025783349169,
+        "cmQuarterChord": -8.914577907865795e-7
+      },
+      "solverMonitorsRef": {
+        "cl": -0.0000053655033505028955,
+        "cd": 0.011259680676912166,
+        "cm": -8.912727765070026e-7,
+        "cdPressure": 0.0032294228434204732,
+        "cdViscous": 0.008030257833491691
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0009646154920064792,
+        "cdPressure": -2.6020852139652106e-18,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009646154920064827,
+        "clTotal": 6.211776213432382e-10,
+        "cmQuarterChord": 0.0000017817761662568625
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009646154920064792,
+        "cdPressure": 0,
+        "cdViscous": 0.000964615492006481,
+        "clTotal": 6.211776558818536e-10,
+        "cmQuarterChord": 0.0000017815911519772857
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "c_aoa0_lud_cons_sstWallProd",
+      "rawFieldSha256": "2ff00a20d9c0c0e081727e1ead11db7aa428388286767add7f8e16227e6fb159",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.4570841599521868,
+        0.6186199178273032
+      ],
+      "maxSpeedMS": 1.206211431569944,
+      "independentReconstructed": {
+        "clTotal": 0.00006083817356189877,
+        "cdTotal": 0.012199056296246522,
+        "cdPressure": 0.0032485037608554843,
+        "cdTeBasePressure": 0.0018805748295175353,
+        "cdNonBasePressure": 0.001367928931337949,
+        "cdViscous": 0.008950552535391038,
+        "cmQuarterChord": -0.000012709320259501478
+      },
+      "solverAuditRef": {
+        "clTotal": 0.00006082735349751255,
+        "cdTotal": 0.011242116660587095,
+        "cdPressure": 0.0032485037608554826,
+        "cdTeBasePressure": 0.0018805748295175353,
+        "cdViscous": 0.007993612899731613,
+        "cmQuarterChord": 0.000012705629019560354
+      },
+      "solverMonitorsRef": {
+        "cl": 0.00006082735349752581,
+        "cd": 0.011242116660587097,
+        "cm": 0.000012703531559447794,
+        "cdPressure": 0.0032485037608554843,
+        "cdViscous": 0.007993612899731613
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0009569396356594265,
+        "cdPressure": 1.734723475976807e-18,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009569396356594248,
+        "clTotal": 1.0820064386218126e-8,
+        "cmQuarterChord": -0.000025414949279061832
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009569396356594248,
+        "cdPressure": 0,
+        "cdViscous": 0.0009569396356594248,
+        "clTotal": 1.0820064372956979e-8,
+        "cmQuarterChord": -0.000025412851818949273
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "c_aoa0_tvd_superbee_consWallGrad",
+      "rawFieldSha256": "e2fdefae16c5d46e4eb685155d862419923cc457d926086643190fe98c1c478b",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.405086263148893,
+        0.6173330132775007
+      ],
+      "maxSpeedMS": 1.22765559275312,
+      "independentReconstructed": {
+        "clTotal": -0.0000052563111105298545,
+        "cdTotal": 0.010394385902170582,
+        "cdPressure": 0.0013414267807228077,
+        "cdTeBasePressure": 0.0016666406255268446,
+        "cdNonBasePressure": -0.0003252138448040368,
+        "cdViscous": 0.009052959121447775,
+        "cmQuarterChord": -0.0000011146235703878105
+      },
+      "solverAuditRef": {
+        "clTotal": -0.000005285759111357713,
+        "cdTotal": 0.009404055181346908,
+        "cdPressure": 0.0013414267807228095,
+        "cdTeBasePressure": 0.0016666406255268446,
+        "cdViscous": 0.008062628400624099,
+        "cmQuarterChord": 0.0000011051611316268628
+      },
+      "solverMonitorsRef": {
+        "cl": -0.000005285759111351507,
+        "cd": 0.009404055181346908,
+        "cm": 0.0000011053433961580147,
+        "cdPressure": 0.0013414267807228077,
+        "cdViscous": 0.0080626284006241
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0009903307208236744,
+        "cdPressure": -1.734723475976807e-18,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009903307208236761,
+        "clTotal": 2.9448000827858385e-8,
+        "cmQuarterChord": -0.0000022197847020146733
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009903307208236744,
+        "cdPressure": 0,
+        "cdViscous": 0.0009903307208236744,
+        "clTotal": 2.9448000821652174e-8,
+        "cmQuarterChord": -0.0000022199669665458252
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "c_aoa0_tvd_vl_consWallGrad",
+      "rawFieldSha256": "550bd7221597c57b27bac054031d1b9cf57a64213b2fc7a5029d2cabb313cd7a",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.43004470599492206,
+        0.624992763027029
+      ],
+      "maxSpeedMS": 1.215116335047145,
+      "independentReconstructed": {
+        "clTotal": 0.000004178309985990647,
+        "cdTotal": 0.013839430490086072,
+        "cdPressure": 0.004830898759935326,
+        "cdTeBasePressure": 0.0017693267903790765,
+        "cdNonBasePressure": 0.0030615719695562494,
+        "cdViscous": 0.009008531730150747,
+        "cmQuarterChord": -7.69688433228159e-7
+      },
+      "solverAuditRef": {
+        "clTotal": 0.000004162071438186194,
+        "cdTotal": 0.012859249440091827,
+        "cdPressure": 0.004830898759935325,
+        "cdTeBasePressure": 0.0017693267903790765,
+        "cdViscous": 0.0080283506801565,
+        "cmQuarterChord": 7.700612968712281e-7
+      },
+      "solverMonitorsRef": {
+        "cl": 0.000004162071438158712,
+        "cd": 0.01285924944009183,
+        "cm": 7.69917779555357e-7,
+        "cdPressure": 0.004830898759935326,
+        "cdViscous": 0.008028350680156504
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.000980181049994245,
+        "cdPressure": 8.673617379884035e-19,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009801810499942467,
+        "clTotal": 1.6238547804452722e-8,
+        "cmQuarterChord": -0.000001539749730099387
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009801810499942415,
+        "cdPressure": 0,
+        "cdViscous": 0.0009801810499942432,
+        "clTotal": 1.6238547831934706e-8,
+        "cmQuarterChord": -0.000001539606212783516
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "c_aoa10_lud_consWallGrad",
+      "rawFieldSha256": "426729d103022a3f3dd365037325896cd14d1146e69abeb69699c77506ef0ebc",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -3.344060023532708,
+        0.6273948332771779
+      ],
+      "maxSpeedMS": 2.4105381757232682,
+      "independentReconstructed": {
+        "clTotal": 1.1435905566873195,
+        "cdTotal": 0.031751420843054545,
+        "cdPressure": 0.02492272304440576,
+        "cdTeBasePressure": 0.001936688808009341,
+        "cdNonBasePressure": 0.02298603423639642,
+        "cdViscous": 0.006828697798648785,
+        "cmQuarterChord": -0.02001312306576801
+      },
+      "solverAuditRef": {
+        "clTotal": 1.1435316052317932,
+        "cdTotal": 0.031144353018896863,
+        "cdPressure": 0.02492272304440582,
+        "cdTeBasePressure": 0.001936688808009341,
+        "cdViscous": 0.006221629974491035,
+        "cmQuarterChord": 0.020048929264674994
+      },
+      "solverMonitorsRef": {
+        "cl": 1.143531605231793,
+        "cd": 0.03114435301889678,
+        "cm": 0.020009922573909968,
+        "cdPressure": 0.02492272304440576,
+        "cdViscous": 0.006221629974491034
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0006070678241576824,
+        "cdPressure": -5.898059818321144e-17,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0006070678241577501,
+        "clTotal": 0.000058951455526257135,
+        "cmQuarterChord": -0.04006205233044301
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0006070678241577657,
+        "cdPressure": 0,
+        "cdViscous": 0.0006070678241577509,
+        "clTotal": 0.00005895145552647918,
+        "cmQuarterChord": -0.04002304563967798
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "d_aoa0_cd_0p5_weighted",
+      "rawFieldSha256": "53b5cd6718ab05c9bf1b737f96a807ecfd027673fe615a954fd5649f2db20546",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.31426169173146107,
+        0.6335177815300469
+      ],
+      "maxSpeedMS": 1.1738193984023808,
+      "independentReconstructed": {
+        "clTotal": -0.00003592197796265626,
+        "cdTotal": 0.02142375076048822,
+        "cdPressure": 0.012984980992254648,
+        "cdTeBasePressure": 0.0012929623888379884,
+        "cdNonBasePressure": 0.01169201860341666,
+        "cdViscous": 0.008438769768233573,
+        "cmQuarterChord": 0.000003617008302601853
+      },
+      "solverAuditRef": {
+        "clTotal": -0.000035925064360286895,
+        "cdTotal": 0.02053039072843349,
+        "cdPressure": 0.012984980992254647,
+        "cdTeBasePressure": 0.0012929623888379884,
+        "cdViscous": 0.007545409736178846,
+        "cmQuarterChord": -0.000003627209636931879
+      },
+      "solverMonitorsRef": {
+        "cl": -0.00003592506436028338,
+        "cd": 0.020530390728433493,
+        "cm": -0.0000036259708621800183,
+        "cdPressure": 0.012984980992254648,
+        "cdViscous": 0.007545409736178846
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0008933600320547297,
+        "cdPressure": 1.734723475976807e-18,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0008933600320547271,
+        "clTotal": 3.0863976306335153e-9,
+        "cmQuarterChord": 0.0000072442179395337315
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0008933600320547262,
+        "cdPressure": 0,
+        "cdViscous": 0.0008933600320547271,
+        "clTotal": 3.0863976271166345e-9,
+        "cmQuarterChord": 0.000007242979164781872
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "d_aoa0_lud_sstTvd",
+      "rawFieldSha256": "71b8f8fe28a91231bd2e311a4b4c30244bcf034fc3de4eec94fdfa9a8c15bbbf",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.46977045005990864,
+        0.6186132021085886
+      ],
+      "maxSpeedMS": 1.2109763874089272,
+      "independentReconstructed": {
+        "clTotal": -4.922850310122069e-7,
+        "cdTotal": 0.012056559733868169,
+        "cdPressure": 0.0032390586901232753,
+        "cdTeBasePressure": 0.0019327698516750183,
+        "cdNonBasePressure": 0.001306288838448257,
+        "cdViscous": 0.008817501043744893,
+        "cmQuarterChord": -1.0710749642558417e-7
+      },
+      "solverAuditRef": {
+        "clTotal": -4.924766742363234e-7,
+        "cdTotal": 0.011120834815560386,
+        "cdPressure": 0.003239058690123274,
+        "cdTeBasePressure": 0.0019327698516750183,
+        "cdViscous": 0.007881776125437114,
+        "cmQuarterChord": 1.0660803820392107e-7
+      },
+      "solverMonitorsRef": {
+        "cl": -4.924766742602442e-7,
+        "cd": 0.01112083481556039,
+        "cm": 1.0662501987450034e-7,
+        "cdPressure": 0.0032390586901232753,
+        "cdViscous": 0.007881776125437114
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0009357249183077829,
+        "cdPressure": 1.3010426069826053e-18,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009357249183077794,
+        "clTotal": 1.9164322411653488e-10,
+        "cmQuarterChord": -2.1371553462950523e-7
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009357249183077794,
+        "cdPressure": 0,
+        "cdViscous": 0.0009357249183077794,
+        "clTotal": 1.9164324803738059e-10,
+        "cmQuarterChord": -2.1373251630008452e-7
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "d_aoa0_lud_venk",
+      "rawFieldSha256": "59cd1375e99e95eef5b0bec7abdffa5ef7f09d5c82994625f5330f91e945d7ed",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.4639048806306355,
+        0.6188394999061163
+      ],
+      "maxSpeedMS": 1.203824587349955,
+      "independentReconstructed": {
+        "clTotal": -5.785465501757043e-7,
+        "cdTotal": 0.012874725737839491,
+        "cdPressure": 0.003955271424041038,
+        "cdTeBasePressure": 0.0019086372231660092,
+        "cdNonBasePressure": 0.0020466342008750287,
+        "cdViscous": 0.008919454313798453,
+        "cmQuarterChord": -0.0000021044235199867667
+      },
+      "solverAuditRef": {
+        "clTotal": -5.845798816295911e-7,
+        "cdTotal": 0.011922762139988207,
+        "cdPressure": 0.003955271424041038,
+        "cdTeBasePressure": 0.0019086372231660092,
+        "cdViscous": 0.007967490715947169,
+        "cmQuarterChord": 0.000002097197180834254
+      },
+      "solverMonitorsRef": {
+        "cl": -5.845798816322462e-7,
+        "cd": 0.011922762139988203,
+        "cm": 0.000002097217338423163,
+        "cdPressure": 0.003955271424041038,
+        "cdViscous": 0.007967490715947165
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0009519635978512842,
+        "cdPressure": 0,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009519635978512842,
+        "clTotal": 6.033331453886755e-9,
+        "cmQuarterChord": -0.00000420162070082102
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009519635978512877,
+        "cdPressure": 0,
+        "cdViscous": 0.0009519635978512877,
+        "clTotal": 6.033331456541886e-9,
+        "cmQuarterChord": -0.0000042016408584099296
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "d_aoa0_tvd_vl_postpatch",
+      "rawFieldSha256": "48998d8a0a5185c300cc0acb5c80c7e0582b6061f19e0bcd4e77754134f1326a",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -0.43004470599492206,
+        0.624992763027029
+      ],
+      "maxSpeedMS": 1.215116335047145,
+      "independentReconstructed": {
+        "clTotal": 0.000004178309985990647,
+        "cdTotal": 0.013839430490086072,
+        "cdPressure": 0.004830898759935326,
+        "cdTeBasePressure": 0.0017693267903790765,
+        "cdNonBasePressure": 0.0030615719695562494,
+        "cdViscous": 0.009008531730150747,
+        "cmQuarterChord": -7.69688433228159e-7
+      },
+      "solverAuditRef": {
+        "clTotal": 0.000004162071438186194,
+        "cdTotal": 0.012859249440091827,
+        "cdPressure": 0.004830898759935325,
+        "cdTeBasePressure": 0.0017693267903790765,
+        "cdViscous": 0.0080283506801565,
+        "cmQuarterChord": 7.700612968712281e-7
+      },
+      "solverMonitorsRef": {
+        "cl": 0.000004162071438158712,
+        "cd": 0.01285924944009183,
+        "cm": 7.69917779555357e-7,
+        "cdPressure": 0.004830898759935326,
+        "cdViscous": 0.008028350680156504
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.000980181049994245,
+        "cdPressure": 8.673617379884035e-19,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009801810499942467,
+        "clTotal": 1.6238547804452722e-8,
+        "cmQuarterChord": -0.000001539749730099387
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009801810499942415,
+        "cdPressure": 0,
+        "cdViscous": 0.0009801810499942432,
+        "clTotal": 1.6238547831934706e-8,
+        "cmQuarterChord": -0.000001539606212783516
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "d_aoa10_lud_sstTvd",
+      "rawFieldSha256": "e9b7935b70ae1611417743e9c691e14e287b6701664d336558ccf5c5196e6c69",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 41,
+      "wallAreaTotal": 0.4083006523156219,
+      "surfaceClosureNorm": 6.106282077343214e-18,
+      "surfaceClosureRelative": 1.4955357143595686e-17,
+      "pressureRangePa": [
+        -3.305548471396374,
+        0.6270768797172934
+      ],
+      "maxSpeedMS": 2.43380329158738,
+      "independentReconstructed": {
+        "clTotal": 1.133328322220823,
+        "cdTotal": 0.03284673564183087,
+        "cdPressure": 0.02634446195025721,
+        "cdTeBasePressure": 0.0020714306880540503,
+        "cdNonBasePressure": 0.02427303126220316,
+        "cdViscous": 0.006502273691573656,
+        "cmQuarterChord": -0.021092525531510756
+      },
+      "solverAuditRef": {
+        "clTotal": 1.1332667922850848,
+        "cdTotal": 0.03226684785494895,
+        "cdPressure": 0.02634446195025721,
+        "cdTeBasePressure": 0.0020714306880540503,
+        "cdViscous": 0.0059223859046917396,
+        "cmQuarterChord": 0.021127024379155212
+      },
+      "solverMonitorsRef": {
+        "cl": 1.133266792285085,
+        "cd": 0.032266847854948925,
+        "cm": 0.02108835933368299,
+        "cdPressure": 0.02634446195025721,
+        "cdViscous": 0.0059223859046917396
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.000579887786881915,
+        "cdPressure": 0,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0005798877868819167,
+        "clTotal": 0.00006152993573826926,
+        "cmQuarterChord": -0.04221954991066597
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0005798877868819427,
+        "cdPressure": 0,
+        "cdViscous": 0.0005798877868819167,
+        "clTotal": 0.00006152993573804721,
+        "cmQuarterChord": -0.042180884865193745
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "e_aoa0_sharp_nx60_consWallGrad",
+      "rawFieldSha256": "051e3ebf011f01797d7c80d138c03d6c2e5b9c0ee9af8251566eea1ffcb1b5ce",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 61,
+      "wallAreaTotal": 0.4078436171757569,
+      "surfaceClosureNorm": 5.6581476264227214e-18,
+      "surfaceClosureRelative": 1.387332641271762e-17,
+      "pressureRangePa": [
+        -0.25274844512782046,
+        0.6184666123544024
+      ],
+      "maxSpeedMS": 1.1981873499238285,
+      "independentReconstructed": {
+        "clTotal": -0.000037091159640159945,
+        "cdTotal": 0.010468811366315927,
+        "cdPressure": 0.0017981276415319214,
+        "cdTeBasePressure": 0.000060895477125952346,
+        "cdNonBasePressure": 0.001737232164405969,
+        "cdViscous": 0.008670683724784006,
+        "cmQuarterChord": 0.0000016143761925653881
+      },
+      "solverAuditRef": {
+        "clTotal": -0.0000371036416533087,
+        "cdTotal": 0.009558497401559445,
+        "cdPressure": 0.0017981276415319225,
+        "cdTeBasePressure": 0.000060895477125952346,
+        "cdViscous": 0.007760369760027522,
+        "cmQuarterChord": -0.0000016358646504838542
+      },
+      "solverMonitorsRef": {
+        "cl": -0.00003710364165327067,
+        "cd": 0.009558497401559445,
+        "cm": -0.0000016355551228042947,
+        "cdPressure": 0.0017981276415319214,
+        "cdViscous": 0.007760369760027523
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0009103139647564824,
+        "cdPressure": -1.0842021724855044e-18,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.0009103139647564833,
+        "clTotal": 1.2482013148754404e-8,
+        "cmQuarterChord": 0.000003250240843049242
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0009103139647564824,
+        "cdPressure": 0,
+        "cdViscous": 0.0009103139647564824,
+        "clTotal": 1.2482013110726013e-8,
+        "cmQuarterChord": 0.0000032499313153696827
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    },
+    {
+      "id": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "rawFieldSha256": "ac96fe80a929d6cdf818f94bed706ff43dbe40afdc5e656f2e87b8cbf6100cd0",
+      "rawHashVerified": true,
+      "nonFiniteCount": 0,
+      "wallFaceCount": 61,
+      "wallAreaTotal": 0.4078436171757569,
+      "surfaceClosureNorm": 5.6581476264227214e-18,
+      "surfaceClosureRelative": 1.387332641271762e-17,
+      "pressureRangePa": [
+        -0.9087338486567871,
+        0.6226645153254626
+      ],
+      "maxSpeedMS": 1.5564440330528015,
+      "independentReconstructed": {
+        "clTotal": 0.46214312783544814,
+        "cdTotal": 0.012710176249046228,
+        "cdPressure": 0.0042647091798228565,
+        "cdTeBasePressure": 0.00006288345348510591,
+        "cdNonBasePressure": 0.0042018257263377505,
+        "cdViscous": 0.008445467069223372,
+        "cmQuarterChord": -0.006159314738075442
+      },
+      "solverAuditRef": {
+        "clTotal": 0.46212241278376665,
+        "cdTotal": 0.011853195547597914,
+        "cdPressure": 0.004264709179822867,
+        "cdTeBasePressure": 0.00006288345348510591,
+        "cdViscous": 0.007588486367775047,
+        "cmQuarterChord": 0.006181350912570837
+      },
+      "solverMonitorsRef": {
+        "cl": 0.46212241278376665,
+        "cd": 0.0118531955475979,
+        "cm": 0.00617749844775803,
+        "cdPressure": 0.00426470917982286,
+        "cdViscous": 0.007588486367775048
+      },
+      "deltaVsIndependentForceAudit": {
+        "cdTotal": 0.0008569807014483146,
+        "cdPressure": -1.0408340855860843e-17,
+        "cdTeBasePressure": 0,
+        "cdViscous": 0.000856980701448325,
+        "clTotal": 0.0000207150516814969,
+        "cmQuarterChord": -0.012340665650646279
+      },
+      "deltaVsSolverMonitors": {
+        "cdTotal": 0.0008569807014483285,
+        "cdPressure": -3.469446951953614e-18,
+        "cdViscous": 0.0008569807014483241,
+        "clTotal": 0.0000207150516814969,
+        "cmQuarterChord": -0.012336813185833472
+      },
+      "pressureParityExact": true,
+      "totalCdWithinHalfCount": false,
+      "closurePassed": true
+    }
+  ],
+  "limitations": [
+    "Standalone viscous shear verifier uses a smooth 4th-power sublayer/log-law blend in the buffer layer (5 < y+ < 30), explaining small expected sub-count viscous-drag differences versus UnifiedWallShear blended viscosity while verifying exact pressure-force, TE-base, closure, sign, and normalization parity from raw cell arrays.",
+    "Wake momentum-deficit integral is recorded in case JSONs for downstream trend verification; full farfield control-volume momentum balance requires velocity/pressure on the outer O-grid boundary ring (not persisted in wall-only raw snapshot)."
+  ]
+}

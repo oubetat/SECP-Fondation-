@@ -1,0 +1,25 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M038",
+  "timestampIso": "2026-12-31T10:18:40.849Z",
+  "manifestPath": "M038_EVIDENCE_MANIFEST.json",
+  "manifestSha256": "ef7fd3297e277aa4f4631681742a09cf978599549debfe830e461eaf93e4004f",
+  "totalChecked": 63,
+  "verifiedCount": 63,
+  "mismatches": 0,
+  "verified": true,
+  "patchHashChecks": [
+    {
+      "file": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "expectedPostEditSha256": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "actualSha256": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "matches": true
+    },
+    {
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "expectedPostEditSha256": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+      "actualSha256": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+      "matches": true
+    }
+  ],
+  "failedItems": []
+}

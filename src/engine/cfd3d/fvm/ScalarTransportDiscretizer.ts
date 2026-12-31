@@ -149,13 +149,24 @@ export function computeWeightedScalarGradients(
     boundaryConditionTypes?: Record<number, 'DIRICHLET' | 'NEUMANN_ZERO'>;
     wallTreatmentMode?: 'LAMINAR' | 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS';
     internalGeom?: Map<number, InternalFaceDiffusionGeometry>;
+    internalGeomByFace?: readonly (InternalFaceDiffusionGeometry | null | undefined)[];
   }
 ): Vector3D[] {
   const numCells = mesh.cells.length;
-  const grads: Vector3D[] = Array.from({ length: numCells }, () => ({ x: 0, y: 0, z: 0 }));
+  const grads: Vector3D[] = new Array<Vector3D>(numCells);
+  for (let i = 0; i < numCells; i++) grads[i] = { x: 0, y: 0, z: 0 };
 
-  const geomCache = new Map<number, InternalFaceDiffusionGeometry>();
+  const providedGeomByFace = options?.internalGeomByFace;
+  const providedGeomMap = options?.internalGeom;
+  const needsLocalGeomCache = !providedGeomByFace && !providedGeomMap;
+  const geomCache = needsLocalGeomCache ? new Map<number, InternalFaceDiffusionGeometry>() : undefined;
   let hasSkewOffset = false;
+
+  const lookupGeom = (faceId: number): InternalFaceDiffusionGeometry | undefined => {
+    if (providedGeomByFace) return providedGeomByFace[faceId] ?? undefined;
+    if (providedGeomMap) return providedGeomMap.get(faceId);
+    return geomCache?.get(faceId);
+  };
 
   const evalBoundaryPhiF = (face: FvmMesh3D['faces'][number], owner: number): number => {
     const bcTypeOverride = options?.boundaryConditionTypes?.[face.faceId];
@@ -189,20 +200,21 @@ export function computeWeightedScalarGradients(
       const dProj = Math.abs(dx * face.normal.x + dy * face.normal.y + dz * face.normal.z);
       const dBc = dProj >= 1e-10 && Number.isFinite(dProj) ? dProj : Math.hypot(dx, dy, dz);
       const nu = options.laminarViscosity[owner] / options.rho[owner];
-      return Math.min((60.0 * nu) / (SstKomegaConstants.beta1 * Math.pow(Math.max(dBc, 1e-5), 2)), 1e8);
+      return Math.min((60.0 * nu) / (SstKomegaConstants.beta1 * Math.pow(Math.max(dBc, 1e-8), 2)), 1e12);
     }
     return phi[owner];
   };
 
-  for (const face of mesh.faces) {
+  for (let fIdx = 0; fIdx < mesh.faces.length; fIdx++) {
+    const face = mesh.faces[fIdx];
     const owner = face.ownerCellId;
     const neighbor = face.neighborCellId;
     if (owner < 0 || owner >= numCells) continue;
 
     let phiF: number;
     if (neighbor !== -1) {
-      let geom = options?.internalGeom?.get(face.faceId);
-      if (!geom) {
+      let geom = lookupGeom(face.faceId);
+      if (!geom && needsLocalGeomCache) {
         const oc = mesh.cells[owner].centroid;
         const nc = mesh.cells[neighbor].centroid;
         const fc = face.centroid;
@@ -217,9 +229,11 @@ export function computeWeightedScalarGradients(
         } catch {
           geom = undefined;
         }
+        if (geom) {
+          geomCache!.set(face.faceId, geom);
+        }
       }
       if (geom) {
-        geomCache.set(face.faceId, geom);
         const wO = geom.interpWeightOwner;
         phiF = wO * phi[owner] + (1.0 - wO) * phi[neighbor];
         const skewSq =
@@ -265,31 +279,49 @@ export function computeWeightedScalarGradients(
   }
 
   if (hasSkewOffset) {
-    // Iterative Gauss-Green skewness correction (grad_f . skewOffset) recovers exact linear gradients on non-collinear/trapezoidal skewed meshes
-    let current = grads;
+    // Iterative Gauss-Green skewness correction (grad_f . skewOffset) using ping-pong buffers
+    let current: Vector3D[] = grads;
+    let next: Vector3D[] = new Array<Vector3D>(numCells);
+    for (let i = 0; i < numCells; i++) next[i] = { x: 0, y: 0, z: 0 };
+    const faces = mesh.faces;
+    const cells = mesh.cells;
+    const numFaces = faces.length;
+
     for (let pass = 0; pass < 8; pass++) {
-      const next: Vector3D[] = Array.from({ length: numCells }, () => ({ x: 0, y: 0, z: 0 }));
-      for (const face of mesh.faces) {
+      if (pass > 0) {
+        for (let i = 0; i < numCells; i++) {
+          const ni = next[i];
+          ni.x = 0;
+          ni.y = 0;
+          ni.z = 0;
+        }
+      }
+      for (let fIdx = 0; fIdx < numFaces; fIdx++) {
+        const face = faces[fIdx];
         const owner = face.ownerCellId;
         const neighbor = face.neighborCellId;
         if (owner < 0 || owner >= numCells) continue;
 
         let phiF: number;
         if (neighbor !== -1) {
-          const geom = geomCache.get(face.faceId);
+          const geom = providedGeomByFace
+            ? providedGeomByFace[face.faceId]
+            : (providedGeomMap ? providedGeomMap.get(face.faceId) : geomCache!.get(face.faceId));
           if (geom) {
             const wO = geom.interpWeightOwner;
             const wN = 1.0 - wO;
-            const gFx = wO * current[owner].x + wN * current[neighbor].x;
-            const gFy = wO * current[owner].y + wN * current[neighbor].y;
-            const gFz = wO * current[owner].z + wN * current[neighbor].z;
+            const gO = current[owner];
+            const gN = current[neighbor];
+            const gFx = wO * gO.x + wN * gN.x;
+            const gFy = wO * gO.y + wN * gN.y;
+            const gFz = wO * gO.z + wN * gN.z;
             phiF =
               wO * phi[owner] +
               wN * phi[neighbor] +
               (gFx * geom.skewOffset.x + gFy * geom.skewOffset.y + gFz * geom.skewOffset.z);
           } else {
-            const oc = mesh.cells[owner].centroid;
-            const nc = mesh.cells[neighbor].centroid;
+            const oc = cells[owner].centroid;
+            const nc = cells[neighbor].centroid;
             const fc = face.centroid;
             const dO = Math.hypot(fc.x - oc.x, fc.y - oc.y, fc.z - oc.z);
             const dN = Math.hypot(fc.x - nc.x, fc.y - nc.y, fc.z - nc.z);
@@ -299,25 +331,31 @@ export function computeWeightedScalarGradients(
           phiF = evalBoundaryPhiF(face, owner);
         }
 
-        const fx = phiF * face.normal.x * face.area;
-        const fy = phiF * face.normal.y * face.area;
-        const fz = phiF * face.normal.z * face.area;
-        next[owner].x += fx;
-        next[owner].y += fy;
-        next[owner].z += fz;
+        const nArea = face.area;
+        const fx = phiF * face.normal.x * nArea;
+        const fy = phiF * face.normal.y * nArea;
+        const fz = phiF * face.normal.z * nArea;
+        const go = next[owner];
+        go.x += fx;
+        go.y += fy;
+        go.z += fz;
         if (neighbor !== -1) {
-          next[neighbor].x -= fx;
-          next[neighbor].y -= fy;
-          next[neighbor].z -= fz;
+          const gn = next[neighbor];
+          gn.x -= fx;
+          gn.y -= fy;
+          gn.z -= fz;
         }
       }
       for (let i = 0; i < numCells; i++) {
-        const vol = mesh.cells[i].volume;
-        next[i].x /= vol;
-        next[i].y /= vol;
-        next[i].z /= vol;
+        const vol = cells[i].volume;
+        const ni = next[i];
+        ni.x /= vol;
+        ni.y /= vol;
+        ni.z /= vol;
       }
+      const tmp = current;
       current = next;
+      next = tmp;
     }
     return current;
   }
@@ -633,7 +671,7 @@ export class ScalarTransportDiscretizer {
         if (!Number.isFinite(gamma_f) || gamma_f < 0) {
           throw new Error(`[SCALAR_TRANSPORT_INVALID_MU] Invalid wall diffusivity ${gamma_f} at cell ${owner}`);
         }
-        const diffFlux = (gamma_f * face.area) / Math.max(d_bc, 1e-6);
+        const diffFlux = (gamma_f * face.area) / Math.max(d_bc, 1e-9);
 
         matrix.add(owner, owner, diffFlux);
 
@@ -662,8 +700,8 @@ export class ScalarTransportDiscretizer {
             throw new Error(`[SCALAR_TRANSPORT_INVALID_MU] Invalid laminar viscosity ${muMol} at cell ${owner}`);
           }
           const nu = muMol / config.rho[owner];
-          const omegaWall = (60.0 * nu) / (SstKomegaConstants.beta1 * Math.pow(Math.max(d_bc, 1e-5), 2));
-          b[owner] += diffFlux * Math.min(omegaWall, 1e8);
+          const omegaWall = (60.0 * nu) / (SstKomegaConstants.beta1 * Math.pow(Math.max(d_bc, 1e-8), 2));
+          b[owner] += diffFlux * Math.min(omegaWall, 1e12);
         } else if (config.phiName === 'omega') {
           const phiFarfield = Math.max(phi[owner], 1.0);
           b[owner] += diffFlux * phiFarfield;

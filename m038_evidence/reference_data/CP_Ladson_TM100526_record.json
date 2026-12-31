@@ -1,0 +1,424 @@
+{
+  "recordId": "M038_REF_CP_LADSON_TM100526",
+  "provenanceOrigin": "Verbatim embedded dataset from M019/M036 curl download of CP_Ladson.dat",
+  "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Ladson.dat",
+  "upstreamRawFileSha256": "547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8",
+  "citation": "Ladson, C. L., Hill, A. S., & Johnson, W. G. Jr., \"Pressure Distributions from High Reynolds Number Transonic Tests of an NACA 0012 Airfoil in the Langley 0.3-Meter Transonic Cryogenic Tunnel,\" NASA TM-100526, Dec 1987.",
+  "headerWarnings": [
+    "# Data from Ladson, Hill, & Johnson, NASA TM 100526, 1987.",
+    "# M=0.3",
+    "# Note: may not be sufficiently 2D, because aspect ratio of model only 1.333"
+  ],
+  "alpha4CpStatus": "REFERENCE_DATA_UNAVAILABLE",
+  "formalGUMExpandedUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+  "zonesRe6M": {
+    "alpha0p0169": {
+      "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA0",
+      "citation": "Ladson, Hill, & Johnson, NASA TM 100526 (1987), zone: Re=6 million, alpha=.0169, free transition",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Ladson.dat",
+      "rawFileSha256": "547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8",
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.3,
+      "angleOfAttackDeg": 0.0169,
+      "surfaceCoverage": "UPPER_AND_LOWER",
+      "headerWarnings": [
+        "# Data from Ladson, Hill, & Johnson, NASA TM 100526, 1987.",
+        "# M=0.3",
+        "# Note: may not be sufficiently 2D, because aspect ratio of model only 1.333"
+      ],
+      "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+      "upperSurface": [
+        {
+          "xc": 0,
+          "cp": 1.0184
+        },
+        {
+          "xc": 0.0135,
+          "cp": 0.0407
+        },
+        {
+          "xc": 0.0271,
+          "cp": -0.1745
+        },
+        {
+          "xc": 0.0515,
+          "cp": -0.2864
+        },
+        {
+          "xc": 0.0763,
+          "cp": -0.3605
+        },
+        {
+          "xc": 0.1012,
+          "cp": -0.3644
+        },
+        {
+          "xc": 0.1503,
+          "cp": -0.3592
+        },
+        {
+          "xc": 0.1994,
+          "cp": -0.3618
+        },
+        {
+          "xc": 0.2501,
+          "cp": -0.3346
+        },
+        {
+          "xc": 0.2999,
+          "cp": -0.3139
+        },
+        {
+          "xc": 0.3499,
+          "cp": -0.2805
+        },
+        {
+          "xc": 0.3994,
+          "cp": -0.2606
+        },
+        {
+          "xc": 0.4496,
+          "cp": -0.23
+        },
+        {
+          "xc": 0.4997,
+          "cp": -0.2065
+        },
+        {
+          "xc": 0.5492,
+          "cp": -0.1737
+        },
+        {
+          "xc": 0.5994,
+          "cp": -0.1494
+        },
+        {
+          "xc": 0.6495,
+          "cp": -0.1278
+        },
+        {
+          "xc": 0.6996,
+          "cp": -0.0967
+        },
+        {
+          "xc": 0.7489,
+          "cp": -0.0698
+        },
+        {
+          "xc": 0.8003,
+          "cp": -0.0371
+        },
+        {
+          "xc": 0.85,
+          "cp": 0.0011
+        },
+        {
+          "xc": 0.8993,
+          "cp": 0.0477
+        },
+        {
+          "xc": 0.9489,
+          "cp": 0.0973
+        }
+      ],
+      "lowerSurface": [
+        {
+          "xc": 0,
+          "cp": 1.0184
+        },
+        {
+          "xc": 0.0122,
+          "cp": 0.007
+        },
+        {
+          "xc": 0.0251,
+          "cp": -0.2208
+        },
+        {
+          "xc": 0.051,
+          "cp": -0.3522
+        },
+        {
+          "xc": 0.0755,
+          "cp": -0.3815
+        },
+        {
+          "xc": 0.1,
+          "cp": -0.3949
+        },
+        {
+          "xc": 0.1504,
+          "cp": -0.3986
+        },
+        {
+          "xc": 0.2004,
+          "cp": -0.3854
+        },
+        {
+          "xc": 0.2501,
+          "cp": -0.355
+        },
+        {
+          "xc": 0.3002,
+          "cp": -0.3257
+        },
+        {
+          "xc": 0.3507,
+          "cp": -0.2958
+        },
+        {
+          "xc": 0.4,
+          "cp": -0.2716
+        },
+        {
+          "xc": 0.4503,
+          "cp": -0.2371
+        },
+        {
+          "xc": 0.5,
+          "cp": -0.2152
+        },
+        {
+          "xc": 0.5506,
+          "cp": -0.1887
+        },
+        {
+          "xc": 0.5997,
+          "cp": -0.1585
+        },
+        {
+          "xc": 0.6502,
+          "cp": -0.1428
+        },
+        {
+          "xc": 0.7003,
+          "cp": -0.1027
+        },
+        {
+          "xc": 0.7497,
+          "cp": -0.0731
+        },
+        {
+          "xc": 0.7998,
+          "cp": -0.0378
+        },
+        {
+          "xc": 0.8503,
+          "cp": -0.0038
+        },
+        {
+          "xc": 0.9,
+          "cp": 0.0279
+        },
+        {
+          "xc": 0.9483,
+          "cp": 0.1008
+        }
+      ]
+    },
+    "alpha10p0254": {
+      "datasetId": "NASA_TMR_CP_LADSON_TM100526_RE6M_AOA10",
+      "citation": "Ladson, Hill, & Johnson, NASA TM 100526 (1987), zone: Re=6 million, alpha=10.0254, free transition",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Ladson.dat",
+      "rawFileSha256": "547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8",
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.3,
+      "angleOfAttackDeg": 10.0254,
+      "surfaceCoverage": "UPPER_AND_LOWER",
+      "headerWarnings": [
+        "# Data from Ladson, Hill, & Johnson, NASA TM 100526, 1987.",
+        "# M=0.3",
+        "# Note: may not be sufficiently 2D, because aspect ratio of model only 1.333"
+      ],
+      "applicabilityCaveat": "NASA TM-100526 acquired at M=0.3 (finite compressibility vs incompressible solver) with free transition and model aspect ratio 1.333.",
+      "upperSurface": [
+        {
+          "xc": 0,
+          "cp": -2.4197
+        },
+        {
+          "xc": 0.0135,
+          "cp": -3.6981
+        },
+        {
+          "xc": 0.0271,
+          "cp": -2.9842
+        },
+        {
+          "xc": 0.0515,
+          "cp": -2.2957
+        },
+        {
+          "xc": 0.0763,
+          "cp": -1.9649
+        },
+        {
+          "xc": 0.1012,
+          "cp": -1.7081
+        },
+        {
+          "xc": 0.1503,
+          "cp": -1.3616
+        },
+        {
+          "xc": 0.1994,
+          "cp": -1.1692
+        },
+        {
+          "xc": 0.2501,
+          "cp": -0.999
+        },
+        {
+          "xc": 0.2999,
+          "cp": -0.8691
+        },
+        {
+          "xc": 0.3499,
+          "cp": -0.7595
+        },
+        {
+          "xc": 0.3994,
+          "cp": -0.6591
+        },
+        {
+          "xc": 0.4496,
+          "cp": -0.5841
+        },
+        {
+          "xc": 0.4997,
+          "cp": -0.5032
+        },
+        {
+          "xc": 0.5492,
+          "cp": -0.4291
+        },
+        {
+          "xc": 0.5994,
+          "cp": -0.3646
+        },
+        {
+          "xc": 0.6495,
+          "cp": -0.3056
+        },
+        {
+          "xc": 0.6996,
+          "cp": -0.243
+        },
+        {
+          "xc": 0.7489,
+          "cp": -0.1884
+        },
+        {
+          "xc": 0.8003,
+          "cp": -0.1189
+        },
+        {
+          "xc": 0.85,
+          "cp": -0.0551
+        },
+        {
+          "xc": 0.8993,
+          "cp": 0.0152
+        },
+        {
+          "xc": 0.9489,
+          "cp": 0.087
+        }
+      ],
+      "lowerSurface": [
+        {
+          "xc": 0,
+          "cp": -2.4197
+        },
+        {
+          "xc": 0.0122,
+          "cp": 1.0067
+        },
+        {
+          "xc": 0.0251,
+          "cp": 0.9798
+        },
+        {
+          "xc": 0.051,
+          "cp": 0.7709
+        },
+        {
+          "xc": 0.0755,
+          "cp": 0.6255
+        },
+        {
+          "xc": 0.1,
+          "cp": 0.5194
+        },
+        {
+          "xc": 0.1504,
+          "cp": 0.3703
+        },
+        {
+          "xc": 0.2004,
+          "cp": 0.2807
+        },
+        {
+          "xc": 0.2501,
+          "cp": 0.2245
+        },
+        {
+          "xc": 0.3002,
+          "cp": 0.1866
+        },
+        {
+          "xc": 0.3507,
+          "cp": 0.1531
+        },
+        {
+          "xc": 0.4,
+          "cp": 0.1366
+        },
+        {
+          "xc": 0.4503,
+          "cp": 0.1147
+        },
+        {
+          "xc": 0.5,
+          "cp": 0.1022
+        },
+        {
+          "xc": 0.5506,
+          "cp": 0.0932
+        },
+        {
+          "xc": 0.5997,
+          "cp": 0.0885
+        },
+        {
+          "xc": 0.6502,
+          "cp": 0.0726
+        },
+        {
+          "xc": 0.7003,
+          "cp": 0.0809
+        },
+        {
+          "xc": 0.7497,
+          "cp": 0.079
+        },
+        {
+          "xc": 0.7998,
+          "cp": 0.0911
+        },
+        {
+          "xc": 0.8503,
+          "cp": 0.0888
+        },
+        {
+          "xc": 0.9,
+          "cp": 0.0783
+        },
+        {
+          "xc": 0.9483,
+          "cp": 0.1172
+        }
+      ]
+    }
+  }
+}

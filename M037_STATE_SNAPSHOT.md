@@ -1,0 +1,25 @@
+# M037 State Snapshot — Pre/Post Mission State
+
+- **Mission ID:** SECP-PHASE4-CFD-M037
+- **Timestamp (UTC):** 2026-12-31T08:35:50.247Z
+- **Git Status:** `VERIFIED_NO_GIT` (no `.git` directory in `/app/applet`)
+- **Predecessor Artifacts:** Frozen and unmodified (`M033_EVIDENCE_MANIFEST.json`, `M034_EVIDENCE_MANIFEST.json`, `M035_EVIDENCE_MANIFEST.json`, `M036_EVIDENCE_MANIFEST.json`).
+- **Pre-Edit Clean Baseline Hashes (verified on disk prior to M037 edits):**
+  - `src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts`: `f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32` (43245 bytes)
+  - `src/engine/cfd3d/Fvm3DNavierStokesSolver.ts`: `c8241906f42c91662aab9fd8a94f0660464925617edea038b22a9b5df1987d42` (237776 bytes)
+  - `src/engine/cfd3d/geometry/AirfoilGeometryEngine.ts`: `12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5` (unmodified)
+  - `src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts`: `66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1` (unmodified)
+- **Post-Edit Tracked File Hashes:**
+  - `src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts` (MODIFIED): `acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6` (45597 bytes)
+  - `src/engine/cfd3d/Fvm3DNavierStokesSolver.ts` (MODIFIED): `0519767870ddcdd31ce35c3e76c4b3f552d880476aa43f52d65c9dab3e65a6c4` (237841 bytes)
+  - `src/engine/cfd3d/geometry/AirfoilGeometryEngine.ts` (PROTECTED_UNMODIFIED): `12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5` (3386 bytes)
+  - `src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts` (PROTECTED_UNMODIFIED): `66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1` (34277 bytes)
+  - `src/engine/cfd3d/diagnostics/IndependentForceAudit.ts` (NEW): `38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900` (18565 bytes)
+  - `src/engine/validation/__tests__/Phase4Mission037NearWallAndTrailingEdge.test.ts` (NEW): `f1ab104f91ac1e76804585aef189dd717f4a17953390dc3eecfaedf38f2df93f` (20073 bytes)
+- **Frozen Invariants:**
+  - `productionCapable = false`
+  - `physicalQualification = 'NOT_PROVEN'`
+  - `thermalQualification = 'UNPROVEN'`
+  - `defaultConvectionScheme = 'FIRST_ORDER_UPWIND'`
+- **Canonical Mesh Quality Limits (unweakened):** `maxNonOrthogonalityDeg = 70`, `maxSkewness = 4`, `maxEffectiveGrowthRate = 1.3`, `maxCellClosureError = 1e-9`.
+- **Recovery Note:** Container restarted during final verification turn and rolled back to the clean pre-M037 baseline. All M037 code changes, independent auditor, dedicated test suite, 16 live solver runs, regression checks, build, lint, and all 11 deliverables were cleanly re-applied, verified, and persisted from live execution on this exact disk state.

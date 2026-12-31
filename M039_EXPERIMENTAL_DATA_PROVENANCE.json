@@ -1,0 +1,135 @@
+{
+  "mission": "M039",
+  "phase": "PHASE_D_EXPERIMENTAL_DATA_PROVENANCE",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "runId": "M039-SYNTH-2026-12-31T11-29-49-199Z",
+  "timestampIso": "2026-12-31T11:29:49.199Z",
+  "inputHashes": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+    "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+    "src/engine/benchmark/cfd/NasaTmrLadsonForceReferenceData.ts": "d95bb9114ca86ffdea08527363fbc93a1d17ef4388021a9456af10aa31bfd51d",
+    "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+    "m038_evidence/reference_data/CLCD_Ladson_TM4074_record.json": "e423403531ea92dc6055c8e9b6c926d69a37ef1bb4b4e8efa6267dcf63c28311",
+    "m038_evidence/reference_data/CP_Ladson_TM100526_record.json": "f523ce4aac6602430c1db752c056b9f396d32bc2abb20fd23dfd668708f1d8c5",
+    "m038_evidence/reference_data/CP_Gregory_RM3726_record.json": "ba599a6a8bbfcd1728e43c3c6a0778e5153e67f44936bf8334f6f48359bd8ffe",
+    "m038_evidence/reference_data/CF_experimental_status.json": "131b8190269ac9985e8f5a2c75714f05dd0f18b7a2619e1f7ad03407a5d0b9d7",
+    "m038_evidence/reference_data/TMR_SST_secondary_cfd_context.json": "3c5fc07ba9422962a77a83738bf4a955df54fbc1b04ed71eb9a2f1c661c2ab0a"
+  },
+  "evidenceReferences": [
+    "m038_evidence/reference_data/CLCD_Ladson_TM4074_record.json",
+    "m038_evidence/reference_data/CP_Ladson_TM100526_record.json",
+    "m038_evidence/reference_data/CP_Gregory_RM3726_record.json",
+    "m038_evidence/reference_data/CF_experimental_status.json",
+    "m038_evidence/reference_data/TMR_SST_secondary_cfd_context.json"
+  ],
+  "status": "PROVENANCE_VERIFIED_WITH_GAPS_DISCLOSED",
+  "datasets": [
+    {
+      "path": "m038_evidence/reference_data/CLCD_Ladson_TM4074_record.json",
+      "sha256": "e423403531ea92dc6055c8e9b6c926d69a37ef1bb4b4e8efa6267dcf63c28311",
+      "recordId": "M038_REF_CLCD_LADSON_TM4074",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CLCD_Ladson_expdata.dat",
+      "upstreamRawFileSha256": "78cd2f6aa4968e80f44cbf6c96f699bd9c6e45681d958ec528a10cf72ed23357",
+      "citation": "Ladson, C. L., \"Effects of Independent Variation of Mach and Reynolds Numbers on the Low-Speed Aerodynamic Characteristics of the NACA 0012 Airfoil Section,\" NASA TM-4074, Oct 1988.",
+      "status": "AVAILABLE_WITH_CAVEATS",
+      "formalGUMExpandedUncertaintyStatus": null
+    },
+    {
+      "path": "m038_evidence/reference_data/CP_Ladson_TM100526_record.json",
+      "sha256": "f523ce4aac6602430c1db752c056b9f396d32bc2abb20fd23dfd668708f1d8c5",
+      "recordId": "M038_REF_CP_LADSON_TM100526",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Ladson.dat",
+      "upstreamRawFileSha256": "547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8",
+      "citation": "Ladson, C. L., Hill, A. S., & Johnson, W. G. Jr., \"Pressure Distributions from High Reynolds Number Transonic Tests of an NACA 0012 Airfoil in the Langley 0.3-Meter Transonic Cryogenic Tunnel,\" NASA TM-100526, Dec 1987.",
+      "status": "AVAILABLE_WITH_CAVEATS",
+      "formalGUMExpandedUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING"
+    },
+    {
+      "path": "m038_evidence/reference_data/CP_Gregory_RM3726_record.json",
+      "sha256": "ba599a6a8bbfcd1728e43c3c6a0778e5153e67f44936bf8334f6f48359bd8ffe",
+      "recordId": "M038_REF_CP_GREGORY_RM3726",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat",
+      "upstreamRawFileSha256": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c",
+      "citation": "Gregory, N., & O'Reilly, C. L., \"Low-Speed Aerodynamic Characteristics of NACA 0012 Aerofoil Section, Including the Effects of Upper-Surface Roughness Simulating Hoar Frost,\" ARC R&M 3726, Jan 1970.",
+      "status": "REFERENCE_MISMATCHED",
+      "formalGUMExpandedUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING"
+    },
+    {
+      "path": "m038_evidence/reference_data/CF_experimental_status.json",
+      "sha256": "131b8190269ac9985e8f5a2c75714f05dd0f18b7a2619e1f7ad03407a5d0b9d7",
+      "recordId": "M038_REF_CF_STATUS",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/naca0012_val.html",
+      "upstreamRawFileSha256": "1aefab52ef9b079ecc9f0dbf3426cec68f32458216ea7fb25d14d2d3701ff400",
+      "citation": null,
+      "status": "REFERENCE_DATA_UNAVAILABLE",
+      "formalGUMExpandedUncertaintyStatus": null
+    },
+    {
+      "path": "m038_evidence/reference_data/TMR_SST_secondary_cfd_context.json",
+      "sha256": "3c5fc07ba9422962a77a83738bf4a955df54fbc1b04ed71eb9a2f1c661c2ab0a",
+      "recordId": "M038_REF_TMR_SST_CODE_TO_CODE_CONTEXT",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/naca0012_val_sst.html",
+      "upstreamRawFileSha256": "a3d77099532bafdc7faea8d7fddf1830ab6dffd0e0d2d587242385edaf12ac29",
+      "citation": null,
+      "status": "AVAILABLE_WITH_CAVEATS",
+      "formalGUMExpandedUncertaintyStatus": null
+    }
+  ],
+  "availabilityMatrix": {
+    "CL_CD_Re6M_M0p15_tripped": {
+      "source": "NASA TM-4074 (Ladson 1988)",
+      "status": "AVAILABLE_PRIMARY_EXPERIMENT",
+      "conditionMismatchVsSolver": "M=0.15 compressible vs M=0 incompressible; tripped boundary layer vs fully turbulent SST",
+      "repeatabilityOnly": {
+        "cd": 0.0002,
+        "cn": 0.004,
+        "cm": 0.0002
+      },
+      "formalGUMExpandedUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING"
+    },
+    "CP_Re6M_M0p30_AoA0_AoA10": {
+      "source": "NASA TM-100526 (Ladson, Hill & Johnson 1987)",
+      "status": "AVAILABLE_WITH_CAVEATS",
+      "conditionMismatchVsSolver": "M=0.30 compressible, free transition, model aspect ratio 1.333 (quasi-2D caveat)"
+    },
+    "CP_Re6M_AoA4": {
+      "source": "NASA TM-100526 / NASA TMR",
+      "status": "REFERENCE_DATA_UNAVAILABLE",
+      "syntheticDataSubstituted": false
+    },
+    "CP_Re2p88M_upperOnly": {
+      "source": "ARC R&M 3726 (Gregory & O'Reilly 1970)",
+      "status": "REFERENCE_MISMATCHED",
+      "conditionMismatchVsSolver": "Re=2.88e6 vs Re=6e6, photocopy digitized, upper surface only"
+    },
+    "CF_skinFriction": {
+      "source": "NASA TMR naca0012_val.html",
+      "status": "REFERENCE_DATA_UNAVAILABLE",
+      "verbatimNote": "There are no known surface skin friction data available for this case for validation.",
+      "syntheticDataSubstituted": false
+    },
+    "TMR_SST_CFL3D_FUN3D_AoA10": {
+      "source": "NASA TMR naca0012_val_sst.html",
+      "status": "SECONDARY_CFD_TO_CFD_CONTEXT_ONLY",
+      "notExperimentalGroundTruth": true,
+      "publishedRangeAlpha10Deg": {
+        "clMin": 1.0778,
+        "clMax": 1.084,
+        "cdMin": 0.01236,
+        "cdMax": 0.01253
+      }
+    }
+  },
+  "limitations": [
+    "No formal Type-A + Type-B GUM expanded uncertainty budget is published in the embedded NASA TM-4074 record; repeat-point consistency (<=0.0002 CD) is repeatability only.",
+    "Experimental surface skin-friction Cf(x/c) and AoA=4 deg Cp(x/c) at Re=6e6 remain REFERENCE_DATA_UNAVAILABLE; zero synthetic curves were fabricated.",
+    "All embedded datasets match their M038 SHA-256 digests without modification."
+  ]
+}

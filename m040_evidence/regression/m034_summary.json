@@ -1,0 +1,34 @@
+{
+  "id": "m034",
+  "file": "src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts",
+  "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts",
+  "exitCode": 1,
+  "durationMs": 76239,
+  "numTotalTests": 4,
+  "numPassedTests": 1,
+  "numFailedTests": 3,
+  "failedTests": [
+    {
+      "name": "Phase 4 Mission M034 — NACA0012 Drag GCI Diagnostic Closure M34-01: Loose M033 tolerances mask iterative error in CL; tight steady convergence fails closed on both CD and CL",
+      "title": "M34-01: Loose M033 tolerances mask iterative error in CL; tight steady convergence fails closed on both CD and CL",
+      "failureMessages": [
+        "AssertionError: expected 111 to be 113 // Object.is equality\n    at /app/applet/src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts:186:39\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338"
+      ]
+    },
+    {
+      "name": "Phase 4 Mission M034 — NACA0012 Drag GCI Diagnostic Closure M34-03: Mesh clustering, TE non-orthogonality, and upwind/SST discretization sensitivities fail to yield asymptotic 2nd-order drag",
+      "title": "M34-03: Mesh clustering, TE non-orthogonality, and upwind/SST discretization sensitivities fail to yield asymptotic 2nd-order drag",
+      "failureMessages": [
+        "AssertionError: expected 35.77113795547126 to be greater than 45\n    at /app/applet/src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts:391:56\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:"
+      ]
+    },
+    {
+      "name": "Phase 4 Mission M034 — NACA0012 Drag GCI Diagnostic Closure M34-04: Production files match M033 SHA-256 baseline bit-for-bit and fail-closed gates remain intact",
+      "title": "M34-04: Production files match M033 SHA-256 baseline bit-for-bit and fail-closed gates remain intact",
+      "failureMessages": [
+        "AssertionError: expected 45597 to be 43245 // Object.is equality\n    at /app/applet/src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts:553:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:"
+      ]
+    }
+  ],
+  "notes": "DOCUMENTED_PREEXISTING_M037_BASELINE_DELTA"
+}

@@ -1,0 +1,214 @@
+{
+  "id": "c4_aoa0_cd_0p5",
+  "factor": "C4_DISCRETIZATION",
+  "controlRef": "m038:nx_aoa0_nx40_h5e-5",
+  "note": "Isolate blended CENTRAL_DIFFERENCE (beta=0.5) vs LUD at AoA=0",
+  "elapsedMs": 69958,
+  "config": {
+    "id": "c4_aoa0_cd_0p5",
+    "factor": "C4_DISCRETIZATION",
+    "controlRef": "m038:nx_aoa0_nx40_h5e-5",
+    "nx": 40,
+    "ny": 55,
+    "R": 10,
+    "h1": 0.00005,
+    "g": 1.22,
+    "aoa": 0,
+    "turbulenceScheme": "SST_K_OMEGA",
+    "wallTreatment": "AUTOMATIC_ALL_YPLUS",
+    "upwindScheme": "CENTRAL_DIFFERENCE",
+    "useTmrBc": true,
+    "geometryVariant": "CLASSIC_OPEN_TE",
+    "momentumTol": 0.0005,
+    "continuityTol": 0.00001,
+    "turbulenceOuterTol": 0.005,
+    "maxIterations": 260,
+    "centralBeta": 0.5,
+    "note": "Isolate blended CENTRAL_DIFFERENCE (beta=0.5) vs LUD at AoA=0"
+  },
+  "vortexInfo": null,
+  "mesh": {
+    "accepted": true,
+    "numCells": 2255,
+    "nCircumferential": 41,
+    "nRadial": 55,
+    "growthRateEffective": 1.2127054415859475,
+    "maxNonOrthogonalityDeg": 37.481401475337265,
+    "maxSkewness": 0.42603842159369343,
+    "trailingEdge": {
+      "requestedGap": 0.0025,
+      "existingGap": 0.0025199999999999554,
+      "appliedExtraGap": 0,
+      "finalGap": 0.0025199999999999554
+    }
+  },
+  "solver": {
+    "converged": false,
+    "terminalState": "MAX_ITERATIONS_REACHED",
+    "totalIterations": 211,
+    "finalContinuityResidual": 3.3951955808867973e-16,
+    "finalMomentumResidual": 1.298570171301099e-7,
+    "maxNutOverMu": 333.9629598700756,
+    "maxNutCell": 818,
+    "maxNutPos": {
+      "x": 0.9966316747259368,
+      "y": 0.011330381549543116,
+      "z": 0.1
+    },
+    "nutClippedCount": 0,
+    "farfieldPressureRangePa": [
+      -0.00018011000487095147,
+      0.0010881476302429694
+    ],
+    "farfieldMassImbalance": -2.6645352591003757e-15,
+    "momentumConvection": null,
+    "steadyConvergenceAudit": {
+      "status": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "strictModeEnabled": true,
+      "converged": false,
+      "turbOuterTol": 0.005,
+      "checks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": true,
+        "nutFieldUpdatePassed": true,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "metrics": {
+        "nutFieldUpdate": 0.0019839011775235425,
+        "cmRelativeWindowChange": 0.0019216691873194711,
+        "nutClippedCellsCount": 0,
+        "incompatibleWallFaces": 0,
+        "residualTrend": "DECREASING",
+        "kResidual": 0.0049122134096820725,
+        "omegaResidual": 0.004643862680305094,
+        "kPdeResidual": 0.000218317979648426,
+        "omegaPdeResidual": 1.2742695876435606e-8,
+        "omegaBcResidual": 0,
+        "nutMaxOverMu": 333.9629598700756
+      },
+      "failureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32"
+      ]
+    }
+  },
+  "cl": -0.00003146383785603862,
+  "cd": 0.02005049036397138,
+  "cdPressure": 0.012354069438099498,
+  "cdTeBasePressure": 0.0014646354431286713,
+  "cdNonBasePressure": 0.010889433994970827,
+  "cdViscous": 0.007696420925871885,
+  "cmQuarterChord": -0.0000021847556022472594,
+  "yPlusMean": 6.553296601524555,
+  "yPlusMax": 9.005081714619806,
+  "chordwiseBuckets": [
+    {
+      "id": "LE",
+      "xMinOverC": null,
+      "xMaxOverC": 0.05,
+      "faceCount": 14,
+      "areaM2": 0.030555814616950297,
+      "cdPressure": 0.01663640171269151,
+      "cdViscous": 0.000830700356818232,
+      "cdTotal": 0.01746710206950974
+    },
+    {
+      "id": "FRONT",
+      "xMinOverC": 0.05,
+      "xMaxOverC": 0.25,
+      "faceCount": 8,
+      "areaM2": 0.08598404099489537,
+      "cdPressure": -0.016113358219009877,
+      "cdViscous": 0.002364135333722519,
+      "cdTotal": -0.01374922288528736
+    },
+    {
+      "id": "MID",
+      "xMinOverC": 0.25,
+      "xMaxOverC": 0.65,
+      "faceCount": 8,
+      "areaM2": 0.1548017514132039,
+      "cdPressure": 0.008641384777896041,
+      "cdViscous": 0.0028985859811760275,
+      "cdTotal": 0.01153997075907207
+    },
+    {
+      "id": "AFT",
+      "xMinOverC": 0.65,
+      "xMaxOverC": 0.95,
+      "faceCount": 6,
+      "areaM2": 0.10887229725523316,
+      "cdPressure": 0.0038260659894418536,
+      "cdViscous": 0.0013073200309523796,
+      "cdTotal": 0.005133386020394233
+    },
+    {
+      "id": "TE",
+      "xMinOverC": 0.95,
+      "xMaxOverC": null,
+      "faceCount": 4,
+      "areaM2": 0.027582748035339156,
+      "cdPressure": -0.0021010602660486983,
+      "cdViscous": 0.00029567922320272646,
+      "cdTotal": -0.001805381042845972
+    },
+    {
+      "id": "TE_BASE",
+      "xMinOverC": 0.99,
+      "xMaxOverC": 1.01,
+      "faceCount": 1,
+      "areaM2": 0.0005039999999999911,
+      "cdPressure": 0.0014646354431286713,
+      "cdViscous": 0,
+      "cdTotal": 0.0014646354431286713
+    }
+  ],
+  "ladsonRef": {
+    "status": "AVAILABLE",
+    "sampleCount": 3,
+    "clMean": -0.012033333333333333,
+    "clMin": -0.0126,
+    "clMax": -0.0115,
+    "cdMean": 0.008076666666666668,
+    "cdMin": 0.00803,
+    "cdMax": 0.00811,
+    "cdGritSpread": 0.00007999999999999848,
+    "formalUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+    "points": [
+      {
+        "grit": "80 grit",
+        "point": {
+          "alphaDeg": -0.05,
+          "cl": -0.0126,
+          "cd": 0.00809
+        }
+      },
+      {
+        "grit": "120 grit",
+        "point": {
+          "alphaDeg": -0.01,
+          "cl": -0.012,
+          "cd": 0.00811
+        }
+      },
+      {
+        "grit": "180 grit",
+        "point": {
+          "alphaDeg": -0.03,
+          "cl": -0.0115,
+          "cd": 0.00803
+        }
+      }
+    ]
+  }
+}

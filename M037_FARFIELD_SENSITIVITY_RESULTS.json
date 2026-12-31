@@ -1,0 +1,70 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M037",
+  "timestampIso": "2026-12-31T08:35:50.247Z",
+  "controlledVariables": {
+    "aoaDeg": 0,
+    "h1M": 0.0002,
+    "nx": 40,
+    "geometryVariant": "CLASSIC_OPEN_TE",
+    "cornerMiterOffset": true,
+    "wallTreatment": "AUTOMATIC_ALL_YPLUS"
+  },
+  "cdRelShift10cTo50cPct": 0.3230976265416977,
+  "finding": "At fixed h1=2e-4, AoA=0 deg, y+ mean stays virtually constant (24.16 -> 24.17 -> 24.18) with zero y+ confounding. Farfield expansion 10c -> 50c shifts CD by only +0.32%, proving outer domain radius is NOT the primary driver of the AoA=0 deg drag error.",
+  "cases": [
+    {
+      "id": "nw_h2e-4_miter",
+      "farFieldRadiusChords": 10,
+      "ny": 46,
+      "numCells": 1886,
+      "maxNonOrthogonalityDeg": 38.909413275914886,
+      "maxSkewness": 0.426364128772002,
+      "converged": true,
+      "totalIterations": 134,
+      "ypMean": 24.16359264284177,
+      "ypMax": 33.377836539040636,
+      "cl": 0.0001438410260365703,
+      "cd": 0.00995486063604584,
+      "cdPressure": 0.002815178219588519,
+      "cdTeBasePressure": 0.0012539442545955884,
+      "cdViscous": 0.00713968241645732,
+      "teBaseCpZeroGrad": -0.49759692642682957
+    },
+    {
+      "id": "ff_R30c_h2e-4",
+      "farFieldRadiusChords": 30,
+      "ny": 52,
+      "numCells": 2132,
+      "maxNonOrthogonalityDeg": 37.8733755144892,
+      "maxSkewness": 0.42644509198027647,
+      "converged": true,
+      "totalIterations": 136,
+      "ypMean": 24.171967376767423,
+      "ypMax": 33.383083826249724,
+      "cl": 0.00014769273254850262,
+      "cd": 0.009967982187818653,
+      "cdPressure": 0.0028274820020182945,
+      "cdTeBasePressure": 0.0012974110457068253,
+      "cdViscous": 0.007140500185800357,
+      "teBaseCpZeroGrad": -0.514845653058273
+    },
+    {
+      "id": "ff_R50c_h2e-4",
+      "farFieldRadiusChords": 50,
+      "ny": 55,
+      "numCells": 2255,
+      "maxNonOrthogonalityDeg": 37.44371802807902,
+      "maxSkewness": 0.4264442998250929,
+      "converged": true,
+      "totalIterations": 137,
+      "ypMean": 24.179322932193617,
+      "ypMax": 33.39610116293833,
+      "cl": 0.00012984795705556728,
+      "cd": 0.009987024554486438,
+      "cdPressure": 0.002844052486228082,
+      "cdTeBasePressure": 0.001317967567766406,
+      "cdViscous": 0.007142972068258354,
+      "teBaseCpZeroGrad": -0.5230030030819164
+    }
+  ]
+}

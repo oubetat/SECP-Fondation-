@@ -1,0 +1,136 @@
+{
+  "mission": "M034",
+  "missionId": "CFD-CLOSURE-REMEDIATION-005",
+  "title": "NACA0012 Drag GCI Diagnostic Closure — Asymptotic Range Diagnosis, Discretization Consistency & Independent Verification",
+  "parentMission": "M033 (CFD-CLOSURE-REMEDIATION-004)",
+  "verdict": "DIAGNOSTICALLY_INCOMPLETE — HOLD_FOR_EVIDENCE",
+  "proposedVerdictBeforeDowngrade": "DIAGNOSTICALLY_CLOSED — NUMERICAL_GCI_UNRESOLVED — FAIL_CLOSED",
+  "automaticDowngradeConditionMet": true,
+  "downgradeReasons": [
+    "CONDITION_3_GIT_UNAVAILABLE: /app/applet has no .git directory (git status exit 128, git diff --stat exit 129); SHA-256 baseline matches 29/29 (0 mismatches) but cannot replace required live git status/diff verification.",
+    "CONDITION_1_COMPACTED_ROW_15: rows 1-14 are individually recorded post-compaction, while grouped row 15 reflects pre-compaction summary failures whose verbatim raw logs/timestamps were truncated during compaction and are not fabricated."
+  ],
+  "auditBanner": "TAMPER-EVIDENT AND FAIL-CLOSED | NO COSMETIC CLOSURE | NO FABRICATED PASS | PRODUCTION QUALIFICATION NOT GRANTED",
+  "frozenInvariants": {
+    "gciClassificationCD": "GCI_NON_ASYMPTOTIC",
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "surfaceCpTapTableStatus": "INPUT_MISSING"
+  },
+  "productionCodeIntegrity": {
+    "modifiedProductionFiles": [],
+    "createdTestFiles": [
+      "src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts"
+    ],
+    "m033ManifestEntriesChecked": 29,
+    "m033ManifestMismatches": 0,
+    "gitStatus": {
+      "command": "git status",
+      "exitCode": 128,
+      "output": "fatal: not a git repository (or any of the parent directories): .git",
+      "explanation": "Workspace /app/applet has no .git directory; integrity verified cryptographically via SHA-256 comparison against M033_EVIDENCE_MANIFEST.json (29/29 matched, 0 mismatches)."
+    },
+    "gitDiff": {
+      "command": "git diff --stat",
+      "exitCode": 129,
+      "output": "warning: Not a git repository. Use --no-index to compare two paths outside a working tree"
+    }
+  },
+  "conditionalClosureConditions": {
+    "condition1_allFailuresClassifiedExplainedAssessed": false,
+    "condition2_allSection4ArtifactsExistReadableVerified": true,
+    "condition3_productionIntegrityConfirmedViaGitAndSha256": false,
+    "condition3_gitRepoAvailable": false,
+    "condition3_sha256BaselineVerified": true,
+    "condition4_regressionsCommandsExitCodesReadbackRecorded": true
+  },
+  "tightConvergenceGridStudyAoA4": {
+    "conditions": {
+      "airfoil": "NACA0012",
+      "aoaDeg": 4.0,
+      "re": 6000000,
+      "convectionScheme": "LINEAR_UPWIND",
+      "wallTreatment": "AUTOMATIC_ALL_YPLUS",
+      "leadingEdgeClusterStrength": 1.5,
+      "continuityTol": 1e-6,
+      "momentumTol": 1e-4,
+      "strictSteadyConvergence": true
+    },
+    "levels": [
+      { "grid": "30x30", "cells": 930, "iters": 299, "CL": 0.4668641, "CD": 0.0136177, "cdP": 0.0074444, "cdV": 0.0061734, "cdP_lower": 0.027861, "cdP_upper": -0.020975, "cdP_teBase": 0.0005583, "xTrans": 0.0742 },
+      { "grid": "40x39", "cells": 1599, "iters": 314, "CL": 0.4640817, "CD": 0.0121957, "cdP": 0.0057982, "cdV": 0.0063975, "cdP_lower": 0.027307, "cdP_upper": -0.022102, "cdP_teBase": 0.0005933, "xTrans": 0.0487 },
+      { "grid": "52x51", "cells": 2703, "iters": 347, "CL": 0.4614052, "CD": 0.0117892, "cdP": 0.0052739, "cdV": 0.0065153, "cdP_lower": 0.027032, "cdP_upper": -0.022421, "cdP_teBase": 0.0006622, "xTrans": 0.0321 },
+      { "grid": "68x66", "cells": 4554, "iters": 370, "CL": 0.4605210, "CD": 0.0117439, "cdP": 0.0051342, "cdV": 0.0066097, "cdP_lower": 0.026894, "cdP_upper": -0.022497, "cdP_teBase": 0.0007367, "xTrans": 0.0285 }
+    ],
+    "gciSummary": {
+      "triplet30_40_52_CD": { "classification": "GCI_NON_ASYMPTOTIC", "p": 4.5608, "R": 0.2859, "gci21Pct": 1.865, "AR": 0.9667 },
+      "triplet40_52_68_CD": { "classification": "GCI_NON_ASYMPTOTIC", "p": 8.3532, "R": 0.1114, "gci21Pct": 0.062, "AR": 0.9962 },
+      "triplet30_40_52_CL": { "classification": "GCI_NON_ASYMPTOTIC", "p": 0.0263, "R": 0.9619, "gci21Pct": 104.56 },
+      "triplet40_52_68_CL": { "classification": "GCI_NON_ASYMPTOTIC", "p": 4.2066, "R": 0.3303 },
+      "triplet30_40_52_cdV": { "classification": "GCI_VALID", "p": 2.291 },
+      "triplet40_52_68_cdV": { "classification": "GCI_VALID", "p": 0.819 },
+      "m033IterativeErrorInCL_52x51": -0.001868
+    }
+  },
+  "symmetricAoA0Proof": {
+    "levels": [
+      { "grid": "30x30", "iters": 113, "CD": 0.0100523, "cdP": 0.0034502, "cdV": 0.0066021 },
+      { "grid": "40x39", "iters": 142, "CD": 0.0094323, "cdP": 0.0027421, "cdV": 0.0066902 },
+      { "grid": "52x51", "iters": 178, "CD": 0.0094272, "cdP": 0.0026810, "cdV": 0.0067462 }
+    ],
+    "classificationCD": "GCI_NON_ASYMPTOTIC",
+    "reason": "Opposing ΔcdP (-7.08e-4 -> -6.11e-5) and ΔcdV (+8.80e-5 -> +5.60e-5) cancel ΔCD to -5.08e-6 (p > 17)."
+  },
+  "sensitivityMatrix": [
+    { "case": "leCluster=0.0 (LINEAR_UPWIND)", "CL": "0.443743 -> 0.447091 -> 0.454981 (GCI_NON_ASYMPTOTIC / DIVERGENT R=2.357)", "CD": "0.031435 -> 0.023644 -> 0.018191 (GCI_NON_ASYMPTOTIC: p=1.217, AR=0.769, gci21=99.5%)" },
+    { "case": "leCluster=0.5 (LINEAR_UPWIND)", "CL": "0.455723 -> 0.457854 -> 0.4565@180 (non-monotonic)", "CD": "0.020088 -> 0.014600 -> 0.0129@180 (p > 4)" },
+    { "case": "teGap=0.0005 (leCluster=1.5)", "CL": "0.466127 -> 0.4637@220", "CD": "0.014024 -> 0.0123@220 (non-asymptotic drop preserved)" },
+    { "case": "FIRST_ORDER_UPWIND (le=1.5)", "CL": "0.432008 -> 0.435188 -> 0.437927", "CD": "0.047889 -> 0.040045 -> 0.034368 (GCI_NON_ASYMPTOTIC: p~1.08, gci21~63%)" },
+    { "case": "BOUNDED_SECOND_ORDER_TVD", "CL": "R > 1", "CD": "0.018274 -> 0.01460 -> 0.01320 (GCI_NON_ASYMPTOTIC: p~3.48)" },
+    { "case": "consistentMomentumWallGradients + sstWallProductionConsistency", "CL": "divergent", "CD": "0.013815 -> 0.012267 -> 0.011900 (GCI_NON_ASYMPTOTIC: p~5.24)" }
+  ],
+  "failureAudit": {
+    "preResumeRecordedFailuresCount": 15,
+    "preResumeTaxonomy": {
+      "A_execStream360sTimeouts": 8,
+      "B_filesystemAndContainerResetFailures": 2,
+      "C_adHocScriptAndPathLookupErrors": 4,
+      "D_nonGitWorkspaceExit128": 1
+    },
+    "preResumeTranscriptNote": "Rows 1-14 preserve exact post-compaction targets/timestamps; row 15 reflects pre-compaction summary entries whose raw timestamps were truncated at compaction (not fabricated).",
+    "postResumeEventsCount": 6,
+    "postResumeEvents": [
+      "P1: view_file /M034_EVIDENCE_MANIFEST.json (non-existent prior to generation)",
+      "P2: git diff --stat (exit 129, no .git metadata)",
+      "P3: initial Phase4Mission034DragGciClosure.test.ts (360s timeout -> streamlined -> 4/4 PASS exit 0)",
+      "P4: first Phase4Mission034DragGciClosure.test.ts & tsc --noEmit (exit 1 -> fixed field names/strict nulls -> PASS exit 0)",
+      "P5: legacy pre-M025/M030 suites M20-C01, M21-03, NACA-P1-1 (exit 1 expected legacy)",
+      "P6: node -e manifest parity print ReferenceError m033Mismatches (exit 1 -> re-verified clean exit 0, 33/33)"
+    ],
+    "allFailuresAccountedAndAssessed": false,
+    "individuallyLoggedPostCompactionCount": 14,
+    "groupedCompactedSummaryRows": 1,
+    "blockingUnresolvedFailures": 0
+  },
+  "regressionResults": {
+    "executed": [
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts", "status": "PASS", "passed": 4, "failed": 0, "skipped": 0, "exitCode": 0, "duration": "297.63s" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts", "status": "PASS", "passed": 4, "failed": 0, "skipped": 0, "exitCode": 0, "duration": "128.66s" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission032MeshSelfSimilarity.test.ts src/engine/validation/__tests__/Phase4Mission030GciContract.test.ts src/engine/validation/__tests__/Phase4Mission031CallerMigration.test.ts tests/verification/Naca0012AdversarialVV.test.ts", "status": "PASS", "passed": 33, "failed": 0, "skipped": 0, "exitCode": 0, "duration": "5.61s" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts -t \"M27-04|M27-05\"", "status": "PASS", "passed": 2, "failed": 0, "skipped": 6, "exitCode": 0, "duration": "1.89s" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts -t \"M28-05\"", "status": "PASS", "passed": 1, "failed": 0, "skipped": 5, "exitCode": 0, "duration": "1.46s" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts -t \"M29-03\"", "status": "PASS", "passed": 1, "failed": 0, "skipped": 6, "exitCode": 0, "duration": "916ms" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNumericalIntegrityRemediation001.test.ts -t \"DEF-EUC-04\"", "status": "PASS", "passed": 1, "failed": 0, "skipped": 5, "exitCode": 0, "duration": "864ms" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdWallTreatmentAndRelaxationPatch006.test.ts -t \"P5a|P6\"", "status": "PASS", "passed": 2, "failed": 0, "skipped": 7, "exitCode": 0, "duration": "11.24s" },
+      { "command": "npx vitest run src/engine/cfd3d/solvers/mesh/__tests__/MeshFramework.test.ts src/engine/cfd3d/solvers/mesh/__tests__/HardAcceptanceGate069.test.ts src/engine/cfd3d/solvers/mesh/__tests__/MeshAdversarial.test.ts src/engine/cfd3d/mesh/__tests__/MeshAdversarial.test.ts src/engine/physics/mesh/__tests__/MeshAdversarial.test.ts", "status": "PASS", "passed": 29, "failed": 0, "skipped": 0, "exitCode": 0, "duration": "3.89s" },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdNaca0012RootCauseAndBfs001.test.ts", "status": "EXPECTED_LEGACY_PARTIAL_FAIL", "passed": 5, "failed": 1, "skipped": 0, "exitCode": 1, "duration": "6.95s", "note": "NACA-P1-1 fails (cl=0) because 24x16 h1=1e-3 has gEff=1.61 > 1.30 rejected pre-iteration by protected M025 gate." },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission020RepairVerification.test.ts -t \"M20-C01\"", "status": "EXPECTED_LEGACY_FAIL", "passed": 0, "failed": 1, "skipped": 7, "exitCode": 1, "duration": "185.23s", "note": "Line 694: legacy pre-M030 caller invokes evaluateStrictContract without formalOrder." },
+      { "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission021ClosureVerification.test.ts -t \"M21-03\"", "status": "EXPECTED_LEGACY_FAIL", "passed": 0, "failed": 1, "skipped": 5, "exitCode": 1, "duration": "118.79s", "note": "Line 507: legacy pre-M030 caller invokes evaluateStrictContract without formalOrder." },
+      { "command": "npx tsc --noEmit", "status": "PASS", "exitCode": 0 },
+      { "command": "compile_applet", "status": "PASS", "exitCode": 0 },
+      { "command": "lint_applet (timeout 120 tsc --noEmit)", "status": "PASS", "exitCode": 0 }
+    ]
+  }
+}

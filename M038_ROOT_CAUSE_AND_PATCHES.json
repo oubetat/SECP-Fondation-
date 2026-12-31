@@ -1,0 +1,73 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M038",
+  "timestampIso": "2026-12-31T10:08:07.928Z",
+  "patchesApplied": [
+    {
+      "file": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "preEditSha256": "7caa0f5152f00c262c5bb691fe2a6c7dabd97b8909c2fa4fb62d1911ffb8a9f6",
+      "postEditSha256": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "defect": "Near-wall omega Dirichlet / pinning distance clamped Math.max(d_bc, 1e-5) and omega capped at 1e8, artificially lowering omegaWall by 16x at h1=5e-6 (d_bc=2.5e-6) and inflating cdViscous to 0.009358 (+24%).",
+      "fix": "Lowered distance clamp to 1e-8 (diffFlux 1e-9) and raised omega wall cap to 1e12."
+    },
+    {
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "preEditSha256": "0519767870ddcdd31ce35c3e76c4b3f552d880476aa43f52d65c9dab3e65a6c4",
+      "postEditSha256": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+      "defect": "lowReOmegaWallFn and lowReOmegaFinalFn duplicated the Math.max(dWall, 1e-5) and 1e8 cap.",
+      "fix": "Aligned both closures with 1e-8 distance floor and 1e12 omega cap."
+    }
+  ],
+  "verificationOfPatch": {
+    "prePatchH1_1e5_lowRe": {
+      "cdV": 0.007958587367773523,
+      "wallOmegaRange": [
+        204254.65228926123,
+        224387.80058670585
+      ]
+    },
+    "postPatchH1_5e6_lowRe": {
+      "cdV": 0.007521844516327245,
+      "cdTotal": 0.010690522708935857,
+      "wallOmegaRange": [
+        1818445.7309381724,
+        1833113.9099484787
+      ]
+    },
+    "postPatchH1_5e6_allYplus": {
+      "cdV": 0.007462912840279579,
+      "cdTotal": 0.010628900369523657,
+      "wallOmegaRange": [
+        2130917.3064264874,
+        2133339.9721238613
+      ]
+    },
+    "outcome": "WALL_RESOLVED_LOW_RE cdV now agrees with AUTOMATIC_ALL_YPLUS within 0.79% (0.007522 vs 0.007463) at y+Mean=0.64."
+  },
+  "causalErrorBreakdownRemainingDiscrepancy": [
+    {
+      "factor": "Blunt TE Base Drag (CLASSIC_OPEN_TE gap=0.00252c)",
+      "quantifiedImpact": "At AoA=0 (nx=60), TE base alone adds +13.25 counts (CD_TE=0.001325); sharp TE (gap=2.5e-4c) reduces TE base to +0.61 counts and total CD from 0.011053 to 0.009557.",
+      "status": "ACTIVE_GEOMETRIC_DEFICIT"
+    },
+    {
+      "factor": "First-Order Upwind (Frozen Default Scheme)",
+      "quantifiedImpact": "FOU triples AoA=0 drag (0.030709 vs LUD 0.011264, +194.5 counts) and 5x-inflates AoA=4.06 drag (0.042175 vs LUD 0.014054).",
+      "status": "FROZEN_DEFAULT_SCHEME_BIAS"
+    },
+    {
+      "factor": "High-AoA Non-Base Pressure Drag & Farfield/O-Grid Dissipation (AoA=10.12)",
+      "quantifiedImpact": "Even with LUD + TMR BC at nx=60, CD=0.036720 vs Ladson 0.011803 (+249 counts, 3.11x exp), dominated by non-base pressure drag (CD_nonBase=0.02921) while CFL3D/FUN3D SST achieves CD=0.0124.",
+      "status": "CRITICAL_NUMERICAL_PHYSICAL_DEFICIT"
+    },
+    {
+      "factor": "Freestream Viscous Drag Overprediction vs Flat Plate / Experiment",
+      "quantifiedImpact": "At AoA=0 sharp TE (gap=2.5e-4c, nx=60), CD=0.009557 still exceeds Ladson TM-4074 (0.008077) by +14.8 counts (+18.3%), driven by CDv=0.007761 + CD_nonBaseP=0.001736.",
+      "status": "REMAINING_DISCRETIZATION_AND_TURBULENCE_OFFSET"
+    },
+    {
+      "factor": "Solver Unified Mesh Acceptance Contract vs O-Grid Fine h1",
+      "quantifiedImpact": "At h1=5e-6 (nx=40), Fvm3DNavierStokesSolver flags LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=39999.77 even when AirfoilMeshGenerator passes OGRID_DEFAULT_LIMITS, returning numericalStatus=INVALID under strictSteadyConvergence.",
+      "status": "DISCOVERED_PIPELINE_CONTRACT_MISMATCH"
+    }
+  ]
+}

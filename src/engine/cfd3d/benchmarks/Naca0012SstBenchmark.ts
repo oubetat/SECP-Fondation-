@@ -80,7 +80,18 @@ export class Naca0012SstBenchmark {
     levelName: 'Fine' | 'Medium' | 'Coarse',
     nx: number,
     ny: number,
-    options: { aoa: number; re: number; firstCellHeight?: number; maxIterations?: number }
+    options: {
+      aoa: number;
+      re: number;
+      firstCellHeight?: number;
+      growthRate?: number;
+      maxIterations?: number;
+      wallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS';
+      upwindScheme?: 'FIRST_ORDER_UPWIND' | 'LINEAR_UPWIND' | 'BOUNDED_SECOND_ORDER_TVD';
+      farFieldUniformBlend?: number;
+      leadingEdgeClusterStrength?: number;
+      strictSteadyConvergence?: boolean;
+    }
   ) {
     console.log(`[SECP-CFD] Executing grid level ${levelName}: nx=${nx}, ny=${ny}`);
 
@@ -89,6 +100,7 @@ export class Naca0012SstBenchmark {
     const chord = 1.0;
     const spanM = 0.2;
     const firstCellHeight = options.firstCellHeight ?? 1e-3;
+    const growthRate = options.growthRate ?? 1.15;
 
     // 1. Generate O-Grid Mesh with explicit freestream speed & AoA.
     // AirfoilMeshGenerator.generateOGridWithReport splits far-field faces into INLET/OUTLET directly.
@@ -101,9 +113,13 @@ export class Naca0012SstBenchmark {
       numNormalLayers: ny,
       numSpanwiseLayers: 1,
       firstCellHeight,
-      growthRate: 1.15,
+      growthRate,
       freestreamSpeedMS: Uinf,
-      angleOfAttackDeg: options.aoa
+      angleOfAttackDeg: options.aoa,
+      ...(options.farFieldUniformBlend !== undefined ? { farFieldUniformBlend: options.farFieldUniformBlend } : {}),
+      ...(options.leadingEdgeClusterStrength !== undefined
+        ? { leadingEdgeClusterStrength: options.leadingEdgeClusterStrength }
+        : {})
     });
 
     // 2. Compute Unique Mesh Hash
@@ -161,10 +177,10 @@ export class Naca0012SstBenchmark {
       );
     }
 
-    // 4. Setup Physics & Solver (keep FIRST_ORDER_UPWIND default & original tolerances)
+    // 4. Setup Physics & Solver (keep FIRST_ORDER_UPWIND default, explicit AUTOMATIC_ALL_YPLUS wall treatment)
     const mu = (rho * Uinf * chord) / options.re;
     const fluid = { densityKgM3: rho, viscosityPaS: mu };
-    const config = {
+    const defaultConfig = {
       maxIterations: options.maxIterations ?? 100,
       continuityTol: 1e-4,
       momentumTol: 1.5e-2,
@@ -172,7 +188,15 @@ export class Naca0012SstBenchmark {
       underRelaxationPressure: 0.2,
       useTurbulenceModel: true,
       turbulenceScheme: 'SST_K_OMEGA' as const,
+      wallTreatment: options.wallTreatment ?? ('AUTOMATIC_ALL_YPLUS' as const),
       upwindScheme: 'FIRST_ORDER_UPWIND' as const
+    };
+    const config = {
+      ...defaultConfig,
+      ...(options.upwindScheme ? { upwindScheme: options.upwindScheme } : {}),
+      ...(options.strictSteadyConvergence !== undefined
+        ? { strictSteadyConvergence: options.strictSteadyConvergence }
+        : {})
     };
 
     const referenceAreaM2 = chord * spanM;
@@ -360,19 +384,45 @@ export class Naca0012SstBenchmark {
     mach: number;
     firstCellHeight?: number;
     maxIterations?: number;
+    wallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS';
+    upwindScheme?: 'FIRST_ORDER_UPWIND' | 'LINEAR_UPWIND' | 'BOUNDED_SECOND_ORDER_TVD';
+    farFieldUniformBlend?: number;
+    leadingEdgeClusterStrength?: number;
+    strictSteadyConvergence?: boolean;
+    selfSimilarScaling?: boolean;
+    observable?: 'CL' | 'CD' | 'Cm';
+    mediumGrid?: [number, number];
+    coarseGrid?: [number, number];
   }) {
     console.log(`[SECP-CFD] Starting Forensic Provenance Multi-Grid Benchmark: NACA 0012, AoA=${options.aoa}°, Re=${options.re.toExponential(2)}`);
+
+    const useSelfSimilar = options.selfSimilarScaling !== false;
+    const stepRatio = useSelfSimilar ? 1.32 : 1.5;
 
     // 1. Solve on Fine Mesh (1x resolution)
     const fineResult = this.solveGridLevel('Fine', options.nx, options.ny, options);
 
-    // 2. Solve on Medium Mesh (~1.5x coarser)
-    const mediumNx = Math.max(Math.round(options.nx / 1.5), 10);
-    const mediumNy = Math.max(Math.round(options.ny / 1.5), 10);
-    const mediumResult = this.solveGridLevel('Medium', mediumNx, mediumNy, options);
+    // Derive g^nJ-invariant self-similar radial scaling from Fine mesh (C = gEff^nJ)
+    const radialExtent = fineResult.meshReport.farFieldExtent;
+    const stretchingProduct = Math.pow(fineResult.meshReport.growthRateEffective, options.ny);
+    const levelRadialParams = (nyLevel: number) => {
+      if (!useSelfSimilar || !(stretchingProduct > 1.0001)) {
+        return { firstCellHeight: options.firstCellHeight ?? 1e-3, growthRate: 1.15 };
+      }
+      const gLevel = Math.pow(stretchingProduct, 1 / nyLevel);
+      const h1Level = (radialExtent * (gLevel - 1)) / (stretchingProduct - 1);
+      return { firstCellHeight: h1Level, growthRate: gLevel };
+    };
+
+    // 2. Solve on Medium Mesh
+    const mediumNx = options.mediumGrid ? options.mediumGrid[0] : Math.max(Math.round(options.nx / stepRatio), 10);
+    const mediumNy = options.mediumGrid ? options.mediumGrid[1] : Math.max(Math.round(options.ny / stepRatio), 10);
+    const mediumRadial = levelRadialParams(mediumNy);
+    const mediumOptions = { ...options, ...mediumRadial };
+    const mediumResult = this.solveGridLevel('Medium', mediumNx, mediumNy, mediumOptions);
 
     // 2b. SECP-CFD-DETERMINISM AUDIT: Repeat Medium Mesh run independently
-    const mediumDeterminismResult = this.solveGridLevel('Medium', mediumNx, mediumNy, options);
+    const mediumDeterminismResult = this.solveGridLevel('Medium', mediumNx, mediumNy, mediumOptions);
     const determinismPassed = 
       mediumResult.evidence.meshHash === mediumDeterminismResult.evidence.meshHash &&
       mediumResult.solution.solutionStateHash === mediumDeterminismResult.solution.solutionStateHash &&
@@ -380,41 +430,66 @@ export class Naca0012SstBenchmark {
       Math.abs(mediumResult.evidence.CL - mediumDeterminismResult.evidence.CL) < 1e-12 &&
       Math.abs(mediumResult.solution.monitors.dragCoefficientCd - mediumDeterminismResult.solution.monitors.dragCoefficientCd) < 1e-12;
 
-    // 3. Solve on Coarse Mesh (~2.25x coarser)
-    const coarseNx = Math.max(Math.round(options.nx / 2.25), 10);
-    const coarseNy = Math.max(Math.round(options.ny / 2.25), 10);
-    const coarseResult = this.solveGridLevel('Coarse', coarseNx, coarseNy, options);
+    // 3. Solve on Coarse Mesh
+    const coarseNx = options.coarseGrid ? options.coarseGrid[0] : Math.max(Math.round(options.nx / (stepRatio * stepRatio)), 10);
+    const coarseNy = options.coarseGrid ? options.coarseGrid[1] : Math.max(Math.round(options.ny / (stepRatio * stepRatio)), 10);
+    const coarseRadial = levelRadialParams(coarseNy);
+    const coarseResult = this.solveGridLevel('Coarse', coarseNx, coarseNy, { ...options, ...coarseRadial });
 
     // 4. Calculate Variable-r Qualified & Strict GCI Contracts
-    // Explicit formalOrder = 1.0 matches configured convection scheme FIRST_ORDER_UPWIND (no hidden default).
-    // Note: firstCellHeight is held constant across levels here unless callers supply scaled h1, so
-    // evaluateQualifiedContract honestly fails closed with NON_SELF_SIMILAR_FIRST_LAYER_HEIGHT (UNPROVEN).
+    // Explicit formalOrder matches configured convection scheme (1.0 for default FIRST_ORDER_UPWIND, 2.0 for 2nd-order schemes).
     const r21 = mediumResult.evidence.characteristicLength / fineResult.evidence.characteristicLength;
     const r32 = coarseResult.evidence.characteristicLength / mediumResult.evidence.characteristicLength;
     const declaredFormalOrder = 1.0;
+    const observable = options.observable ?? ('CL' as const);
+    const isSecondOrder =
+      options.upwindScheme === 'LINEAR_UPWIND' || options.upwindScheme === 'BOUNDED_SECOND_ORDER_TVD';
 
-    const qualifiedGci: QualifiedGciReport = GciEngine.evaluateQualifiedContract({
-      coarse: coarseResult.evidence,
-      medium: mediumResult.evidence,
-      fine: fineResult.evidence,
-      refinementRatios: { r21, r32 },
-      observable: 'CL',
-      formalOrder: declaredFormalOrder,
-      provenance: {
-        sourceRevision: 'M031',
-        datasetId: 'SECP-CFD-BENCHMARK-NACA0012-001',
-        inputOrigin: 'LIVE_SOLVER_EXECUTION'
-      }
-    });
+    const qualifiedGci: QualifiedGciReport = isSecondOrder
+      ? GciEngine.evaluateQualifiedContract({
+          coarse: coarseResult.evidence,
+          medium: mediumResult.evidence,
+          fine: fineResult.evidence,
+          refinementRatios: { r21, r32 },
+          observable,
+          formalOrder: 2.0,
+          provenance: {
+            sourceRevision: 'M033',
+            datasetId: 'SECP-CFD-BENCHMARK-NACA0012-001',
+            inputOrigin: 'LIVE_SOLVER_EXECUTION'
+          }
+        })
+      : GciEngine.evaluateQualifiedContract({
+          coarse: coarseResult.evidence,
+          medium: mediumResult.evidence,
+          fine: fineResult.evidence,
+          refinementRatios: { r21, r32 },
+          observable,
+          formalOrder: declaredFormalOrder,
+          provenance: {
+            sourceRevision: 'M033',
+            datasetId: 'SECP-CFD-BENCHMARK-NACA0012-001',
+            inputOrigin: 'LIVE_SOLVER_EXECUTION'
+          }
+        });
 
-    const strictGci: StrictGciReport = GciEngine.evaluateStrictContract({
-      coarse: coarseResult.evidence,
-      medium: mediumResult.evidence,
-      fine: fineResult.evidence,
-      refinementRatios: { r21, r32 },
-      observable: 'CL',
-      formalOrder: declaredFormalOrder
-    });
+    const strictGci: StrictGciReport = isSecondOrder
+      ? GciEngine.evaluateStrictContract({
+          coarse: coarseResult.evidence,
+          medium: mediumResult.evidence,
+          fine: fineResult.evidence,
+          refinementRatios: { r21, r32 },
+          observable,
+          formalOrder: 2.0
+        })
+      : GciEngine.evaluateStrictContract({
+          coarse: coarseResult.evidence,
+          medium: mediumResult.evidence,
+          fine: fineResult.evidence,
+          refinementRatios: { r21, r32 },
+          observable,
+          formalOrder: declaredFormalOrder
+        });
 
     const fineSol = fineResult.solution;
     const fineMonitors = fineSol.monitors;

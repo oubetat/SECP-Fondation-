@@ -1,0 +1,253 @@
+{
+  "recordId": "M038_REF_CP_GREGORY_RM3726",
+  "provenanceOrigin": "Verbatim embedded dataset from M019/M036 curl download of CP_Gregory_expdata.dat",
+  "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat",
+  "upstreamRawFileSha256": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c",
+  "citation": "Gregory, N., & O'Reilly, C. L., \"Low-Speed Aerodynamic Characteristics of NACA 0012 Aerofoil Section, Including the Effects of Upper-Surface Roughness Simulating Hoar Frost,\" ARC R&M 3726, Jan 1970.",
+  "headerWarnings": [
+    "# Data from Gregory & O'Reilly, NASA R&M 3726, Jan 1970",
+    "# Re=2.88 million",
+    "# Data was digitized from a photocopy - hence is only approximate",
+    "# Data for upper airfoil surface only"
+  ],
+  "applicabilityVsRe6M": "REFERENCE_MISMATCHED",
+  "formalGUMExpandedUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+  "zones": {
+    "alpha0": {
+      "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA0",
+      "citation": "Gregory & O'Reilly, NASA R&M 3726 (Jan 1970), zone: alpha=0",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat",
+      "rawFileSha256": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c",
+      "reynoldsNumber": 2880000,
+      "machNumber": null,
+      "angleOfAttackDeg": 0,
+      "surfaceCoverage": "UPPER_ONLY",
+      "headerWarnings": [
+        "# Data from Gregory & O'Reilly, NASA R&M 3726, Jan 1970",
+        "# Re=2.88 million",
+        "# Data was digitized from a photocopy - hence is only approximate",
+        "# Data for upper airfoil surface only"
+      ],
+      "applicabilityCaveat": "REFERENCE_CONDITION_MISMATCH (Re=2.88e6 vs solver Re=6e6) and digitized from photocopy per NASA TMR header; upper surface only.",
+      "upperSurface": [
+        {
+          "xc": 0,
+          "cp": 1
+        },
+        {
+          "xc": 0.0023497,
+          "cp": 0.847673
+        },
+        {
+          "xc": 0.00496048,
+          "cp": 0.456198
+        },
+        {
+          "xc": 0.00526903,
+          "cp": 0.173569
+        },
+        {
+          "xc": 0.0142406,
+          "cp": -0.044407
+        },
+        {
+          "xc": 0.0209337,
+          "cp": -0.175278
+        },
+        {
+          "xc": 0.0473501,
+          "cp": -0.372653
+        },
+        {
+          "xc": 0.0779437,
+          "cp": -0.396388
+        },
+        {
+          "xc": 0.0976194,
+          "cp": -0.41941
+        },
+        {
+          "xc": 0.128166,
+          "cp": -0.418874
+        },
+        {
+          "xc": 0.150001,
+          "cp": -0.411087
+        },
+        {
+          "xc": 0.178387,
+          "cp": -0.402938
+        },
+        {
+          "xc": 0.289702,
+          "cp": -0.36672
+        },
+        {
+          "xc": 0.322431,
+          "cp": -0.347115
+        },
+        {
+          "xc": 0.387891,
+          "cp": -0.307906
+        },
+        {
+          "xc": 0.448983,
+          "cp": -0.268412
+        },
+        {
+          "xc": 0.514442,
+          "cp": -0.229203
+        },
+        {
+          "xc": 0.579902,
+          "cp": -0.189994
+        },
+        {
+          "xc": 0.638834,
+          "cp": -0.159098
+        },
+        {
+          "xc": 0.704317,
+          "cp": -0.114629
+        },
+        {
+          "xc": 0.767593,
+          "cp": -0.065278
+        },
+        {
+          "xc": 0.835236,
+          "cp": -0.026211
+        },
+        {
+          "xc": 0.896305,
+          "cp": 0.03502
+        },
+        {
+          "xc": 0.959533,
+          "cp": 0.0978565
+        },
+        {
+          "xc": 1.0009,
+          "cp": 0.173854
+        }
+      ],
+      "lowerSurface": []
+    },
+    "alpha10": {
+      "datasetId": "NASA_TMR_CP_GREGORY_RM3726_RE2P88M_AOA10",
+      "citation": "Gregory & O'Reilly, NASA R&M 3726 (Jan 1970), zone: alpha=10",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat",
+      "rawFileSha256": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c",
+      "reynoldsNumber": 2880000,
+      "machNumber": null,
+      "angleOfAttackDeg": 10,
+      "surfaceCoverage": "UPPER_ONLY",
+      "headerWarnings": [
+        "# Data from Gregory & O'Reilly, NASA R&M 3726, Jan 1970",
+        "# Re=2.88 million",
+        "# Data was digitized from a photocopy - hence is only approximate",
+        "# Data for upper airfoil surface only"
+      ],
+      "applicabilityCaveat": "REFERENCE_CONDITION_MISMATCH (Re=2.88e6 vs solver Re=6e6) and digitized from photocopy per NASA TMR header; upper surface only.",
+      "upperSurface": [
+        {
+          "xc": 0,
+          "cp": -3.66423
+        },
+        {
+          "xc": 0.00218341,
+          "cp": -5.04375
+        },
+        {
+          "xc": 0.00873362,
+          "cp": -5.24068
+        },
+        {
+          "xc": 0.0131004,
+          "cp": -4.67125
+        },
+        {
+          "xc": 0.0174672,
+          "cp": -4.32079
+        },
+        {
+          "xc": 0.0480349,
+          "cp": -2.74347
+        },
+        {
+          "xc": 0.0742358,
+          "cp": -2.26115
+        },
+        {
+          "xc": 0.0982533,
+          "cp": -1.95405
+        },
+        {
+          "xc": 0.124454,
+          "cp": -1.7345
+        },
+        {
+          "xc": 0.146288,
+          "cp": -1.55884
+        },
+        {
+          "xc": 0.176856,
+          "cp": -1.36109
+        },
+        {
+          "xc": 0.28821,
+          "cp": -1.00829
+        },
+        {
+          "xc": 0.320961,
+          "cp": -0.941877
+        },
+        {
+          "xc": 0.384279,
+          "cp": -0.787206
+        },
+        {
+          "xc": 0.447598,
+          "cp": -0.654432
+        },
+        {
+          "xc": 0.515284,
+          "cp": -0.543461
+        },
+        {
+          "xc": 0.576419,
+          "cp": -0.432633
+        },
+        {
+          "xc": 0.637555,
+          "cp": -0.343703
+        },
+        {
+          "xc": 0.700873,
+          "cp": -0.254725
+        },
+        {
+          "xc": 0.766376,
+          "cp": -0.1657
+        },
+        {
+          "xc": 0.831878,
+          "cp": -0.098572
+        },
+        {
+          "xc": 0.893013,
+          "cp": -0.00964205
+        },
+        {
+          "xc": 0.958515,
+          "cp": 0.0793835
+        },
+        {
+          "xc": 1,
+          "cp": 0.124088
+        }
+      ],
+      "lowerSurface": []
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "recordId": "M038_REF_TMR_SST_CODE_TO_CODE_CONTEXT",
+  "classification": "SECONDARY_CFD_TO_CFD_BENCHMARK_NOT_EXPERIMENT",
+  "sourceUrl": "https://tmbwg.github.io/turbmodels/naca0012_val_sst.html",
+  "upstreamPageSha256": "a3d77099532bafdc7faea8d7fddf1830ab6dffd0e0d2d587242385edaf12ac29",
+  "conditions": {
+    "codes": [
+      "CFL3D",
+      "FUN3D"
+    ],
+    "turbulenceModel": "SSTm (Menter 1994/2003 standard SST)",
+    "grid": "897x257 C-grid, farfield 500c, sharp/closed TMR NACA0012",
+    "machNumber": 0.15,
+    "reynoldsNumber": 6000000,
+    "inflowTurbulence": {
+      "turbulenceIntensityPct": 0.052,
+      "eddyViscosityRatio": 0.009
+    },
+    "publishedRangeAlpha10Deg": {
+      "clMin": 1.0778,
+      "clMax": 1.084,
+      "cdMin": 0.01236,
+      "cdMax": 0.01253
+    }
+  },
+  "strictRule": "Used strictly to separate turbulence/inflow/compressible-code behavior from experimental ground truth; never substitutes for experimental reference."
+}

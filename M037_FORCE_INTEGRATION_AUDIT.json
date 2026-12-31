@@ -1,0 +1,1799 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M037",
+  "timestampIso": "2026-12-31T08:35:50.247Z",
+  "auditorModule": "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts",
+  "solverDefectFixed": {
+    "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+    "lines": "4586-4587",
+    "defect": "monitors.pressureDragForceN and monitors.viscousDragForceN previously stored body-axis fxPressure/fxViscous instead of wind-axis projections (fx * uInflow + fy * vInflow).",
+    "fix": "Projected both terms onto wind axis so pressureDragForceN + viscousDragForceN === dragForceN identically at all angles of attack."
+  },
+  "summary": {
+    "caseCount": 16,
+    "totalDuplicateWallFaces": 0,
+    "maxSurfaceClosureNormOverArea": 3.829674533896278e-18,
+    "maxClParityError": 7.2476746826311e-15,
+    "maxCdParityError": 5.551115123125783e-17,
+    "maxPressureDragWindAxisErrorN": 1.0408340855860843e-17,
+    "maxViscousDragWindAxisErrorN": 4.336808689942018e-19,
+    "maxDragSumIdentityErrorN": 6.938893903907228e-18
+  },
+  "cases": [
+    {
+      "id": "nw_h8.96e-4_nomiter",
+      "group": "BASELINE",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 3.939719644269202e-17,
+      "cdDiff": 5.204170427930421e-18,
+      "pDragSolverErr": 3.2526065174565133e-19,
+      "vDragSolverErr": 2.168404344971009e-19,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": -0.00004088686107746947,
+        "cdTotal": 0.009412853120186906,
+        "cdPressure": 0.002728196007868537,
+        "cdViscous": 0.006684657112318368,
+        "cdTeBasePressure": 0.000581325796741779,
+        "cdNonBasePressure": 0.002146870211126758,
+        "teBaseShareOfCdPressure": 0.2130806566189328,
+        "cmQuarterChord": 0.00002415575275268203
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0010869601699423032,
+          "cdViscous": 0.003342494030231775,
+          "cpZeroGrad": -0.18435480936217266,
+          "cpLinearExtrap": -0.18544107030875337
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0010599100411844543,
+          "cdViscous": 0.003342163082086593,
+          "cpZeroGrad": -0.18440213740329822,
+          "cpLinearExtrap": -0.18548928764673275
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.000581325796741779,
+          "cdViscous": 0,
+          "cpZeroGrad": -0.23068483997690054,
+          "cpLinearExtrap": -0.3469677286118106
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": 0.010878842067111236,
+          "cdViscous": 0.0006705413335423174,
+          "cdTotal": 0.011549383400653554
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.017382725196814316,
+          "cdViscous": 0.0018131906386468484,
+          "cdTotal": -0.015569534558167468
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.008094884221518928,
+          "cdViscous": 0.0026246692105736935,
+          "cdTotal": 0.010719553432092622
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.002460941560168998,
+          "cdViscous": 0.001316206259991772,
+          "cdTotal": 0.00377714782016077
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.0019050724408580873,
+          "cdViscous": 0.000260049669563737,
+          "cdTotal": -0.0016450227712943503
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.000581325796741779,
+          "cdViscous": 0,
+          "cdTotal": 0.000581325796741779
+        }
+      ]
+    },
+    {
+      "id": "nw_h8.96e-4_miter",
+      "group": "NEAR_WALL",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 4.881450875026533e-18,
+      "cdDiff": 0,
+      "pDragSolverErr": 5.421010862427522e-20,
+      "vDragSolverErr": 0,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": -0.000007214558693490585,
+        "cdTotal": 0.009205934649351374,
+        "cdPressure": 0.0025284321016046146,
+        "cdViscous": 0.0066775025477467595,
+        "cdTeBasePressure": 0.00039590081379049715,
+        "cdNonBasePressure": 0.0021325312878141176,
+        "teBaseShareOfCdPressure": 0.15657957100736353,
+        "cmQuarterChord": 0.000034759023264492374
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0010795854920102083,
+          "cdViscous": 0.003339096402836344,
+          "cpZeroGrad": -0.18442127957844046,
+          "cpLinearExtrap": -0.18550544286564408
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0010529457958039093,
+          "cdViscous": 0.0033384061449104156,
+          "cpZeroGrad": -0.18443461868899455,
+          "cpLinearExtrap": -0.18551943305739185
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.00039590081379049715,
+          "cdViscous": 0,
+          "cpZeroGrad": -0.15710349753591435,
+          "cpLinearExtrap": -0.2716955625642116
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": 0.010883190419921314,
+          "cdViscous": 0.0006702599457590301,
+          "cdTotal": 0.011553450365680343
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.01739111204152766,
+          "cdViscous": 0.0018112579434336738,
+          "cdTotal": -0.015579854098093987
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.008103430805585092,
+          "cdViscous": 0.0026253225213710625,
+          "cdTotal": 0.010728753326956154
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.0024950792579361376,
+          "cdViscous": 0.0013170551481361558,
+          "cdTotal": 0.0038121344060722934
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.001958057154100764,
+          "cdViscous": 0.000253606989046837,
+          "cdTotal": -0.0017044501650539268
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.00039590081379049715,
+          "cdViscous": 0,
+          "cdTotal": 0.00039590081379049715
+        }
+      ]
+    },
+    {
+      "id": "nw_h2e-4_miter",
+      "group": "NEAR_WALL",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 1.0679391398982219e-17,
+      "cdDiff": 1.734723475976807e-18,
+      "pDragSolverErr": 2.168404344971009e-19,
+      "vDragSolverErr": 1.0842021724855044e-19,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": 0.00014384102603658098,
+        "cdTotal": 0.009954860636045839,
+        "cdPressure": 0.002815178219588519,
+        "cdViscous": 0.00713968241645732,
+        "cdTeBasePressure": 0.0012539442545955884,
+        "cdNonBasePressure": 0.0015612339649929306,
+        "teBaseShareOfCdPressure": 0.44542268971478166,
+        "cmQuarterChord": 0.000044878197240318506
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0007851932596981359,
+          "cdViscous": 0.0035703615601606112,
+          "cpZeroGrad": -0.18362395165733375,
+          "cpLinearExtrap": -0.18375538317579754
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.000776040705294795,
+          "cdViscous": 0.003569320856296708,
+          "cpZeroGrad": -0.18348272106063926,
+          "cpLinearExtrap": -0.1836141785573276
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0012539442545955884,
+          "cdViscous": 0,
+          "cpZeroGrad": -0.49759692642682957,
+          "cpLinearExtrap": -0.5807915072700779
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": 0.01044409431606911,
+          "cdViscous": 0.0006855126785921572,
+          "cdTotal": 0.011129606994661267
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.017282120969205762,
+          "cdViscous": 0.0021359757504377675,
+          "cdTotal": -0.015146145218767995
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.008086300260316998,
+          "cdViscous": 0.0027163932677396127,
+          "cdTotal": 0.010802693528056611
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.002511908968322851,
+          "cdViscous": 0.0013088544088520435,
+          "cdTotal": 0.003820763377174894
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.002198948610510262,
+          "cdViscous": 0.00029294631083573815,
+          "cdTotal": -0.001906002299674524
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0012539442545955884,
+          "cdViscous": 0,
+          "cdTotal": 0.0012539442545955884
+        }
+      ]
+    },
+    {
+      "id": "nw_h5e-5_miter",
+      "group": "NEAR_WALL",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 2.673235981534572e-18,
+      "cdDiff": 0,
+      "pDragSolverErr": 5.421010862427522e-20,
+      "vDragSolverErr": 0,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": -0.000029961623770133876,
+        "cdTotal": 0.011306065011421049,
+        "cdPressure": 0.0032751887731801176,
+        "cdViscous": 0.008030876238240931,
+        "cdTeBasePressure": 0.0019228738638985598,
+        "cdNonBasePressure": 0.001352314909281558,
+        "teBaseShareOfCdPressure": 0.5871032166587157,
+        "cmQuarterChord": -0.000021046565714563568
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0006770932157381987,
+          "cdViscous": 0.004020598402719587,
+          "cpZeroGrad": -0.18301773545037378,
+          "cpLinearExtrap": -0.1830174662890479
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0006752216935433596,
+          "cdViscous": 0.004010277835521344,
+          "cpZeroGrad": -0.18304836304799882,
+          "cpLinearExtrap": -0.18304812411680674
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0019228738638985598,
+          "cdViscous": 0,
+          "cpZeroGrad": -0.7630451840867435,
+          "cpLinearExtrap": -0.773313779248609
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": 0.010509412504984396,
+          "cdViscous": 0.0008718140986377268,
+          "cdTotal": 0.011381226603622122
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.017308151620716493,
+          "cdViscous": 0.002455318901611194,
+          "cdTotal": -0.0148528327191053
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.008170230233484909,
+          "cdViscous": 0.0029856734661750694,
+          "cdTotal": 0.011155903699659978
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.002579052159957078,
+          "cdViscous": 0.001337569676483378,
+          "cdTotal": 0.003916621836440456
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.0025982283684283327,
+          "cdViscous": 0.0003805000953335634,
+          "cdTotal": -0.0022177282730947694
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0019228738638985598,
+          "cdViscous": 0,
+          "cdTotal": 0.0019228738638985598
+        }
+      ]
+    },
+    {
+      "id": "nw_h1e-5_miter",
+      "group": "NEAR_WALL",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 4.618701254788249e-17,
+      "cdDiff": 1.734723475976807e-18,
+      "pDragSolverErr": 1.6263032587282567e-19,
+      "vDragSolverErr": 1.0842021724855044e-19,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": -0.0007849876472472764,
+        "cdTotal": 0.010611583522418004,
+        "cdPressure": 0.002987418785786605,
+        "cdViscous": 0.007624164736631399,
+        "cdTeBasePressure": 0.0026374358223029784,
+        "cdNonBasePressure": 0.00034998296348362663,
+        "teBaseShareOfCdPressure": 0.8828477061372317,
+        "cmQuarterChord": -0.00016767663480614465
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.00019528560664788244,
+          "cdViscous": 0.0038173926936109458,
+          "cpZeroGrad": -0.1821598224029844,
+          "cpLinearExtrap": -0.1821557427781304
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0001546973568357455,
+          "cdViscous": 0.003806772043020454,
+          "cpZeroGrad": -0.1829542344060036,
+          "cpLinearExtrap": -0.182950166388737
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0026374358223029784,
+          "cdViscous": 0,
+          "cpZeroGrad": -1.0466015167869147,
+          "cpLinearExtrap": -1.0472254548961235
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": 0.010280173894803648,
+          "cdViscous": 0.000693247550074972,
+          "cdTotal": 0.01097342144487862
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.017523392484791258,
+          "cdViscous": 0.0020313501207602416,
+          "cdTotal": -0.015492042364031016
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.008189508280778508,
+          "cdViscous": 0.0028718774011929323,
+          "cdTotal": 0.011061385681971441
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.0024757070926995734,
+          "cdViscous": 0.001568947466584491,
+          "cdTotal": 0.004044654559284064
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.0030720138200068443,
+          "cdViscous": 0.00045874219801876246,
+          "cdTotal": -0.002613271621988082
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0026374358223029784,
+          "cdViscous": 0,
+          "cdTotal": 0.0026374358223029784
+        }
+      ]
+    },
+    {
+      "id": "nw_h5e-6_lowRe",
+      "group": "NEAR_WALL",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 4.954803928258755e-17,
+      "cdDiff": 3.469446951953614e-18,
+      "pDragSolverErr": 5.421010862427522e-20,
+      "vDragSolverErr": 2.168404344971009e-19,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": -0.0005232712851342517,
+        "cdTotal": 0.012226869299017349,
+        "cdPressure": 0.0028685601246538363,
+        "cdViscous": 0.009358309174363512,
+        "cdTeBasePressure": 0.002800905376870636,
+        "cdNonBasePressure": 0.00006765474778320027,
+        "teBaseShareOfCdPressure": 0.9764150846266942,
+        "cmQuarterChord": -0.00014150105112963204
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.00003855354434772508,
+          "cdViscous": 0.004683223645313404,
+          "cpZeroGrad": -0.18208923952254363,
+          "cpLinearExtrap": -0.18208692941131185
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.00002910120343547519,
+          "cdViscous": 0.004675085529050107,
+          "cpZeroGrad": -0.18261545290101533,
+          "cpLinearExtrap": -0.1826131477058607
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.002800905376870636,
+          "cdViscous": 0,
+          "cpZeroGrad": -1.1114703876470975,
+          "cpLinearExtrap": -1.1117425061522281
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": 0.010159535175710197,
+          "cdViscous": 0.000784220275012118,
+          "cdTotal": 0.010943755450722315
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.017565021795764288,
+          "cdViscous": 0.0023680145055802984,
+          "cdTotal": -0.01519700729018399
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.008181607849373744,
+          "cdViscous": 0.0034534350514624505,
+          "cdTotal": 0.011635042900836194
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.002428084436285673,
+          "cdViscous": 0.002116259068260625,
+          "cdTotal": 0.004544343504546298
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.0031365509178221235,
+          "cdViscous": 0.0006363802740480194,
+          "cdTotal": -0.0025001706437741042
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.002800905376870636,
+          "cdViscous": 0,
+          "cdTotal": 0.002800905376870636
+        }
+      ]
+    },
+    {
+      "id": "te_tmrSharp_h5e-5",
+      "group": "TE_GEOMETRY",
+      "aoaDeg": 0,
+      "converged": false,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 2.1722232542304154e-18,
+      "clDiff": 5.811323644522304e-17,
+      "cdDiff": 0,
+      "pDragSolverErr": 1.734723475976807e-18,
+      "vDragSolverErr": 0,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": -0.0027482742774571182,
+        "cdTotal": -0.1482752253831272,
+        "cdPressure": -0.09307467396815472,
+        "cdViscous": -0.05520055141497248,
+        "cdTeBasePressure": -0.019426764309600313,
+        "cdNonBasePressure": -0.0736479096585544,
+        "teBaseShareOfCdPressure": 0.20872234606212142,
+        "cmQuarterChord": -0.0019390907456728254
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20388115458911588,
+          "cdPressure": -0.03700574887557995,
+          "cdViscous": -0.0277004649074565,
+          "cpZeroGrad": 0.2562991764711592,
+          "cpLinearExtrap": 0.2707510460999439
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20388115458911588,
+          "cdPressure": -0.03664216078297446,
+          "cdViscous": -0.027500086507515984,
+          "cpZeroGrad": 0.2535462633744119,
+          "cpLinearExtrap": 0.26762793469258167
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0000019999999999933977,
+          "cdPressure": -0.019426764309600313,
+          "cdViscous": 0,
+          "cpZeroGrad": 1942.6764309664445,
+          "cpLinearExtrap": 2124.8652456941263
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.03050930354812733,
+          "cdPressure": 0.05473052045213949,
+          "cdViscous": 0.0008702826515935729,
+          "cdTotal": 0.05560080310373306
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08597168760764021,
+          "cdPressure": -0.017135464048336137,
+          "cdViscous": 0.0034044300578287183,
+          "cdTotal": -0.01373103399050742
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548092695085577,
+          "cdPressure": 0.010200877788939904,
+          "cdViscous": 0.004889999118605698,
+          "cdTotal": 0.0150908769075456
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10888413222257881,
+          "cdPressure": 0.007762063286534652,
+          "cdViscous": 0.0029096924618017333,
+          "cdTotal": 0.010671755748336386
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.0275879162913277,
+          "cdPressure": -0.1292059071378323,
+          "cdViscous": -0.06727495570480221,
+          "cdTotal": -0.19648086284263452
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0000019999999999933977,
+          "cdPressure": -0.019426764309600313,
+          "cdViscous": 0,
+          "cdTotal": -0.019426764309600313
+        }
+      ]
+    },
+    {
+      "id": "te_tmrSharp_h1e-5",
+      "group": "TE_GEOMETRY",
+      "aoaDeg": 0,
+      "converged": false,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 2.1722232542304154e-18,
+      "clDiff": 7.2476746826311e-15,
+      "cdDiff": 0,
+      "pDragSolverErr": 0,
+      "vDragSolverErr": 0,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": 0.025869422827181975,
+        "cdTotal": -12.190527286339938,
+        "cdPressure": -12.131940979213335,
+        "cdViscous": -0.05858630712660395,
+        "cdTeBasePressure": -5.071946870897664,
+        "cdNonBasePressure": -7.059994108315671,
+        "teBaseShareOfCdPressure": 0.4180655741391961,
+        "cmQuarterChord": 0.015605993912387225
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20388115458911588,
+          "cdPressure": -3.528531158354227,
+          "cdViscous": -0.029291487030456982,
+          "cpZeroGrad": 27.46821081538026,
+          "cpLinearExtrap": 27.632954230949505
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20388115458911588,
+          "cdPressure": -3.531462949961445,
+          "cdViscous": -0.02929482009614696,
+          "cpZeroGrad": 27.493799193629773,
+          "cpLinearExtrap": 27.658539399101144
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0000019999999999933977,
+          "cdPressure": -5.071946870897664,
+          "cdViscous": 0,
+          "cpZeroGrad": 507194.6870914408,
+          "cpLinearExtrap": 465754.50375807623
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.03050930354812733,
+          "cdPressure": 0.6285027633688862,
+          "cdViscous": 0.005926120035032578,
+          "cdTotal": 0.6344288834039188
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08597168760764021,
+          "cdPressure": 0.02139863183963419,
+          "cdViscous": 0.022718798958567387,
+          "cdTotal": 0.04411743079820157
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548092695085577,
+          "cdPressure": 0.029539937085894353,
+          "cdViscous": 0.03635325285514266,
+          "cdTotal": 0.06589318994103702
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10888413222257881,
+          "cdPressure": 0.12014216699573536,
+          "cdViscous": 0.023603149355818538,
+          "cdTotal": 0.1437453163515539
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.0275879162913277,
+          "cdPressure": -7.859577607605822,
+          "cdViscous": -0.1471876283311651,
+          "cdTotal": -8.006765235936987
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0000019999999999933977,
+          "cdPressure": -5.071946870897664,
+          "cdViscous": 0,
+          "cdTotal": -5.071946870897664
+        }
+      ]
+    },
+    {
+      "id": "te_tmrSharp_g1e-3_h1e-5",
+      "group": "TE_GEOMETRY",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 2.163144101709835e-18,
+      "clDiff": 4.163336342344337e-17,
+      "cdDiff": 1.734723475976807e-18,
+      "pDragSolverErr": 2.710505431213761e-20,
+      "vDragSolverErr": 1.0842021724855044e-19,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": -0.0004906176321918138,
+        "cdTotal": 0.009083209001532248,
+        "cdPressure": 0.0014351604448908663,
+        "cdViscous": 0.007648048556641382,
+        "cdTeBasePressure": 0.0010356775187106144,
+        "cdNonBasePressure": 0.0003994829261802519,
+        "teBaseShareOfCdPressure": 0.7216458078938834,
+        "cmQuarterChord": -0.00010971512859186241
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20388008438090396,
+          "cdPressure": 0.00021065089705660765,
+          "cdViscous": 0.0038296011614464154,
+          "cpZeroGrad": -0.18173591991478613,
+          "cpLinearExtrap": -0.18173159053813184
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20388008438090396,
+          "cdPressure": 0.00018883202912364544,
+          "cdViscous": 0.0038184473951949666,
+          "cpZeroGrad": -0.1822316524891074,
+          "cpLinearExtrap": -0.1822273314380746
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.00019999999999999342,
+          "cdPressure": 0.0010356775187106144,
+          "cdViscous": 0,
+          "cpZeroGrad": -1.0356775187106484,
+          "cpLinearExtrap": -1.0361836790590004
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.03051472552558128,
+          "cdPressure": 0.01013052555664234,
+          "cdViscous": 0.0006946620721957896,
+          "cdTotal": 0.01082518762883813
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08597578034099107,
+          "cdPressure": -0.017346048642188378,
+          "cdViscous": 0.002028780137808066,
+          "cdTotal": -0.015317268504380312
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.15480534798468099,
+          "cdPressure": 0.008247872056008729,
+          "cdViscous": 0.0028839194909196742,
+          "cdTotal": 0.011131791546928404
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887821944755237,
+          "cdPressure": 0.0024016550482688667,
+          "cdViscous": 0.0015749708641828336,
+          "cdTotal": 0.0039766259124517
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027586095463002242,
+          "cdPressure": -0.003034521092551305,
+          "cdViscous": 0.0004657159915350187,
+          "cdTotal": -0.002568805101016286
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.00019999999999999342,
+          "cdPressure": 0.0010356775187106144,
+          "cdViscous": 0,
+          "cdTotal": 0.0010356775187106144
+        }
+      ]
+    },
+    {
+      "id": "te_tmrSharp_g5e-4_h2e-4",
+      "group": "TE_GEOMETRY",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 2.8477624105403212e-18,
+      "clDiff": 7.074419175467916e-18,
+      "cdDiff": 0,
+      "pDragSolverErr": 2.710505431213761e-20,
+      "vDragSolverErr": 2.168404344971009e-19,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": 0.0001447907652116355,
+        "cdTotal": 0.008619214628546824,
+        "cdPressure": 0.0015640728771570103,
+        "cdViscous": 0.007055141751389813,
+        "cdTeBasePressure": 0.00009569913719225061,
+        "cdNonBasePressure": 0.0014683737399647596,
+        "teBaseShareOfCdPressure": 0.06118585558890412,
+        "cmQuarterChord": 0.000025659705904434217
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20388061895986972,
+          "cdPressure": 0.0007355837676215805,
+          "cdViscous": 0.003529203718831396,
+          "cpZeroGrad": -0.18221360628035946,
+          "cpLinearExtrap": -0.18236564935526012
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20388061895986972,
+          "cdPressure": 0.0007327899723431795,
+          "cdViscous": 0.003525938032558417,
+          "cpZeroGrad": -0.18207056758662507,
+          "cpLinearExtrap": -0.1822226972491206
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.00009999999999999342,
+          "cdPressure": 0.00009569913719225061,
+          "cdViscous": 0,
+          "cpZeroGrad": -0.1913982743845138,
+          "cpLinearExtrap": -0.26889924265311865
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030511986632530998,
+          "cdPressure": 0.010260952315113798,
+          "cdViscous": 0.0006868386339154624,
+          "cdTotal": 0.01094779094902926
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08597371074040938,
+          "cdPressure": -0.017075450508636802,
+          "cdViscous": 0.0021343840133371435,
+          "cdTotal": -0.014941066495299658
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.15480732384355655,
+          "cdPressure": 0.008157453492152904,
+          "cdViscous": 0.002705101552662052,
+          "cdTotal": 0.010862555044814957
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10888120244449732,
+          "cdPressure": 0.0023504288081483207,
+          "cdViscous": 0.0012839658454838162,
+          "cdTotal": 0.003634394653632137
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.0275870142587452,
+          "cdPressure": -0.00222501036681346,
+          "cdViscous": 0.0002448517059913394,
+          "cdTotal": -0.0019801586608221206
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.00009999999999999342,
+          "cdPressure": 0.00009569913719225061,
+          "cdViscous": 0,
+          "cdTotal": 0.00009569913719225061
+        }
+      ]
+    },
+    {
+      "id": "ff_R30c_h2e-4",
+      "group": "FARFIELD",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 2.4801124695605914e-17,
+      "cdDiff": 1.734723475976807e-18,
+      "pDragSolverErr": 1.0842021724855044e-19,
+      "vDragSolverErr": 1.0842021724855044e-19,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": 0.00014769273254852742,
+        "cdTotal": 0.009967982187818651,
+        "cdPressure": 0.0028274820020182945,
+        "cdViscous": 0.007140500185800357,
+        "cdTeBasePressure": 0.0012974110457068253,
+        "cdNonBasePressure": 0.0015300709563114692,
+        "teBaseShareOfCdPressure": 0.4588574020208496,
+        "cmQuarterChord": 0.000043969474558854356
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0007691423800437009,
+          "cdViscous": 0.00357086747774362,
+          "cpZeroGrad": -0.1834495551003014,
+          "cpLinearExtrap": -0.18357971803165332
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0007609285762677667,
+          "cdViscous": 0.003569632708056736,
+          "cpZeroGrad": -0.18330431346125609,
+          "cpLinearExtrap": -0.18343450208186257
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0012974110457068253,
+          "cdViscous": 0,
+          "cpZeroGrad": -0.514845653058273,
+          "cpLinearExtrap": -0.6001833370404208
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": 0.01040925945440873,
+          "cdViscous": 0.0006854393893477903,
+          "cdTotal": 0.01109469884375652
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.01726823359977434,
+          "cdViscous": 0.0021337367148798105,
+          "cdTotal": -0.015134496884894528
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.008074503011436583,
+          "cdViscous": 0.002714565616352452,
+          "cdTotal": 0.010789068627789035
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.002502867439705842,
+          "cdViscous": 0.0013100054350769505,
+          "cdTotal": 0.0038128728747827923
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.002188325349465346,
+          "cdViscous": 0.00029675303014335284,
+          "cdTotal": -0.0018915723193219931
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0012974110457068253,
+          "cdViscous": 0,
+          "cdTotal": 0.0012974110457068253
+        }
+      ]
+    },
+    {
+      "id": "ff_R50c_h2e-4",
+      "group": "FARFIELD",
+      "aoaDeg": 0,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 1.0625181290357943e-17,
+      "cdDiff": 1.734723475976807e-18,
+      "pDragSolverErr": 1.6263032587282567e-19,
+      "vDragSolverErr": 1.0842021724855044e-19,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": 0.00012984795705555665,
+        "cdTotal": 0.009987024554486437,
+        "cdPressure": 0.002844052486228082,
+        "cdViscous": 0.007142972068258354,
+        "cdTeBasePressure": 0.001317967567766406,
+        "cdNonBasePressure": 0.0015260849184616759,
+        "teBaseShareOfCdPressure": 0.46341183017840765,
+        "cmQuarterChord": 0.00003936680707547006
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0007674687754398876,
+          "cdViscous": 0.0035719779932757395,
+          "cpZeroGrad": -0.18342029233931134,
+          "cpLinearExtrap": -0.18354989619453924
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.0007586161430217884,
+          "cdViscous": 0.003570994074982615,
+          "cpZeroGrad": -0.18329321465531173,
+          "cpLinearExtrap": -0.18342285423175234
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.001317967567766406,
+          "cdViscous": 0,
+          "cpZeroGrad": -0.5230030030819164,
+          "cpLinearExtrap": -0.6093739482255132
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": 0.01039776475824091,
+          "cdViscous": 0.000685748211517443,
+          "cdTotal": 0.011083512969758352
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.017263798103417057,
+          "cdViscous": 0.002133054595592615,
+          "cdTotal": -0.01513074350782444
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.008073525518840205,
+          "cdViscous": 0.0027147065658565048,
+          "cdTotal": 0.01078823208469671
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.002502967385100863,
+          "cdViscous": 0.001310857773142341,
+          "cdTotal": 0.003813825158243204
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.0021843746403032447,
+          "cdViscous": 0.00029860492214945093,
+          "cdTotal": -0.0018857697181537936
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.001317967567766406,
+          "cdViscous": 0,
+          "cdTotal": 0.001317967567766406
+        }
+      ]
+    },
+    {
+      "id": "aoa4_h8.96e-4_miter",
+      "group": "AOA",
+      "aoaDeg": 4,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 5.551115123125783e-17,
+      "cdDiff": 3.469446951953614e-18,
+      "pDragSolverErr": 4.336808689942018e-19,
+      "vDragSolverErr": 2.168404344971009e-19,
+      "dragSumIdentityErr": 2.168404344971009e-19,
+      "coefficients": {
+        "clTotal": 0.4542332432094573,
+        "cdTotal": 0.012261871657660484,
+        "cdPressure": 0.005889466806405137,
+        "cdViscous": 0.006372404851255343,
+        "cdTeBasePressure": 0.00041208909080591355,
+        "cdNonBasePressure": 0.005477377715599224,
+        "teBaseShareOfCdPressure": 0.06997052608527188,
+        "cmQuarterChord": 0.006318235380445214
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": -0.02148385230613239,
+          "cdViscous": 0.003329509075595241,
+          "cpZeroGrad": -0.4440503747909357,
+          "cpLinearExtrap": -0.4468474393530273
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.026961230021731616,
+          "cdViscous": 0.003042892418171289,
+          "cpZeroGrad": 0.02629329318625408,
+          "cpLinearExtrap": 0.025814817721705765
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.00041208909080591355,
+          "cdViscous": 3.3574888135398946e-9,
+          "cpZeroGrad": -0.16392673427223484,
+          "cpLinearExtrap": -0.27710235264835
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": -0.008202707264454826,
+          "cdViscous": 0.0006261541672527275,
+          "cdTotal": -0.0075765530972020986
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.006578924807571034,
+          "cdViscous": 0.0017369656875623396,
+          "cdTotal": -0.004841959120008695
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.017104180088667327,
+          "cdViscous": 0.0025019202269551473,
+          "cdTotal": 0.019606100315622474
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.00480632269777117,
+          "cdViscous": 0.0012601532858184889,
+          "cdTotal": 0.0060664759835896585
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.0016514929988134136,
+          "cdViscous": 0.0002472081261778267,
+          "cdTotal": -0.0014042848726355868
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.00041208909080591355,
+          "cdViscous": 3.3574888135398946e-9,
+          "cdTotal": 0.0004120924482947271
+        }
+      ]
+    },
+    {
+      "id": "aoa4_h1e-5_miter",
+      "group": "AOA",
+      "aoaDeg": 4,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 1.1102230246251565e-16,
+      "cdDiff": 0,
+      "pDragSolverErr": 4.336808689942018e-19,
+      "vDragSolverErr": 1.0842021724855044e-19,
+      "dragSumIdentityErr": 0,
+      "coefficients": {
+        "clTotal": 0.47039073583427987,
+        "cdTotal": 0.012983179718321095,
+        "cdPressure": 0.0058284666593859434,
+        "cdViscous": 0.0071547130589351485,
+        "cdTeBasePressure": 0.0025150612496765575,
+        "cdNonBasePressure": 0.003313405409709386,
+        "teBaseShareOfCdPressure": 0.4315133630603166,
+        "cmQuarterChord": 0.008527790030798968
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": -0.0234927184235881,
+          "cdViscous": 0.0034904238943319933,
+          "cpZeroGrad": -0.4518334793236055,
+          "cpLinearExtrap": -0.4518305645884906
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.02680612383329749,
+          "cdViscous": 0.0036642618988302644,
+          "cpZeroGrad": 0.0351390291531385,
+          "cpLinearExtrap": 0.0351432945181144
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0025150612496765575,
+          "cdViscous": 2.7265772890157013e-8,
+          "cpZeroGrad": -1.000477290839769,
+          "cpLinearExtrap": -1.001071440954604
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": -0.010097142576753461,
+          "cdViscous": 0.0007001809469308944,
+          "cdTotal": -0.009396961629822566
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": -0.006429346878723243,
+          "cdViscous": 0.0018623072381578802,
+          "cdTotal": -0.004567039640565363
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.01754899068451626,
+          "cdViscous": 0.002671086622794627,
+          "cdTotal": 0.020220077307310888
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.004975286035110251,
+          "cdViscous": 0.0014849266777538473,
+          "cdTotal": 0.006460212712864098
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": -0.0026843818544404203,
+          "cdViscous": 0.00043618430752500855,
+          "cdTotal": -0.002248197546915412
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0025150612496765575,
+          "cdViscous": 2.7265772890157013e-8,
+          "cdTotal": 0.002515088515449448
+        }
+      ]
+    },
+    {
+      "id": "aoa10_h8.96e-4_miter",
+      "group": "AOA",
+      "aoaDeg": 10,
+      "converged": true,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 0,
+      "cdDiff": 2.7755575615628914e-17,
+      "pDragSolverErr": 3.469446951953614e-18,
+      "vDragSolverErr": 2.168404344971009e-19,
+      "dragSumIdentityErr": 1.734723475976807e-18,
+      "coefficients": {
+        "clTotal": 1.0836071435494468,
+        "cdTotal": 0.03503425482295618,
+        "cdPressure": 0.030746225098388768,
+        "cdViscous": 0.004288029724567432,
+        "cdTeBasePressure": 0.0007003591447387277,
+        "cdNonBasePressure": 0.03004586595365004,
+        "teBaseShareOfCdPressure": 0.02277870348303114,
+        "cmQuarterChord": 0.016297577085633223
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": -0.025929866202508565,
+          "cdViscous": 0.0018264953521087174,
+          "cpZeroGrad": -0.877035854338909,
+          "cpLinearExtrap": -0.883201204334986
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.05597573215615859,
+          "cdViscous": 0.0024614717353198894,
+          "cpZeroGrad": 0.23571971463583827,
+          "cpLinearExtrap": 0.23411381545556217
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0007003591447387277,
+          "cdViscous": 6.263713882438341e-8,
+          "cpZeroGrad": -0.2822076640655781,
+          "cpLinearExtrap": -0.3911751201200401
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": -0.09377000442329601,
+          "cdViscous": 0.00041161153073472975,
+          "cdTotal": -0.09335839289256129
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": 0.046622001747369524,
+          "cdViscous": 0.0010102751435182031,
+          "cdTotal": 0.047632276890887726
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.05972679371379414,
+          "cdViscous": 0.0017648080909983157,
+          "cdTotal": 0.061491601804792455
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.01620530257932963,
+          "cdViscous": 0.0008913790352279589,
+          "cdTotal": 0.017096681614557588
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": 0.0012617723364527456,
+          "cdViscous": 0.00020989328694939922,
+          "cdTotal": 0.0014716656234021448
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0007003591447387277,
+          "cdViscous": 6.263713882438341e-8,
+          "cdTotal": 0.0007004217818775521
+        }
+      ]
+    },
+    {
+      "id": "aoa10_h1e-5_miter",
+      "group": "AOA",
+      "aoaDeg": 10,
+      "converged": false,
+      "duplicateWallFaceCount": 0,
+      "surfaceClosureNormOverArea": 3.829674533896278e-18,
+      "clDiff": 0,
+      "cdDiff": 5.551115123125783e-17,
+      "pDragSolverErr": 1.0408340855860843e-17,
+      "vDragSolverErr": 4.336808689942018e-19,
+      "dragSumIdentityErr": 6.938893903907228e-18,
+      "coefficients": {
+        "clTotal": 1.1134200904735707,
+        "cdTotal": 0.0329968397659098,
+        "cdPressure": 0.027815295509534214,
+        "cdViscous": 0.00518154425637561,
+        "cdTeBasePressure": 0.0024360105927976093,
+        "cdNonBasePressure": 0.025379284916736605,
+        "teBaseShareOfCdPressure": 0.08757809500756952,
+        "cmQuarterChord": 0.023078638057238175
+      },
+      "surfaceBreakdown": {
+        "upper": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": -0.02892116933461812,
+          "cdViscous": 0.0027162089071855865,
+          "cpZeroGrad": -0.8969387024379363,
+          "cpLinearExtrap": -0.8969400820984114
+        },
+        "lower": {
+          "faceCount": 20,
+          "areaM2": 0.20389832615781095,
+          "cdPressure": 0.05430045425135474,
+          "cdViscous": 0.0024650105682728395,
+          "cpZeroGrad": 0.24525212356645715,
+          "cpLinearExtrap": 0.24525480009157183
+        },
+        "teBase": {
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0024360105927976093,
+          "cdViscous": 3.2478091718368086e-7,
+          "cpZeroGrad": -0.9815833264929782,
+          "cpLinearExtrap": -0.9821105040651074
+        }
+      },
+      "chordwiseBuckets": [
+        {
+          "id": "LE",
+          "xMinOverC": null,
+          "xMaxOverC": 0.05,
+          "faceCount": 14,
+          "areaM2": 0.030555814616950297,
+          "cdPressure": -0.10232774962719579,
+          "cdViscous": 0.0008716067716850844,
+          "cdTotal": -0.1014561428555107
+        },
+        {
+          "id": "FRONT",
+          "xMinOverC": 0.05,
+          "xMaxOverC": 0.25,
+          "faceCount": 8,
+          "areaM2": 0.08598404099489537,
+          "cdPressure": 0.04754309506066859,
+          "cdViscous": 0.0014227318154451274,
+          "cdTotal": 0.04896582687611371
+        },
+        {
+          "id": "MID",
+          "xMinOverC": 0.25,
+          "xMaxOverC": 0.65,
+          "faceCount": 8,
+          "areaM2": 0.1548017514132039,
+          "cdPressure": 0.06126643627198474,
+          "cdViscous": 0.0016702436389288205,
+          "cdTotal": 0.06293667991091356
+        },
+        {
+          "id": "AFT",
+          "xMinOverC": 0.65,
+          "xMaxOverC": 0.95,
+          "faceCount": 6,
+          "areaM2": 0.10887229725523316,
+          "cdPressure": 0.0179660707416157,
+          "cdViscous": 0.0008806335279683335,
+          "cdTotal": 0.018846704269584034
+        },
+        {
+          "id": "TE",
+          "xMinOverC": 0.95,
+          "xMaxOverC": null,
+          "faceCount": 4,
+          "areaM2": 0.027582748035339156,
+          "cdPressure": 0.0009314324696633826,
+          "cdViscous": 0.0003360037214310606,
+          "cdTotal": 0.001267436191094443
+        },
+        {
+          "id": "TE_BASE",
+          "xMinOverC": 0.99,
+          "xMaxOverC": 1.01,
+          "faceCount": 1,
+          "areaM2": 0.0005039999999999911,
+          "cdPressure": 0.0024360105927976093,
+          "cdViscous": 3.2478091718368086e-7,
+          "cdTotal": 0.002436335373714793
+        }
+      ]
+    }
+  ]
+}

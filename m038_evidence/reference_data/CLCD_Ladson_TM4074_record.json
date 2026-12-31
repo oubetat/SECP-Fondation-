@@ -1,0 +1,426 @@
+{
+  "recordId": "M038_REF_CLCD_LADSON_TM4074",
+  "provenanceOrigin": "Verbatim embedded dataset from M036 curl download of CLCD_Ladson_expdata.dat",
+  "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CLCD_Ladson_expdata.dat",
+  "upstreamRawFileSha256": "78cd2f6aa4968e80f44cbf6c96f699bd9c6e45681d958ec528a10cf72ed23357",
+  "citation": "Ladson, C. L., \"Effects of Independent Variation of Mach and Reynolds Numbers on the Low-Speed Aerodynamic Characteristics of the NACA 0012 Airfoil Section,\" NASA TM-4074, Oct 1988.",
+  "conditions": {
+    "reynoldsNumber": 6000000,
+    "machNumber": 0.15,
+    "transition": "Boundary layer transition tripped (80, 120, and 180 grit zones)",
+    "geometry": "NACA 0012 symmetric airfoil (sharp/revised TMR geometry caveat documented in naca0012_val.html)"
+  },
+  "repeatabilityNoteRecoveredViaWebSearch": {
+    "source": "NASA TM-4074 abstract / NASA Langley Technical Report Server (NTRS) & TMR documentation",
+    "repeatPointWithin001Deg": {
+      "cdRepeatConsistency": 0.0002,
+      "cnRepeatConsistency": 0.004,
+      "cmRepeatConsistency": 0.0002
+    },
+    "formalGUMExpandedUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+    "note": "Repeat-point precision (<= 0.0002 CD, <= 0.004 CN, <= 0.0002 Cm within 0.01 deg) is precision repeatability only, NOT a complete Type-A + Type-B GUM combined expanded uncertainty budget."
+  },
+  "headerComments": [
+    "# Data from Ladson, NASA TM 4074, 1988",
+    "# Re=6 million, with transition tripped",
+    "# M=0.15"
+  ],
+  "zones": [
+    {
+      "grit": "80 grit",
+      "points": [
+        {
+          "alphaDeg": -4.04,
+          "cl": -0.4417,
+          "cd": 0.00871
+        },
+        {
+          "alphaDeg": -2.14,
+          "cl": -0.2385,
+          "cd": 0.008
+        },
+        {
+          "alphaDeg": -0.05,
+          "cl": -0.0126,
+          "cd": 0.00809
+        },
+        {
+          "alphaDeg": 2.05,
+          "cl": 0.2125,
+          "cd": 0.00816
+        },
+        {
+          "alphaDeg": 4.04,
+          "cl": 0.4316,
+          "cd": 0.00823
+        },
+        {
+          "alphaDeg": 6.09,
+          "cl": 0.6546,
+          "cd": 0.00885
+        },
+        {
+          "alphaDeg": 8.3,
+          "cl": 0.8873,
+          "cd": 0.0105
+        },
+        {
+          "alphaDeg": 10.12,
+          "cl": 1.0707,
+          "cd": 0.01201
+        },
+        {
+          "alphaDeg": 11.13,
+          "cl": 1.1685,
+          "cd": 0.01239
+        },
+        {
+          "alphaDeg": 12.12,
+          "cl": 1.2605,
+          "cd": 0.01332
+        },
+        {
+          "alphaDeg": 13.08,
+          "cl": 1.3455,
+          "cd": 0.01503
+        },
+        {
+          "alphaDeg": 14.22,
+          "cl": 1.4365,
+          "cd": 0.01625
+        },
+        {
+          "alphaDeg": 15.26,
+          "cl": 1.5129,
+          "cd": 0.019
+        },
+        {
+          "alphaDeg": 16.3,
+          "cl": 1.5739,
+          "cd": 0.02218
+        },
+        {
+          "alphaDeg": 17.13,
+          "cl": 1.6116,
+          "cd": 0.0256
+        },
+        {
+          "alphaDeg": 18.02,
+          "cl": 0.9967,
+          "cd": 0.18785
+        },
+        {
+          "alphaDeg": 19.08,
+          "cl": 1.1358,
+          "cd": 0.27292
+        }
+      ]
+    },
+    {
+      "grit": "120 grit",
+      "points": [
+        {
+          "alphaDeg": -4.01,
+          "cl": -0.4466,
+          "cd": 0.00843
+        },
+        {
+          "alphaDeg": -2.12,
+          "cl": -0.2425,
+          "cd": 0.00789
+        },
+        {
+          "alphaDeg": -0.01,
+          "cl": -0.012,
+          "cd": 0.00811
+        },
+        {
+          "alphaDeg": 0.01,
+          "cl": -0.0122,
+          "cd": 0.00804
+        },
+        {
+          "alphaDeg": 2.15,
+          "cl": 0.2236,
+          "cd": 0.00823
+        },
+        {
+          "alphaDeg": 4.11,
+          "cl": 0.4397,
+          "cd": 0.00879
+        },
+        {
+          "alphaDeg": 6.01,
+          "cl": 0.6487,
+          "cd": 0.00842
+        },
+        {
+          "alphaDeg": 8.08,
+          "cl": 0.8701,
+          "cd": 0.00995
+        },
+        {
+          "alphaDeg": 10.1,
+          "cl": 1.0775,
+          "cd": 0.01175
+        },
+        {
+          "alphaDeg": 11.23,
+          "cl": 1.1849,
+          "cd": 0.01248
+        },
+        {
+          "alphaDeg": 12.13,
+          "cl": 1.272,
+          "cd": 0.01282
+        },
+        {
+          "alphaDeg": 13.26,
+          "cl": 1.3699,
+          "cd": 0.01408
+        },
+        {
+          "alphaDeg": 14.3,
+          "cl": 1.4571,
+          "cd": 0.01628
+        },
+        {
+          "alphaDeg": 15.27,
+          "cl": 1.528,
+          "cd": 0.0179
+        },
+        {
+          "alphaDeg": 16.16,
+          "cl": 1.5838,
+          "cd": 0.02093
+        },
+        {
+          "alphaDeg": 17.24,
+          "cl": 1.6347,
+          "cd": 0.02519
+        },
+        {
+          "alphaDeg": 18.18,
+          "cl": 1.1886,
+          "cd": 0.25194
+        },
+        {
+          "alphaDeg": 19.25,
+          "cl": 1.1888,
+          "cd": 0.28015
+        }
+      ]
+    },
+    {
+      "grit": "180 grit",
+      "points": [
+        {
+          "alphaDeg": -3.99,
+          "cl": -0.4363,
+          "cd": 0.00871
+        },
+        {
+          "alphaDeg": -1.98,
+          "cl": -0.2213,
+          "cd": 0.00792
+        },
+        {
+          "alphaDeg": -0.03,
+          "cl": -0.0115,
+          "cd": 0.00803
+        },
+        {
+          "alphaDeg": 0.04,
+          "cl": -0.0013,
+          "cd": 0.00811
+        },
+        {
+          "alphaDeg": 2,
+          "cl": 0.2213,
+          "cd": 0.00814
+        },
+        {
+          "alphaDeg": 4.06,
+          "cl": 0.4365,
+          "cd": 0.00814
+        },
+        {
+          "alphaDeg": 6.09,
+          "cl": 0.6558,
+          "cd": 0.00851
+        },
+        {
+          "alphaDeg": 8.09,
+          "cl": 0.8689,
+          "cd": 0.00985
+        },
+        {
+          "alphaDeg": 10.18,
+          "cl": 1.0809,
+          "cd": 0.01165
+        },
+        {
+          "alphaDeg": 11.13,
+          "cl": 1.1731,
+          "cd": 0.01247
+        },
+        {
+          "alphaDeg": 12.1,
+          "cl": 1.2644,
+          "cd": 0.01299
+        },
+        {
+          "alphaDeg": 13.31,
+          "cl": 1.3676,
+          "cd": 0.01408
+        },
+        {
+          "alphaDeg": 14.08,
+          "cl": 1.4316,
+          "cd": 0.01533
+        },
+        {
+          "alphaDeg": 15.24,
+          "cl": 1.5169,
+          "cd": 0.0187
+        },
+        {
+          "alphaDeg": 16.33,
+          "cl": 1.5855,
+          "cd": 0.02186
+        },
+        {
+          "alphaDeg": 17.13,
+          "cl": 1.6219,
+          "cd": 0.02513
+        },
+        {
+          "alphaDeg": 18.21,
+          "cl": 1.0104,
+          "cd": 0.25899
+        },
+        {
+          "alphaDeg": 19.27,
+          "cl": 1.0664,
+          "cd": 0.43446
+        }
+      ]
+    }
+  ],
+  "targetAlphaSummaries": {
+    "alpha0": {
+      "status": "AVAILABLE",
+      "sampleCount": 3,
+      "clMean": -0.012033333333333333,
+      "clMin": -0.0126,
+      "clMax": -0.0115,
+      "cdMean": 0.008076666666666668,
+      "cdMin": 0.00803,
+      "cdMax": 0.00811,
+      "cdGritSpread": 0.00007999999999999848,
+      "formalUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+      "points": [
+        {
+          "grit": "80 grit",
+          "point": {
+            "alphaDeg": -0.05,
+            "cl": -0.0126,
+            "cd": 0.00809
+          }
+        },
+        {
+          "grit": "120 grit",
+          "point": {
+            "alphaDeg": -0.01,
+            "cl": -0.012,
+            "cd": 0.00811
+          }
+        },
+        {
+          "grit": "180 grit",
+          "point": {
+            "alphaDeg": -0.03,
+            "cl": -0.0115,
+            "cd": 0.00803
+          }
+        }
+      ]
+    },
+    "alpha4": {
+      "status": "AVAILABLE",
+      "sampleCount": 3,
+      "clMean": 0.4359333333333333,
+      "clMin": 0.4316,
+      "clMax": 0.4397,
+      "cdMean": 0.008386666666666667,
+      "cdMin": 0.00814,
+      "cdMax": 0.00879,
+      "cdGritSpread": 0.0006499999999999995,
+      "formalUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+      "points": [
+        {
+          "grit": "80 grit",
+          "point": {
+            "alphaDeg": 4.04,
+            "cl": 0.4316,
+            "cd": 0.00823
+          }
+        },
+        {
+          "grit": "120 grit",
+          "point": {
+            "alphaDeg": 4.11,
+            "cl": 0.4397,
+            "cd": 0.00879
+          }
+        },
+        {
+          "grit": "180 grit",
+          "point": {
+            "alphaDeg": 4.06,
+            "cl": 0.4365,
+            "cd": 0.00814
+          }
+        }
+      ]
+    },
+    "alpha10": {
+      "status": "AVAILABLE",
+      "sampleCount": 3,
+      "clMean": 1.0763666666666667,
+      "clMin": 1.0707,
+      "clMax": 1.0809,
+      "cdMean": 0.011803333333333332,
+      "cdMin": 0.01165,
+      "cdMax": 0.01201,
+      "cdGritSpread": 0.0003599999999999992,
+      "formalUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+      "points": [
+        {
+          "grit": "80 grit",
+          "point": {
+            "alphaDeg": 10.12,
+            "cl": 1.0707,
+            "cd": 0.01201
+          }
+        },
+        {
+          "grit": "120 grit",
+          "point": {
+            "alphaDeg": 10.1,
+            "cl": 1.0775,
+            "cd": 0.01175
+          }
+        },
+        {
+          "grit": "180 grit",
+          "point": {
+            "alphaDeg": 10.18,
+            "cl": 1.0809,
+            "cd": 0.01165
+          }
+        }
+      ]
+    }
+  }
+}

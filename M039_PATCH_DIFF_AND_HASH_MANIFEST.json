@@ -1,0 +1,111 @@
+{
+  "mission": "M039",
+  "phase": "PHASE_E_PATCH_DIFF_AND_HASH_MANIFEST",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "runId": "M039-SYNTH-2026-12-31T11-29-49-199Z",
+  "timestampIso": "2026-12-31T11:29:49.199Z",
+  "inputHashes": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+    "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+    "src/engine/benchmark/cfd/NasaTmrLadsonForceReferenceData.ts": "d95bb9114ca86ffdea08527363fbc93a1d17ef4388021a9456af10aa31bfd51d",
+    "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+    "M039_BASELINE_REPRODUCTION.json": "c53009e7152ce805059497bb7ccbf5cf0859ccf4c05e6c02868f6e2d1a1cc922"
+  },
+  "evidenceReferences": [
+    "M039_BASELINE_REPRODUCTION.json",
+    "M039_FORCE_REFERENCE_AUDIT.json",
+    "M039_CAUSAL_ISOLATION_MATRIX.json"
+  ],
+  "status": "NO_PRODUCTION_PATCH_APPLIED_ZERO_DRIFT",
+  "patchesApplied": [],
+  "productionSourceMutationsCount": 0,
+  "frozenInvariants": {
+    "allPreserved": true,
+    "details": {
+      "OGRID_DEFAULT_LIMITS": {
+        "maxNonOrthogonalityDeg": 70,
+        "maxSkewness": 4,
+        "maxEffectiveGrowthRate": 1.3,
+        "maxCellClosureError": 1e-9,
+        "allMatch": true
+      },
+      "productionCapableFalsePresent": true,
+      "physicalQualificationNotProvenPresent": true,
+      "thermalQualificationUnprovenPresent": true,
+      "defaultConvectionSchemeFirstOrderUpwind": true
+    }
+  },
+  "rationaleForNoSpeculativePatch": [
+    "Phase B Force & Reference Audit passed with zero integration, normal, closure (~3.5e-18), sign, or normalization defects.",
+    "SstKomegaModel.ts equations match standard Menter 2003 SST; AUTOMATIC_ALL_YPLUS vs LOG_LAW_WALL_FUNCTIONS agree within 1.9 drag counts at AoA=0 deg.",
+    "The remaining +18.3% to +198.5% drag discrepancy after sharp TE correction is driven by coupled numerical/structural causes (scheme dissipation, silent SST FOU fallback under LINEAR_UPWIND, high-aspect-ratio O-grid topology, and slow iterative convergence at AoA=10.12 deg) plus Mach 0 vs 0.15 offset — none of which can be honestly remedied by a single isolated algebraic bugfix without risking hidden compensation or mutating frozen defaults/gates.",
+    "Per M039 zero-trust protocol, no speculative tuning edits were applied and all frozen governance invariants remain untouched."
+  ],
+  "auditedProductionFiles": [
+    {
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "preHash": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+      "postHash": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "preHash": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "postHash": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "preHash": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+      "postHash": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "preHash": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+      "postHash": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "preHash": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+      "postHash": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts",
+      "preHash": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+      "postHash": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+      "changed": false
+    },
+    {
+      "file": "src/engine/benchmark/cfd/NasaTmrLadsonForceReferenceData.ts",
+      "preHash": "d95bb9114ca86ffdea08527363fbc93a1d17ef4388021a9456af10aa31bfd51d",
+      "postHash": "d95bb9114ca86ffdea08527363fbc93a1d17ef4388021a9456af10aa31bfd51d",
+      "changed": false
+    },
+    {
+      "file": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts",
+      "preHash": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+      "postHash": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+      "changed": false
+    }
+  ],
+  "nonProductionFilesAdded": [
+    "scripts/cfd/m039_phase_a_b.ts",
+    "scripts/cfd/m039_phase_c.ts",
+    "scripts/cfd/m039_build_deliverables.ts",
+    "src/engine/validation/__tests__/Phase4Mission039CausalDragRemediation.test.ts"
+  ],
+  "limitations": [
+    "Future remediation mission should address full architectural changes separately: C-grid/high-quality low-AR TE topology, true 2nd-order SST scalar transport without silent FOU fallback, accelerated coupled outer iteration to tight residuals at lifting AoAs, and compressibility (M=0.15) correction.",
+    "Legacy K_EPSILON clipping defect (nutMax/mu=33917.1, 295 clipped cells) is logged as a separate out-of-scope follow-up."
+  ]
+}

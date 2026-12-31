@@ -1,0 +1,352 @@
+{
+  "mission": "M040",
+  "deliverable": "M040_SHA256_MANIFEST.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+  "runId": "M040-SYNTH-2026-12-31T12-44-19-657Z",
+  "timestampIso": "2026-12-31T12:44:19.657Z",
+  "inputHashes": {
+    "M039_SHA256_MANIFEST.json": "af4169ff760fe06709a2b4dfa703e8690984815727dbc7e8806af6aeee4821e3"
+  },
+  "evidenceReferences": [
+    "M040_M039_EVIDENCE_READBACK.json",
+    "M040_ITERATIVE_CONVERGENCE_REPORT.json",
+    "M040_DISCRETIZATION_CAUSAL_MATRIX.json",
+    "M040_PATCH_DIFF_AND_HASH_MANIFEST.json",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+    "M040_PHYSICAL_DISCREPANCY_REASSESSMENT.json",
+    "M040_REGRESSION_REPORT.json",
+    "M040_GOVERNANCE_INVARIANT_AUDIT.json",
+    "M040_FINAL_VERDICT.json",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+    "src/engine/cfd3d/Fvm3DTypes.ts",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+    "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts",
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+    "src/engine/validation/__tests__/Phase4Mission040NumericalRemediation.test.ts",
+    "scripts/cfd/m040_phase_a_recover.ts",
+    "scripts/cfd/m040_run_case.ts",
+    "scripts/cfd/m040_independent_audit.ts",
+    "scripts/cfd/m040_run_regression.ts",
+    "scripts/cfd/m040_build_deliverables.ts",
+    "m040_evidence/cases/b_aoa0_nx40_lud_it500.json",
+    "m040_evidence/cases/b_aoa0_nx60_sharp_lud_it500.json",
+    "m040_evidence/cases/b_aoa10_nx40_lud_it1000.json",
+    "m040_evidence/cases/c_aoa0_cd_0p5_consWallGrad.json",
+    "m040_evidence/cases/c_aoa0_lud_consWallGrad.json",
+    "m040_evidence/cases/c_aoa0_lud_cons_sstWallProd.json",
+    "m040_evidence/cases/c_aoa0_tvd_superbee_consWallGrad.json",
+    "m040_evidence/cases/c_aoa0_tvd_vl_consWallGrad.json",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+    "m040_evidence/cases/d_aoa0_cd_0p5_weighted.json",
+    "m040_evidence/cases/d_aoa0_lud_sstTvd.json",
+    "m040_evidence/cases/d_aoa0_lud_venk.json",
+    "m040_evidence/cases/d_aoa0_tvd_vl_postpatch.json",
+    "m040_evidence/cases/d_aoa10_lud_sstTvd.json",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json",
+    "m040_evidence/raw/b_aoa0_nx40_lud_it500.json",
+    "m040_evidence/raw/b_aoa0_nx60_sharp_lud_it500.json",
+    "m040_evidence/raw/b_aoa10_nx40_lud_it1000.json",
+    "m040_evidence/raw/c_aoa0_cd_0p5_consWallGrad.json",
+    "m040_evidence/raw/c_aoa0_lud_consWallGrad.json",
+    "m040_evidence/raw/c_aoa0_lud_cons_sstWallProd.json",
+    "m040_evidence/raw/c_aoa0_tvd_superbee_consWallGrad.json",
+    "m040_evidence/raw/c_aoa0_tvd_vl_consWallGrad.json",
+    "m040_evidence/raw/c_aoa10_lud_consWallGrad.json",
+    "m040_evidence/raw/d_aoa0_cd_0p5_weighted.json",
+    "m040_evidence/raw/d_aoa0_lud_sstTvd.json",
+    "m040_evidence/raw/d_aoa0_lud_venk.json",
+    "m040_evidence/raw/d_aoa0_tvd_vl_postpatch.json",
+    "m040_evidence/raw/d_aoa10_lud_sstTvd.json",
+    "m040_evidence/raw/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/raw/e_aoa4p06_sharp_nx60_consWallGrad.json"
+  ],
+  "status": "MANIFEST_SEALED",
+  "entryCount": 55,
+  "manifestSha256": "738341c3f11b075fc22c57d48c4bf41bd3283019d30fa61dc876fe945433e97b",
+  "entries": [
+    {
+      "path": "M040_M039_EVIDENCE_READBACK.json",
+      "sha256": "0b872883d7e45b6af5f954d9179588a3cde06c8c62b3c98dcecf5f5b4b30c9df",
+      "bytes": 56265
+    },
+    {
+      "path": "M040_ITERATIVE_CONVERGENCE_REPORT.json",
+      "sha256": "1e5bdef8fce313f1e42f894e0c3d86074911313dcc82b2ee2facbdeb40143917",
+      "bytes": 192505
+    },
+    {
+      "path": "M040_DISCRETIZATION_CAUSAL_MATRIX.json",
+      "sha256": "f3a853bb7e4fe7024f2e8dc4484b613e2b1cbd0afe38d13081fad96563b98710",
+      "bytes": 17460
+    },
+    {
+      "path": "M040_PATCH_DIFF_AND_HASH_MANIFEST.json",
+      "sha256": "00c4ab3c83d97b5e2d1b30aeacaaaa9026d53ef4ed0919f621661a391719bcf8",
+      "bytes": 6291
+    },
+    {
+      "path": "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+      "sha256": "92bbabcad972f105ab1c701bd63ff2ea51a5a1e569b7e131ac441145bfd67f1f",
+      "bytes": 37581
+    },
+    {
+      "path": "M040_PHYSICAL_DISCREPANCY_REASSESSMENT.json",
+      "sha256": "136b97a592a97340e50e1d73fd02ed74cf44dad33a17c7c8ea0696cc68514167",
+      "bytes": 5490
+    },
+    {
+      "path": "M040_REGRESSION_REPORT.json",
+      "sha256": "9c40857bbc870f22041b76383fcc3fae733621f9913e593bc6fa3a8e6139d203",
+      "bytes": 13773
+    },
+    {
+      "path": "M040_GOVERNANCE_INVARIANT_AUDIT.json",
+      "sha256": "463ee300e7dbd4e6cff3a4a75119ab0319092e6aebd7b0cc6128f426f7a24e12",
+      "bytes": 1772
+    },
+    {
+      "path": "M040_FINAL_VERDICT.json",
+      "sha256": "3583c40ba631597a62f02be71113d171c45147793101ef4d7235a7c5774d5cf1",
+      "bytes": 4582
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "sha256": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+      "bytes": 239360
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "sha256": "ed239d6bed382640d81ea8797d14c0e5ed9f3cc930ce6cadae9c8fc559bc2d48",
+      "bytes": 27145
+    },
+    {
+      "path": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "sha256": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "bytes": 44152
+    },
+    {
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "sha256": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+      "bytes": 45597
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "sha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+      "bytes": 36131
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "sha256": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+      "bytes": 34277
+    },
+    {
+      "path": "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts",
+      "sha256": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+      "bytes": 18565
+    },
+    {
+      "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+      "sha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+      "bytes": 6395
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission040NumericalRemediation.test.ts",
+      "sha256": "32561a903d92baac57e3ea34001b616a4f754160381fb100351b8607933d40f3",
+      "bytes": 9384
+    },
+    {
+      "path": "scripts/cfd/m040_phase_a_recover.ts",
+      "sha256": "eade8c54df4f414fdbac9ee868d9f93fbd4508bed923935950b99d40bbec4a73",
+      "bytes": 6446
+    },
+    {
+      "path": "scripts/cfd/m040_run_case.ts",
+      "sha256": "04e0127b3412fa68646665ad250b88e3dda15aa2a543d6039b41ba3fca9d167f",
+      "bytes": 30302
+    },
+    {
+      "path": "scripts/cfd/m040_independent_audit.ts",
+      "sha256": "7fc2c565fb7c3de8f3061dc86716da65fea72b9b795f8e137a8b61032839a2cf",
+      "bytes": 11680
+    },
+    {
+      "path": "scripts/cfd/m040_run_regression.ts",
+      "sha256": "74bf9bd192ae72af81ce7ee049e04f269d5f9b539ce40e00b9363a7e4d937568",
+      "bytes": 7544
+    },
+    {
+      "path": "scripts/cfd/m040_build_deliverables.ts",
+      "sha256": "ab9c195ffce70446536bd82d230dc68ad9000a7bfdbfc07464cc2aada230393b",
+      "bytes": 32175
+    },
+    {
+      "path": "m040_evidence/cases/b_aoa0_nx40_lud_it500.json",
+      "sha256": "7807b0be77fcc328bc9a81f6f66e658dfee242137e3a60b07eeda6268bb8ef5c",
+      "bytes": 501370
+    },
+    {
+      "path": "m040_evidence/cases/b_aoa0_nx60_sharp_lud_it500.json",
+      "sha256": "f74399fcf8967b325a6c9fe137fce55154140f7b9fa7e34b9e38eaacb01dc7b2",
+      "bytes": 291770
+    },
+    {
+      "path": "m040_evidence/cases/b_aoa10_nx40_lud_it1000.json",
+      "sha256": "d1c7391143013f3aa7c8c960785711064be12c7ade682300ff4caff544c63cb0",
+      "bytes": 955536
+    },
+    {
+      "path": "m040_evidence/cases/c_aoa0_cd_0p5_consWallGrad.json",
+      "sha256": "8431d70065e7ca3e8ea167f542e6983e5965936ab2f14023bf50c5eaca353f46",
+      "bytes": 263480
+    },
+    {
+      "path": "m040_evidence/cases/c_aoa0_lud_consWallGrad.json",
+      "sha256": "d622ed3eb2e092878c16daf7c1e7db859c3dc01b7f8714d076a418e1dd59c185",
+      "bytes": 467410
+    },
+    {
+      "path": "m040_evidence/cases/c_aoa0_lud_cons_sstWallProd.json",
+      "sha256": "b5456eca6a616372ae562d2ac808f04217adef908241246c8d0762f438a54fe6",
+      "bytes": 330283
+    },
+    {
+      "path": "m040_evidence/cases/c_aoa0_tvd_superbee_consWallGrad.json",
+      "sha256": "10b1dfae85a58284096bde14a6f44a6b86768d523355ea9a28e2ad36684d6dc1",
+      "bytes": 536482
+    },
+    {
+      "path": "m040_evidence/cases/c_aoa0_tvd_vl_consWallGrad.json",
+      "sha256": "c0bad3f39e4420e68add7d8085f50fa71aae64f45e90858804abb8d42ca7db43",
+      "bytes": 538236
+    },
+    {
+      "path": "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+      "sha256": "8d11aca639636352b2e0df9e598c75cce78442b264151d7f1e3cb957cb287346",
+      "bytes": 955508
+    },
+    {
+      "path": "m040_evidence/cases/d_aoa0_cd_0p5_weighted.json",
+      "sha256": "b2cc8de135bc87ebe105addf7bcca6c7abbe0821c3feda81645202256816f721",
+      "bytes": 265594
+    },
+    {
+      "path": "m040_evidence/cases/d_aoa0_lud_sstTvd.json",
+      "sha256": "4c386f627537c191ae01ebb608572570ea5559e695cccc80410eba9c55f86fee",
+      "bytes": 538077
+    },
+    {
+      "path": "m040_evidence/cases/d_aoa0_lud_venk.json",
+      "sha256": "2d07d261516d8a7419fe3a8f3ed577d0869b49f8cda30facdff0714f648fe8f0",
+      "bytes": 346110
+    },
+    {
+      "path": "m040_evidence/cases/d_aoa0_tvd_vl_postpatch.json",
+      "sha256": "ccc2f0251889d1aea1aac72533987d9fdc104ef4664f76c510b92ea9af2ae4cd",
+      "bytes": 538194
+    },
+    {
+      "path": "m040_evidence/cases/d_aoa10_lud_sstTvd.json",
+      "sha256": "7ba7957520084430005242006bc9381a3157d3d8b1a95f2b017d2ce0a7647f00",
+      "bytes": 676423
+    },
+    {
+      "path": "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+      "sha256": "c6026f7b55c1b9315da552215f581f381a2fabbdf1fa8b2cb3338c04fdc942a4",
+      "bytes": 292727
+    },
+    {
+      "path": "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json",
+      "sha256": "1933db7e50647ce968e2be2999bb85e2e75d55e92ccf6a6385e975c39892b1dd",
+      "bytes": 558519
+    },
+    {
+      "path": "m040_evidence/raw/b_aoa0_nx40_lud_it500.json",
+      "sha256": "b134fc4809f61cfda00e5b38f673aedf09b85f18c0476b9cf0d8e8c6bacd8798",
+      "bytes": 395570
+    },
+    {
+      "path": "m040_evidence/raw/b_aoa0_nx60_sharp_lud_it500.json",
+      "sha256": "e7543b75c2d3ea5f6cb711a26ff5780d7e4bbb06691ee25c7bc3dc5bf6477f4e",
+      "bytes": 588199
+    },
+    {
+      "path": "m040_evidence/raw/b_aoa10_nx40_lud_it1000.json",
+      "sha256": "d7bddc86a3da5993777d4b49b8f7c9045ebdec7cf4a33b5d166b83a5370b9c36",
+      "bytes": 391760
+    },
+    {
+      "path": "m040_evidence/raw/c_aoa0_cd_0p5_consWallGrad.json",
+      "sha256": "373ffbfa0b58e60b1ea319a932c4795803bce05b869c8990f31adfecd4d78ed1",
+      "bytes": 395530
+    },
+    {
+      "path": "m040_evidence/raw/c_aoa0_lud_consWallGrad.json",
+      "sha256": "b37444ee8447e70ded7773f4d619e7571fc6ba569957fd74eec497d802e1527d",
+      "bytes": 395602
+    },
+    {
+      "path": "m040_evidence/raw/c_aoa0_lud_cons_sstWallProd.json",
+      "sha256": "2ff00a20d9c0c0e081727e1ead11db7aa428388286767add7f8e16227e6fb159",
+      "bytes": 395485
+    },
+    {
+      "path": "m040_evidence/raw/c_aoa0_tvd_superbee_consWallGrad.json",
+      "sha256": "e2fdefae16c5d46e4eb685155d862419923cc457d926086643190fe98c1c478b",
+      "bytes": 395474
+    },
+    {
+      "path": "m040_evidence/raw/c_aoa0_tvd_vl_consWallGrad.json",
+      "sha256": "550bd7221597c57b27bac054031d1b9cf57a64213b2fc7a5029d2cabb313cd7a",
+      "bytes": 395484
+    },
+    {
+      "path": "m040_evidence/raw/c_aoa10_lud_consWallGrad.json",
+      "sha256": "426729d103022a3f3dd365037325896cd14d1146e69abeb69699c77506ef0ebc",
+      "bytes": 391660
+    },
+    {
+      "path": "m040_evidence/raw/d_aoa0_cd_0p5_weighted.json",
+      "sha256": "53b5cd6718ab05c9bf1b737f96a807ecfd027673fe615a954fd5649f2db20546",
+      "bytes": 395608
+    },
+    {
+      "path": "m040_evidence/raw/d_aoa0_lud_sstTvd.json",
+      "sha256": "71b8f8fe28a91231bd2e311a4b4c30244bcf034fc3de4eec94fdfa9a8c15bbbf",
+      "bytes": 395357
+    },
+    {
+      "path": "m040_evidence/raw/d_aoa0_lud_venk.json",
+      "sha256": "59cd1375e99e95eef5b0bec7abdffa5ef7f09d5c82994625f5330f91e945d7ed",
+      "bytes": 395572
+    },
+    {
+      "path": "m040_evidence/raw/d_aoa0_tvd_vl_postpatch.json",
+      "sha256": "48998d8a0a5185c300cc0acb5c80c7e0582b6061f19e0bcd4e77754134f1326a",
+      "bytes": 395481
+    },
+    {
+      "path": "m040_evidence/raw/d_aoa10_lud_sstTvd.json",
+      "sha256": "e9b7935b70ae1611417743e9c691e14e287b6701664d336558ccf5c5196e6c69",
+      "bytes": 391482
+    },
+    {
+      "path": "m040_evidence/raw/e_aoa0_sharp_nx60_consWallGrad.json",
+      "sha256": "051e3ebf011f01797d7c80d138c03d6c2e5b9c0ee9af8251566eea1ffcb1b5ce",
+      "bytes": 588156
+    },
+    {
+      "path": "m040_evidence/raw/e_aoa4p06_sharp_nx60_consWallGrad.json",
+      "sha256": "ac96fe80a929d6cdf818f94bed706ff43dbe40afdc5e656f2e87b8cbf6100cd0",
+      "bytes": 584233
+    }
+  ],
+  "limitations": [
+    "Workspace lacks .git metadata; integrity is sealed via SHA-256 manifest."
+  ]
+}

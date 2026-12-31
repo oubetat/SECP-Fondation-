@@ -1,0 +1,174 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M038",
+  "timestampIso": "2026-12-31T09:06:25.862Z",
+  "environmentRetrievalNote": {
+    "outboundCurlCheck": "CURL_FAILED (sandbox outbound HTTPS disabled in execution environment)",
+    "remediation": "Used pre-retrieved SHA-256 verified verbatim TMR datasets embedded in repository (M019/M036) plus web-search verification of NASA TM-4074 repeatability bounds and NASA TMR analytical NACA0012 sharp-TE equation."
+  },
+  "datasets": [
+    {
+      "datasetId": "NASA_TMR_LADSON_TM4074_RE6M_M015_TRIPPED",
+      "category": "EXPERIMENTAL_PRIMARY_FORCE",
+      "title": "Effects of Independent Variation of Mach and Reynolds Numbers on the Low-Speed Aerodynamic Characteristics of the NACA 0012 Airfoil Section",
+      "authors": [
+        "Charles L. Ladson"
+      ],
+      "year": 1988,
+      "reportNumber": "NASA TM-4074",
+      "fileName": "CLCD_Ladson_expdata.dat",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CLCD_Ladson_expdata.dat",
+      "rawFileSha256": "78cd2f6aa4968e80f44cbf6c96f699bd9c6e45681d958ec528a10cf72ed23357",
+      "localRecordPath": "m038_evidence/reference_data/CLCD_Ladson_TM4074_record.json",
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.15,
+      "transitionCondition": "Boundary layer transition tripped (80, 120, and 180 grit zones)",
+      "observablesAvailable": [
+        "CL(alpha)",
+        "CD(alpha)"
+      ],
+      "observablesMissing": [
+        "CDp_vs_CDv_decomposition",
+        "Cp(x/c)",
+        "Cf(x/c)"
+      ],
+      "alphaCoverageDeg": {
+        "zones": [
+          "80 grit (17 pts)",
+          "120 grit (18 pts)",
+          "180 grit (18 pts)"
+        ],
+        "near0Deg": [
+          -0.05,
+          -0.03,
+          -0.01,
+          0.01,
+          0.04
+        ],
+        "near4Deg": [
+          4.04,
+          4.06,
+          4.11
+        ],
+        "near10Deg": [
+          10.1,
+          10.12,
+          10.18
+        ]
+      },
+      "uncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+      "repeatabilityPrecisionNote": "NASA TM-4074 reports repeat-point consistency within 0.01 deg of <=0.0002 CD, <=0.004 CN, <=0.0002 Cm; full GUM Type-A+Type-B uncertainty not reported.",
+      "applicabilityStatus": "REFERENCE_CONDITIONALLY_MATCHED"
+    },
+    {
+      "datasetId": "NASA_TMR_CP_LADSON_TM100526",
+      "category": "EXPERIMENTAL_PRIMARY_SURFACE_CP",
+      "title": "Pressure Distributions from High Reynolds Number Transonic Tests of an NACA 0012 Airfoil in the Langley 0.3-Meter Transonic Cryogenic Tunnel",
+      "authors": [
+        "Charles L. Ladson",
+        "Acquilla S. Hill",
+        "William G. Johnson Jr."
+      ],
+      "year": 1987,
+      "reportNumber": "NASA TM-100526",
+      "fileName": "CP_Ladson.dat",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Ladson.dat",
+      "rawFileSha256": "547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8",
+      "localRecordPath": "m038_evidence/reference_data/CP_Ladson_TM100526_record.json",
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.3,
+      "aspectRatio": 1.333,
+      "transitionCondition": "Free transition at Re=6M (fixed at Re=3M, 9M)",
+      "observablesAvailable": [
+        "Cp(x/c) upper & lower"
+      ],
+      "observablesMissing": [
+        "Cp(x/c) at AoA=4 deg (REFERENCE_DATA_UNAVAILABLE)"
+      ],
+      "alphaCoverageDeg": [
+        0.0169,
+        10.0254
+      ],
+      "uncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+      "applicabilityStatus": "REFERENCE_CONDITIONALLY_MATCHED",
+      "caveats": [
+        "M=0.30 finite compressibility vs M=0 solver (Prandtl-Glauert factor sqrt(1-0.3^2)=0.95394)",
+        "Free transition at Re=6M",
+        "Low model AR=1.333 3D sidewall caveat"
+      ]
+    },
+    {
+      "datasetId": "NASA_TMR_CP_GREGORY_RM3726",
+      "category": "EXPERIMENTAL_AUXILIARY_CP_MISMATCHED_RE",
+      "title": "Low-Speed Aerodynamic Characteristics of NACA 0012 Aerofoil Section, Including the Effects of Upper-Surface Roughness Simulating Hoar Frost",
+      "authors": [
+        "N. Gregory",
+        "C. L. O'Reilly"
+      ],
+      "year": 1970,
+      "reportNumber": "ARC R&M 3726",
+      "fileName": "CP_Gregory_expdata.dat",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat",
+      "rawFileSha256": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c",
+      "localRecordPath": "m038_evidence/reference_data/CP_Gregory_RM3726_record.json",
+      "reynoldsNumber": 2880000,
+      "machNumber": null,
+      "transitionCondition": "Natural / free transition; upper surface only; digitized from photocopy",
+      "observablesAvailable": [
+        "Cp(x/c) upper surface only"
+      ],
+      "observablesMissing": [
+        "Cp(x/c) lower surface",
+        "Cp(x/c) at AoA=4 deg",
+        "Exact Mach number"
+      ],
+      "alphaCoverageDeg": [
+        0,
+        10
+      ],
+      "uncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+      "applicabilityStatus": "REFERENCE_MISMATCHED",
+      "caveats": [
+        "Re=2.88e6 vs target Re=6e6",
+        "Photocopy digitization",
+        "Upper surface only"
+      ]
+    },
+    {
+      "datasetId": "NASA_TMR_SKIN_FRICTION_CF",
+      "category": "EXPERIMENTAL_SKIN_FRICTION_ABSENT",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/naca0012_val.html",
+      "rawFileSha256": "1aefab52ef9b079ecc9f0dbf3426cec68f32458216ea7fb25d14d2d3701ff400",
+      "localRecordPath": "m038_evidence/reference_data/CF_experimental_status.json",
+      "observablesAvailable": [],
+      "observablesMissing": [
+        "Cf(x/c)"
+      ],
+      "uncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+      "applicabilityStatus": "REFERENCE_DATA_UNAVAILABLE",
+      "caveats": [
+        "NASA TMR states no known surface skin friction experimental data exist for NACA0012 validation"
+      ]
+    },
+    {
+      "datasetId": "NASA_TMR_SST_BENCHMARK_CFL3D_FUN3D",
+      "category": "SECONDARY_CFD_TO_CFD_REFERENCE",
+      "sourceUrl": "https://tmbwg.github.io/turbmodels/naca0012_val_sst.html",
+      "rawFileSha256": "a3d77099532bafdc7faea8d7fddf1830ab6dffd0e0d2d587242385edaf12ac29",
+      "localRecordPath": "m038_evidence/reference_data/TMR_SST_secondary_cfd_context.json",
+      "reynoldsNumber": 6000000,
+      "machNumber": 0.15,
+      "observablesAvailable": [
+        "CFL3D/FUN3D SSTm CL and CD range at AoA=10 deg on 897x257 C-grid"
+      ],
+      "uncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+      "applicabilityStatus": "SECONDARY_CFD_REFERENCE_ONLY"
+    }
+  ],
+  "explicitInputCompletenessTokens": {
+    "experimentalCfData": "REFERENCE_DATA_UNAVAILABLE",
+    "experimentalCpAlpha4": "REFERENCE_DATA_UNAVAILABLE",
+    "experimentalPressureVsViscousDragSplit": "REFERENCE_DATA_UNAVAILABLE",
+    "formalExperimentalUncertaintyBudget": "UNCERTAINTY_INPUT_MISSING",
+    "validationAcceptanceCriterion": "VALIDATION_ACCEPTANCE_CRITERION_UNDEFINED"
+  }
+}

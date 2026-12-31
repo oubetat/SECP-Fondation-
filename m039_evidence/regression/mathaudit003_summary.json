@@ -1,0 +1,27 @@
+{
+  "id": "mathaudit003",
+  "file": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+  "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+  "exitCode": 1,
+  "durationMs": 6277,
+  "numTotalTests": 10,
+  "numPassedTests": 8,
+  "numFailedTests": 2,
+  "failedTests": [
+    {
+      "name": "SECP-PHASE4-CFD-SST-KOMEGA-MATHEMATICAL-IMPLEMENTATION-AUDIT-003 reproduces controlled BFS SST vs WALL_RESOLVED_LOW_RE vs algebraic K_EPSILON comparison with zero realizability failures",
+      "title": "reproduces controlled BFS SST vs WALL_RESOLVED_LOW_RE vs algebraic K_EPSILON comparison with zero realizability failures",
+      "failureMessages": [
+        "AssertionError: expected 2.7100895374132508 to be close to 1.5897, received difference is 1.1203895374132509, but expected 0.005\n    at /app/applet/src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts:482:22\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at fil"
+      ]
+    },
+    {
+      "name": "SECP-PHASE4-CFD-SST-KOMEGA-MATHEMATICAL-IMPLEMENTATION-AUDIT-003 proves NACA 0012 inner k/omega linear solves converge cleanly while outer residuals remain elevated",
+      "title": "proves NACA 0012 inner k/omega linear solves converge cleanly while outer residuals remain elevated",
+      "failureMessages": [
+        "AssertionError: expected undefined to be defined\n    at /app/applet/src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts:612:20\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338:20\n    at n"
+      ]
+    }
+  ],
+  "notes": "DOCUMENTED_PREEXISTING_M029_M030_LEGACY_BASELINE"
+}

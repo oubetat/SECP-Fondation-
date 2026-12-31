@@ -1,0 +1,192 @@
+{
+  "mission": "M033",
+  "missionId": "CFD-CLOSURE-REMEDIATION-004",
+  "verdict": "NACA0012_GCI_TRUE_CLOSURE_VERIFIED",
+  "auditBanner": "TAMPER-EVIDENT AND FAIL-CLOSED | NO COSMETIC CLOSURE | NO FABRICATED PASS | PRODUCTION QUALIFICATION NOT GRANTED",
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "totalEntries": 29,
+  "mismatches": 0,
+  "entries": [
+    {
+      "path": "src/engine/cfd3d/diagnostics/GciEngine.ts",
+      "role": "protected_unchanged",
+      "bytes": 55516,
+      "sha256": "5fb915159fbb519474d7e40fcfb24a763fa8802c66024855d5a475fc33dd34af"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/mesh/GciEngine.ts",
+      "role": "protected_unchanged",
+      "bytes": 3251,
+      "sha256": "e7f0264e943578942ffaaf2f194e71101a2aae439f8b6471ae5eaa87b7d7ca5e"
+    },
+    {
+      "path": "src/engine/cfd3d/benchmarks/Naca0012SstBenchmark.ts",
+      "role": "modified_m033",
+      "bytes": 27802,
+      "sha256": "24e7d99440480931931cec728521633044ba5d0bf60d8d737b6524e0a5d06c97",
+      "preM033Sha256": "f76d99307cc52b33e064b50ff15ac94535259d4bcf8f9f1a156c0a005c7cd329",
+      "preM033Bytes": 24300
+    },
+    {
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "role": "protected_unchanged",
+      "bytes": 43245,
+      "sha256": "f06374949b97062ac58d66162037a64945cf1e0c41842ede2c167971fd742b32"
+    },
+    {
+      "path": "src/engine/cfd3d/geometry/AirfoilGeometryEngine.ts",
+      "role": "protected_unchanged",
+      "bytes": 3386,
+      "sha256": "12e161b6c65fc0ce718147f60604e3a5b61d8abc90d687a0ceefb8dedb502aa5"
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "role": "protected_unchanged",
+      "bytes": 232690,
+      "sha256": "7246452978b014b64d2ade945efa6ffc5cacbfb209260f9ad059d7317b0c864a"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "role": "protected_unchanged",
+      "bytes": 36131,
+      "sha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b"
+    },
+    {
+      "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+      "role": "protected_unchanged",
+      "bytes": 6395,
+      "sha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402"
+    },
+    {
+      "path": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts",
+      "role": "protected_unchanged",
+      "bytes": 12525,
+      "sha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021"
+    },
+    {
+      "path": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+      "role": "protected_unchanged",
+      "bytes": 9765,
+      "sha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e"
+    },
+    {
+      "path": "src/engine/cfd3d/benchmarks/BackwardFacingStepBenchmark.ts",
+      "role": "protected_unchanged",
+      "bytes": 12274,
+      "sha256": "c386e54884ed66aeb1b7ae857545b6b75fa24a1364c868663d88c517c987fb18"
+    },
+    {
+      "path": "src/engine/cfd3d/benchmarks/LidDrivenCavityBenchmark.ts",
+      "role": "protected_unchanged",
+      "bytes": 10462,
+      "sha256": "348e2898aa5a973b4f219223579d26c9f8d483f3cf3fb162a604d7194da04545"
+    },
+    {
+      "path": "src/components/InteractiveEngineeringWorkbench.tsx",
+      "role": "protected_unchanged",
+      "bytes": 69098,
+      "sha256": "d0ad0257d1dcc345f4d89bf724633c554ef8ee1cd160b4f2cd5f235a3e10d268"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission027NumericalClosure.test.ts",
+      "role": "protected_unchanged",
+      "bytes": 24814,
+      "sha256": "129e8e3183297bbcc908670752abae2ec993310b4881c007e10953dc64458fdf"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission028TargetedRemediation.test.ts",
+      "role": "protected_unchanged",
+      "bytes": 33766,
+      "sha256": "ffd6e5be124e007b82a649ebff5a8ae1bd1d954ff65b911ccd40fdbb6a77a697"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission029BenchmarkClosure.test.ts",
+      "role": "protected_unchanged",
+      "bytes": 20711,
+      "sha256": "124ddd9cb2a4835fe235fe78ee2681178ccb2d1d2660cc94518767207d3751b4"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission030GciContract.test.ts",
+      "role": "protected_unchanged",
+      "bytes": 17549,
+      "sha256": "d97e3d00a384fe31be40124d98b12756d03e652c857c154458b1f05bae8b378c"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission031CallerMigration.test.ts",
+      "role": "protected_unchanged",
+      "bytes": 14740,
+      "sha256": "3af8f200a5c7e37cf3d612fea86c2e30f77f617905fcc4b59eb9bdb16ada1ff7"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+      "role": "protected_unchanged",
+      "bytes": 26796,
+      "sha256": "fb0f91a96139316ce796f4ce7916f4d66519a2067171c13914098b0f9da86c3b"
+    },
+    {
+      "path": "tests/verification/Naca0012AdversarialVV.test.ts",
+      "role": "modified_m032",
+      "bytes": 12005,
+      "sha256": "a49c44f9cf1797a96cbf935d448f8d5ad6f3fa958cfec27bdcea337f07d84530"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission032MeshSelfSimilarity.test.ts",
+      "role": "created_m032",
+      "bytes": 17580,
+      "sha256": "dba13a09748ad338d3c9e6339d6cc0066713608b479d043bbfe9360af6c57144"
+    },
+    {
+      "path": "M032_STATE_SNAPSHOT.md",
+      "role": "deliverable_m032",
+      "bytes": 6585,
+      "sha256": "dd7cc4aa3baf095d874c94e13d4e6984f37356db645e2f43b85dfb592f219f79"
+    },
+    {
+      "path": "SECP-PHASE4-CFD-NACA0012-MISSION-032-REPORT.md",
+      "role": "deliverable_m032",
+      "bytes": 6378,
+      "sha256": "dccf5746b2457d40158af3c8860ced9eddae16c4d47bf6b58b256c991b85a8e7"
+    },
+    {
+      "path": "SECP-PHASE4-CFD-NACA0012-MISSION-032-RESULTS.json",
+      "role": "deliverable_m032",
+      "bytes": 12732,
+      "sha256": "ba2178f5ca80005c8385c25f2b3c62644b7a9b6426a1865039833620f3e33251"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "role": "protected_unchanged",
+      "bytes": 34277,
+      "sha256": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts",
+      "role": "created_m033",
+      "bytes": 18307,
+      "sha256": "380aa0a22099a918e3f73227bf63790924b9fe1d6ba039d0f2dd897abf17b14a"
+    },
+    {
+      "path": "M033_STATE_SNAPSHOT.md",
+      "role": "deliverable_m033",
+      "bytes": 5096,
+      "sha256": "7586300bb1b104c570f9d2aa01bea8b82a70824be04315834bc528a16f94da03"
+    },
+    {
+      "path": "SECP-PHASE4-CFD-NACA0012-MISSION-033-REPORT.md",
+      "role": "deliverable_m033",
+      "bytes": 10838,
+      "sha256": "9c25c2c9ba9fe43f637b8d6c3ff25c8f9e79673a982767ce5b83c523c0cbaf0a"
+    },
+    {
+      "path": "SECP-PHASE4-CFD-NACA0012-MISSION-033-RESULTS.json",
+      "role": "deliverable_m033",
+      "bytes": 12311,
+      "sha256": "c56b9a1ed4856f5738d3b6f1fc53396b712f6997b63f7c0bcc49907b687f1d16"
+    }
+  ]
+}

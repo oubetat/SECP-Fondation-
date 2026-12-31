@@ -1,0 +1,12 @@
+{
+  "id": "m037",
+  "file": "src/engine/validation/__tests__/Phase4Mission037NearWallAndTrailingEdge.test.ts",
+  "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission037NearWallAndTrailingEdge.test.ts",
+  "exitCode": 0,
+  "durationMs": 30821,
+  "numTotalTests": 9,
+  "numPassedTests": 9,
+  "numFailedTests": 0,
+  "failedTests": [],
+  "notes": "ALL_PASSED"
+}

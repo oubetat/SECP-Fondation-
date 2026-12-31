@@ -1,0 +1,110 @@
+{
+  "mission": "M040",
+  "missionTitle": "NUMERICAL DISSIPATION REMEDIATION & ITERATIVE CLOSURE",
+  "deliverable": "M040_PATCH_DIFF_AND_HASH_MANIFEST.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+  "runId": "M040-SYNTH-2026-12-31T12-44-19-657Z",
+  "timestampIso": "2026-12-31T12:44:19.657Z",
+  "inputHashes": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+    "src/engine/cfd3d/Fvm3DTypes.ts": "93cc596b6768556126fd95941191d3ce0d00818c5ad9b6cf62acb5a65992d042",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+    "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402"
+  },
+  "evidenceReferences": [
+    "M040_DISCRETIZATION_CAUSAL_MATRIX.json",
+    "src/engine/validation/__tests__/Phase4Mission040NumericalRemediation.test.ts"
+  ],
+  "status": "SURGICAL_SOURCE_PATCHES_APPLIED_AND_VERIFIED",
+  "productionSourceMutationsCount": 2,
+  "changedFiles": [
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+    "src/engine/cfd3d/Fvm3DTypes.ts"
+  ],
+  "auditedProductionFiles": [
+    {
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "preHash": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+      "postHash": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+      "changed": true
+    },
+    {
+      "file": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "preHash": "93cc596b6768556126fd95941191d3ce0d00818c5ad9b6cf62acb5a65992d042",
+      "postHash": "ed239d6bed382640d81ea8797d14c0e5ed9f3cc930ce6cadae9c8fc559bc2d48",
+      "changed": true
+    },
+    {
+      "file": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "preHash": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "postHash": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "preHash": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+      "postHash": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "preHash": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+      "postHash": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "preHash": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+      "postHash": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts",
+      "preHash": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+      "postHash": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+      "changed": false
+    },
+    {
+      "file": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+      "preHash": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+      "postHash": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+      "changed": false
+    }
+  ],
+  "patchesApplied": [
+    {
+      "id": "M040-PATCH-01",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "lines": "530-575, 3056, 3825, 5502",
+      "defect": "Unweighted 0.5/0.5 CENTRAL_DIFFERENCE face interpolation introduces O(dx) geometric truncation error on stretched O-grids (g=1.22).",
+      "fix": "Compute downwind interpolation weight wD from internalDiffGeom[faceId].interpWeightOwner (reduces identically to 0.5 on uniform grids) with exact bitwise skew-symmetry (du_O + du_N === 0).",
+      "verification": "d_aoa0_cd_0p5_weighted: alphaMean shifted 0.250->0.245, netDeferredFluxImbalance=0, te drag 0.001465->0.001293, cdV 0.007696->0.007545, CD 0.020050->0.020530 (+4.80 counts)."
+    },
+    {
+      "id": "M040-PATCH-02",
+      "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "lines": "669-683",
+      "defect": "BOUNDED_SECOND_ORDER_TVD set isFouFallback = !isFlat && anyLimited, misclassifying partially limited faces as full FOU fallbacks.",
+      "fix": "Match LINEAR_UPWIND definition: isFouFallback = !isFlat && tvdAlphaAvg <= 1e-12 while preserving isExtremaLimited = !isFlat && anyLimited.",
+      "verification": "d_aoa0_tvd_vl_postpatch reproduced CD=0.012859 bit-for-bit vs c_aoa0_tvd_vl_consWallGrad while correcting fouFallbackFaces 1128->158."
+    },
+    {
+      "id": "M040-PATCH-03",
+      "file": "src/engine/cfd3d/Fvm3DTypes.ts & src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "lines": "Fvm3DTypes.ts:142-143; Solver:1172-1173, 1343-1350, 2466, 2927-2929, 3695-3697",
+      "defect": "Silent FOU fallback for SST k/omega under LINEAR_UPWIND and hardcoded BARTH_JESPERSEN prevented controlled isolation without modifying solver internals.",
+      "fix": "Added backwards-compatible opt-in SolverConfig3D fields momentumSlopeLimiter and sstConvectionScheme; frozen defaults strictly unchanged.",
+      "verification": "Verified via d_aoa0_lud_venk (+6.63 counts vs BJ), d_aoa0_lud_sstTvd (-1.39 counts vs SST FOU), d_aoa10_lud_sstTvd (CD=0.032267 at it=650), and M040-03."
+    }
+  ],
+  "frozenDefaultsPreserved": true,
+  "limitations": [
+    "Workspace lacks .git metadata; diffs are recorded structurally with exact file lines and pre/post SHA-256 hashes."
+  ]
+}

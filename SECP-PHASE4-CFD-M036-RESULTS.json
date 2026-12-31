@@ -1,0 +1,108 @@
+{
+  "missionId": "M036",
+  "title": "NACA0012 Physical Validation Deficit Remediation & Evidence-Based Closure",
+  "overallMissionVerdict": "PHYSICAL_VALIDATION_UNRESOLVED",
+  "independentVerdicts": {
+    "SOLVER_REMEDIATION_VERDICT": "REMEDIATION_VERIFIED",
+    "REFERENCE_DATA_VERDICT": "PARTIALLY_RECOVERED",
+    "NUMERICAL_VERIFICATION_VERDICT": "VERIFIED_SEPARATE_FROM_PHYSICAL",
+    "PHYSICAL_VALIDATION_VERDICT": "PHYSICAL_VALIDATION_UNRESOLVED",
+    "REGRESSION_VERDICT": "PASS_WITH_EXPECTED_LEGACY_HASH_DELTA",
+    "EVIDENCE_INTEGRITY_VERDICT": "VERIFIED_NO_GIT"
+  },
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND"
+  },
+  "environment": {
+    "kernel": "Linux 4.19.0-gvisor x86_64",
+    "vcpu": 2,
+    "memTotalMb": 5120,
+    "memAvailableMb": 3730,
+    "swapMb": 0,
+    "nodeVersion": "v22.24.0",
+    "vitestVersion": "v5.1.0",
+    "gitPresent": false
+  },
+  "patch": {
+    "file": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+    "lines": "1284-1312, 1386-1404",
+    "defect": "solve() Overload 1 silently dropped turbulence-only bcSpec when inletVelocityMS was omitted",
+    "preEditBytes": 237215,
+    "preEditSha256": "6d718ceae54b84d97cce399792031bf52794a3a06d73ab2ebce1e5c54676e042",
+    "postEditBytes": 237776,
+    "postEditSha256": "c8241906f42c91662aab9fd8a94f0660464925617edea038b22a9b5df1987d42",
+    "prePatchTestExitCode": 1,
+    "postPatchTestExitCode": 0
+  },
+  "aoa0ControlledDiagnostics": {
+    "ladsonMeanCd": 0.008076,
+    "ladsonGritCdRange": [0.00803, 0.00811],
+    "uncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+    "experiments": [
+      { "label": "aoa0_40x39_base", "iters": 79, "cl": -0.000041, "cd": 0.009413, "cdP": 0.002728, "cdV": 0.006685, "teCp": -0.2307, "ypMean": 101.38, "errPct": 16.55 },
+      { "label": "aoa0_40x39_tight", "iters": 179, "cl": 0.0, "cd": 0.009432, "cdP": 0.002742, "cdV": 0.00669, "teCp": -0.232, "ypMean": 101.42, "errPct": 16.79, "momLinf": 1.81e-9, "kRes": 1.9e-5, "omRes": 3.07e-6 },
+      { "label": "aoa0_40x39_tmrTurb_withVel", "iters": 84, "cl": -0.000112, "cd": 0.009407, "cdP": 0.002723, "cdV": 0.006684, "teCp": -0.2305, "ypMean": 101.37, "errPct": 16.48 },
+      { "label": "aoa0_40x45_ff30_fixedH1", "iters": 78, "cl": -0.00007, "cd": 0.009441, "cdP": 0.00276, "cdV": 0.00668, "teCp": -0.2396, "ypMean": 101.38, "errPct": 16.9 },
+      { "label": "aoa0_68x39_nxFine", "iters": 85, "cl": 0.00006, "cd": 0.009433, "cdP": 0.002786, "cdV": 0.006647, "ypMean": 102.35, "errPct": 16.8 },
+      { "label": "aoa0_40x39_TVD", "iters": 110, "cl": 0.00001, "cd": 0.011087, "cdP": 0.004491, "cdV": 0.006596, "ypMean": 100.79, "errPct": 37.28 },
+      { "label": "aoa0_40x39_sstWallProd", "iters": 78, "cl": -0.00004, "cd": 0.00956, "cdP": 0.002708, "cdV": 0.006852, "ypMean": 102.67, "errPct": 18.38 }
+    ],
+    "cdPBucketsTight": [
+      { "name": "LE [0,0.05)", "faces": 14, "cdP": 0.010876, "cpMin": -0.388, "cpMax": 1.008 },
+      { "name": "Front [0.05,0.25)", "faces": 8, "cdP": -0.017386, "cpMin": -0.421, "cpMax": -0.37 },
+      { "name": "Mid [0.25,0.75)", "faces": 10, "cdP": 0.010158, "cpMin": -0.329, "cpMax": -0.102 },
+      { "name": "Aft [0.75,0.95)", "faces": 4, "cdP": 0.000412, "cpMin": -0.042, "cpMax": 0.024 },
+      { "name": "TE [0.95,0.998)", "faces": 4, "cdP": -0.001904, "cpMin": 0.077, "cpMax": 0.173 },
+      { "name": "TEBase [0.998,1.01]", "faces": 1, "cdP": 0.000585, "cpMin": -0.232, "cpMax": -0.232 }
+    ],
+    "oGridLowH1Rejections": [
+      { "h1": 2e-4, "ny": 46, "g": 1.2232, "accepted": false, "maxNonOrthDeg": 77.3, "maxAR": 1000.01 },
+      { "h1": 5e-5, "ny": 55, "g": 1.2127, "accepted": false, "maxNonOrthDeg": 87.0, "maxSkewness": 8.18, "maxAR": 4000.02 }
+    ]
+  },
+  "aoa4RecoveredReference": {
+    "status": "REFERENCE_RECOVERED",
+    "source": "CLCD_Ladson_expdata.dat (NASA TM-4074)",
+    "gritMeanCl": 0.435933,
+    "gritMeanCd": 0.008387,
+    "gritCdRange": [0.00814, 0.00879],
+    "m035CfdCl": 0.46226,
+    "m035CfdCd": 0.012402,
+    "clDeltaPct": 6.04,
+    "cdDeltaPct": 47.87,
+    "surfaceCpStatus": "REFERENCE_DATA_UNAVAILABLE",
+    "uncertaintyStatus": "UNCERTAINTY_INPUT_MISSING"
+  },
+  "aoa10Diagnosis": {
+    "rootCause": "UNDER_ITERATION_AT_MAXITER_160_NOT_UNSTEADY",
+    "maxIter400Result": {
+      "converged": true,
+      "iters": 322,
+      "cl": 1.09892,
+      "cd": 0.035808,
+      "cdP": 0.031555,
+      "cdV": 0.004253,
+      "momLinf": 7.39e-6,
+      "kRes": 0.0488,
+      "omRes": 0.0227,
+      "turbClamped": 0,
+      "ladsonMeanCl": 1.076367,
+      "ladsonMeanCd": 0.011803,
+      "clDeltaPct": 2.09,
+      "cdDeltaPct": 203.38
+    }
+  },
+  "regressionMatrix": [
+    { "suite": "M36-11 pre-patch", "exitCode": 1, "classification": "CODE_DEFECT_REPRODUCED", "durationSec": 4.9 },
+    { "suite": "Phase4Mission036PhysicalValidation.test.ts", "exitCode": 0, "passed": 10, "failed": 0, "durationSec": 22.01 },
+    { "suite": "Phase4Mission035Remediation.test.ts", "exitCode": 0, "passed": 6, "failed": 0, "durationSec": 18.45 },
+    { "suite": "Naca0012AdversarialVV + M030-32 + 5 mesh tests", "exitCode": 0, "files": 6, "passed": 35, "failed": 0, "durationSec": 2.98 },
+    { "suite": "Phase4Mission033TrueClosure.test.ts", "exitCode": 0, "passed": 4, "failed": 0, "durationSec": 71.9 },
+    { "suite": "Phase4Mission034DragGciClosure.test.ts", "exitCode": 1, "passed": 3, "failed": 1, "durationSec": 159.63, "classification": "EXPECTED_HISTORICAL_M033_HASH_DELTA" },
+    { "suite": "compile_applet", "exitCode": 0, "status": "PASS" },
+    { "suite": "lint_applet", "exitCode": 0, "status": "PASS" }
+  ]
+}

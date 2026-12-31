@@ -1,0 +1,237 @@
+{
+  "mission": "M039",
+  "phase": "PHASE_F_REGRESSION_REPORT",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "runId": "M039-REG-2026-12-31T11-29-48-337Z",
+  "timestampIso": "2026-12-31T11:29:48.338Z",
+  "inputHashes": {
+    "M038_REGRESSION_RESULTS.json": "6f589a0711e20e6540f7f8d8bc8b71428aaeb10cef51d06d64cd13b5e49ef302",
+    "M039_BASELINE_REPRODUCTION.json": "c53009e7152ce805059497bb7ccbf5cf0859ccf4c05e6c02868f6e2d1a1cc922",
+    "src/engine/validation/__tests__/Phase4Mission039CausalDragRemediation.test.ts": "d3319794c06653ab82f5b501adf08f528f0d4b9543710cd5ec512f2e157df96d"
+  },
+  "evidenceReferences": [
+    "M038_REGRESSION_RESULTS.json",
+    "m039_evidence/regression/m039_summary.json",
+    "m039_evidence/regression/m038_summary.json",
+    "m039_evidence/regression/m037_summary.json",
+    "m039_evidence/regression/m036_summary.json",
+    "m039_evidence/regression/m035_summary.json",
+    "m039_evidence/regression/m032_summary.json",
+    "m039_evidence/regression/m031_summary.json",
+    "m039_evidence/regression/m030_summary.json",
+    "m039_evidence/regression/m025_summary.json",
+    "m039_evidence/regression/mathaudit003_summary.json",
+    "m039_evidence/regression/m034_summary.json",
+    "m039_evidence/regression/m033_summary.json"
+  ],
+  "status": "REGRESSION_PASS_ZERO_M039_DELTAS",
+  "executionMode": "SERIAL_NON_PARALLEL_VITEST_RUNS",
+  "summary": {
+    "suitesExecuted": 12,
+    "suitesExpected": 12,
+    "suitesExitedZero": 9,
+    "totalTests": 80,
+    "totalPassed": 74,
+    "totalFailed": 6,
+    "m038BaselineFailed": 6,
+    "m039IntroducedFailures": 0,
+    "preexistingLegacyBaselineFailures": 6
+  },
+  "suites": [
+    {
+      "id": "m039",
+      "file": "src/engine/validation/__tests__/Phase4Mission039CausalDragRemediation.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission039CausalDragRemediation.test.ts",
+      "exitCode": 0,
+      "durationMs": 1568,
+      "numTotalTests": 6,
+      "numPassedTests": 6,
+      "numFailedTests": 0,
+      "failedTests": [],
+      "notes": "ALL_PASSED"
+    },
+    {
+      "id": "m038",
+      "file": "src/engine/validation/__tests__/Phase4Mission038PhysicalValidationClosure.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission038PhysicalValidationClosure.test.ts",
+      "exitCode": 0,
+      "durationMs": 8710,
+      "numTotalTests": 6,
+      "numPassedTests": 6,
+      "numFailedTests": 0,
+      "failedTests": [],
+      "notes": "ALL_PASSED"
+    },
+    {
+      "id": "m037",
+      "file": "src/engine/validation/__tests__/Phase4Mission037NearWallAndTrailingEdge.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission037NearWallAndTrailingEdge.test.ts",
+      "exitCode": 0,
+      "durationMs": 30821,
+      "numTotalTests": 9,
+      "numPassedTests": 9,
+      "numFailedTests": 0,
+      "failedTests": [],
+      "notes": "ALL_PASSED"
+    },
+    {
+      "id": "m036",
+      "file": "src/engine/validation/__tests__/Phase4Mission036PhysicalValidation.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission036PhysicalValidation.test.ts",
+      "exitCode": 0,
+      "durationMs": 18111,
+      "numTotalTests": 10,
+      "numPassedTests": 10,
+      "numFailedTests": 0,
+      "failedTests": [],
+      "notes": "ALL_PASSED"
+    },
+    {
+      "id": "m035",
+      "file": "src/engine/validation/__tests__/Phase4Mission035Remediation.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission035Remediation.test.ts",
+      "exitCode": 0,
+      "durationMs": 15570,
+      "numTotalTests": 6,
+      "numPassedTests": 6,
+      "numFailedTests": 0,
+      "failedTests": [],
+      "notes": "ALL_PASSED"
+    },
+    {
+      "id": "m032",
+      "file": "src/engine/validation/__tests__/Phase4Mission032MeshSelfSimilarity.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission032MeshSelfSimilarity.test.ts",
+      "exitCode": 0,
+      "durationMs": 2471,
+      "numTotalTests": 5,
+      "numPassedTests": 5,
+      "numFailedTests": 0,
+      "failedTests": [],
+      "notes": "ALL_PASSED"
+    },
+    {
+      "id": "m031",
+      "file": "src/engine/validation/__tests__/Phase4Mission031CallerMigration.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission031CallerMigration.test.ts",
+      "exitCode": 0,
+      "durationMs": 1524,
+      "numTotalTests": 6,
+      "numPassedTests": 6,
+      "numFailedTests": 0,
+      "failedTests": [],
+      "notes": "ALL_PASSED"
+    },
+    {
+      "id": "m030",
+      "file": "src/engine/validation/__tests__/Phase4Mission030GciContract.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission030GciContract.test.ts",
+      "exitCode": 0,
+      "durationMs": 1517,
+      "numTotalTests": 7,
+      "numPassedTests": 7,
+      "numFailedTests": 0,
+      "failedTests": [],
+      "notes": "ALL_PASSED"
+    },
+    {
+      "id": "m025",
+      "file": "src/engine/validation/__tests__/Phase4Mission025MeshAcceptanceFailClosed.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission025MeshAcceptanceFailClosed.test.ts",
+      "exitCode": 0,
+      "durationMs": 11195,
+      "numTotalTests": 7,
+      "numPassedTests": 7,
+      "numFailedTests": 0,
+      "failedTests": [],
+      "notes": "ALL_PASSED"
+    },
+    {
+      "id": "mathaudit003",
+      "file": "src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts",
+      "exitCode": 1,
+      "durationMs": 6277,
+      "numTotalTests": 10,
+      "numPassedTests": 8,
+      "numFailedTests": 2,
+      "failedTests": [
+        {
+          "name": "SECP-PHASE4-CFD-SST-KOMEGA-MATHEMATICAL-IMPLEMENTATION-AUDIT-003 reproduces controlled BFS SST vs WALL_RESOLVED_LOW_RE vs algebraic K_EPSILON comparison with zero realizability failures",
+          "title": "reproduces controlled BFS SST vs WALL_RESOLVED_LOW_RE vs algebraic K_EPSILON comparison with zero realizability failures",
+          "failureMessages": [
+            "AssertionError: expected 2.7100895374132508 to be close to 1.5897, received difference is 1.1203895374132509, but expected 0.005\n    at /app/applet/src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts:482:22\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at fil"
+          ]
+        },
+        {
+          "name": "SECP-PHASE4-CFD-SST-KOMEGA-MATHEMATICAL-IMPLEMENTATION-AUDIT-003 proves NACA 0012 inner k/omega linear solves converge cleanly while outer residuals remain elevated",
+          "title": "proves NACA 0012 inner k/omega linear solves converge cleanly while outer residuals remain elevated",
+          "failureMessages": [
+            "AssertionError: expected undefined to be defined\n    at /app/applet/src/engine/validation/__tests__/Phase4CfdSstKomegaMathAudit003.test.ts:612:20\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338:20\n    at n"
+          ]
+        }
+      ],
+      "notes": "DOCUMENTED_PREEXISTING_M029_M030_LEGACY_BASELINE"
+    },
+    {
+      "id": "m034",
+      "file": "src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts",
+      "exitCode": 1,
+      "durationMs": 76429,
+      "numTotalTests": 4,
+      "numPassedTests": 1,
+      "numFailedTests": 3,
+      "failedTests": [
+        {
+          "name": "Phase 4 Mission M034 — NACA0012 Drag GCI Diagnostic Closure M34-01: Loose M033 tolerances mask iterative error in CL; tight steady convergence fails closed on both CD and CL",
+          "title": "M34-01: Loose M033 tolerances mask iterative error in CL; tight steady convergence fails closed on both CD and CL",
+          "failureMessages": [
+            "AssertionError: expected 111 to be 113 // Object.is equality\n    at /app/applet/src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts:186:39\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338"
+          ]
+        },
+        {
+          "name": "Phase 4 Mission M034 — NACA0012 Drag GCI Diagnostic Closure M34-03: Mesh clustering, TE non-orthogonality, and upwind/SST discretization sensitivities fail to yield asymptotic 2nd-order drag",
+          "title": "M34-03: Mesh clustering, TE non-orthogonality, and upwind/SST discretization sensitivities fail to yield asymptotic 2nd-order drag",
+          "failureMessages": [
+            "AssertionError: expected 35.77113795547126 to be greater than 45\n    at /app/applet/src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts:391:56\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:"
+          ]
+        },
+        {
+          "name": "Phase 4 Mission M034 — NACA0012 Drag GCI Diagnostic Closure M34-04: Production files match M033 SHA-256 baseline bit-for-bit and fail-closed gates remain intact",
+          "title": "M34-04: Production files match M033 SHA-256 baseline bit-for-bit and fail-closed gates remain intact",
+          "failureMessages": [
+            "AssertionError: expected 45597 to be 43245 // Object.is equality\n    at /app/applet/src/engine/validation/__tests__/Phase4Mission034DragGciClosure.test.ts:553:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:"
+          ]
+        }
+      ],
+      "notes": "DOCUMENTED_PREEXISTING_M037_BASELINE_DELTA"
+    },
+    {
+      "id": "m033",
+      "file": "src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts",
+      "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts",
+      "exitCode": 1,
+      "durationMs": 54813,
+      "numTotalTests": 4,
+      "numPassedTests": 3,
+      "numFailedTests": 1,
+      "failedTests": [
+        {
+          "name": "Phase 4 Mission M033 — NACA0012 GCI True Closure & Wall-Treatment Repair M33-02: Repaired self-similar family Fam30_40_52 achieves exact g^nJ invariance, r >= 1.30, gEff <= 1.30, and maxNO spread <= 5 deg",
+          "title": "M33-02: Repaired self-similar family Fam30_40_52 achieves exact g^nJ invariance, r >= 1.30, gEff <= 1.30, and maxNO spread <= 5 deg",
+          "failureMessages": [
+            "AssertionError: expected 9.622072238550757 to be less than or equal to 5\n    at /app/applet/src/engine/validation/__tests__/Phase4Mission033TrueClosure.test.ts:237:25\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26\n    at file:///app/applet/node_modules/vitest/dist/chunks/run.CjdgFZi"
+          ]
+        }
+      ],
+      "notes": "DOCUMENTED_PREEXISTING_M037_BASELINE_DELTA"
+    }
+  ],
+  "limitations": [
+    "Pre-existing legacy baseline failures (M33-02, M34-01/03/04, MathAudit003 x2) remain untouched and unweakened, matching M038 bit-for-bit.",
+    "M039 introduced zero production source changes and zero new regression failures."
+  ]
+}

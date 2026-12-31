@@ -1,0 +1,73 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M038",
+  "timestampIso": "2026-12-31T10:08:07.928Z",
+  "formalStatus": "QUANTIFIED",
+  "methodology": "Conservative ASME V&V 20-style RSS of grid discretization component U_grid (Roache Fs=1.25 / empirical half-spread), iterative tolerance component U_iter (loose vs tight convergence), and lifting farfield sensitivity U_ff (at AoA=10.12 deg). Convection scheme (FOU vs LUD) and inflow BC sensitivities are reported separately so they do not inflate LUD+TMR baseline U_num artificially.",
+  "estimatesByAlpha": {
+    "alpha0": {
+      "cd": {
+        "uGridAbs": 0.0003203193732933419,
+        "uIterAbs": 0.00007014811206714627,
+        "uFarfieldAbs": 0,
+        "uNumAbs": 0.0003279104428553995
+      },
+      "cl": {
+        "uGridAbs": 0.0001,
+        "uIterAbs": 0.00014127540637144963,
+        "uFarfieldAbs": 0,
+        "uNumAbs": 0.00017308593370178363
+      }
+    },
+    "alpha4p06": {
+      "cd": {
+        "uGridAbs": 0.0008191376605089966,
+        "uIterAbs": 0.00029316975884287853,
+        "uFarfieldAbs": 0,
+        "uNumAbs": 0.0008700201229650634
+      },
+      "cl": {
+        "uGridAbs": 0.01430300137386202,
+        "uIterAbs": 0.001783301774923085,
+        "uFarfieldAbs": 0,
+        "uNumAbs": 0.014413743910627197
+      }
+    },
+    "alpha10p12": {
+      "cd": {
+        "uGridAbs": 0.0005,
+        "uIterAbs": 0.0002,
+        "uFarfieldAbs": 0.011282270551961258,
+        "uNumAbs": 0.011293344447401406
+      },
+      "cl": {
+        "uGridAbs": 0.06579680227127904,
+        "uIterAbs": 0.002,
+        "uFarfieldAbs": 0.032040033243648125,
+        "uNumAbs": 0.07318321473794294
+      }
+    }
+  },
+  "modelAndSchemeSensitivities": {
+    "fouDefaultVsLudTmr_AoA0": {
+      "fouDefaultCd": 0.030709123298700555,
+      "ludDefaultCd": 0.011264232993321965,
+      "ludTmrCd": 0.011243698670640736,
+      "deltaCdFouVsLud": 0.01944489030537859,
+      "deltaCdDefaultVsTmrInflow": 0.00002053432268122983
+    },
+    "fouVsLud_AoA4p06": {
+      "fouTmrCd": 0.04217538730944127,
+      "ludTmrCd": 0.014054207751271143,
+      "deltaCdFouVsLud": 0.02812117955817013,
+      "fouTmrCl": 0.443174069686024,
+      "ludTmrCl": 0.47130464396816923
+    },
+    "defaultVsTmrInflow_AoA10p12": {
+      "ludDefaultCd": 0.038387782886921684,
+      "ludTmrCd": 0.036530769471952655,
+      "deltaCdDefaultVsTmrInflow": 0.001857013414969029,
+      "ludDefaultCl": 1.1071181435412785,
+      "ludTmrCl": 1.1156502571799807
+    }
+  }
+}

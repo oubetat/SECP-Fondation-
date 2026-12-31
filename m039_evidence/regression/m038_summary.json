@@ -1,0 +1,12 @@
+{
+  "id": "m038",
+  "file": "src/engine/validation/__tests__/Phase4Mission038PhysicalValidationClosure.test.ts",
+  "command": "npx vitest run src/engine/validation/__tests__/Phase4Mission038PhysicalValidationClosure.test.ts",
+  "exitCode": 0,
+  "durationMs": 8710,
+  "numTotalTests": 6,
+  "numPassedTests": 6,
+  "numFailedTests": 0,
+  "failedTests": [],
+  "notes": "ALL_PASSED"
+}

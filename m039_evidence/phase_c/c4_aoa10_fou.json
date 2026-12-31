@@ -1,0 +1,215 @@
+{
+  "id": "c4_aoa10_fou",
+  "factor": "C4_DISCRETIZATION",
+  "controlRef": "m038:polar_aoa10p12_nx40",
+  "note": "Isolate FOU vs LUD at AoA=10.12",
+  "elapsedMs": 105046,
+  "config": {
+    "id": "c4_aoa10_fou",
+    "factor": "C4_DISCRETIZATION",
+    "controlRef": "m038:polar_aoa10p12_nx40",
+    "nx": 40,
+    "ny": 55,
+    "R": 10,
+    "h1": 0.00005,
+    "g": 1.22,
+    "aoa": 10.12,
+    "turbulenceScheme": "SST_K_OMEGA",
+    "wallTreatment": "AUTOMATIC_ALL_YPLUS",
+    "upwindScheme": "FIRST_ORDER_UPWIND",
+    "useTmrBc": true,
+    "geometryVariant": "CLASSIC_OPEN_TE",
+    "momentumTol": 0.0005,
+    "continuityTol": 0.00001,
+    "turbulenceOuterTol": 0.005,
+    "maxIterations": 320,
+    "note": "Isolate FOU vs LUD at AoA=10.12"
+  },
+  "vortexInfo": null,
+  "mesh": {
+    "accepted": true,
+    "numCells": 2255,
+    "nCircumferential": 41,
+    "nRadial": 55,
+    "growthRateEffective": 1.2127054415859475,
+    "maxNonOrthogonalityDeg": 37.481401475337265,
+    "maxSkewness": 0.42603842159369343,
+    "trailingEdge": {
+      "requestedGap": 0.0025,
+      "existingGap": 0.0025199999999999554,
+      "appliedExtraGap": 0,
+      "finalGap": 0.0025199999999999554
+    }
+  },
+  "solver": {
+    "converged": false,
+    "terminalState": "MAX_ITERATIONS_REACHED",
+    "totalIterations": 320,
+    "finalContinuityResidual": 5.397141358843531e-16,
+    "finalMomentumResidual": 1.8420480029704073e-7,
+    "maxNutOverMu": 1197.9313919817134,
+    "maxNutCell": 900,
+    "maxNutPos": {
+      "x": 0.9994089646074102,
+      "y": 0.015355917051752432,
+      "z": 0.1
+    },
+    "nutClippedCount": 0,
+    "farfieldPressureRangePa": [
+      -0.008099187900450534,
+      0.013040360689674964
+    ],
+    "farfieldMassImbalance": 4.440892098500626e-15,
+    "momentumConvection": null,
+    "steadyConvergenceAudit": {
+      "status": "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+      "strictModeEnabled": true,
+      "converged": false,
+      "turbOuterTol": 0.005,
+      "checks": {
+        "continuityPassed": true,
+        "momentumPassed": true,
+        "velocityPassed": true,
+        "pressurePassed": true,
+        "poissonConverged": true,
+        "forceStabilityPassed": true,
+        "cmStabilityPassed": true,
+        "turbulenceResidualsPassed": false,
+        "nutFieldUpdatePassed": false,
+        "wallTreatmentCompatible": true,
+        "residualTrendNotGrowing": true,
+        "zeroNutClipping": true,
+        "zeroVelocityOrPressureClipping": true
+      },
+      "metrics": {
+        "nutFieldUpdate": 0.010519967383932039,
+        "cmRelativeWindowChange": 0.0005955641203725429,
+        "nutClippedCellsCount": 0,
+        "incompatibleWallFaces": 0,
+        "residualTrend": "DECREASING",
+        "kResidual": 0.00604534355426231,
+        "omegaResidual": 0.0024558314175686224,
+        "kPdeResidual": 0.0010955350707677583,
+        "omegaPdeResidual": 9.976934625889074e-9,
+        "omegaBcResidual": 0,
+        "nutMaxOverMu": 1197.9313919817134
+      },
+      "failureReasons": [
+        "MESH_QUALITY_OR_ACCEPTANCE_INVALID",
+        "LEGACY_HAS_DEGENERATE_CELLS:maxAspectRatio=3999.99,maxSkewness=0.4260",
+        "DISTORTED_HIGH_ASPECT_RATIO_CELLS:32",
+        "TURBULENCE_RESIDUALS_EXCEED_TOL:kRes=6.045e-3,omRes=2.456e-3,kPde=1.096e-3,omPde=9.977e-9,tol=5.000e-3",
+        "NUT_FIELD_UPDATE_EXCEEDS_TOL:nutUpdate=1.052e-2>=5.000e-3"
+      ]
+    }
+  },
+  "cl": 1.0288192233583218,
+  "cd": 0.11030152289949548,
+  "cdPressure": 0.10577078050098072,
+  "cdTeBasePressure": 0.002275970014099128,
+  "cdNonBasePressure": 0.1034948104868816,
+  "cdViscous": 0.004530742398514768,
+  "cmQuarterChord": 0.05074544007748041,
+  "yPlusMean": 6.572831440460352,
+  "yPlusMax": 14.31545784866832,
+  "chordwiseBuckets": [
+    {
+      "id": "LE",
+      "xMinOverC": null,
+      "xMaxOverC": 0.05,
+      "faceCount": 14,
+      "areaM2": 0.030555814616950297,
+      "cdPressure": -0.03318238828723218,
+      "cdViscous": 0.0007308321215200515,
+      "cdTotal": -0.03245155616571213
+    },
+    {
+      "id": "FRONT",
+      "xMinOverC": 0.05,
+      "xMaxOverC": 0.25,
+      "faceCount": 8,
+      "areaM2": 0.08598404099489537,
+      "cdPressure": 0.046332433817331056,
+      "cdViscous": 0.0012557485352022004,
+      "cdTotal": 0.04758818235253326
+    },
+    {
+      "id": "MID",
+      "xMinOverC": 0.25,
+      "xMaxOverC": 0.65,
+      "faceCount": 8,
+      "areaM2": 0.1548017514132039,
+      "cdPressure": 0.06330553824489812,
+      "cdViscous": 0.0014518863944853085,
+      "cdTotal": 0.06475742463938343
+    },
+    {
+      "id": "AFT",
+      "xMinOverC": 0.65,
+      "xMaxOverC": 0.95,
+      "faceCount": 6,
+      "areaM2": 0.10887229725523316,
+      "cdPressure": 0.023731306281518982,
+      "cdViscous": 0.0007564565241460798,
+      "cdTotal": 0.024487762805665062
+    },
+    {
+      "id": "TE",
+      "xMinOverC": 0.95,
+      "xMaxOverC": null,
+      "faceCount": 4,
+      "areaM2": 0.027582748035339156,
+      "cdPressure": 0.0033079204303656518,
+      "cdViscous": 0.00033556160227211375,
+      "cdTotal": 0.0036434820326377657
+    },
+    {
+      "id": "TE_BASE",
+      "xMinOverC": 0.99,
+      "xMaxOverC": 1.01,
+      "faceCount": 1,
+      "areaM2": 0.0005039999999999911,
+      "cdPressure": 0.002275970014099128,
+      "cdViscous": 2.572208890144459e-7,
+      "cdTotal": 0.0022762272349881427
+    }
+  ],
+  "ladsonRef": {
+    "status": "AVAILABLE",
+    "sampleCount": 3,
+    "clMean": 1.0763666666666667,
+    "clMin": 1.0707,
+    "clMax": 1.0809,
+    "cdMean": 0.011803333333333332,
+    "cdMin": 0.01165,
+    "cdMax": 0.01201,
+    "cdGritSpread": 0.0003599999999999992,
+    "formalUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+    "points": [
+      {
+        "grit": "80 grit",
+        "point": {
+          "alphaDeg": 10.12,
+          "cl": 1.0707,
+          "cd": 0.01201
+        }
+      },
+      {
+        "grit": "120 grit",
+        "point": {
+          "alphaDeg": 10.1,
+          "cl": 1.0775,
+          "cd": 0.01175
+        }
+      },
+      {
+        "grit": "180 grit",
+        "point": {
+          "alphaDeg": 10.18,
+          "cl": 1.0809,
+          "cd": 0.01165
+        }
+      }
+    ]
+  }
+}

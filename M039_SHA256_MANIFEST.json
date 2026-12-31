@@ -1,0 +1,254 @@
+{
+  "mission": "M039",
+  "phase": "PHASE_F_SHA256_MANIFEST",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "runId": "M039-SYNTH-2026-12-31T11-29-50-100Z",
+  "timestampIso": "2026-12-31T11:29:50.101Z",
+  "inputHashes": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+    "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900",
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+    "src/engine/benchmark/cfd/NasaTmrLadsonForceReferenceData.ts": "d95bb9114ca86ffdea08527363fbc93a1d17ef4388021a9456af10aa31bfd51d",
+    "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+    "M039_FINAL_VERDICT.json": "be5bb9c3aff86367d72ea7db64889f7a5dd667cd9d7b1c61840f1fcbebe99b61"
+  },
+  "evidenceReferences": [
+    "M039_BASELINE_REPRODUCTION.json",
+    "M039_FORCE_REFERENCE_AUDIT.json",
+    "M039_CAUSAL_ISOLATION_MATRIX.json",
+    "M039_EXPERIMENTAL_DATA_PROVENANCE.json",
+    "M039_UNCERTAINTY_BUDGET.json",
+    "M039_PATCH_DIFF_AND_HASH_MANIFEST.json",
+    "M039_INDEPENDENT_VERIFICATION_REPORT.json",
+    "M039_REGRESSION_REPORT.json",
+    "M039_FINAL_VERDICT.json"
+  ],
+  "status": "MANIFEST_SEALED",
+  "entryCount": 43,
+  "entries": [
+    {
+      "path": "M039_BASELINE_REPRODUCTION.json",
+      "bytes": 18259,
+      "sha256": "c53009e7152ce805059497bb7ccbf5cf0859ccf4c05e6c02868f6e2d1a1cc922"
+    },
+    {
+      "path": "M039_FORCE_REFERENCE_AUDIT.json",
+      "bytes": 25196,
+      "sha256": "680094c160a99bba44dd74c9e4e7610cae27a61c14b35299dffbd9d5314f8ab4"
+    },
+    {
+      "path": "M039_CAUSAL_ISOLATION_MATRIX.json",
+      "bytes": 48140,
+      "sha256": "c8a63a356e09da7bd210a9c410f092fa5cdecc4b234e93595b96f81b13f2a382"
+    },
+    {
+      "path": "M039_EXPERIMENTAL_DATA_PROVENANCE.json",
+      "bytes": 8110,
+      "sha256": "19b63d729f615d7cb36ed22d3aba28bb821ab0587ffcb67369c8e3cceac38285"
+    },
+    {
+      "path": "M039_UNCERTAINTY_BUDGET.json",
+      "bytes": 8501,
+      "sha256": "53fbc23696c86c73a3f7a9edd480ee1c6847c4a4e78c3ae2826ee05e563314dc"
+    },
+    {
+      "path": "M039_PATCH_DIFF_AND_HASH_MANIFEST.json",
+      "bytes": 6252,
+      "sha256": "2c1cf7920568a37e2e62d8ce1ccf45e32de503dd27ef7b4e3b77ef4fc1c3f5a5"
+    },
+    {
+      "path": "M039_INDEPENDENT_VERIFICATION_REPORT.json",
+      "bytes": 3317,
+      "sha256": "443e4ed296a2cb448cd2062851309e423c062c0c280fe8c4d3c756473562ce15"
+    },
+    {
+      "path": "M039_REGRESSION_REPORT.json",
+      "bytes": 12120,
+      "sha256": "f42481a741afaa63bc8a5684b18d67f12a9e557a7ed4bfd2e5218e255319f35d"
+    },
+    {
+      "path": "M039_FINAL_VERDICT.json",
+      "bytes": 6019,
+      "sha256": "be5bb9c3aff86367d72ea7db64889f7a5dd667cd9d7b1c61840f1fcbebe99b61"
+    },
+    {
+      "path": "m039_evidence/phase_ab/nw_h5e-6_lowRe_post.json",
+      "bytes": 7264,
+      "sha256": "898daa08f83f816f1f41ab2d18be1d15258d570a4a1a0de5e418bf5dc291b29a"
+    },
+    {
+      "path": "m039_evidence/phase_ab/nx_aoa0_nx60_h5e-5.json",
+      "bytes": 6995,
+      "sha256": "61299ac53ea0e4f2e7d902b0a43c05fe5707599dab05304fb27f6f70f2a049a3"
+    },
+    {
+      "path": "m039_evidence/phase_ab/polar_aoa10p12_nx60.json",
+      "bytes": 7306,
+      "sha256": "52b4467fdfaea72bf0db4e95c27e6454e4049850769b79e7902aba9b0e1a3df6"
+    },
+    {
+      "path": "m039_evidence/phase_ab/polar_aoa4p06_nx60.json",
+      "bytes": 7263,
+      "sha256": "eb8f23639ad102ea1bdb7c927ec6f63e9d126f60bc2bab0ebe00477632b00506"
+    },
+    {
+      "path": "m039_evidence/phase_ab/te_aoa0_sharp_g2p5e-4_nx60.json",
+      "bytes": 7095,
+      "sha256": "a7c67ff81978b8219df3365b903a923fdef9fe4a9c988eb6c5066bc77fcb01e8"
+    },
+    {
+      "path": "m039_evidence/phase_c/c1_aoa10_sharp_g2p5e-4.json",
+      "bytes": 6269,
+      "sha256": "8ceaa68c2e0e63af56d6972e7278d5d9cb9b4840e798116ba829401fe1de8bac"
+    },
+    {
+      "path": "m039_evidence/phase_c/c1_aoa4p06_sharp_g2p5e-4.json",
+      "bytes": 6229,
+      "sha256": "0d8a0d73c2271afe92cd69060e97fe8407f02c954e42732cc2ad2b154806b5b7"
+    },
+    {
+      "path": "m039_evidence/phase_c/c2_aoa0_R30c.json",
+      "bytes": 6125,
+      "sha256": "e6b7171c3cc3107573dc1666b466e452ad78af72ab5ceea8708d641c50aa2e9a"
+    },
+    {
+      "path": "m039_evidence/phase_c/c2_aoa10_R10c_g115.json",
+      "bytes": 6329,
+      "sha256": "0a687d289bd35ab4dccf24b279396c046c3972c8a68bbac3c955ec143ab7d369"
+    },
+    {
+      "path": "m039_evidence/phase_c/c2_aoa10_R10c_vortexBc.json",
+      "bytes": 6547,
+      "sha256": "e8cf889868a9d5881536e0ac3a251d3d5ea460c668cde701e7c38729fd00416d"
+    },
+    {
+      "path": "m039_evidence/phase_c/c2_aoa10_R30c_vortexBc.json",
+      "bytes": 6489,
+      "sha256": "e89b70ca34c22654c9117e3c3fe008315bccc29e84a1ae2d6ddb234c951cb860"
+    },
+    {
+      "path": "m039_evidence/phase_c/c3_aoa0_keps.json",
+      "bytes": 5845,
+      "sha256": "43783b7c0d70d4097613219c8a94a7b38514c9ebf36aa43210d341b04ce0c799"
+    },
+    {
+      "path": "m039_evidence/phase_c/c3_aoa0_laminar.json",
+      "bytes": 5914,
+      "sha256": "9b83036cd43004723b06f814381a5f5efe8fb753e930183adf0b9a4fc4446934"
+    },
+    {
+      "path": "m039_evidence/phase_c/c3_aoa0_loglaw.json",
+      "bytes": 6205,
+      "sha256": "a1ce673a38b4cd374cc8bfbffcc38dd417277725cbbe8a458481182710d5f914"
+    },
+    {
+      "path": "m039_evidence/phase_c/c4_aoa0_cd_0p5.json",
+      "bytes": 6010,
+      "sha256": "3fdca0f5ee0ca6347835d14c606ee332c476a9d3392071183108077361125dfd"
+    },
+    {
+      "path": "m039_evidence/phase_c/c4_aoa0_cd_1p0.json",
+      "bytes": 6331,
+      "sha256": "c65fc8bd0d6134fa5347d1b910ba08b81a2c42ab2f99a82df7bb5000053eb98c"
+    },
+    {
+      "path": "m039_evidence/phase_c/c4_aoa0_fou.json",
+      "bytes": 6000,
+      "sha256": "2b56200d3b5939dae9d37a8cb2723627774e0e489bd49a502f83a9421138fba1"
+    },
+    {
+      "path": "m039_evidence/phase_c/c4_aoa0_tvd_vl.json",
+      "bytes": 6267,
+      "sha256": "309c335794bc9ebb408be4723e72e95b1ea4632105d623e9287b414fec5fade3"
+    },
+    {
+      "path": "m039_evidence/phase_c/c4_aoa10_fou.json",
+      "bytes": 6102,
+      "sha256": "b4d0bf388682489ad8bc24c291b489bd11c2d0b47f7910b7c0de71888c00378b"
+    },
+    {
+      "path": "m039_evidence/phase_c/c4_aoa10_iter600.json",
+      "bytes": 6246,
+      "sha256": "96a33602804d5c20adca5c911328332a07a3a329e6f3cd08730998cc3f46ac9b"
+    },
+    {
+      "path": "m039_evidence/phase_c/c4_aoa10_tvd_vl.json",
+      "bytes": 6196,
+      "sha256": "04e247b40c88613044692f6f7f4e2404d8e75ac73645602cb2f44b0dd6bf7cdf"
+    },
+    {
+      "path": "scripts/cfd/m039_phase_a_b.ts",
+      "bytes": 23541,
+      "sha256": "b941d9e2f974417b4f96a7f8e586e0e2152507982659982d107c8f6f7b09aa21"
+    },
+    {
+      "path": "scripts/cfd/m039_phase_c.ts",
+      "bytes": 21140,
+      "sha256": "0b61212debbcc65289cb823218f11364df4b1430bb584178338b098c544abc36"
+    },
+    {
+      "path": "scripts/cfd/m039_build_deliverables.ts",
+      "bytes": 40229,
+      "sha256": "d975f3e587e8cf718040176310708aff02f6d3e2d504ead25b457528858091e3"
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission039CausalDragRemediation.test.ts",
+      "bytes": 6186,
+      "sha256": "d3319794c06653ab82f5b501adf08f528f0d4b9543710cd5ec512f2e157df96d"
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "bytes": 237843,
+      "sha256": "6093b9b997bcbd9df87fb02b549f08abc6d202dfbf68694831a52ad2c249f9bf"
+    },
+    {
+      "path": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "bytes": 44152,
+      "sha256": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb"
+    },
+    {
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "bytes": 45597,
+      "sha256": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "bytes": 36131,
+      "sha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b"
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "bytes": 34277,
+      "sha256": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1"
+    },
+    {
+      "path": "src/engine/cfd3d/diagnostics/IndependentForceAudit.ts",
+      "bytes": 18565,
+      "sha256": "38251996a094e5cfcb6cc80e4fbeb18a33814b0c3f79ffb9d6ffcc3e37383900"
+    },
+    {
+      "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+      "bytes": 6395,
+      "sha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402"
+    },
+    {
+      "path": "src/engine/benchmark/cfd/NasaTmrLadsonForceReferenceData.ts",
+      "bytes": 14397,
+      "sha256": "d95bb9114ca86ffdea08527363fbc93a1d17ef4388021a9456af10aa31bfd51d"
+    },
+    {
+      "path": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts",
+      "bytes": 12525,
+      "sha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021"
+    }
+  ],
+  "limitations": [
+    "Self-hash of M039_SHA256_MANIFEST.json is verified externally upon readback (manifest cannot contain its own SHA-256)."
+  ]
+}

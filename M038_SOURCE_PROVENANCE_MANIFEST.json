@@ -1,0 +1,69 @@
+{
+  "missionId": "SECP-PHASE4-CFD-M038",
+  "timestampIso": "2026-12-31T09:06:25.862Z",
+  "retrievalAudit": {
+    "directNetworkCurlStatus": "CURL_FAILED (sandbox outbound HTTPS disabled)",
+    "webSearchVerificationStatus": "VERIFIED_TM4074_REPEATABILITY_AND_TMR_GEOMETRY",
+    "repositoryVerbatimSourceFiles": [
+      {
+        "path": "src/engine/benchmark/cfd/NasaTmrLadsonForceReferenceData.ts",
+        "bytes": 14397,
+        "sha256": "d95bb9114ca86ffdea08527363fbc93a1d17ef4388021a9456af10aa31bfd51d",
+        "embeddedUpstreamSha256": "78cd2f6aa4968e80f44cbf6c96f699bd9c6e45681d958ec528a10cf72ed23357"
+      },
+      {
+        "path": "src/engine/benchmark/cfd/NasaTmrCpReferenceData.ts",
+        "bytes": 12525,
+        "sha256": "a006a68e72dd8d4e5f2f6f400737846c1ba462463d8e650c7c07048caa96a021",
+        "embeddedUpstreamSha256": {
+          "CP_Ladson_dat": "547e022634a360cd7697813543348cd447ee0038cdbc8f00a5296c7822ec7af8",
+          "CP_Gregory_expdata_dat": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c"
+        }
+      },
+      {
+        "path": "src/engine/benchmark/cfd/AuthoritativeReferenceData.ts",
+        "bytes": 9765,
+        "sha256": "1f2a7fb43b46b1a254b3ab2cd147b45882d4e47f32fa1cba2a34306c44a31d5e"
+      }
+    ],
+    "persistedReferenceRecords": [
+      {
+        "path": "m038_evidence/reference_data/CLCD_Ladson_TM4074_record.json",
+        "bytes": 9577,
+        "sha256": "e423403531ea92dc6055c8e9b6c926d69a37ef1bb4b4e8efa6267dcf63c28311"
+      },
+      {
+        "path": "m038_evidence/reference_data/CP_Ladson_TM100526_record.json",
+        "bytes": 9087,
+        "sha256": "f523ce4aac6602430c1db752c056b9f396d32bc2abb20fd23dfd668708f1d8c5"
+      },
+      {
+        "path": "m038_evidence/reference_data/CP_Gregory_RM3726_record.json",
+        "bytes": 6389,
+        "sha256": "ba599a6a8bbfcd1728e43c3c6a0778e5153e67f44936bf8334f6f48359bd8ffe"
+      },
+      {
+        "path": "m038_evidence/reference_data/CF_experimental_status.json",
+        "bytes": 768,
+        "sha256": "131b8190269ac9985e8f5a2c75714f05dd0f18b7a2619e1f7ad03407a5d0b9d7"
+      },
+      {
+        "path": "m038_evidence/reference_data/TMR_SST_secondary_cfd_context.json",
+        "bytes": 964,
+        "sha256": "3c5fc07ba9422962a77a83738bf4a955df54fbc1b04ed71eb9a2f1c661c2ab0a"
+      }
+    ],
+    "inventoryArtifact": {
+      "path": "M038_EXPERIMENTAL_DATASET_INVENTORY.json",
+      "bytes": 6959,
+      "sha256": "b58ce2d7da87af9ee7eefcab04940aa2c318b7a1f64a415d04fc641426c0bd63"
+    }
+  },
+  "failClosedGovernanceFlags": {
+    "syntheticReferenceAllowed": false,
+    "experimentalCfStatus": "REFERENCE_DATA_UNAVAILABLE",
+    "experimentalCpAlpha4Status": "REFERENCE_DATA_UNAVAILABLE",
+    "formalExperimentalUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING",
+    "validationAcceptanceCriterionStatus": "VALIDATION_ACCEPTANCE_CRITERION_UNDEFINED"
+  }
+}
