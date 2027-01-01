@@ -130,7 +130,11 @@ export interface SolverConfig3D {
   underRelaxationPressure: number; // alpha_p (default 0.3)
   underRelaxationTurbulentViscosity?: number; // alpha_nut (default 1.0)
   useTurbulenceModel: boolean;
-  turbulenceScheme: 'LAMINAR' | 'K_EPSILON' | 'SST_K_OMEGA';
+  turbulenceScheme: 'LAMINAR' | 'K_EPSILON' | 'SST_K_OMEGA' | 'GAMMA_RETHETA_SST';
+  /** Opt-in inlet intermittency gamma_inlet in [1e-4, 1.0] for GAMMA_RETHETA_SST (default 1.0). */
+  gammaInlet?: number;
+  /** Opt-in freestream turbulence intensity (%) for GAMMA_RETHETA_SST Re_theta,t inlet BC. */
+  inletTurbulenceIntensityPct?: number;
   upwindScheme: 'FIRST_ORDER_UPWIND' | 'CENTRAL_DIFFERENCE' | 'BOUNDED_SECOND_ORDER_TVD' | 'LINEAR_UPWIND';
   wallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS';
   poissonMaxIterations?: number;
@@ -342,6 +346,28 @@ export interface TurbulenceField3D {
   dissipation?: number[];         // TKE dissipation rate Dk = beta* rho k omega [W/m^3]
   f1?: number[];                  // Per-cell SST blending factor F1 in [0, 1]
   sigmaK?: number[];              // Per-cell blended turbulent kinetic energy Prandtl inverse sigma_k = F1*sigmaK1 + (1-F1)*sigmaK2
+  gamma?: number[];               // Opt-in M042 intermittency field gamma in [0, 1]
+  gammaEff?: number[];            // Opt-in M042 effective intermittency gamma_eff (including separation trigger)
+  reThetaT?: number[];            // Opt-in M042 transition momentum-thickness Reynolds number Re_theta,t
+  gammaReThetatEvidence?: {
+    modelId: 'rans.gamma-retheta-sst';
+    constantsHash: string;
+    gammaInlet: number;
+    reThetaTInlet: number;
+    gammaMin: number;
+    gammaMax: number;
+    gammaMean: number;
+    gammaEffMin: number;
+    gammaEffMax: number;
+    reThetaTMin: number;
+    reThetaTMax: number;
+    reThetaTMean: number;
+    laminarFraction: number;
+    transitionalFraction: number;
+    turbulentFraction: number;
+    separationTriggeredCells: number;
+    transitionOnsetXOverC: number | null;
+  };
   yPlus?: YPlusEvidence3D;        // Live wall-adjacent y+ statistics mirrored from monitors.yPlus
   wallTreatmentEvidence?: WallTreatmentEvidence3D; // Wall treatment compatibility mirrored from convergenceAudit
 }
@@ -360,6 +386,10 @@ export interface CfdIterationLog3D {
   kPdeResidual?: number;
   omegaPdeResidual?: number;
   omegaBcResidual?: number;
+  gammaResidual?: number;
+  reThetaTResidual?: number;
+  gammaPdeResidual?: number;
+  reThetaTPdeResidual?: number;
   kMin?: number;
   kMax?: number;
   omegaMin?: number;

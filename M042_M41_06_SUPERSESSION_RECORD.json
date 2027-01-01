@@ -1,0 +1,63 @@
+{
+  "recordId": "M042-SUPERSESSION-M41-06",
+  "mission": "M042",
+  "timestampIso": "2027-01-01T09:06:23.649Z",
+  "historicalTestFile": "src/engine/validation/__tests__/Phase4Mission041UncertaintyQuantification.test.ts",
+  "historicalTestModified": false,
+  "historicalTestWeakened": false,
+  "historicalTestAssertionName": "M41-06: Persisted M041 deliverables, manifests, TE correction, and M040 frozen invariants verify cleanly",
+  "classification": "EXPECTED_SEALED_HASH_SUPERSESSION_AUTHORIZED_M042_OPT_IN_WIRING",
+  "governanceDecision": "Preserve M41-06 verbatim as historical tamper-evident proof that M040 source code was modified during M042. Track post-M042 hashes in M042_SHA256_MANIFEST.json.",
+  "authorizedModifiedFiles": [
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "m040SealedSha256": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+      "postM042Sha256": "2844f59aa578edda2d2b811f677d2103086e71e527da2e9470a57fb8e9abf204",
+      "scope": "Opt-in GAMMA_RETHETA_SST wiring only; default SST_K_OMEGA path unchanged (verified by M42-05 & M42-08 bit-for-bit determinism)."
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "m040SealedSha256": "ed239d6bed382640d81ea8797d14c0e5ed9f3cc930ce6cadae9c8fc559bc2d48",
+      "postM042Sha256": "817a043e4db860d62c899f95927b61c377e8ca80ea7e08fa3537441ac6790396",
+      "scope": "Opt-in GAMMA_RETHETA_SST wiring only; default SST_K_OMEGA path unchanged (verified by M42-05 & M42-08 bit-for-bit determinism)."
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "m040SealedSha256": "66f05786e53443651e9e13ddafd6f53f433dbff87ec1ee350e1330ee4f1eb6b1",
+      "postM042Sha256": "a3f0d25de280377c1271c42c43299b193f5f876a9e0820c2eae47bb56d31d92d",
+      "scope": "Opt-in GAMMA_RETHETA_SST wiring only; default SST_K_OMEGA path unchanged (verified by M42-05 & M42-08 bit-for-bit determinism)."
+    }
+  ],
+  "protectedFrozenFilesUnchanged": [
+    {
+      "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+      "m040SealedSha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+      "postM042Sha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "m040SealedSha256": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "postM042Sha256": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "m040SealedSha256": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+      "postM042Sha256": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "m040SealedSha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+      "postM042Sha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+      "unchanged": true
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts",
+      "m040SealedSha256": null,
+      "postM042Sha256": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+      "unchanged": true
+    }
+  ]
+}

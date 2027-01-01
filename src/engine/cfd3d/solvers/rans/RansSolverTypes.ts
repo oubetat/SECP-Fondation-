@@ -41,6 +41,10 @@ export interface RansTurbulenceVariables {
   readonly nuTilda?: readonly number[]; // Spalart-Allmaras variable
   readonly inletK?: readonly number[];  // Prescribed inlet turbulent kinetic energy
   readonly inletOmega?: readonly number[]; // Prescribed inlet specific dissipation rate
+  readonly gamma?: readonly number[];   // Opt-in M042 intermittency variable
+  readonly reThetaT?: readonly number[]; // Opt-in M042 transition momentum-thickness Re
+  readonly gammaInlet?: readonly number[]; // Prescribed inlet intermittency
+  readonly reThetaTInlet?: readonly number[]; // Prescribed inlet Re_theta,t
 }
 
 export interface ReynoldsStressField {

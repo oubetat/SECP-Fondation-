@@ -1,0 +1,88 @@
+{
+  "id": "c_aoa10_grt_nx40",
+  "wallTimeMs": 59724,
+  "config": {
+    "id": "c_aoa10_grt_nx40",
+    "nx": 40,
+    "ny": 55,
+    "h1": 0.00005,
+    "aoa": 10.12,
+    "geometryVariant": "CLASSIC_OPEN_TE",
+    "turbulenceScheme": "GAMMA_RETHETA_SST",
+    "wallTreatment": "AUTOMATIC_ALL_YPLUS",
+    "upwindScheme": "LINEAR_UPWIND",
+    "maxIterations": 100
+  },
+  "meshMetrics": {
+    "totalCells": 2255,
+    "firstCellHeightRequested": 0.00005,
+    "actualWallDistMean": 0.000025006422870557748,
+    "actualGrowthRate": null,
+    "maxSkewness": 0.42603842159369343,
+    "maxNonOrthogonalityDeg": 37.481401475337265
+  },
+  "forces": {
+    "CL": 1.2248676374498668,
+    "CD": 0.10774640117671362,
+    "CDp": 0.10529843251018538,
+    "CDf": 0.002447968666528277,
+    "cdTeBasePressure": 0.0034062979021626306,
+    "cdNonBasePressure": 0.10189213460802275,
+    "surfaceClosureNormOverArea": 3.829674533896278e-18
+  },
+  "terminationReason": "MAX_ITERATIONS_REACHED",
+  "iterationsRun": 100,
+  "residuals": {
+    "cont": 4.645989808958082e-13,
+    "momLinf": 0.00014301021121401357,
+    "kRes": 0.2848100569492505,
+    "omegaRes": 0.3762992195419128,
+    "gammaRes": 0.047139932529622126,
+    "reThetaTRes": 0.018204999229792043,
+    "gammaPdeRes": 0.0004906384978649107,
+    "reThetaTPdeRes": 0.0007142124459647667
+  },
+  "yPlus": {
+    "count": 41,
+    "min": 0.6093758960338883,
+    "median": 3.8448772985887585,
+    "mean": 6.013951920369059,
+    "areaWeightedMean": 3.5881130260367025,
+    "p95": 14.425892730233027,
+    "max": 15.518289675567459,
+    "upperMean": 6.1789728441595235,
+    "lowerMean": 5.993553634133833,
+    "leadingEdgeMean": 10.539294515243423,
+    "trailingEdgeMean": 5.901306754560287,
+    "wallDistanceMin": 0.00002499993629098594,
+    "wallDistanceMax": 0.00002513946708138093,
+    "wallDistanceMean": 0.000025006422870557748
+  },
+  "upperMeanMutOverMu": 1.4411714285714285,
+  "upperMeanGamma": 0.2283,
+  "upperMeanReThetaT": 876.8904761904762,
+  "reversalUpperCount": 5,
+  "reversalUpperRange": [
+    0.12,
+    0.4064
+  ],
+  "gammaReThetatEvidence": {
+    "modelId": "rans.gamma-retheta-sst",
+    "constantsHash": "menter-langtry-2015-gamma-rethetat-v1",
+    "gammaInlet": 1,
+    "reThetaTInlet": 1224.0727617514794,
+    "gammaMin": 0.010766415639564797,
+    "gammaMax": 1,
+    "gammaMean": 0.8467143530456962,
+    "gammaEffMin": 0.010766415639564797,
+    "gammaEffMax": 1.9992025663903836,
+    "reThetaTMin": 45.3948594139239,
+    "reThetaTMax": 2500,
+    "reThetaTMean": 1149.0318738379738,
+    "laminarFraction": 0.8536585365853658,
+    "transitionalFraction": 0.07317073170731707,
+    "turbulentFraction": 0.07317073170731707,
+    "separationTriggeredCells": 35,
+    "transitionOnsetXOverC": 0.0486272692270827
+  }
+}

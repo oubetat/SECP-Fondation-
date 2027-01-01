@@ -1,0 +1,1040 @@
+{
+  "mission": "M041",
+  "missionId": "CFD-CLOSURE-REMEDIATION-006",
+  "missionTitle": "HONEST UNCERTAINTY QUANTIFICATION & VALIDATION REFRAMING",
+  "deliverable": "M041_REFERENCE_UNCERTAINTY_BUDGET.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db",
+  "predecessor": "M040",
+  "runId": "M041-UQ-2027-01-01T08-16-58-024Z",
+  "timestampIso": "2027-01-01T08:16:58.024Z",
+  "inputHashes": {
+    "M040_SHA256_MANIFEST.json": "59fc0d38381bc1751ff75a667b6d9b17a0270a51b205eadf0c7b04bf1b64c587",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json": "92bbabcad972f105ab1c701bd63ff2ea51a5a1e569b7e131ac441145bfd67f1f",
+    "M038_GRID_CONVERGENCE_AND_GCI.json": "652dca4045017222c2026e8baec60462cc9dd55405b77ba16f7850e68c4f67af",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json": "ff96eeffb92af73a4a13e5bf046b03db59f2a77102f983d47e433c77d0e683a3",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json": "5d86db7ac850eb224e9cd8bd7f7960b71bb6437af2a8b2ac7b60536247696a94",
+    "M038_CP_COMPARISON.json": "5d7c91b32fecbb40fbb12221d8c90b37b4ee2cb5a714b79c6e7720becffbeb17",
+    "M038_FORCE_COMPARISON_TABLES.json": "6361470c37cc5595cc7b0df52bcc3758a5e2e7edd9d2f76ca8332943b1ca9be7",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json": "c6026f7b55c1b9315da552215f581f381a2fabbdf1fa8b2cb3338c04fdc942a4",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json": "1933db7e50647ce968e2be2999bb85e2e75d55e92ccf6a6385e975c39892b1dd",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json": "8d11aca639636352b2e0df9e598c75cce78442b264151d7f1e3cb957cb287346",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db"
+  },
+  "evidenceReferences": [
+    "M040_SHA256_MANIFEST.json",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+    "M038_GRID_CONVERGENCE_AND_GCI.json",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json",
+    "M038_CP_COMPARISON.json",
+    "M038_FORCE_COMPARISON_TABLES.json",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts"
+  ],
+  "status": "MULTI_TIER_REFERENCE_UNCERTAINTY_QUANTIFIED_FORMAL_GUM_MISSING",
+  "formalPublishedGumStatus": "UNCERTAINTY_INPUT_MISSING",
+  "dataset": {
+    "id": "NASA_TMR_LADSON_TM4074_RE6M_M015_TRIPPED",
+    "report": "NASA TM-4074 (Ladson 1988), LTPT wind tunnel",
+    "publishedRepeatability": {
+      "source": "NASA TM-4074 (Ladson 1988) within 0.01 deg",
+      "cdRepeatConsistency": 0.0002,
+      "cnRepeatConsistency": 0.004,
+      "cmRepeatConsistency": 0.0002
+    },
+    "wallBlockageNote": "Published TM-4074 applies solid/wake blockage corrections on the order of ~2% on drag; full formal Type-A + Type-B GUM expanded uncertainty budget is NOT published in TM-4074 or TMR."
+  },
+  "c2GumComponentTable": [
+    {
+      "component": "Data reduction",
+      "description": "1970s LTPT wake-rake & pressure integration methods",
+      "source": "GUM_CONSERVATIVE_ESTIMATE",
+      "valueCdPct": 1,
+      "valueClPct": 0.5,
+      "justification": "TM-4074 applies legacy data reduction without a published Type-B GUM term."
+    },
+    {
+      "component": "Tunnel turbulence",
+      "description": "LTPT freestream turbulence (~0.05% nominal)",
+      "source": "TMR_DOCUMENTED",
+      "valueCdPct": 0,
+      "valueClPct": 0,
+      "justification": "Documented low-turbulence facility; tripped boundary layer suppresses natural-transition sensitivity."
+    },
+    {
+      "component": "Wall interference",
+      "description": "Solid/wake blockage & streamline curvature corrections (~2% applied to drag)",
+      "source": "TM-4074_TEXT",
+      "valueCdPct": 1,
+      "valueClPct": 1.5,
+      "justification": "TM-4074 reports ~2% blockage corrections; residual uncertainty conservatively assumed at half correction magnitude."
+    },
+    {
+      "component": "Mounting/support tare drag",
+      "description": "2D end-wall / sidewall boundary-layer interference",
+      "source": "GUM_CONSERVATIVE_ESTIMATE",
+      "valueCdPct": 0.5,
+      "valueClPct": 0.5,
+      "justification": "Sidewall interference uncertainty not itemized in TM-4074."
+    },
+    {
+      "component": "Surface finish / grit strip",
+      "description": "Empirical 80/120/180 grit strip spread across Ladson runs",
+      "source": "TMR_DOCUMENTED",
+      "valueCdAbsAoa0": 0.00003999999999999924,
+      "valueCdAbsAoa4": 0.00032499999999999977,
+      "valueCdAbsAoa10": 0.0001799999999999996,
+      "justification": "Computed directly from persisted NASA TMR CLCD_Ladson_expdata.dat grit-size series."
+    },
+    {
+      "component": "Mach/Reynolds control",
+      "description": "Nominal M=0.15, Re=6e6 vs incompressible solver (Prandtl-Glauert ~1.14%)",
+      "source": "GUM_CONSERVATIVE_ESTIMATE",
+      "valueCdPct": 1,
+      "valueClPct": 1.5,
+      "justification": "Captures M=0 vs M=0.15 compressibility offset plus tunnel Re/Mach regulation."
+    },
+    {
+      "component": "Angle of attack",
+      "description": "Repeat consistency within 0.01 deg (CD<=0.0002, CN/CL<=0.004)",
+      "source": "TM-4074_TEXT",
+      "valueCdAbsRepeat": 0.0002,
+      "valueClAbsRepeat": 0.004,
+      "justification": "Published repeat consistency in NASA TM-4074 near alpha=0 deg; full formal expanded budget UNPUBLISHED."
+    }
+  ],
+  "tmrSecondaryCfdContext": {
+    "sourceUrl": "https://tmbwg.github.io/turbmodels/naca0012_val_sst.html",
+    "classification": "SECONDARY_CFD_TO_CFD_BENCHMARK_NOT_EXPERIMENT",
+    "aoa0PublishedApprox": {
+      "cdApprox": 0.00819,
+      "clApprox": 0,
+      "note": "Published NASA TMR CFL3D/FUN3D SST range ~0.0081-0.0083 (code-to-code spread ~1-2 drag counts); SA fine-grid CFL3D reference CD=0.00819."
+    },
+    "aoa10PublishedRange": {
+      "clMin": 1.0778,
+      "clMax": 1.084,
+      "cdMin": 0.01236,
+      "cdMax": 0.01253
+    },
+    "trustedCodeToCodeSpreadAoa10": {
+      "clSpread": 0.006199999999999983,
+      "cdSpread": 0.00017
+    },
+    "uNumOurOverUNumTmrComparison": {
+      "aoa0": {
+        "ourUNumCd": 0.0009290160054172087,
+        "tmrCdSpreadApprox": 0.0002,
+        "ratioOurUNumOverTmrSpreadCd": 4.645080027086044,
+        "competitiveWithTrustedCode": false
+      },
+      "aoa10": {
+        "ourUNumCd": 0.01130905068835988,
+        "tmrCdSpread": 0.00017,
+        "ratioOurUNumOverTmrSpreadCd": 66.52382757858753,
+        "ourUNumCl": 0.07339022084438496,
+        "tmrClSpread": 0.006199999999999983,
+        "ratioOurUNumOverTmrSpreadCl": 11.83713239425567,
+        "competitiveWithTrustedCode": false
+      },
+      "interpretation": "Our O-grid numerical uncertainty U_num(CD) is ~4.6x (AoA=0 deg) and ~66.5x (AoA=10.12 deg) larger than NASA TMR CFL3D-vs-FUN3D fine C-grid code-to-code spread. Mesh/topology refinement is strictly required before blaming turbulence physics."
+    }
+  },
+  "cpAndCfStatus": {
+    "cpAoA0RmseUpper": 0.033989836711018455,
+    "cpAoA0RmseLower": 0.008474620215571799,
+    "cpAoA4Status": "REFERENCE_DATA_UNAVAILABLE",
+    "cpAoA10p0254RmseUpper": 0.26650123016061794,
+    "cpAoA10p0254RmseLower": 0.17007191874506639,
+    "cfStatus": "REFERENCE_DATA_UNAVAILABLE",
+    "formalCpUncertaintyStatus": "UNCERTAINTY_INPUT_MISSING"
+  },
+  "dragReferenceBudgets": [
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "tier": "PUBLISHED_REPEATABILITY_ONLY",
+      "refValue": 0.008076666666666668,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CD <= 0.0002 within 0.01 deg)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": 2.4762690879075526,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        }
+      ],
+      "uRefAbs": 0.0002,
+      "uRefPctOfRef": 2.4762690879075526,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "tier": "PUBLISHED_REPEAT_PLUS_GRIT_SPREAD",
+      "refValue": 0.008076666666666668,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CD <= 0.0002 within 0.01 deg)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": 2.4762690879075526,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.00003999999999999924,
+          "relativeToRefPct": 0.49525381758150105,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        }
+      ],
+      "uRefAbs": 0.00020396078054371125,
+      "uRefPctOfRef": 2.525308880029441,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "tier": "CONSERVATIVE_ASSUMED_GUM_COMPONENTS",
+      "refValue": 0.008076666666666668,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CD <= 0.0002 within 0.01 deg)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": 2.4762690879075526,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.00003999999999999924,
+          "relativeToRefPct": 0.49525381758150105,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        },
+        {
+          "id": "data_reduction",
+          "label": "Wake-rake / 1970s LTPT data reduction (assumed ±1.0%)",
+          "valueAbs": 0.00008076666666666667,
+          "relativeToRefPct": 1,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — NOT published in TM-4074"
+        },
+        {
+          "id": "tunnel_interference",
+          "label": "Wall interference & blockage residual correction (assumed ±1.0%; correction ~2%)",
+          "valueAbs": 0.00008076666666666667,
+          "relativeToRefPct": 1,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — TM-4074 applies ~2% blockage corrections"
+        },
+        {
+          "id": "mounting_tare",
+          "label": "End-wall / sidewall boundary-layer & support tare uncertainty (assumed ±0.5%)",
+          "valueAbs": 0.00004038333333333334,
+          "relativeToRefPct": 0.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — LTPT 2D sidewall effects"
+        },
+        {
+          "id": "flow_conditions",
+          "label": "Mach (M=0 vs 0.15), Re, & AoA (±0.02°) setting uncertainty (assumed ±1.0%)",
+          "valueAbs": 0.00008076666666666667,
+          "relativeToRefPct": 1,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption + Prandtl-Glauert M=0.15 factor"
+        }
+      ],
+      "uRefAbs": 0.00025060043284967485,
+      "uRefPctOfRef": 3.1027705264095107,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "tier": "CONSERVATIVE_FLAT_PERCENT_BOUND",
+      "refValue": 0.008076666666666668,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "flat_conservative_bound",
+          "label": "Flat conservative literature bound (±2.0% CD)",
+          "valueAbs": 0.00016153333333333335,
+          "relativeToRefPct": 2,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "M041 Section 5.C3 conservative fallback assumption"
+        }
+      ],
+      "uRefAbs": 0.00016153333333333335,
+      "uRefPctOfRef": 2,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "flat_conservative_bound"
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "tier": "PUBLISHED_REPEATABILITY_ONLY",
+      "refValue": 0.008386666666666667,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CD <= 0.0002 within 0.01 deg)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": 2.3847376788553256,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        }
+      ],
+      "uRefAbs": 0.0002,
+      "uRefPctOfRef": 2.3847376788553256,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "tier": "PUBLISHED_REPEAT_PLUS_GRIT_SPREAD",
+      "refValue": 0.008386666666666667,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CD <= 0.0002 within 0.01 deg)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": 2.3847376788553256,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.00032499999999999977,
+          "relativeToRefPct": 3.875198728139902,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        }
+      ],
+      "uRefAbs": 0.0003816084380618435,
+      "uRefPctOfRef": 4.550180104076035,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "grit_spread"
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "tier": "CONSERVATIVE_ASSUMED_GUM_COMPONENTS",
+      "refValue": 0.008386666666666667,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CD <= 0.0002 within 0.01 deg)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": 2.3847376788553256,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.00032499999999999977,
+          "relativeToRefPct": 3.875198728139902,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        },
+        {
+          "id": "data_reduction",
+          "label": "Wake-rake / 1970s LTPT data reduction (assumed ±1.0%)",
+          "valueAbs": 0.00008386666666666667,
+          "relativeToRefPct": 1,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — NOT published in TM-4074"
+        },
+        {
+          "id": "tunnel_interference",
+          "label": "Wall interference & blockage residual correction (assumed ±1.0%; correction ~2%)",
+          "valueAbs": 0.00008386666666666667,
+          "relativeToRefPct": 1,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — TM-4074 applies ~2% blockage corrections"
+        },
+        {
+          "id": "mounting_tare",
+          "label": "End-wall / sidewall boundary-layer & support tare uncertainty (assumed ±0.5%)",
+          "valueAbs": 0.000041933333333333334,
+          "relativeToRefPct": 0.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — LTPT 2D sidewall effects"
+        },
+        {
+          "id": "flow_conditions",
+          "label": "Mach (M=0 vs 0.15), Re, & AoA (±0.02°) setting uncertainty (assumed ±1.0%)",
+          "valueAbs": 0.00008386666666666667,
+          "relativeToRefPct": 1,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption + Prandtl-Glauert M=0.15 factor"
+        }
+      ],
+      "uRefAbs": 0.00041046833955590004,
+      "uRefPctOfRef": 4.894296576580684,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "grit_spread"
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "tier": "CONSERVATIVE_FLAT_PERCENT_BOUND",
+      "refValue": 0.008386666666666667,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "flat_conservative_bound",
+          "label": "Flat conservative literature bound (±2.0% CD)",
+          "valueAbs": 0.00016773333333333334,
+          "relativeToRefPct": 2,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "M041 Section 5.C3 conservative fallback assumption"
+        }
+      ],
+      "uRefAbs": 0.00016773333333333334,
+      "uRefPctOfRef": 2,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "flat_conservative_bound"
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CD",
+      "tier": "PUBLISHED_REPEATABILITY_ONLY",
+      "refValue": 0.011803333333333332,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CD <= 0.0002 within 0.01 deg)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": 1.6944365998305566,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        }
+      ],
+      "uRefAbs": 0.0002,
+      "uRefPctOfRef": 1.6944365998305566,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CD",
+      "tier": "PUBLISHED_REPEAT_PLUS_GRIT_SPREAD",
+      "refValue": 0.011803333333333332,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CD <= 0.0002 within 0.01 deg)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": 1.6944365998305566,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.0001799999999999996,
+          "relativeToRefPct": 1.5249929398474975,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        }
+      ],
+      "uRefAbs": 0.00026907248094147396,
+      "uRefPctOfRef": 2.2796312985722165,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CD",
+      "tier": "CONSERVATIVE_ASSUMED_GUM_COMPONENTS",
+      "refValue": 0.011803333333333332,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CD <= 0.0002 within 0.01 deg)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": 1.6944365998305566,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.0001799999999999996,
+          "relativeToRefPct": 1.5249929398474975,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        },
+        {
+          "id": "data_reduction",
+          "label": "Wake-rake / 1970s LTPT data reduction (assumed ±1.0%)",
+          "valueAbs": 0.00011803333333333332,
+          "relativeToRefPct": 1,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — NOT published in TM-4074"
+        },
+        {
+          "id": "tunnel_interference",
+          "label": "Wall interference & blockage residual correction (assumed ±1.0%; correction ~2%)",
+          "valueAbs": 0.00011803333333333332,
+          "relativeToRefPct": 1,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — TM-4074 applies ~2% blockage corrections"
+        },
+        {
+          "id": "mounting_tare",
+          "label": "End-wall / sidewall boundary-layer & support tare uncertainty (assumed ±0.5%)",
+          "valueAbs": 0.00005901666666666666,
+          "relativeToRefPct": 0.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — LTPT 2D sidewall effects"
+        },
+        {
+          "id": "flow_conditions",
+          "label": "Mach (M=0 vs 0.15), Re, & AoA (±0.02°) setting uncertainty (assumed ±1.0%)",
+          "valueAbs": 0.00011803333333333332,
+          "relativeToRefPct": 1,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption + Prandtl-Glauert M=0.15 factor"
+        }
+      ],
+      "uRefAbs": 0.0003430431026529722,
+      "uRefPctOfRef": 2.9063239422731337,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CD",
+      "tier": "CONSERVATIVE_FLAT_PERCENT_BOUND",
+      "refValue": 0.011803333333333332,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "flat_conservative_bound",
+          "label": "Flat conservative literature bound (±2.0% CD)",
+          "valueAbs": 0.00023606666666666664,
+          "relativeToRefPct": 2,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "M041 Section 5.C3 conservative fallback assumption"
+        }
+      ],
+      "uRefAbs": 0.00023606666666666664,
+      "uRefPctOfRef": 2,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "flat_conservative_bound"
+    }
+  ],
+  "liftReferenceBudgets": [
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "tier": "PUBLISHED_REPEATABILITY_ONLY",
+      "refValue": -0.012033333333333333,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CN/CL <= 0.004 within 0.01 deg)",
+          "valueAbs": 0.004,
+          "relativeToRefPct": 8,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        }
+      ],
+      "uRefAbs": 0.004,
+      "uRefPctOfRef": 33.2409972299169,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "tier": "PUBLISHED_REPEAT_PLUS_GRIT_SPREAD",
+      "refValue": -0.012033333333333333,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CN/CL <= 0.004 within 0.01 deg)",
+          "valueAbs": 0.004,
+          "relativeToRefPct": 8,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.0005500000000000001,
+          "relativeToRefPct": 1.1000000000000003,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        }
+      ],
+      "uRefAbs": 0.004037635446644484,
+      "uRefPctOfRef": 33.55375717433089,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "tier": "CONSERVATIVE_ASSUMED_GUM_COMPONENTS",
+      "refValue": -0.012033333333333333,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CN/CL <= 0.004 within 0.01 deg)",
+          "valueAbs": 0.004,
+          "relativeToRefPct": 8,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.0005500000000000001,
+          "relativeToRefPct": 1.1000000000000003,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        },
+        {
+          "id": "data_reduction",
+          "label": "Pressure-tap integration / data reduction (assumed ±0.5%)",
+          "valueAbs": 0.00025,
+          "relativeToRefPct": 0.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — NOT published in TM-4074"
+        },
+        {
+          "id": "tunnel_interference",
+          "label": "Wall interference & streamline curvature residual (assumed ±1.5%)",
+          "valueAbs": 0.00075,
+          "relativeToRefPct": 1.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — TM-4074 applies ~2% blockage corrections"
+        },
+        {
+          "id": "mounting_tare",
+          "label": "End-wall / sidewall boundary-layer & support tare uncertainty (assumed ±0.5%)",
+          "valueAbs": 0.00025,
+          "relativeToRefPct": 0.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — LTPT 2D sidewall effects"
+        },
+        {
+          "id": "flow_conditions",
+          "label": "Mach compressibility (1/sqrt(1-M^2)-1=1.14%), Re, & AoA uncertainty (assumed ±1.5%)",
+          "valueAbs": 0.00075,
+          "relativeToRefPct": 1.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption + Prandtl-Glauert M=0.15 factor"
+        }
+      ],
+      "uRefAbs": 0.004189570383702845,
+      "uRefPctOfRef": 34.816374379802035,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "tier": "CONSERVATIVE_FLAT_PERCENT_BOUND",
+      "refValue": -0.012033333333333333,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "flat_conservative_bound",
+          "label": "Flat conservative literature bound (±3.0% CL)",
+          "valueAbs": 0.0015,
+          "relativeToRefPct": 3,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "M041 Section 5.C3 conservative fallback assumption"
+        }
+      ],
+      "uRefAbs": 0.0015,
+      "uRefPctOfRef": 12.465373961218837,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "flat_conservative_bound"
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "tier": "PUBLISHED_REPEATABILITY_ONLY",
+      "refValue": 0.4359333333333333,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CN/CL <= 0.004 within 0.01 deg)",
+          "valueAbs": 0.004,
+          "relativeToRefPct": 0.9175714941122497,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        }
+      ],
+      "uRefAbs": 0.004,
+      "uRefPctOfRef": 0.9175714941122497,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "tier": "PUBLISHED_REPEAT_PLUS_GRIT_SPREAD",
+      "refValue": 0.4359333333333333,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CN/CL <= 0.004 within 0.01 deg)",
+          "valueAbs": 0.004,
+          "relativeToRefPct": 0.9175714941122497,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.004049999999999998,
+          "relativeToRefPct": 0.9290411377886524,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        }
+      ],
+      "uRefAbs": 0.005692319386682373,
+      "uRefPctOfRef": 1.3057775011505675,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "grit_spread"
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "tier": "CONSERVATIVE_ASSUMED_GUM_COMPONENTS",
+      "refValue": 0.4359333333333333,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CN/CL <= 0.004 within 0.01 deg)",
+          "valueAbs": 0.004,
+          "relativeToRefPct": 0.9175714941122497,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.004049999999999998,
+          "relativeToRefPct": 0.9290411377886524,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        },
+        {
+          "id": "data_reduction",
+          "label": "Pressure-tap integration / data reduction (assumed ±0.5%)",
+          "valueAbs": 0.0021796666666666666,
+          "relativeToRefPct": 0.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — NOT published in TM-4074"
+        },
+        {
+          "id": "tunnel_interference",
+          "label": "Wall interference & streamline curvature residual (assumed ±1.5%)",
+          "valueAbs": 0.006538999999999999,
+          "relativeToRefPct": 1.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — TM-4074 applies ~2% blockage corrections"
+        },
+        {
+          "id": "mounting_tare",
+          "label": "End-wall / sidewall boundary-layer & support tare uncertainty (assumed ±0.5%)",
+          "valueAbs": 0.0021796666666666666,
+          "relativeToRefPct": 0.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — LTPT 2D sidewall effects"
+        },
+        {
+          "id": "flow_conditions",
+          "label": "Mach compressibility (1/sqrt(1-M^2)-1=1.14%), Re, & AoA uncertainty (assumed ±1.5%)",
+          "valueAbs": 0.006538999999999999,
+          "relativeToRefPct": 1.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption + Prandtl-Glauert M=0.15 factor"
+        }
+      ],
+      "uRefAbs": 0.011288110362481204,
+      "uRefPctOfRef": 2.5894120727514616,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "tunnel_interference"
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "tier": "CONSERVATIVE_FLAT_PERCENT_BOUND",
+      "refValue": 0.4359333333333333,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "flat_conservative_bound",
+          "label": "Flat conservative literature bound (±3.0% CL)",
+          "valueAbs": 0.013077999999999998,
+          "relativeToRefPct": 3,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "M041 Section 5.C3 conservative fallback assumption"
+        }
+      ],
+      "uRefAbs": 0.013077999999999998,
+      "uRefPctOfRef": 3,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "flat_conservative_bound"
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CL",
+      "tier": "PUBLISHED_REPEATABILITY_ONLY",
+      "refValue": 1.0763666666666667,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CN/CL <= 0.004 within 0.01 deg)",
+          "valueAbs": 0.004,
+          "relativeToRefPct": 0.37162057539252424,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        }
+      ],
+      "uRefAbs": 0.004,
+      "uRefPctOfRef": 0.37162057539252424,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "repeatability"
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CL",
+      "tier": "PUBLISHED_REPEAT_PLUS_GRIT_SPREAD",
+      "refValue": 1.0763666666666667,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CN/CL <= 0.004 within 0.01 deg)",
+          "valueAbs": 0.004,
+          "relativeToRefPct": 0.37162057539252424,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.005099999999999993,
+          "relativeToRefPct": 0.47381623362546776,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        }
+      ],
+      "uRefAbs": 0.006481512169239516,
+      "uRefPctOfRef": 0.6021658204366092,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": false,
+      "dominantComponentId": "grit_spread"
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CL",
+      "tier": "CONSERVATIVE_ASSUMED_GUM_COMPONENTS",
+      "refValue": 1.0763666666666667,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "repeatability",
+          "label": "TM-4074 published repeat consistency (CN/CL <= 0.004 within 0.01 deg)",
+          "valueAbs": 0.004,
+          "relativeToRefPct": 0.37162057539252424,
+          "provenance": "PUBLISHED_EXPERIMENTAL",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TM-4074 (Ladson 1988), repeat points near alpha=0 deg"
+        },
+        {
+          "id": "grit_spread",
+          "label": "Empirical 80/120/180 grit strip half-spread",
+          "valueAbs": 0.005099999999999993,
+          "relativeToRefPct": 0.47381623362546776,
+          "provenance": "EMPIRICAL_GRIT_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "NASA TMR CLCD_Ladson_expdata.dat (SHA-256 78cd2f6a...)"
+        },
+        {
+          "id": "data_reduction",
+          "label": "Pressure-tap integration / data reduction (assumed ±0.5%)",
+          "valueAbs": 0.005381833333333334,
+          "relativeToRefPct": 0.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — NOT published in TM-4074"
+        },
+        {
+          "id": "tunnel_interference",
+          "label": "Wall interference & streamline curvature residual (assumed ±1.5%)",
+          "valueAbs": 0.0161455,
+          "relativeToRefPct": 1.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — TM-4074 applies ~2% blockage corrections"
+        },
+        {
+          "id": "mounting_tare",
+          "label": "End-wall / sidewall boundary-layer & support tare uncertainty (assumed ±0.5%)",
+          "valueAbs": 0.005381833333333334,
+          "relativeToRefPct": 0.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption — LTPT 2D sidewall effects"
+        },
+        {
+          "id": "flow_conditions",
+          "label": "Mach compressibility (1/sqrt(1-M^2)-1=1.14%), Re, & AoA uncertainty (assumed ±1.5%)",
+          "valueAbs": 0.0161455,
+          "relativeToRefPct": 1.5,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Engineering assumption + Prandtl-Glauert M=0.15 factor"
+        }
+      ],
+      "uRefAbs": 0.02492574172528383,
+      "uRefPctOfRef": 2.3157296205088564,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "tunnel_interference"
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CL",
+      "tier": "CONSERVATIVE_FLAT_PERCENT_BOUND",
+      "refValue": 1.0763666666666667,
+      "formula": "U_ref = sqrt(sum(u_i^2))",
+      "components": [
+        {
+          "id": "flat_conservative_bound",
+          "label": "Flat conservative literature bound (±3.0% CL)",
+          "valueAbs": 0.032291,
+          "relativeToRefPct": 3,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "M041 Section 5.C3 conservative fallback assumption"
+        }
+      ],
+      "uRefAbs": 0.032291,
+      "uRefPctOfRef": 3,
+      "formalPublishedGumComplete": false,
+      "containsAssumedBounds": true,
+      "dominantComponentId": "flat_conservative_bound"
+    }
+  ],
+  "limitations": [
+    "Only Tier 1 (TM-4074 repeatability) and Tier 2 (+ empirical 80/120/180 grit spread) are derived strictly from published/measured data.",
+    "Tier 3 (GUM component breakdown) and Tier 4 (±2% CD / ±3% CL flat bound) are explicitly labeled ASSUMED_CONSERVATIVE_GUM_BOUND and used strictly for robustness sensitivity testing."
+  ]
+}

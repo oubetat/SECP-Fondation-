@@ -1,0 +1,206 @@
+{
+  "mission": "M042-F",
+  "verdict": "M042F_PRESSURE_GRADIENT_DEFECT_FIXED_NUMERICAL_CLOSURE_PARTIAL",
+  "timestampIso": "2027-01-01T13:56:23.592Z",
+  "totalFiles": 38,
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "defaultTurbulenceModel": "SST_K_OMEGA",
+    "ogridDefaultLimitsUnchanged": true
+  },
+  "entries": [
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatCorrelations.ts",
+      "sha256": "9bc0e8d40d21ed3abbcefe2943c0bc7b6d563531b7cc0721304e542c02914e44",
+      "bytes": 11295
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatModel.ts",
+      "sha256": "5d913e5713a8627a17ee0857ef1a6c79eddbccfa06960f2524f444914bc3b35b",
+      "bytes": 24038
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatConstants.ts",
+      "sha256": "687d9ef9ba15320bfe9523ea0838959ebba26e5963abd36bd49731467f20a59b",
+      "bytes": 1551
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatState.ts",
+      "sha256": "252908c5949d84ba25bb82ab63f3915e5a78a1878bcfa2cb50d723afc3b816cf",
+      "bytes": 5282
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatVerifier.ts",
+      "sha256": "43a76ac16371a24795e2de385f5f6159896e38b5e716e18341a23806159d68f6",
+      "bytes": 3298
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "sha256": "ecf2b3dba5a7e4b5c79cd1bc1d0c321818a8c77e255a3a6c35bece2bb2fe1f76",
+      "bytes": 251110
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "sha256": "817a043e4db860d62c899f95927b61c377e8ca80ea7e08fa3537441ac6790396",
+      "bytes": 28363
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "sha256": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+      "bytes": 36131
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts",
+      "sha256": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4",
+      "bytes": 861
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "sha256": "a3f0d25de280377c1271c42c43299b193f5f876a9e0820c2eae47bb56d31d92d",
+      "bytes": 34299
+    },
+    {
+      "path": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "sha256": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+      "bytes": 44152
+    },
+    {
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "sha256": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+      "bytes": 45597
+    },
+    {
+      "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+      "sha256": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+      "bytes": 6395
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission042FRemediation.test.ts",
+      "sha256": "5c532ef39c93d6c836374520f3b406eb3fd087226cb84e594ee2a6550b4eb6cf",
+      "bytes": 13471
+    },
+    {
+      "path": "scripts/cfd/m042f_run_aoa10_study.ts",
+      "sha256": "64115cb88bb1f9cbfd0bdc190775f124dcdbc838dac1c6a23da436c714d2edf7",
+      "bytes": 26799
+    },
+    {
+      "path": "scripts/cfd/m042f_run_ablation.ts",
+      "sha256": "f9bad62d2f9b814b8051d1162a33652160789871f207e8c3592f58d0e93fe74b",
+      "bytes": 18207
+    },
+    {
+      "path": "m042f_evidence/M042-F_BASELINE_MANIFEST.json",
+      "sha256": "114bad09aefa85560fbc4f6bfa0e17efb5b60087a0ddc1b9b2f5466d3b795e57",
+      "bytes": 2732
+    },
+    {
+      "path": "m042f_evidence/M042-F_ROOT_CAUSE_REPORT.md",
+      "sha256": "47ae756795848e6f2642dd978a43c40022b0ec6d9497350317117cad5a972d69",
+      "bytes": 6408
+    },
+    {
+      "path": "m042f_evidence/M042-F_PRESSURE_GRADIENT_EQUATION_AUDIT.md",
+      "sha256": "d44d27930c7263ddf61dde459a92bf07c7a0f4a39d3b3b7ef8f6ef60cd0aa635",
+      "bytes": 4468
+    },
+    {
+      "path": "m042f_evidence/M042-F_TRANSITION_COUPLING_AUDIT.md",
+      "sha256": "d4c884872792cac5a33a721afff8703dd13e87ef172dd572f0d3877d27d502a5",
+      "bytes": 4237
+    },
+    {
+      "path": "m042f_evidence/M042-F_AOA10_COMPARISON_REPORT.md",
+      "sha256": "9917550194c706a262085c398d4c7c2cca37f42c91286ded0cbb228a267ec626",
+      "bytes": 5581
+    },
+    {
+      "path": "m042f_evidence/M042-F_REGRESSION_REPORT.md",
+      "sha256": "17f5ddb6fdaa2d69f6155dae434f95d9fa3399ef8c92776ab4fe63daa0b0258b",
+      "bytes": 2892
+    },
+    {
+      "path": "m042f_evidence/cases_baseline/f_aoa10_grt_auto_h5e5.json",
+      "sha256": "716efdfa3d4a2a65e90cffc8544b30d03db67bc38ada04f786b988cd654e687a",
+      "bytes": 268281
+    },
+    {
+      "path": "m042f_evidence/cases_baseline/f_aoa10_grt_auto_h5e6.json",
+      "sha256": "062a48fd5a0e4740ca6d9c551a68765341374d7a1796520cf89b88d95d786270",
+      "bytes": 268178
+    },
+    {
+      "path": "m042f_evidence/cases_baseline/f_aoa10_sst_auto_h5e5.json",
+      "sha256": "e05e614c731b14caaaec19a3701187c4e8d9fd9fb713fa3ba2df70b731eae3f9",
+      "bytes": 249330
+    },
+    {
+      "path": "m042f_evidence/cases_baseline/f_aoa10_sst_auto_h5e6.json",
+      "sha256": "8dd03cc19b0fdef38afdb2a23ce10d733ab11562e4e39ee07258e14c404b4cd5",
+      "bytes": 250046
+    },
+    {
+      "path": "m042f_evidence/ablation/b_aoa0_lm09_h5e5.json",
+      "sha256": "f70333e25eab6383900454f023e05540acd2d30f936277c5870474f93e6d3d09",
+      "bytes": 89501
+    },
+    {
+      "path": "m042f_evidence/ablation/b_aoa0_lm09_h5e6_it400.json",
+      "sha256": "ab32d46ec3317eae49dd7c2c4db89c1e5f6dab55418d9b2396be90722d0a5c3e",
+      "bytes": 140030
+    },
+    {
+      "path": "m042f_evidence/ablation/b_aoa10_lm09_h5e5.json",
+      "sha256": "103777d8cd5cc79f0f31e69430ba5ccf16d9ba51a4549b112aedf3b3d523733f",
+      "bytes": 104833
+    },
+    {
+      "path": "m042f_evidence/ablation/b_aoa10_lm09_h5e6.json",
+      "sha256": "2dd6145c66e8a4347e5a1fb122a99ef01731a9128523f054119b17f8fb7b2e45",
+      "bytes": 104535
+    },
+    {
+      "path": "m042f_evidence/ablation/b_aoa10_lm09_h5e6_it500.json",
+      "sha256": "3b79f26aad3dc2c00a2eaa1971aacef18c7315c885adf2cec66489f20017703a",
+      "bytes": 170309
+    },
+    {
+      "path": "m042f_evidence/ablation/c_aoa10_lamNeg01_h5e6.json",
+      "sha256": "56c48e5852b0d566ed255d802a16b1f487bc348d17cb428015f1773a6324525a",
+      "bytes": 104380
+    },
+    {
+      "path": "m042f_evidence/cases_remediated/f_aoa0_grt_auto_h5e5.json",
+      "sha256": "eb2983da8fd74e589dad34666f4e5625f55d637d72edd521d466f3a3fab91b09",
+      "bytes": 249092
+    },
+    {
+      "path": "m042f_evidence/cases_remediated/f_aoa0_grt_auto_h5e6_it400.json",
+      "sha256": "4324923e3187b3aec33403db4e1403306a4cfeae553cdc0576e651489e82b4c1",
+      "bytes": 313799
+    },
+    {
+      "path": "m042f_evidence/cases_remediated/f_aoa10_grt_auto_h5e5.json",
+      "sha256": "e6e81c2520672264edc492432b8210eb825fdd1e6ed8f77a944ab58e2427f862",
+      "bytes": 268112
+    },
+    {
+      "path": "m042f_evidence/cases_remediated/f_aoa10_grt_auto_h5e6.json",
+      "sha256": "23a016f276a814b05a55308e8a80ee9848b378fcc0e4491de6b944c116169969",
+      "bytes": 268151
+    },
+    {
+      "path": "m042f_evidence/cases_remediated/f_aoa4_grt_auto_h5e5.json",
+      "sha256": "cfa5aa571d00c7f1486036c7bcea200674bf58ce77cec7c8ff79743f450df6ce",
+      "bytes": 268718
+    },
+    {
+      "path": "m042f_evidence/cases_remediated/f_aoa4_sst_auto_h5e5.json",
+      "sha256": "9ea68ad32b58a8f9311ff2729996f929e67e71fecaae8134b21e531dfd117de3",
+      "bytes": 249393
+    }
+  ]
+}

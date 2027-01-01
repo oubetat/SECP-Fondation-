@@ -46,6 +46,10 @@ import { CanonicalDomainBindingEngine } from '../crossdomain/CanonicalDomainBind
 import { evaluateUnifiedMeshAcceptanceContract } from './mesh/UnifiedMeshAcceptanceContract';
 import { SstKomegaModel } from './solvers/rans/SstKomegaModel';
 import { SstKomegaConstants } from './solvers/rans/SstKomegaConstants';
+import { GammaReThetatModel } from './solvers/rans/GammaReThetatModel';
+import { GAMMA_RETHETA_CONSTANTS } from './solvers/rans/GammaReThetatConstants';
+import { computeLocalTuPercent, computeReThetaTEq, clamp as clampTransition } from './solvers/rans/GammaReThetatCorrelations';
+import { summarizeTransitionField, GammaReThetatEvidence } from './solvers/rans/GammaReThetatState';
 import { TurbulenceModelState } from './solvers/rans/TurbulenceModelContract';
 import { RansFieldState } from './solvers/rans/RansSolverTypes';
 import { GaussSeidelSolver } from './linear-solvers/GaussSeidelSolver';
@@ -1181,6 +1185,8 @@ function normalizeSolverConfig(rawCfg?: Partial<SolverConfig3D>): SolverConfig3D
     underRelaxationTurbulentViscosity: raw.underRelaxationTurbulentViscosity,
     useTurbulenceModel: raw.useTurbulenceModel ?? true,
     turbulenceScheme: raw.turbulenceScheme ?? 'K_EPSILON',
+    gammaInlet: raw.gammaInlet,
+    inletTurbulenceIntensityPct: raw.inletTurbulenceIntensityPct,
     upwindScheme: raw.upwindScheme ?? 'FIRST_ORDER_UPWIND',
     wallTreatment: raw.wallTreatment,
     poissonMaxIterations: raw.poissonMaxIterations,
@@ -1984,12 +1990,42 @@ export class Fvm3DNavierStokesSolver {
         for (let c = 0; c < numCells; c++) {
           nut[c] = rho * C_mu * (k[c] * k[c]) / Math.max(eps[c], 1e-10);
         }
-      } else if (config.turbulenceScheme === 'SST_K_OMEGA') {
+      } else if (config.turbulenceScheme === 'SST_K_OMEGA' || config.turbulenceScheme === 'GAMMA_RETHETA_SST') {
         for (let c = 0; c < numCells; c++) {
           nut[c] = rho * k[c] / Math.max(omega_field[c], 1e-10);
         }
       }
     }
+
+    const isGammaReThetaScheme = config.turbulenceScheme === 'GAMMA_RETHETA_SST';
+    const gammaInletVal = clampTransition(
+      typeof config.gammaInlet === 'number' && Number.isFinite(config.gammaInlet)
+        ? config.gammaInlet
+        : GAMMA_RETHETA_CONSTANTS.defaultGammaInlet,
+      GAMMA_RETHETA_CONSTANTS.gammaMin,
+      GAMMA_RETHETA_CONSTANTS.gammaMax
+    );
+    const inletTuPctVal = clampTransition(
+      typeof config.inletTurbulenceIntensityPct === 'number' && Number.isFinite(config.inletTurbulenceIntensityPct)
+        ? config.inletTurbulenceIntensityPct
+        : (typeof bcSpec?.wallTurbulenceIntensity === 'number' && Number.isFinite(bcSpec.wallTurbulenceIntensity) && bcSpec.wallTurbulenceIntensity > 0
+            ? bcSpec.wallTurbulenceIntensity
+            : computeLocalTuPercent(inletTurb.kInlet, uRefTurb)),
+      GAMMA_RETHETA_CONSTANTS.minTuPercent,
+      GAMMA_RETHETA_CONSTANTS.maxTuPercent
+    );
+    const reThetaTInletVal = computeReThetaTEq(inletTuPctVal, 0.0, GAMMA_RETHETA_CONSTANTS);
+    const gammaField = new Array<number>(numCells).fill(isGammaReThetaScheme ? gammaInletVal : 1.0);
+    const reThetaTField = new Array<number>(numCells).fill(isGammaReThetaScheme ? reThetaTInletVal : 0.0);
+    const gammaPrev = new Array<number>(numCells).fill(gammaInletVal);
+    const reThetaTPrev = new Array<number>(numCells).fill(reThetaTInletVal);
+    let lastGammaEff: number[] | undefined;
+    let lastGammaResidual = 0.0;
+    let lastReThetaTResidual = 0.0;
+    let lastGammaPdeResidual = 0.0;
+    let lastReThetaTPdeResidual = 0.0;
+    let lastGammaSolveConverged = false;
+    let lastReThetaTSolveConverged = false;
 
     // Initialize velocity from inlet boundary conditions
     for (const f of mesh.faces) {
@@ -2188,6 +2224,10 @@ export class Fvm3DNavierStokesSolver {
     // Hoist SST helpers & reusable outer-loop buffers (zero per-iter allocations)
     const sstModel = new SstKomegaModel(SstKomegaConstants);
     const sstModelIdentity = sstModel.getIdentity();
+    const gammaReThetaModel = isGammaReThetaScheme
+      ? new GammaReThetatModel(SstKomegaConstants, GAMMA_RETHETA_CONSTANTS)
+      : null;
+    const gammaReThetaModelIdentity = gammaReThetaModel ? gammaReThetaModel.getIdentity() : null;
     const sstMaterialProps = { density: rho, viscosity: mu, isConstant: true };
     const sstGsSolver = new GaussSeidelSolver();
     const sstLinConfig = {
@@ -2321,7 +2361,7 @@ export class Fvm3DNavierStokesSolver {
           lastKResidual = maxKDelta / Math.max(meanK, 1e-6);
           lastEpsResidual = maxEpsDelta / Math.max(meanEps, 1e-6);
           lastOmegaResidual = 0.0;
-        } else if (config.turbulenceScheme === 'SST_K_OMEGA') {
+        } else if (config.turbulenceScheme === 'SST_K_OMEGA' || config.turbulenceScheme === 'GAMMA_RETHETA_SST') {
           const materialProps = sstMaterialProps;
 
           // Compute cell velocity gradients for strain rate S (reusing pre-allocated buffers)
@@ -2446,7 +2486,18 @@ export class Fvm3DNavierStokesSolver {
             stateId: `state-iter-${iter}`,
             meanVelocity: meanVelocityBuf,
             meanPressure: p,
-            turbulenceVariables: { k, omega: omega_field, inletK: [inletTurb.kInlet], inletOmega: [inletTurb.omegaInlet] },
+            turbulenceVariables: isGammaReThetaScheme
+              ? {
+                  k,
+                  omega: omega_field,
+                  gamma: gammaField,
+                  reThetaT: reThetaTField,
+                  inletK: [inletTurb.kInlet],
+                  inletOmega: [inletTurb.omegaInlet],
+                  gammaInlet: [gammaInletVal],
+                  reThetaTInlet: [reThetaTInletVal]
+                }
+              : { k, omega: omega_field, inletK: [inletTurb.kInlet], inletOmega: [inletTurb.omegaInlet] },
             turbulentViscosity: nut,
             gradients: {
               grad_U: gradU,
@@ -2458,8 +2509,10 @@ export class Fvm3DNavierStokesSolver {
           };
           
           const turbState: TurbulenceModelState = {
-            modelIdentity: sstModelIdentity,
-            fields: { 'k': k, 'omega': omega_field },
+            modelIdentity: isGammaReThetaScheme && gammaReThetaModelIdentity ? gammaReThetaModelIdentity : sstModelIdentity,
+            fields: isGammaReThetaScheme
+              ? { 'k': k, 'omega': omega_field, 'gamma': gammaField, 'reThetaT': reThetaTField }
+              : { 'k': k, 'omega': omega_field },
             gradients: {
               'grad_k': gradK,
               'grad_omega': gradOmega,
@@ -2474,7 +2527,9 @@ export class Fvm3DNavierStokesSolver {
             stateHash: iterStateHash
           };
 
-          const evaluation = sstModel.evaluate(turbState, ransState, materialProps);
+          const evaluation = isGammaReThetaScheme && gammaReThetaModel
+            ? gammaReThetaModel.evaluate(turbState, ransState, materialProps)
+            : sstModel.evaluate(turbState, ransState, materialProps);
           if (!evaluation.validity) {
             hasInvalidTurbState = true;
             converged = false;
@@ -2483,31 +2538,42 @@ export class Fvm3DNavierStokesSolver {
             break;
           }
 
-          // Assemble SST transport equations (relaxed linear systems + unrelaxed physical PDE operators + wall omega_P overrides)
+          // Assemble transport equations (relaxed linear systems + unrelaxed physical PDE operators + wall omega_P overrides)
+          const convOpts = effectiveSstConvectionScheme === 'BOUNDED_SECOND_ORDER_TVD'
+            ? {
+                convectionScheme: 'BOUNDED_SECOND_ORDER_TVD' as const,
+                tvdLimiter: momentumTvdLimiter,
+                wallProductionConsistency: sstWallProductionConsistency,
+                farfieldVelocity: bcSpec?.inletVelocityMS ?? { x: referenceVelocityMS, y: 0.0, z: 0.0 }
+              }
+            : {
+                convectionScheme: 'FIRST_ORDER_UPWIND' as const,
+                wallProductionConsistency: sstWallProductionConsistency,
+                farfieldVelocity: bcSpec?.inletVelocityMS ?? { x: referenceVelocityMS, y: 0.0, z: 0.0 }
+              };
+          const assembledDetailed = isGammaReThetaScheme && gammaReThetaModel
+            ? gammaReThetaModel.assembleTransportEquationsDetailed(
+                mesh,
+                evaluation,
+                ransState,
+                materialProps,
+                wallMode,
+                convOpts
+              )
+            : sstModel.assembleTransportEquationsDetailed(
+                mesh,
+                evaluation,
+                ransState,
+                materialProps,
+                wallMode,
+                convOpts
+              );
           const {
             systems: transportSystems,
             unrelaxedSystems,
             omegaOverrides,
             diagnostics: transportDiagnostics
-          } = sstModel.assembleTransportEquationsDetailed(
-            mesh,
-            evaluation,
-            ransState,
-            materialProps,
-            wallMode,
-            effectiveSstConvectionScheme === 'BOUNDED_SECOND_ORDER_TVD'
-              ? {
-                  convectionScheme: 'BOUNDED_SECOND_ORDER_TVD',
-                  tvdLimiter: momentumTvdLimiter,
-                  wallProductionConsistency: sstWallProductionConsistency,
-                  farfieldVelocity: bcSpec?.inletVelocityMS ?? { x: referenceVelocityMS, y: 0.0, z: 0.0 }
-                }
-              : {
-                  convectionScheme: 'FIRST_ORDER_UPWIND',
-                  wallProductionConsistency: sstWallProductionConsistency,
-                  farfieldVelocity: bcSpec?.inletVelocityMS ?? { x: referenceVelocityMS, y: 0.0, z: 0.0 }
-                }
-          );
+          } = assembledDetailed;
           sstAssemblyCount++;
           lastTvdPositivityLimitedFaces =
             (transportDiagnostics[0]?.tvdPositivityLimitedFaces ?? 0) +
@@ -2777,14 +2843,100 @@ export class Fvm3DNavierStokesSolver {
           void iterRawKNegCount;
           void iterRawOmegaNegCount;
 
+          // Solve opt-in gamma & Re_theta,t transport equations when GAMMA_RETHETA_SST is active
+          const gammaSystem = transportSystems[2];
+          const reThetaTSystem = transportSystems[3];
+          const gammaUnrelaxed = unrelaxedSystems[2];
+          const reThetaTUnrelaxed = unrelaxedSystems[3];
+          if (isGammaReThetaScheme && gammaSystem && reThetaTSystem && gammaUnrelaxed && reThetaTUnrelaxed) {
+            for (let c = 0; c < numCells; c++) {
+              gammaPrev[c] = gammaField[c];
+              reThetaTPrev[c] = reThetaTField[c];
+            }
+            const gammaResult = gsSolver.solve(gammaSystem, linConfig);
+            const reThetaTResult = gsSolver.solve(reThetaTSystem, linConfig);
+            if (!gammaResult.solution.isFinite() || !reThetaTResult.solution.isFinite()) {
+              hasInvalidTurbState = true;
+              converged = false;
+              terminationReason = 'FAILED';
+              terminationIteration = iter;
+              break;
+            }
+            // M042-C Fix F1: Extract directly without double explicit under-relaxation
+            // (Patankar implicit relaxation alpha=0.7 is already embedded inside ScalarTransportDiscretizer)
+            const alphaGamma = 1.0;
+            const alphaReThetaT = 1.0;
+            let maxGammaDelta = 0.0;
+            let sumGamma = 0.0;
+            let maxReThetaTDelta = 0.0;
+            let sumReThetaT = 0.0;
+            for (let c = 0; c < numCells; c++) {
+              const rawG = gammaResult.solution.get(c);
+              const rawR = reThetaTResult.solution.get(c);
+              if (!Number.isFinite(rawG) || !Number.isFinite(rawR)) {
+                hasInvalidTurbState = true;
+                break;
+              }
+              const clampedG = clampTransition(rawG, GAMMA_RETHETA_CONSTANTS.gammaMin, GAMMA_RETHETA_CONSTANTS.gammaMax);
+              const clampedR = clampTransition(rawR, GAMMA_RETHETA_CONSTANTS.reThetaTMin, GAMMA_RETHETA_CONSTANTS.reThetaTMax);
+              const relG = alphaGamma * clampedG + (1.0 - alphaGamma) * gammaPrev[c];
+              const relR = alphaReThetaT * clampedR + (1.0 - alphaReThetaT) * reThetaTPrev[c];
+              const dG = Math.abs(relG - gammaPrev[c]);
+              const dR = Math.abs(relR - reThetaTPrev[c]);
+              if (dG > maxGammaDelta) maxGammaDelta = dG;
+              if (dR > maxReThetaTDelta) maxReThetaTDelta = dR;
+              gammaField[c] = relG;
+              reThetaTField[c] = relR;
+              sumGamma += relG;
+              sumReThetaT += relR;
+            }
+            if (hasInvalidTurbState) {
+              converged = false;
+              terminationReason = 'FAILED';
+              terminationIteration = iter;
+              break;
+            }
+            const gPdeRes = IterativeSolverUtils.computeResidual(
+              gammaUnrelaxed.matrix,
+              gammaUnrelaxed.rhs,
+              new SparseVector(gammaField)
+            ).norms.normalized;
+            const rPdeRes = IterativeSolverUtils.computeResidual(
+              reThetaTUnrelaxed.matrix,
+              reThetaTUnrelaxed.rhs,
+              new SparseVector(reThetaTField)
+            ).norms.normalized;
+            if (!Number.isFinite(gPdeRes) || !Number.isFinite(rPdeRes)) {
+              hasInvalidTurbState = true;
+              converged = false;
+              terminationReason = 'FAILED';
+              terminationIteration = iter;
+              break;
+            }
+            lastGammaSolveConverged = gammaResult.convergence;
+            lastReThetaTSolveConverged = reThetaTResult.convergence;
+            lastGammaResidual = maxGammaDelta / Math.max(sumGamma / Math.max(numCells, 1), 1e-6);
+            lastReThetaTResidual = maxReThetaTDelta / Math.max(sumReThetaT / Math.max(numCells, 1), 1.0);
+            lastGammaPdeResidual = gPdeRes;
+            lastReThetaTPdeResidual = rPdeRes;
+          }
+
           // Recompute turbulent viscosity nut and turbulence gradients from updated k and omega fields
           const postTurbState: TurbulenceModelState = {
             ...turbState,
-            fields: {
-              ...turbState.fields,
-              k,
-              omega: omega_field
-            },
+            fields: isGammaReThetaScheme
+              ? {
+                  ...turbState.fields,
+                  k,
+                  omega: omega_field,
+                  gamma: gammaField,
+                  reThetaT: reThetaTField
+                }
+              : {
+                  ...turbState.fields,
+                  k,
+                  omega: omega_field
+                },
             gradients: {
               ...turbState.gradients,
               grad_k: computeScalarGradient(k, isLowReWallMode, inletTurb.kInlet),
@@ -2792,13 +2944,18 @@ export class Fvm3DNavierStokesSolver {
             },
             stateHash: HashUtility.hashNumericArrays(`post-${iter}`, [k, omega_field])
           };
-          const reEvaluated = sstModel.evaluate(postTurbState, ransState, materialProps);
+          const reEvaluated = isGammaReThetaScheme && gammaReThetaModel
+            ? gammaReThetaModel.evaluate(postTurbState, ransState, materialProps)
+            : sstModel.evaluate(postTurbState, ransState, materialProps);
           if (!reEvaluated.validity) {
             hasInvalidTurbState = true;
             converged = false;
             terminationReason = 'FAILED';
             terminationIteration = iter;
             break;
+          }
+          if (isGammaReThetaScheme && Array.isArray(reEvaluated.diagnostics?.gammaEff)) {
+            lastGammaEff = [...(reEvaluated.diagnostics.gammaEff as number[])];
           }
           lastProduction = reEvaluated.production;
           lastDissipation = reEvaluated.dissipation;
@@ -4115,6 +4272,12 @@ export class Fvm3DNavierStokesSolver {
         historyEntry.kPdeResidual = lastKPdeResidual;
         historyEntry.omegaPdeResidual = lastOmegaPdeResidual;
         historyEntry.omegaBcResidual = lastOmegaBcResidual;
+        if (isGammaReThetaScheme) {
+          historyEntry.gammaResidual = lastGammaResidual;
+          historyEntry.reThetaTResidual = lastReThetaTResidual;
+          historyEntry.gammaPdeResidual = lastGammaPdeResidual;
+          historyEntry.reThetaTPdeResidual = lastReThetaTPdeResidual;
+        }
         const kMinMax = computeMinMax(k);
         const omMinMax = computeMinMax(omega_field);
         historyEntry.kMin = kMinMax.min;
@@ -4181,7 +4344,7 @@ export class Fvm3DNavierStokesSolver {
       const activeLoopTurbTol = strictSteadyConvergence ? strictTurbOuterTol : turbOuterTol;
       const turbulenceConverged = !isTurbulent || (
         !hasInvalidTurbState && (
-          config.turbulenceScheme === 'SST_K_OMEGA'
+          (config.turbulenceScheme === 'SST_K_OMEGA' || config.turbulenceScheme === 'GAMMA_RETHETA_SST')
             ? (
               lastKSolveConverged &&
               lastOmegaSolveConverged &&
@@ -4195,6 +4358,16 @@ export class Fvm3DNavierStokesSolver {
               lastKPdeResidual < activeLoopTurbTol &&
               lastOmegaPdeResidual < activeLoopTurbTol &&
               lastOmegaBcResidual <= 1e-9 &&
+              (!isGammaReThetaScheme || (
+                lastGammaSolveConverged &&
+                lastReThetaTSolveConverged &&
+                Number.isFinite(lastGammaResidual) &&
+                Number.isFinite(lastReThetaTResidual) &&
+                Number.isFinite(lastGammaPdeResidual) &&
+                Number.isFinite(lastReThetaTPdeResidual) &&
+                lastGammaResidual < activeLoopTurbTol &&
+                lastReThetaTResidual < activeLoopTurbTol
+              )) &&
               (!strictSteadyConvergence || (Number.isFinite(lastNutFieldUpdate) && lastNutFieldUpdate < strictTurbOuterTol))
             )
             : (
@@ -4292,9 +4465,16 @@ export class Fvm3DNavierStokesSolver {
       terminationIteration = iterationHistory.length;
     }
 
-    // Recompute final SST production, dissipation, F1, and sigmaK on the converged velocity/turbulence state
-    if (config.useTurbulenceModel && config.turbulenceScheme === 'SST_K_OMEGA' && !hasInvalidTurbState) {
+    // Recompute final SST / gamma-ReThetaT production, dissipation, F1, and sigmaK on the converged velocity/turbulence state
+    if (
+      config.useTurbulenceModel &&
+      (config.turbulenceScheme === 'SST_K_OMEGA' || config.turbulenceScheme === 'GAMMA_RETHETA_SST') &&
+      !hasInvalidTurbState
+    ) {
       const sstModelFinal = new SstKomegaModel(SstKomegaConstants);
+      const gammaReThetaModelFinal = isGammaReThetaScheme
+        ? new GammaReThetatModel(SstKomegaConstants, GAMMA_RETHETA_CONSTANTS)
+        : null;
       const materialFinal = { density: rho, viscosity: mu, isConstant: true };
       const finalGradU: [[number, number, number], [number, number, number], [number, number, number]][] = [];
       for (let c = 0; c < numCells; c++) {
@@ -4406,15 +4586,28 @@ export class Fvm3DNavierStokesSolver {
         stateId: `state-final-${iterationHistory.length}`,
         meanVelocity: u.map((ui, i) => [ui, v[i], w[i]] as [number, number, number]),
         meanPressure: p,
-        turbulenceVariables: { k, omega: omega_field, inletK: [inletTurb.kInlet], inletOmega: [inletTurb.omegaInlet] },
+        turbulenceVariables: isGammaReThetaScheme
+          ? {
+              k,
+              omega: omega_field,
+              gamma: gammaField,
+              reThetaT: reThetaTField,
+              inletK: [inletTurb.kInlet],
+              inletOmega: [inletTurb.omegaInlet],
+              gammaInlet: [gammaInletVal],
+              reThetaTInlet: [reThetaTInletVal]
+            }
+          : { k, omega: omega_field, inletK: [inletTurb.kInlet], inletOmega: [inletTurb.omegaInlet] },
         turbulentViscosity: nut,
         gradients: { grad_U: finalGradU, grad_k: finalGradK, grad_omega: finalGradOmega },
         hash: finalHash,
         timestamp: new Date().toISOString()
       };
       const finalTurbInput: TurbulenceModelState = {
-        modelIdentity: sstModelFinal.getIdentity(),
-        fields: { k, omega: omega_field },
+        modelIdentity: gammaReThetaModelFinal ? gammaReThetaModelFinal.getIdentity() : sstModelFinal.getIdentity(),
+        fields: isGammaReThetaScheme
+          ? { k, omega: omega_field, gamma: gammaField, reThetaT: reThetaTField }
+          : { k, omega: omega_field },
         gradients: { grad_k: finalGradK, grad_omega: finalGradOmega, grad_U: finalGradU },
         production: lastProduction,
         dissipation: lastDissipation,
@@ -4424,10 +4617,15 @@ export class Fvm3DNavierStokesSolver {
         diagnostics: {},
         stateHash: finalHash
       };
-      const finalEval = sstModelFinal.evaluate(finalTurbInput, finalRansState, materialFinal);
+      const finalEval = gammaReThetaModelFinal
+        ? gammaReThetaModelFinal.evaluate(finalTurbInput, finalRansState, materialFinal)
+        : sstModelFinal.evaluate(finalTurbInput, finalRansState, materialFinal);
       if (finalEval.validity) {
         lastProduction = [...finalEval.production];
         lastDissipation = [...finalEval.dissipation];
+        if (isGammaReThetaScheme && Array.isArray(finalEval.diagnostics?.gammaEff)) {
+          lastGammaEff = [...(finalEval.diagnostics.gammaEff as number[])];
+        }
         if (Array.isArray(finalEval.diagnostics?.F1)) {
           lastSstF1 = [...(finalEval.diagnostics.F1 as number[])];
           lastSstSigmaK = lastSstF1.map(f1Val => f1Val * SstKomegaConstants.sigmaK1 + (1.0 - f1Val) * SstKomegaConstants.sigmaK2);
@@ -4665,7 +4863,7 @@ export class Fvm3DNavierStokesSolver {
     const evalTurbulenceResidualsPassed = (tol: number): boolean =>
       config.turbulenceScheme === 'LAMINAR' ||
       (!hasInvalidTurbState && (
-        config.turbulenceScheme === 'SST_K_OMEGA'
+        (config.turbulenceScheme === 'SST_K_OMEGA' || config.turbulenceScheme === 'GAMMA_RETHETA_SST')
           ? (
             lastKSolveConverged &&
             lastOmegaSolveConverged &&
@@ -4678,7 +4876,17 @@ export class Fvm3DNavierStokesSolver {
             lastOmegaResidual < tol &&
             lastKPdeResidual < tol &&
             lastOmegaPdeResidual < tol &&
-            lastOmegaBcResidual <= 1e-9
+            lastOmegaBcResidual <= 1e-9 &&
+            (!isGammaReThetaScheme || (
+              lastGammaSolveConverged &&
+              lastReThetaTSolveConverged &&
+              Number.isFinite(lastGammaResidual) &&
+              Number.isFinite(lastReThetaTResidual) &&
+              Number.isFinite(lastGammaPdeResidual) &&
+              Number.isFinite(lastReThetaTPdeResidual) &&
+              lastGammaResidual < tol &&
+              lastReThetaTResidual < tol
+            ))
           )
           : Number.isFinite(lastKResidual) && Number.isFinite(lastEpsResidual) && lastKResidual < tol && lastEpsResidual < tol
       ));
@@ -4686,7 +4894,7 @@ export class Fvm3DNavierStokesSolver {
     const turbulencePassedLegacy = evalTurbulenceResidualsPassed(activeTurbTol);
     const strictTurbulenceResidualsPassed = evalTurbulenceResidualsPassed(strictTurbOuterTol);
     const nutFieldUpdatePassed =
-      config.turbulenceScheme !== 'SST_K_OMEGA' ||
+      (config.turbulenceScheme !== 'SST_K_OMEGA' && config.turbulenceScheme !== 'GAMMA_RETHETA_SST') ||
       (Number.isFinite(lastNutFieldUpdate) && lastNutFieldUpdate < strictTurbOuterTol);
     const wallTreatmentCompatibleFinal = unifiedWallAudit.wallTreatmentEvidence.compatible;
     const zeroNutClippingFinal = config.turbulenceScheme === 'LAMINAR' || lastIterNutClippedCount === 0;
@@ -4920,6 +5128,30 @@ export class Fvm3DNavierStokesSolver {
     const terminalState: CanonicalTerminalState = terminalStateContract.terminalState;
 
     const velocityField: VelocityField3D = { u, v, w };
+    let gammaReThetatEvidenceOut: GammaReThetatEvidence | undefined;
+    if (isGammaReThetaScheme) {
+      const wallAdjMask = new Array<boolean>(numCells).fill(false);
+      for (const f of mesh.faces) {
+        if (f.neighborCellId === -1 && isWallBoundaryType(f.boundaryType) && f.ownerCellId >= 0) {
+          wallAdjMask[f.ownerCellId] = true;
+        }
+      }
+      const xCentroids = mesh.cells.map((c: FvmMesh3D['cells'][number]) => c.centroid.x);
+      const rawSummary = summarizeTransitionField(
+        gammaField,
+        lastGammaEff ?? gammaField,
+        reThetaTField,
+        xCentroids,
+        chord,
+        Number.isFinite(minWallX) ? minWallX : 0.0,
+        wallAdjMask
+      );
+      gammaReThetatEvidenceOut = {
+        ...rawSummary,
+        gammaInlet: gammaInletVal,
+        reThetaTInlet: reThetaTInletVal
+      };
+    }
     const turbulenceField: TurbulenceField3D = {
       k,
       epsilon: eps,
@@ -4929,6 +5161,14 @@ export class Fvm3DNavierStokesSolver {
       dissipation: [...lastDissipation],
       ...(lastSstF1 ? { f1: lastSstF1 } : {}),
       ...(lastSstSigmaK ? { sigmaK: lastSstSigmaK } : {}),
+      ...(isGammaReThetaScheme
+        ? {
+            gamma: [...gammaField],
+            gammaEff: [...(lastGammaEff ?? gammaField)],
+            reThetaT: [...reThetaTField],
+            gammaReThetatEvidence: gammaReThetatEvidenceOut
+          }
+        : {}),
       yPlus: yPlusEvidence
     };
 

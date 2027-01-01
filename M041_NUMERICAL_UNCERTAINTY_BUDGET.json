@@ -1,0 +1,443 @@
+{
+  "mission": "M041",
+  "missionId": "CFD-CLOSURE-REMEDIATION-006",
+  "missionTitle": "HONEST UNCERTAINTY QUANTIFICATION & VALIDATION REFRAMING",
+  "deliverable": "M041_NUMERICAL_UNCERTAINTY_BUDGET.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db",
+  "predecessor": "M040",
+  "runId": "M041-UQ-2027-01-01T08-16-58-024Z",
+  "timestampIso": "2027-01-01T08:16:58.024Z",
+  "inputHashes": {
+    "M040_SHA256_MANIFEST.json": "59fc0d38381bc1751ff75a667b6d9b17a0270a51b205eadf0c7b04bf1b64c587",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json": "92bbabcad972f105ab1c701bd63ff2ea51a5a1e569b7e131ac441145bfd67f1f",
+    "M038_GRID_CONVERGENCE_AND_GCI.json": "652dca4045017222c2026e8baec60462cc9dd55405b77ba16f7850e68c4f67af",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json": "ff96eeffb92af73a4a13e5bf046b03db59f2a77102f983d47e433c77d0e683a3",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json": "5d86db7ac850eb224e9cd8bd7f7960b71bb6437af2a8b2ac7b60536247696a94",
+    "M038_CP_COMPARISON.json": "5d7c91b32fecbb40fbb12221d8c90b37b4ee2cb5a714b79c6e7720becffbeb17",
+    "M038_FORCE_COMPARISON_TABLES.json": "6361470c37cc5595cc7b0df52bcc3758a5e2e7edd9d2f76ca8332943b1ca9be7",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json": "c6026f7b55c1b9315da552215f581f381a2fabbdf1fa8b2cb3338c04fdc942a4",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json": "1933db7e50647ce968e2be2999bb85e2e75d55e92ccf6a6385e975c39892b1dd",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json": "8d11aca639636352b2e0df9e598c75cce78442b264151d7f1e3cb957cb287346",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db"
+  },
+  "evidenceReferences": [
+    "M040_SHA256_MANIFEST.json",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+    "M038_GRID_CONVERGENCE_AND_GCI.json",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json",
+    "M038_CP_COMPARISON.json",
+    "M038_FORCE_COMPARISON_TABLES.json",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts"
+  ],
+  "status": "NUMERICAL_UNCERTAINTY_QUANTIFIED",
+  "governingEquation": "U_num = sqrt(U_GCI^2 + U_iter^2 + U_disc^2 + U_domain^2)",
+  "iterativeConvergenceRecoveryAoa10": {
+    "caseId": "b_aoa10_nx40_lud_it1000",
+    "driftIt320ToIt945Abs": 0.005384905503627066,
+    "driftIt320ToIt945Counts": 53.84905503627066,
+    "driftIt600ToIt945Abs": 0.0012676324227199262,
+    "driftIt600ToIt945Counts": 12.676324227199261,
+    "iterationsTo5PctFinalCd": 568,
+    "iterationsTo2PctFinalCd": 696,
+    "iterationsTo1PctFinalCd": 771,
+    "note": "After reaching iteration 945, terminal 50-iter span is 5.87e-5 (0.59 drag counts, 0.19% of CD)."
+  },
+  "tmrSecondaryCfdContext": {
+    "sourceUrl": "https://tmbwg.github.io/turbmodels/naca0012_val_sst.html",
+    "classification": "SECONDARY_CFD_TO_CFD_BENCHMARK_NOT_EXPERIMENT",
+    "aoa0PublishedApprox": {
+      "cdApprox": 0.00819,
+      "clApprox": 0,
+      "note": "Published NASA TMR CFL3D/FUN3D SST range ~0.0081-0.0083 (code-to-code spread ~1-2 drag counts); SA fine-grid CFL3D reference CD=0.00819."
+    },
+    "aoa10PublishedRange": {
+      "clMin": 1.0778,
+      "clMax": 1.084,
+      "cdMin": 0.01236,
+      "cdMax": 0.01253
+    },
+    "trustedCodeToCodeSpreadAoa10": {
+      "clSpread": 0.006199999999999983,
+      "cdSpread": 0.00017
+    }
+  },
+  "dragBudgets": [
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "simValue": 0.009558497401559445,
+      "formula": "U_num = sqrt(U_GCI^2 + U_iter^2 + U_disc^2 + U_domain^2)",
+      "components": {
+        "gci": {
+          "id": "gci",
+          "label": "Streamwise GCI_fine (nx=40->60->80, h1=5e-5, Fs=1.25)",
+          "valueAbs": 0.0003203193732933419,
+          "relativeToRefPct": 2.922836644518174,
+          "provenance": "MEASURED_SOLVER_GCI_VALID",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M038_GRID_CONVERGENCE_AND_GCI.json:STREAMWISE_NX_H5E5_AOA0_CD",
+          "notes": "Self-similar 3-grid O-grid sequence was OSCILLATORY (GCI_INVALID, half-band=0.000256); streamwise monotonic GCI_fine (p=2.194) used."
+        },
+        "iter": {
+          "id": "iter",
+          "label": "Converged terminal 50-iter CD span (it=229)",
+          "valueAbs": 0.00007014811206714627,
+          "relativeToRefPct": null,
+          "provenance": "MEASURED_SOLVER_ITERATION_WINDOW",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json & M038_NUMERICAL_UNCERTAINTY_REPORT.json",
+          "notes": "Max of M040 w50 span (1.30e-5) and M038 loose-vs-tight tolerance delta (7.01e-5)."
+        },
+        "disc": {
+          "id": "disc",
+          "label": "2nd-order scheme half-spread (LUW BJ, LUW Venk, LUW+SST-TVD, TVD-VL)",
+          "valueAbs": 0.0008692073122657205,
+          "relativeToRefPct": 9.093555982176776,
+          "provenance": "MEASURED_SOLVER_SECOND_ORDER_SCHEME_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M040_DISCRETIZATION_CAUSAL_MATRIX.json (aoa0Nx40ControlledMatrix)",
+          "notes": "Half-spread of [0.01126, 0.01112, 0.01192, 0.01286]; 1st-order FOU excluded."
+        },
+        "domain": {
+          "id": "domain",
+          "label": "Farfield extent sensitivity (R=10c vs R=30c, AoA=0)",
+          "valueAbs": 0.000004912035375006021,
+          "relativeToRefPct": 0.051389200296321005,
+          "provenance": "MEASURED_SOLVER_FARFIELD_SWEEP",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "m039_evidence/phase_c/c2_aoa0_R30c.json vs c_aoa0_lud_consWallGrad.json"
+        }
+      },
+      "uNumAbs": 0.0009290160054172087,
+      "uNumPctOfSim": 9.719268273961577,
+      "dominantComponentId": "disc",
+      "gciMeta": {
+        "status": "GCI_VALID",
+        "observedOrderP": 2.193637217538574,
+        "gciFinePct": 2.922836644518174,
+        "asymptoticRatio": null,
+        "convergenceType": "MONOTONIC_CONVERGING"
+      },
+      "nonAsymptoticSensitivities": {
+        "fouVsSecondOrderAbs": 0.01944489030537859,
+        "uNumIfFouImproperlyIncludedAbs": 0.019447655600992923,
+        "fouExcludedRationale": "First-order upwind (FOU) introduces O(dx) artificial diffusion and is excluded from the primary 2nd-order LINEAR_UPWIND numerical uncertainty budget to prevent masking genuine modeling errors.",
+        "unconvergedIterationDriftAbs": null
+      }
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CD",
+      "simValue": 0.011853195547597914,
+      "formula": "U_num = sqrt(U_GCI^2 + U_iter^2 + U_disc^2 + U_domain^2)",
+      "components": {
+        "gci": {
+          "id": "gci",
+          "label": "Two-grid streamwise sensitivity (nx=40 vs nx=60, Fs=1.25)",
+          "valueAbs": 0.0008191376605089966,
+          "relativeToRefPct": 6.910690515647465,
+          "provenance": "MEASURED_SOLVER_TWO_GRID_SENSITIVITY",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M038_GRID_CONVERGENCE_AND_GCI.json:aoa4p06_nx40_vs_nx60"
+        },
+        "iter": {
+          "id": "iter",
+          "label": "Iterative tolerance sensitivity (max of M040 w50 span & M038 tol delta)",
+          "valueAbs": 0.00029316975884287853,
+          "relativeToRefPct": null,
+          "provenance": "MEASURED_SOLVER_ITERATION_WINDOW",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json & M038_NUMERICAL_UNCERTAINTY_REPORT.json"
+        },
+        "disc": {
+          "id": "disc",
+          "label": "Interpolated 2nd-order scheme half-spread proxy (between AoA=0 & AoA=10.12)",
+          "valueAbs": 0.00041656688573371537,
+          "relativeToRefPct": 3.5143846573773425,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Scaled interpolation from M040 AoA=0 & AoA=10.12 2nd-order scheme spreads"
+        },
+        "domain": {
+          "id": "domain",
+          "label": "Farfield extent sensitivity proxy (AoA=0 R=10c->30c baseline; AoA=4 sweep unrun)",
+          "valueAbs": 0.000004912035375006021,
+          "relativeToRefPct": 0.0414406001763926,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Lower-bound proxy from AoA=0 R=10c->30c sweep (lifting R sweep only executed at AoA=10.12)"
+        }
+      },
+      "uNumAbs": 0.0009646175992306772,
+      "uNumPctOfSim": 8.138038348875126,
+      "dominantComponentId": "gci",
+      "gciMeta": {
+        "status": "TWO_GRID_ONLY",
+        "observedOrderP": null,
+        "gciFinePct": null,
+        "asymptoticRatio": null,
+        "convergenceType": "TWO_GRID_REFINEMENT_ONLY"
+      },
+      "nonAsymptoticSensitivities": {
+        "fouVsSecondOrderAbs": 0.02812117955817013,
+        "uNumIfFouImproperlyIncludedAbs": 0.028134635218628683,
+        "fouExcludedRationale": "First-order upwind (FOU) introduces O(dx) artificial diffusion and is excluded from the primary 2nd-order LINEAR_UPWIND numerical uncertainty budget to prevent masking genuine modeling errors.",
+        "unconvergedIterationDriftAbs": null
+      }
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CD",
+      "simValue": 0.031144353018896863,
+      "formula": "U_num = sqrt(U_GCI^2 + U_iter^2 + U_disc^2 + U_domain^2)",
+      "components": {
+        "gci": {
+          "id": "gci",
+          "label": "Two-grid streamwise sensitivity (nx=40 vs nx=60, M038 conservative bound)",
+          "valueAbs": 0.0005,
+          "relativeToRefPct": 1.605427474112641,
+          "provenance": "MEASURED_SOLVER_TWO_GRID_SENSITIVITY",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M038_NUMERICAL_UNCERTAINTY_REPORT.json:alpha10p12.cd.uGridAbs"
+        },
+        "iter": {
+          "id": "iter",
+          "label": "Converged terminal 50-iter span at it=945 (note: unconverged it=320->945 drift=53.85 counts reported separately)",
+          "valueAbs": 0.0002,
+          "relativeToRefPct": null,
+          "provenance": "MEASURED_SOLVER_ITERATION_WINDOW",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "m040_evidence/cases/c_aoa10_lud_consWallGrad.json"
+        },
+        "disc": {
+          "id": "disc",
+          "label": "2nd-order scheme half-spread (LUW vs LUW+SST-TVD at AoA=10.12)",
+          "valueAbs": 0.0005612474180260452,
+          "relativeToRefPct": 1.8020840493475905,
+          "provenance": "MEASURED_SOLVER_SECOND_ORDER_SCHEME_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "c_aoa10_lud_consWallGrad.json vs d_aoa10_lud_sstTvd.json",
+          "notes": "If unconverged it=320 TVD-VL (CD=0.04537) is included, half-spread rises to 0.00711."
+        },
+        "domain": {
+          "id": "domain",
+          "label": "Farfield extent sensitivity (R=10c->50c radial stretching sweep at AoA=10.12)",
+          "valueAbs": 0.011282270551961258,
+          "relativeToRefPct": 36.225734228981196,
+          "provenance": "MEASURED_SOLVER_FARFIELD_SWEEP",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M038_GRID_CONVERGENCE_AND_GCI.json:farfieldExtentSweepAoa10p12"
+        }
+      },
+      "uNumAbs": 0.01130905068835988,
+      "uNumPctOfSim": 36.311721362450854,
+      "dominantComponentId": "domain",
+      "gciMeta": {
+        "status": "TWO_GRID_ONLY",
+        "observedOrderP": null,
+        "gciFinePct": null,
+        "asymptoticRatio": null,
+        "convergenceType": "TWO_GRID_REFINEMENT_ONLY"
+      },
+      "nonAsymptoticSensitivities": {
+        "fouVsSecondOrderAbs": 0.07377075342754283,
+        "uNumIfFouImproperlyIncludedAbs": 0.07463044747336689,
+        "fouExcludedRationale": "First-order upwind (FOU) introduces O(dx) artificial diffusion and is excluded from the primary 2nd-order LINEAR_UPWIND numerical uncertainty budget to prevent masking genuine modeling errors.",
+        "unconvergedIterationDriftAbs": 0.005384905503627066
+      }
+    }
+  ],
+  "liftBudgets": [
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "simValue": -0.0000371036416533087,
+      "formula": "U_num = sqrt(U_GCI^2 + U_iter^2 + U_disc^2 + U_domain^2)",
+      "components": {
+        "gci": {
+          "id": "gci",
+          "label": "Symmetry grid bound at AoA=0",
+          "valueAbs": 0.0001,
+          "relativeToRefPct": null,
+          "provenance": "MEASURED_SOLVER_TWO_GRID_SENSITIVITY",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M038_NUMERICAL_UNCERTAINTY_REPORT.json:alpha0.cl"
+        },
+        "iter": {
+          "id": "iter",
+          "label": "Converged terminal 50-iter CL span (it=229)",
+          "valueAbs": 0.00014127540637144963,
+          "relativeToRefPct": null,
+          "provenance": "MEASURED_SOLVER_ITERATION_WINDOW",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json"
+        },
+        "disc": {
+          "id": "disc",
+          "label": "2nd-order CL spread at symmetric AoA=0",
+          "valueAbs": 0.0000047637873943272756,
+          "relativeToRefPct": null,
+          "provenance": "MEASURED_SOLVER_SECOND_ORDER_SCHEME_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M040 aoa0 scheme matrix"
+        },
+        "domain": {
+          "id": "domain",
+          "label": "Non-lifting farfield domain sensitivity",
+          "valueAbs": 0,
+          "relativeToRefPct": null,
+          "provenance": "NOT_APPLICABLE_NON_LIFTING",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "Symmetric non-lifting airfoil (zero bound circulation)"
+        }
+      },
+      "uNumAbs": 0.00017315147737099034,
+      "uNumPctOfSim": 466.6697651645459,
+      "dominantComponentId": "iter",
+      "gciMeta": {
+        "status": "TWO_GRID_ONLY",
+        "observedOrderP": null,
+        "gciFinePct": null,
+        "asymptoticRatio": null,
+        "convergenceType": "SYMMETRY_ZERO_LIFT"
+      },
+      "nonAsymptoticSensitivities": {
+        "fouVsSecondOrderAbs": null,
+        "uNumIfFouImproperlyIncludedAbs": null,
+        "fouExcludedRationale": "First-order upwind (FOU) introduces O(dx) artificial diffusion and is excluded from the primary 2nd-order LINEAR_UPWIND numerical uncertainty budget to prevent masking genuine modeling errors.",
+        "unconvergedIterationDriftAbs": null
+      }
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "observable": "CL",
+      "simValue": 0.46212241278376665,
+      "formula": "U_num = sqrt(U_GCI^2 + U_iter^2 + U_disc^2 + U_domain^2)",
+      "components": {
+        "gci": {
+          "id": "gci",
+          "label": "Two-grid streamwise CL sensitivity (nx=40 vs nx=60)",
+          "valueAbs": 0.01430300137386202,
+          "relativeToRefPct": 3.0950676656651557,
+          "provenance": "MEASURED_SOLVER_TWO_GRID_SENSITIVITY",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M038_NUMERICAL_UNCERTAINTY_REPORT.json:alpha4p06.cl"
+        },
+        "iter": {
+          "id": "iter",
+          "label": "Iterative tolerance CL sensitivity",
+          "valueAbs": 0.001783301774923085,
+          "relativeToRefPct": null,
+          "provenance": "MEASURED_SOLVER_ITERATION_WINDOW",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json"
+        },
+        "disc": {
+          "id": "disc",
+          "label": "Scheme CL sensitivity proxy (AoA=4.06)",
+          "valueAbs": 0.003575750343465505,
+          "relativeToRefPct": 0.7737669164162889,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Proxy at 25% of two-grid CL sensitivity"
+        },
+        "domain": {
+          "id": "domain",
+          "label": "Farfield lifting circulation sensitivity proxy (unrun at AoA=4.06)",
+          "valueAbs": 0.012947973978581476,
+          "relativeToRefPct": 2.801849384578542,
+          "provenance": "ASSUMED_CONSERVATIVE_GUM_BOUND",
+          "isPublishedOrMeasured": false,
+          "sourceRef": "Scaled linearly by CL/CL_10 from AoA=10.12 R=10c->50c sweep"
+        }
+      },
+      "uNumAbs": 0.01970258953005821,
+      "uNumPctOfSim": 4.263500099761948,
+      "dominantComponentId": "gci",
+      "gciMeta": {
+        "status": "TWO_GRID_ONLY",
+        "observedOrderP": null,
+        "gciFinePct": null,
+        "asymptoticRatio": null,
+        "convergenceType": "TWO_GRID_REFINEMENT_ONLY"
+      },
+      "nonAsymptoticSensitivities": {
+        "fouVsSecondOrderAbs": null,
+        "uNumIfFouImproperlyIncludedAbs": null,
+        "fouExcludedRationale": "First-order upwind (FOU) introduces O(dx) artificial diffusion and is excluded from the primary 2nd-order LINEAR_UPWIND numerical uncertainty budget to prevent masking genuine modeling errors.",
+        "unconvergedIterationDriftAbs": null
+      }
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "observable": "CL",
+      "simValue": 1.1435316052317932,
+      "formula": "U_num = sqrt(U_GCI^2 + U_iter^2 + U_disc^2 + U_domain^2)",
+      "components": {
+        "gci": {
+          "id": "gci",
+          "label": "Two-grid streamwise CL sensitivity (nx=40 vs nx=60)",
+          "valueAbs": 0.06579680227127904,
+          "relativeToRefPct": 5.7538245528370915,
+          "provenance": "MEASURED_SOLVER_TWO_GRID_SENSITIVITY",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M038_NUMERICAL_UNCERTAINTY_REPORT.json:alpha10p12.cl"
+        },
+        "iter": {
+          "id": "iter",
+          "label": "Converged terminal 50-iter CL span at it=945",
+          "valueAbs": 0.002,
+          "relativeToRefPct": null,
+          "provenance": "MEASURED_SOLVER_ITERATION_WINDOW",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "m040_evidence/cases/c_aoa10_lud_consWallGrad.json"
+        },
+        "disc": {
+          "id": "disc",
+          "label": "2nd-order CL half-spread (LUW vs LUW+SST-TVD at AoA=10.12)",
+          "valueAbs": 0.005132406473354223,
+          "relativeToRefPct": 0.44882069283199977,
+          "provenance": "MEASURED_SOLVER_SECOND_ORDER_SCHEME_SPREAD",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "c_aoa10_lud_consWallGrad.json vs d_aoa10_lud_sstTvd.json"
+        },
+        "domain": {
+          "id": "domain",
+          "label": "Farfield extent sensitivity (R=10c->50c at AoA=10.12)",
+          "valueAbs": 0.032040033243648125,
+          "relativeToRefPct": 2.801849384578542,
+          "provenance": "MEASURED_SOLVER_FARFIELD_SWEEP",
+          "isPublishedOrMeasured": true,
+          "sourceRef": "M038_GRID_CONVERGENCE_AND_GCI.json:farfieldExtentSweepAoa10p12"
+        }
+      },
+      "uNumAbs": 0.07339022084438496,
+      "uNumPctOfSim": 6.417856796315551,
+      "dominantComponentId": "gci",
+      "gciMeta": {
+        "status": "TWO_GRID_ONLY",
+        "observedOrderP": null,
+        "gciFinePct": null,
+        "asymptoticRatio": null,
+        "convergenceType": "TWO_GRID_REFINEMENT_ONLY"
+      },
+      "nonAsymptoticSensitivities": {
+        "fouVsSecondOrderAbs": null,
+        "uNumIfFouImproperlyIncludedAbs": null,
+        "fouExcludedRationale": "First-order upwind (FOU) introduces O(dx) artificial diffusion and is excluded from the primary 2nd-order LINEAR_UPWIND numerical uncertainty budget to prevent masking genuine modeling errors.",
+        "unconvergedIterationDriftAbs": null
+      }
+    }
+  ],
+  "limitations": [
+    "Self-similar 3-grid O-grid GCI at AoA=0 was OSCILLATORY (GCI_INVALID) across buffer-layer y+; streamwise monotonic GCI_fine (p=2.194) is used.",
+    "AoA=4.06 and AoA=10.12 only have two-grid streamwise refinements (no 3-grid asymptotic GCI).",
+    "1st-order FOU vs 2nd-order LUW difference (194 counts at AoA=0, 738 counts at AoA=10.12) is explicitly excluded from primary U_num to avoid artificially masking model error."
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "mission": "M042",
+  "timestampIso": "2027-01-01T08:45:22.542Z",
+  "summary": {
+    "totalSuites": 11,
+    "totalTests": 76,
+    "passed": 75,
+    "failed": 1,
+    "behavioralRegressions": 0,
+    "expectedSealedHashSupersessions": 1
+  },
+  "suites": [
+    {
+      "file": "Phase4Mission025MeshAcceptanceFailClosed.test.ts",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "file": "Phase4Mission030GciContract.test.ts",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "file": "Phase4Mission031CallerMigration.test.ts",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "Phase4Mission032MeshSelfSimilarity.test.ts",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "file": "Phase4Mission035Remediation.test.ts",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "Phase4Mission036PhysicalValidation.test.ts",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "file": "Phase4Mission037NearWallAndTrailingEdge.test.ts",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "file": "Phase4Mission038PhysicalValidationClosure.test.ts",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "Phase4Mission040NumericalRemediation.test.ts",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "Phase4Mission041UncertaintyQuantification.test.ts",
+      "status": "failed",
+      "passed": 5,
+      "failed": 1
+    },
+    {
+      "file": "Phase4Mission042TransitionModel.test.ts",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0
+    }
+  ],
+  "failures": [
+    {
+      "file": "Phase4Mission041UncertaintyQuantification.test.ts",
+      "name": "Phase 4 Mission M041 — Honest Uncertainty Quantification & Validation Reframing M41-06: Persisted M041 deliverables, manifests, TE correction, and M040 frozen invariants verify cleanly",
+      "classification": "EXPECTED_SEALED_HASH_SUPERSESSION_AUTHORIZED_M042_WIRING",
+      "detail": "AssertionError: M040 sealed hash altered: src/engine/cfd3d/Fvm3DNavierStokesSolver.ts: expected '2844f59aa578edda2d2b811f677d2103086e7…' to be 'cced3b72e10351f8c4e4ba5bdae20ec08822f…' // Object.is equality\n    at /app/applet/src/engine/validation/__tests__/Pha"
+    }
+  ]
+}

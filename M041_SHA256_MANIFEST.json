@@ -1,0 +1,108 @@
+{
+  "mission": "M041",
+  "missionId": "CFD-CLOSURE-REMEDIATION-006",
+  "missionTitle": "HONEST UNCERTAINTY QUANTIFICATION & VALIDATION REFRAMING",
+  "deliverable": "M041_SHA256_MANIFEST.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db",
+  "predecessor": "M040",
+  "runId": "M041-UQ-2027-01-01T08-16-58-024Z",
+  "timestampIso": "2027-01-01T08:16:58.024Z",
+  "inputHashes": {
+    "M040_SHA256_MANIFEST.json": "59fc0d38381bc1751ff75a667b6d9b17a0270a51b205eadf0c7b04bf1b64c587",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json": "92bbabcad972f105ab1c701bd63ff2ea51a5a1e569b7e131ac441145bfd67f1f",
+    "M038_GRID_CONVERGENCE_AND_GCI.json": "652dca4045017222c2026e8baec60462cc9dd55405b77ba16f7850e68c4f67af",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json": "ff96eeffb92af73a4a13e5bf046b03db59f2a77102f983d47e433c77d0e683a3",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json": "5d86db7ac850eb224e9cd8bd7f7960b71bb6437af2a8b2ac7b60536247696a94",
+    "M038_CP_COMPARISON.json": "5d7c91b32fecbb40fbb12221d8c90b37b4ee2cb5a714b79c6e7720becffbeb17",
+    "M038_FORCE_COMPARISON_TABLES.json": "6361470c37cc5595cc7b0df52bcc3758a5e2e7edd9d2f76ca8332943b1ca9be7",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json": "c6026f7b55c1b9315da552215f581f381a2fabbdf1fa8b2cb3338c04fdc942a4",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json": "1933db7e50647ce968e2be2999bb85e2e75d55e92ccf6a6385e975c39892b1dd",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json": "8d11aca639636352b2e0df9e598c75cce78442b264151d7f1e3cb957cb287346",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db"
+  },
+  "evidenceReferences": [
+    "M040_SHA256_MANIFEST.json",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+    "M038_GRID_CONVERGENCE_AND_GCI.json",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json",
+    "M038_CP_COMPARISON.json",
+    "M038_FORCE_COMPARISON_TABLES.json",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts"
+  ],
+  "status": "MANIFEST_SEALED",
+  "entryCount": 13,
+  "manifestSha256": "d4693436384c05e9f1e9e7877e197b2961c691bc389f3887261da5bdb32f6217",
+  "entries": [
+    {
+      "path": "M041_BASELINE_RECOVERY.json",
+      "sha256": "bc3ea5cd8b283178fe1c80c4323c2f90f96e7922605323b62b67927805ae731a",
+      "bytes": 6604
+    },
+    {
+      "path": "M041_NUMERICAL_UNCERTAINTY_BUDGET.json",
+      "sha256": "6b2ee7f516d5f091752c965ec0c1bf37e477960039b1842f30350779140cafa5",
+      "bytes": 20417
+    },
+    {
+      "path": "M041_REFERENCE_UNCERTAINTY_BUDGET.json",
+      "sha256": "5d28d22c31aac861cf87e890463aa9905adaff2cfba1ac45ca9d17ea2b69e284",
+      "bytes": 42710
+    },
+    {
+      "path": "M041_COMBINED_UNCERTAINTY_COMPARISON.json",
+      "sha256": "790a9925e33ae620875c4fa5a06b5d4af02227d16a1d9f41632d29629060f3d7",
+      "bytes": 43364
+    },
+    {
+      "path": "M041_NEW_VALIDATION_TAXONOMY.json",
+      "sha256": "f36e238e451e4eb8f8ebf24b5e988356ed7bafddcd5b70b332cecb3fb2f3cfb6",
+      "bytes": 7865
+    },
+    {
+      "path": "M041_REAL_GAP_ANALYSIS.json",
+      "sha256": "83ad62a78df767be926d3f304082e0fd1bfd09552a662aa4535adc5aee9910b7",
+      "bytes": 8833
+    },
+    {
+      "path": "M041_RECOMMENDATION.md",
+      "sha256": "ccdec05946140d835b5bbc127ba5bcdbd8e1d873e51722fdde894f997a46fc51",
+      "bytes": 3442
+    },
+    {
+      "path": "M041_STATE_SNAPSHOT.md",
+      "sha256": "c2239772bfbb358228ee8402349b5358563913db502d59f0c2bff3e429fcc7f0",
+      "bytes": 1208
+    },
+    {
+      "path": "M041_READBACK.md",
+      "sha256": "dc2b06541a8a749d2fc41c8af640784dee7cfaa1ec35c8da0932af4e17c205c7",
+      "bytes": 1302
+    },
+    {
+      "path": "SECP-PHASE4-CFD-M041-REPORT.md",
+      "sha256": "3147ae48a23f186a8fa28f4c5ef0cfdeeef4154f19388ed8385a7f8d6d6e7210",
+      "bytes": 4249
+    },
+    {
+      "path": "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts",
+      "sha256": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db",
+      "bytes": 17567
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission041UncertaintyQuantification.test.ts",
+      "sha256": "67fbfb0306beb14a1afe476e0dbfc561c767843086d06a5e8933394783f39af6",
+      "bytes": 14245
+    },
+    {
+      "path": "scripts/cfd/m041_build_deliverables.ts",
+      "sha256": "cfa2fac0c384bde93c390060b400a40281f7316bb12eeaa36d452640a31ca67b",
+      "bytes": 63636
+    }
+  ]
+}

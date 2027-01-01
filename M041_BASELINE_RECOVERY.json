@@ -1,0 +1,129 @@
+{
+  "mission": "M041",
+  "missionId": "CFD-CLOSURE-REMEDIATION-006",
+  "missionTitle": "HONEST UNCERTAINTY QUANTIFICATION & VALIDATION REFRAMING",
+  "deliverable": "M041_BASELINE_RECOVERY.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db",
+  "predecessor": "M040",
+  "runId": "M041-UQ-2027-01-01T08-16-58-024Z",
+  "timestampIso": "2027-01-01T08:16:58.024Z",
+  "inputHashes": {
+    "M040_SHA256_MANIFEST.json": "59fc0d38381bc1751ff75a667b6d9b17a0270a51b205eadf0c7b04bf1b64c587",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json": "92bbabcad972f105ab1c701bd63ff2ea51a5a1e569b7e131ac441145bfd67f1f",
+    "M038_GRID_CONVERGENCE_AND_GCI.json": "652dca4045017222c2026e8baec60462cc9dd55405b77ba16f7850e68c4f67af",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json": "ff96eeffb92af73a4a13e5bf046b03db59f2a77102f983d47e433c77d0e683a3",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json": "5d86db7ac850eb224e9cd8bd7f7960b71bb6437af2a8b2ac7b60536247696a94",
+    "M038_CP_COMPARISON.json": "5d7c91b32fecbb40fbb12221d8c90b37b4ee2cb5a714b79c6e7720becffbeb17",
+    "M038_FORCE_COMPARISON_TABLES.json": "6361470c37cc5595cc7b0df52bcc3758a5e2e7edd9d2f76ca8332943b1ca9be7",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json": "c6026f7b55c1b9315da552215f581f381a2fabbdf1fa8b2cb3338c04fdc942a4",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json": "1933db7e50647ce968e2be2999bb85e2e75d55e92ccf6a6385e975c39892b1dd",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json": "8d11aca639636352b2e0df9e598c75cce78442b264151d7f1e3cb957cb287346",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db"
+  },
+  "evidenceReferences": [
+    "M040_SHA256_MANIFEST.json",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+    "M038_GRID_CONVERGENCE_AND_GCI.json",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json",
+    "M038_CP_COMPARISON.json",
+    "M038_FORCE_COMPARISON_TABLES.json",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts"
+  ],
+  "status": "BASELINE_VERIFIED_BIT_FOR_BIT",
+  "m040ManifestVerification": {
+    "totalEntries": 55,
+    "verifiedOk": 55,
+    "mismatches": 0,
+    "manifestSha256": "738341c3f11b075fc22c57d48c4bf41bd3283019d30fa61dc876fe945433e97b"
+  },
+  "m040IndependentAudit": {
+    "status": "INDEPENDENT_NUMERICAL_VERIFICATION_PASSED",
+    "casesVerified": 16,
+    "allHashesOk": true,
+    "maxRelativeSurfaceClosure": 1.4955357143595686e-17,
+    "maxAbsCdPressureDiffVsAudit": 5.898059818321144e-17
+  },
+  "primarySixCaseVerification": [
+    {
+      "caseId": "b_aoa0_nx40_lud_it500",
+      "path": "m040_evidence/cases/b_aoa0_nx40_lud_it500.json",
+      "sha256": "7807b0be77fcc328bc9a81f6f66e658dfee242137e3a60b07eeda6268bb8ef5c",
+      "manifestMatch": true,
+      "bitForBitDelta": 0
+    },
+    {
+      "caseId": "b_aoa0_nx60_sharp_lud_it500",
+      "path": "m040_evidence/cases/b_aoa0_nx60_sharp_lud_it500.json",
+      "sha256": "f74399fcf8967b325a6c9fe137fce55154140f7b9fa7e34b9e38eaacb01dc7b2",
+      "manifestMatch": true,
+      "bitForBitDelta": 0
+    },
+    {
+      "caseId": "b_aoa10_nx40_lud_it1000",
+      "path": "m040_evidence/cases/b_aoa10_nx40_lud_it1000.json",
+      "sha256": "d1c7391143013f3aa7c8c960785711064be12c7ade682300ff4caff544c63cb0",
+      "manifestMatch": true,
+      "bitForBitDelta": 0
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "path": "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+      "sha256": "8d11aca639636352b2e0df9e598c75cce78442b264151d7f1e3cb957cb287346",
+      "manifestMatch": true,
+      "bitForBitDelta": 0
+    },
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "path": "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+      "sha256": "c6026f7b55c1b9315da552215f581f381a2fabbdf1fa8b2cb3338c04fdc942a4",
+      "manifestMatch": true,
+      "bitForBitDelta": 0
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "path": "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json",
+      "sha256": "1933db7e50647ce968e2be2999bb85e2e75d55e92ccf6a6385e975c39892b1dd",
+      "manifestMatch": true,
+      "bitForBitDelta": 0
+    }
+  ],
+  "frozenInvariantVerification": {
+    "allPreserved": true,
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "frozenSourceHashes": {
+      "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": {
+        "expected": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+        "actual": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+        "match": true
+      },
+      "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": {
+        "expected": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+        "actual": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+        "match": true
+      },
+      "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": {
+        "expected": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+        "actual": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+        "match": true
+      }
+    }
+  },
+  "currentSourceHashes": {
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "cced3b72e10351f8c4e4ba5bdae20ec08822f9fc2502f437df476089317753f0",
+    "src/engine/cfd3d/Fvm3DTypes.ts": "ed239d6bed382640d81ea8797d14c0e5ed9f3cc930ce6cadae9c8fc559bc2d48",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db",
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6"
+  },
+  "verificationMethodNote": "Verified all 55 sealed M040 artifacts and 6 primary cases bit-for-bit against M040_SHA256_MANIFEST.json without mutating or overwriting any M040 artifact."
+}

@@ -1,0 +1,55 @@
+{
+  "mission": "M042-G",
+  "timestampIso": "2027-01-01T14:07:12.508Z",
+  "m042fManifestVerification": {
+    "total": 38,
+    "ok": 38,
+    "bad": 0,
+    "mismatches": []
+  },
+  "m042fManifestSha256": "fd4c53dd904b611d3a0da9d0a9f8b0ad459d08616c58c4249eacd8396b81e61d",
+  "priorManifestsIntact": {
+    "m040": true,
+    "m041": true,
+    "m042": true,
+    "m042e": true,
+    "m41_06": true
+  },
+  "priorManifestSha256s": {
+    "m040": "59fc0d38381bc1751ff75a667b6d9b17a0270a51b205eadf0c7b04bf1b64c587",
+    "m041": "46111c39f62df6e0225c864599a58036789779f82d07227356dcf9ef7202ad50",
+    "m042": "904155c3a26cf21da02f54bdacc347633ebba1cbe5901d82b51881f3a4162748",
+    "m042c": "ab75f5cf87aeb060a250fb197c77640a233816db7730b3c42bd685ee7f9e5127",
+    "m042d": "d781c6e3559805981aab407158069fe44eede7b92e678999b1736644717be2b6",
+    "m042e": "1c936d165e865b43e01350838d077dc613a2514bd2f3cd5c6e2f99954526523c",
+    "m042f": "fd4c53dd904b611d3a0da9d0a9f8b0ad459d08616c58c4249eacd8396b81e61d",
+    "m41HistoricalTest": "67fbfb0306beb14a1afe476e0dbfc561c767843086d06a5e8933394783f39af6"
+  },
+  "protectedFilesIntact": {
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": true,
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": true,
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": true,
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": true,
+    "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts": true
+  },
+  "m042eAndM042fModifiedTrackedFiles": {
+    "src/engine/cfd3d/solvers/rans/GammaReThetatModel.ts": "5d913e5713a8627a17ee0857ef1a6c79eddbccfa06960f2524f444914bc3b35b",
+    "src/engine/cfd3d/solvers/rans/GammaReThetatCorrelations.ts": "9bc0e8d40d21ed3abbcefe2943c0bc7b6d563531b7cc0721304e542c02914e44",
+    "src/engine/cfd3d/solvers/rans/GammaReThetatConstants.ts": "687d9ef9ba15320bfe9523ea0838959ebba26e5963abd36bd49731467f20a59b",
+    "src/engine/cfd3d/solvers/rans/GammaReThetatState.ts": "252908c5949d84ba25bb82ab63f3915e5a78a1878bcfa2cb50d723afc3b816cf",
+    "src/engine/cfd3d/solvers/rans/GammaReThetatVerifier.ts": "43a76ac16371a24795e2de385f5f6159896e38b5e716e18341a23806159d68f6",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts": "ecf2b3dba5a7e4b5c79cd1bc1d0c321818a8c77e255a3a6c35bece2bb2fe1f76",
+    "src/engine/validation/__tests__/Phase4Mission042ERemediation.test.ts": "c3c394db1e083aeee6f1ec1d05e7d549564f34d6a988ed49334141f214614248",
+    "src/engine/validation/__tests__/Phase4Mission042FRemediation.test.ts": "5c532ef39c93d6c836374520f3b406eb3fd087226cb84e594ee2a6550b4eb6cf",
+    "scripts/cfd/m042f_run_aoa10_study.ts": "64115cb88bb1f9cbfd0bdc190775f124dcdbc838dac1c6a23da436c714d2edf7",
+    "scripts/cfd/m042f_run_ablation.ts": "f9bad62d2f9b814b8051d1162a33652160789871f207e8c3592f58d0e93fe74b"
+  },
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "defaultTurbulenceModel": "SST_K_OMEGA",
+    "ogridDefaultLimitsUnchanged": true
+  }
+}

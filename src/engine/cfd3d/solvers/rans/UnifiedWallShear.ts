@@ -156,7 +156,7 @@ export function isWallBoundaryType(boundaryType?: BoundaryType3D): boolean {
 }
 
 export function resolveEffectiveWallTreatmentMode(
-  turbulenceScheme: 'LAMINAR' | 'K_EPSILON' | 'SST_K_OMEGA',
+  turbulenceScheme: 'LAMINAR' | 'K_EPSILON' | 'SST_K_OMEGA' | 'GAMMA_RETHETA_SST',
   useTurbulenceModel: boolean,
   requestedWallTreatment?: 'LOG_LAW_WALL_FUNCTIONS' | 'WALL_RESOLVED_LOW_RE' | 'AUTOMATIC_ALL_YPLUS'
 ): WallTreatmentMode {

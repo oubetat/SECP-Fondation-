@@ -1,0 +1,117 @@
+{
+  "mission": "M042-C",
+  "timestampIso": "2027-01-01T09:28:28.184Z",
+  "verdict": "M042_COMPLETION_VERIFIED_NUMERICAL_REMEDIATION_PARTIAL",
+  "entryCount": 20,
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "defaultTurbulenceModel": "SST_K_OMEGA",
+    "ogridDefaultLimitsUnchanged": true
+  },
+  "entries": [
+    {
+      "path": "m042c_evidence/M042-C_AOA10_ROOT_CAUSE_REPORT.md",
+      "sha256": "448542cc5a19869ac8b50a68d245e15df153146081905deca32e41cc7d4f666d",
+      "sizeBytes": 3785
+    },
+    {
+      "path": "m042c_evidence/M042-C_BASELINE_MANIFEST.json",
+      "sha256": "a81734d1d70ad74efcd5c60c817886a66e19087797daeba55eab2b92c9ef21a1",
+      "sizeBytes": 1681
+    },
+    {
+      "path": "m042c_evidence/M042-C_CHANGELOG.md",
+      "sha256": "5eb012e6e182c4ff95c3871d2c8b088931fd5ec3f13b7b1befb62334f69c06b8",
+      "sizeBytes": 3865
+    },
+    {
+      "path": "m042c_evidence/M042-C_EQUATION_AUDIT.md",
+      "sha256": "9bb5b077ad3be30b80822ead91cdf2c7bab8673852fc8828cab1e8b1cb122d1f",
+      "sizeBytes": 4131
+    },
+    {
+      "path": "m042c_evidence/M042-C_MESH_CONVERGENCE_REPORT.md",
+      "sha256": "5a61084439e84bd06743ff1380bc34fa9b428ae16f11dafda84c7da998cff2b4",
+      "sizeBytes": 3595
+    },
+    {
+      "path": "m042c_evidence/M042-C_NX60_DRAG_AUDIT.md",
+      "sha256": "7b24fe8d96e323f72c158752725f443e2ebfd4bb125ad6460bea9d5ab6c550bb",
+      "sizeBytes": 3744
+    },
+    {
+      "path": "m042c_evidence/M042-C_REGRESSION_REPORT.md",
+      "sha256": "645716d0821cc9b0b5d1fd1595e7696143a3b59ce3bd12ac66db3f569701026e",
+      "sizeBytes": 5202
+    },
+    {
+      "path": "m042c_evidence/cases/c_aoa0_grt_classic_nx40_it250.json",
+      "sha256": "56994da08b2ebd48e49e2eebbd30587d42049166e0f4de3ec2689f709ca92143",
+      "sizeBytes": 2757
+    },
+    {
+      "path": "m042c_evidence/cases/c_aoa0_grt_sharp_nx60.json",
+      "sha256": "57f5aea90b30028f8789aa2fa7384beae9913ed25d75eedb21609041695c7437",
+      "sizeBytes": 2748
+    },
+    {
+      "path": "m042c_evidence/cases/c_aoa10_grt_nx40.json",
+      "sha256": "ed0b71e3d54af9fec196db81a397132825b545759a81bbceed02e709189d4eb5",
+      "sizeBytes": 2744
+    },
+    {
+      "path": "m042c_evidence/cases/c_mesh_grt_nx28.json",
+      "sha256": "7f131c76fc0f53b3399e8015eed03efdc9a39bf27c9283bdde47422b338009ca",
+      "sizeBytes": 2745
+    },
+    {
+      "path": "m042c_evidence/cases/c_mesh_grt_nx40.json",
+      "sha256": "a830c2f8bde8de4fa634a8704ccecfea2426b66835547ae4c8cc377342f86077",
+      "sizeBytes": 2703
+    },
+    {
+      "path": "m042c_evidence/cases/c_mesh_grt_nx60.json",
+      "sha256": "aabb4e0595cdf0fd2eaf95a9d3f8c4c86d62910035c60bbea44bab5cc6be935b",
+      "sizeBytes": 2680
+    },
+    {
+      "path": "m042c_evidence/cases/c_wt_h5e5_auto.json",
+      "sha256": "ee6bfae7fda7c0601009285f74d78c8c817e08b28317622518c6362824fbab8f",
+      "sizeBytes": 2665
+    },
+    {
+      "path": "m042c_evidence/cases/c_wt_h5e5_loglaw.json",
+      "sha256": "148d2065fa9b5a3d8ea0ba94876f82e90a2ebb93b9a2d8678c05ecc07bce2951",
+      "sizeBytes": 2678
+    },
+    {
+      "path": "m042c_evidence/cases/c_wt_h5e5_lowre.json",
+      "sha256": "b2f5f4a8df6f3b772af67bd04bd8eff90a5408e78ba164445eba8477969a293a",
+      "sizeBytes": 2664
+    },
+    {
+      "path": "scripts/cfd/m042c_run_verification.ts",
+      "sha256": "73cef998fb5915de303e66083f5ab5b73896e39337a1ea4cdfe8f0c3a52b2d7d",
+      "sizeBytes": 10203
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "sha256": "ecf2b3dba5a7e4b5c79cd1bc1d0c321818a8c77e255a3a6c35bece2bb2fe1f76",
+      "sizeBytes": 251110
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatCorrelations.ts",
+      "sha256": "94cdabd8bf01883de13b1a2a9c8964f778d8b304c798011689183bbe985aebf9",
+      "sizeBytes": 8884
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission042CRemediation.test.ts",
+      "sha256": "dbf3151cd2fe310acab0b569817c199efb7cb5c94d686c8d115ac0340d028119",
+      "sizeBytes": 8721
+    }
+  ],
+  "manifestSha256": "5210fc4a926ae0003cc79ccf2de3f59622309eeb8cb8747041e76d5a6a805103"
+}

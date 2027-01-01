@@ -1,0 +1,48 @@
+{
+  "mission": "M042-C",
+  "timestampIso": "2027-01-01T09:12:03.774Z",
+  "m042ManifestVerification": {
+    "ok": 34,
+    "bad": 0,
+    "total": 34,
+    "manifestSha256": "f9b69d92c8a376d3c677c5fa77241c09d84c8ba8c0abbd26d4534cb967acd60c",
+    "mismatches": []
+  },
+  "m040ManifestSha256": "59fc0d38381bc1751ff75a667b6d9b17a0270a51b205eadf0c7b04bf1b64c587",
+  "m041ManifestSha256": "46111c39f62df6e0225c864599a58036789779f82d07227356dcf9ef7202ad50",
+  "m042ManifestFileSha256": "904155c3a26cf21da02f54bdacc347633ebba1cbe5901d82b51881f3a4162748",
+  "m042ForensicReportSha256": "7cbaa587557f9212d3f918a7bb11dc8b1619deaf0b5aa721d3417fd78c930dba",
+  "m041SupersessionRecordSha256": "14b81807e44bfef18d850ca700eb0807f168864cf8192a92fb20ccc17156d686",
+  "m041HistoricalTestSha256": "67fbfb0306beb14a1afe476e0dbfc561c767843086d06a5e8933394783f39af6",
+  "protectedFrozenFiles": [
+    {
+      "path": "src/engine/cfd3d/qualification/ProductionQualificationGate.ts",
+      "ok": true
+    },
+    {
+      "path": "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts",
+      "ok": true
+    },
+    {
+      "path": "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts",
+      "ok": true
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts",
+      "ok": true
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts",
+      "ok": true
+    }
+  ],
+  "allProtectedIntact": true,
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "defaultTurbulenceModel": "SST_K_OMEGA",
+    "ogridDefaultLimitsUnchanged": true
+  }
+}

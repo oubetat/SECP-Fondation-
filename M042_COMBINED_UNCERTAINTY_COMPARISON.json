@@ -1,0 +1,49 @@
+{
+  "mission": "M042",
+  "timestampIso": "2027-01-01T08:42:05.060Z",
+  "predecessorM041Verdict": "CFD_HAS_REAL_PHYSICAL_GAP",
+  "m042Verdict": "GAMMA_RETHETA_TRANSITION_IMPLEMENTED_PARTIAL",
+  "tier": "PUBLISHED_REPEAT_PLUS_GRIT_SPREAD",
+  "m041BaselineComparisonCount": 12,
+  "pairedUncertaintyTables": [
+    {
+      "aoaDeg": 0,
+      "ladsonRefCD": 0.008076666666666668,
+      "sstCD": 0.011273527608331418,
+      "grtCD": 0.008312487737062675,
+      "dCdCounts": -29.610398712687434,
+      "sstAbsEOverURef": 15.673900311337674,
+      "grtAbsEOverURef": 1.1562079227553657,
+      "sstAbsEOverUVal": 3.361077092651806,
+      "grtAbsEOverUVal": 0.2479347122492916,
+      "grtWithin2xURef": true,
+      "grtNumericallyMasked": false
+    },
+    {
+      "aoaDeg": 4.06,
+      "ladsonRefCD": 0.008386666666666667,
+      "sstCD": 0.015006153000168445,
+      "grtCD": 0.012672830612961912,
+      "dCdCounts": -23.33322387206533,
+      "sstAbsEOverURef": 17.346278733042645,
+      "grtAbsEOverURef": 11.231837451143122,
+      "sstAbsEOverUVal": 6.38109969604864,
+      "grtAbsEOverUVal": 4.131806922313042,
+      "grtWithin2xURef": false,
+      "grtNumericallyMasked": false
+    },
+    {
+      "aoaDeg": 10.12,
+      "ladsonRefCD": 0.011803333333333332,
+      "sstCD": 0.022258972883333075,
+      "grtCD": 0.11758841508405375,
+      "dCdCounts": 953.2944220072068,
+      "sstAbsEOverURef": 38.85807836392586,
+      "grtAbsEOverURef": 393.1471601279425,
+      "sstAbsEOverUVal": 0.9242757568341781,
+      "grtAbsEOverUVal": 9.35137310628836,
+      "grtWithin2xURef": false,
+      "grtNumericallyMasked": false
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "mission": "M042",
+  "timestampIso": "2027-01-01T08:45:22.542Z",
+  "newSourceFiles": [
+    "src/engine/cfd3d/solvers/rans/GammaReThetatConstants.ts",
+    "src/engine/cfd3d/solvers/rans/GammaReThetatCorrelations.ts",
+    "src/engine/cfd3d/solvers/rans/GammaReThetatState.ts",
+    "src/engine/cfd3d/solvers/rans/GammaReThetatVerifier.ts",
+    "src/engine/cfd3d/solvers/rans/GammaReThetatModel.ts"
+  ],
+  "modifiedSourceFiles": [
+    "src/engine/cfd3d/Fvm3DTypes.ts",
+    "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+    "src/engine/cfd3d/solvers/rans/RansSolverTypes.ts",
+    "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts"
+  ],
+  "testFile": "src/engine/validation/__tests__/Phase4Mission042TransitionModel.test.ts",
+  "validationScript": "scripts/cfd/m042_run_validation.ts",
+  "frozenSourceUntouched": true,
+  "defaultTurbulenceModel": "SST_K_OMEGA",
+  "optInTurbulenceModel": "GAMMA_RETHETA_SST"
+}

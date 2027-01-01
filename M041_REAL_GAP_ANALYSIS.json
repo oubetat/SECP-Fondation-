@@ -1,0 +1,143 @@
+{
+  "mission": "M041",
+  "missionId": "CFD-CLOSURE-REMEDIATION-006",
+  "missionTitle": "HONEST UNCERTAINTY QUANTIFICATION & VALIDATION REFRAMING",
+  "deliverable": "M041_REAL_GAP_ANALYSIS.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db",
+  "predecessor": "M040",
+  "runId": "M041-UQ-2027-01-01T08-16-58-024Z",
+  "timestampIso": "2027-01-01T08:16:58.024Z",
+  "inputHashes": {
+    "M040_SHA256_MANIFEST.json": "59fc0d38381bc1751ff75a667b6d9b17a0270a51b205eadf0c7b04bf1b64c587",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json": "92bbabcad972f105ab1c701bd63ff2ea51a5a1e569b7e131ac441145bfd67f1f",
+    "M038_GRID_CONVERGENCE_AND_GCI.json": "652dca4045017222c2026e8baec60462cc9dd55405b77ba16f7850e68c4f67af",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json": "ff96eeffb92af73a4a13e5bf046b03db59f2a77102f983d47e433c77d0e683a3",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json": "5d86db7ac850eb224e9cd8bd7f7960b71bb6437af2a8b2ac7b60536247696a94",
+    "M038_CP_COMPARISON.json": "5d7c91b32fecbb40fbb12221d8c90b37b4ee2cb5a714b79c6e7720becffbeb17",
+    "M038_FORCE_COMPARISON_TABLES.json": "6361470c37cc5595cc7b0df52bcc3758a5e2e7edd9d2f76ca8332943b1ca9be7",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json": "c6026f7b55c1b9315da552215f581f381a2fabbdf1fa8b2cb3338c04fdc942a4",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json": "1933db7e50647ce968e2be2999bb85e2e75d55e92ccf6a6385e975c39892b1dd",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json": "8d11aca639636352b2e0df9e598c75cce78442b264151d7f1e3cb957cb287346",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db"
+  },
+  "evidenceReferences": [
+    "M040_SHA256_MANIFEST.json",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+    "M038_GRID_CONVERGENCE_AND_GCI.json",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json",
+    "M038_CP_COMPARISON.json",
+    "M038_FORCE_COMPARISON_TABLES.json",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts"
+  ],
+  "status": "REAL_PHYSICAL_AND_TOPOLOGICAL_GAPS_ISOLATED",
+  "factualCorrectionToPriorHypothesis": {
+    "claimTested": "Blunt O-grid TE base drag is 80% of pressure drag at AoA=10 deg.",
+    "actualMeasuredFromM040": {
+      "aoa0_sharpTE_2p5e4c": {
+        "cdTeBase": 0.000060895477125952346,
+        "cdPressure": 0.0017981276415319225,
+        "cdNonBasePressure": 0.0017372321644059702,
+        "teShareOfCdPressurePct": 3.386604805989868
+      },
+      "aoa4p06_sharpTE_2p5e4c": {
+        "cdTeBase": 0.00006288345348510591,
+        "cdPressure": 0.004264709179822867,
+        "cdNonBasePressure": 0.004201825726337761,
+        "teShareOfCdPressurePct": 1.474507424389434
+      },
+      "aoa10p12_classicTE_2p52e3c": {
+        "cdTeBase": 0.001936688808009341,
+        "cdPressure": 0.02492272304440582,
+        "cdNonBasePressure": 0.022986034236396478,
+        "teShareOfCdPressurePct": 7.770775306368669
+      }
+    },
+    "conclusion": "REFUTED: At AoA=10.12 deg classic TE, TE base drag is only 19.4 counts out of 249.2 counts of pressure drag (7.8%, NOT 80%); non-base pressure drag is 229.9 counts (92.2%). Also, AoA=10.12 deg converged smoothly to a steady plateau at it=945 (w50 CD span = 5.87e-5), meaning the dominant error is spatial/topological/lifting-farfield + SST/wall-layer accuracy, not solely TE base drag or unsteady shedding."
+  },
+  "gapDecompositionByCase": [
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "aoaDeg": 0,
+      "gapE": 0.0014818307348927768,
+      "gapCounts": 14.818307348927767,
+      "uNumAbs": 0.0009290160054172087,
+      "uRefAbs_T3": 0.00025060043284967485,
+      "uValAbs_T3": 0.0009622220716995593,
+      "irreducibleGapBeyondUValCounts": 5.196086631932175,
+      "irreducibleGapBeyondURefCounts": 12.312303020431019,
+      "classification": "OUTSIDE_UNCERTAINTY_MODEL",
+      "likelyDominantCauses": [
+        "Non-base pressure drag excess (~17.4 counts vs TMR ~9 counts) driven by O-grid resolution & buffer-layer y+~6.6.",
+        "Skin-friction viscous drag excess (~4.7 counts vs TMR ~7.3 counts) — note Ladson TM-4074 is TRIPPED (80/120/180 grit), NOT free-transition laminar bubble, so fully turbulent SST matches the experimental trip physics!"
+      ],
+      "noteOnTransitionModel": "Ladson TM-4074 is BOUNDARY-LAYER TRIPPED (80/120/180 grit), and NASA TMR standard fully-turbulent SST achieves CD=0.00819 (0 deg) and CD=0.01236-0.01253 (10 deg). Therefore a γ-Reθ transition model is NOT the primary fix for the TM-4074 gap — spatial mesh resolution / C-grid topology / farfield vortex BC / near-wall resolution (y+<1) are!"
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "aoaDeg": 4.06,
+      "gapE": 0.0034665288809312463,
+      "gapCounts": 34.665288809312464,
+      "uNumAbs": 0.0009646175992306772,
+      "uRefAbs_T3": 0.00041046833955590004,
+      "uValAbs_T3": 0.0010483183536136975,
+      "irreducibleGapBeyondUValCounts": 24.182105273175488,
+      "irreducibleGapBeyondURefCounts": 30.56060541375346,
+      "classification": "OUTSIDE_UNCERTAINTY_MODEL",
+      "likelyDominantCauses": [
+        "Non-base pressure drag excess (42.0 counts total cdP_nonBase vs ~15-20 expected) from O-grid streamwise/normal stretching and absence of lifting vortex farfield BC.",
+        "Lifting circulation overprediction (CL=0.4621 vs Ladson 0.4359, +6.0%)."
+      ],
+      "noteOnTransitionModel": "Ladson TM-4074 is BOUNDARY-LAYER TRIPPED (80/120/180 grit), and NASA TMR standard fully-turbulent SST achieves CD=0.00819 (0 deg) and CD=0.01236-0.01253 (10 deg). Therefore a γ-Reθ transition model is NOT the primary fix for the TM-4074 gap — spatial mesh resolution / C-grid topology / farfield vortex BC / near-wall resolution (y+<1) are!"
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "aoaDeg": 10.12,
+      "gapE": 0.01934101968556353,
+      "gapCounts": 193.4101968556353,
+      "uNumAbs": 0.01130905068835988,
+      "uRefAbs_T3": 0.0003430431026529722,
+      "uValAbs_T3": 0.011314252341280482,
+      "irreducibleGapBeyondUValCounts": 80.26767344283049,
+      "irreducibleGapBeyondURefCounts": 189.9797658291056,
+      "classification": "OUTSIDE_UNCERTAINTY_MODEL",
+      "likelyDominantCauses": [
+        "Severe non-base pressure drag excess (229.9 counts out of 249.2 total cdP = 92.2%!) and Cp RMSE=0.267 on upper surface.",
+        "Large farfield O-grid stretching sensitivity (U_domain = 112.8 counts across R=10c->50c) and missing lifting point-vortex circulation BC.",
+        "TE base drag accounts for only 19.4 counts (7.8% of cdP) — removing it alone leaves ~+147% excess.",
+        "Low wall-normal/streamwise resolution (40x55 vs TMR 897x257 C-grid, which achieves CD=0.01236-0.01253 with the SAME standard SST model!)."
+      ],
+      "noteOnTransitionModel": "Ladson TM-4074 is BOUNDARY-LAYER TRIPPED (80/120/180 grit), and NASA TMR standard fully-turbulent SST achieves CD=0.00819 (0 deg) and CD=0.01236-0.01253 (10 deg). Therefore a γ-Reθ transition model is NOT the primary fix for the TM-4074 gap — spatial mesh resolution / C-grid topology / farfield vortex BC / near-wall resolution (y+<1) are!"
+    }
+  ],
+  "prioritizedNextActions": [
+    {
+      "priority": "P1",
+      "action": "Re-run C-grid topology + sharp TE + lifting point-vortex farfield BC (coupled to converged AoA=10.12 it>=1000) to eliminate the 112.8-count U_domain error and test whether SST converges toward TMR 0.01236-0.01253."
+    },
+    {
+      "priority": "P2",
+      "action": "Achieve true wall-resolved y+ < 1 on a self-similar C-grid family (eliminate buffer-layer oscillation in GCI and reduce non-base pressure drag)."
+    },
+    {
+      "priority": "P3",
+      "action": "Acquire Mach-matched Cp taps & formal experimental uncertainty budget (or explicitly scope validation to NASA TMR SST code-to-code verification)."
+    },
+    {
+      "priority": "P4",
+      "action": "Evaluate URANS ONLY if unsteady shedding persists on the converged high-res C-grid (M040 AoA=10.12 already converged steadily to w50CD=5.87e-5!)."
+    },
+    {
+      "priority": "P5",
+      "action": "Evaluate γ-Reθ transition ONLY for free-transition benchmarks (e.g., TM-100526 untripped Cp), NOT for tripped TM-4074."
+    }
+  ],
+  "limitations": [
+    "Prioritization reflects direct M040 evidence and published NASA TMR fully-turbulent SST parity with tripped Ladson TM-4074."
+  ]
+}

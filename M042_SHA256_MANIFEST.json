@@ -1,0 +1,183 @@
+{
+  "mission": "M042",
+  "missionId": "CFD-CLOSURE-REMEDIATION-007",
+  "timestampIso": "2027-01-01T09:06:23.649Z",
+  "status": "MANIFEST_SEALED",
+  "administrativeClosure": "CLOSED_PARTIAL_EXPERIMENTAL",
+  "physicalGapClosed": false,
+  "verdict": "GAMMA_RETHETA_TRANSITION_IMPLEMENTED_PARTIAL",
+  "entryCount": 34,
+  "manifestSha256": "f9b69d92c8a376d3c677c5fa77241c09d84c8ba8c0abbd26d4534cb967acd60c",
+  "entries": [
+    {
+      "path": "M042_BASELINE_RECOVERY.json",
+      "sha256": "9ba4ba7c1030d6c1bfe791e5e9751e015f1e331aa7e759ff2001ddfc8f3b41e7",
+      "bytes": 2067
+    },
+    {
+      "path": "M042_MODEL_DESIGN.md",
+      "sha256": "d90169eb82bee2e31434c11b4595a8759f0ffd064688cd5760865d89203cb747",
+      "bytes": 3693
+    },
+    {
+      "path": "M042_VALIDATION_MATRIX.json",
+      "sha256": "8464cef645aa2dcb36c76e4d91a0a0ffba491647e85ce99fa1925497e5469650",
+      "bytes": 67665
+    },
+    {
+      "path": "M042_REGRESSION_RESULTS.json",
+      "sha256": "580f74a539243e8a66f3d1480246a480dd665786971d9d3c57d550cecaaa9b59",
+      "bytes": 2437
+    },
+    {
+      "path": "M042_COMBINED_UNCERTAINTY_COMPARISON.json",
+      "sha256": "925366464ba5edb594f0d0c4297a36c227a840310856e24cad3d47220207aa78",
+      "bytes": 1616
+    },
+    {
+      "path": "M042_BUILD_LOG.json",
+      "sha256": "ce26c454564f9c61243cd2f6e86b456ef11ec8d2598dec71afa0cd38339e633e",
+      "bytes": 910
+    },
+    {
+      "path": "M042_STATE_SNAPSHOT.md",
+      "sha256": "c363606a8c7a1f88130c6b8cec91e9a74924a4dd9203eedba25b67eb83ef6113",
+      "bytes": 1112
+    },
+    {
+      "path": "M042_READBACK.md",
+      "sha256": "14df3e3016ff21acea842358e0c0739726ec8a1127f1b2fe1b2e6779ae9fc612",
+      "bytes": 728
+    },
+    {
+      "path": "M042_M41_06_SUPERSESSION_RECORD.json",
+      "sha256": "14b81807e44bfef18d850ca700eb0807f168864cf8192a92fb20ccc17156d686",
+      "bytes": 3388
+    },
+    {
+      "path": "M042_FORENSIC_VERIFICATION_REPORT.md",
+      "sha256": "7cbaa587557f9212d3f918a7bb11dc8b1619deaf0b5aa721d3417fd78c930dba",
+      "bytes": 6659
+    },
+    {
+      "path": "SECP-PHASE4-CFD-M042-REPORT.md",
+      "sha256": "514f7416146d307499816c121977096f5b094a23f46ab167baa083b999ef38d1",
+      "bytes": 2772
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatConstants.ts",
+      "sha256": "687d9ef9ba15320bfe9523ea0838959ebba26e5963abd36bd49731467f20a59b",
+      "bytes": 1551
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatCorrelations.ts",
+      "sha256": "2bebf548bedfa42a090e5b21590eaa3400bc8236ea118045a9a7a2ec2ae12e3f",
+      "bytes": 8764
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatState.ts",
+      "sha256": "252908c5949d84ba25bb82ab63f3915e5a78a1878bcfa2cb50d723afc3b816cf",
+      "bytes": 5282
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatVerifier.ts",
+      "sha256": "43a76ac16371a24795e2de385f5f6159896e38b5e716e18341a23806159d68f6",
+      "bytes": 3298
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/GammaReThetatModel.ts",
+      "sha256": "89d4cc0b02ad22d4399b2e9911908b640ea913ba5155440a629fe89254a0bcce",
+      "bytes": 20531
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DTypes.ts",
+      "sha256": "817a043e4db860d62c899f95927b61c377e8ca80ea7e08fa3537441ac6790396",
+      "bytes": 28363
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts",
+      "sha256": "a3f0d25de280377c1271c42c43299b193f5f876a9e0820c2eae47bb56d31d92d",
+      "bytes": 34299
+    },
+    {
+      "path": "src/engine/cfd3d/solvers/rans/RansSolverTypes.ts",
+      "sha256": "edbda209f213e538571be31780ef7107df6e5f482c3a0241849362fa48868cc9",
+      "bytes": 2767
+    },
+    {
+      "path": "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts",
+      "sha256": "2844f59aa578edda2d2b811f677d2103086e71e527da2e9470a57fb8e9abf204",
+      "bytes": 250912
+    },
+    {
+      "path": "src/engine/validation/__tests__/Phase4Mission042TransitionModel.test.ts",
+      "sha256": "f20db27e3be4145e183ad626d5497a621b57667d6ed1277a5224437dd97154f8",
+      "bytes": 10863
+    },
+    {
+      "path": "scripts/cfd/m042_run_validation.ts",
+      "sha256": "61a0f46c11a2e7464376497370390c068916fbe071bc100b5d944e0c2bfc029d",
+      "bytes": 29698
+    },
+    {
+      "path": "scripts/cfd/m042_forensic_audit.ts",
+      "sha256": "798f7a2ce077bdcce2d2a140abe5ca98a856a4c9cd20a8d8a9f83a48eb191a67",
+      "bytes": 16793
+    },
+    {
+      "path": "m042_evidence/forensic/f_aoa0_grt_sharp_nx60.json",
+      "sha256": "a0478e77909781c1c84eda3aaa77c9ea374cd31b4cbd6e8608c6b3e7bef05937",
+      "bytes": 9335
+    },
+    {
+      "path": "m042_evidence/forensic/f_aoa0_sst_sharp_nx60.json",
+      "sha256": "5e2263fe6f71345d51888a3ff5363bd9062ca1972279d3717f586d7b319cc93b",
+      "bytes": 9223
+    },
+    {
+      "path": "m042_evidence/forensic/f_aoa10_grt_nx40.json",
+      "sha256": "a4dda0955d36f4dfbadc9a8324c8f281e88007cdee154d22ea13f55d425864a1",
+      "bytes": 9350
+    },
+    {
+      "path": "m042_evidence/forensic/f_aoa10_sst_nx40.json",
+      "sha256": "2fffe4f52137cfb4d4c084c30cc24b2c2fe2b2def43b0b7a80e2f35ad48d1703",
+      "bytes": 9194
+    },
+    {
+      "path": "m042_evidence/forensic/f_mesh_grt_nx28.json",
+      "sha256": "8e9134275c5a99bf9a6a9ed700641a74a9b8bb0c9fc164313d0ebf5eea3112bc",
+      "bytes": 9297
+    },
+    {
+      "path": "m042_evidence/forensic/f_mesh_grt_nx40.json",
+      "sha256": "0187763334cd15f80dcee3729921a231d2f922663f757a86c516d43f1e6379e7",
+      "bytes": 9290
+    },
+    {
+      "path": "m042_evidence/forensic/f_mesh_grt_nx60.json",
+      "sha256": "477171e962447e4f6876239ca197f4aa9ecf01f0c7508c711f95df7e0e59db70",
+      "bytes": 9275
+    },
+    {
+      "path": "m042_evidence/forensic/f_wt_same_h5e5_auto.json",
+      "sha256": "83455885c72cc50e0c182440003e1b591ffda8340318ad5d10ec4ef68a516baa",
+      "bytes": 9259
+    },
+    {
+      "path": "m042_evidence/forensic/f_wt_same_h5e5_loglaw.json",
+      "sha256": "5b087eb2a2dfb05ba9a898c2a1c34a0ffed08a8c13623fcdbdaafda6eabbd7f9",
+      "bytes": 9262
+    },
+    {
+      "path": "m042_evidence/forensic/f_wt_same_h5e5_lowre.json",
+      "sha256": "4fc100ab122983790b7e1f667baca75c1f1e39b32b70dc7a8b449e0eafc83bd1",
+      "bytes": 9250
+    },
+    {
+      "path": "m042_evidence/forensic/f_wt_same_h5e5_sst_auto.json",
+      "sha256": "1372010e9b180cb348e222efd48cb9928345b3302a86d73139867507a5d842ad",
+      "bytes": 9180
+    }
+  ]
+}

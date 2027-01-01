@@ -1,0 +1,50 @@
+{
+  "mission": "M042",
+  "missionId": "CFD-CLOSURE-REMEDIATION-007",
+  "missionTitle": "gamma-ReThetaT SST Transition Model (Conditional Mission)",
+  "timestampIso": "2027-01-01T08:27:55.980Z",
+  "goNoGoDecision": "GO",
+  "m041FinalVerdict": "CFD_HAS_REAL_PHYSICAL_GAP",
+  "preEditBaselineVerified": {
+    "m040ManifestVerifiedPreEdit": "55/55 bad=0",
+    "m041ManifestVerifiedPreEdit": "13/13 bad=0"
+  },
+  "m040ManifestPostWiring": {
+    "ok": 52,
+    "bad": 3,
+    "total": 55,
+    "mismatches": [
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:HASH_MISMATCH",
+      "src/engine/cfd3d/Fvm3DTypes.ts:HASH_MISMATCH",
+      "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts:HASH_MISMATCH"
+    ],
+    "authorizedM042ModifiedFiles": [
+      "src/engine/cfd3d/Fvm3DNavierStokesSolver.ts:HASH_MISMATCH",
+      "src/engine/cfd3d/Fvm3DTypes.ts:HASH_MISMATCH",
+      "src/engine/cfd3d/solvers/rans/UnifiedWallShear.ts:HASH_MISMATCH"
+    ],
+    "unexpectedMismatches": []
+  },
+  "m041Manifest": {
+    "ok": 13,
+    "bad": 0,
+    "total": 13,
+    "mismatches": []
+  },
+  "frozenSourceHashes": {
+    "src/engine/cfd3d/qualification/ProductionQualificationGate.ts": "6c8b4fbc2e7890c165050419032e99373f4f212dd6047fbc548a57296c631402",
+    "src/engine/cfd3d/fvm/ScalarTransportDiscretizer.ts": "0215bb226a21ee23f9e136e53536ae6719211ad768780286bc9dacbb81a6a5eb",
+    "src/engine/cfd3d/mesh/AirfoilMeshGenerator.ts": "acd604dc77522bd2d8b3f11a1d17ea0891e845b231f53b4d5aeca9da31daaaf6",
+    "src/engine/cfd3d/solvers/rans/SstKomegaModel.ts": "8ab058d828be14314be46ac52e7a7d091245200eba4f672b1d21ac20cc7f696b",
+    "src/engine/cfd3d/solvers/rans/SstKomegaConstants.ts": "381d5199bd19e3555a0e0e014ed8cff2cb84ca75f26762ee293ca743f72824a4"
+  },
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "defaultWallTreatment": "LOG_LAW_WALL_FUNCTIONS",
+    "defaultTurbulenceModel": "SST_K_OMEGA",
+    "defaultSolverMode": "STEADY_SIMPLE"
+  }
+}

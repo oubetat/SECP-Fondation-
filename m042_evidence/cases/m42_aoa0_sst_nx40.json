@@ -1,0 +1,69 @@
+{
+  "id": "m42_aoa0_sst_nx40",
+  "group": "PRIMARY_AOA0",
+  "note": "Paired SST baseline at AoA=0 deg (nx=40, classic TE, 160 iters)",
+  "timestampIso": "2027-01-01T08:30:44.604Z",
+  "wallTimeMs": 47573,
+  "config": {
+    "nx": 40,
+    "ny": 55,
+    "R": 10,
+    "h1": 0.00005,
+    "g": 1.22,
+    "aoa": 0,
+    "geometryVariant": "CLASSIC_OPEN_TE",
+    "teGap": null,
+    "turbulenceScheme": "SST_K_OMEGA",
+    "wallTreatment": "AUTOMATIC_ALL_YPLUS",
+    "upwindScheme": "LINEAR_UPWIND",
+    "gammaInlet": null,
+    "inletTurbulenceIntensityPct": null,
+    "maxIterations": 100
+  },
+  "meshStats": {
+    "totalCells": 2255,
+    "totalFaces": 9061,
+    "maxSkewness": 0.42603842159369343,
+    "maxNonOrthogonalityDeg": 37.481401475337265,
+    "chordActual": 1
+  },
+  "finiteOk": true,
+  "iterationsRun": 100,
+  "terminalState": "MAX_ITERATIONS_REACHED",
+  "terminationReason": "MAX_ITERATIONS_REACHED",
+  "forces": {
+    "CL": -0.00008969542332447258,
+    "CD": 0.011273527608331418,
+    "CM": -0.000025908329437767586,
+    "CDp": 0.0034050019671098843,
+    "CDf": 0.007868525641221534,
+    "cdTeBasePressure": 0.0020043565546548742,
+    "surfaceClosureNormOverArea": 3.829674533896278e-18,
+    "independentClosureError": 0
+  },
+  "residuals": {
+    "continuity": 1.8633191262430094e-14,
+    "momentumLinf": 0.000003208899205487927,
+    "kResidual": 0.19220547119867037,
+    "omegaResidual": 0.02368376474021651,
+    "gammaResidual": null,
+    "reThetaTResidual": null,
+    "gammaPdeResidual": null,
+    "reThetaTPdeResidual": null
+  },
+  "yPlus": {
+    "min": 0.15882225399628194,
+    "max": 9.440852051817371,
+    "mean": 6.614046475023696,
+    "areaWeightedMean": 6.504402333353347,
+    "p95": 9.115297246353196,
+    "wallFaceCount": 41,
+    "wallDistanceMin": 0.00002499993629098594,
+    "wallDistanceMax": 0.00002513946708138093,
+    "source": "LIVE_WALL_SOLUTION"
+  },
+  "gammaReThetatEvidence": null,
+  "constantsHash": null,
+  "productionCapable": false,
+  "physicalQualification": "NOT_PROVEN"
+}

@@ -1,0 +1,168 @@
+{
+  "mission": "M041",
+  "missionId": "CFD-CLOSURE-REMEDIATION-006",
+  "missionTitle": "HONEST UNCERTAINTY QUANTIFICATION & VALIDATION REFRAMING",
+  "deliverable": "M041_NEW_VALIDATION_TAXONOMY.json",
+  "canonicalRoot": "/app/applet",
+  "canonicalRevision": "a8ff7304d3d097b7b397c8c70829ba52f7b70f12c9cb84371bbc760821eb88c6",
+  "sourceRevision": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db",
+  "predecessor": "M040",
+  "runId": "M041-UQ-2027-01-01T08-16-58-024Z",
+  "timestampIso": "2027-01-01T08:16:58.024Z",
+  "inputHashes": {
+    "M040_SHA256_MANIFEST.json": "59fc0d38381bc1751ff75a667b6d9b17a0270a51b205eadf0c7b04bf1b64c587",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json": "92bbabcad972f105ab1c701bd63ff2ea51a5a1e569b7e131ac441145bfd67f1f",
+    "M038_GRID_CONVERGENCE_AND_GCI.json": "652dca4045017222c2026e8baec60462cc9dd55405b77ba16f7850e68c4f67af",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json": "ff96eeffb92af73a4a13e5bf046b03db59f2a77102f983d47e433c77d0e683a3",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json": "5d86db7ac850eb224e9cd8bd7f7960b71bb6437af2a8b2ac7b60536247696a94",
+    "M038_CP_COMPARISON.json": "5d7c91b32fecbb40fbb12221d8c90b37b4ee2cb5a714b79c6e7720becffbeb17",
+    "M038_FORCE_COMPARISON_TABLES.json": "6361470c37cc5595cc7b0df52bcc3758a5e2e7edd9d2f76ca8332943b1ca9be7",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json": "c6026f7b55c1b9315da552215f581f381a2fabbdf1fa8b2cb3338c04fdc942a4",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json": "1933db7e50647ce968e2be2999bb85e2e75d55e92ccf6a6385e975c39892b1dd",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json": "8d11aca639636352b2e0df9e598c75cce78442b264151d7f1e3cb957cb287346",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts": "d4096af3988211e73d9d271526cd09bc22bd051883a1c70dc72273b3b74d92db"
+  },
+  "evidenceReferences": [
+    "M040_SHA256_MANIFEST.json",
+    "M040_INDEPENDENT_NUMERICAL_VERIFICATION.json",
+    "M038_GRID_CONVERGENCE_AND_GCI.json",
+    "M038_NUMERICAL_UNCERTAINTY_REPORT.json",
+    "M038_EXPERIMENTAL_UNCERTAINTY_REPORT.json",
+    "M038_CP_COMPARISON.json",
+    "M038_FORCE_COMPARISON_TABLES.json",
+    "m040_evidence/cases/e_aoa0_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/e_aoa4p06_sharp_nx60_consWallGrad.json",
+    "m040_evidence/cases/c_aoa10_lud_consWallGrad.json",
+    "src/engine/cfd3d/validation/UncertaintyQuantificationEngine.ts"
+  ],
+  "status": "CFD_HAS_REAL_PHYSICAL_GAP",
+  "verdictByTier": {
+    "PUBLISHED_REPEAT_PLUS_GRIT_SPREAD": "CFD_HAS_REAL_PHYSICAL_GAP",
+    "CONSERVATIVE_ASSUMED_GUM_COMPONENTS": "CFD_HAS_REAL_PHYSICAL_GAP",
+    "CONSERVATIVE_FLAT_PERCENT_BOUND": "CFD_HAS_REAL_PHYSICAL_GAP"
+  },
+  "finalVerdict": "CFD_HAS_REAL_PHYSICAL_GAP",
+  "qualificationGate": {
+    "canPromotePhysicalQualification": false,
+    "effectivePhysicalQualification": "NOT_PROVEN",
+    "blockingReasons": [
+      "FORMAL_PUBLISHED_GUM_UNCERTAINTY_MISSING",
+      "SKIN_FRICTION_CF_REFERENCE_DATA_UNAVAILABLE",
+      "CP_REFERENCE_DATA_AT_AOA4_UNAVAILABLE",
+      "MACH_NUMBER_MISMATCH_INCOMPRESSIBLE_VS_M0P15_OR_M0P30",
+      "CASES_OUTSIDE_UVAL:e_aoa0_sharp_nx60_consWallGrad:CD,e_aoa4p06_sharp_nx60_consWallGrad:CD,c_aoa10_lud_consWallGrad:CD,e_aoa0_sharp_nx60_consWallGrad:CL,e_aoa4p06_sharp_nx60_consWallGrad:CL"
+    ]
+  },
+  "frozenInvariants": {
+    "productionCapable": false,
+    "physicalQualification": "NOT_PROVEN",
+    "thermalQualification": "UNPROVEN",
+    "defaultConvectionScheme": "FIRST_ORDER_UPWIND",
+    "ogridDefaultLimitsPreserved": true
+  },
+  "cases": [
+    {
+      "caseId": "e_aoa0_sharp_nx60_consWallGrad",
+      "aoaDeg": 0,
+      "geometryVariant": "NASA_TMR_REVISED_SHARP_TE",
+      "observables": {
+        "CD": {
+          "simValue": 0.009558497401559445,
+          "refValue": 0.008076666666666668,
+          "statusUnderPublishedRepeatPlusGrit": "OUTSIDE_UNCERTAINTY_MODEL",
+          "statusUnderConservativeAssumedGum": "OUTSIDE_UNCERTAINTY_MODEL",
+          "statusUnderFlat2PctBound": "OUTSIDE_UNCERTAINTY_MODEL",
+          "ratioAbsEOverURef_T3": 5.913121210695065,
+          "ratioAbsEOverUVal_T3": 1.5400090877934656,
+          "bandsOverlap_T3": false
+        },
+        "CL": {
+          "simValue": -0.0000371036416533087,
+          "refValue": -0.012033333333333333,
+          "statusUnderConservativeAssumedGum": "OUTSIDE_UNCERTAINTY_MODEL",
+          "ratioAbsEOverURef_T3": 2.8633555694265396,
+          "ratioAbsEOverUVal_T3": 2.860913248231902,
+          "bandsOverlap_T3": false
+        },
+        "Cp": {
+          "status": "REFERENCE_UNCERTAINTY_MISSING",
+          "note": "Upper RMSE=0.0340, lower RMSE=0.0085 vs TM-100526 (M=0.30, free transition); tap uncertainty not published."
+        },
+        "Cf": {
+          "status": "UNPROVEN",
+          "note": "REFERENCE_DATA_UNAVAILABLE per NASA TMR naca0012_val.html."
+        }
+      }
+    },
+    {
+      "caseId": "e_aoa4p06_sharp_nx60_consWallGrad",
+      "aoaDeg": 4.06,
+      "geometryVariant": "NASA_TMR_REVISED_SHARP_TE",
+      "observables": {
+        "CD": {
+          "simValue": 0.011853195547597914,
+          "refValue": 0.008386666666666667,
+          "statusUnderPublishedRepeatPlusGrit": "OUTSIDE_UNCERTAINTY_MODEL",
+          "statusUnderConservativeAssumedGum": "OUTSIDE_UNCERTAINTY_MODEL",
+          "statusUnderFlat2PctBound": "OUTSIDE_UNCERTAINTY_MODEL",
+          "ratioAbsEOverURef_T3": 8.445301493123207,
+          "ratioAbsEOverUVal_T3": 3.306752065326,
+          "bandsOverlap_T3": false
+        },
+        "CL": {
+          "simValue": 0.46212241278376665,
+          "refValue": 0.4359333333333333,
+          "statusUnderConservativeAssumedGum": "OUTSIDE_UNCERTAINTY_MODEL",
+          "ratioAbsEOverURef_T3": 2.3200587706405824,
+          "ratioAbsEOverUVal_T3": 1.1533419960969176,
+          "bandsOverlap_T3": true
+        },
+        "Cp": {
+          "status": "UNPROVEN",
+          "note": "REFERENCE_DATA_UNAVAILABLE at AoA=4 deg."
+        },
+        "Cf": {
+          "status": "UNPROVEN",
+          "note": "REFERENCE_DATA_UNAVAILABLE per NASA TMR naca0012_val.html."
+        }
+      }
+    },
+    {
+      "caseId": "c_aoa10_lud_consWallGrad",
+      "aoaDeg": 10.12,
+      "geometryVariant": "CLASSIC_OPEN_TE",
+      "observables": {
+        "CD": {
+          "simValue": 0.031144353018896863,
+          "refValue": 0.011803333333333332,
+          "statusUnderPublishedRepeatPlusGrit": "OUTSIDE_UNCERTAINTY_MODEL",
+          "statusUnderConservativeAssumedGum": "OUTSIDE_UNCERTAINTY_MODEL",
+          "statusUnderFlat2PctBound": "OUTSIDE_UNCERTAINTY_MODEL",
+          "ratioAbsEOverURef_T3": 56.38072748289363,
+          "ratioAbsEOverUVal_T3": 1.7094386002862143,
+          "bandsOverlap_T3": false
+        },
+        "CL": {
+          "simValue": 1.1435316052317932,
+          "refValue": 1.0763666666666667,
+          "statusUnderConservativeAssumedGum": "OUTSIDE_UNCERTAINTY_MODEL",
+          "ratioAbsEOverURef_T3": 2.6946014006474543,
+          "ratioAbsEOverUVal_T3": 0.8665601790091815,
+          "bandsOverlap_T3": true
+        },
+        "Cp": {
+          "status": "REFERENCE_UNCERTAINTY_MISSING",
+          "note": "Upper RMSE=0.2665, lower RMSE=0.1701 vs TM-100526 (M=0.30, free transition); tap uncertainty not published."
+        },
+        "Cf": {
+          "status": "UNPROVEN",
+          "note": "REFERENCE_DATA_UNAVAILABLE per NASA TMR naca0012_val.html."
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Verdict is robustly CFD_HAS_REAL_PHYSICAL_GAP across ALL reference uncertainty tiers (Tier 2 strict, Tier 3 assumed GUM components, and Tier 4 flat ±2% CD).",
+    "At AoA=10.12 deg, |E|/U_ref is > 50x while |E|/U_val is ~1.7x ONLY because the current stretched O-grid produces a huge numerical domain uncertainty (U_domain = 0.01128, nearly equal to the entire experimental drag 0.01180!)."
+  ]
+}

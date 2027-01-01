@@ -1,0 +1,69 @@
+{
+  "id": "m42_aoa10_sst_nx40",
+  "group": "PRIMARY_AOA10",
+  "note": "Paired SST baseline at AoA=10.12 deg (nx=40, classic TE, 160 iters)",
+  "timestampIso": "2027-01-01T08:36:47.173Z",
+  "wallTimeMs": 50080,
+  "config": {
+    "nx": 40,
+    "ny": 55,
+    "R": 10,
+    "h1": 0.00005,
+    "g": 1.22,
+    "aoa": 10.12,
+    "geometryVariant": "CLASSIC_OPEN_TE",
+    "teGap": null,
+    "turbulenceScheme": "SST_K_OMEGA",
+    "wallTreatment": "AUTOMATIC_ALL_YPLUS",
+    "upwindScheme": "LINEAR_UPWIND",
+    "gammaInlet": null,
+    "inletTurbulenceIntensityPct": null,
+    "maxIterations": 100
+  },
+  "meshStats": {
+    "totalCells": 2255,
+    "totalFaces": 9061,
+    "maxSkewness": 0.42603842159369343,
+    "maxNonOrthogonalityDeg": 37.481401475337265,
+    "chordActual": 1
+  },
+  "finiteOk": true,
+  "iterationsRun": 100,
+  "terminalState": "MAX_ITERATIONS_REACHED",
+  "terminationReason": "MAX_ITERATIONS_REACHED",
+  "forces": {
+    "CL": 0.866944272640291,
+    "CD": 0.022258972883333075,
+    "CM": -0.020471147575576578,
+    "CDp": 0.01636709046921277,
+    "CDf": 0.005891882414120285,
+    "cdTeBasePressure": 0.004753141468471681,
+    "surfaceClosureNormOverArea": 3.829674533896278e-18,
+    "independentClosureError": 0
+  },
+  "residuals": {
+    "continuity": 1.0364442342206758e-12,
+    "momentumLinf": 0.00026688961993503107,
+    "kResidual": 0.5014055845298873,
+    "omegaResidual": 0.9572342027260563,
+    "gammaResidual": null,
+    "reThetaTResidual": null,
+    "gammaPdeResidual": null,
+    "reThetaTPdeResidual": null
+  },
+  "yPlus": {
+    "min": 1.5529801454963252,
+    "max": 17.185872083098886,
+    "mean": 7.736198641407745,
+    "areaWeightedMean": 5.542301005413767,
+    "p95": 16.881567841844284,
+    "wallFaceCount": 41,
+    "wallDistanceMin": 0.00002499993629098594,
+    "wallDistanceMax": 0.00002513946708138093,
+    "source": "LIVE_WALL_SOLUTION"
+  },
+  "gammaReThetatEvidence": null,
+  "constantsHash": null,
+  "productionCapable": false,
+  "physicalQualification": "NOT_PROVEN"
+}
